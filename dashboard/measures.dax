@@ -1,0 +1,24 @@
+// Model: import data/exports/*.csv. Relationships (single direction, dim -> fact):
+// dim_skill[skill_id] 1-* fact_job_skill[skill_id];  dim_skill[skill_id] 1-* fact_course_skill[skill_id]
+// stg_job[job_key] 1-* fact_job_skill[job_key];      stg_course[course_key] 1-* fact_course_skill[course_key]
+// dim_source[source] 1-* stg_job[source] and 1-* stg_course[source]
+// Not executed in Power BI Desktop (not available here). Written against the CSV column names; test and fix names if needed.
+Data Jobs = CALCULATE(COUNTROWS(stg_job), stg_job[is_data_job]=1, stg_job[is_duplicate]=0)
+Active Data Jobs = CALCULATE([Data Jobs], stg_job[is_active]=1)
+Data Courses = CALCULATE(COUNTROWS(stg_course), stg_course[is_data_course]=1)  // is_data_course is a column exported by the pipeline
+Skill Job Count = CALCULATE(DISTINCTCOUNT(fact_job_skill[job_key]), stg_job[is_data_job]=1, stg_job[is_duplicate]=0)
+Skill Course Count = CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), stg_course[is_data_course]=1)
+Demand Share = DIVIDE([Skill Job Count], [Data Jobs])
+Supply Share = DIVIDE([Skill Course Count], [Data Courses])
+Gap Index = DIVIDE([Demand Share], MAX([Supply Share], 0.005))
+Rank Gap = RANKX(ALL(dim_skill[skill]), [Demand Share]) - RANKX(ALL(dim_skill[skill]), [Supply Share])
+Gap Quadrant = SWITCH(TRUE(), [Demand Share]>=0.15 && [Supply Share]<0.03,"High demand, low supply",[Demand Share]>=0.15,"High demand, well supplied",[Supply Share]>=0.1,"Low demand, oversupplied","Low demand, low supply")
+Uncovered Skills = COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count]>=5 && [Skill Course Count]=0))
+Salary Coverage % = DIVIDE(CALCULATE(COUNTROWS(stg_job), stg_job[is_data_job]=1, stg_job[is_duplicate]=0, stg_job[salary_min]>0), [Data Jobs])
+Avg Min Salary USD = CALCULATE(AVERAGE(stg_job[salary_min]), stg_job[currency]="USD", stg_job[salary_period] IN {"annual","yearly"}, stg_job[salary_min]>0)
+Role Coverage % = DIVIDE(MAX(fact_role_path[covered_after]), MAX(fact_role_path[required]))
+Path Hours = SUM(fact_role_path[hours])
+New Postings Today = CALCULATE([Data Jobs], stg_job[posted_at] >= TODAY()-1)
+Share Change vs 7d = [Demand Share] - CALCULATE([Demand Share], DATEADD(dim_date[date], -7, DAY))  // needs dim_date and 8+ daily snapshots
+Gate Pass Rate = DIVIDE(CALCULATE(COUNTROWS(gate_results), gate_results[passed]=1), COUNTROWS(gate_results))
+Hours Since Last Pull = DATEDIFF(MAX(pipeline_run[run_date]), NOW(), HOUR)

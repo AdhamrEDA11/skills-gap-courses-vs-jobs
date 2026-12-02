@@ -1,0 +1,69 @@
+skill_id,skill,family
+1,SQL,database
+2,Python,language
+3,R,language
+4,Java,language
+5,JavaScript,language
+6,Scala,language
+7,Julia,language
+8,Excel,tool
+9,Power BI,bi_tool
+10,Tableau,bi_tool
+11,Looker,bi_tool
+12,Qlik,bi_tool
+13,Data Visualization,analysis
+14,Statistics,analysis
+15,Machine Learning,ml
+16,Deep Learning,ml
+17,NLP,ml
+18,Generative AI,ml
+19,Computer Vision,ml
+20,MLOps,ml
+21,Forecasting,analysis
+22,Data Modeling,engineering
+23,ETL / ELT,engineering
+24,Data Warehousing,engineering
+25,Snowflake,cloud_data
+26,BigQuery,cloud_data
+27,Databricks,cloud_data
+28,Spark,big_data
+29,Hadoop,big_data
+30,Kafka,big_data
+31,Airflow,orchestration
+32,dbt,engineering
+33,Docker,devops
+34,Kubernetes,devops
+35,Git,devops
+36,CI/CD,devops
+37,Linux / Shell,devops
+38,AWS,cloud
+39,Azure,cloud
+40,GCP,cloud
+41,NoSQL,database
+42,Data Governance,governance
+43,Data Cleaning,analysis
+44,Web Scraping,engineering
+45,APIs,engineering
+46,Business Analysis,business
+47,Product Analytics,business
+48,Communication,soft
+49,SAS / SPSS,tool
+50,Jupyter,tool
+51,Looker Studio,bi_tool
+52,SQL Window Functions,database
+53,Graph / Network analysis,analysis
+54,Cybersecurity,other
+55,Algorithms,cs
+56,Optimization,analysis
+57,Big Data,big_data
+58,Data Science,analysis
+59,Data Analysis,analysis
+60,Artificial Intelligence,ml
+61,Cloud Computing,cloud
+62,Reporting,business
+63,Agile,business
+64,Terraform / IaC,devops
+65,Microsoft Fabric,cloud_data
+66,Power Query,bi_tool
+67,SSIS / SSRS,bi_tool
+68,Alteryx,tool

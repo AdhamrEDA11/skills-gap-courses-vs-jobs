@@ -1,0 +1,45 @@
+run_date,gate,scope,passed,detail
+2026-12-02,G1 rows loaded > 0,mit_ocw,1,2781
+2026-12-02,G2 no null/empty title or url,mit_ocw,1,
+2026-12-02,G3 no duplicate key,mit_ocw,1,primary key enforced
+2026-12-02,G8 source_name and source_url present,mit_ocw,1,
+2026-12-02,G1 rows loaded > 0,mitx_online,1,478
+2026-12-02,G2 no null/empty title or url,mitx_online,1,
+2026-12-02,G3 no duplicate key,mitx_online,1,primary key enforced
+2026-12-02,G8 source_name and source_url present,mitx_online,1,
+2026-12-02,G1 rows loaded > 0,ms_learn,1,4637
+2026-12-02,G2 no null/empty title or url,ms_learn,1,
+2026-12-02,G3 no duplicate key,ms_learn,1,primary key enforced
+2026-12-02,G8 source_name and source_url present,ms_learn,1,
+2026-12-02,G1 rows loaded > 0,freecodecamp,1,101
+2026-12-02,G2 no null/empty title or url,freecodecamp,1,
+2026-12-02,G3 no duplicate key,freecodecamp,1,primary key enforced
+2026-12-02,G8 source_name and source_url present,freecodecamp,1,
+2026-12-02,G1 rows loaded > 0,himalayas,1,2702
+2026-12-02,G2 no null/empty title or url,himalayas,1,
+2026-12-02,G3 no duplicate key,himalayas,1,primary key enforced
+2026-12-02,G8 source_name and source_url present,himalayas,1,
+2026-12-02,G1 rows loaded > 0,arbeitnow,1,2537
+2026-12-02,G2 no null/empty title or url,arbeitnow,1,
+2026-12-02,G3 no duplicate key,arbeitnow,1,primary key enforced
+2026-12-02,G8 source_name and source_url present,arbeitnow,1,
+2026-12-02,G1 rows loaded > 0,jobicy,1,499
+2026-12-02,G2 no null/empty title or url,jobicy,1,
+2026-12-02,G3 no duplicate key,jobicy,1,primary key enforced
+2026-12-02,G8 source_name and source_url present,jobicy,1,
+2026-12-02,G1 rows loaded > 0,remoteok,1,99
+2026-12-02,G2 no null/empty title or url,remoteok,1,
+2026-12-02,G3 no duplicate key,remoteok,1,primary key enforced
+2026-12-02,G8 source_name and source_url present,remoteok,1,
+2026-12-02,G1 rows loaded > 0,remotive,1,16
+2026-12-02,G2 no null/empty title or url,remotive,1,
+2026-12-02,G3 no duplicate key,remotive,1,primary key enforced
+2026-12-02,G8 source_name and source_url present,remotive,1,
+2026-12-02,G4 no future posted dates,all,1,
+2026-12-02,G5 salary min<=max,all,1,
+2026-12-02,G6 skill hit rate >= 50% of data jobs,himalayas,1,855/868
+2026-12-02,G6 skill hit rate >= 50% of data jobs,jobicy,1,24/25
+2026-12-02,G6 skill hit rate >= 50% of data jobs,remotive,1,1/1
+2026-12-02,G6 skill hit rate >= 50% of data jobs,remoteok,1,3/3
+2026-12-02,G6 skill hit rate >= 50% of data jobs,arbeitnow,1,120/123
+2026-12-02,R1 dropped rows with empty title,all,1,"{""job_empty_title"": 19, ""course_empty_title"": 0}"

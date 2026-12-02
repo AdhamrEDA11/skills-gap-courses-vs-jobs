@@ -1,0 +1,314 @@
+role_family,skill,family,jobs,role_jobs,demand_share,courses,supply_share,gap_index
+BI Analyst,SQL,database,74,95,0.7789,207,0.1446,5.39
+BI Analyst,Python,language,27,95,0.2842,96,0.067,4.24
+BI Analyst,Java,language,2,95,0.0211,21,0.0147,1.44
+BI Analyst,JavaScript,language,1,95,0.0105,9,0.0063,1.67
+BI Analyst,Excel,tool,25,95,0.2632,49,0.0342,7.69
+BI Analyst,Power BI,bi_tool,58,95,0.6105,70,0.0489,12.49
+BI Analyst,Tableau,bi_tool,28,95,0.2947,0,0.0,58.95
+BI Analyst,Looker,bi_tool,9,95,0.0947,0,0.0,18.95
+BI Analyst,Qlik,bi_tool,7,95,0.0737,0,0.0,14.74
+BI Analyst,Data Visualization,analysis,68,95,0.7158,51,0.0356,20.1
+BI Analyst,Statistics,analysis,10,95,0.1053,176,0.1229,0.86
+BI Analyst,Machine Learning,ml,13,95,0.1368,171,0.1194,1.15
+BI Analyst,NLP,ml,11,95,0.1158,21,0.0147,7.9
+BI Analyst,Generative AI,ml,4,95,0.0421,79,0.0552,0.76
+BI Analyst,Forecasting,analysis,3,95,0.0316,23,0.0161,1.97
+BI Analyst,Data Modeling,engineering,38,95,0.4,14,0.0098,40.91
+BI Analyst,ETL / ELT,engineering,38,95,0.4,14,0.0098,40.91
+BI Analyst,Data Warehousing,engineering,29,95,0.3053,21,0.0147,20.82
+BI Analyst,Snowflake,cloud_data,12,95,0.1263,0,0.0,25.26
+BI Analyst,BigQuery,cloud_data,5,95,0.0526,0,0.0,10.53
+BI Analyst,Databricks,cloud_data,11,95,0.1158,39,0.0272,4.25
+BI Analyst,Spark,big_data,2,95,0.0211,15,0.0105,2.01
+BI Analyst,Hadoop,big_data,1,95,0.0105,0,0.0,2.11
+BI Analyst,Kafka,big_data,2,95,0.0211,2,0.0014,4.21
+BI Analyst,Airflow,orchestration,3,95,0.0316,0,0.0,6.32
+BI Analyst,dbt,engineering,5,95,0.0526,0,0.0,10.53
+BI Analyst,Docker,devops,2,95,0.0211,0,0.0,4.21
+BI Analyst,Kubernetes,devops,2,95,0.0211,2,0.0014,4.21
+BI Analyst,Git,devops,14,95,0.1474,42,0.0293,5.02
+BI Analyst,CI/CD,devops,9,95,0.0947,8,0.0056,16.96
+BI Analyst,AWS,cloud,9,95,0.0947,0,0.0,18.95
+BI Analyst,Azure,cloud,16,95,0.1684,421,0.294,0.57
+BI Analyst,GCP,cloud,3,95,0.0316,0,0.0,6.32
+BI Analyst,NoSQL,database,4,95,0.0421,95,0.0663,0.63
+BI Analyst,Data Governance,governance,34,95,0.3579,20,0.014,25.63
+BI Analyst,Data Cleaning,analysis,5,95,0.0526,5,0.0035,10.53
+BI Analyst,APIs,engineering,19,95,0.2,17,0.0119,16.85
+BI Analyst,Business Analysis,business,50,95,0.5263,6,0.0042,105.26
+BI Analyst,Product Analytics,business,1,95,0.0105,0,0.0,2.11
+BI Analyst,Communication,soft,34,95,0.3579,5,0.0035,71.58
+BI Analyst,SAS / SPSS,tool,2,95,0.0211,13,0.0091,2.32
+BI Analyst,Jupyter,tool,1,95,0.0105,3,0.0021,2.11
+BI Analyst,Looker Studio,bi_tool,2,95,0.0211,0,0.0,4.21
+BI Analyst,SQL Window Functions,database,3,95,0.0316,2,0.0014,6.32
+BI Analyst,Cybersecurity,other,4,95,0.0421,2,0.0014,8.42
+BI Analyst,Algorithms,cs,11,95,0.1158,134,0.0936,1.24
+BI Analyst,Optimization,analysis,15,95,0.1579,105,0.0733,2.15
+BI Analyst,Big Data,big_data,5,95,0.0526,11,0.0077,6.85
+BI Analyst,Data Science,analysis,10,95,0.1053,430,0.3003,0.35
+BI Analyst,Data Analysis,analysis,37,95,0.3895,92,0.0642,6.06
+BI Analyst,Artificial Intelligence,ml,2,95,0.0211,68,0.0475,0.44
+BI Analyst,Reporting,business,65,95,0.6842,20,0.014,48.99
+BI Analyst,Agile,business,13,95,0.1368,1,0.0007,27.37
+BI Analyst,Terraform / IaC,devops,1,95,0.0105,6,0.0042,2.11
+BI Analyst,Microsoft Fabric,cloud_data,11,95,0.1158,88,0.0615,1.88
+BI Analyst,Power Query,bi_tool,24,95,0.2526,7,0.0049,50.53
+BI Analyst,SSIS / SSRS,bi_tool,8,95,0.0842,2,0.0014,16.84
+BI Analyst,Alteryx,tool,1,95,0.0105,0,0.0,2.11
+Data Analyst,SQL,database,112,168,0.6667,207,0.1446,4.61
+Data Analyst,Python,language,81,168,0.4821,96,0.067,7.19
+Data Analyst,R,language,19,168,0.1131,2,0.0014,22.62
+Data Analyst,Java,language,3,168,0.0179,21,0.0147,1.22
+Data Analyst,JavaScript,language,5,168,0.0298,9,0.0063,4.74
+Data Analyst,Scala,language,4,168,0.0238,0,0.0,4.76
+Data Analyst,Excel,tool,58,168,0.3452,49,0.0342,10.09
+Data Analyst,Power BI,bi_tool,61,168,0.3631,70,0.0489,7.43
+Data Analyst,Tableau,bi_tool,60,168,0.3571,0,0.0,71.43
+Data Analyst,Looker,bi_tool,25,168,0.1488,0,0.0,29.76
+Data Analyst,Qlik,bi_tool,5,168,0.0298,0,0.0,5.95
+Data Analyst,Data Visualization,analysis,94,168,0.5595,51,0.0356,15.71
+Data Analyst,Statistics,analysis,66,168,0.3929,176,0.1229,3.2
+Data Analyst,Machine Learning,ml,21,168,0.125,171,0.1194,1.05
+Data Analyst,Deep Learning,ml,1,168,0.006,42,0.0293,0.2
+Data Analyst,NLP,ml,11,168,0.0655,21,0.0147,4.46
+Data Analyst,Generative AI,ml,10,168,0.0595,79,0.0552,1.08
+Data Analyst,MLOps,ml,1,168,0.006,13,0.0091,0.66
+Data Analyst,Forecasting,analysis,25,168,0.1488,23,0.0161,9.27
+Data Analyst,Data Modeling,engineering,26,168,0.1548,14,0.0098,15.83
+Data Analyst,ETL / ELT,engineering,37,168,0.2202,14,0.0098,22.53
+Data Analyst,Data Warehousing,engineering,18,168,0.1071,21,0.0147,7.31
+Data Analyst,Snowflake,cloud_data,21,168,0.125,0,0.0,25.0
+Data Analyst,BigQuery,cloud_data,7,168,0.0417,0,0.0,8.33
+Data Analyst,Databricks,cloud_data,29,168,0.1726,39,0.0272,6.34
+Data Analyst,Spark,big_data,17,168,0.1012,15,0.0105,9.66
+Data Analyst,Kafka,big_data,1,168,0.006,2,0.0014,1.19
+Data Analyst,Airflow,orchestration,1,168,0.006,0,0.0,1.19
+Data Analyst,dbt,engineering,10,168,0.0595,0,0.0,11.9
+Data Analyst,Docker,devops,1,168,0.006,0,0.0,1.19
+Data Analyst,Kubernetes,devops,2,168,0.0119,2,0.0014,2.38
+Data Analyst,Git,devops,13,168,0.0774,42,0.0293,2.64
+Data Analyst,CI/CD,devops,2,168,0.0119,8,0.0056,2.13
+Data Analyst,Linux / Shell,devops,2,168,0.0119,7,0.0049,2.38
+Data Analyst,AWS,cloud,14,168,0.0833,0,0.0,16.67
+Data Analyst,Azure,cloud,21,168,0.125,421,0.294,0.43
+Data Analyst,GCP,cloud,5,168,0.0298,0,0.0,5.95
+Data Analyst,NoSQL,database,2,168,0.0119,95,0.0663,0.18
+Data Analyst,Data Governance,governance,75,168,0.4464,20,0.014,31.96
+Data Analyst,Data Cleaning,analysis,10,168,0.0595,5,0.0035,11.9
+Data Analyst,APIs,engineering,21,168,0.125,17,0.0119,10.53
+Data Analyst,Business Analysis,business,95,168,0.5655,6,0.0042,113.1
+Data Analyst,Product Analytics,business,10,168,0.0595,0,0.0,11.9
+Data Analyst,Communication,soft,70,168,0.4167,5,0.0035,83.33
+Data Analyst,SAS / SPSS,tool,6,168,0.0357,13,0.0091,3.93
+Data Analyst,Jupyter,tool,2,168,0.0119,3,0.0021,2.38
+Data Analyst,Looker Studio,bi_tool,7,168,0.0417,0,0.0,8.33
+Data Analyst,SQL Window Functions,database,7,168,0.0417,2,0.0014,8.33
+Data Analyst,Graph / Network analysis,analysis,1,168,0.006,2,0.0014,1.19
+Data Analyst,Cybersecurity,other,4,168,0.0238,2,0.0014,4.76
+Data Analyst,Algorithms,cs,22,168,0.131,134,0.0936,1.4
+Data Analyst,Optimization,analysis,30,168,0.1786,105,0.0733,2.44
+Data Analyst,Big Data,big_data,7,168,0.0417,11,0.0077,5.42
+Data Analyst,Data Science,analysis,44,168,0.2619,430,0.3003,0.87
+Data Analyst,Data Analysis,analysis,81,168,0.4821,92,0.0642,7.5
+Data Analyst,Artificial Intelligence,ml,12,168,0.0714,68,0.0475,1.5
+Data Analyst,Reporting,business,106,168,0.631,20,0.014,45.18
+Data Analyst,Agile,business,17,168,0.1012,1,0.0007,20.24
+Data Analyst,Terraform / IaC,devops,1,168,0.006,6,0.0042,1.19
+Data Analyst,Microsoft Fabric,cloud_data,8,168,0.0476,88,0.0615,0.77
+Data Analyst,Power Query,bi_tool,6,168,0.0357,7,0.0049,7.14
+Data Analyst,SSIS / SSRS,bi_tool,1,168,0.006,2,0.0014,1.19
+Data Analyst,Alteryx,tool,4,168,0.0238,0,0.0,4.76
+Data Engineer,SQL,database,160,194,0.8247,207,0.1446,5.71
+Data Engineer,Python,language,136,194,0.701,96,0.067,10.46
+Data Engineer,R,language,4,194,0.0206,2,0.0014,4.12
+Data Engineer,Java,language,17,194,0.0876,21,0.0147,5.98
+Data Engineer,JavaScript,language,8,194,0.0412,9,0.0063,6.56
+Data Engineer,Scala,language,16,194,0.0825,0,0.0,16.49
+Data Engineer,Excel,tool,13,194,0.067,49,0.0342,1.96
+Data Engineer,Power BI,bi_tool,53,194,0.2732,70,0.0489,5.59
+Data Engineer,Tableau,bi_tool,19,194,0.0979,0,0.0,19.59
+Data Engineer,Looker,bi_tool,9,194,0.0464,0,0.0,9.28
+Data Engineer,Qlik,bi_tool,4,194,0.0206,0,0.0,4.12
+Data Engineer,Data Visualization,analysis,56,194,0.2887,51,0.0356,8.11
+Data Engineer,Statistics,analysis,24,194,0.1237,176,0.1229,1.01
+Data Engineer,Machine Learning,ml,30,194,0.1546,171,0.1194,1.29
+Data Engineer,Deep Learning,ml,6,194,0.0309,42,0.0293,1.05
+Data Engineer,NLP,ml,25,194,0.1289,21,0.0147,8.79
+Data Engineer,Generative AI,ml,26,194,0.134,79,0.0552,2.43
+Data Engineer,MLOps,ml,25,194,0.1289,13,0.0091,14.2
+Data Engineer,Forecasting,analysis,14,194,0.0722,23,0.0161,4.49
+Data Engineer,Data Modeling,engineering,95,194,0.4897,14,0.0098,50.09
+Data Engineer,ETL / ELT,engineering,125,194,0.6443,14,0.0098,65.91
+Data Engineer,Data Warehousing,engineering,83,194,0.4278,21,0.0147,29.17
+Data Engineer,Snowflake,cloud_data,72,194,0.3711,0,0.0,74.23
+Data Engineer,BigQuery,cloud_data,47,194,0.2423,0,0.0,48.45
+Data Engineer,Databricks,cloud_data,89,194,0.4588,39,0.0272,16.84
+Data Engineer,Spark,big_data,78,194,0.4021,15,0.0105,38.38
+Data Engineer,Hadoop,big_data,8,194,0.0412,0,0.0,8.25
+Data Engineer,Kafka,big_data,35,194,0.1804,2,0.0014,36.08
+Data Engineer,Airflow,orchestration,40,194,0.2062,0,0.0,41.24
+Data Engineer,dbt,engineering,64,194,0.3299,0,0.0,65.98
+Data Engineer,Docker,devops,15,194,0.0773,0,0.0,15.46
+Data Engineer,Kubernetes,devops,20,194,0.1031,2,0.0014,20.62
+Data Engineer,Git,devops,61,194,0.3144,42,0.0293,10.72
+Data Engineer,CI/CD,devops,73,194,0.3763,8,0.0056,67.36
+Data Engineer,Linux / Shell,devops,13,194,0.067,7,0.0049,13.4
+Data Engineer,AWS,cloud,82,194,0.4227,0,0.0,84.54
+Data Engineer,Azure,cloud,75,194,0.3866,421,0.294,1.31
+Data Engineer,GCP,cloud,52,194,0.268,0,0.0,53.61
+Data Engineer,NoSQL,database,16,194,0.0825,95,0.0663,1.24
+Data Engineer,Data Governance,governance,111,194,0.5722,20,0.014,40.97
+Data Engineer,Data Cleaning,analysis,11,194,0.0567,5,0.0035,11.34
+Data Engineer,Web Scraping,engineering,1,194,0.0052,0,0.0,1.03
+Data Engineer,APIs,engineering,50,194,0.2577,17,0.0119,21.71
+Data Engineer,Business Analysis,business,95,194,0.4897,6,0.0042,97.94
+Data Engineer,Product Analytics,business,5,194,0.0258,0,0.0,5.15
+Data Engineer,Communication,soft,54,194,0.2784,5,0.0035,55.67
+Data Engineer,SAS / SPSS,tool,2,194,0.0103,13,0.0091,1.14
+Data Engineer,Looker Studio,bi_tool,2,194,0.0103,0,0.0,2.06
+Data Engineer,SQL Window Functions,database,8,194,0.0412,2,0.0014,8.25
+Data Engineer,Graph / Network analysis,analysis,2,194,0.0103,2,0.0014,2.06
+Data Engineer,Cybersecurity,other,8,194,0.0412,2,0.0014,8.25
+Data Engineer,Algorithms,cs,18,194,0.0928,134,0.0936,0.99
+Data Engineer,Optimization,analysis,63,194,0.3247,105,0.0733,4.43
+Data Engineer,Big Data,big_data,15,194,0.0773,11,0.0077,10.07
+Data Engineer,Data Science,analysis,33,194,0.1701,430,0.3003,0.57
+Data Engineer,Data Analysis,analysis,32,194,0.1649,92,0.0642,2.57
+Data Engineer,Artificial Intelligence,ml,12,194,0.0619,68,0.0475,1.3
+Data Engineer,Cloud Computing,cloud,3,194,0.0155,0,0.0,3.09
+Data Engineer,Reporting,business,84,194,0.433,20,0.014,31.0
+Data Engineer,Agile,business,37,194,0.1907,1,0.0007,38.14
+Data Engineer,Terraform / IaC,devops,47,194,0.2423,6,0.0042,48.45
+Data Engineer,Microsoft Fabric,cloud_data,20,194,0.1031,88,0.0615,1.68
+Data Engineer,Power Query,bi_tool,7,194,0.0361,7,0.0049,7.22
+Data Engineer,SSIS / SSRS,bi_tool,5,194,0.0258,2,0.0014,5.15
+Data Engineer,Alteryx,tool,2,194,0.0103,0,0.0,2.06
+Data Scientist,SQL,database,180,330,0.5455,207,0.1446,3.77
+Data Scientist,Python,language,250,330,0.7576,96,0.067,11.3
+Data Scientist,R,language,84,330,0.2545,2,0.0014,50.91
+Data Scientist,Java,language,10,330,0.0303,21,0.0147,2.07
+Data Scientist,JavaScript,language,6,330,0.0182,9,0.0063,2.89
+Data Scientist,Scala,language,9,330,0.0273,0,0.0,5.45
+Data Scientist,Excel,tool,23,330,0.0697,49,0.0342,2.04
+Data Scientist,Power BI,bi_tool,19,330,0.0576,70,0.0489,1.18
+Data Scientist,Tableau,bi_tool,27,330,0.0818,0,0.0,16.36
+Data Scientist,Looker,bi_tool,13,330,0.0394,0,0.0,7.88
+Data Scientist,Qlik,bi_tool,1,330,0.003,0,0.0,0.61
+Data Scientist,Data Visualization,analysis,84,330,0.2545,51,0.0356,7.15
+Data Scientist,Statistics,analysis,241,330,0.7303,176,0.1229,5.94
+Data Scientist,Machine Learning,ml,199,330,0.603,171,0.1194,5.05
+Data Scientist,Deep Learning,ml,75,330,0.2273,42,0.0293,7.75
+Data Scientist,NLP,ml,113,330,0.3424,21,0.0147,23.35
+Data Scientist,Generative AI,ml,51,330,0.1545,79,0.0552,2.8
+Data Scientist,Computer Vision,ml,14,330,0.0424,21,0.0147,2.89
+Data Scientist,MLOps,ml,50,330,0.1515,13,0.0091,16.69
+Data Scientist,Forecasting,analysis,54,330,0.1636,23,0.0161,10.19
+Data Scientist,Data Modeling,engineering,15,330,0.0455,14,0.0098,4.65
+Data Scientist,ETL / ELT,engineering,69,330,0.2091,14,0.0098,21.39
+Data Scientist,Data Warehousing,engineering,15,330,0.0455,21,0.0147,3.1
+Data Scientist,Snowflake,cloud_data,21,330,0.0636,0,0.0,12.73
+Data Scientist,BigQuery,cloud_data,25,330,0.0758,0,0.0,15.15
+Data Scientist,Databricks,cloud_data,43,330,0.1303,39,0.0272,4.78
+Data Scientist,Spark,big_data,49,330,0.1485,15,0.0105,14.18
+Data Scientist,Hadoop,big_data,15,330,0.0455,0,0.0,9.09
+Data Scientist,Kafka,big_data,4,330,0.0121,2,0.0014,2.42
+Data Scientist,Airflow,orchestration,19,330,0.0576,0,0.0,11.52
+Data Scientist,dbt,engineering,17,330,0.0515,0,0.0,10.3
+Data Scientist,Docker,devops,15,330,0.0455,0,0.0,9.09
+Data Scientist,Kubernetes,devops,9,330,0.0273,2,0.0014,5.45
+Data Scientist,Git,devops,47,330,0.1424,42,0.0293,4.86
+Data Scientist,CI/CD,devops,26,330,0.0788,8,0.0056,14.1
+Data Scientist,Linux / Shell,devops,7,330,0.0212,7,0.0049,4.24
+Data Scientist,AWS,cloud,66,330,0.2,0,0.0,40.0
+Data Scientist,Azure,cloud,43,330,0.1303,421,0.294,0.44
+Data Scientist,GCP,cloud,52,330,0.1576,0,0.0,31.52
+Data Scientist,NoSQL,database,13,330,0.0394,95,0.0663,0.59
+Data Scientist,Data Governance,governance,64,330,0.1939,20,0.014,13.89
+Data Scientist,Data Cleaning,analysis,20,330,0.0606,5,0.0035,12.12
+Data Scientist,Web Scraping,engineering,1,330,0.003,0,0.0,0.61
+Data Scientist,APIs,engineering,25,330,0.0758,17,0.0119,6.38
+Data Scientist,Business Analysis,business,161,330,0.4879,6,0.0042,97.58
+Data Scientist,Product Analytics,business,7,330,0.0212,0,0.0,4.24
+Data Scientist,Communication,soft,100,330,0.303,5,0.0035,60.61
+Data Scientist,SAS / SPSS,tool,55,330,0.1667,13,0.0091,18.36
+Data Scientist,Jupyter,tool,10,330,0.0303,3,0.0021,6.06
+Data Scientist,Looker Studio,bi_tool,1,330,0.003,0,0.0,0.61
+Data Scientist,SQL Window Functions,database,1,330,0.003,2,0.0014,0.61
+Data Scientist,Graph / Network analysis,analysis,6,330,0.0182,2,0.0014,3.64
+Data Scientist,Cybersecurity,other,10,330,0.0303,2,0.0014,6.06
+Data Scientist,Algorithms,cs,67,330,0.203,134,0.0936,2.17
+Data Scientist,Optimization,analysis,74,330,0.2242,105,0.0733,3.06
+Data Scientist,Big Data,big_data,15,330,0.0455,11,0.0077,5.92
+Data Scientist,Data Science,analysis,235,330,0.7121,430,0.3003,2.37
+Data Scientist,Data Analysis,analysis,97,330,0.2939,92,0.0642,4.58
+Data Scientist,Artificial Intelligence,ml,32,330,0.097,68,0.0475,2.04
+Data Scientist,Cloud Computing,cloud,2,330,0.0061,0,0.0,1.21
+Data Scientist,Reporting,business,79,330,0.2394,20,0.014,17.14
+Data Scientist,Agile,business,34,330,0.103,1,0.0007,20.61
+Data Scientist,Terraform / IaC,devops,3,330,0.0091,6,0.0042,1.82
+Data Scientist,Alteryx,tool,1,330,0.003,0,0.0,0.61
+ML / AI Engineer,SQL,database,69,233,0.2961,207,0.1446,2.05
+ML / AI Engineer,Python,language,188,233,0.8069,96,0.067,12.04
+ML / AI Engineer,R,language,5,233,0.0215,2,0.0014,4.29
+ML / AI Engineer,Java,language,19,233,0.0815,21,0.0147,5.56
+ML / AI Engineer,JavaScript,language,42,233,0.1803,9,0.0063,28.68
+ML / AI Engineer,Scala,language,10,233,0.0429,0,0.0,8.58
+ML / AI Engineer,Excel,tool,6,233,0.0258,49,0.0342,0.75
+ML / AI Engineer,Power BI,bi_tool,8,233,0.0343,70,0.0489,0.7
+ML / AI Engineer,Tableau,bi_tool,6,233,0.0258,0,0.0,5.15
+ML / AI Engineer,Looker,bi_tool,1,233,0.0043,0,0.0,0.86
+ML / AI Engineer,Data Visualization,analysis,16,233,0.0687,51,0.0356,1.93
+ML / AI Engineer,Statistics,analysis,87,233,0.3734,176,0.1229,3.04
+ML / AI Engineer,Machine Learning,ml,150,233,0.6438,171,0.1194,5.39
+ML / AI Engineer,Deep Learning,ml,80,233,0.3433,42,0.0293,11.71
+ML / AI Engineer,NLP,ml,137,233,0.588,21,0.0147,40.09
+ML / AI Engineer,Generative AI,ml,57,233,0.2446,79,0.0552,4.43
+ML / AI Engineer,Computer Vision,ml,18,233,0.0773,21,0.0147,5.27
+ML / AI Engineer,MLOps,ml,58,233,0.2489,13,0.0091,27.42
+ML / AI Engineer,Forecasting,analysis,27,233,0.1159,23,0.0161,7.21
+ML / AI Engineer,Data Modeling,engineering,13,233,0.0558,14,0.0098,5.71
+ML / AI Engineer,ETL / ELT,engineering,52,233,0.2232,14,0.0098,22.83
+ML / AI Engineer,Data Warehousing,engineering,11,233,0.0472,21,0.0147,3.22
+ML / AI Engineer,Snowflake,cloud_data,21,233,0.0901,0,0.0,18.03
+ML / AI Engineer,BigQuery,cloud_data,10,233,0.0429,0,0.0,8.58
+ML / AI Engineer,Databricks,cloud_data,29,233,0.1245,39,0.0272,4.57
+ML / AI Engineer,Spark,big_data,32,233,0.1373,15,0.0105,13.11
+ML / AI Engineer,Hadoop,big_data,3,233,0.0129,0,0.0,2.58
+ML / AI Engineer,Kafka,big_data,12,233,0.0515,2,0.0014,10.3
+ML / AI Engineer,Airflow,orchestration,16,233,0.0687,0,0.0,13.73
+ML / AI Engineer,dbt,engineering,12,233,0.0515,0,0.0,10.3
+ML / AI Engineer,Docker,devops,42,233,0.1803,0,0.0,36.05
+ML / AI Engineer,Kubernetes,devops,32,233,0.1373,2,0.0014,27.47
+ML / AI Engineer,Git,devops,43,233,0.1845,42,0.0293,6.29
+ML / AI Engineer,CI/CD,devops,57,233,0.2446,8,0.0056,43.79
+ML / AI Engineer,Linux / Shell,devops,13,233,0.0558,7,0.0049,11.16
+ML / AI Engineer,AWS,cloud,76,233,0.3262,0,0.0,65.24
+ML / AI Engineer,Azure,cloud,52,233,0.2232,421,0.294,0.76
+ML / AI Engineer,GCP,cloud,33,233,0.1416,0,0.0,28.33
+ML / AI Engineer,NoSQL,database,8,233,0.0343,95,0.0663,0.52
+ML / AI Engineer,Data Governance,governance,28,233,0.1202,20,0.014,8.6
+ML / AI Engineer,Data Cleaning,analysis,9,233,0.0386,5,0.0035,7.73
+ML / AI Engineer,APIs,engineering,81,233,0.3476,17,0.0119,29.28
+ML / AI Engineer,Business Analysis,business,58,233,0.2489,6,0.0042,49.79
+ML / AI Engineer,Product Analytics,business,1,233,0.0043,0,0.0,0.86
+ML / AI Engineer,Communication,soft,62,233,0.2661,5,0.0035,53.22
+ML / AI Engineer,SAS / SPSS,tool,1,233,0.0043,13,0.0091,0.47
+ML / AI Engineer,Jupyter,tool,6,233,0.0258,3,0.0021,5.15
+ML / AI Engineer,Looker Studio,bi_tool,1,233,0.0043,0,0.0,0.86
+ML / AI Engineer,SQL Window Functions,database,1,233,0.0043,2,0.0014,0.86
+ML / AI Engineer,Graph / Network analysis,analysis,3,233,0.0129,2,0.0014,2.58
+ML / AI Engineer,Cybersecurity,other,7,233,0.03,2,0.0014,6.01
+ML / AI Engineer,Algorithms,cs,38,233,0.1631,134,0.0936,1.74
+ML / AI Engineer,Optimization,analysis,74,233,0.3176,105,0.0733,4.33
+ML / AI Engineer,Big Data,big_data,7,233,0.03,11,0.0077,3.91
+ML / AI Engineer,Data Science,analysis,75,233,0.3219,430,0.3003,1.07
+ML / AI Engineer,Data Analysis,analysis,29,233,0.1245,92,0.0642,1.94
+ML / AI Engineer,Artificial Intelligence,ml,36,233,0.1545,68,0.0475,3.25
+ML / AI Engineer,Cloud Computing,cloud,6,233,0.0258,0,0.0,5.15
+ML / AI Engineer,Reporting,business,23,233,0.0987,20,0.014,7.07
+ML / AI Engineer,Agile,business,16,233,0.0687,1,0.0007,13.73
+ML / AI Engineer,Terraform / IaC,devops,11,233,0.0472,6,0.0042,9.44
+ML / AI Engineer,Microsoft Fabric,cloud_data,2,233,0.0086,88,0.0615,0.14
+ML / AI Engineer,Power Query,bi_tool,1,233,0.0043,7,0.0049,0.86

@@ -1,0 +1,7 @@
+data/raw.db*
+data/warehouse.db
+data/*.log
+data/exports/stg_job.csv
+data/exports/fact_job_skill.csv
+docs-pdf/plan.html
+__pycache__/
