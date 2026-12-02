@@ -186,3 +186,5 @@ for r in w.execute("select source,count(*) from stg_course group by 1"):print('c
 gate('R1 dropped rows with empty title','all',True,json.dumps(DROPPED));w.commit()
 print('dropped',DROPPED)
 print('gates failed',w.execute("select gate,scope,detail from gate_results where passed=0").fetchall())
+
+if w.execute('select count(*) from gate_results where passed=0').fetchone()[0]: sys.exit(2)

@@ -1,5 +1,6 @@
 import sqlite3,os,csv,json
 H=os.path.expanduser('~/skills-gap-pipeline/data');w=sqlite3.connect(H+'/warehouse.db')
+TECH="('database','bi_tool','analysis','ml','engineering','cloud_data','big_data','orchestration','governance','language','tool','cloud','devops')"
 CORE="('database','bi_tool','analysis','ml','engineering','cloud_data','big_data','orchestration','governance')"
 w.executescript(f"""
 drop table if exists mart_skill_gap;drop table if exists mart_skill_gap_role;drop table if exists fact_role_path;drop table if exists mart_course_data;
@@ -25,7 +26,7 @@ create table fact_role_path(role_family text,step int,course_key text,title text
 """)
 roles=[r[0] for r in w.execute("select role_family from stg_job where is_data_job=1 and is_duplicate=0 group by 1 having count(*)>=10")]
 for rf in roles:
-    req=[r for r in w.execute("select skill from mart_skill_gap_role where role_family=? and jobs>=3 and demand_share>=0.08 order by demand_share desc limit 15",(rf,))]
+    req=[r for r in w.execute(f"select skill from mart_skill_gap_role where role_family=? and jobs>=3 and demand_share>=0.08 and family in {TECH} order by demand_share desc limit 15",(rf,))]
     req={r[0] for r in req}
     cs={}
     for k,sk in w.execute("select f.course_key,s.skill from fact_course_skill f join dim_skill s using(skill_id) join mart_course_data m using(course_key)"):
@@ -34,10 +35,20 @@ for rf in roles:
     cov=set();step=0
     while True:
         best=max(cs,key=lambda k:(len(cs[k]-cov),-(meta[k][4] or 9999)),default=None)
-        if best is None or not cs[best]-cov:break
+        if best is None or len(cs[best]-cov)<2:break
         new=cs[best]-cov;cov|=new;step+=1;m=meta[best]
         w.execute("insert into fact_role_path values(?,?,?,?,?,?,?,?,?,?,?)",(rf,step,best,m[1],m[2],m[3],m[4],', '.join(sorted(new)),len(cov),len(req),m[5]))
-w.execute('alter table stg_course add column is_data_course int default 0');w.execute('update stg_course set is_data_course=1 where course_key in (select course_key from mart_course_data)');w.commit()
+w.execute("alter table mart_skill_gap add column is_technical int");w.execute(f"update mart_skill_gap set is_technical=case when family in {TECH} then 1 else 0 end");
+if 'is_data_course' not in [r[1] for r in w.execute('pragma table_info(stg_course)')]:w.execute('alter table stg_course add column is_data_course int default 0')
+w.execute('update stg_course set is_data_course=1 where course_key in (select course_key from mart_course_data)');w.commit()
+import datetime
+HD=os.path.expanduser('~/skills-gap-pipeline/data/history');os.makedirs(HD,exist_ok=True);HF=HD+'/skill_daily.csv'
+today=datetime.date.today().isoformat();old=[]
+if os.path.exists(HF):
+    old=[r for r in csv.reader(open(HF)) if r and r[0]!=today and r[0]!='run_date']
+new=[[today,sk,jobs,dj,ds,c,dc,ss] for sk,jobs,dj,ds,c,dc,ss in w.execute("select skill,jobs,data_jobs,demand_share,courses,data_courses,supply_share from mart_skill_gap")]
+with open(HF,'w',newline='') as f:
+    cw=csv.writer(f);cw.writerow(['run_date','skill','jobs','data_jobs','demand_share','courses','data_courses','supply_share']);cw.writerows(old+new)
 os.makedirs(H+'/exports',exist_ok=True)
 for t in ['dim_source','stg_course','stg_job','dim_skill','fact_job_skill','fact_course_skill','mart_skill_gap','mart_skill_gap_role','fact_role_path','fact_daily_snapshot','gate_results','pipeline_run']:
     cur=w.execute(f"select * from {t}");cols=[c[0] for c in cur.description]

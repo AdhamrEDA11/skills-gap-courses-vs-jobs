@@ -1,5 +1,5 @@
 import markdown,subprocess,glob
-files=sorted(glob.glob('01-analysis-and-design/*.md'))+['02-build-phases/phase_plan_v2.md','02-build-phases/phase_writeups_v2.md','03-data-dictionary.md','02-build-phases/quality_gate_results_v2.md']
+files=sorted(glob.glob('01-analysis-and-design/*.md'))+['02-build-phases/phase_plan_v2.md','02-build-phases/phase_writeups_v2.md','02-build-phases/phase_addendum_v2.md','03-data-dictionary.md','02-build-phases/quality_gate_results_v2.md']
 body=''.join(markdown.markdown(open(f).read(),extensions=['tables','fenced_code']).replace('<h1>','<h1 class="pb">') for f in files)
 css="""body{font-family:'DejaVu Sans',Arial,sans-serif;font-size:10.5pt;color:#1b2a3a;line-height:1.45}
 h1{color:#12355b;font-size:19pt;border-bottom:2px solid #12355b;padding-bottom:4px;page-break-before:always}

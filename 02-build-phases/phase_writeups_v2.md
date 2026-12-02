@@ -20,7 +20,7 @@ Gates G1 rows loaded, G2 no empty title/url, G3 key unique (primary key), G4 no 
 ## Phase 6. Dashboard layer (partly done)
 Static site `site/` populated from the real warehouse (7 pages + sources). `dashboard/measures.dax` and `build-guide.md` for Power BI. The `.pbix` is not built (Power BI Desktop not available here) and the DAX has not been run.
 
-## Phase 7. Schedule (not built yet for v2)
+## Phase 7. Schedule (built, not yet run on GitHub)
 `run_daily.sh` runs the whole chain. GitHub Actions and n8n trigger from v1 can wrap it; not tested for v2.
 
 ## Phase 8. Let it run
