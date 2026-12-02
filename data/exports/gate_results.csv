@@ -3,11 +3,11 @@ run_date,gate,scope,passed,detail
 2026-12-02,G2 no null/empty title or url,mit_ocw,1,
 2026-12-02,G3 no duplicate key,mit_ocw,1,primary key enforced
 2026-12-02,G8 source_name and source_url present,mit_ocw,1,
-2026-12-02,G1 rows loaded > 0,mitx_online,1,478
+2026-12-02,G1 rows loaded > 0,mitx_online,1,482
 2026-12-02,G2 no null/empty title or url,mitx_online,1,
 2026-12-02,G3 no duplicate key,mitx_online,1,primary key enforced
 2026-12-02,G8 source_name and source_url present,mitx_online,1,
-2026-12-02,G1 rows loaded > 0,ms_learn,1,4642
+2026-12-02,G1 rows loaded > 0,ms_learn,1,4637
 2026-12-02,G2 no null/empty title or url,ms_learn,1,
 2026-12-02,G3 no duplicate key,ms_learn,1,primary key enforced
 2026-12-02,G8 source_name and source_url present,ms_learn,1,
@@ -15,11 +15,11 @@ run_date,gate,scope,passed,detail
 2026-12-02,G2 no null/empty title or url,freecodecamp,1,
 2026-12-02,G3 no duplicate key,freecodecamp,1,primary key enforced
 2026-12-02,G8 source_name and source_url present,freecodecamp,1,
-2026-12-02,G1 rows loaded > 0,himalayas,1,3402
+2026-12-02,G1 rows loaded > 0,himalayas,1,5859
 2026-12-02,G2 no null/empty title or url,himalayas,1,
 2026-12-02,G3 no duplicate key,himalayas,1,primary key enforced
 2026-12-02,G8 source_name and source_url present,himalayas,1,
-2026-12-02,G1 rows loaded > 0,arbeitnow,1,5943
+2026-12-02,G1 rows loaded > 0,arbeitnow,1,4971
 2026-12-02,G2 no null/empty title or url,arbeitnow,1,
 2026-12-02,G3 no duplicate key,arbeitnow,1,primary key enforced
 2026-12-02,G8 source_name and source_url present,arbeitnow,1,
@@ -37,11 +37,11 @@ run_date,gate,scope,passed,detail
 2026-12-02,G8 source_name and source_url present,remotive,1,
 2026-12-02,G4 no future posted dates,all,1,
 2026-12-02,G5 salary min<=max,all,1,
-2026-12-02,G6 skill hit rate >= 50% of current postings,himalayas,1,3159/3216
-2026-12-02,G6 skill hit rate >= 50% of current postings,jobicy,1,483/484
+2026-12-02,G6 skill hit rate >= 50% of current postings,himalayas,1,5453/5586
+2026-12-02,G6 skill hit rate >= 50% of current postings,jobicy,1,476/477
 2026-12-02,G6 skill hit rate >= 50% of current postings,remotive,1,14/14
-2026-12-02,G6 skill hit rate >= 50% of current postings,remoteok,1,92/92
-2026-12-02,G6 skill hit rate >= 50% of current postings,arbeitnow,1,4954/5376
-2026-12-02,G7 role families with 30+ postings >= 3 and unclassified < 25%,all,1,14 families; 9.2% unclassified
+2026-12-02,G6 skill hit rate >= 50% of current postings,remoteok,1,90/90
+2026-12-02,G6 skill hit rate >= 50% of current postings,arbeitnow,1,4101/4492
+2026-12-02,G7 role families with 30+ postings >= 3 and unclassified < 25%,all,1,14 families; 7.3% unclassified
 2026-12-02,G9 data dictionary matches warehouse columns,all,1,undocumented: [] unknown: []
 2026-12-02,R1 dropped rows with empty title,all,1,see notebook 02 output
