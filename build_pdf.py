@@ -10,7 +10,7 @@ td{border:1px solid #c9d3de;padding:5px;vertical-align:top}tr:nth-child(even) td
 pre{background:#f3f6fa;border:1px solid #c9d3de;padding:8px;font-size:8.5pt}code{font-size:9pt}
 .title{text-align:center;margin-top:230px}.title h1{border:0;page-break-before:avoid;font-size:30pt}
 .title p{font-size:13pt;color:#445}"""
-title="""<div class='title'><h1>Skills Gap Pipeline</h1><p>What employers ask for vs what free courses teach</p>
+title="""<div class='title'><h1>Data skills gap dashboard</h1><p>Data skills gap: what data jobs ask for vs what free courses teach</p><p>github.com/AdhamrEDA11/data-skills-gap-dashboard | adhamreda11.github.io/data-skills-gap-dashboard</p>
 <p>Analysis, source register, dashboard design and phase plan (v2)</p><p>Prepared 2 December 2026 for Adham Reda</p></div>"""
 open('docs-pdf/plan.html','w').write(f"<html><head><meta charset='utf-8'><style>{css}</style></head><body>{title}{body}</body></html>")
 subprocess.run(['wkhtmltopdf','-q','--footer-center','[page]','--footer-font-size','8','-s','A4','--zoom','1.3','docs-pdf/plan.html','docs-pdf/Skills-Gap-Plan-v2.pdf'])

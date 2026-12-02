@@ -2,7 +2,7 @@
 import sqlite3,json,re,os,sys,datetime,html
 from html.parser import HTMLParser
 import skills
-H=os.path.expanduser('~/skills-gap-pipeline/data')
+H=(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))+'/data')
 raw=sqlite3.connect(H+'/raw.db')
 WH=H+'/warehouse.db'
 if os.path.exists(WH):os.remove(WH)

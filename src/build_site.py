@@ -1,7 +1,7 @@
 import sqlite3,os,html,statistics,json,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import blocks
-R=os.path.expanduser('~/skills-gap-pipeline');w=sqlite3.connect(R+'/data/warehouse.db');O=R+'/site';os.makedirs(O,exist_ok=True)
+R=(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))+'');w=sqlite3.connect(R+'/data/warehouse.db');O=R+'/site';os.makedirs(O,exist_ok=True)
 E=html.escape
 q=lambda s,*a:w.execute(s,a).fetchall()
 one=lambda s,*a:w.execute(s,a).fetchone()[0]
@@ -19,7 +19,7 @@ PAGES=[('index.html','Home'),('p1.html','1 Overview'),('p2.html','2 Skill Demand
 def page(fn,title,body,used):
     nav=''.join(f'<a class="{"on" if f==fn else ""}" href="{f}">{t}</a>' for f,t in PAGES)
     links=' | '.join(f'<a href="{SRCS[s][3]}">{E(SRCS[s][2])}</a> ({E(SRCS[s][4])})' for s in used)
-    open(f'{O}/{fn}','w').write(f"<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'><title>{E(title)}</title><style>{CSS}</style></head><body><header><h1>Skills Gap Pipeline: what employers ask for vs what free courses teach</h1></header><nav>{nav}</nav><main><h1>{E(title)}</h1>{body}<div class='src'><b>Sources on this page:</b> {links}. Data collected {RUN}. Every row in the warehouse keeps its own source name and URL (columns source_name, source_url). <a href='sources.html'>All sources, including blocked ones</a>.</div></main></body></html>")
+    open(f'{O}/{fn}','w').write(f"<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'><title>{E(title)} | Data skills gap: what data jobs ask for vs what free courses teach</title><style>{CSS}</style></head><body><header><h1>Data skills gap: what data jobs ask for vs what free courses teach</h1></header><nav>{nav}</nav><main><h1>{E(title)}</h1>{body}<div class='src'><b>Sources on this page:</b> {links}. Data collected {RUN}. Every row in the warehouse keeps its own source name and URL (columns source_name, source_url). <a href='sources.html'>All sources, including blocked ones</a>. Code and docs: <a href='https://github.com/AdhamrEDA11/data-skills-gap-dashboard'>github.com/AdhamrEDA11/data-skills-gap-dashboard</a>.</div></main></body></html>")
 def bars(items,width=520,color='#1f5f99',fmt=lambda v:f'{v:,}'):
     mx=max([v for _,v in items] or [1]) or 1;h=22*len(items)+4
     s=f'<svg width="{width+230}" height="{h}">'
@@ -145,5 +145,5 @@ b=f"""<p><b>Question:</b> which data skills do employers ask for, how well do fr
 <div class="box"><h3>Headline gaps</h3>{tbl(['Skill','Demand share','Supply share','Gap index'],[(E(a),pct(d),pct(f),g) for a,b_,c,d,e,f,g in tg[:8]])}</div>
 <p>Open the pages in the menu above. Every number comes from the warehouse built from the public APIs listed on the Sources page.</p>{BLOCK}
 <div class="note">Limits: remote-first and European job sources; dictionary skill matching; only {len(set(s[0] for s in snap))} day of history so far.</div>"""
-page('index.html','Skills Gap Pipeline',b,JSRC+CSRC)
+page('index.html','Data skills gap dashboard',b,JSRC+CSRC)
 print('site built',DJ,DC)

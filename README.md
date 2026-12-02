@@ -1,4 +1,8 @@
-# Skills Gap Pipeline
+# Data skills gap dashboard (data-skills-gap-dashboard)
+
+Live site: https://adhamreda11.github.io/data-skills-gap-dashboard/ . Repo: https://github.com/AdhamrEDA11/data-skills-gap-dashboard
+
+Data skills gap: what data jobs ask for vs what free courses teach.
 
 Question: which data skills do employers ask for, how well do free courses cover them, and where is the gap?
 

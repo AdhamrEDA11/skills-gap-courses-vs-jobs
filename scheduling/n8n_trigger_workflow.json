@@ -2,7 +2,7 @@
   "name": "Skills gap pipeline daily trigger",
   "nodes": [
     {"parameters": {"rule": {"interval": [{"field": "cronExpression", "expression": "17 1 * * *"}]}}, "name": "Schedule Trigger", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [240, 300]},
-    {"parameters": {"method": "POST", "url": "https://api.github.com/repos/AdhamrEDA11/skills-gap-pipeline/actions/workflows/daily.yml/dispatches", "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth", "sendBody": true, "specifyBody": "json", "jsonBody": "{\"ref\":\"main\"}", "sendHeaders": true, "headerParameters": {"parameters": [{"name": "Accept", "value": "application/vnd.github+json"}]}}, "name": "Run GitHub workflow", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [480, 300]}
+    {"parameters": {"method": "POST", "url": "https://api.github.com/repos/AdhamrEDA11/data-skills-gap-dashboard/actions/workflows/daily.yml/dispatches", "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth", "sendBody": true, "specifyBody": "json", "jsonBody": "{\"ref\":\"main\"}", "sendHeaders": true, "headerParameters": {"parameters": [{"name": "Accept", "value": "application/vnd.github+json"}]}}, "name": "Run GitHub workflow", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [480, 300]}
   ],
   "connections": {"Schedule Trigger": {"main": [[{"node": "Run GitHub workflow", "type": "main", "index": 0}]]}},
   "settings": {}

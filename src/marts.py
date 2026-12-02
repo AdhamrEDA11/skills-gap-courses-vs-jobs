@@ -1,5 +1,5 @@
 import sqlite3,os,csv,json
-H=os.path.expanduser('~/skills-gap-pipeline/data');w=sqlite3.connect(H+'/warehouse.db')
+H=(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))+'/data');w=sqlite3.connect(H+'/warehouse.db')
 TECH="('database','bi_tool','analysis','ml','engineering','cloud_data','big_data','orchestration','governance','language','tool','cloud','devops')"
 CORE="('database','bi_tool','analysis','ml','engineering','cloud_data','big_data','orchestration','governance')"
 w.executescript(f"""
@@ -42,7 +42,7 @@ w.execute("alter table mart_skill_gap add column is_technical int");w.execute(f"
 if 'is_data_course' not in [r[1] for r in w.execute('pragma table_info(stg_course)')]:w.execute('alter table stg_course add column is_data_course int default 0')
 w.execute('update stg_course set is_data_course=1 where course_key in (select course_key from mart_course_data)');w.commit()
 import datetime
-HD=os.path.expanduser('~/skills-gap-pipeline/data/history');os.makedirs(HD,exist_ok=True);HF=HD+'/skill_daily.csv'
+HD=(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))+'/data/history');os.makedirs(HD,exist_ok=True);HF=HD+'/skill_daily.csv'
 today=datetime.date.today().isoformat();old=[]
 if os.path.exists(HF):
     old=[r for r in csv.reader(open(HF)) if r and r[0]!=today and r[0]!='run_date']

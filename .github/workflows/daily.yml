@@ -26,4 +26,4 @@ jobs:
           git config user.name "daily-refresh"
           git config user.email "actions@users.noreply.github.com"
           git add docs site data/exports data/history 02-build-phases/quality_gate_results_v2.md
-          if git diff --cached --quiet; then echo "no changes"; else git commit -m "Daily refresh $(date -u +%F)"; git push; fi
+          if git diff --cached --quiet; then echo "no changes"; else git commit -m "Daily refresh $(date -u +%F)"; git pull --rebase origin main; git push; fi

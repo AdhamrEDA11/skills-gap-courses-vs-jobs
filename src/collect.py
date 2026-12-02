@@ -1,6 +1,6 @@
 """v2 collectors. Raw JSON stored verbatim in data/raw.db (table raw) + pull_log. Polite: 1.5s/host, stop on 403/429."""
 import sqlite3,json,time,sys,urllib.request,urllib.parse,tarfile,io,os,datetime
-DB=os.path.expanduser('~/skills-gap-pipeline/data/raw.db')
+DB=(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))+'/data/raw.db')
 UA="Mozilla/5.0 (compatible; skills-gap-research/1.0; personal portfolio project)"
 os.makedirs(os.path.dirname(DB),exist_ok=True)
 db=sqlite3.connect(DB,timeout=120);db.execute("pragma journal_mode=wal")

@@ -1,6 +1,6 @@
 import sqlite3,os,sys
-W=os.path.expanduser('~/skills-gap-pipeline/data/warehouse.db')
-sys.path.insert(0,os.path.expanduser('~/skills-gap-pipeline/src'))
+W=(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))+'/data/warehouse.db')
+sys.path.insert(0,(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))+'/src'))
 w=sqlite3.connect(W)
 def test_every_row_has_source():
     for t in('stg_course','stg_job'):
