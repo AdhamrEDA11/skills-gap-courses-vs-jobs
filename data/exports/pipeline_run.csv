@@ -1,10 +1,10 @@
 run_date,source,requests,records_raw,records_clean,status
-2026-12-02,mit_ocw,127,12640,2781,ok
+2026-12-02,mit_ocw,127,12639,2781,ok
 2026-12-02,mitx_online,5,478,478,ok
 2026-12-02,ms_learn,1,4637,4637,ok
 2026-12-02,freecodecamp,103,783,101,ok
-2026-12-02,himalayas,390,7800,5557,"ok,ok"
-2026-12-02,arbeitnow,30,5996,5485,ok
+2026-12-02,himalayas,244,4880,3783,"ok,ok"
+2026-12-02,arbeitnow,0,0,3946,error
 2026-12-02,jobicy,10,500,499,ok
 2026-12-02,remoteok,1,100,99,ok
 2026-12-02,remotive,1,16,16,ok
