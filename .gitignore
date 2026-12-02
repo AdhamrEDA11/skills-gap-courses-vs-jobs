@@ -1,7 +1,9 @@
+# raw API responses and the SQLite warehouse are rebuilt by every run (job API terms do not allow republishing postings)
 data/raw.db*
 data/warehouse.db
-data/*.log
+# job-level exports contain posting text from the job APIs: not published
 data/exports/stg_job.csv
 data/exports/fact_job_skill.csv
-docs-pdf/plan.html
 __pycache__/
+.ipynb_checkpoints/
+data/exports/fact_daily_snapshot.csv

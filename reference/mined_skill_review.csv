@@ -1,0 +1,42 @@
+term,decision,note
+computer science,rejected,"field of study or generic noun, not a skill"
+business administration,rejected,"field of study or generic noun, not a skill"
+software engineering,rejected,"field of study or generic noun, not a skill"
+electrical engineering,rejected,"field of study or generic noun, not a skill"
+mechanical engineering,rejected,"field of study or generic noun, not a skill"
+information technology,rejected,"field of study or generic noun, not a skill"
+human resources,rejected,"field of study or generic noun, not a skill"
+healthcare,rejected,"field of study or generic noun, not a skill"
+finance,rejected,"field of study or generic noun, not a skill"
+marketing,rejected,"field of study or generic noun, not a skill"
+sales,rejected,"field of study or generic noun, not a skill"
+engineering,rejected,"field of study or generic noun, not a skill"
+business,rejected,"field of study or generic noun, not a skill"
+data,rejected,"field of study or generic noun, not a skill"
+design,rejected,"field of study or generic noun, not a skill"
+software,rejected,"field of study or generic noun, not a skill"
+software development,rejected,"field of study or generic noun, not a skill"
+data engineering,rejected,"field of study or generic noun, not a skill"
+infrastructure,rejected,"field of study or generic noun, not a skill"
+cloud infrastructure,rejected,"field of study or generic noun, not a skill"
+automation,rejected,"field of study or generic noun, not a skill"
+designing,rejected,"field of study or generic noun, not a skill"
+developing,rejected,"field of study or generic noun, not a skill"
+building,rejected,"field of study or generic noun, not a skill"
+english,rejected,spoken language requirement; not a skill gap a course catalog fills
+german,rejected,spoken language requirement; not a skill gap a course catalog fills
+dutch,rejected,spoken language requirement; not a skill gap a course catalog fills
+english nice,rejected,spoken language requirement; not a skill gap a course catalog fills
+ai tools,alias added,Generative AI
+relational databases,alias added,SQL
+microsoft office,added,Microsoft Office
+microsoft,alias added,Microsoft Office (only with office/word/powerpoint)
+graphic design,added,Graphic Design
+data annotation,added,Data Annotation
+one,rejected,sentence fragment from the extraction pattern
+some,rejected,sentence fragment from the extraction pattern
+lieu,rejected,sentence fragment from the extraction pattern
+production systems experience,rejected,sentence fragment from the extraction pattern
+scientific libraries strong,rejected,sentence fragment from the extraction pattern
+engineering through coding,rejected,sentence fragment from the extraction pattern
+mathematical modeling signal,rejected,sentence fragment from the extraction pattern

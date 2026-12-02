@@ -1,0 +1,121 @@
+table,column,description
+dim_source,source,"Source id used in every other table (e.g. himalayas, mit_ocw)."
+dim_source,kind,course or job.
+dim_source,source_name,Human-readable source name shown on pages.
+dim_source,source_url,Home page of the source.
+dim_source,license_terms,"Terms that apply to using the data, in short form."
+dim_source,access,"How the data is obtained (public JSON API, open repository)."
+dim_skill,skill_id,"Surrogate key, order of the dictionary file."
+dim_skill,skill,Skill name as shown on pages.
+dim_skill,family,"Skill family (language, web, design, marketing, soft, ...)."
+dim_skill,is_soft_skill,"1 for soft skills, which are flagged and kept apart from technical skills."
+dim_skill,origin,"Where the entry came from: curated_data_v1, curated_market_v2 or mined_reviewed."
+stg_course,course_key,"source:source_id, unique."
+stg_course,source,Source id (foreign key to dim_source).
+stg_course,source_id,Id of the course in its source.
+stg_course,title,"Course title, HTML removed."
+stg_course,description,"Course description, HTML removed."
+stg_course,provider,Offering institution or catalog type.
+stg_course,level,"Level as stated by the source, null if not stated."
+stg_course,duration_hours,"Listed duration in hours, null if not stated."
+stg_course,language,Primary language code if stated.
+stg_course,certificate,Certificate type if stated.
+stg_course,price_usd,Listed price in USD (0 for free).
+stg_course,is_free,"1 if free to take, 0 if not."
+stg_course,rating,Source rating if given.
+stg_course,popularity,Source popularity measure (views) if given.
+stg_course,last_modified,Last-modified date from the source.
+stg_course,year_taught,"Latest year a course run took place, or year of last update."
+stg_course,instructors,"Instructor names, up to 8."
+stg_course,has_prerequisites,1 if the source lists prerequisites.
+stg_course,topics,"Source topic labels, semicolon separated."
+stg_course,source_name,Source name (kept on every row for traceability).
+stg_course,source_url,Link to the course page.
+stg_course,collected_at,Collection date of the run that loaded the row.
+stg_job,job_key,"source:source_id, unique."
+stg_job,source,Source id (foreign key to dim_source).
+stg_job,source_id,Id or slug of the posting in its source.
+stg_job,title,Posting title.
+stg_job,company,Employer name as published.
+stg_job,posted_at,"Publication time (ISO, UTC) from the source."
+stg_job,expires_at,"Expiry time from the source, null if not given."
+stg_job,seniority,"Seniority as stated by the source, null if not stated."
+stg_job,employment_type,"Full time, contract and so on, as stated."
+stg_job,location,Location or location restriction text as published.
+stg_job,region_group,"Europe, North America, Europe + North America, Worldwide or Other / mixed, derived from the location text."
+stg_job,salary_min,"Minimum pay as published, in the posting currency."
+stg_job,salary_max,Maximum pay as published.
+stg_job,currency,Currency code of the salary; no conversion is applied anywhere.
+stg_job,salary_period,"Pay period as published (annual, hourly, ...)."
+stg_job,category,"Source category label (Himalayas parent categories, Jobicy industry, Remotive category)."
+stg_job,tags,"Source tags, semicolon separated."
+stg_job,description,"Posting text, HTML removed."
+stg_job,role_family,One of the 15 role families in reference/role_families.csv.
+stg_job,family_rule,"Rule that set role_family: title:data_role, source_label, title_pattern, tag_pattern or none."
+stg_job,data_role,"Data role (Data Analyst, Data Scientist, Data Engineer, ML / AI Engineer, BI Analyst) from the title, else null."
+stg_job,is_data_job,1 when data_role is set.
+stg_job,in_unfiltered_feed,1 when the posting came from a source or feed collected without a keyword filter; only these are used for hiring volume.
+stg_job,is_duplicate,1 when the same company and title was already loaded from a higher-priority source.
+stg_job,is_active,0 when the posting expiry date has passed.
+stg_job,source_name,Source name.
+stg_job,source_url,Link to the posting.
+stg_job,collected_at,Collection date of the run that loaded the row.
+fact_job_skill,job_key,Posting (stg_job.job_key).
+fact_job_skill,skill_id,Skill (dim_skill.skill_id) mentioned in the posting.
+fact_course_skill,course_key,Course (stg_course.course_key).
+fact_course_skill,skill_id,Skill (dim_skill.skill_id) mentioned in the course.
+fact_daily_snapshot,run_date,Collection day.
+fact_daily_snapshot,entity,job or course.
+fact_daily_snapshot,entity_key,job_key or course_key present that day.
+fact_daily_snapshot,source,Source id.
+fact_family_path,role_family,Role family the path is for.
+fact_family_path,step,Order of the course in the greedy path.
+fact_family_path,course_key,Course (stg_course.course_key).
+fact_family_path,title,Course title.
+fact_family_path,provider,Course provider.
+fact_family_path,level,Course level if stated.
+fact_family_path,hours,Course hours if stated.
+fact_family_path,new_skills,Required skills this course adds that earlier steps did not cover.
+fact_family_path,covered_after,Number of required skills covered after this step.
+fact_family_path,required,Number of required skills for the family.
+fact_family_path,source_url,Link to the course.
+gate_results,run_date,Run day.
+gate_results,gate,"Gate id and name (G1 to G9, R1)."
+gate_results,scope,Source id or all.
+gate_results,passed,"1 passed, 0 failed."
+gate_results,detail,Counts or reason.
+pipeline_run,run_date,Run day.
+pipeline_run,source,Source id.
+pipeline_run,requests,API requests made in the run.
+pipeline_run,records_raw,Records returned by the source.
+pipeline_run,records_clean,Rows loaded into staging.
+pipeline_run,status,Pull status from the collection log.
+mart_skill_gap,skill_id,Skill key.
+mart_skill_gap,skill,Skill name.
+mart_skill_gap,family,Skill family.
+mart_skill_gap,is_soft_skill,1 for soft skills.
+mart_skill_gap,jobs,Current postings mentioning the skill.
+mart_skill_gap,all_jobs,All current postings.
+mart_skill_gap,demand_share,jobs / all_jobs.
+mart_skill_gap,courses,Courses mentioning the skill.
+mart_skill_gap,all_courses,All courses collected.
+mart_skill_gap,supply_share,courses / all_courses.
+mart_skill_gap,gap_index,"demand_share / max(supply_share, 0.005)."
+mart_family_summary,role_family,Role family.
+mart_family_summary,all_jobs,"Current postings in the family, all samples."
+mart_family_summary,feed_jobs,Current postings from unfiltered sources.
+mart_family_summary,feed_share,feed_jobs / feed_jobs of all families.
+mart_family_summary,himalayas_feed_jobs,Postings from the Himalayas unfiltered feed.
+mart_family_summary,himalayas_feed_share,Share of the Himalayas unfiltered feed.
+mart_family_summary,usd_salary_jobs,Postings with an annual USD salary.
+mart_family_skill_gap,role_family,Role family.
+mart_family_skill_gap,skill,Skill name.
+mart_family_skill_gap,skill_family,Skill family.
+mart_family_skill_gap,is_soft_skill,1 for soft skills.
+mart_family_skill_gap,jobs,Postings in the family mentioning the skill.
+mart_family_skill_gap,family_jobs,Current postings in the family.
+mart_family_skill_gap,demand_share,jobs / family_jobs.
+mart_family_skill_gap,courses,Courses mentioning the skill.
+mart_family_skill_gap,supply_share,courses / all courses.
+mart_family_skill_gap,gap_index,"demand_share / max(supply_share, 0.005)."
+mart_family_skill_gap,thin_coverage,1 when fewer than 5 courses mention the skill.

@@ -5,6 +5,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
+  id-token: write
 concurrency:
   group: daily-refresh
   cancel-in-progress: false
@@ -17,13 +19,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Collect, clean, gate, load, build marts and site
-        run: ./run_daily.sh
+          cache: pip
+      - name: Install notebook tools
+        run: pip install -r requirements.txt
+      - name: Run notebooks 01 to 06 (collect, clean, skills, gates, marts, site)
+        run: python pipeline/run.py 1 6
       - name: Tests
-        run: python3 tests/test_pipeline.py
-      - name: Commit refreshed site and aggregates
+        run: python tests/test_pipeline.py
+      - name: Commit refreshed site, notebooks, exports and history
         run: |
           git config user.name "daily-refresh"
           git config user.email "actions@users.noreply.github.com"
-          git add docs site data/exports data/history 02-build-phases/quality_gate_results_v2.md
+          git add site notebooks docs data/exports data/history
           if git diff --cached --quiet; then echo "no changes"; else git commit -m "Daily refresh $(date -u +%F)"; git pull --rebase origin main; git push; fi
+  deploy:
+    needs: refresh
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      pages: write
+      id-token: write
+      contents: read

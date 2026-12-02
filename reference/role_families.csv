@@ -1,0 +1,71 @@
+family,rule_type,pattern
+Software Development,himalayas_parent,Developer
+Data & AI,himalayas_parent,Data Science
+Sales & Business Development,himalayas_parent,Sales
+People & HR,himalayas_parent,Human Resources
+Finance & Accounting,himalayas_parent,Finance
+Marketing & Content,himalayas_parent,Marketing
+Marketing & Content,himalayas_parent,Content Creator
+Customer Support & Success,himalayas_parent,Customer Service
+Operations & Logistics,himalayas_parent,Operations
+Design & Creative,himalayas_parent,Design
+Product & Project Management,himalayas_parent,Product
+Healthcare,himalayas_parent,Healthcare
+Legal & Compliance,himalayas_parent,Legal
+"Hardware, Research & Engineering",himalayas_parent,Hardware Engineer
+"Hardware, Research & Engineering",himalayas_parent,Research & Development
+Education,himalayas_parent,Education
+Marketing & Content,himalayas_parent,Growth
+Operations & Logistics,himalayas_parent,Logistics
+Other / unclassified,himalayas_parent,Management
+Other / unclassified,himalayas_parent,Social Impact
+Software Development,jobicy_industry,Software Engineering
+Software Development,jobicy_industry,DevOps & Infrastructure
+Software Development,jobicy_industry,Cybersecurity
+Software Development,jobicy_industry,QA & Testing
+Design & Creative,jobicy_industry,"Web, UI & UX Design"
+Design & Creative,jobicy_industry,Creative & Design
+Data & AI,jobicy_industry,Data Science & Analytics
+Sales & Business Development,jobicy_industry,Sales
+Sales & Business Development,jobicy_industry,Marketing & Sales
+Sales & Business Development,jobicy_industry,Business Development
+Product & Project Management,jobicy_industry,Product & Operations
+Product & Project Management,jobicy_industry,Project & Program Management
+Customer Support & Success,jobicy_industry,Customer Support & Success
+Customer Support & Success,jobicy_industry,Technical Support
+Finance & Accounting,jobicy_industry,Finance & Accounting
+Legal & Compliance,jobicy_industry,Legal & Compliance
+People & HR,jobicy_industry,HR & Recruiting
+Healthcare,jobicy_industry,Healthcare & Medical
+Education,jobicy_industry,Education & E-learning
+Marketing & Content,jobicy_industry,Content & Editorial
+Marketing & Content,jobicy_industry,SEO
+Operations & Logistics,jobicy_industry,Admin & Virtual Assistance
+Software Development,remotive_category,Software Development
+Software Development,remotive_category,Information Technology
+Customer Support & Success,remotive_category,Customer Service
+Marketing & Content,remotive_category,Marketing
+Sales & Business Development,remotive_category,Sales
+Data & AI,remotive_category,Data and Analytics
+Marketing & Content,remotive_category,Writing
+Product & Project Management,remotive_category,Product
+Design & Creative,remotive_category,Design
+Finance & Accounting,remotive_category,Finance / Legal
+People & HR,remotive_category,Human Resources
+Operations & Logistics,remotive_category,Business
+Software Development,remotive_category,Devops / Sysadmin
+Software Development,remotive_category,Qa
+Data & AI,title_regex,data (analy|scien|engineer|architect)|machine learning|\bml\b|\bai\b|analytics engineer|business intelligence|\bbi\b (analyst|developer)|statistician|data platform
+Software Development,title_regex,software|developer|\bengineer\b.*(backend|front|full|web|mobile|cloud|platform|devops|security|qa|test)|devops|\bsre\b|programmer|frontend|front-end|backend|back-end|full.?stack|ios|android|java\b|python|\.net|react|php|sysadmin|cyber|security engineer|qa engineer|site reliability|entwickler|softwareentwickl|informatiker|it-?administrator|systemadministrator
+Design & Creative,title_regex,designer|\bux\b|\bui\b|graphic|illustrat|animator|art director|creative director|motion|video editor|3d artist
+Marketing & Content,title_regex,marketing|\bseo\b|content (writer|creator|manager|strategist)|copywriter|social media|community manager|brand|editor|journalist|\bpr\b|communications|redakt|werbe|grafik|texter
+Sales & Business Development,title_regex,sales|account executive|business development|\bsdr\b|\bbdr\b|account manager|partnerships?|revenue|verk[aä]ufer|vertrieb|au[sß]endienst|verkauf|berater im|account (director|development|management)|commercial
+Customer Support & Success,title_regex,customer (support|service|success|care|experience)|support (agent|specialist|engineer)|help ?desk|call cent|technical support|client services|kundenservice|kundenberat|kundenbetreu|kundendienst
+Finance & Accounting,title_regex,accountant|accounting|finance|financial|controller|bookkeep|payroll|\btax\b|auditor|treasury|fp&a|credit|underwrit|bank|kaufm|kauffrau|buchhalt|steuer|lohn|bilanz|finanz|controlling
+People & HR,title_regex,recruit|talent|human resources|\bhr\b|people (ops|partner|operations)|hrbp|personal(ref|ber|sach|ent)|personaldienst
+Legal & Compliance,title_regex,legal|lawyer|counsel|paralegal|attorney|compliance|privacy|regulatory|rechts|jurist|datenschutz
+Healthcare,title_regex,nurse|physician|clinical|medical|health|therap|pharma|dental|care ?giver|doctor|patient|pflege|arzt|[aä]rztin|medizin|therapeut|krankenschwester|altenpfleg|apothek|zahn|kranken
+Education,title_regex,teacher|tutor|instructor|educat|lecturer|professor|curriculum|trainer|lehrer|erzieher|ausbild|p[aä]dagog|dozent|sozialp[aä]dagog
+Product & Project Management,title_regex,product (manager|owner|lead)|project manager|program manager|scrum|delivery manager|product operations
+Operations & Logistics,title_regex,operations|logistics|supply chain|warehouse|procurement|dispatcher|coordinator|administrat|assistant|office manager|driver|facility|buyer|planner|lager|logistik|fahrer|disponent|produktion|helfer|reinigung|k[uü]che|koch\b|gastro|kellner|hausmeister|mitarbeiter|kommissionier|service ?kraft|empfang|sachbearbeiter
+"Hardware, Research & Engineering",title_regex,mechanical|electrical|hardware|embedded|civil engineer|chemical|manufactur|technician|scientist|research(er)?\b|laborator|construction|quality engineer|process engineer|monteur|elektr|mechatronik|techniker|ingenieur|handwerk|schlosser|maschinen|bauleiter|schwei[sß]|tischler|installateur|anlagen|engineer|engineering|architect

@@ -1,19 +1,49 @@
-# Data skills gap dashboard (data-skills-gap-dashboard)
+# Skills Gap: Courses vs Jobs
 
-Live site: https://adhamreda11.github.io/data-skills-gap-dashboard/ . Repo: https://github.com/AdhamrEDA11/data-skills-gap-dashboard
+What jobs across the market ask for, against what free online courses teach, per role family.
 
-Data skills gap: what data jobs ask for vs what free courses teach.
+- Live site: https://adhamreda11.github.io/skills-gap-courses-vs-jobs/
+- Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs
 
-Question: which data skills do employers ask for, how well do free courses cover them, and where is the gap?
+The data is one slice of the market (remote-first and European job APIs, technical-heavy free catalogs). Limits are stated on every page and in `docs/analysis-design/01_target_question.md`. Every fact keeps its source name and URL. Nothing is invented, estimated or currency-converted.
 
-- `01-analysis-and-design/`: target question, source register (allowed and blocked), 7 dashboard pages, architecture
-- `02-build-phases/`: phase plan, phase write-ups, quality gate results
-- `03-data-dictionary.md`: tables, columns, cleaning rules
-- `src/`: collectors, cleaner/loader, skill dictionary, marts, site builder
-- `data/`: raw.db (verbatim API responses), warehouse.db (SQLite), exports/ (CSVs for Power BI)
-- `dashboard/`: DAX measures and Power BI build guide (not run in Power BI Desktop)
-- `site/`: static website (open `site/index.html`, or publish the folder with GitHub Pages)
-- `docs-pdf/`: the plan as PDF
+## Folder map
+```
+README.md
+requirements.txt            pandas, nbformat, nbclient, ipykernel
+pipeline/run.py             thin entry point: runs the notebooks in order (what automation calls)
+notebooks/                  the pipeline logic, numbered, with outputs
+  01_collect  02_clean_load  03_skills  04_quality_gates  05_marts  06_site_and_docs
+sql/
+  schema/                   tables (raw, dimensions, staging, facts, operations)
+  views/                    v_job_current, v_job_skill, v_course_skill
+  marts/                    mart_skill_gap, mart_family_summary, mart_family_skill_gap
+reference/                  skill_dictionary.csv, role_families.csv, mined_skill_review.csv, column_descriptions.csv
+data/
+  exports/                  CSVs for Power BI (job-level files are not published)
+  history/                  skill_daily.csv, one set of rows per run
+site/                       the one static site (GitHub Pages deploys this folder)
+dashboard/                  measures.dax, build-guide.md (Power BI, not run in Desktop)
+docs/
+  analysis-design/          target question, source register, 7 pages, architecture
+  phases/                   phase plan, write-ups, quality gate results
+  model.md                  tables, relationships, definitions
+  data-dictionary.md        generated from the real columns
+  Skills-Gap-Plan.pdf       the plan as PDF
+poster/                     poster.html, .png, .pdf
+scheduling/                 automation notes, optional n8n trigger
+tests/                      test_pipeline.py
+.github/workflows/          daily.yml (refresh), pages.yml (deploy)
+```
+`data/raw.db` and `data/warehouse.db` are rebuilt by every run and git-ignored, because the job APIs do not allow republishing postings.
 
-Run everything: `./run_daily.sh`. Tests: `python3 tests/test_pipeline.py`.
-Every row keeps `source_name` and `source_url`. Job data comes from Himalayas, Arbeitnow, Jobicy, Remote OK and Remotive; follow each one's attribution terms (see site/sources.html). No data is invented or estimated; blanks stay blank.
+## Notebooks and automation
+The logic lives in the notebooks, one per stage, with markdown before each step and real outputs saved. `pipeline/run.py` executes them in order with nbclient (`python pipeline/run.py` for all, `python pipeline/run.py 3 5` for a range). The GitHub Actions workflow `daily.yml` runs that entry point every day at 01:17 UTC with no one at the keyboard, then the tests, then commits the refreshed notebooks, site, exports and history, then `pages.yml` publishes `site/`. A failed quality gate raises inside notebook 04, so the run stops before anything is published.
+
+## Run it
+```
+pip install -r requirements.txt
+python pipeline/run.py       # about 15 to 30 min: collection is rate-limited
+python tests/test_pipeline.py
+```
+Job data comes from Himalayas, Arbeitnow, Jobicy, Remote OK and Remotive; follow each one's attribution terms (see site/sources.html).

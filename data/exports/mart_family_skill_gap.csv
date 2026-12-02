@@ -1,0 +1,2144 @@
+role_family,skill,skill_family,is_soft_skill,jobs,family_jobs,demand_share,courses,supply_share,gap_index,thin_coverage
+Customer Support & Success,SQL,database,0,23,480,0.0479,213,0.0266,1.8,0
+Customer Support & Success,Python,language,0,11,480,0.0229,96,0.012,1.91,0
+Customer Support & Success,Java,language,0,2,480,0.0042,40,0.005,0.83,0
+Customer Support & Success,JavaScript,language,0,9,480,0.0188,58,0.0073,2.59,0
+Customer Support & Success,Excel,tool,0,71,480,0.1479,49,0.0061,24.14,0
+Customer Support & Success,Power BI,bi_tool,0,8,480,0.0167,70,0.0088,1.9,0
+Customer Support & Success,Tableau,bi_tool,0,6,480,0.0125,0,0.0,2.5,1
+Customer Support & Success,Looker,bi_tool,0,6,480,0.0125,0,0.0,2.5,1
+Customer Support & Success,Data Visualization,analysis,0,24,480,0.05,51,0.0064,7.84,0
+Customer Support & Success,Statistics,analysis,0,4,480,0.0083,176,0.022,0.38,0
+Customer Support & Success,Machine Learning,ml,0,6,480,0.0125,171,0.0214,0.58,0
+Customer Support & Success,NLP,ml,0,8,480,0.0167,21,0.0026,3.33,0
+Customer Support & Success,Generative AI,ml,0,44,480,0.0917,103,0.0129,7.12,0
+Customer Support & Success,Computer Vision,ml,0,2,480,0.0042,21,0.0026,0.83,0
+Customer Support & Success,Forecasting,analysis,0,14,480,0.0292,23,0.0029,5.83,0
+Customer Support & Success,ETL / ELT,engineering,0,1,480,0.0021,14,0.0018,0.42,0
+Customer Support & Success,Snowflake,cloud_data,0,4,480,0.0083,0,0.0,1.67,1
+Customer Support & Success,BigQuery,cloud_data,0,1,480,0.0021,0,0.0,0.42,1
+Customer Support & Success,Databricks,cloud_data,0,1,480,0.0021,39,0.0049,0.42,0
+Customer Support & Success,Spark,big_data,0,1,480,0.0021,15,0.0019,0.42,0
+Customer Support & Success,Hadoop,big_data,0,1,480,0.0021,0,0.0,0.42,1
+Customer Support & Success,Kafka,big_data,0,1,480,0.0021,2,0.0003,0.42,1
+Customer Support & Success,Docker,devops,0,2,480,0.0042,10,0.0013,0.83,0
+Customer Support & Success,Kubernetes,devops,0,4,480,0.0083,39,0.0049,1.67,0
+Customer Support & Success,Git,devops,0,7,480,0.0146,253,0.0316,0.46,0
+Customer Support & Success,CI/CD,devops,0,3,480,0.0063,30,0.0038,1.25,0
+Customer Support & Success,Linux / Shell,devops,0,16,480,0.0333,28,0.0035,6.67,0
+Customer Support & Success,AWS,cloud,0,6,480,0.0125,1,0.0001,2.5,1
+Customer Support & Success,Azure,cloud,0,10,480,0.0208,1605,0.2007,0.1,0
+Customer Support & Success,GCP,cloud,0,2,480,0.0042,1,0.0001,0.83,1
+Customer Support & Success,NoSQL,database,0,1,480,0.0021,95,0.0119,0.18,0
+Customer Support & Success,Data Governance,governance,0,1,480,0.0021,20,0.0025,0.42,0
+Customer Support & Success,APIs,engineering,0,30,480,0.0625,80,0.01,6.25,0
+Customer Support & Success,Business Analysis,business,0,2,480,0.0042,2,0.0003,0.83,1
+Customer Support & Success,Communication,soft,1,147,480,0.3063,41,0.0051,59.73,0
+Customer Support & Success,SAS / SPSS,tool,0,1,480,0.0021,25,0.0031,0.42,0
+Customer Support & Success,Looker Studio,bi_tool,0,1,480,0.0021,0,0.0,0.42,1
+Customer Support & Success,Cybersecurity,other,0,19,480,0.0396,46,0.0058,6.88,0
+Customer Support & Success,Algorithms,cs,0,1,480,0.0021,168,0.021,0.1,0
+Customer Support & Success,Data Science,analysis,0,1,480,0.0021,430,0.0538,0.04,0
+Customer Support & Success,Data Analysis,analysis,0,19,480,0.0396,92,0.0115,3.44,0
+Customer Support & Success,Artificial Intelligence,ml,0,20,480,0.0417,68,0.0085,4.9,0
+Customer Support & Success,Reporting,business,0,1,480,0.0021,7,0.0009,0.42,0
+Customer Support & Success,Agile,business,0,10,480,0.0208,4,0.0005,4.17,1
+Customer Support & Success,Terraform / IaC,devops,0,1,480,0.0021,15,0.0019,0.42,0
+Customer Support & Success,Power Query,bi_tool,0,1,480,0.0021,7,0.0009,0.42,0
+Customer Support & Success,React,web,0,4,480,0.0083,4,0.0005,1.67,1
+Customer Support & Success,Angular,web,0,1,480,0.0021,9,0.0011,0.42,0
+Customer Support & Success,Vue,web,0,6,480,0.0125,1,0.0001,2.5,1
+Customer Support & Success,HTML / CSS,web,0,11,480,0.0229,30,0.0038,4.58,0
+Customer Support & Success,TypeScript,language,0,1,480,0.0021,7,0.0009,0.42,0
+Customer Support & Success,Node.js,web,0,2,480,0.0042,3,0.0004,0.83,1
+Customer Support & Success,PHP,language,0,3,480,0.0063,0,0.0,1.25,1
+Customer Support & Success,Ruby,language,0,1,480,0.0021,0,0.0,0.42,1
+Customer Support & Success,C / C++,language,0,1,480,0.0021,10,0.0013,0.42,0
+Customer Support & Success,C#,language,0,4,480,0.0083,120,0.015,0.56,0
+Customer Support & Success,iOS,mobile,0,5,480,0.0104,7,0.0009,2.08,0
+Customer Support & Success,Android,mobile,0,5,480,0.0104,5,0.0006,2.08,0
+Customer Support & Success,Microservices,web,0,2,480,0.0042,11,0.0014,0.83,0
+Customer Support & Success,System Design,cs,0,4,480,0.0083,29,0.0036,1.67,0
+Customer Support & Success,Testing / QA,engineering,0,24,480,0.05,10,0.0013,10.0,0
+Customer Support & Success,Code Review,engineering,0,1,480,0.0021,15,0.0019,0.42,0
+Customer Support & Success,Blockchain,engineering,0,2,480,0.0042,5,0.0006,0.83,0
+Customer Support & Success,Game Development,engineering,0,1,480,0.0021,2,0.0003,0.42,1
+Customer Support & Success,Monitoring / Observability,devops,0,7,480,0.0146,13,0.0016,2.92,0
+Customer Support & Success,Jenkins / GitHub Actions,devops,0,3,480,0.0063,38,0.0048,1.25,0
+Customer Support & Success,Networking,devops,0,12,480,0.025,54,0.0068,3.7,0
+Customer Support & Success,Site Reliability,devops,0,16,480,0.0333,16,0.002,6.67,0
+Customer Support & Success,Information Security,security,0,9,480,0.0188,71,0.0089,2.11,0
+Customer Support & Success,Identity / Access Management,security,0,10,480,0.0208,29,0.0036,4.17,0
+Customer Support & Success,Adobe Creative Suite,design,0,1,480,0.0021,3,0.0004,0.42,1
+Customer Support & Success,UX Research,design,0,2,480,0.0042,0,0.0,0.83,1
+Customer Support & Success,UI Design,design,0,1,480,0.0021,2,0.0003,0.42,1
+Customer Support & Success,Branding,design,0,2,480,0.0042,8,0.001,0.83,0
+Customer Support & Success,3D / CAD,design,0,5,480,0.0104,10,0.0013,2.08,0
+Customer Support & Success,Accessibility,design,0,13,480,0.0271,46,0.0058,4.71,0
+Customer Support & Success,SEO,marketing,0,3,480,0.0063,0,0.0,1.25,1
+Customer Support & Success,SEM / Paid Ads,marketing,0,4,480,0.0083,0,0.0,1.67,1
+Customer Support & Success,Content Marketing,marketing,0,7,480,0.0146,4,0.0005,2.92,1
+Customer Support & Success,Social Media,marketing,0,27,480,0.0563,6,0.0008,11.25,0
+Customer Support & Success,Email Marketing,marketing,0,1,480,0.0021,1,0.0001,0.42,1
+Customer Support & Success,Marketing Automation,marketing,0,17,480,0.0354,1,0.0001,7.08,1
+Customer Support & Success,Google Analytics,marketing,0,2,480,0.0042,1,0.0001,0.83,1
+Customer Support & Success,Growth Marketing,marketing,0,7,480,0.0146,0,0.0,2.92,1
+Customer Support & Success,Brand Strategy,marketing,0,14,480,0.0292,9,0.0011,5.83,0
+Customer Support & Success,Market Research,marketing,0,17,480,0.0354,31,0.0039,7.08,0
+Customer Support & Success,Public Relations,marketing,0,1,480,0.0021,0,0.0,0.42,1
+Customer Support & Success,Community Management,marketing,0,5,480,0.0104,0,0.0,2.08,1
+Customer Support & Success,E-commerce,marketing,0,25,480,0.0521,17,0.0021,10.42,0
+Customer Support & Success,Affiliate / Influencer,marketing,0,1,480,0.0021,0,0.0,0.42,1
+Customer Support & Success,Technical Writing,writing,0,8,480,0.0167,4,0.0005,3.33,1
+Customer Support & Success,Editing / Proofreading,writing,0,1,480,0.0021,12,0.0015,0.42,0
+Customer Support & Success,Translation / Localization,writing,0,4,480,0.0083,33,0.0041,1.67,0
+Customer Support & Success,CRM,sales,0,132,480,0.275,7,0.0009,55.0,0
+Customer Support & Success,Lead Generation / Prospecting,sales,0,20,480,0.0417,15,0.0019,8.33,0
+Customer Support & Success,Negotiation / Closing,sales,0,27,480,0.0563,28,0.0035,11.25,0
+Customer Support & Success,Account Management,sales,0,146,480,0.3042,15,0.0019,60.83,0
+Customer Support & Success,B2B / SaaS Sales,sales,0,7,480,0.0146,0,0.0,2.92,1
+Customer Support & Success,Sales Operations,sales,0,8,480,0.0167,0,0.0,3.33,1
+Customer Support & Success,Partnerships,sales,0,18,480,0.0375,0,0.0,7.5,1
+Customer Support & Success,Customer Support,support,0,292,480,0.6083,58,0.0073,83.88,0
+Customer Support & Success,Customer Success,support,0,182,480,0.3792,2,0.0003,75.83,1
+Customer Support & Success,Technical Support,support,0,96,480,0.2,31,0.0039,40.0,0
+Customer Support & Success,Live Chat / Phone Support,support,0,58,480,0.1208,41,0.0051,23.57,0
+Customer Support & Success,Windows / Active Directory,support,0,30,480,0.0625,384,0.048,1.3,0
+Customer Support & Success,Accounting,finance,0,14,480,0.0292,274,0.0343,0.85,0
+Customer Support & Success,Financial Modeling,finance,0,3,480,0.0063,17,0.0021,1.25,0
+Customer Support & Success,Financial Reporting,finance,0,8,480,0.0167,53,0.0066,2.51,0
+Customer Support & Success,Tax,finance,0,10,480,0.0208,22,0.0028,4.17,0
+Customer Support & Success,ERP / Finance Systems,finance,0,35,480,0.0729,63,0.0079,9.26,0
+Customer Support & Success,Risk / Investment,finance,0,15,480,0.0313,33,0.0041,6.25,0
+Customer Support & Success,Fintech / Payments,finance,0,18,480,0.0375,7,0.0009,7.5,0
+Customer Support & Success,Product Management,product,0,17,480,0.0354,4,0.0005,7.08,1
+Customer Support & Success,Jira / Confluence,product,0,24,480,0.05,13,0.0016,10.0,0
+Customer Support & Success,Project Management,ops,0,52,480,0.1083,26,0.0033,21.67,0
+Customer Support & Success,Process Improvement,ops,0,56,480,0.1167,11,0.0014,23.33,0
+Customer Support & Success,Supply Chain / Logistics,ops,0,42,480,0.0875,174,0.0218,4.02,0
+Customer Support & Success,Operations Management,ops,0,32,480,0.0667,24,0.003,13.33,0
+Customer Support & Success,Budget / Vendor Contracts,ops,0,2,480,0.0042,1,0.0001,0.83,1
+Customer Support & Success,Quality / Compliance Ops,ops,0,6,480,0.0125,10,0.0013,2.5,0
+Customer Support & Success,Administrative / Office,ops,0,38,480,0.0792,30,0.0038,15.83,0
+Customer Support & Success,Google Workspace,ops,0,35,480,0.0729,0,0.0,14.58,1
+Customer Support & Success,Recruiting,hr,0,32,480,0.0667,0,0.0,13.33,1
+Customer Support & Success,HR Operations,hr,0,4,480,0.0083,0,0.0,1.67,1
+Customer Support & Success,Learning & Development,hr,0,27,480,0.0563,95,0.0119,4.74,0
+Customer Support & Success,Contract Law,legal,0,4,480,0.0083,3,0.0004,1.67,1
+Customer Support & Success,Privacy / GDPR,legal,0,5,480,0.0104,2,0.0003,2.08,1
+Customer Support & Success,Intellectual Property,legal,0,2,480,0.0042,22,0.0028,0.83,0
+Customer Support & Success,Regulatory Compliance,legal,0,5,480,0.0104,10,0.0013,2.08,0
+Customer Support & Success,Clinical / Patient Care,health,0,19,480,0.0396,12,0.0015,7.92,0
+Customer Support & Success,Therapy / Counseling,health,0,22,480,0.0458,75,0.0094,4.89,0
+Customer Support & Success,Pharma / Biotech,health,0,16,480,0.0333,130,0.0163,2.05,0
+Customer Support & Success,Teaching,education,0,13,480,0.0271,242,0.0303,0.89,0
+Customer Support & Success,EdTech,education,0,9,480,0.0188,2,0.0003,3.75,1
+Customer Support & Success,Leadership,soft,1,125,480,0.2604,138,0.0173,15.09,0
+Customer Support & Success,Collaboration,soft,1,203,480,0.4229,226,0.0283,14.96,0
+Customer Support & Success,Problem Solving,soft,1,109,480,0.2271,49,0.0061,37.06,0
+Customer Support & Success,Time Management,soft,1,122,480,0.2542,9,0.0011,50.83,0
+Customer Support & Success,Written / Verbal Communication,soft,1,132,480,0.275,13,0.0016,55.0,0
+Customer Support & Success,Adaptability / Self-starter,soft,1,90,480,0.1875,1,0.0001,37.5,1
+Customer Support & Success,Languages (spoken),soft,1,31,480,0.0646,5,0.0006,12.92,0
+Customer Support & Success,Microsoft Office,tool,0,73,480,0.1521,58,0.0073,20.97,0
+Data & AI,SQL,database,0,343,1064,0.3224,213,0.0266,12.1,0
+Data & AI,Python,language,0,487,1064,0.4577,96,0.012,38.13,0
+Data & AI,R,language,0,40,1064,0.0376,2,0.0003,7.52,1
+Data & AI,Java,language,0,44,1064,0.0414,40,0.005,8.27,0
+Data & AI,JavaScript,language,0,81,1064,0.0761,58,0.0073,10.5,0
+Data & AI,Scala,language,0,19,1064,0.0179,0,0.0,3.57,1
+Data & AI,Excel,tool,0,119,1064,0.1118,49,0.0061,18.25,0
+Data & AI,Power BI,bi_tool,0,86,1064,0.0808,70,0.0088,9.23,0
+Data & AI,Tableau,bi_tool,0,52,1064,0.0489,0,0.0,9.77,1
+Data & AI,Looker,bi_tool,0,30,1064,0.0282,0,0.0,5.64,1
+Data & AI,Qlik,bi_tool,0,3,1064,0.0028,0,0.0,0.56,1
+Data & AI,Data Visualization,analysis,0,164,1064,0.1541,51,0.0064,24.17,0
+Data & AI,Statistics,analysis,0,215,1064,0.2021,176,0.022,9.18,0
+Data & AI,Machine Learning,ml,0,265,1064,0.2491,171,0.0214,11.65,0
+Data & AI,Deep Learning,ml,0,114,1064,0.1071,42,0.0053,20.4,0
+Data & AI,NLP,ml,0,315,1064,0.2961,21,0.0026,59.21,0
+Data & AI,Generative AI,ml,0,256,1064,0.2406,103,0.0129,18.68,0
+Data & AI,Computer Vision,ml,0,29,1064,0.0273,21,0.0026,5.45,0
+Data & AI,MLOps,ml,0,91,1064,0.0855,13,0.0016,17.11,0
+Data & AI,Forecasting,analysis,0,60,1064,0.0564,23,0.0029,11.28,0
+Data & AI,Data Modeling,engineering,0,92,1064,0.0865,14,0.0018,17.29,0
+Data & AI,ETL / ELT,engineering,0,171,1064,0.1607,14,0.0018,32.14,0
+Data & AI,Data Warehousing,engineering,0,72,1064,0.0677,21,0.0026,13.53,0
+Data & AI,Snowflake,cloud_data,0,78,1064,0.0733,0,0.0,14.66,1
+Data & AI,BigQuery,cloud_data,0,50,1064,0.047,0,0.0,9.4,1
+Data & AI,Databricks,cloud_data,0,107,1064,0.1006,39,0.0049,20.11,0
+Data & AI,Spark,big_data,0,84,1064,0.0789,15,0.0019,15.79,0
+Data & AI,Hadoop,big_data,0,11,1064,0.0103,0,0.0,2.07,1
+Data & AI,Kafka,big_data,0,35,1064,0.0329,2,0.0003,6.58,1
+Data & AI,Airflow,orchestration,0,51,1064,0.0479,0,0.0,9.59,1
+Data & AI,dbt,engineering,0,67,1064,0.063,0,0.0,12.59,1
+Data & AI,Docker,devops,0,68,1064,0.0639,10,0.0013,12.78,0
+Data & AI,Kubernetes,devops,0,66,1064,0.062,39,0.0049,12.41,0
+Data & AI,Git,devops,0,130,1064,0.1222,253,0.0316,3.86,0
+Data & AI,CI/CD,devops,0,128,1064,0.1203,30,0.0038,24.06,0
+Data & AI,Linux / Shell,devops,0,43,1064,0.0404,28,0.0035,8.08,0
+Data & AI,AWS,cloud,0,171,1064,0.1607,1,0.0001,32.14,1
+Data & AI,Azure,cloud,0,142,1064,0.1335,1605,0.2007,0.66,0
+Data & AI,GCP,cloud,0,93,1064,0.0874,1,0.0001,17.48,1
+Data & AI,NoSQL,database,0,27,1064,0.0254,95,0.0119,2.14,0
+Data & AI,Data Governance,governance,0,167,1064,0.157,20,0.0025,31.39,0
+Data & AI,Data Cleaning,analysis,0,29,1064,0.0273,5,0.0006,5.45,0
+Data & AI,Web Scraping,engineering,0,1,1064,0.0009,0,0.0,0.19,1
+Data & AI,APIs,engineering,0,210,1064,0.1974,80,0.01,19.73,0
+Data & AI,Business Analysis,business,0,33,1064,0.031,2,0.0003,6.2,1
+Data & AI,Product Analytics,business,0,16,1064,0.015,0,0.0,3.01,1
+Data & AI,Communication,soft,1,233,1064,0.219,41,0.0051,42.71,0
+Data & AI,SAS / SPSS,tool,0,21,1064,0.0197,25,0.0031,3.95,0
+Data & AI,Jupyter,tool,0,12,1064,0.0113,3,0.0004,2.26,1
+Data & AI,Looker Studio,bi_tool,0,6,1064,0.0056,0,0.0,1.13,1
+Data & AI,SQL Window Functions,database,0,4,1064,0.0038,2,0.0003,0.75,1
+Data & AI,Graph / Network analysis,analysis,0,4,1064,0.0038,2,0.0003,0.75,1
+Data & AI,Cybersecurity,other,0,22,1064,0.0207,46,0.0058,3.59,0
+Data & AI,Algorithms,cs,0,99,1064,0.093,168,0.021,4.43,0
+Data & AI,Optimization,analysis,0,16,1064,0.015,23,0.0029,3.01,0
+Data & AI,Big Data,big_data,0,20,1064,0.0188,11,0.0014,3.76,0
+Data & AI,Data Science,analysis,0,213,1064,0.2002,430,0.0538,3.72,0
+Data & AI,Data Analysis,analysis,0,149,1064,0.14,92,0.0115,12.17,0
+Data & AI,Artificial Intelligence,ml,0,74,1064,0.0695,68,0.0085,8.18,0
+Data & AI,Cloud Computing,cloud,0,5,1064,0.0047,6,0.0008,0.94,0
+Data & AI,Reporting,business,0,33,1064,0.031,7,0.0009,6.2,0
+Data & AI,Agile,business,0,75,1064,0.0705,4,0.0005,14.1,1
+Data & AI,Terraform / IaC,devops,0,67,1064,0.063,15,0.0019,12.59,0
+Data & AI,Microsoft Fabric,cloud_data,0,15,1064,0.0141,88,0.011,1.28,0
+Data & AI,Power Query,bi_tool,0,17,1064,0.016,7,0.0009,3.2,0
+Data & AI,SSIS / SSRS,bi_tool,0,3,1064,0.0028,2,0.0003,0.56,1
+Data & AI,Alteryx,tool,0,4,1064,0.0038,0,0.0,0.75,1
+Data & AI,React,web,0,33,1064,0.031,4,0.0005,6.2,1
+Data & AI,Angular,web,0,5,1064,0.0047,9,0.0011,0.94,0
+Data & AI,Vue,web,0,10,1064,0.0094,1,0.0001,1.88,1
+Data & AI,HTML / CSS,web,0,9,1064,0.0085,30,0.0038,1.69,0
+Data & AI,TypeScript,language,0,64,1064,0.0602,7,0.0009,12.03,0
+Data & AI,Node.js,web,0,13,1064,0.0122,3,0.0004,2.44,1
+Data & AI,PHP,language,0,5,1064,0.0047,0,0.0,0.94,1
+Data & AI,Ruby,language,0,11,1064,0.0103,0,0.0,2.07,1
+Data & AI,Go,language,0,1,1064,0.0009,0,0.0,0.19,1
+Data & AI,Rust,language,0,9,1064,0.0085,0,0.0,1.69,1
+Data & AI,C / C++,language,0,30,1064,0.0282,10,0.0013,5.64,0
+Data & AI,C#,language,0,13,1064,0.0122,120,0.015,0.81,0
+Data & AI,Kotlin,language,0,7,1064,0.0066,0,0.0,1.32,1
+Data & AI,Swift,language,0,4,1064,0.0038,2,0.0003,0.75,1
+Data & AI,iOS,mobile,0,17,1064,0.016,7,0.0009,3.2,0
+Data & AI,Android,mobile,0,17,1064,0.016,5,0.0006,3.2,0
+Data & AI,React Native / Flutter,mobile,0,3,1064,0.0028,0,0.0,0.56,1
+Data & AI,GraphQL,web,0,7,1064,0.0066,2,0.0003,1.32,1
+Data & AI,Microservices,web,0,15,1064,0.0141,11,0.0014,2.82,0
+Data & AI,System Design,cs,0,65,1064,0.0611,29,0.0036,12.22,0
+Data & AI,Testing / QA,engineering,0,59,1064,0.0555,10,0.0013,11.09,0
+Data & AI,Code Review,engineering,0,61,1064,0.0573,15,0.0019,11.47,0
+Data & AI,Object-Oriented Design,cs,0,14,1064,0.0132,17,0.0021,2.63,0
+Data & AI,Embedded Systems,engineering,0,11,1064,0.0103,7,0.0009,2.07,0
+Data & AI,Blockchain,engineering,0,6,1064,0.0056,5,0.0006,1.13,0
+Data & AI,Game Development,engineering,0,1,1064,0.0009,2,0.0003,0.19,1
+Data & AI,Monitoring / Observability,devops,0,98,1064,0.0921,13,0.0016,18.42,0
+Data & AI,Ansible / Chef / Puppet,devops,0,10,1064,0.0094,0,0.0,1.88,1
+Data & AI,Jenkins / GitHub Actions,devops,0,28,1064,0.0263,38,0.0048,5.26,0
+Data & AI,Networking,devops,0,12,1064,0.0113,54,0.0068,1.67,0
+Data & AI,Site Reliability,devops,0,39,1064,0.0367,16,0.002,7.33,0
+Data & AI,Information Security,security,0,25,1064,0.0235,71,0.0089,2.65,0
+Data & AI,Identity / Access Management,security,0,25,1064,0.0235,29,0.0036,4.7,0
+Data & AI,Figma,design,0,8,1064,0.0075,0,0.0,1.5,1
+Data & AI,Adobe Creative Suite,design,0,6,1064,0.0056,3,0.0004,1.13,1
+Data & AI,UX Research,design,0,3,1064,0.0028,0,0.0,0.56,1
+Data & AI,UI Design,design,0,8,1064,0.0075,2,0.0003,1.5,1
+Data & AI,Wireframing / Prototyping,design,0,22,1064,0.0207,22,0.0028,4.14,0
+Data & AI,Branding,design,0,4,1064,0.0038,8,0.001,0.75,0
+Data & AI,3D / CAD,design,0,15,1064,0.0141,10,0.0013,2.82,0
+Data & AI,Accessibility,design,0,28,1064,0.0263,46,0.0058,4.57,0
+Data & AI,SEO,marketing,0,9,1064,0.0085,0,0.0,1.69,1
+Data & AI,SEM / Paid Ads,marketing,0,11,1064,0.0103,0,0.0,2.07,1
+Data & AI,Content Marketing,marketing,0,20,1064,0.0188,4,0.0005,3.76,1
+Data & AI,Social Media,marketing,0,37,1064,0.0348,6,0.0008,6.95,0
+Data & AI,Email Marketing,marketing,0,9,1064,0.0085,1,0.0001,1.69,1
+Data & AI,Marketing Automation,marketing,0,17,1064,0.016,1,0.0001,3.2,1
+Data & AI,Google Analytics,marketing,0,21,1064,0.0197,1,0.0001,3.95,1
+Data & AI,Growth Marketing,marketing,0,31,1064,0.0291,0,0.0,5.83,1
+Data & AI,Brand Strategy,marketing,0,37,1064,0.0348,9,0.0011,6.95,0
+Data & AI,Market Research,marketing,0,28,1064,0.0263,31,0.0039,5.26,0
+Data & AI,Public Relations,marketing,0,5,1064,0.0047,0,0.0,0.94,1
+Data & AI,Community Management,marketing,0,1,1064,0.0009,0,0.0,0.19,1
+Data & AI,E-commerce,marketing,0,37,1064,0.0348,17,0.0021,6.95,0
+Data & AI,Affiliate / Influencer,marketing,0,10,1064,0.0094,0,0.0,1.88,1
+Data & AI,Copywriting,writing,0,22,1064,0.0207,0,0.0,4.14,1
+Data & AI,Technical Writing,writing,0,38,1064,0.0357,4,0.0005,7.14,1
+Data & AI,Editing / Proofreading,writing,0,17,1064,0.016,12,0.0015,3.2,0
+Data & AI,Translation / Localization,writing,0,41,1064,0.0385,33,0.0041,7.71,0
+Data & AI,CRM,sales,0,61,1064,0.0573,7,0.0009,11.47,0
+Data & AI,Lead Generation / Prospecting,sales,0,18,1064,0.0169,15,0.0019,3.38,0
+Data & AI,Negotiation / Closing,sales,0,15,1064,0.0141,28,0.0035,2.82,0
+Data & AI,Account Management,sales,0,19,1064,0.0179,15,0.0019,3.57,0
+Data & AI,B2B / SaaS Sales,sales,0,4,1064,0.0038,0,0.0,0.75,1
+Data & AI,Sales Operations,sales,0,20,1064,0.0188,0,0.0,3.76,1
+Data & AI,Partnerships,sales,0,1,1064,0.0009,0,0.0,0.19,1
+Data & AI,Customer Support,support,0,36,1064,0.0338,58,0.0073,4.67,0
+Data & AI,Customer Success,support,0,45,1064,0.0423,2,0.0003,8.46,1
+Data & AI,Technical Support,support,0,53,1064,0.0498,31,0.0039,9.96,0
+Data & AI,Live Chat / Phone Support,support,0,9,1064,0.0085,41,0.0051,1.65,0
+Data & AI,Windows / Active Directory,support,0,12,1064,0.0113,384,0.048,0.23,0
+Data & AI,Accounting,finance,0,57,1064,0.0536,274,0.0343,1.56,0
+Data & AI,Financial Modeling,finance,0,24,1064,0.0226,17,0.0021,4.51,0
+Data & AI,Financial Reporting,finance,0,48,1064,0.0451,53,0.0066,6.81,0
+Data & AI,Tax,finance,0,34,1064,0.032,22,0.0028,6.39,0
+Data & AI,ERP / Finance Systems,finance,0,71,1064,0.0667,63,0.0079,8.47,0
+Data & AI,Risk / Investment,finance,0,61,1064,0.0573,33,0.0041,11.47,0
+Data & AI,Fintech / Payments,finance,0,61,1064,0.0573,7,0.0009,11.47,0
+Data & AI,CPA / CFA,finance,0,9,1064,0.0085,0,0.0,1.69,1
+Data & AI,Product Management,product,0,58,1064,0.0545,4,0.0005,10.9,1
+Data & AI,Jira / Confluence,product,0,36,1064,0.0338,13,0.0016,6.77,0
+Data & AI,Project Management,ops,0,65,1064,0.0611,26,0.0033,12.22,0
+Data & AI,Process Improvement,ops,0,75,1064,0.0705,11,0.0014,14.1,0
+Data & AI,Supply Chain / Logistics,ops,0,79,1064,0.0742,174,0.0218,3.41,0
+Data & AI,Operations Management,ops,0,55,1064,0.0517,24,0.003,10.34,0
+Data & AI,Budget / Vendor Contracts,ops,0,3,1064,0.0028,1,0.0001,0.56,1
+Data & AI,Quality / Compliance Ops,ops,0,16,1064,0.015,10,0.0013,3.01,0
+Data & AI,Administrative / Office,ops,0,38,1064,0.0357,30,0.0038,7.14,0
+Data & AI,Google Workspace,ops,0,22,1064,0.0207,0,0.0,4.14,1
+Data & AI,Recruiting,hr,0,86,1064,0.0808,0,0.0,16.17,1
+Data & AI,HR Operations,hr,0,6,1064,0.0056,0,0.0,1.13,1
+Data & AI,Learning & Development,hr,0,55,1064,0.0517,95,0.0119,4.35,0
+Data & AI,Contract Law,legal,0,5,1064,0.0047,3,0.0004,0.94,1
+Data & AI,Privacy / GDPR,legal,0,31,1064,0.0291,2,0.0003,5.83,1
+Data & AI,Intellectual Property,legal,0,12,1064,0.0113,22,0.0028,2.26,0
+Data & AI,Regulatory Compliance,legal,0,6,1064,0.0056,10,0.0013,1.13,0
+Data & AI,Clinical / Patient Care,health,0,42,1064,0.0395,12,0.0015,7.89,0
+Data & AI,Therapy / Counseling,health,0,65,1064,0.0611,75,0.0094,6.51,0
+Data & AI,Pharma / Biotech,health,0,52,1064,0.0489,130,0.0163,3.01,0
+Data & AI,Teaching,education,0,58,1064,0.0545,242,0.0303,1.8,0
+Data & AI,EdTech,education,0,5,1064,0.0047,2,0.0003,0.94,1
+Data & AI,Leadership,soft,1,283,1064,0.266,138,0.0173,15.41,0
+Data & AI,Collaboration,soft,1,496,1064,0.4662,226,0.0283,16.5,0
+Data & AI,Problem Solving,soft,1,207,1064,0.1945,49,0.0061,31.75,0
+Data & AI,Time Management,soft,1,217,1064,0.2039,9,0.0011,40.79,0
+Data & AI,Written / Verbal Communication,soft,1,148,1064,0.1391,13,0.0016,27.82,0
+Data & AI,Adaptability / Self-starter,soft,1,68,1064,0.0639,1,0.0001,12.78,1
+Data & AI,Languages (spoken),soft,1,57,1064,0.0536,5,0.0006,10.71,0
+Data & AI,Microsoft Office,tool,0,32,1064,0.0301,58,0.0073,4.15,0
+Data & AI,Graphic Design,design,0,3,1064,0.0028,1,0.0001,0.56,1
+Data & AI,Data Annotation,ml,0,59,1064,0.0555,6,0.0008,11.09,0
+Design & Creative,SQL,database,0,4,330,0.0121,213,0.0266,0.46,0
+Design & Creative,Python,language,0,2,330,0.0061,96,0.012,0.5,0
+Design & Creative,R,language,0,1,330,0.003,2,0.0003,0.61,1
+Design & Creative,Java,language,0,1,330,0.003,40,0.005,0.61,0
+Design & Creative,JavaScript,language,0,11,330,0.0333,58,0.0073,4.6,0
+Design & Creative,Scala,language,0,1,330,0.003,0,0.0,0.61,1
+Design & Creative,Excel,tool,0,12,330,0.0364,49,0.0061,5.93,0
+Design & Creative,Power BI,bi_tool,0,1,330,0.003,70,0.0088,0.35,0
+Design & Creative,Data Visualization,analysis,0,19,330,0.0576,51,0.0064,9.03,0
+Design & Creative,Statistics,analysis,0,18,330,0.0545,176,0.022,2.48,0
+Design & Creative,Machine Learning,ml,0,1,330,0.003,171,0.0214,0.14,0
+Design & Creative,NLP,ml,0,6,330,0.0182,21,0.0026,3.64,0
+Design & Creative,Generative AI,ml,0,77,330,0.2333,103,0.0129,18.12,0
+Design & Creative,Computer Vision,ml,0,2,330,0.0061,21,0.0026,1.21,0
+Design & Creative,MLOps,ml,0,1,330,0.003,13,0.0016,0.61,0
+Design & Creative,Forecasting,analysis,0,3,330,0.0091,23,0.0029,1.82,0
+Design & Creative,Data Warehousing,engineering,0,3,330,0.0091,21,0.0026,1.82,0
+Design & Creative,Spark,big_data,0,6,330,0.0182,15,0.0019,3.64,0
+Design & Creative,Kafka,big_data,0,1,330,0.003,2,0.0003,0.61,1
+Design & Creative,Docker,devops,0,1,330,0.003,10,0.0013,0.61,0
+Design & Creative,Kubernetes,devops,0,3,330,0.0091,39,0.0049,1.82,0
+Design & Creative,Git,devops,0,5,330,0.0152,253,0.0316,0.48,0
+Design & Creative,AWS,cloud,0,3,330,0.0091,1,0.0001,1.82,1
+Design & Creative,Azure,cloud,0,1,330,0.003,1605,0.2007,0.02,0
+Design & Creative,Data Governance,governance,0,2,330,0.0061,20,0.0025,1.21,0
+Design & Creative,APIs,engineering,0,8,330,0.0242,80,0.01,2.42,0
+Design & Creative,Business Analysis,business,0,1,330,0.003,2,0.0003,0.61,1
+Design & Creative,Product Analytics,business,0,7,330,0.0212,0,0.0,4.24,1
+Design & Creative,Communication,soft,1,97,330,0.2939,41,0.0051,57.33,0
+Design & Creative,Cybersecurity,other,0,1,330,0.003,46,0.0058,0.53,0
+Design & Creative,Algorithms,cs,0,1,330,0.003,168,0.021,0.14,0
+Design & Creative,Data Science,analysis,0,2,330,0.0061,430,0.0538,0.11,0
+Design & Creative,Data Analysis,analysis,0,3,330,0.0091,92,0.0115,0.79,0
+Design & Creative,Artificial Intelligence,ml,0,5,330,0.0152,68,0.0085,1.78,0
+Design & Creative,Reporting,business,0,2,330,0.0061,7,0.0009,1.21,0
+Design & Creative,Agile,business,0,22,330,0.0667,4,0.0005,13.33,1
+Design & Creative,React,web,0,10,330,0.0303,4,0.0005,6.06,1
+Design & Creative,Angular,web,0,2,330,0.0061,9,0.0011,1.21,0
+Design & Creative,Vue,web,0,3,330,0.0091,1,0.0001,1.82,1
+Design & Creative,HTML / CSS,web,0,26,330,0.0788,30,0.0038,15.76,0
+Design & Creative,TypeScript,language,0,3,330,0.0091,7,0.0009,1.82,0
+Design & Creative,PHP,language,0,9,330,0.0273,0,0.0,5.45,1
+Design & Creative,Rust,language,0,1,330,0.003,0,0.0,0.61,1
+Design & Creative,C / C++,language,0,1,330,0.003,10,0.0013,0.61,0
+Design & Creative,iOS,mobile,0,10,330,0.0303,7,0.0009,6.06,0
+Design & Creative,Android,mobile,0,10,330,0.0303,5,0.0006,6.06,0
+Design & Creative,React Native / Flutter,mobile,0,2,330,0.0061,0,0.0,1.21,1
+Design & Creative,System Design,cs,0,2,330,0.0061,29,0.0036,1.21,0
+Design & Creative,Testing / QA,engineering,0,22,330,0.0667,10,0.0013,13.33,0
+Design & Creative,Code Review,engineering,0,5,330,0.0152,15,0.0019,3.03,0
+Design & Creative,Object-Oriented Design,cs,0,12,330,0.0364,17,0.0021,7.27,0
+Design & Creative,Embedded Systems,engineering,0,1,330,0.003,7,0.0009,0.61,0
+Design & Creative,Blockchain,engineering,0,3,330,0.0091,5,0.0006,1.82,0
+Design & Creative,Game Development,engineering,0,8,330,0.0242,2,0.0003,4.85,1
+Design & Creative,Monitoring / Observability,devops,0,3,330,0.0091,13,0.0016,1.82,0
+Design & Creative,Ansible / Chef / Puppet,devops,0,1,330,0.003,0,0.0,0.61,1
+Design & Creative,Jenkins / GitHub Actions,devops,0,1,330,0.003,38,0.0048,0.61,0
+Design & Creative,Networking,devops,0,4,330,0.0121,54,0.0068,1.8,0
+Design & Creative,Site Reliability,devops,0,2,330,0.0061,16,0.002,1.21,0
+Design & Creative,Identity / Access Management,security,0,1,330,0.003,29,0.0036,0.61,0
+Design & Creative,Figma,design,0,160,330,0.4848,0,0.0,96.97,1
+Design & Creative,Adobe Creative Suite,design,0,153,330,0.4636,3,0.0004,92.73,1
+Design & Creative,UX Research,design,0,59,330,0.1788,0,0.0,35.76,1
+Design & Creative,UI Design,design,0,117,330,0.3545,2,0.0003,70.91,1
+Design & Creative,Wireframing / Prototyping,design,0,96,330,0.2909,22,0.0028,58.18,0
+Design & Creative,Branding,design,0,93,330,0.2818,8,0.001,56.36,0
+Design & Creative,Motion / Video,design,0,39,330,0.1182,3,0.0004,23.64,1
+Design & Creative,3D / CAD,design,0,37,330,0.1121,10,0.0013,22.42,0
+Design & Creative,Accessibility,design,0,55,330,0.1667,46,0.0058,28.97,0
+Design & Creative,SEO,marketing,0,5,330,0.0152,0,0.0,3.03,1
+Design & Creative,SEM / Paid Ads,marketing,0,18,330,0.0545,0,0.0,10.91,1
+Design & Creative,Content Marketing,marketing,0,12,330,0.0364,4,0.0005,7.27,1
+Design & Creative,Social Media,marketing,0,66,330,0.2,6,0.0008,40.0,0
+Design & Creative,Email Marketing,marketing,0,15,330,0.0455,1,0.0001,9.09,1
+Design & Creative,Marketing Automation,marketing,0,4,330,0.0121,1,0.0001,2.42,1
+Design & Creative,Google Analytics,marketing,0,7,330,0.0212,1,0.0001,4.24,1
+Design & Creative,Growth Marketing,marketing,0,31,330,0.0939,0,0.0,18.79,1
+Design & Creative,Brand Strategy,marketing,0,12,330,0.0364,9,0.0011,7.27,0
+Design & Creative,Market Research,marketing,0,15,330,0.0455,31,0.0039,9.09,0
+Design & Creative,Public Relations,marketing,0,6,330,0.0182,0,0.0,3.64,1
+Design & Creative,E-commerce,marketing,0,36,330,0.1091,17,0.0021,21.82,0
+Design & Creative,Affiliate / Influencer,marketing,0,6,330,0.0182,0,0.0,3.64,1
+Design & Creative,Copywriting,writing,0,12,330,0.0364,0,0.0,7.27,1
+Design & Creative,Technical Writing,writing,0,3,330,0.0091,4,0.0005,1.82,1
+Design & Creative,Editing / Proofreading,writing,0,56,330,0.1697,12,0.0015,33.94,0
+Design & Creative,Translation / Localization,writing,0,15,330,0.0455,33,0.0041,9.09,0
+Design & Creative,CRM,sales,0,13,330,0.0394,7,0.0009,7.88,0
+Design & Creative,Negotiation / Closing,sales,0,6,330,0.0182,28,0.0035,3.64,0
+Design & Creative,Account Management,sales,0,8,330,0.0242,15,0.0019,4.85,0
+Design & Creative,B2B / SaaS Sales,sales,0,1,330,0.003,0,0.0,0.61,1
+Design & Creative,Sales Operations,sales,0,2,330,0.0061,0,0.0,1.21,1
+Design & Creative,Partnerships,sales,0,1,330,0.003,0,0.0,0.61,1
+Design & Creative,Customer Support,support,0,8,330,0.0242,58,0.0073,3.34,0
+Design & Creative,Customer Success,support,0,7,330,0.0212,2,0.0003,4.24,1
+Design & Creative,Technical Support,support,0,5,330,0.0152,31,0.0039,3.03,0
+Design & Creative,Live Chat / Phone Support,support,0,5,330,0.0152,41,0.0051,2.96,0
+Design & Creative,Windows / Active Directory,support,0,1,330,0.003,384,0.048,0.06,0
+Design & Creative,Accounting,finance,0,4,330,0.0121,274,0.0343,0.35,0
+Design & Creative,Financial Modeling,finance,0,2,330,0.0061,17,0.0021,1.21,0
+Design & Creative,Financial Reporting,finance,0,7,330,0.0212,53,0.0066,3.2,0
+Design & Creative,Tax,finance,0,5,330,0.0152,22,0.0028,3.03,0
+Design & Creative,ERP / Finance Systems,finance,0,2,330,0.0061,63,0.0079,0.77,0
+Design & Creative,Risk / Investment,finance,0,6,330,0.0182,33,0.0041,3.64,0
+Design & Creative,Fintech / Payments,finance,0,21,330,0.0636,7,0.0009,12.73,0
+Design & Creative,CPA / CFA,finance,0,2,330,0.0061,0,0.0,1.21,1
+Design & Creative,Product Management,product,0,26,330,0.0788,4,0.0005,15.76,1
+Design & Creative,Jira / Confluence,product,0,16,330,0.0485,13,0.0016,9.7,0
+Design & Creative,Project Management,ops,0,40,330,0.1212,26,0.0033,24.24,0
+Design & Creative,Process Improvement,ops,0,12,330,0.0364,11,0.0014,7.27,0
+Design & Creative,Supply Chain / Logistics,ops,0,19,330,0.0576,174,0.0218,2.65,0
+Design & Creative,Operations Management,ops,0,7,330,0.0212,24,0.003,4.24,0
+Design & Creative,Quality / Compliance Ops,ops,0,6,330,0.0182,10,0.0013,3.64,0
+Design & Creative,Administrative / Office,ops,0,7,330,0.0212,30,0.0038,4.24,0
+Design & Creative,Google Workspace,ops,0,9,330,0.0273,0,0.0,5.45,1
+Design & Creative,Recruiting,hr,0,13,330,0.0394,0,0.0,7.88,1
+Design & Creative,Learning & Development,hr,0,13,330,0.0394,95,0.0119,3.32,0
+Design & Creative,Contract Law,legal,0,1,330,0.003,3,0.0004,0.61,1
+Design & Creative,Privacy / GDPR,legal,0,4,330,0.0121,2,0.0003,2.42,1
+Design & Creative,Regulatory Compliance,legal,0,1,330,0.003,10,0.0013,0.61,0
+Design & Creative,Clinical / Patient Care,health,0,5,330,0.0152,12,0.0015,3.03,0
+Design & Creative,Therapy / Counseling,health,0,24,330,0.0727,75,0.0094,7.75,0
+Design & Creative,Pharma / Biotech,health,0,10,330,0.0303,130,0.0163,1.86,0
+Design & Creative,Teaching,education,0,5,330,0.0152,242,0.0303,0.5,0
+Design & Creative,EdTech,education,0,2,330,0.0061,2,0.0003,1.21,1
+Design & Creative,Leadership,soft,1,80,330,0.2424,138,0.0173,14.05,0
+Design & Creative,Collaboration,soft,1,206,330,0.6242,226,0.0283,22.09,0
+Design & Creative,Problem Solving,soft,1,36,330,0.1091,49,0.0061,17.8,0
+Design & Creative,Time Management,soft,1,124,330,0.3758,9,0.0011,75.15,0
+Design & Creative,Written / Verbal Communication,soft,1,62,330,0.1879,13,0.0016,37.58,0
+Design & Creative,Adaptability / Self-starter,soft,1,43,330,0.1303,1,0.0001,26.06,1
+Design & Creative,Languages (spoken),soft,1,8,330,0.0242,5,0.0006,4.85,0
+Design & Creative,Microsoft Office,tool,0,13,330,0.0394,58,0.0073,5.43,0
+Design & Creative,Graphic Design,design,0,68,330,0.2061,1,0.0001,41.21,1
+Design & Creative,Data Annotation,ml,0,2,330,0.0061,6,0.0008,1.21,0
+Education,Python,language,0,7,156,0.0449,96,0.012,3.74,0
+Education,JavaScript,language,0,2,156,0.0128,58,0.0073,1.77,0
+Education,Excel,tool,0,13,156,0.0833,49,0.0061,13.6,0
+Education,Power BI,bi_tool,0,1,156,0.0064,70,0.0088,0.73,0
+Education,Data Visualization,analysis,0,2,156,0.0128,51,0.0064,2.01,0
+Education,Statistics,analysis,0,2,156,0.0128,176,0.022,0.58,0
+Education,Machine Learning,ml,0,1,156,0.0064,171,0.0214,0.3,0
+Education,Deep Learning,ml,0,1,156,0.0064,42,0.0053,1.22,0
+Education,NLP,ml,0,1,156,0.0064,21,0.0026,1.28,0
+Education,Generative AI,ml,0,7,156,0.0449,103,0.0129,3.48,0
+Education,Computer Vision,ml,0,1,156,0.0064,21,0.0026,1.28,0
+Education,Linux / Shell,devops,0,1,156,0.0064,28,0.0035,1.28,0
+Education,AWS,cloud,0,1,156,0.0064,1,0.0001,1.28,1
+Education,APIs,engineering,0,1,156,0.0064,80,0.01,0.64,0
+Education,Business Analysis,business,0,1,156,0.0064,2,0.0003,1.28,1
+Education,Communication,soft,1,44,156,0.2821,41,0.0051,55.01,0
+Education,SAS / SPSS,tool,0,1,156,0.0064,25,0.0031,1.28,0
+Education,Cybersecurity,other,0,2,156,0.0128,46,0.0058,2.23,0
+Education,Algorithms,cs,0,1,156,0.0064,168,0.021,0.31,0
+Education,Data Science,analysis,0,1,156,0.0064,430,0.0538,0.12,0
+Education,Data Analysis,analysis,0,1,156,0.0064,92,0.0115,0.56,0
+Education,Artificial Intelligence,ml,0,3,156,0.0192,68,0.0085,2.26,0
+Education,Reporting,business,0,1,156,0.0064,7,0.0009,1.28,0
+Education,Agile,business,0,4,156,0.0256,4,0.0005,5.13,1
+Education,Power Query,bi_tool,0,1,156,0.0064,7,0.0009,1.28,0
+Education,HTML / CSS,web,0,2,156,0.0128,30,0.0038,2.56,0
+Education,PHP,language,0,3,156,0.0192,0,0.0,3.85,1
+Education,C / C++,language,0,2,156,0.0128,10,0.0013,2.56,0
+Education,C#,language,0,3,156,0.0192,120,0.015,1.28,0
+Education,iOS,mobile,0,2,156,0.0128,7,0.0009,2.56,0
+Education,Android,mobile,0,2,156,0.0128,5,0.0006,2.56,0
+Education,Testing / QA,engineering,0,3,156,0.0192,10,0.0013,3.85,0
+Education,Game Development,engineering,0,2,156,0.0128,2,0.0003,2.56,1
+Education,Networking,devops,0,1,156,0.0064,54,0.0068,0.95,0
+Education,Site Reliability,devops,0,1,156,0.0064,16,0.002,1.28,0
+Education,Adobe Creative Suite,design,0,4,156,0.0256,3,0.0004,5.13,1
+Education,UI Design,design,0,2,156,0.0128,2,0.0003,2.56,1
+Education,3D / CAD,design,0,4,156,0.0256,10,0.0013,5.13,0
+Education,Accessibility,design,0,4,156,0.0256,46,0.0058,4.46,0
+Education,Content Marketing,marketing,0,1,156,0.0064,4,0.0005,1.28,1
+Education,Technical Writing,writing,0,3,156,0.0192,4,0.0005,3.85,1
+Education,Editing / Proofreading,writing,0,5,156,0.0321,12,0.0015,6.41,0
+Education,Translation / Localization,writing,0,1,156,0.0064,33,0.0041,1.28,0
+Education,CRM,sales,0,3,156,0.0192,7,0.0009,3.85,0
+Education,Negotiation / Closing,sales,0,1,156,0.0064,28,0.0035,1.28,0
+Education,Customer Support,support,0,3,156,0.0192,58,0.0073,2.65,0
+Education,Customer Success,support,0,1,156,0.0064,2,0.0003,1.28,1
+Education,Technical Support,support,0,9,156,0.0577,31,0.0039,11.54,0
+Education,Live Chat / Phone Support,support,0,2,156,0.0128,41,0.0051,2.5,0
+Education,Windows / Active Directory,support,0,2,156,0.0128,384,0.048,0.27,0
+Education,Accounting,finance,0,2,156,0.0128,274,0.0343,0.37,0
+Education,Financial Reporting,finance,0,3,156,0.0192,53,0.0066,2.9,0
+Education,Tax,finance,0,4,156,0.0256,22,0.0028,5.13,0
+Education,ERP / Finance Systems,finance,0,2,156,0.0128,63,0.0079,1.63,0
+Education,Risk / Investment,finance,0,9,156,0.0577,33,0.0041,11.54,0
+Education,Fintech / Payments,finance,0,1,156,0.0064,7,0.0009,1.28,0
+Education,CPA / CFA,finance,0,1,156,0.0064,0,0.0,1.28,1
+Education,Product Management,product,0,2,156,0.0128,4,0.0005,2.56,1
+Education,Project Management,ops,0,7,156,0.0449,26,0.0033,8.97,0
+Education,Process Improvement,ops,0,13,156,0.0833,11,0.0014,16.67,0
+Education,Supply Chain / Logistics,ops,0,12,156,0.0769,174,0.0218,3.54,0
+Education,Operations Management,ops,0,4,156,0.0256,24,0.003,5.13,0
+Education,Quality / Compliance Ops,ops,0,9,156,0.0577,10,0.0013,11.54,0
+Education,Administrative / Office,ops,0,15,156,0.0962,30,0.0038,19.23,0
+Education,Google Workspace,ops,0,1,156,0.0064,0,0.0,1.28,1
+Education,Recruiting,hr,0,8,156,0.0513,0,0.0,10.26,1
+Education,Learning & Development,hr,0,50,156,0.3205,95,0.0119,26.98,0
+Education,Privacy / GDPR,legal,0,1,156,0.0064,2,0.0003,1.28,1
+Education,Clinical / Patient Care,health,0,8,156,0.0513,12,0.0015,10.26,0
+Education,Therapy / Counseling,health,0,10,156,0.0641,75,0.0094,6.84,0
+Education,Pharma / Biotech,health,0,1,156,0.0064,130,0.0163,0.39,0
+Education,Teaching,education,0,101,156,0.6474,242,0.0303,21.39,0
+Education,EdTech,education,0,14,156,0.0897,2,0.0003,17.95,1
+Education,Leadership,soft,1,45,156,0.2885,138,0.0173,16.72,0
+Education,Collaboration,soft,1,42,156,0.2692,226,0.0283,9.53,0
+Education,Problem Solving,soft,1,20,156,0.1282,49,0.0061,20.92,0
+Education,Time Management,soft,1,20,156,0.1282,9,0.0011,25.64,0
+Education,Written / Verbal Communication,soft,1,39,156,0.25,13,0.0016,50.0,0
+Education,Adaptability / Self-starter,soft,1,3,156,0.0192,1,0.0001,3.85,1
+Education,Languages (spoken),soft,1,11,156,0.0705,5,0.0006,14.1,0
+Education,Microsoft Office,tool,0,15,156,0.0962,58,0.0073,13.26,0
+Education,Graphic Design,design,0,2,156,0.0128,1,0.0001,2.56,1
+Education,Data Annotation,ml,0,1,156,0.0064,6,0.0008,1.28,0
+Finance & Accounting,SQL,database,0,41,635,0.0646,213,0.0266,2.42,0
+Finance & Accounting,Python,language,0,17,635,0.0268,96,0.012,2.23,0
+Finance & Accounting,R,language,0,3,635,0.0047,2,0.0003,0.94,1
+Finance & Accounting,Java,language,0,1,635,0.0016,40,0.005,0.31,0
+Finance & Accounting,JavaScript,language,0,1,635,0.0016,58,0.0073,0.22,0
+Finance & Accounting,Excel,tool,0,241,635,0.3795,49,0.0061,61.94,0
+Finance & Accounting,Power BI,bi_tool,0,25,635,0.0394,70,0.0088,4.5,0
+Finance & Accounting,Tableau,bi_tool,0,17,635,0.0268,0,0.0,5.35,1
+Finance & Accounting,Looker,bi_tool,0,12,635,0.0189,0,0.0,3.78,1
+Finance & Accounting,Data Visualization,analysis,0,43,635,0.0677,51,0.0064,10.62,0
+Finance & Accounting,Statistics,analysis,0,9,635,0.0142,176,0.022,0.64,0
+Finance & Accounting,Machine Learning,ml,0,9,635,0.0142,171,0.0214,0.66,0
+Finance & Accounting,NLP,ml,0,8,635,0.0126,21,0.0026,2.52,0
+Finance & Accounting,Generative AI,ml,0,78,635,0.1228,103,0.0129,9.54,0
+Finance & Accounting,Computer Vision,ml,0,2,635,0.0031,21,0.0026,0.63,0
+Finance & Accounting,Forecasting,analysis,0,101,635,0.1591,23,0.0029,31.81,0
+Finance & Accounting,ETL / ELT,engineering,0,4,635,0.0063,14,0.0018,1.26,0
+Finance & Accounting,Data Warehousing,engineering,0,2,635,0.0031,21,0.0026,0.63,0
+Finance & Accounting,Snowflake,cloud_data,0,2,635,0.0031,0,0.0,0.63,1
+Finance & Accounting,Spark,big_data,0,5,635,0.0079,15,0.0019,1.57,0
+Finance & Accounting,Kafka,big_data,0,1,635,0.0016,2,0.0003,0.31,1
+Finance & Accounting,Docker,devops,0,1,635,0.0016,10,0.0013,0.31,0
+Finance & Accounting,Kubernetes,devops,0,1,635,0.0016,39,0.0049,0.31,0
+Finance & Accounting,Git,devops,0,4,635,0.0063,253,0.0316,0.2,0
+Finance & Accounting,CI/CD,devops,0,3,635,0.0047,30,0.0038,0.94,0
+Finance & Accounting,AWS,cloud,0,2,635,0.0031,1,0.0001,0.63,1
+Finance & Accounting,Azure,cloud,0,2,635,0.0031,1605,0.2007,0.02,0
+Finance & Accounting,GCP,cloud,0,1,635,0.0016,1,0.0001,0.31,1
+Finance & Accounting,Data Governance,governance,0,28,635,0.0441,20,0.0025,8.82,0
+Finance & Accounting,Data Cleaning,analysis,0,2,635,0.0031,5,0.0006,0.63,0
+Finance & Accounting,APIs,engineering,0,14,635,0.022,80,0.01,2.2,0
+Finance & Accounting,Business Analysis,business,0,10,635,0.0157,2,0.0003,3.15,1
+Finance & Accounting,Communication,soft,1,143,635,0.2252,41,0.0051,43.92,0
+Finance & Accounting,SAS / SPSS,tool,0,1,635,0.0016,25,0.0031,0.31,0
+Finance & Accounting,Graph / Network analysis,analysis,0,1,635,0.0016,2,0.0003,0.31,1
+Finance & Accounting,Cybersecurity,other,0,5,635,0.0079,46,0.0058,1.37,0
+Finance & Accounting,Optimization,analysis,0,2,635,0.0031,23,0.0029,0.63,0
+Finance & Accounting,Big Data,big_data,0,4,635,0.0063,11,0.0014,1.26,0
+Finance & Accounting,Data Science,analysis,0,10,635,0.0157,430,0.0538,0.29,0
+Finance & Accounting,Data Analysis,analysis,0,29,635,0.0457,92,0.0115,3.97,0
+Finance & Accounting,Artificial Intelligence,ml,0,17,635,0.0268,68,0.0085,3.15,0
+Finance & Accounting,Reporting,business,0,147,635,0.2315,7,0.0009,46.3,0
+Finance & Accounting,Agile,business,0,11,635,0.0173,4,0.0005,3.46,1
+Finance & Accounting,Terraform / IaC,devops,0,3,635,0.0047,15,0.0019,0.94,0
+Finance & Accounting,Microsoft Fabric,cloud_data,0,1,635,0.0016,88,0.011,0.14,0
+Finance & Accounting,Power Query,bi_tool,0,6,635,0.0094,7,0.0009,1.89,0
+Finance & Accounting,Alteryx,tool,0,4,635,0.0063,0,0.0,1.26,1
+Finance & Accounting,React,web,0,2,635,0.0031,4,0.0005,0.63,1
+Finance & Accounting,Angular,web,0,1,635,0.0016,9,0.0011,0.31,0
+Finance & Accounting,HTML / CSS,web,0,2,635,0.0031,30,0.0038,0.63,0
+Finance & Accounting,TypeScript,language,0,1,635,0.0016,7,0.0009,0.31,0
+Finance & Accounting,Node.js,web,0,1,635,0.0016,3,0.0004,0.31,1
+Finance & Accounting,PHP,language,0,9,635,0.0142,0,0.0,2.83,1
+Finance & Accounting,iOS,mobile,0,1,635,0.0016,7,0.0009,0.31,0
+Finance & Accounting,Android,mobile,0,1,635,0.0016,5,0.0006,0.31,0
+Finance & Accounting,React Native / Flutter,mobile,0,1,635,0.0016,0,0.0,0.31,1
+Finance & Accounting,Microservices,web,0,1,635,0.0016,11,0.0014,0.31,0
+Finance & Accounting,System Design,cs,0,3,635,0.0047,29,0.0036,0.94,0
+Finance & Accounting,Testing / QA,engineering,0,16,635,0.0252,10,0.0013,5.04,0
+Finance & Accounting,Blockchain,engineering,0,7,635,0.011,5,0.0006,2.2,0
+Finance & Accounting,Monitoring / Observability,devops,0,5,635,0.0079,13,0.0016,1.57,0
+Finance & Accounting,Ansible / Chef / Puppet,devops,0,1,635,0.0016,0,0.0,0.31,1
+Finance & Accounting,Jenkins / GitHub Actions,devops,0,1,635,0.0016,38,0.0048,0.31,0
+Finance & Accounting,Networking,devops,0,3,635,0.0047,54,0.0068,0.7,0
+Finance & Accounting,Site Reliability,devops,0,1,635,0.0016,16,0.002,0.31,0
+Finance & Accounting,Information Security,security,0,5,635,0.0079,71,0.0089,0.89,0
+Finance & Accounting,Identity / Access Management,security,0,2,635,0.0031,29,0.0036,0.63,0
+Finance & Accounting,Wireframing / Prototyping,design,0,1,635,0.0016,22,0.0028,0.31,0
+Finance & Accounting,Branding,design,0,1,635,0.0016,8,0.001,0.31,0
+Finance & Accounting,3D / CAD,design,0,8,635,0.0126,10,0.0013,2.52,0
+Finance & Accounting,Accessibility,design,0,9,635,0.0142,46,0.0058,2.46,0
+Finance & Accounting,SEO,marketing,0,1,635,0.0016,0,0.0,0.31,1
+Finance & Accounting,Content Marketing,marketing,0,4,635,0.0063,4,0.0005,1.26,1
+Finance & Accounting,Social Media,marketing,0,6,635,0.0094,6,0.0008,1.89,0
+Finance & Accounting,Email Marketing,marketing,0,1,635,0.0016,1,0.0001,0.31,1
+Finance & Accounting,Marketing Automation,marketing,0,8,635,0.0126,1,0.0001,2.52,1
+Finance & Accounting,Growth Marketing,marketing,0,10,635,0.0157,0,0.0,3.15,1
+Finance & Accounting,Brand Strategy,marketing,0,15,635,0.0236,9,0.0011,4.72,0
+Finance & Accounting,Market Research,marketing,0,4,635,0.0063,31,0.0039,1.26,0
+Finance & Accounting,Public Relations,marketing,0,2,635,0.0031,0,0.0,0.63,1
+Finance & Accounting,E-commerce,marketing,0,24,635,0.0378,17,0.0021,7.56,0
+Finance & Accounting,Affiliate / Influencer,marketing,0,5,635,0.0079,0,0.0,1.57,1
+Finance & Accounting,Technical Writing,writing,0,3,635,0.0047,4,0.0005,0.94,1
+Finance & Accounting,Editing / Proofreading,writing,0,1,635,0.0016,12,0.0015,0.31,0
+Finance & Accounting,Translation / Localization,writing,0,12,635,0.0189,33,0.0041,3.78,0
+Finance & Accounting,CRM,sales,0,35,635,0.0551,7,0.0009,11.02,0
+Finance & Accounting,Lead Generation / Prospecting,sales,0,11,635,0.0173,15,0.0019,3.46,0
+Finance & Accounting,Negotiation / Closing,sales,0,22,635,0.0346,28,0.0035,6.93,0
+Finance & Accounting,Account Management,sales,0,30,635,0.0472,15,0.0019,9.45,0
+Finance & Accounting,B2B / SaaS Sales,sales,0,2,635,0.0031,0,0.0,0.63,1
+Finance & Accounting,Sales Operations,sales,0,14,635,0.022,0,0.0,4.41,1
+Finance & Accounting,Partnerships,sales,0,3,635,0.0047,0,0.0,0.94,1
+Finance & Accounting,Customer Support,support,0,30,635,0.0472,58,0.0073,6.51,0
+Finance & Accounting,Customer Success,support,0,14,635,0.022,2,0.0003,4.41,1
+Finance & Accounting,Technical Support,support,0,16,635,0.0252,31,0.0039,5.04,0
+Finance & Accounting,Live Chat / Phone Support,support,0,4,635,0.0063,41,0.0051,1.23,0
+Finance & Accounting,Windows / Active Directory,support,0,8,635,0.0126,384,0.048,0.26,0
+Finance & Accounting,Accounting,finance,0,362,635,0.5701,274,0.0343,16.64,0
+Finance & Accounting,Financial Modeling,finance,0,136,635,0.2142,17,0.0021,42.83,0
+Finance & Accounting,Financial Reporting,finance,0,285,635,0.4488,53,0.0066,67.72,0
+Finance & Accounting,Tax,finance,0,199,635,0.3134,22,0.0028,62.68,0
+Finance & Accounting,ERP / Finance Systems,finance,0,218,635,0.3433,63,0.0079,43.58,0
+Finance & Accounting,Risk / Investment,finance,0,98,635,0.1543,33,0.0041,30.87,0
+Finance & Accounting,Fintech / Payments,finance,0,68,635,0.1071,7,0.0009,21.42,0
+Finance & Accounting,CPA / CFA,finance,0,176,635,0.2772,0,0.0,55.43,1
+Finance & Accounting,Product Management,product,0,11,635,0.0173,4,0.0005,3.46,1
+Finance & Accounting,Jira / Confluence,product,0,10,635,0.0157,13,0.0016,3.15,0
+Finance & Accounting,Project Management,ops,0,50,635,0.0787,26,0.0033,15.75,0
+Finance & Accounting,Process Improvement,ops,0,94,635,0.148,11,0.0014,29.61,0
+Finance & Accounting,Supply Chain / Logistics,ops,0,48,635,0.0756,174,0.0218,3.47,0
+Finance & Accounting,Operations Management,ops,0,47,635,0.074,24,0.003,14.8,0
+Finance & Accounting,Budget / Vendor Contracts,ops,0,6,635,0.0094,1,0.0001,1.89,1
+Finance & Accounting,Quality / Compliance Ops,ops,0,16,635,0.0252,10,0.0013,5.04,0
+Finance & Accounting,Administrative / Office,ops,0,20,635,0.0315,30,0.0038,6.3,0
+Finance & Accounting,Google Workspace,ops,0,18,635,0.0283,0,0.0,5.67,1
+Finance & Accounting,Recruiting,hr,0,47,635,0.074,0,0.0,14.8,1
+Finance & Accounting,HR Operations,hr,0,13,635,0.0205,0,0.0,4.09,1
+Finance & Accounting,Learning & Development,hr,0,27,635,0.0425,95,0.0119,3.58,0
+Finance & Accounting,Employment Law,hr,0,2,635,0.0031,0,0.0,0.63,1
+Finance & Accounting,Contract Law,legal,0,6,635,0.0094,3,0.0004,1.89,1
+Finance & Accounting,Privacy / GDPR,legal,0,8,635,0.0126,2,0.0003,2.52,1
+Finance & Accounting,Intellectual Property,legal,0,5,635,0.0079,22,0.0028,1.57,0
+Finance & Accounting,Regulatory Compliance,legal,0,30,635,0.0472,10,0.0013,9.45,0
+Finance & Accounting,Clinical / Patient Care,health,0,13,635,0.0205,12,0.0015,4.09,0
+Finance & Accounting,Therapy / Counseling,health,0,35,635,0.0551,75,0.0094,5.88,0
+Finance & Accounting,Pharma / Biotech,health,0,10,635,0.0157,130,0.0163,0.97,0
+Finance & Accounting,Teaching,education,0,12,635,0.0189,242,0.0303,0.62,0
+Finance & Accounting,EdTech,education,0,1,635,0.0016,2,0.0003,0.31,1
+Finance & Accounting,Leadership,soft,1,232,635,0.3654,138,0.0173,21.17,0
+Finance & Accounting,Collaboration,soft,1,277,635,0.4362,226,0.0283,15.44,0
+Finance & Accounting,Problem Solving,soft,1,122,635,0.1921,49,0.0061,31.36,0
+Finance & Accounting,Time Management,soft,1,240,635,0.378,9,0.0011,75.59,0
+Finance & Accounting,Written / Verbal Communication,soft,1,156,635,0.2457,13,0.0016,49.13,0
+Finance & Accounting,Adaptability / Self-starter,soft,1,59,635,0.0929,1,0.0001,18.58,1
+Finance & Accounting,Languages (spoken),soft,1,25,635,0.0394,5,0.0006,7.87,0
+Finance & Accounting,Microsoft Office,tool,0,71,635,0.1118,58,0.0073,15.42,0
+Finance & Accounting,Data Annotation,ml,0,13,635,0.0205,6,0.0008,4.09,0
+"Hardware, Research & Engineering",SQL,database,0,75,999,0.0751,213,0.0266,2.82,0
+"Hardware, Research & Engineering",Python,language,0,210,999,0.2102,96,0.012,17.51,0
+"Hardware, Research & Engineering",R,language,0,3,999,0.003,2,0.0003,0.6,1
+"Hardware, Research & Engineering",Java,language,0,21,999,0.021,40,0.005,4.2,0
+"Hardware, Research & Engineering",JavaScript,language,0,73,999,0.0731,58,0.0073,10.08,0
+"Hardware, Research & Engineering",Scala,language,0,6,999,0.006,0,0.0,1.2,1
+"Hardware, Research & Engineering",Excel,tool,0,67,999,0.0671,49,0.0061,10.95,0
+"Hardware, Research & Engineering",Power BI,bi_tool,0,7,999,0.007,70,0.0088,0.8,0
+"Hardware, Research & Engineering",Tableau,bi_tool,0,2,999,0.002,0,0.0,0.4,1
+"Hardware, Research & Engineering",Looker,bi_tool,0,3,999,0.003,0,0.0,0.6,1
+"Hardware, Research & Engineering",Data Visualization,analysis,0,40,999,0.04,51,0.0064,6.28,0
+"Hardware, Research & Engineering",Statistics,analysis,0,40,999,0.04,176,0.022,1.82,0
+"Hardware, Research & Engineering",Machine Learning,ml,0,47,999,0.047,171,0.0214,2.2,0
+"Hardware, Research & Engineering",Deep Learning,ml,0,17,999,0.017,42,0.0053,3.24,0
+"Hardware, Research & Engineering",NLP,ml,0,70,999,0.0701,21,0.0026,14.01,0
+"Hardware, Research & Engineering",Generative AI,ml,0,79,999,0.0791,103,0.0129,6.14,0
+"Hardware, Research & Engineering",Computer Vision,ml,0,14,999,0.014,21,0.0026,2.8,0
+"Hardware, Research & Engineering",MLOps,ml,0,10,999,0.01,13,0.0016,2.0,0
+"Hardware, Research & Engineering",Forecasting,analysis,0,7,999,0.007,23,0.0029,1.4,0
+"Hardware, Research & Engineering",Data Modeling,engineering,0,8,999,0.008,14,0.0018,1.6,0
+"Hardware, Research & Engineering",ETL / ELT,engineering,0,30,999,0.03,14,0.0018,6.01,0
+"Hardware, Research & Engineering",Data Warehousing,engineering,0,3,999,0.003,21,0.0026,0.6,0
+"Hardware, Research & Engineering",Snowflake,cloud_data,0,11,999,0.011,0,0.0,2.2,1
+"Hardware, Research & Engineering",BigQuery,cloud_data,0,3,999,0.003,0,0.0,0.6,1
+"Hardware, Research & Engineering",Databricks,cloud_data,0,18,999,0.018,39,0.0049,3.6,0
+"Hardware, Research & Engineering",Spark,big_data,0,6,999,0.006,15,0.0019,1.2,0
+"Hardware, Research & Engineering",Hadoop,big_data,0,3,999,0.003,0,0.0,0.6,1
+"Hardware, Research & Engineering",Kafka,big_data,0,14,999,0.014,2,0.0003,2.8,1
+"Hardware, Research & Engineering",Airflow,orchestration,0,3,999,0.003,0,0.0,0.6,1
+"Hardware, Research & Engineering",dbt,engineering,0,5,999,0.005,0,0.0,1.0,1
+"Hardware, Research & Engineering",Docker,devops,0,39,999,0.039,10,0.0013,7.81,0
+"Hardware, Research & Engineering",Kubernetes,devops,0,88,999,0.0881,39,0.0049,17.62,0
+"Hardware, Research & Engineering",Git,devops,0,71,999,0.0711,253,0.0316,2.25,0
+"Hardware, Research & Engineering",CI/CD,devops,0,82,999,0.0821,30,0.0038,16.42,0
+"Hardware, Research & Engineering",Linux / Shell,devops,0,99,999,0.0991,28,0.0035,19.82,0
+"Hardware, Research & Engineering",AWS,cloud,0,92,999,0.0921,1,0.0001,18.42,1
+"Hardware, Research & Engineering",Azure,cloud,0,88,999,0.0881,1605,0.2007,0.44,0
+"Hardware, Research & Engineering",GCP,cloud,0,73,999,0.0731,1,0.0001,14.61,1
+"Hardware, Research & Engineering",NoSQL,database,0,14,999,0.014,95,0.0119,1.18,0
+"Hardware, Research & Engineering",Data Governance,governance,0,29,999,0.029,20,0.0025,5.81,0
+"Hardware, Research & Engineering",Data Cleaning,analysis,0,1,999,0.001,5,0.0006,0.2,0
+"Hardware, Research & Engineering",Web Scraping,engineering,0,1,999,0.001,0,0.0,0.2,1
+"Hardware, Research & Engineering",APIs,engineering,0,137,999,0.1371,80,0.01,13.71,0
+"Hardware, Research & Engineering",Business Analysis,business,0,14,999,0.014,2,0.0003,2.8,1
+"Hardware, Research & Engineering",Product Analytics,business,0,2,999,0.002,0,0.0,0.4,1
+"Hardware, Research & Engineering",Communication,soft,1,177,999,0.1772,41,0.0051,34.56,0
+"Hardware, Research & Engineering",SAS / SPSS,tool,0,33,999,0.033,25,0.0031,6.61,0
+"Hardware, Research & Engineering",Jupyter,tool,0,1,999,0.001,3,0.0004,0.2,1
+"Hardware, Research & Engineering",Graph / Network analysis,analysis,0,1,999,0.001,2,0.0003,0.2,1
+"Hardware, Research & Engineering",Cybersecurity,other,0,29,999,0.029,46,0.0058,5.05,0
+"Hardware, Research & Engineering",Algorithms,cs,0,42,999,0.042,168,0.021,2.0,0
+"Hardware, Research & Engineering",Optimization,analysis,0,4,999,0.004,23,0.0029,0.8,0
+"Hardware, Research & Engineering",Big Data,big_data,0,3,999,0.003,11,0.0014,0.6,0
+"Hardware, Research & Engineering",Data Science,analysis,0,22,999,0.022,430,0.0538,0.41,0
+"Hardware, Research & Engineering",Data Analysis,analysis,0,35,999,0.035,92,0.0115,3.05,0
+"Hardware, Research & Engineering",Artificial Intelligence,ml,0,33,999,0.033,68,0.0085,3.88,0
+"Hardware, Research & Engineering",Cloud Computing,cloud,0,6,999,0.006,6,0.0008,1.2,0
+"Hardware, Research & Engineering",Reporting,business,0,4,999,0.004,7,0.0009,0.8,0
+"Hardware, Research & Engineering",Agile,business,0,73,999,0.0731,4,0.0005,14.61,1
+"Hardware, Research & Engineering",Terraform / IaC,devops,0,69,999,0.0691,15,0.0019,13.81,0
+"Hardware, Research & Engineering",SSIS / SSRS,bi_tool,0,3,999,0.003,2,0.0003,0.6,1
+"Hardware, Research & Engineering",React,web,0,35,999,0.035,4,0.0005,7.01,1
+"Hardware, Research & Engineering",Angular,web,0,4,999,0.004,9,0.0011,0.8,0
+"Hardware, Research & Engineering",Vue,web,0,3,999,0.003,1,0.0001,0.6,1
+"Hardware, Research & Engineering",HTML / CSS,web,0,5,999,0.005,30,0.0038,1.0,0
+"Hardware, Research & Engineering",TypeScript,language,0,58,999,0.0581,7,0.0009,11.61,0
+"Hardware, Research & Engineering",Node.js,web,0,17,999,0.017,3,0.0004,3.4,1
+"Hardware, Research & Engineering",PHP,language,0,5,999,0.005,0,0.0,1.0,1
+"Hardware, Research & Engineering",Ruby,language,0,12,999,0.012,0,0.0,2.4,1
+"Hardware, Research & Engineering",Go,language,0,9,999,0.009,0,0.0,1.8,1
+"Hardware, Research & Engineering",Rust,language,0,18,999,0.018,0,0.0,3.6,1
+"Hardware, Research & Engineering",C / C++,language,0,68,999,0.0681,10,0.0013,13.61,0
+"Hardware, Research & Engineering",C#,language,0,10,999,0.01,120,0.015,0.67,0
+"Hardware, Research & Engineering",Kotlin,language,0,7,999,0.007,0,0.0,1.4,1
+"Hardware, Research & Engineering",Swift,language,0,3,999,0.003,2,0.0003,0.6,1
+"Hardware, Research & Engineering",iOS,mobile,0,5,999,0.005,7,0.0009,1.0,0
+"Hardware, Research & Engineering",Android,mobile,0,6,999,0.006,5,0.0006,1.2,0
+"Hardware, Research & Engineering",React Native / Flutter,mobile,0,3,999,0.003,0,0.0,0.6,1
+"Hardware, Research & Engineering",GraphQL,web,0,4,999,0.004,2,0.0003,0.8,1
+"Hardware, Research & Engineering",Microservices,web,0,14,999,0.014,11,0.0014,2.8,0
+"Hardware, Research & Engineering",System Design,cs,0,75,999,0.0751,29,0.0036,15.02,0
+"Hardware, Research & Engineering",Testing / QA,engineering,0,68,999,0.0681,10,0.0013,13.61,0
+"Hardware, Research & Engineering",Code Review,engineering,0,33,999,0.033,15,0.0019,6.61,0
+"Hardware, Research & Engineering",Object-Oriented Design,cs,0,10,999,0.01,17,0.0021,2.0,0
+"Hardware, Research & Engineering",Embedded Systems,engineering,0,71,999,0.0711,7,0.0009,14.21,0
+"Hardware, Research & Engineering",Blockchain,engineering,0,4,999,0.004,5,0.0006,0.8,0
+"Hardware, Research & Engineering",Game Development,engineering,0,2,999,0.002,2,0.0003,0.4,1
+"Hardware, Research & Engineering",Monitoring / Observability,devops,0,76,999,0.0761,13,0.0016,15.22,0
+"Hardware, Research & Engineering",Ansible / Chef / Puppet,devops,0,24,999,0.024,0,0.0,4.8,1
+"Hardware, Research & Engineering",Jenkins / GitHub Actions,devops,0,20,999,0.02,38,0.0048,4.0,0
+"Hardware, Research & Engineering",Networking,devops,0,75,999,0.0751,54,0.0068,11.12,0
+"Hardware, Research & Engineering",Site Reliability,devops,0,60,999,0.0601,16,0.002,12.01,0
+"Hardware, Research & Engineering",Information Security,security,0,59,999,0.0591,71,0.0089,6.65,0
+"Hardware, Research & Engineering",Identity / Access Management,security,0,53,999,0.0531,29,0.0036,10.61,0
+"Hardware, Research & Engineering",Figma,design,0,3,999,0.003,0,0.0,0.6,1
+"Hardware, Research & Engineering",UX Research,design,0,6,999,0.006,0,0.0,1.2,1
+"Hardware, Research & Engineering",UI Design,design,0,12,999,0.012,2,0.0003,2.4,1
+"Hardware, Research & Engineering",Wireframing / Prototyping,design,0,39,999,0.039,22,0.0028,7.81,0
+"Hardware, Research & Engineering",Motion / Video,design,0,1,999,0.001,3,0.0004,0.2,1
+"Hardware, Research & Engineering",3D / CAD,design,0,92,999,0.0921,10,0.0013,18.42,0
+"Hardware, Research & Engineering",Accessibility,design,0,20,999,0.02,46,0.0058,3.48,0
+"Hardware, Research & Engineering",SEO,marketing,0,3,999,0.003,0,0.0,0.6,1
+"Hardware, Research & Engineering",SEM / Paid Ads,marketing,0,6,999,0.006,0,0.0,1.2,1
+"Hardware, Research & Engineering",Content Marketing,marketing,0,13,999,0.013,4,0.0005,2.6,1
+"Hardware, Research & Engineering",Social Media,marketing,0,7,999,0.007,6,0.0008,1.4,0
+"Hardware, Research & Engineering",Email Marketing,marketing,0,3,999,0.003,1,0.0001,0.6,1
+"Hardware, Research & Engineering",Marketing Automation,marketing,0,6,999,0.006,1,0.0001,1.2,1
+"Hardware, Research & Engineering",Growth Marketing,marketing,0,8,999,0.008,0,0.0,1.6,1
+"Hardware, Research & Engineering",Brand Strategy,marketing,0,43,999,0.043,9,0.0011,8.61,0
+"Hardware, Research & Engineering",Market Research,marketing,0,32,999,0.032,31,0.0039,6.41,0
+"Hardware, Research & Engineering",Public Relations,marketing,0,7,999,0.007,0,0.0,1.4,1
+"Hardware, Research & Engineering",Community Management,marketing,0,4,999,0.004,0,0.0,0.8,1
+"Hardware, Research & Engineering",E-commerce,marketing,0,12,999,0.012,17,0.0021,2.4,0
+"Hardware, Research & Engineering",Copywriting,writing,0,4,999,0.004,0,0.0,0.8,1
+"Hardware, Research & Engineering",Technical Writing,writing,0,63,999,0.0631,4,0.0005,12.61,1
+"Hardware, Research & Engineering",Editing / Proofreading,writing,0,4,999,0.004,12,0.0015,0.8,0
+"Hardware, Research & Engineering",Translation / Localization,writing,0,14,999,0.014,33,0.0041,2.8,0
+"Hardware, Research & Engineering",CRM,sales,0,33,999,0.033,7,0.0009,6.61,0
+"Hardware, Research & Engineering",Lead Generation / Prospecting,sales,0,5,999,0.005,15,0.0019,1.0,0
+"Hardware, Research & Engineering",Negotiation / Closing,sales,0,18,999,0.018,28,0.0035,3.6,0
+"Hardware, Research & Engineering",Account Management,sales,0,17,999,0.017,15,0.0019,3.4,0
+"Hardware, Research & Engineering",B2B / SaaS Sales,sales,0,18,999,0.018,0,0.0,3.6,1
+"Hardware, Research & Engineering",Sales Operations,sales,0,7,999,0.007,0,0.0,1.4,1
+"Hardware, Research & Engineering",Partnerships,sales,0,9,999,0.009,0,0.0,1.8,1
+"Hardware, Research & Engineering",Customer Support,support,0,31,999,0.031,58,0.0073,4.28,0
+"Hardware, Research & Engineering",Customer Success,support,0,46,999,0.046,2,0.0003,9.21,1
+"Hardware, Research & Engineering",Technical Support,support,0,107,999,0.1071,31,0.0039,21.42,0
+"Hardware, Research & Engineering",Windows / Active Directory,support,0,38,999,0.038,384,0.048,0.79,0
+"Hardware, Research & Engineering",Accounting,finance,0,19,999,0.019,274,0.0343,0.56,0
+"Hardware, Research & Engineering",Financial Modeling,finance,0,13,999,0.013,17,0.0021,2.6,0
+"Hardware, Research & Engineering",Financial Reporting,finance,0,48,999,0.048,53,0.0066,7.25,0
+"Hardware, Research & Engineering",Tax,finance,0,15,999,0.015,22,0.0028,3.0,0
+"Hardware, Research & Engineering",ERP / Finance Systems,finance,0,66,999,0.0661,63,0.0079,8.39,0
+"Hardware, Research & Engineering",Risk / Investment,finance,0,45,999,0.045,33,0.0041,9.01,0
+"Hardware, Research & Engineering",Fintech / Payments,finance,0,22,999,0.022,7,0.0009,4.4,0
+"Hardware, Research & Engineering",CPA / CFA,finance,0,7,999,0.007,0,0.0,1.4,1
+"Hardware, Research & Engineering",Product Management,product,0,48,999,0.048,4,0.0005,9.61,1
+"Hardware, Research & Engineering",Jira / Confluence,product,0,38,999,0.038,13,0.0016,7.61,0
+"Hardware, Research & Engineering",Project Management,ops,0,115,999,0.1151,26,0.0033,23.02,0
+"Hardware, Research & Engineering",Process Improvement,ops,0,97,999,0.0971,11,0.0014,19.42,0
+"Hardware, Research & Engineering",Supply Chain / Logistics,ops,0,102,999,0.1021,174,0.0218,4.69,0
+"Hardware, Research & Engineering",Operations Management,ops,0,38,999,0.038,24,0.003,7.61,0
+"Hardware, Research & Engineering",Budget / Vendor Contracts,ops,0,1,999,0.001,1,0.0001,0.2,1
+"Hardware, Research & Engineering",Quality / Compliance Ops,ops,0,44,999,0.044,10,0.0013,8.81,0
+"Hardware, Research & Engineering",Administrative / Office,ops,0,38,999,0.038,30,0.0038,7.61,0
+"Hardware, Research & Engineering",Google Workspace,ops,0,14,999,0.014,0,0.0,2.8,1
+"Hardware, Research & Engineering",Recruiting,hr,0,66,999,0.0661,0,0.0,13.21,1
+"Hardware, Research & Engineering",HR Operations,hr,0,4,999,0.004,0,0.0,0.8,1
+"Hardware, Research & Engineering",Learning & Development,hr,0,43,999,0.043,95,0.0119,3.62,0
+"Hardware, Research & Engineering",Employment Law,hr,0,1,999,0.001,0,0.0,0.2,1
+"Hardware, Research & Engineering",Privacy / GDPR,legal,0,24,999,0.024,2,0.0003,4.8,1
+"Hardware, Research & Engineering",Intellectual Property,legal,0,6,999,0.006,22,0.0028,1.2,0
+"Hardware, Research & Engineering",Regulatory Compliance,legal,0,17,999,0.017,10,0.0013,3.4,0
+"Hardware, Research & Engineering",Clinical / Patient Care,health,0,28,999,0.028,12,0.0015,5.61,0
+"Hardware, Research & Engineering",Therapy / Counseling,health,0,34,999,0.034,75,0.0094,3.63,0
+"Hardware, Research & Engineering",Pharma / Biotech,health,0,57,999,0.0571,130,0.0163,3.51,0
+"Hardware, Research & Engineering",Teaching,education,0,14,999,0.014,242,0.0303,0.46,0
+"Hardware, Research & Engineering",EdTech,education,0,4,999,0.004,2,0.0003,0.8,1
+"Hardware, Research & Engineering",Leadership,soft,1,242,999,0.2422,138,0.0173,14.04,0
+"Hardware, Research & Engineering",Collaboration,soft,1,400,999,0.4004,226,0.0283,14.17,0
+"Hardware, Research & Engineering",Problem Solving,soft,1,126,999,0.1261,49,0.0061,20.58,0
+"Hardware, Research & Engineering",Time Management,soft,1,124,999,0.1241,9,0.0011,24.82,0
+"Hardware, Research & Engineering",Written / Verbal Communication,soft,1,137,999,0.1371,13,0.0016,27.43,0
+"Hardware, Research & Engineering",Adaptability / Self-starter,soft,1,61,999,0.0611,1,0.0001,12.21,1
+"Hardware, Research & Engineering",Languages (spoken),soft,1,29,999,0.029,5,0.0006,5.81,0
+"Hardware, Research & Engineering",Microsoft Office,tool,0,48,999,0.048,58,0.0073,6.62,0
+"Hardware, Research & Engineering",Data Annotation,ml,0,7,999,0.007,6,0.0008,1.4,0
+Healthcare,SQL,database,0,6,321,0.0187,213,0.0266,0.7,0
+Healthcare,Python,language,0,7,321,0.0218,96,0.012,1.82,0
+Healthcare,R,language,0,2,321,0.0062,2,0.0003,1.25,1
+Healthcare,JavaScript,language,0,1,321,0.0031,58,0.0073,0.43,0
+Healthcare,Excel,tool,0,51,321,0.1589,49,0.0061,25.93,0
+Healthcare,Power BI,bi_tool,0,6,321,0.0187,70,0.0088,2.14,0
+Healthcare,Tableau,bi_tool,0,2,321,0.0062,0,0.0,1.25,1
+Healthcare,Data Visualization,analysis,0,13,321,0.0405,51,0.0064,6.35,0
+Healthcare,Statistics,analysis,0,13,321,0.0405,176,0.022,1.84,0
+Healthcare,Machine Learning,ml,0,2,321,0.0062,171,0.0214,0.29,0
+Healthcare,NLP,ml,0,3,321,0.0093,21,0.0026,1.87,0
+Healthcare,Generative AI,ml,0,7,321,0.0218,103,0.0129,1.69,0
+Healthcare,Forecasting,analysis,0,4,321,0.0125,23,0.0029,2.49,0
+Healthcare,Data Modeling,engineering,0,1,321,0.0031,14,0.0018,0.62,0
+Healthcare,ETL / ELT,engineering,0,2,321,0.0062,14,0.0018,1.25,0
+Healthcare,Data Warehousing,engineering,0,1,321,0.0031,21,0.0026,0.62,0
+Healthcare,Snowflake,cloud_data,0,1,321,0.0031,0,0.0,0.62,1
+Healthcare,Databricks,cloud_data,0,2,321,0.0062,39,0.0049,1.25,0
+Healthcare,Spark,big_data,0,1,321,0.0031,15,0.0019,0.62,0
+Healthcare,dbt,engineering,0,7,321,0.0218,0,0.0,4.36,1
+Healthcare,Git,devops,0,2,321,0.0062,253,0.0316,0.2,0
+Healthcare,CI/CD,devops,0,2,321,0.0062,30,0.0038,1.25,0
+Healthcare,AWS,cloud,0,1,321,0.0031,1,0.0001,0.62,1
+Healthcare,Azure,cloud,0,2,321,0.0062,1605,0.2007,0.03,0
+Healthcare,GCP,cloud,0,14,321,0.0436,1,0.0001,8.72,1
+Healthcare,NoSQL,database,0,1,321,0.0031,95,0.0119,0.26,0
+Healthcare,Data Governance,governance,0,5,321,0.0156,20,0.0025,3.12,0
+Healthcare,Data Cleaning,analysis,0,2,321,0.0062,5,0.0006,1.25,0
+Healthcare,APIs,engineering,0,2,321,0.0062,80,0.01,0.62,0
+Healthcare,Business Analysis,business,0,1,321,0.0031,2,0.0003,0.62,1
+Healthcare,Communication,soft,1,105,321,0.3271,41,0.0051,63.8,0
+Healthcare,SAS / SPSS,tool,0,6,321,0.0187,25,0.0031,3.74,0
+Healthcare,Cybersecurity,other,0,5,321,0.0156,46,0.0058,2.71,0
+Healthcare,Algorithms,cs,0,1,321,0.0031,168,0.021,0.15,0
+Healthcare,Data Science,analysis,0,1,321,0.0031,430,0.0538,0.06,0
+Healthcare,Data Analysis,analysis,0,12,321,0.0374,92,0.0115,3.25,0
+Healthcare,Artificial Intelligence,ml,0,6,321,0.0187,68,0.0085,2.2,0
+Healthcare,Cloud Computing,cloud,0,1,321,0.0031,6,0.0008,0.62,0
+Healthcare,Reporting,business,0,4,321,0.0125,7,0.0009,2.49,0
+Healthcare,Agile,business,0,6,321,0.0187,4,0.0005,3.74,1
+Healthcare,Terraform / IaC,devops,0,1,321,0.0031,15,0.0019,0.62,0
+Healthcare,Power Query,bi_tool,0,1,321,0.0031,7,0.0009,0.62,0
+Healthcare,TypeScript,language,0,1,321,0.0031,7,0.0009,0.62,0
+Healthcare,Node.js,web,0,1,321,0.0031,3,0.0004,0.62,1
+Healthcare,PHP,language,0,2,321,0.0062,0,0.0,1.25,1
+Healthcare,Microservices,web,0,2,321,0.0062,11,0.0014,1.25,0
+Healthcare,Testing / QA,engineering,0,18,321,0.0561,10,0.0013,11.21,0
+Healthcare,Monitoring / Observability,devops,0,1,321,0.0031,13,0.0016,0.62,0
+Healthcare,Networking,devops,0,5,321,0.0156,54,0.0068,2.31,0
+Healthcare,Site Reliability,devops,0,15,321,0.0467,16,0.002,9.35,0
+Healthcare,Information Security,security,0,1,321,0.0031,71,0.0089,0.35,0
+Healthcare,Adobe Creative Suite,design,0,2,321,0.0062,3,0.0004,1.25,1
+Healthcare,Wireframing / Prototyping,design,0,1,321,0.0031,22,0.0028,0.62,0
+Healthcare,Branding,design,0,1,321,0.0031,8,0.001,0.62,0
+Healthcare,Motion / Video,design,0,1,321,0.0031,3,0.0004,0.62,1
+Healthcare,3D / CAD,design,0,2,321,0.0062,10,0.0013,1.25,0
+Healthcare,Accessibility,design,0,7,321,0.0218,46,0.0058,3.79,0
+Healthcare,Content Marketing,marketing,0,2,321,0.0062,4,0.0005,1.25,1
+Healthcare,Social Media,marketing,0,3,321,0.0093,6,0.0008,1.87,0
+Healthcare,Growth Marketing,marketing,0,14,321,0.0436,0,0.0,8.72,1
+Healthcare,Brand Strategy,marketing,0,4,321,0.0125,9,0.0011,2.49,0
+Healthcare,Market Research,marketing,0,4,321,0.0125,31,0.0039,2.49,0
+Healthcare,Affiliate / Influencer,marketing,0,2,321,0.0062,0,0.0,1.25,1
+Healthcare,Copywriting,writing,0,1,321,0.0031,0,0.0,0.62,1
+Healthcare,Technical Writing,writing,0,1,321,0.0031,4,0.0005,0.62,1
+Healthcare,Editing / Proofreading,writing,0,6,321,0.0187,12,0.0015,3.74,0
+Healthcare,Translation / Localization,writing,0,8,321,0.0249,33,0.0041,4.98,0
+Healthcare,CRM,sales,0,7,321,0.0218,7,0.0009,4.36,0
+Healthcare,Lead Generation / Prospecting,sales,0,17,321,0.053,15,0.0019,10.59,0
+Healthcare,Negotiation / Closing,sales,0,18,321,0.0561,28,0.0035,11.21,0
+Healthcare,Account Management,sales,0,7,321,0.0218,15,0.0019,4.36,0
+Healthcare,Partnerships,sales,0,2,321,0.0062,0,0.0,1.25,1
+Healthcare,Customer Support,support,0,39,321,0.1215,58,0.0073,16.75,0
+Healthcare,Customer Success,support,0,12,321,0.0374,2,0.0003,7.48,1
+Healthcare,Technical Support,support,0,11,321,0.0343,31,0.0039,6.85,0
+Healthcare,Live Chat / Phone Support,support,0,11,321,0.0343,41,0.0051,6.68,0
+Healthcare,Windows / Active Directory,support,0,3,321,0.0093,384,0.048,0.19,0
+Healthcare,Accounting,finance,0,15,321,0.0467,274,0.0343,1.36,0
+Healthcare,Financial Modeling,finance,0,3,321,0.0093,17,0.0021,1.87,0
+Healthcare,Financial Reporting,finance,0,29,321,0.0903,53,0.0066,13.63,0
+Healthcare,Tax,finance,0,3,321,0.0093,22,0.0028,1.87,0
+Healthcare,ERP / Finance Systems,finance,0,7,321,0.0218,63,0.0079,2.77,0
+Healthcare,Risk / Investment,finance,0,17,321,0.053,33,0.0041,10.59,0
+Healthcare,Fintech / Payments,finance,0,5,321,0.0156,7,0.0009,3.12,0
+Healthcare,Product Management,product,0,4,321,0.0125,4,0.0005,2.49,1
+Healthcare,Jira / Confluence,product,0,3,321,0.0093,13,0.0016,1.87,0
+Healthcare,Project Management,ops,0,18,321,0.0561,26,0.0033,11.21,0
+Healthcare,Process Improvement,ops,0,39,321,0.1215,11,0.0014,24.3,0
+Healthcare,Supply Chain / Logistics,ops,0,10,321,0.0312,174,0.0218,1.43,0
+Healthcare,Operations Management,ops,0,8,321,0.0249,24,0.003,4.98,0
+Healthcare,Quality / Compliance Ops,ops,0,22,321,0.0685,10,0.0013,13.71,0
+Healthcare,Administrative / Office,ops,0,38,321,0.1184,30,0.0038,23.68,0
+Healthcare,Google Workspace,ops,0,9,321,0.028,0,0.0,5.61,1
+Healthcare,Recruiting,hr,0,24,321,0.0748,0,0.0,14.95,1
+Healthcare,HR Operations,hr,0,1,321,0.0031,0,0.0,0.62,1
+Healthcare,Learning & Development,hr,0,31,321,0.0966,95,0.0119,8.13,0
+Healthcare,Contract Law,legal,0,2,321,0.0062,3,0.0004,1.25,1
+Healthcare,Privacy / GDPR,legal,0,6,321,0.0187,2,0.0003,3.74,1
+Healthcare,Regulatory Compliance,legal,0,10,321,0.0312,10,0.0013,6.23,0
+Healthcare,Clinical / Patient Care,health,0,180,321,0.5607,12,0.0015,112.15,0
+Healthcare,Therapy / Counseling,health,0,53,321,0.1651,75,0.0094,17.61,0
+Healthcare,Pharma / Biotech,health,0,58,321,0.1807,130,0.0163,11.11,0
+Healthcare,Teaching,education,0,28,321,0.0872,242,0.0303,2.88,0
+Healthcare,EdTech,education,0,4,321,0.0125,2,0.0003,2.49,1
+Healthcare,Leadership,soft,1,104,321,0.324,138,0.0173,18.77,0
+Healthcare,Collaboration,soft,1,169,321,0.5265,226,0.0283,18.63,0
+Healthcare,Problem Solving,soft,1,65,321,0.2025,49,0.0061,33.05,0
+Healthcare,Time Management,soft,1,89,321,0.2773,9,0.0011,55.45,0
+Healthcare,Written / Verbal Communication,soft,1,105,321,0.3271,13,0.0016,65.42,0
+Healthcare,Adaptability / Self-starter,soft,1,51,321,0.1589,1,0.0001,31.78,1
+Healthcare,Languages (spoken),soft,1,18,321,0.0561,5,0.0006,11.21,0
+Healthcare,Microsoft Office,tool,0,61,321,0.19,58,0.0073,26.2,0
+Healthcare,Data Annotation,ml,0,5,321,0.0156,6,0.0008,3.12,0
+Legal & Compliance,SQL,database,0,6,234,0.0256,213,0.0266,0.96,0
+Legal & Compliance,Python,language,0,6,234,0.0256,96,0.012,2.14,0
+Legal & Compliance,Java,language,0,1,234,0.0043,40,0.005,0.85,0
+Legal & Compliance,JavaScript,language,0,1,234,0.0043,58,0.0073,0.59,0
+Legal & Compliance,Excel,tool,0,21,234,0.0897,49,0.0061,14.65,0
+Legal & Compliance,Data Visualization,analysis,0,8,234,0.0342,51,0.0064,5.36,0
+Legal & Compliance,Statistics,analysis,0,2,234,0.0085,176,0.022,0.39,0
+Legal & Compliance,Machine Learning,ml,0,4,234,0.0171,171,0.0214,0.8,0
+Legal & Compliance,NLP,ml,0,13,234,0.0556,21,0.0026,11.11,0
+Legal & Compliance,Generative AI,ml,0,42,234,0.1795,103,0.0129,13.94,0
+Legal & Compliance,Forecasting,analysis,0,1,234,0.0043,23,0.0029,0.85,0
+Legal & Compliance,ETL / ELT,engineering,0,6,234,0.0256,14,0.0018,5.13,0
+Legal & Compliance,Databricks,cloud_data,0,1,234,0.0043,39,0.0049,0.85,0
+Legal & Compliance,Spark,big_data,0,4,234,0.0171,15,0.0019,3.42,0
+Legal & Compliance,Kubernetes,devops,0,1,234,0.0043,39,0.0049,0.85,0
+Legal & Compliance,Git,devops,0,1,234,0.0043,253,0.0316,0.14,0
+Legal & Compliance,CI/CD,devops,0,4,234,0.0171,30,0.0038,3.42,0
+Legal & Compliance,Linux / Shell,devops,0,1,234,0.0043,28,0.0035,0.85,0
+Legal & Compliance,AWS,cloud,0,1,234,0.0043,1,0.0001,0.85,1
+Legal & Compliance,Azure,cloud,0,1,234,0.0043,1605,0.2007,0.02,0
+Legal & Compliance,GCP,cloud,0,2,234,0.0085,1,0.0001,1.71,1
+Legal & Compliance,Data Governance,governance,0,9,234,0.0385,20,0.0025,7.69,0
+Legal & Compliance,APIs,engineering,0,6,234,0.0256,80,0.01,2.56,0
+Legal & Compliance,Communication,soft,1,77,234,0.3291,41,0.0051,64.18,0
+Legal & Compliance,Cybersecurity,other,0,19,234,0.0812,46,0.0058,14.12,0
+Legal & Compliance,Big Data,big_data,0,1,234,0.0043,11,0.0014,0.85,0
+Legal & Compliance,Data Science,analysis,0,3,234,0.0128,430,0.0538,0.24,0
+Legal & Compliance,Data Analysis,analysis,0,6,234,0.0256,92,0.0115,2.23,0
+Legal & Compliance,Artificial Intelligence,ml,0,12,234,0.0513,68,0.0085,6.03,0
+Legal & Compliance,Reporting,business,0,7,234,0.0299,7,0.0009,5.98,0
+Legal & Compliance,Agile,business,0,3,234,0.0128,4,0.0005,2.56,1
+Legal & Compliance,Node.js,web,0,1,234,0.0043,3,0.0004,0.85,1
+Legal & Compliance,System Design,cs,0,1,234,0.0043,29,0.0036,0.85,0
+Legal & Compliance,Testing / QA,engineering,0,8,234,0.0342,10,0.0013,6.84,0
+Legal & Compliance,Blockchain,engineering,0,7,234,0.0299,5,0.0006,5.98,0
+Legal & Compliance,Networking,devops,0,1,234,0.0043,54,0.0068,0.63,0
+Legal & Compliance,Site Reliability,devops,0,2,234,0.0085,16,0.002,1.71,0
+Legal & Compliance,Information Security,security,0,13,234,0.0556,71,0.0089,6.26,0
+Legal & Compliance,Figma,design,0,1,234,0.0043,0,0.0,0.85,1
+Legal & Compliance,3D / CAD,design,0,1,234,0.0043,10,0.0013,0.85,0
+Legal & Compliance,Accessibility,design,0,3,234,0.0128,46,0.0058,2.23,0
+Legal & Compliance,SEO,marketing,0,1,234,0.0043,0,0.0,0.85,1
+Legal & Compliance,Content Marketing,marketing,0,4,234,0.0171,4,0.0005,3.42,1
+Legal & Compliance,Social Media,marketing,0,5,234,0.0214,6,0.0008,4.27,0
+Legal & Compliance,Email Marketing,marketing,0,1,234,0.0043,1,0.0001,0.85,1
+Legal & Compliance,Growth Marketing,marketing,0,2,234,0.0085,0,0.0,1.71,1
+Legal & Compliance,Brand Strategy,marketing,0,13,234,0.0556,9,0.0011,11.11,0
+Legal & Compliance,Market Research,marketing,0,7,234,0.0299,31,0.0039,5.98,0
+Legal & Compliance,Public Relations,marketing,0,1,234,0.0043,0,0.0,0.85,1
+Legal & Compliance,E-commerce,marketing,0,9,234,0.0385,17,0.0021,7.69,0
+Legal & Compliance,Affiliate / Influencer,marketing,0,2,234,0.0085,0,0.0,1.71,1
+Legal & Compliance,Technical Writing,writing,0,2,234,0.0085,4,0.0005,1.71,1
+Legal & Compliance,Editing / Proofreading,writing,0,2,234,0.0085,12,0.0015,1.71,0
+Legal & Compliance,Translation / Localization,writing,0,4,234,0.0171,33,0.0041,3.42,0
+Legal & Compliance,CRM,sales,0,12,234,0.0513,7,0.0009,10.26,0
+Legal & Compliance,Lead Generation / Prospecting,sales,0,2,234,0.0085,15,0.0019,1.71,0
+Legal & Compliance,Negotiation / Closing,sales,0,78,234,0.3333,28,0.0035,66.67,0
+Legal & Compliance,Account Management,sales,0,10,234,0.0427,15,0.0019,8.55,0
+Legal & Compliance,B2B / SaaS Sales,sales,0,2,234,0.0085,0,0.0,1.71,1
+Legal & Compliance,Sales Operations,sales,0,2,234,0.0085,0,0.0,1.71,1
+Legal & Compliance,Partnerships,sales,0,10,234,0.0427,0,0.0,8.55,1
+Legal & Compliance,Customer Support,support,0,20,234,0.0855,58,0.0073,11.78,0
+Legal & Compliance,Customer Success,support,0,14,234,0.0598,2,0.0003,11.97,1
+Legal & Compliance,Technical Support,support,0,7,234,0.0299,31,0.0039,5.98,0
+Legal & Compliance,Live Chat / Phone Support,support,0,2,234,0.0085,41,0.0051,1.67,0
+Legal & Compliance,Windows / Active Directory,support,0,3,234,0.0128,384,0.048,0.27,0
+Legal & Compliance,Accounting,finance,0,10,234,0.0427,274,0.0343,1.25,0
+Legal & Compliance,Financial Modeling,finance,0,9,234,0.0385,17,0.0021,7.69,0
+Legal & Compliance,Financial Reporting,finance,0,27,234,0.1154,53,0.0066,17.41,0
+Legal & Compliance,Tax,finance,0,20,234,0.0855,22,0.0028,17.09,0
+Legal & Compliance,ERP / Finance Systems,finance,0,3,234,0.0128,63,0.0079,1.63,0
+Legal & Compliance,Risk / Investment,finance,0,43,234,0.1838,33,0.0041,36.75,0
+Legal & Compliance,Fintech / Payments,finance,0,28,234,0.1197,7,0.0009,23.93,0
+Legal & Compliance,CPA / CFA,finance,0,2,234,0.0085,0,0.0,1.71,1
+Legal & Compliance,Product Management,product,0,4,234,0.0171,4,0.0005,3.42,1
+Legal & Compliance,Jira / Confluence,product,0,6,234,0.0256,13,0.0016,5.13,0
+Legal & Compliance,Project Management,ops,0,28,234,0.1197,26,0.0033,23.93,0
+Legal & Compliance,Process Improvement,ops,0,24,234,0.1026,11,0.0014,20.51,0
+Legal & Compliance,Supply Chain / Logistics,ops,0,33,234,0.141,174,0.0218,6.48,0
+Legal & Compliance,Operations Management,ops,0,16,234,0.0684,24,0.003,13.68,0
+Legal & Compliance,Budget / Vendor Contracts,ops,0,11,234,0.047,1,0.0001,9.4,1
+Legal & Compliance,Quality / Compliance Ops,ops,0,10,234,0.0427,10,0.0013,8.55,0
+Legal & Compliance,Administrative / Office,ops,0,6,234,0.0256,30,0.0038,5.13,0
+Legal & Compliance,Google Workspace,ops,0,8,234,0.0342,0,0.0,6.84,1
+Legal & Compliance,Recruiting,hr,0,19,234,0.0812,0,0.0,16.24,1
+Legal & Compliance,HR Operations,hr,0,3,234,0.0128,0,0.0,2.56,1
+Legal & Compliance,Learning & Development,hr,0,18,234,0.0769,95,0.0119,6.48,0
+Legal & Compliance,Employment Law,hr,0,14,234,0.0598,0,0.0,11.97,1
+Legal & Compliance,Contract Law,legal,0,75,234,0.3205,3,0.0004,64.1,1
+Legal & Compliance,Privacy / GDPR,legal,0,29,234,0.1239,2,0.0003,24.79,1
+Legal & Compliance,Intellectual Property,legal,0,18,234,0.0769,22,0.0028,15.38,0
+Legal & Compliance,Regulatory Compliance,legal,0,37,234,0.1581,10,0.0013,31.62,0
+Legal & Compliance,Clinical / Patient Care,health,0,12,234,0.0513,12,0.0015,10.26,0
+Legal & Compliance,Therapy / Counseling,health,0,27,234,0.1154,75,0.0094,12.3,0
+Legal & Compliance,Pharma / Biotech,health,0,11,234,0.047,130,0.0163,2.89,0
+Legal & Compliance,Teaching,education,0,6,234,0.0256,242,0.0303,0.85,0
+Legal & Compliance,EdTech,education,0,1,234,0.0043,2,0.0003,0.85,1
+Legal & Compliance,Leadership,soft,1,81,234,0.3462,138,0.0173,20.06,0
+Legal & Compliance,Collaboration,soft,1,127,234,0.5427,226,0.0283,19.2,0
+Legal & Compliance,Problem Solving,soft,1,33,234,0.141,49,0.0061,23.02,0
+Legal & Compliance,Time Management,soft,1,100,234,0.4274,9,0.0011,85.47,0
+Legal & Compliance,Written / Verbal Communication,soft,1,77,234,0.3291,13,0.0016,65.81,0
+Legal & Compliance,Adaptability / Self-starter,soft,1,37,234,0.1581,1,0.0001,31.62,1
+Legal & Compliance,Languages (spoken),soft,1,8,234,0.0342,5,0.0006,6.84,0
+Legal & Compliance,Microsoft Office,tool,0,23,234,0.0983,58,0.0073,13.55,0
+Legal & Compliance,Data Annotation,ml,0,1,234,0.0043,6,0.0008,0.85,0
+Marketing & Content,SQL,database,0,31,1192,0.026,213,0.0266,0.98,0
+Marketing & Content,Python,language,0,30,1192,0.0252,96,0.012,2.1,0
+Marketing & Content,R,language,0,2,1192,0.0017,2,0.0003,0.34,1
+Marketing & Content,JavaScript,language,0,14,1192,0.0117,58,0.0073,1.62,0
+Marketing & Content,Scala,language,0,1,1192,0.0008,0,0.0,0.17,1
+Marketing & Content,Excel,tool,0,114,1192,0.0956,49,0.0061,15.61,0
+Marketing & Content,Power BI,bi_tool,0,5,1192,0.0042,70,0.0088,0.48,0
+Marketing & Content,Tableau,bi_tool,0,4,1192,0.0034,0,0.0,0.67,1
+Marketing & Content,Looker,bi_tool,0,23,1192,0.0193,0,0.0,3.86,1
+Marketing & Content,Qlik,bi_tool,0,1,1192,0.0008,0,0.0,0.17,1
+Marketing & Content,Data Visualization,analysis,0,85,1192,0.0713,51,0.0064,11.18,0
+Marketing & Content,Statistics,analysis,0,57,1192,0.0478,176,0.022,2.17,0
+Marketing & Content,Machine Learning,ml,0,28,1192,0.0235,171,0.0214,1.1,0
+Marketing & Content,NLP,ml,0,42,1192,0.0352,21,0.0026,7.05,0
+Marketing & Content,Generative AI,ml,0,203,1192,0.1703,103,0.0129,13.22,0
+Marketing & Content,Computer Vision,ml,0,1,1192,0.0008,21,0.0026,0.17,0
+Marketing & Content,MLOps,ml,0,1,1192,0.0008,13,0.0016,0.17,0
+Marketing & Content,Forecasting,analysis,0,25,1192,0.021,23,0.0029,4.19,0
+Marketing & Content,Data Modeling,engineering,0,1,1192,0.0008,14,0.0018,0.17,0
+Marketing & Content,ETL / ELT,engineering,0,4,1192,0.0034,14,0.0018,0.67,0
+Marketing & Content,Data Warehousing,engineering,0,4,1192,0.0034,21,0.0026,0.67,0
+Marketing & Content,Snowflake,cloud_data,0,4,1192,0.0034,0,0.0,0.67,1
+Marketing & Content,BigQuery,cloud_data,0,6,1192,0.005,0,0.0,1.01,1
+Marketing & Content,Databricks,cloud_data,0,5,1192,0.0042,39,0.0049,0.84,0
+Marketing & Content,Spark,big_data,0,24,1192,0.0201,15,0.0019,4.03,0
+Marketing & Content,Kafka,big_data,0,1,1192,0.0008,2,0.0003,0.17,1
+Marketing & Content,Docker,devops,0,1,1192,0.0008,10,0.0013,0.17,0
+Marketing & Content,Kubernetes,devops,0,1,1192,0.0008,39,0.0049,0.17,0
+Marketing & Content,Git,devops,0,15,1192,0.0126,253,0.0316,0.4,0
+Marketing & Content,CI/CD,devops,0,2,1192,0.0017,30,0.0038,0.34,0
+Marketing & Content,Linux / Shell,devops,0,7,1192,0.0059,28,0.0035,1.17,0
+Marketing & Content,AWS,cloud,0,7,1192,0.0059,1,0.0001,1.17,1
+Marketing & Content,Azure,cloud,0,5,1192,0.0042,1605,0.2007,0.02,0
+Marketing & Content,GCP,cloud,0,4,1192,0.0034,1,0.0001,0.67,1
+Marketing & Content,NoSQL,database,0,1,1192,0.0008,95,0.0119,0.07,0
+Marketing & Content,Data Governance,governance,0,20,1192,0.0168,20,0.0025,3.36,0
+Marketing & Content,Data Cleaning,analysis,0,1,1192,0.0008,5,0.0006,0.17,0
+Marketing & Content,APIs,engineering,0,31,1192,0.026,80,0.01,2.6,0
+Marketing & Content,Product Analytics,business,0,11,1192,0.0092,0,0.0,1.85,1
+Marketing & Content,Communication,soft,1,315,1192,0.2643,41,0.0051,51.54,0
+Marketing & Content,SAS / SPSS,tool,0,1,1192,0.0008,25,0.0031,0.17,0
+Marketing & Content,Jupyter,tool,0,2,1192,0.0017,3,0.0004,0.34,1
+Marketing & Content,Looker Studio,bi_tool,0,22,1192,0.0185,0,0.0,3.69,1
+Marketing & Content,Cybersecurity,other,0,27,1192,0.0227,46,0.0058,3.94,0
+Marketing & Content,Algorithms,cs,0,38,1192,0.0319,168,0.021,1.52,0
+Marketing & Content,Big Data,big_data,0,3,1192,0.0025,11,0.0014,0.5,0
+Marketing & Content,Data Science,analysis,0,14,1192,0.0117,430,0.0538,0.22,0
+Marketing & Content,Data Analysis,analysis,0,27,1192,0.0227,92,0.0115,1.97,0
+Marketing & Content,Artificial Intelligence,ml,0,27,1192,0.0227,68,0.0085,2.66,0
+Marketing & Content,Cloud Computing,cloud,0,1,1192,0.0008,6,0.0008,0.17,0
+Marketing & Content,Reporting,business,0,20,1192,0.0168,7,0.0009,3.36,0
+Marketing & Content,Agile,business,0,16,1192,0.0134,4,0.0005,2.68,1
+Marketing & Content,React,web,0,4,1192,0.0034,4,0.0005,0.67,1
+Marketing & Content,Vue,web,0,2,1192,0.0017,1,0.0001,0.34,1
+Marketing & Content,HTML / CSS,web,0,42,1192,0.0352,30,0.0038,7.05,0
+Marketing & Content,TypeScript,language,0,2,1192,0.0017,7,0.0009,0.34,0
+Marketing & Content,Node.js,web,0,1,1192,0.0008,3,0.0004,0.17,1
+Marketing & Content,PHP,language,0,53,1192,0.0445,0,0.0,8.89,1
+Marketing & Content,Ruby,language,0,1,1192,0.0008,0,0.0,0.17,1
+Marketing & Content,C#,language,0,1,1192,0.0008,120,0.015,0.06,0
+Marketing & Content,iOS,mobile,0,4,1192,0.0034,7,0.0009,0.67,0
+Marketing & Content,Android,mobile,0,5,1192,0.0042,5,0.0006,0.84,0
+Marketing & Content,React Native / Flutter,mobile,0,1,1192,0.0008,0,0.0,0.17,1
+Marketing & Content,Microservices,web,0,2,1192,0.0017,11,0.0014,0.34,0
+Marketing & Content,System Design,cs,0,4,1192,0.0034,29,0.0036,0.67,0
+Marketing & Content,Testing / QA,engineering,0,54,1192,0.0453,10,0.0013,9.06,0
+Marketing & Content,Code Review,engineering,0,3,1192,0.0025,15,0.0019,0.5,0
+Marketing & Content,Embedded Systems,engineering,0,1,1192,0.0008,7,0.0009,0.17,0
+Marketing & Content,Blockchain,engineering,0,7,1192,0.0059,5,0.0006,1.17,0
+Marketing & Content,Game Development,engineering,0,4,1192,0.0034,2,0.0003,0.67,1
+Marketing & Content,Monitoring / Observability,devops,0,1,1192,0.0008,13,0.0016,0.17,0
+Marketing & Content,Networking,devops,0,3,1192,0.0025,54,0.0068,0.37,0
+Marketing & Content,Site Reliability,devops,0,3,1192,0.0025,16,0.002,0.5,0
+Marketing & Content,Information Security,security,0,7,1192,0.0059,71,0.0089,0.66,0
+Marketing & Content,Identity / Access Management,security,0,1,1192,0.0008,29,0.0036,0.17,0
+Marketing & Content,Figma,design,0,34,1192,0.0285,0,0.0,5.7,1
+Marketing & Content,Adobe Creative Suite,design,0,147,1192,0.1233,3,0.0004,24.66,1
+Marketing & Content,UX Research,design,0,2,1192,0.0017,0,0.0,0.34,1
+Marketing & Content,UI Design,design,0,9,1192,0.0076,2,0.0003,1.51,1
+Marketing & Content,Wireframing / Prototyping,design,0,6,1192,0.005,22,0.0028,1.01,0
+Marketing & Content,Branding,design,0,76,1192,0.0638,8,0.001,12.75,0
+Marketing & Content,Motion / Video,design,0,117,1192,0.0982,3,0.0004,19.63,1
+Marketing & Content,3D / CAD,design,0,10,1192,0.0084,10,0.0013,1.68,0
+Marketing & Content,Accessibility,design,0,26,1192,0.0218,46,0.0058,3.79,0
+Marketing & Content,SEO,marketing,0,250,1192,0.2097,0,0.0,41.95,1
+Marketing & Content,SEM / Paid Ads,marketing,0,235,1192,0.1971,0,0.0,39.43,1
+Marketing & Content,Content Marketing,marketing,0,154,1192,0.1292,4,0.0005,25.84,1
+Marketing & Content,Social Media,marketing,0,416,1192,0.349,6,0.0008,69.8,0
+Marketing & Content,Email Marketing,marketing,0,189,1192,0.1586,1,0.0001,31.71,1
+Marketing & Content,Marketing Automation,marketing,0,140,1192,0.1174,1,0.0001,23.49,1
+Marketing & Content,Google Analytics,marketing,0,113,1192,0.0948,1,0.0001,18.96,1
+Marketing & Content,Growth Marketing,marketing,0,263,1192,0.2206,0,0.0,44.13,1
+Marketing & Content,Brand Strategy,marketing,0,183,1192,0.1535,9,0.0011,30.7,0
+Marketing & Content,Market Research,marketing,0,55,1192,0.0461,31,0.0039,9.23,0
+Marketing & Content,Public Relations,marketing,0,97,1192,0.0814,0,0.0,16.28,1
+Marketing & Content,Community Management,marketing,0,66,1192,0.0554,0,0.0,11.07,1
+Marketing & Content,E-commerce,marketing,0,177,1192,0.1485,17,0.0021,29.7,0
+Marketing & Content,Affiliate / Influencer,marketing,0,118,1192,0.099,0,0.0,19.8,1
+Marketing & Content,Copywriting,writing,0,207,1192,0.1737,0,0.0,34.73,1
+Marketing & Content,Technical Writing,writing,0,58,1192,0.0487,4,0.0005,9.73,1
+Marketing & Content,Editing / Proofreading,writing,0,252,1192,0.2114,12,0.0015,42.28,0
+Marketing & Content,Translation / Localization,writing,0,55,1192,0.0461,33,0.0041,9.23,0
+Marketing & Content,CRM,sales,0,195,1192,0.1636,7,0.0009,32.72,0
+Marketing & Content,Lead Generation / Prospecting,sales,0,87,1192,0.073,15,0.0019,14.6,0
+Marketing & Content,Negotiation / Closing,sales,0,47,1192,0.0394,28,0.0035,7.89,0
+Marketing & Content,Account Management,sales,0,71,1192,0.0596,15,0.0019,11.91,0
+Marketing & Content,B2B / SaaS Sales,sales,0,18,1192,0.0151,0,0.0,3.02,1
+Marketing & Content,Sales Operations,sales,0,55,1192,0.0461,0,0.0,9.23,1
+Marketing & Content,Partnerships,sales,0,22,1192,0.0185,0,0.0,3.69,1
+Marketing & Content,Customer Support,support,0,38,1192,0.0319,58,0.0073,4.4,0
+Marketing & Content,Customer Success,support,0,56,1192,0.047,2,0.0003,9.4,1
+Marketing & Content,Technical Support,support,0,35,1192,0.0294,31,0.0039,5.87,0
+Marketing & Content,Live Chat / Phone Support,support,0,4,1192,0.0034,41,0.0051,0.65,0
+Marketing & Content,Windows / Active Directory,support,0,8,1192,0.0067,384,0.048,0.14,0
+Marketing & Content,Accounting,finance,0,19,1192,0.0159,274,0.0343,0.47,0
+Marketing & Content,Financial Modeling,finance,0,10,1192,0.0084,17,0.0021,1.68,0
+Marketing & Content,Financial Reporting,finance,0,41,1192,0.0344,53,0.0066,5.19,0
+Marketing & Content,Tax,finance,0,28,1192,0.0235,22,0.0028,4.7,0
+Marketing & Content,ERP / Finance Systems,finance,0,16,1192,0.0134,63,0.0079,1.7,0
+Marketing & Content,Risk / Investment,finance,0,29,1192,0.0243,33,0.0041,4.87,0
+Marketing & Content,Fintech / Payments,finance,0,53,1192,0.0445,7,0.0009,8.89,0
+Marketing & Content,CPA / CFA,finance,0,29,1192,0.0243,0,0.0,4.87,1
+Marketing & Content,Product Management,product,0,25,1192,0.021,4,0.0005,4.19,1
+Marketing & Content,Jira / Confluence,product,0,54,1192,0.0453,13,0.0016,9.06,0
+Marketing & Content,Project Management,ops,0,121,1192,0.1015,26,0.0033,20.3,0
+Marketing & Content,Process Improvement,ops,0,45,1192,0.0378,11,0.0014,7.55,0
+Marketing & Content,Supply Chain / Logistics,ops,0,58,1192,0.0487,174,0.0218,2.24,0
+Marketing & Content,Operations Management,ops,0,64,1192,0.0537,24,0.003,10.74,0
+Marketing & Content,Budget / Vendor Contracts,ops,0,1,1192,0.0008,1,0.0001,0.17,1
+Marketing & Content,Quality / Compliance Ops,ops,0,21,1192,0.0176,10,0.0013,3.52,0
+Marketing & Content,Administrative / Office,ops,0,54,1192,0.0453,30,0.0038,9.06,0
+Marketing & Content,Google Workspace,ops,0,43,1192,0.0361,0,0.0,7.21,1
+Marketing & Content,Recruiting,hr,0,58,1192,0.0487,0,0.0,9.73,1
+Marketing & Content,HR Operations,hr,0,3,1192,0.0025,0,0.0,0.5,1
+Marketing & Content,Learning & Development,hr,0,50,1192,0.0419,95,0.0119,3.53,0
+Marketing & Content,Employment Law,hr,0,5,1192,0.0042,0,0.0,0.84,1
+Marketing & Content,Contract Law,legal,0,9,1192,0.0076,3,0.0004,1.51,1
+Marketing & Content,Privacy / GDPR,legal,0,14,1192,0.0117,2,0.0003,2.35,1
+Marketing & Content,Intellectual Property,legal,0,7,1192,0.0059,22,0.0028,1.17,0
+Marketing & Content,Regulatory Compliance,legal,0,9,1192,0.0076,10,0.0013,1.51,0
+Marketing & Content,Clinical / Patient Care,health,0,14,1192,0.0117,12,0.0015,2.35,0
+Marketing & Content,Therapy / Counseling,health,0,64,1192,0.0537,75,0.0094,5.72,0
+Marketing & Content,Pharma / Biotech,health,0,26,1192,0.0218,130,0.0163,1.34,0
+Marketing & Content,Teaching,education,0,31,1192,0.026,242,0.0303,0.86,0
+Marketing & Content,EdTech,education,0,11,1192,0.0092,2,0.0003,1.85,1
+Marketing & Content,Leadership,soft,1,333,1192,0.2794,138,0.0173,16.19,0
+Marketing & Content,Collaboration,soft,1,495,1192,0.4153,226,0.0283,14.69,0
+Marketing & Content,Problem Solving,soft,1,147,1192,0.1233,49,0.0061,20.13,0
+Marketing & Content,Time Management,soft,1,370,1192,0.3104,9,0.0011,62.08,0
+Marketing & Content,Written / Verbal Communication,soft,1,161,1192,0.1351,13,0.0016,27.01,0
+Marketing & Content,Adaptability / Self-starter,soft,1,123,1192,0.1032,1,0.0001,20.64,1
+Marketing & Content,Languages (spoken),soft,1,46,1192,0.0386,5,0.0006,7.72,0
+Marketing & Content,Microsoft Office,tool,0,63,1192,0.0529,58,0.0073,7.29,0
+Marketing & Content,Graphic Design,design,0,32,1192,0.0268,1,0.0001,5.37,1
+Marketing & Content,Data Annotation,ml,0,15,1192,0.0126,6,0.0008,2.52,0
+Operations & Logistics,SQL,database,0,27,615,0.0439,213,0.0266,1.65,0
+Operations & Logistics,Python,language,0,27,615,0.0439,96,0.012,3.66,0
+Operations & Logistics,Java,language,0,3,615,0.0049,40,0.005,0.98,0
+Operations & Logistics,JavaScript,language,0,2,615,0.0033,58,0.0073,0.45,0
+Operations & Logistics,Scala,language,0,1,615,0.0016,0,0.0,0.33,1
+Operations & Logistics,Excel,tool,0,143,615,0.2325,49,0.0061,37.95,0
+Operations & Logistics,Power BI,bi_tool,0,17,615,0.0276,70,0.0088,3.16,0
+Operations & Logistics,Tableau,bi_tool,0,13,615,0.0211,0,0.0,4.23,1
+Operations & Logistics,Looker,bi_tool,0,3,615,0.0049,0,0.0,0.98,1
+Operations & Logistics,Data Visualization,analysis,0,44,615,0.0715,51,0.0064,11.22,0
+Operations & Logistics,Statistics,analysis,0,10,615,0.0163,176,0.022,0.74,0
+Operations & Logistics,Machine Learning,ml,0,13,615,0.0211,171,0.0214,0.99,0
+Operations & Logistics,Deep Learning,ml,0,2,615,0.0033,42,0.0053,0.62,0
+Operations & Logistics,NLP,ml,0,9,615,0.0146,21,0.0026,2.93,0
+Operations & Logistics,Generative AI,ml,0,31,615,0.0504,103,0.0129,3.91,0
+Operations & Logistics,Computer Vision,ml,0,5,615,0.0081,21,0.0026,1.63,0
+Operations & Logistics,MLOps,ml,0,1,615,0.0016,13,0.0016,0.33,0
+Operations & Logistics,Forecasting,analysis,0,41,615,0.0667,23,0.0029,13.33,0
+Operations & Logistics,ETL / ELT,engineering,0,3,615,0.0049,14,0.0018,0.98,0
+Operations & Logistics,Data Warehousing,engineering,0,3,615,0.0049,21,0.0026,0.98,0
+Operations & Logistics,Snowflake,cloud_data,0,3,615,0.0049,0,0.0,0.98,1
+Operations & Logistics,BigQuery,cloud_data,0,2,615,0.0033,0,0.0,0.65,1
+Operations & Logistics,Databricks,cloud_data,0,1,615,0.0016,39,0.0049,0.33,0
+Operations & Logistics,Spark,big_data,0,2,615,0.0033,15,0.0019,0.65,0
+Operations & Logistics,Kafka,big_data,0,2,615,0.0033,2,0.0003,0.65,1
+Operations & Logistics,Docker,devops,0,9,615,0.0146,10,0.0013,2.93,0
+Operations & Logistics,Kubernetes,devops,0,18,615,0.0293,39,0.0049,5.85,0
+Operations & Logistics,Git,devops,0,12,615,0.0195,253,0.0316,0.62,0
+Operations & Logistics,CI/CD,devops,0,8,615,0.013,30,0.0038,2.6,0
+Operations & Logistics,Linux / Shell,devops,0,31,615,0.0504,28,0.0035,10.08,0
+Operations & Logistics,AWS,cloud,0,16,615,0.026,1,0.0001,5.2,1
+Operations & Logistics,Azure,cloud,0,23,615,0.0374,1605,0.2007,0.19,0
+Operations & Logistics,GCP,cloud,0,8,615,0.013,1,0.0001,2.6,1
+Operations & Logistics,NoSQL,database,0,4,615,0.0065,95,0.0119,0.55,0
+Operations & Logistics,Data Governance,governance,0,22,615,0.0358,20,0.0025,7.15,0
+Operations & Logistics,Data Cleaning,analysis,0,1,615,0.0016,5,0.0006,0.33,0
+Operations & Logistics,APIs,engineering,0,19,615,0.0309,80,0.01,3.09,0
+Operations & Logistics,Business Analysis,business,0,7,615,0.0114,2,0.0003,2.28,1
+Operations & Logistics,Communication,soft,1,161,615,0.2618,41,0.0051,51.06,0
+Operations & Logistics,SAS / SPSS,tool,0,1,615,0.0016,25,0.0031,0.33,0
+Operations & Logistics,Cybersecurity,other,0,27,615,0.0439,46,0.0058,7.63,0
+Operations & Logistics,Algorithms,cs,0,4,615,0.0065,168,0.021,0.31,0
+Operations & Logistics,Optimization,analysis,0,1,615,0.0016,23,0.0029,0.33,0
+Operations & Logistics,Big Data,big_data,0,1,615,0.0016,11,0.0014,0.33,0
+Operations & Logistics,Data Science,analysis,0,5,615,0.0081,430,0.0538,0.15,0
+Operations & Logistics,Data Analysis,analysis,0,27,615,0.0439,92,0.0115,3.82,0
+Operations & Logistics,Artificial Intelligence,ml,0,12,615,0.0195,68,0.0085,2.29,0
+Operations & Logistics,Cloud Computing,cloud,0,1,615,0.0016,6,0.0008,0.33,0
+Operations & Logistics,Reporting,business,0,25,615,0.0407,7,0.0009,8.13,0
+Operations & Logistics,Agile,business,0,30,615,0.0488,4,0.0005,9.76,1
+Operations & Logistics,Terraform / IaC,devops,0,11,615,0.0179,15,0.0019,3.58,0
+Operations & Logistics,Power Query,bi_tool,0,2,615,0.0033,7,0.0009,0.65,0
+Operations & Logistics,Angular,web,0,1,615,0.0016,9,0.0011,0.33,0
+Operations & Logistics,Vue,web,0,3,615,0.0049,1,0.0001,0.98,1
+Operations & Logistics,HTML / CSS,web,0,2,615,0.0033,30,0.0038,0.65,0
+Operations & Logistics,TypeScript,language,0,2,615,0.0033,7,0.0009,0.65,0
+Operations & Logistics,Node.js,web,0,1,615,0.0016,3,0.0004,0.33,1
+Operations & Logistics,PHP,language,0,4,615,0.0065,0,0.0,1.3,1
+Operations & Logistics,Go,language,0,2,615,0.0033,0,0.0,0.65,1
+Operations & Logistics,Rust,language,0,1,615,0.0016,0,0.0,0.33,1
+Operations & Logistics,C / C++,language,0,4,615,0.0065,10,0.0013,1.3,0
+Operations & Logistics,C#,language,0,2,615,0.0033,120,0.015,0.22,0
+Operations & Logistics,Swift,language,0,1,615,0.0016,2,0.0003,0.33,1
+Operations & Logistics,iOS,mobile,0,7,615,0.0114,7,0.0009,2.28,0
+Operations & Logistics,Android,mobile,0,5,615,0.0081,5,0.0006,1.63,0
+Operations & Logistics,Microservices,web,0,4,615,0.0065,11,0.0014,1.3,0
+Operations & Logistics,System Design,cs,0,4,615,0.0065,29,0.0036,1.3,0
+Operations & Logistics,Testing / QA,engineering,0,19,615,0.0309,10,0.0013,6.18,0
+Operations & Logistics,Embedded Systems,engineering,0,9,615,0.0146,7,0.0009,2.93,0
+Operations & Logistics,Blockchain,engineering,0,3,615,0.0049,5,0.0006,0.98,0
+Operations & Logistics,Game Development,engineering,0,1,615,0.0016,2,0.0003,0.33,1
+Operations & Logistics,Monitoring / Observability,devops,0,11,615,0.0179,13,0.0016,3.58,0
+Operations & Logistics,Ansible / Chef / Puppet,devops,0,13,615,0.0211,0,0.0,4.23,1
+Operations & Logistics,Jenkins / GitHub Actions,devops,0,2,615,0.0033,38,0.0048,0.65,0
+Operations & Logistics,Networking,devops,0,50,615,0.0813,54,0.0068,12.04,0
+Operations & Logistics,Site Reliability,devops,0,17,615,0.0276,16,0.002,5.53,0
+Operations & Logistics,Information Security,security,0,17,615,0.0276,71,0.0089,3.11,0
+Operations & Logistics,Identity / Access Management,security,0,7,615,0.0114,29,0.0036,2.28,0
+Operations & Logistics,Figma,design,0,2,615,0.0033,0,0.0,0.65,1
+Operations & Logistics,Adobe Creative Suite,design,0,4,615,0.0065,3,0.0004,1.3,1
+Operations & Logistics,UX Research,design,0,1,615,0.0016,0,0.0,0.33,1
+Operations & Logistics,UI Design,design,0,2,615,0.0033,2,0.0003,0.65,1
+Operations & Logistics,Wireframing / Prototyping,design,0,1,615,0.0016,22,0.0028,0.33,0
+Operations & Logistics,Branding,design,0,6,615,0.0098,8,0.001,1.95,0
+Operations & Logistics,Motion / Video,design,0,2,615,0.0033,3,0.0004,0.65,1
+Operations & Logistics,3D / CAD,design,0,9,615,0.0146,10,0.0013,2.93,0
+Operations & Logistics,Accessibility,design,0,15,615,0.0244,46,0.0058,4.24,0
+Operations & Logistics,SEO,marketing,0,3,615,0.0049,0,0.0,0.98,1
+Operations & Logistics,SEM / Paid Ads,marketing,0,7,615,0.0114,0,0.0,2.28,1
+Operations & Logistics,Content Marketing,marketing,0,8,615,0.013,4,0.0005,2.6,1
+Operations & Logistics,Social Media,marketing,0,18,615,0.0293,6,0.0008,5.85,0
+Operations & Logistics,Email Marketing,marketing,0,10,615,0.0163,1,0.0001,3.25,1
+Operations & Logistics,Marketing Automation,marketing,0,11,615,0.0179,1,0.0001,3.58,1
+Operations & Logistics,Growth Marketing,marketing,0,14,615,0.0228,0,0.0,4.55,1
+Operations & Logistics,Brand Strategy,marketing,0,31,615,0.0504,9,0.0011,10.08,0
+Operations & Logistics,Market Research,marketing,0,10,615,0.0163,31,0.0039,3.25,0
+Operations & Logistics,Public Relations,marketing,0,2,615,0.0033,0,0.0,0.65,1
+Operations & Logistics,Community Management,marketing,0,2,615,0.0033,0,0.0,0.65,1
+Operations & Logistics,E-commerce,marketing,0,27,615,0.0439,17,0.0021,8.78,0
+Operations & Logistics,Affiliate / Influencer,marketing,0,2,615,0.0033,0,0.0,0.65,1
+Operations & Logistics,Copywriting,writing,0,9,615,0.0146,0,0.0,2.93,1
+Operations & Logistics,Technical Writing,writing,0,10,615,0.0163,4,0.0005,3.25,1
+Operations & Logistics,Editing / Proofreading,writing,0,9,615,0.0146,12,0.0015,2.93,0
+Operations & Logistics,Translation / Localization,writing,0,10,615,0.0163,33,0.0041,3.25,0
+Operations & Logistics,CRM,sales,0,56,615,0.0911,7,0.0009,18.21,0
+Operations & Logistics,Lead Generation / Prospecting,sales,0,20,615,0.0325,15,0.0019,6.5,0
+Operations & Logistics,Negotiation / Closing,sales,0,46,615,0.0748,28,0.0035,14.96,0
+Operations & Logistics,Account Management,sales,0,29,615,0.0472,15,0.0019,9.43,0
+Operations & Logistics,B2B / SaaS Sales,sales,0,1,615,0.0016,0,0.0,0.33,1
+Operations & Logistics,Sales Operations,sales,0,10,615,0.0163,0,0.0,3.25,1
+Operations & Logistics,Partnerships,sales,0,3,615,0.0049,0,0.0,0.98,1
+Operations & Logistics,Customer Support,support,0,78,615,0.1268,58,0.0073,17.49,0
+Operations & Logistics,Customer Success,support,0,23,615,0.0374,2,0.0003,7.48,1
+Operations & Logistics,Technical Support,support,0,52,615,0.0846,31,0.0039,16.91,0
+Operations & Logistics,Live Chat / Phone Support,support,0,8,615,0.013,41,0.0051,2.54,0
+Operations & Logistics,Windows / Active Directory,support,0,32,615,0.052,384,0.048,1.08,0
+Operations & Logistics,Accounting,finance,0,59,615,0.0959,274,0.0343,2.8,0
+Operations & Logistics,Financial Modeling,finance,0,15,615,0.0244,17,0.0021,4.88,0
+Operations & Logistics,Financial Reporting,finance,0,41,615,0.0667,53,0.0066,10.06,0
+Operations & Logistics,Tax,finance,0,34,615,0.0553,22,0.0028,11.06,0
+Operations & Logistics,ERP / Finance Systems,finance,0,76,615,0.1236,63,0.0079,15.69,0
+Operations & Logistics,Risk / Investment,finance,0,44,615,0.0715,33,0.0041,14.31,0
+Operations & Logistics,Fintech / Payments,finance,0,22,615,0.0358,7,0.0009,7.15,0
+Operations & Logistics,CPA / CFA,finance,0,2,615,0.0033,0,0.0,0.65,1
+Operations & Logistics,Product Management,product,0,12,615,0.0195,4,0.0005,3.9,1
+Operations & Logistics,Jira / Confluence,product,0,42,615,0.0683,13,0.0016,13.66,0
+Operations & Logistics,Project Management,ops,0,129,615,0.2098,26,0.0033,41.95,0
+Operations & Logistics,Process Improvement,ops,0,126,615,0.2049,11,0.0014,40.98,0
+Operations & Logistics,Supply Chain / Logistics,ops,0,185,615,0.3008,174,0.0218,13.83,0
+Operations & Logistics,Operations Management,ops,0,122,615,0.1984,24,0.003,39.67,0
+Operations & Logistics,Budget / Vendor Contracts,ops,0,13,615,0.0211,1,0.0001,4.23,1
+Operations & Logistics,Quality / Compliance Ops,ops,0,38,615,0.0618,10,0.0013,12.36,0
+Operations & Logistics,Administrative / Office,ops,0,66,615,0.1073,30,0.0038,21.46,0
+Operations & Logistics,Google Workspace,ops,0,28,615,0.0455,0,0.0,9.11,1
+Operations & Logistics,Recruiting,hr,0,31,615,0.0504,0,0.0,10.08,1
+Operations & Logistics,HR Operations,hr,0,17,615,0.0276,0,0.0,5.53,1
+Operations & Logistics,Learning & Development,hr,0,43,615,0.0699,95,0.0119,5.89,0
+Operations & Logistics,Employment Law,hr,0,3,615,0.0049,0,0.0,0.98,1
+Operations & Logistics,Contract Law,legal,0,5,615,0.0081,3,0.0004,1.63,1
+Operations & Logistics,Privacy / GDPR,legal,0,5,615,0.0081,2,0.0003,1.63,1
+Operations & Logistics,Intellectual Property,legal,0,3,615,0.0049,22,0.0028,0.98,0
+Operations & Logistics,Regulatory Compliance,legal,0,15,615,0.0244,10,0.0013,4.88,0
+Operations & Logistics,Clinical / Patient Care,health,0,13,615,0.0211,12,0.0015,4.23,0
+Operations & Logistics,Therapy / Counseling,health,0,26,615,0.0423,75,0.0094,4.51,0
+Operations & Logistics,Pharma / Biotech,health,0,20,615,0.0325,130,0.0163,2.0,0
+Operations & Logistics,Teaching,education,0,9,615,0.0146,242,0.0303,0.48,0
+Operations & Logistics,EdTech,education,0,1,615,0.0016,2,0.0003,0.33,1
+Operations & Logistics,Leadership,soft,1,221,615,0.3593,138,0.0173,20.82,0
+Operations & Logistics,Collaboration,soft,1,263,615,0.4276,226,0.0283,15.13,0
+Operations & Logistics,Problem Solving,soft,1,152,615,0.2472,49,0.0061,40.34,0
+Operations & Logistics,Time Management,soft,1,162,615,0.2634,9,0.0011,52.68,0
+Operations & Logistics,Written / Verbal Communication,soft,1,147,615,0.239,13,0.0016,47.8,0
+Operations & Logistics,Adaptability / Self-starter,soft,1,75,615,0.122,1,0.0001,24.39,1
+Operations & Logistics,Languages (spoken),soft,1,16,615,0.026,5,0.0006,5.2,0
+Operations & Logistics,Microsoft Office,tool,0,109,615,0.1772,58,0.0073,24.44,0
+Operations & Logistics,Graphic Design,design,0,2,615,0.0033,1,0.0001,0.65,1
+Operations & Logistics,Data Annotation,ml,0,5,615,0.0081,6,0.0008,1.63,0
+Other / unclassified,SQL,database,0,29,820,0.0354,213,0.0266,1.33,0
+Other / unclassified,Python,language,0,41,820,0.05,96,0.012,4.17,0
+Other / unclassified,R,language,0,5,820,0.0061,2,0.0003,1.22,1
+Other / unclassified,Java,language,0,2,820,0.0024,40,0.005,0.49,0
+Other / unclassified,JavaScript,language,0,7,820,0.0085,58,0.0073,1.18,0
+Other / unclassified,Scala,language,0,3,820,0.0037,0,0.0,0.73,1
+Other / unclassified,Excel,tool,0,93,820,0.1134,49,0.0061,18.51,0
+Other / unclassified,Power BI,bi_tool,0,13,820,0.0159,70,0.0088,1.81,0
+Other / unclassified,Tableau,bi_tool,0,7,820,0.0085,0,0.0,1.71,1
+Other / unclassified,Looker,bi_tool,0,4,820,0.0049,0,0.0,0.98,1
+Other / unclassified,Data Visualization,analysis,0,27,820,0.0329,51,0.0064,5.16,0
+Other / unclassified,Statistics,analysis,0,21,820,0.0256,176,0.022,1.16,0
+Other / unclassified,Machine Learning,ml,0,14,820,0.0171,171,0.0214,0.8,0
+Other / unclassified,Deep Learning,ml,0,2,820,0.0024,42,0.0053,0.46,0
+Other / unclassified,NLP,ml,0,30,820,0.0366,21,0.0026,7.32,0
+Other / unclassified,Generative AI,ml,0,56,820,0.0683,103,0.0129,5.3,0
+Other / unclassified,Computer Vision,ml,0,4,820,0.0049,21,0.0026,0.98,0
+Other / unclassified,MLOps,ml,0,1,820,0.0012,13,0.0016,0.24,0
+Other / unclassified,Forecasting,analysis,0,27,820,0.0329,23,0.0029,6.59,0
+Other / unclassified,Data Modeling,engineering,0,1,820,0.0012,14,0.0018,0.24,0
+Other / unclassified,ETL / ELT,engineering,0,5,820,0.0061,14,0.0018,1.22,0
+Other / unclassified,Snowflake,cloud_data,0,3,820,0.0037,0,0.0,0.73,1
+Other / unclassified,BigQuery,cloud_data,0,5,820,0.0061,0,0.0,1.22,1
+Other / unclassified,Spark,big_data,0,5,820,0.0061,15,0.0019,1.22,0
+Other / unclassified,dbt,engineering,0,1,820,0.0012,0,0.0,0.24,1
+Other / unclassified,Kubernetes,devops,0,3,820,0.0037,39,0.0049,0.73,0
+Other / unclassified,Git,devops,0,11,820,0.0134,253,0.0316,0.42,0
+Other / unclassified,CI/CD,devops,0,6,820,0.0073,30,0.0038,1.46,0
+Other / unclassified,Linux / Shell,devops,0,5,820,0.0061,28,0.0035,1.22,0
+Other / unclassified,AWS,cloud,0,11,820,0.0134,1,0.0001,2.68,1
+Other / unclassified,Azure,cloud,0,9,820,0.011,1605,0.2007,0.05,0
+Other / unclassified,GCP,cloud,0,3,820,0.0037,1,0.0001,0.73,1
+Other / unclassified,NoSQL,database,0,1,820,0.0012,95,0.0119,0.1,0
+Other / unclassified,Data Governance,governance,0,19,820,0.0232,20,0.0025,4.63,0
+Other / unclassified,Data Cleaning,analysis,0,2,820,0.0024,5,0.0006,0.49,0
+Other / unclassified,APIs,engineering,0,31,820,0.0378,80,0.01,3.78,0
+Other / unclassified,Business Analysis,business,0,20,820,0.0244,2,0.0003,4.88,1
+Other / unclassified,Product Analytics,business,0,7,820,0.0085,0,0.0,1.71,1
+Other / unclassified,Communication,soft,1,125,820,0.1524,41,0.0051,29.73,0
+Other / unclassified,SAS / SPSS,tool,0,6,820,0.0073,25,0.0031,1.46,0
+Other / unclassified,Looker Studio,bi_tool,0,1,820,0.0012,0,0.0,0.24,1
+Other / unclassified,Cybersecurity,other,0,23,820,0.028,46,0.0058,4.88,0
+Other / unclassified,Algorithms,cs,0,10,820,0.0122,168,0.021,0.58,0
+Other / unclassified,Optimization,analysis,0,2,820,0.0024,23,0.0029,0.49,0
+Other / unclassified,Big Data,big_data,0,2,820,0.0024,11,0.0014,0.49,0
+Other / unclassified,Data Science,analysis,0,15,820,0.0183,430,0.0538,0.34,0
+Other / unclassified,Data Analysis,analysis,0,29,820,0.0354,92,0.0115,3.07,0
+Other / unclassified,Artificial Intelligence,ml,0,14,820,0.0171,68,0.0085,2.01,0
+Other / unclassified,Cloud Computing,cloud,0,2,820,0.0024,6,0.0008,0.49,0
+Other / unclassified,Reporting,business,0,9,820,0.011,7,0.0009,2.2,0
+Other / unclassified,Agile,business,0,36,820,0.0439,4,0.0005,8.78,1
+Other / unclassified,Terraform / IaC,devops,0,2,820,0.0024,15,0.0019,0.49,0
+Other / unclassified,Microsoft Fabric,cloud_data,0,1,820,0.0012,88,0.011,0.11,0
+Other / unclassified,Power Query,bi_tool,0,1,820,0.0012,7,0.0009,0.24,0
+Other / unclassified,React,web,0,5,820,0.0061,4,0.0005,1.22,1
+Other / unclassified,Vue,web,0,4,820,0.0049,1,0.0001,0.98,1
+Other / unclassified,HTML / CSS,web,0,5,820,0.0061,30,0.0038,1.22,0
+Other / unclassified,TypeScript,language,0,3,820,0.0037,7,0.0009,0.73,0
+Other / unclassified,PHP,language,0,3,820,0.0037,0,0.0,0.73,1
+Other / unclassified,Ruby,language,0,1,820,0.0012,0,0.0,0.24,1
+Other / unclassified,C / C++,language,0,8,820,0.0098,10,0.0013,1.95,0
+Other / unclassified,C#,language,0,4,820,0.0049,120,0.015,0.33,0
+Other / unclassified,iOS,mobile,0,2,820,0.0024,7,0.0009,0.49,0
+Other / unclassified,Android,mobile,0,1,820,0.0012,5,0.0006,0.24,0
+Other / unclassified,React Native / Flutter,mobile,0,1,820,0.0012,0,0.0,0.24,1
+Other / unclassified,Microservices,web,0,3,820,0.0037,11,0.0014,0.73,0
+Other / unclassified,System Design,cs,0,3,820,0.0037,29,0.0036,0.73,0
+Other / unclassified,Testing / QA,engineering,0,26,820,0.0317,10,0.0013,6.34,0
+Other / unclassified,Code Review,engineering,0,1,820,0.0012,15,0.0019,0.24,0
+Other / unclassified,Object-Oriented Design,cs,0,2,820,0.0024,17,0.0021,0.49,0
+Other / unclassified,Embedded Systems,engineering,0,4,820,0.0049,7,0.0009,0.98,0
+Other / unclassified,Blockchain,engineering,0,5,820,0.0061,5,0.0006,1.22,0
+Other / unclassified,Game Development,engineering,0,5,820,0.0061,2,0.0003,1.22,1
+Other / unclassified,Monitoring / Observability,devops,0,7,820,0.0085,13,0.0016,1.71,0
+Other / unclassified,Networking,devops,0,10,820,0.0122,54,0.0068,1.81,0
+Other / unclassified,Site Reliability,devops,0,11,820,0.0134,16,0.002,2.68,0
+Other / unclassified,Information Security,security,0,18,820,0.022,71,0.0089,2.47,0
+Other / unclassified,Identity / Access Management,security,0,10,820,0.0122,29,0.0036,2.44,0
+Other / unclassified,Figma,design,0,2,820,0.0024,0,0.0,0.49,1
+Other / unclassified,Adobe Creative Suite,design,0,6,820,0.0073,3,0.0004,1.46,1
+Other / unclassified,UX Research,design,0,3,820,0.0037,0,0.0,0.73,1
+Other / unclassified,UI Design,design,0,3,820,0.0037,2,0.0003,0.73,1
+Other / unclassified,Wireframing / Prototyping,design,0,9,820,0.011,22,0.0028,2.2,0
+Other / unclassified,Branding,design,0,5,820,0.0061,8,0.001,1.22,0
+Other / unclassified,3D / CAD,design,0,19,820,0.0232,10,0.0013,4.63,0
+Other / unclassified,Accessibility,design,0,11,820,0.0134,46,0.0058,2.33,0
+Other / unclassified,SEO,marketing,0,8,820,0.0098,0,0.0,1.95,1
+Other / unclassified,SEM / Paid Ads,marketing,0,23,820,0.028,0,0.0,5.61,1
+Other / unclassified,Content Marketing,marketing,0,19,820,0.0232,4,0.0005,4.63,1
+Other / unclassified,Social Media,marketing,0,22,820,0.0268,6,0.0008,5.37,0
+Other / unclassified,Email Marketing,marketing,0,6,820,0.0073,1,0.0001,1.46,1
+Other / unclassified,Marketing Automation,marketing,0,11,820,0.0134,1,0.0001,2.68,1
+Other / unclassified,Google Analytics,marketing,0,11,820,0.0134,1,0.0001,2.68,1
+Other / unclassified,Growth Marketing,marketing,0,33,820,0.0402,0,0.0,8.05,1
+Other / unclassified,Brand Strategy,marketing,0,67,820,0.0817,9,0.0011,16.34,0
+Other / unclassified,Market Research,marketing,0,17,820,0.0207,31,0.0039,4.15,0
+Other / unclassified,Public Relations,marketing,0,21,820,0.0256,0,0.0,5.12,1
+Other / unclassified,Community Management,marketing,0,3,820,0.0037,0,0.0,0.73,1
+Other / unclassified,E-commerce,marketing,0,32,820,0.039,17,0.0021,7.8,0
+Other / unclassified,Affiliate / Influencer,marketing,0,10,820,0.0122,0,0.0,2.44,1
+Other / unclassified,Copywriting,writing,0,8,820,0.0098,0,0.0,1.95,1
+Other / unclassified,Technical Writing,writing,0,17,820,0.0207,4,0.0005,4.15,1
+Other / unclassified,Editing / Proofreading,writing,0,9,820,0.011,12,0.0015,2.2,0
+Other / unclassified,Translation / Localization,writing,0,19,820,0.0232,33,0.0041,4.63,0
+Other / unclassified,CRM,sales,0,55,820,0.0671,7,0.0009,13.41,0
+Other / unclassified,Lead Generation / Prospecting,sales,0,15,820,0.0183,15,0.0019,3.66,0
+Other / unclassified,Negotiation / Closing,sales,0,41,820,0.05,28,0.0035,10.0,0
+Other / unclassified,Account Management,sales,0,42,820,0.0512,15,0.0019,10.24,0
+Other / unclassified,B2B / SaaS Sales,sales,0,8,820,0.0098,0,0.0,1.95,1
+Other / unclassified,Sales Operations,sales,0,4,820,0.0049,0,0.0,0.98,1
+Other / unclassified,Partnerships,sales,0,15,820,0.0183,0,0.0,3.66,1
+Other / unclassified,Customer Support,support,0,25,820,0.0305,58,0.0073,4.2,0
+Other / unclassified,Customer Success,support,0,27,820,0.0329,2,0.0003,6.59,1
+Other / unclassified,Technical Support,support,0,16,820,0.0195,31,0.0039,3.9,0
+Other / unclassified,Live Chat / Phone Support,support,0,9,820,0.011,41,0.0051,2.14,0
+Other / unclassified,Windows / Active Directory,support,0,17,820,0.0207,384,0.048,0.43,0
+Other / unclassified,Accounting,finance,0,29,820,0.0354,274,0.0343,1.03,0
+Other / unclassified,Financial Modeling,finance,0,12,820,0.0146,17,0.0021,2.93,0
+Other / unclassified,Financial Reporting,finance,0,32,820,0.039,53,0.0066,5.89,0
+Other / unclassified,Tax,finance,0,19,820,0.0232,22,0.0028,4.63,0
+Other / unclassified,ERP / Finance Systems,finance,0,82,820,0.1,63,0.0079,12.69,0
+Other / unclassified,Risk / Investment,finance,0,60,820,0.0732,33,0.0041,14.63,0
+Other / unclassified,Fintech / Payments,finance,0,40,820,0.0488,7,0.0009,9.76,0
+Other / unclassified,CPA / CFA,finance,0,10,820,0.0122,0,0.0,2.44,1
+Other / unclassified,Product Management,product,0,48,820,0.0585,4,0.0005,11.71,1
+Other / unclassified,Jira / Confluence,product,0,24,820,0.0293,13,0.0016,5.85,0
+Other / unclassified,Project Management,ops,0,152,820,0.1854,26,0.0033,37.07,0
+Other / unclassified,Process Improvement,ops,0,49,820,0.0598,11,0.0014,11.95,0
+Other / unclassified,Supply Chain / Logistics,ops,0,67,820,0.0817,174,0.0218,3.76,0
+Other / unclassified,Operations Management,ops,0,49,820,0.0598,24,0.003,11.95,0
+Other / unclassified,Budget / Vendor Contracts,ops,0,5,820,0.0061,1,0.0001,1.22,1
+Other / unclassified,Quality / Compliance Ops,ops,0,29,820,0.0354,10,0.0013,7.07,0
+Other / unclassified,Administrative / Office,ops,0,16,820,0.0195,30,0.0038,3.9,0
+Other / unclassified,Google Workspace,ops,0,21,820,0.0256,0,0.0,5.12,1
+Other / unclassified,Recruiting,hr,0,47,820,0.0573,0,0.0,11.46,1
+Other / unclassified,HR Operations,hr,0,8,820,0.0098,0,0.0,1.95,1
+Other / unclassified,Learning & Development,hr,0,35,820,0.0427,95,0.0119,3.59,0
+Other / unclassified,Employment Law,hr,0,5,820,0.0061,0,0.0,1.22,1
+Other / unclassified,Contract Law,legal,0,6,820,0.0073,3,0.0004,1.46,1
+Other / unclassified,Privacy / GDPR,legal,0,17,820,0.0207,2,0.0003,4.15,1
+Other / unclassified,Intellectual Property,legal,0,6,820,0.0073,22,0.0028,1.46,0
+Other / unclassified,Regulatory Compliance,legal,0,13,820,0.0159,10,0.0013,3.17,0
+Other / unclassified,Clinical / Patient Care,health,0,12,820,0.0146,12,0.0015,2.93,0
+Other / unclassified,Therapy / Counseling,health,0,54,820,0.0659,75,0.0094,7.02,0
+Other / unclassified,Pharma / Biotech,health,0,31,820,0.0378,130,0.0163,2.33,0
+Other / unclassified,Teaching,education,0,7,820,0.0085,242,0.0303,0.28,0
+Other / unclassified,EdTech,education,0,5,820,0.0061,2,0.0003,1.22,1
+Other / unclassified,Leadership,soft,1,297,820,0.3622,138,0.0173,20.99,0
+Other / unclassified,Collaboration,soft,1,300,820,0.3659,226,0.0283,12.95,0
+Other / unclassified,Problem Solving,soft,1,112,820,0.1366,49,0.0061,22.29,0
+Other / unclassified,Time Management,soft,1,117,820,0.1427,9,0.0011,28.54,0
+Other / unclassified,Written / Verbal Communication,soft,1,100,820,0.122,13,0.0016,24.39,0
+Other / unclassified,Adaptability / Self-starter,soft,1,56,820,0.0683,1,0.0001,13.66,1
+Other / unclassified,Languages (spoken),soft,1,15,820,0.0183,5,0.0006,3.66,0
+Other / unclassified,Microsoft Office,tool,0,78,820,0.0951,58,0.0073,13.12,0
+Other / unclassified,Data Annotation,ml,0,2,820,0.0024,6,0.0008,0.49,0
+People & HR,SQL,database,0,10,577,0.0173,213,0.0266,0.65,0
+People & HR,Python,language,0,3,577,0.0052,96,0.012,0.43,0
+People & HR,JavaScript,language,0,1,577,0.0017,58,0.0073,0.24,0
+People & HR,Excel,tool,0,109,577,0.1889,49,0.0061,30.83,0
+People & HR,Power BI,bi_tool,0,7,577,0.0121,70,0.0088,1.39,0
+People & HR,Tableau,bi_tool,0,3,577,0.0052,0,0.0,1.04,1
+People & HR,Data Visualization,analysis,0,37,577,0.0641,51,0.0064,10.06,0
+People & HR,Statistics,analysis,0,4,577,0.0069,176,0.022,0.31,0
+People & HR,Machine Learning,ml,0,6,577,0.0104,171,0.0214,0.49,0
+People & HR,NLP,ml,0,7,577,0.0121,21,0.0026,2.43,0
+People & HR,Generative AI,ml,0,77,577,0.1334,103,0.0129,10.36,0
+People & HR,Computer Vision,ml,0,1,577,0.0017,21,0.0026,0.35,0
+People & HR,Forecasting,analysis,0,8,577,0.0139,23,0.0029,2.77,0
+People & HR,ETL / ELT,engineering,0,1,577,0.0017,14,0.0018,0.35,0
+People & HR,Databricks,cloud_data,0,2,577,0.0035,39,0.0049,0.69,0
+People & HR,Spark,big_data,0,7,577,0.0121,15,0.0019,2.43,0
+People & HR,Hadoop,big_data,0,1,577,0.0017,0,0.0,0.35,1
+People & HR,Kubernetes,devops,0,2,577,0.0035,39,0.0049,0.69,0
+People & HR,Git,devops,0,12,577,0.0208,253,0.0316,0.66,0
+People & HR,Linux / Shell,devops,0,1,577,0.0017,28,0.0035,0.35,0
+People & HR,Azure,cloud,0,1,577,0.0017,1605,0.2007,0.01,0
+People & HR,Data Governance,governance,0,15,577,0.026,20,0.0025,5.2,0
+People & HR,Data Cleaning,analysis,0,1,577,0.0017,5,0.0006,0.35,0
+People & HR,APIs,engineering,0,4,577,0.0069,80,0.01,0.69,0
+People & HR,Business Analysis,business,0,1,577,0.0017,2,0.0003,0.35,1
+People & HR,Communication,soft,1,155,577,0.2686,41,0.0051,52.4,0
+People & HR,Cybersecurity,other,0,12,577,0.0208,46,0.0058,3.62,0
+People & HR,Algorithms,cs,0,1,577,0.0017,168,0.021,0.08,0
+People & HR,Data Science,analysis,0,9,577,0.0156,430,0.0538,0.29,0
+People & HR,Data Analysis,analysis,0,11,577,0.0191,92,0.0115,1.66,0
+People & HR,Artificial Intelligence,ml,0,17,577,0.0295,68,0.0085,3.46,0
+People & HR,Cloud Computing,cloud,0,1,577,0.0017,6,0.0008,0.35,0
+People & HR,Reporting,business,0,13,577,0.0225,7,0.0009,4.51,0
+People & HR,Agile,business,0,16,577,0.0277,4,0.0005,5.55,1
+People & HR,Power Query,bi_tool,0,1,577,0.0017,7,0.0009,0.35,0
+People & HR,React,web,0,1,577,0.0017,4,0.0005,0.35,1
+People & HR,HTML / CSS,web,0,1,577,0.0017,30,0.0038,0.35,0
+People & HR,PHP,language,0,7,577,0.0121,0,0.0,2.43,1
+People & HR,Ruby,language,0,1,577,0.0017,0,0.0,0.35,1
+People & HR,Swift,language,0,1,577,0.0017,2,0.0003,0.35,1
+People & HR,iOS,mobile,0,1,577,0.0017,7,0.0009,0.35,0
+People & HR,Microservices,web,0,9,577,0.0156,11,0.0014,3.12,0
+People & HR,System Design,cs,0,6,577,0.0104,29,0.0036,2.08,0
+People & HR,Testing / QA,engineering,0,2,577,0.0035,10,0.0013,0.69,0
+People & HR,Code Review,engineering,0,2,577,0.0035,15,0.0019,0.69,0
+People & HR,Embedded Systems,engineering,0,1,577,0.0017,7,0.0009,0.35,0
+People & HR,Blockchain,engineering,0,5,577,0.0087,5,0.0006,1.73,0
+People & HR,Monitoring / Observability,devops,0,3,577,0.0052,13,0.0016,1.04,0
+People & HR,Networking,devops,0,1,577,0.0017,54,0.0068,0.26,0
+People & HR,Site Reliability,devops,0,3,577,0.0052,16,0.002,1.04,0
+People & HR,Information Security,security,0,4,577,0.0069,71,0.0089,0.78,0
+People & HR,Identity / Access Management,security,0,1,577,0.0017,29,0.0036,0.35,0
+People & HR,Figma,design,0,2,577,0.0035,0,0.0,0.69,1
+People & HR,Adobe Creative Suite,design,0,3,577,0.0052,3,0.0004,1.04,1
+People & HR,UX Research,design,0,1,577,0.0017,0,0.0,0.35,1
+People & HR,UI Design,design,0,1,577,0.0017,2,0.0003,0.35,1
+People & HR,Branding,design,0,36,577,0.0624,8,0.001,12.48,0
+People & HR,Motion / Video,design,0,4,577,0.0069,3,0.0004,1.39,1
+People & HR,3D / CAD,design,0,4,577,0.0069,10,0.0013,1.39,0
+People & HR,Accessibility,design,0,5,577,0.0087,46,0.0058,1.51,0
+People & HR,SEO,marketing,0,2,577,0.0035,0,0.0,0.69,1
+People & HR,SEM / Paid Ads,marketing,0,3,577,0.0052,0,0.0,1.04,1
+People & HR,Content Marketing,marketing,0,6,577,0.0104,4,0.0005,2.08,1
+People & HR,Social Media,marketing,0,51,577,0.0884,6,0.0008,17.68,0
+People & HR,Email Marketing,marketing,0,7,577,0.0121,1,0.0001,2.43,1
+People & HR,Marketing Automation,marketing,0,8,577,0.0139,1,0.0001,2.77,1
+People & HR,Growth Marketing,marketing,0,30,577,0.052,0,0.0,10.4,1
+People & HR,Brand Strategy,marketing,0,32,577,0.0555,9,0.0011,11.09,0
+People & HR,Market Research,marketing,0,14,577,0.0243,31,0.0039,4.85,0
+People & HR,Public Relations,marketing,0,2,577,0.0035,0,0.0,0.69,1
+People & HR,Community Management,marketing,0,1,577,0.0017,0,0.0,0.35,1
+People & HR,E-commerce,marketing,0,24,577,0.0416,17,0.0021,8.32,0
+People & HR,Affiliate / Influencer,marketing,0,6,577,0.0104,0,0.0,2.08,1
+People & HR,Copywriting,writing,0,2,577,0.0035,0,0.0,0.69,1
+People & HR,Editing / Proofreading,writing,0,14,577,0.0243,12,0.0015,4.85,0
+People & HR,Translation / Localization,writing,0,4,577,0.0069,33,0.0041,1.39,0
+People & HR,CRM,sales,0,59,577,0.1023,7,0.0009,20.45,0
+People & HR,Lead Generation / Prospecting,sales,0,29,577,0.0503,15,0.0019,10.05,0
+People & HR,Negotiation / Closing,sales,0,43,577,0.0745,28,0.0035,14.9,0
+People & HR,Account Management,sales,0,21,577,0.0364,15,0.0019,7.28,0
+People & HR,B2B / SaaS Sales,sales,0,4,577,0.0069,0,0.0,1.39,1
+People & HR,Sales Operations,sales,0,11,577,0.0191,0,0.0,3.81,1
+People & HR,Partnerships,sales,0,10,577,0.0173,0,0.0,3.47,1
+People & HR,Customer Support,support,0,47,577,0.0815,58,0.0073,11.23,0
+People & HR,Customer Success,support,0,13,577,0.0225,2,0.0003,4.51,1
+People & HR,Technical Support,support,0,15,577,0.026,31,0.0039,5.2,0
+People & HR,Live Chat / Phone Support,support,0,9,577,0.0156,41,0.0051,3.04,0
+People & HR,Windows / Active Directory,support,0,16,577,0.0277,384,0.048,0.58,0
+People & HR,Accounting,finance,0,48,577,0.0832,274,0.0343,2.43,0
+People & HR,Financial Modeling,finance,0,4,577,0.0069,17,0.0021,1.39,0
+People & HR,Financial Reporting,finance,0,48,577,0.0832,53,0.0066,12.55,0
+People & HR,Tax,finance,0,20,577,0.0347,22,0.0028,6.93,0
+People & HR,ERP / Finance Systems,finance,0,59,577,0.1023,63,0.0079,12.98,0
+People & HR,Risk / Investment,finance,0,13,577,0.0225,33,0.0041,4.51,0
+People & HR,Fintech / Payments,finance,0,22,577,0.0381,7,0.0009,7.63,0
+People & HR,CPA / CFA,finance,0,1,577,0.0017,0,0.0,0.35,1
+People & HR,Product Management,product,0,4,577,0.0069,4,0.0005,1.39,1
+People & HR,Jira / Confluence,product,0,39,577,0.0676,13,0.0016,13.52,0
+People & HR,Project Management,ops,0,82,577,0.1421,26,0.0033,28.42,0
+People & HR,Process Improvement,ops,0,69,577,0.1196,11,0.0014,23.92,0
+People & HR,Supply Chain / Logistics,ops,0,73,577,0.1265,174,0.0218,5.81,0
+People & HR,Operations Management,ops,0,54,577,0.0936,24,0.003,18.72,0
+People & HR,Budget / Vendor Contracts,ops,0,5,577,0.0087,1,0.0001,1.73,1
+People & HR,Quality / Compliance Ops,ops,0,2,577,0.0035,10,0.0013,0.69,0
+People & HR,Administrative / Office,ops,0,143,577,0.2478,30,0.0038,49.57,0
+People & HR,Google Workspace,ops,0,72,577,0.1248,0,0.0,24.96,1
+People & HR,Recruiting,hr,0,268,577,0.4645,0,0.0,92.89,1
+People & HR,HR Operations,hr,0,170,577,0.2946,0,0.0,58.93,1
+People & HR,Learning & Development,hr,0,34,577,0.0589,95,0.0119,4.96,0
+People & HR,Employment Law,hr,0,55,577,0.0953,0,0.0,19.06,1
+People & HR,Contract Law,legal,0,5,577,0.0087,3,0.0004,1.73,1
+People & HR,Privacy / GDPR,legal,0,13,577,0.0225,2,0.0003,4.51,1
+People & HR,Intellectual Property,legal,0,6,577,0.0104,22,0.0028,2.08,0
+People & HR,Regulatory Compliance,legal,0,5,577,0.0087,10,0.0013,1.73,0
+People & HR,Clinical / Patient Care,health,0,15,577,0.026,12,0.0015,5.2,0
+People & HR,Therapy / Counseling,health,0,48,577,0.0832,75,0.0094,8.87,0
+People & HR,Pharma / Biotech,health,0,13,577,0.0225,130,0.0163,1.39,0
+People & HR,Teaching,education,0,8,577,0.0139,242,0.0303,0.46,0
+People & HR,EdTech,education,0,8,577,0.0139,2,0.0003,2.77,1
+People & HR,Leadership,soft,1,214,577,0.3709,138,0.0173,21.49,0
+People & HR,Collaboration,soft,1,234,577,0.4055,226,0.0283,14.35,0
+People & HR,Problem Solving,soft,1,67,577,0.1161,49,0.0061,18.95,0
+People & HR,Time Management,soft,1,220,577,0.3813,9,0.0011,76.26,0
+People & HR,Written / Verbal Communication,soft,1,190,577,0.3293,13,0.0016,65.86,0
+People & HR,Adaptability / Self-starter,soft,1,93,577,0.1612,1,0.0001,32.24,1
+People & HR,Languages (spoken),soft,1,32,577,0.0555,5,0.0006,11.09,0
+People & HR,Microsoft Office,tool,0,109,577,0.1889,58,0.0073,26.05,0
+People & HR,Graphic Design,design,0,4,577,0.0069,1,0.0001,1.39,1
+People & HR,Data Annotation,ml,0,5,577,0.0087,6,0.0008,1.73,0
+Product & Project Management,SQL,database,0,23,344,0.0669,213,0.0266,2.51,0
+Product & Project Management,Python,language,0,2,344,0.0058,96,0.012,0.48,0
+Product & Project Management,R,language,0,1,344,0.0029,2,0.0003,0.58,1
+Product & Project Management,Java,language,0,1,344,0.0029,40,0.005,0.58,0
+Product & Project Management,JavaScript,language,0,4,344,0.0116,58,0.0073,1.6,0
+Product & Project Management,Excel,tool,0,36,344,0.1047,49,0.0061,17.08,0
+Product & Project Management,Power BI,bi_tool,0,6,344,0.0174,70,0.0088,1.99,0
+Product & Project Management,Tableau,bi_tool,0,5,344,0.0145,0,0.0,2.91,1
+Product & Project Management,Looker,bi_tool,0,2,344,0.0058,0,0.0,1.16,1
+Product & Project Management,Data Visualization,analysis,0,35,344,0.1017,51,0.0064,15.95,0
+Product & Project Management,Statistics,analysis,0,13,344,0.0378,176,0.022,1.72,0
+Product & Project Management,Machine Learning,ml,0,19,344,0.0552,171,0.0214,2.58,0
+Product & Project Management,Deep Learning,ml,0,1,344,0.0029,42,0.0053,0.55,0
+Product & Project Management,NLP,ml,0,32,344,0.093,21,0.0026,18.6,0
+Product & Project Management,Generative AI,ml,0,55,344,0.1599,103,0.0129,12.41,0
+Product & Project Management,Computer Vision,ml,0,1,344,0.0029,21,0.0026,0.58,0
+Product & Project Management,MLOps,ml,0,1,344,0.0029,13,0.0016,0.58,0
+Product & Project Management,Forecasting,analysis,0,15,344,0.0436,23,0.0029,8.72,0
+Product & Project Management,Data Modeling,engineering,0,3,344,0.0087,14,0.0018,1.74,0
+Product & Project Management,ETL / ELT,engineering,0,7,344,0.0203,14,0.0018,4.07,0
+Product & Project Management,Data Warehousing,engineering,0,2,344,0.0058,21,0.0026,1.16,0
+Product & Project Management,Snowflake,cloud_data,0,11,344,0.032,0,0.0,6.4,1
+Product & Project Management,BigQuery,cloud_data,0,3,344,0.0087,0,0.0,1.74,1
+Product & Project Management,Databricks,cloud_data,0,4,344,0.0116,39,0.0049,2.33,0
+Product & Project Management,Spark,big_data,0,2,344,0.0058,15,0.0019,1.16,0
+Product & Project Management,Kafka,big_data,0,1,344,0.0029,2,0.0003,0.58,1
+Product & Project Management,dbt,engineering,0,2,344,0.0058,0,0.0,1.16,1
+Product & Project Management,Docker,devops,0,2,344,0.0058,10,0.0013,1.16,0
+Product & Project Management,Kubernetes,devops,0,11,344,0.032,39,0.0049,6.4,0
+Product & Project Management,Git,devops,0,12,344,0.0349,253,0.0316,1.1,0
+Product & Project Management,CI/CD,devops,0,7,344,0.0203,30,0.0038,4.07,0
+Product & Project Management,AWS,cloud,0,13,344,0.0378,1,0.0001,7.56,1
+Product & Project Management,Azure,cloud,0,14,344,0.0407,1605,0.2007,0.2,0
+Product & Project Management,GCP,cloud,0,8,344,0.0233,1,0.0001,4.65,1
+Product & Project Management,NoSQL,database,0,1,344,0.0029,95,0.0119,0.24,0
+Product & Project Management,Data Governance,governance,0,11,344,0.032,20,0.0025,6.4,0
+Product & Project Management,APIs,engineering,0,67,344,0.1948,80,0.01,19.47,0
+Product & Project Management,Business Analysis,business,0,11,344,0.032,2,0.0003,6.4,1
+Product & Project Management,Product Analytics,business,0,10,344,0.0291,0,0.0,5.81,1
+Product & Project Management,Communication,soft,1,84,344,0.2442,41,0.0051,47.63,0
+Product & Project Management,Graph / Network analysis,analysis,0,1,344,0.0029,2,0.0003,0.58,1
+Product & Project Management,Cybersecurity,other,0,8,344,0.0233,46,0.0058,4.04,0
+Product & Project Management,Algorithms,cs,0,4,344,0.0116,168,0.021,0.55,0
+Product & Project Management,Optimization,analysis,0,1,344,0.0029,23,0.0029,0.58,0
+Product & Project Management,Big Data,big_data,0,1,344,0.0029,11,0.0014,0.58,0
+Product & Project Management,Data Science,analysis,0,18,344,0.0523,430,0.0538,0.97,0
+Product & Project Management,Data Analysis,analysis,0,17,344,0.0494,92,0.0115,4.3,0
+Product & Project Management,Artificial Intelligence,ml,0,14,344,0.0407,68,0.0085,4.79,0
+Product & Project Management,Reporting,business,0,10,344,0.0291,7,0.0009,5.81,0
+Product & Project Management,Agile,business,0,60,344,0.1744,4,0.0005,34.88,1
+Product & Project Management,Terraform / IaC,devops,0,3,344,0.0087,15,0.0019,1.74,0
+Product & Project Management,React,web,0,5,344,0.0145,4,0.0005,2.91,1
+Product & Project Management,HTML / CSS,web,0,3,344,0.0087,30,0.0038,1.74,0
+Product & Project Management,TypeScript,language,0,1,344,0.0029,7,0.0009,0.58,0
+Product & Project Management,Node.js,web,0,1,344,0.0029,3,0.0004,0.58,1
+Product & Project Management,Ruby,language,0,4,344,0.0116,0,0.0,2.33,1
+Product & Project Management,Go,language,0,1,344,0.0029,0,0.0,0.58,1
+Product & Project Management,iOS,mobile,0,2,344,0.0058,7,0.0009,1.16,0
+Product & Project Management,Android,mobile,0,2,344,0.0058,5,0.0006,1.16,0
+Product & Project Management,React Native / Flutter,mobile,0,1,344,0.0029,0,0.0,0.58,1
+Product & Project Management,Microservices,web,0,2,344,0.0058,11,0.0014,1.16,0
+Product & Project Management,System Design,cs,0,13,344,0.0378,29,0.0036,7.56,0
+Product & Project Management,Testing / QA,engineering,0,24,344,0.0698,10,0.0013,13.95,0
+Product & Project Management,Code Review,engineering,0,2,344,0.0058,15,0.0019,1.16,0
+Product & Project Management,Embedded Systems,engineering,0,2,344,0.0058,7,0.0009,1.16,0
+Product & Project Management,Blockchain,engineering,0,4,344,0.0116,5,0.0006,2.33,0
+Product & Project Management,Game Development,engineering,0,1,344,0.0029,2,0.0003,0.58,1
+Product & Project Management,Monitoring / Observability,devops,0,11,344,0.032,13,0.0016,6.4,0
+Product & Project Management,Ansible / Chef / Puppet,devops,0,1,344,0.0029,0,0.0,0.58,1
+Product & Project Management,Networking,devops,0,7,344,0.0203,54,0.0068,3.01,0
+Product & Project Management,Site Reliability,devops,0,13,344,0.0378,16,0.002,7.56,0
+Product & Project Management,Information Security,security,0,9,344,0.0262,71,0.0089,2.95,0
+Product & Project Management,Identity / Access Management,security,0,5,344,0.0145,29,0.0036,2.91,0
+Product & Project Management,Figma,design,0,12,344,0.0349,0,0.0,6.98,1
+Product & Project Management,UX Research,design,0,16,344,0.0465,0,0.0,9.3,1
+Product & Project Management,UI Design,design,0,9,344,0.0262,2,0.0003,5.23,1
+Product & Project Management,Wireframing / Prototyping,design,0,23,344,0.0669,22,0.0028,13.37,0
+Product & Project Management,Motion / Video,design,0,1,344,0.0029,3,0.0004,0.58,1
+Product & Project Management,3D / CAD,design,0,5,344,0.0145,10,0.0013,2.91,0
+Product & Project Management,Accessibility,design,0,12,344,0.0349,46,0.0058,6.06,0
+Product & Project Management,SEO,marketing,0,3,344,0.0087,0,0.0,1.74,1
+Product & Project Management,SEM / Paid Ads,marketing,0,5,344,0.0145,0,0.0,2.91,1
+Product & Project Management,Content Marketing,marketing,0,8,344,0.0233,4,0.0005,4.65,1
+Product & Project Management,Social Media,marketing,0,8,344,0.0233,6,0.0008,4.65,0
+Product & Project Management,Email Marketing,marketing,0,7,344,0.0203,1,0.0001,4.07,1
+Product & Project Management,Marketing Automation,marketing,0,2,344,0.0058,1,0.0001,1.16,1
+Product & Project Management,Google Analytics,marketing,0,4,344,0.0116,1,0.0001,2.33,1
+Product & Project Management,Growth Marketing,marketing,0,22,344,0.064,0,0.0,12.79,1
+Product & Project Management,Brand Strategy,marketing,0,67,344,0.1948,9,0.0011,38.95,0
+Product & Project Management,Market Research,marketing,0,22,344,0.064,31,0.0039,12.79,0
+Product & Project Management,Public Relations,marketing,0,3,344,0.0087,0,0.0,1.74,1
+Product & Project Management,Community Management,marketing,0,1,344,0.0029,0,0.0,0.58,1
+Product & Project Management,E-commerce,marketing,0,19,344,0.0552,17,0.0021,11.05,0
+Product & Project Management,Affiliate / Influencer,marketing,0,1,344,0.0029,0,0.0,0.58,1
+Product & Project Management,Copywriting,writing,0,1,344,0.0029,0,0.0,0.58,1
+Product & Project Management,Technical Writing,writing,0,9,344,0.0262,4,0.0005,5.23,1
+Product & Project Management,Editing / Proofreading,writing,0,1,344,0.0029,12,0.0015,0.58,0
+Product & Project Management,Translation / Localization,writing,0,3,344,0.0087,33,0.0041,1.74,0
+Product & Project Management,CRM,sales,0,38,344,0.1105,7,0.0009,22.09,0
+Product & Project Management,Lead Generation / Prospecting,sales,0,1,344,0.0029,15,0.0019,0.58,0
+Product & Project Management,Negotiation / Closing,sales,0,24,344,0.0698,28,0.0035,13.95,0
+Product & Project Management,Account Management,sales,0,31,344,0.0901,15,0.0019,18.02,0
+Product & Project Management,B2B / SaaS Sales,sales,0,2,344,0.0058,0,0.0,1.16,1
+Product & Project Management,Sales Operations,sales,0,14,344,0.0407,0,0.0,8.14,1
+Product & Project Management,Partnerships,sales,0,9,344,0.0262,0,0.0,5.23,1
+Product & Project Management,Customer Support,support,0,30,344,0.0872,58,0.0073,12.02,0
+Product & Project Management,Customer Success,support,0,53,344,0.1541,2,0.0003,30.81,1
+Product & Project Management,Technical Support,support,0,14,344,0.0407,31,0.0039,8.14,0
+Product & Project Management,Live Chat / Phone Support,support,0,2,344,0.0058,41,0.0051,1.13,0
+Product & Project Management,Windows / Active Directory,support,0,4,344,0.0116,384,0.048,0.24,0
+Product & Project Management,Accounting,finance,0,19,344,0.0552,274,0.0343,1.61,0
+Product & Project Management,Financial Modeling,finance,0,16,344,0.0465,17,0.0021,9.3,0
+Product & Project Management,Financial Reporting,finance,0,18,344,0.0523,53,0.0066,7.9,0
+Product & Project Management,Tax,finance,0,12,344,0.0349,22,0.0028,6.98,0
+Product & Project Management,ERP / Finance Systems,finance,0,13,344,0.0378,63,0.0079,4.8,0
+Product & Project Management,Risk / Investment,finance,0,40,344,0.1163,33,0.0041,23.26,0
+Product & Project Management,Fintech / Payments,finance,0,28,344,0.0814,7,0.0009,16.28,0
+Product & Project Management,Product Management,product,0,160,344,0.4651,4,0.0005,93.02,1
+Product & Project Management,Jira / Confluence,product,0,36,344,0.1047,13,0.0016,20.93,0
+Product & Project Management,Project Management,ops,0,116,344,0.3372,26,0.0033,67.44,0
+Product & Project Management,Process Improvement,ops,0,41,344,0.1192,11,0.0014,23.84,0
+Product & Project Management,Supply Chain / Logistics,ops,0,53,344,0.1541,174,0.0218,7.08,0
+Product & Project Management,Operations Management,ops,0,31,344,0.0901,24,0.003,18.02,0
+Product & Project Management,Budget / Vendor Contracts,ops,0,4,344,0.0116,1,0.0001,2.33,1
+Product & Project Management,Quality / Compliance Ops,ops,0,7,344,0.0203,10,0.0013,4.07,0
+Product & Project Management,Administrative / Office,ops,0,20,344,0.0581,30,0.0038,11.63,0
+Product & Project Management,Google Workspace,ops,0,5,344,0.0145,0,0.0,2.91,1
+Product & Project Management,Recruiting,hr,0,32,344,0.093,0,0.0,18.6,1
+Product & Project Management,HR Operations,hr,0,6,344,0.0174,0,0.0,3.49,1
+Product & Project Management,Learning & Development,hr,0,28,344,0.0814,95,0.0119,6.85,0
+Product & Project Management,Contract Law,legal,0,3,344,0.0087,3,0.0004,1.74,1
+Product & Project Management,Privacy / GDPR,legal,0,11,344,0.032,2,0.0003,6.4,1
+Product & Project Management,Intellectual Property,legal,0,4,344,0.0116,22,0.0028,2.33,0
+Product & Project Management,Regulatory Compliance,legal,0,9,344,0.0262,10,0.0013,5.23,0
+Product & Project Management,Clinical / Patient Care,health,0,13,344,0.0378,12,0.0015,7.56,0
+Product & Project Management,Therapy / Counseling,health,0,32,344,0.093,75,0.0094,9.92,0
+Product & Project Management,Pharma / Biotech,health,0,12,344,0.0349,130,0.0163,2.15,0
+Product & Project Management,Teaching,education,0,6,344,0.0174,242,0.0303,0.58,0
+Product & Project Management,EdTech,education,0,6,344,0.0174,2,0.0003,3.49,1
+Product & Project Management,Leadership,soft,1,154,344,0.4477,138,0.0173,25.94,0
+Product & Project Management,Collaboration,soft,1,235,344,0.6831,226,0.0283,24.17,0
+Product & Project Management,Problem Solving,soft,1,76,344,0.2209,49,0.0061,36.06,0
+Product & Project Management,Time Management,soft,1,102,344,0.2965,9,0.0011,59.3,0
+Product & Project Management,Written / Verbal Communication,soft,1,88,344,0.2558,13,0.0016,51.16,0
+Product & Project Management,Adaptability / Self-starter,soft,1,49,344,0.1424,1,0.0001,28.49,1
+Product & Project Management,Languages (spoken),soft,1,5,344,0.0145,5,0.0006,2.91,0
+Product & Project Management,Microsoft Office,tool,0,21,344,0.061,58,0.0073,8.42,0
+Product & Project Management,Data Annotation,ml,0,2,344,0.0058,6,0.0008,1.16,0
+Sales & Business Development,SQL,database,0,27,1264,0.0214,213,0.0266,0.8,0
+Sales & Business Development,Python,language,0,18,1264,0.0142,96,0.012,1.19,0
+Sales & Business Development,R,language,0,1,1264,0.0008,2,0.0003,0.16,1
+Sales & Business Development,Java,language,0,3,1264,0.0024,40,0.005,0.47,0
+Sales & Business Development,JavaScript,language,0,14,1264,0.0111,58,0.0073,1.53,0
+Sales & Business Development,Excel,tool,0,147,1264,0.1163,49,0.0061,18.98,0
+Sales & Business Development,Power BI,bi_tool,0,9,1264,0.0071,70,0.0088,0.81,0
+Sales & Business Development,Tableau,bi_tool,0,9,1264,0.0071,0,0.0,1.42,1
+Sales & Business Development,Looker,bi_tool,0,5,1264,0.004,0,0.0,0.79,1
+Sales & Business Development,Qlik,bi_tool,0,1,1264,0.0008,0,0.0,0.16,1
+Sales & Business Development,Data Visualization,analysis,0,59,1264,0.0467,51,0.0064,7.32,0
+Sales & Business Development,Statistics,analysis,0,20,1264,0.0158,176,0.022,0.72,0
+Sales & Business Development,Machine Learning,ml,0,23,1264,0.0182,171,0.0214,0.85,0
+Sales & Business Development,Deep Learning,ml,0,3,1264,0.0024,42,0.0053,0.45,0
+Sales & Business Development,NLP,ml,0,32,1264,0.0253,21,0.0026,5.06,0
+Sales & Business Development,Generative AI,ml,0,123,1264,0.0973,103,0.0129,7.56,0
+Sales & Business Development,Computer Vision,ml,0,6,1264,0.0047,21,0.0026,0.95,0
+Sales & Business Development,MLOps,ml,0,3,1264,0.0024,13,0.0016,0.47,0
+Sales & Business Development,Forecasting,analysis,0,197,1264,0.1559,23,0.0029,31.17,0
+Sales & Business Development,Data Modeling,engineering,0,2,1264,0.0016,14,0.0018,0.32,0
+Sales & Business Development,ETL / ELT,engineering,0,10,1264,0.0079,14,0.0018,1.58,0
+Sales & Business Development,Data Warehousing,engineering,0,4,1264,0.0032,21,0.0026,0.63,0
+Sales & Business Development,Snowflake,cloud_data,0,10,1264,0.0079,0,0.0,1.58,1
+Sales & Business Development,BigQuery,cloud_data,0,4,1264,0.0032,0,0.0,0.63,1
+Sales & Business Development,Databricks,cloud_data,0,8,1264,0.0063,39,0.0049,1.27,0
+Sales & Business Development,Spark,big_data,0,16,1264,0.0127,15,0.0019,2.53,0
+Sales & Business Development,Hadoop,big_data,0,1,1264,0.0008,0,0.0,0.16,1
+Sales & Business Development,Kafka,big_data,0,2,1264,0.0016,2,0.0003,0.32,1
+Sales & Business Development,Docker,devops,0,6,1264,0.0047,10,0.0013,0.95,0
+Sales & Business Development,Kubernetes,devops,0,19,1264,0.015,39,0.0049,3.01,0
+Sales & Business Development,Git,devops,0,19,1264,0.015,253,0.0316,0.48,0
+Sales & Business Development,CI/CD,devops,0,9,1264,0.0071,30,0.0038,1.42,0
+Sales & Business Development,Linux / Shell,devops,0,19,1264,0.015,28,0.0035,3.01,0
+Sales & Business Development,AWS,cloud,0,37,1264,0.0293,1,0.0001,5.85,1
+Sales & Business Development,Azure,cloud,0,24,1264,0.019,1605,0.2007,0.09,0
+Sales & Business Development,GCP,cloud,0,21,1264,0.0166,1,0.0001,3.32,1
+Sales & Business Development,NoSQL,database,0,2,1264,0.0016,95,0.0119,0.13,0
+Sales & Business Development,Data Governance,governance,0,14,1264,0.0111,20,0.0025,2.22,0
+Sales & Business Development,Data Cleaning,analysis,0,1,1264,0.0008,5,0.0006,0.16,0
+Sales & Business Development,APIs,engineering,0,76,1264,0.0601,80,0.01,6.01,0
+Sales & Business Development,Business Analysis,business,0,8,1264,0.0063,2,0.0003,1.27,1
+Sales & Business Development,Product Analytics,business,0,4,1264,0.0032,0,0.0,0.63,1
+Sales & Business Development,Communication,soft,1,352,1264,0.2785,41,0.0051,54.32,0
+Sales & Business Development,SAS / SPSS,tool,0,1,1264,0.0008,25,0.0031,0.16,0
+Sales & Business Development,Cybersecurity,other,0,92,1264,0.0728,46,0.0058,12.65,0
+Sales & Business Development,Algorithms,cs,0,11,1264,0.0087,168,0.021,0.41,0
+Sales & Business Development,Optimization,analysis,0,3,1264,0.0024,23,0.0029,0.47,0
+Sales & Business Development,Big Data,big_data,0,2,1264,0.0016,11,0.0014,0.32,0
+Sales & Business Development,Data Science,analysis,0,23,1264,0.0182,430,0.0538,0.34,0
+Sales & Business Development,Data Analysis,analysis,0,29,1264,0.0229,92,0.0115,1.99,0
+Sales & Business Development,Artificial Intelligence,ml,0,48,1264,0.038,68,0.0085,4.47,0
+Sales & Business Development,Cloud Computing,cloud,0,7,1264,0.0055,6,0.0008,1.11,0
+Sales & Business Development,Reporting,business,0,16,1264,0.0127,7,0.0009,2.53,0
+Sales & Business Development,Agile,business,0,36,1264,0.0285,4,0.0005,5.7,1
+Sales & Business Development,Terraform / IaC,devops,0,6,1264,0.0047,15,0.0019,0.95,0
+Sales & Business Development,React,web,0,3,1264,0.0024,4,0.0005,0.47,1
+Sales & Business Development,Vue,web,0,5,1264,0.004,1,0.0001,0.79,1
+Sales & Business Development,HTML / CSS,web,0,4,1264,0.0032,30,0.0038,0.63,0
+Sales & Business Development,TypeScript,language,0,4,1264,0.0032,7,0.0009,0.63,0
+Sales & Business Development,Node.js,web,0,1,1264,0.0008,3,0.0004,0.16,1
+Sales & Business Development,PHP,language,0,8,1264,0.0063,0,0.0,1.27,1
+Sales & Business Development,Ruby,language,0,4,1264,0.0032,0,0.0,0.63,1
+Sales & Business Development,Go,language,0,1,1264,0.0008,0,0.0,0.16,1
+Sales & Business Development,Rust,language,0,1,1264,0.0008,0,0.0,0.16,1
+Sales & Business Development,C#,language,0,2,1264,0.0016,120,0.015,0.11,0
+Sales & Business Development,Kotlin,language,0,1,1264,0.0008,0,0.0,0.16,1
+Sales & Business Development,Swift,language,0,1,1264,0.0008,2,0.0003,0.16,1
+Sales & Business Development,iOS,mobile,0,7,1264,0.0055,7,0.0009,1.11,0
+Sales & Business Development,Android,mobile,0,8,1264,0.0063,5,0.0006,1.27,0
+Sales & Business Development,React Native / Flutter,mobile,0,1,1264,0.0008,0,0.0,0.16,1
+Sales & Business Development,Microservices,web,0,5,1264,0.004,11,0.0014,0.79,0
+Sales & Business Development,System Design,cs,0,29,1264,0.0229,29,0.0036,4.59,0
+Sales & Business Development,Testing / QA,engineering,0,17,1264,0.0134,10,0.0013,2.69,0
+Sales & Business Development,Code Review,engineering,0,8,1264,0.0063,15,0.0019,1.27,0
+Sales & Business Development,Embedded Systems,engineering,0,2,1264,0.0016,7,0.0009,0.32,0
+Sales & Business Development,Blockchain,engineering,0,17,1264,0.0134,5,0.0006,2.69,0
+Sales & Business Development,Monitoring / Observability,devops,0,27,1264,0.0214,13,0.0016,4.27,0
+Sales & Business Development,Ansible / Chef / Puppet,devops,0,1,1264,0.0008,0,0.0,0.16,1
+Sales & Business Development,Networking,devops,0,10,1264,0.0079,54,0.0068,1.17,0
+Sales & Business Development,Site Reliability,devops,0,13,1264,0.0103,16,0.002,2.06,0
+Sales & Business Development,Information Security,security,0,22,1264,0.0174,71,0.0089,1.96,0
+Sales & Business Development,Identity / Access Management,security,0,16,1264,0.0127,29,0.0036,2.53,0
+Sales & Business Development,Figma,design,0,3,1264,0.0024,0,0.0,0.47,1
+Sales & Business Development,Adobe Creative Suite,design,0,3,1264,0.0024,3,0.0004,0.47,1
+Sales & Business Development,UX Research,design,0,1,1264,0.0008,0,0.0,0.16,1
+Sales & Business Development,UI Design,design,0,1,1264,0.0008,2,0.0003,0.16,1
+Sales & Business Development,Wireframing / Prototyping,design,0,4,1264,0.0032,22,0.0028,0.63,0
+Sales & Business Development,Branding,design,0,13,1264,0.0103,8,0.001,2.06,0
+Sales & Business Development,Motion / Video,design,0,2,1264,0.0016,3,0.0004,0.32,1
+Sales & Business Development,3D / CAD,design,0,20,1264,0.0158,10,0.0013,3.16,0
+Sales & Business Development,Accessibility,design,0,30,1264,0.0237,46,0.0058,4.13,0
+Sales & Business Development,SEO,marketing,0,28,1264,0.0222,0,0.0,4.43,1
+Sales & Business Development,SEM / Paid Ads,marketing,0,46,1264,0.0364,0,0.0,7.28,1
+Sales & Business Development,Content Marketing,marketing,0,36,1264,0.0285,4,0.0005,5.7,1
+Sales & Business Development,Social Media,marketing,0,62,1264,0.0491,6,0.0008,9.81,0
+Sales & Business Development,Email Marketing,marketing,0,11,1264,0.0087,1,0.0001,1.74,1
+Sales & Business Development,Marketing Automation,marketing,0,106,1264,0.0839,1,0.0001,16.77,1
+Sales & Business Development,Google Analytics,marketing,0,22,1264,0.0174,1,0.0001,3.48,1
+Sales & Business Development,Growth Marketing,marketing,0,109,1264,0.0862,0,0.0,17.25,1
+Sales & Business Development,Brand Strategy,marketing,0,294,1264,0.2326,9,0.0011,46.52,0
+Sales & Business Development,Market Research,marketing,0,68,1264,0.0538,31,0.0039,10.76,0
+Sales & Business Development,Public Relations,marketing,0,13,1264,0.0103,0,0.0,2.06,1
+Sales & Business Development,Community Management,marketing,0,2,1264,0.0016,0,0.0,0.32,1
+Sales & Business Development,E-commerce,marketing,0,69,1264,0.0546,17,0.0021,10.92,0
+Sales & Business Development,Affiliate / Influencer,marketing,0,18,1264,0.0142,0,0.0,2.85,1
+Sales & Business Development,Copywriting,writing,0,5,1264,0.004,0,0.0,0.79,1
+Sales & Business Development,Technical Writing,writing,0,7,1264,0.0055,4,0.0005,1.11,1
+Sales & Business Development,Editing / Proofreading,writing,0,10,1264,0.0079,12,0.0015,1.58,0
+Sales & Business Development,Translation / Localization,writing,0,20,1264,0.0158,33,0.0041,3.16,0
+Sales & Business Development,CRM,sales,0,538,1264,0.4256,7,0.0009,85.13,0
+Sales & Business Development,Lead Generation / Prospecting,sales,0,419,1264,0.3315,15,0.0019,66.3,0
+Sales & Business Development,Negotiation / Closing,sales,0,467,1264,0.3695,28,0.0035,73.89,0
+Sales & Business Development,Account Management,sales,0,353,1264,0.2793,15,0.0019,55.85,0
+Sales & Business Development,B2B / SaaS Sales,sales,0,361,1264,0.2856,0,0.0,57.12,1
+Sales & Business Development,Sales Operations,sales,0,106,1264,0.0839,0,0.0,16.77,1
+Sales & Business Development,Partnerships,sales,0,100,1264,0.0791,0,0.0,15.82,1
+Sales & Business Development,Customer Support,support,0,127,1264,0.1005,58,0.0073,13.85,0
+Sales & Business Development,Customer Success,support,0,241,1264,0.1907,2,0.0003,38.13,1
+Sales & Business Development,Technical Support,support,0,60,1264,0.0475,31,0.0039,9.49,0
+Sales & Business Development,Live Chat / Phone Support,support,0,16,1264,0.0127,41,0.0051,2.47,0
+Sales & Business Development,Windows / Active Directory,support,0,11,1264,0.0087,384,0.048,0.18,0
+Sales & Business Development,Accounting,finance,0,34,1264,0.0269,274,0.0343,0.79,0
+Sales & Business Development,Financial Modeling,finance,0,46,1264,0.0364,17,0.0021,7.28,0
+Sales & Business Development,Financial Reporting,finance,0,37,1264,0.0293,53,0.0066,4.42,0
+Sales & Business Development,Tax,finance,0,31,1264,0.0245,22,0.0028,4.91,0
+Sales & Business Development,ERP / Finance Systems,finance,0,57,1264,0.0451,63,0.0079,5.72,0
+Sales & Business Development,Risk / Investment,finance,0,67,1264,0.053,33,0.0041,10.6,0
+Sales & Business Development,Fintech / Payments,finance,0,78,1264,0.0617,7,0.0009,12.34,0
+Sales & Business Development,CPA / CFA,finance,0,16,1264,0.0127,0,0.0,2.53,1
+Sales & Business Development,Product Management,product,0,80,1264,0.0633,4,0.0005,12.66,1
+Sales & Business Development,Jira / Confluence,product,0,36,1264,0.0285,13,0.0016,5.7,0
+Sales & Business Development,Project Management,ops,0,119,1264,0.0941,26,0.0033,18.83,0
+Sales & Business Development,Process Improvement,ops,0,94,1264,0.0744,11,0.0014,14.87,0
+Sales & Business Development,Supply Chain / Logistics,ops,0,245,1264,0.1938,174,0.0218,8.91,0
+Sales & Business Development,Operations Management,ops,0,80,1264,0.0633,24,0.003,12.66,0
+Sales & Business Development,Budget / Vendor Contracts,ops,0,10,1264,0.0079,1,0.0001,1.58,1
+Sales & Business Development,Quality / Compliance Ops,ops,0,5,1264,0.004,10,0.0013,0.79,0
+Sales & Business Development,Administrative / Office,ops,0,37,1264,0.0293,30,0.0038,5.85,0
+Sales & Business Development,Google Workspace,ops,0,39,1264,0.0309,0,0.0,6.17,1
+Sales & Business Development,Recruiting,hr,0,132,1264,0.1044,0,0.0,20.89,1
+Sales & Business Development,HR Operations,hr,0,8,1264,0.0063,0,0.0,1.27,1
+Sales & Business Development,Learning & Development,hr,0,96,1264,0.0759,95,0.0119,6.39,0
+Sales & Business Development,Employment Law,hr,0,2,1264,0.0016,0,0.0,0.32,1
+Sales & Business Development,Contract Law,legal,0,22,1264,0.0174,3,0.0004,3.48,1
+Sales & Business Development,Privacy / GDPR,legal,0,36,1264,0.0285,2,0.0003,5.7,1
+Sales & Business Development,Intellectual Property,legal,0,14,1264,0.0111,22,0.0028,2.22,0
+Sales & Business Development,Regulatory Compliance,legal,0,18,1264,0.0142,10,0.0013,2.85,0
+Sales & Business Development,Clinical / Patient Care,health,0,29,1264,0.0229,12,0.0015,4.59,0
+Sales & Business Development,Therapy / Counseling,health,0,101,1264,0.0799,75,0.0094,8.52,0
+Sales & Business Development,Pharma / Biotech,health,0,38,1264,0.0301,130,0.0163,1.85,0
+Sales & Business Development,Teaching,education,0,7,1264,0.0055,242,0.0303,0.18,0
+Sales & Business Development,EdTech,education,0,15,1264,0.0119,2,0.0003,2.37,1
+Sales & Business Development,Leadership,soft,1,533,1264,0.4217,138,0.0173,24.44,0
+Sales & Business Development,Collaboration,soft,1,680,1264,0.538,226,0.0283,19.04,0
+Sales & Business Development,Problem Solving,soft,1,166,1264,0.1313,49,0.0061,21.43,0
+Sales & Business Development,Time Management,soft,1,195,1264,0.1543,9,0.0011,30.85,0
+Sales & Business Development,Written / Verbal Communication,soft,1,329,1264,0.2603,13,0.0016,52.06,0
+Sales & Business Development,Adaptability / Self-starter,soft,1,236,1264,0.1867,1,0.0001,37.34,1
+Sales & Business Development,Languages (spoken),soft,1,65,1264,0.0514,5,0.0006,10.28,0
+Sales & Business Development,Microsoft Office,tool,0,107,1264,0.0847,58,0.0073,11.67,0
+Sales & Business Development,Graphic Design,design,0,1,1264,0.0008,1,0.0001,0.16,1
+Sales & Business Development,Data Annotation,ml,0,2,1264,0.0016,6,0.0008,0.32,0
+Software Development,SQL,database,0,436,1795,0.2429,213,0.0266,9.12,0
+Software Development,Python,language,0,592,1795,0.3298,96,0.012,27.47,0
+Software Development,R,language,0,6,1795,0.0033,2,0.0003,0.67,1
+Software Development,Java,language,0,329,1795,0.1833,40,0.005,36.64,0
+Software Development,JavaScript,language,0,487,1795,0.2713,58,0.0073,37.41,0
+Software Development,Scala,language,0,29,1795,0.0162,0,0.0,3.23,1
+Software Development,Excel,tool,0,80,1795,0.0446,49,0.0061,7.27,0
+Software Development,Power BI,bi_tool,0,10,1795,0.0056,70,0.0088,0.64,0
+Software Development,Tableau,bi_tool,0,6,1795,0.0033,0,0.0,0.67,1
+Software Development,Looker,bi_tool,0,5,1795,0.0028,0,0.0,0.56,1
+Software Development,Qlik,bi_tool,0,1,1795,0.0006,0,0.0,0.11,1
+Software Development,Data Visualization,analysis,0,103,1795,0.0574,51,0.0064,9.0,0
+Software Development,Statistics,analysis,0,104,1795,0.0579,176,0.022,2.63,0
+Software Development,Machine Learning,ml,0,91,1795,0.0507,171,0.0214,2.37,0
+Software Development,Deep Learning,ml,0,19,1795,0.0106,42,0.0053,2.02,0
+Software Development,NLP,ml,0,198,1795,0.1103,21,0.0026,22.06,0
+Software Development,Generative AI,ml,0,258,1795,0.1437,103,0.0129,11.16,0
+Software Development,Computer Vision,ml,0,13,1795,0.0072,21,0.0026,1.45,0
+Software Development,MLOps,ml,0,18,1795,0.01,13,0.0016,2.01,0
+Software Development,Forecasting,analysis,0,12,1795,0.0067,23,0.0029,1.34,0
+Software Development,Data Modeling,engineering,0,45,1795,0.0251,14,0.0018,5.01,0
+Software Development,ETL / ELT,engineering,0,90,1795,0.0501,14,0.0018,10.03,0
+Software Development,Data Warehousing,engineering,0,17,1795,0.0095,21,0.0026,1.89,0
+Software Development,Snowflake,cloud_data,0,39,1795,0.0217,0,0.0,4.35,1
+Software Development,BigQuery,cloud_data,0,21,1795,0.0117,0,0.0,2.34,1
+Software Development,Databricks,cloud_data,0,41,1795,0.0228,39,0.0049,4.57,0
+Software Development,Spark,big_data,0,34,1795,0.0189,15,0.0019,3.79,0
+Software Development,Hadoop,big_data,0,3,1795,0.0017,0,0.0,0.33,1
+Software Development,Kafka,big_data,0,108,1795,0.0602,2,0.0003,12.03,1
+Software Development,Airflow,orchestration,0,17,1795,0.0095,0,0.0,1.89,1
+Software Development,dbt,engineering,0,19,1795,0.0106,0,0.0,2.12,1
+Software Development,Docker,devops,0,238,1795,0.1326,10,0.0013,26.52,0
+Software Development,Kubernetes,devops,0,410,1795,0.2284,39,0.0049,45.68,0
+Software Development,Git,devops,0,462,1795,0.2574,253,0.0316,8.14,0
+Software Development,CI/CD,devops,0,551,1795,0.307,30,0.0038,61.39,0
+Software Development,Linux / Shell,devops,0,328,1795,0.1827,28,0.0035,36.55,0
+Software Development,AWS,cloud,0,488,1795,0.2719,1,0.0001,54.37,1
+Software Development,Azure,cloud,0,324,1795,0.1805,1605,0.2007,0.9,0
+Software Development,GCP,cloud,0,240,1795,0.1337,1,0.0001,26.74,1
+Software Development,NoSQL,database,0,148,1795,0.0825,95,0.0119,6.94,0
+Software Development,Data Governance,governance,0,37,1795,0.0206,20,0.0025,4.12,0
+Software Development,Data Cleaning,analysis,0,5,1795,0.0028,5,0.0006,0.56,0
+Software Development,Web Scraping,engineering,0,1,1795,0.0006,0,0.0,0.11,1
+Software Development,APIs,engineering,0,685,1795,0.3816,80,0.01,38.15,0
+Software Development,Business Analysis,business,0,31,1795,0.0173,2,0.0003,3.45,1
+Software Development,Product Analytics,business,0,2,1795,0.0011,0,0.0,0.22,1
+Software Development,Communication,soft,1,339,1795,0.1889,41,0.0051,36.84,0
+Software Development,SAS / SPSS,tool,0,13,1795,0.0072,25,0.0031,1.45,0
+Software Development,Jupyter,tool,0,1,1795,0.0006,3,0.0004,0.11,1
+Software Development,SQL Window Functions,database,0,1,1795,0.0006,2,0.0003,0.11,1
+Software Development,Graph / Network analysis,analysis,0,7,1795,0.0039,2,0.0003,0.78,1
+Software Development,Cybersecurity,other,0,159,1795,0.0886,46,0.0058,15.4,0
+Software Development,Algorithms,cs,0,112,1795,0.0624,168,0.021,2.97,0
+Software Development,Optimization,analysis,0,5,1795,0.0028,23,0.0029,0.56,0
+Software Development,Big Data,big_data,0,14,1795,0.0078,11,0.0014,1.56,0
+Software Development,Data Science,analysis,0,54,1795,0.0301,430,0.0538,0.56,0
+Software Development,Data Analysis,analysis,0,45,1795,0.0251,92,0.0115,2.18,0
+Software Development,Artificial Intelligence,ml,0,70,1795,0.039,68,0.0085,4.59,0
+Software Development,Cloud Computing,cloud,0,36,1795,0.0201,6,0.0008,4.01,0
+Software Development,Reporting,business,0,7,1795,0.0039,7,0.0009,0.78,0
+Software Development,Agile,business,0,301,1795,0.1677,4,0.0005,33.54,1
+Software Development,Terraform / IaC,devops,0,292,1795,0.1627,15,0.0019,32.53,0
+Software Development,Microsoft Fabric,cloud_data,0,1,1795,0.0006,88,0.011,0.05,0
+Software Development,SSIS / SSRS,bi_tool,0,5,1795,0.0028,2,0.0003,0.56,1
+Software Development,Alteryx,tool,0,1,1795,0.0006,0,0.0,0.11,1
+Software Development,React,web,0,286,1795,0.1593,4,0.0005,31.87,1
+Software Development,Angular,web,0,107,1795,0.0596,9,0.0011,11.92,0
+Software Development,Vue,web,0,64,1795,0.0357,1,0.0001,7.13,1
+Software Development,HTML / CSS,web,0,102,1795,0.0568,30,0.0038,11.36,0
+Software Development,TypeScript,language,0,365,1795,0.2033,7,0.0009,40.67,0
+Software Development,Node.js,web,0,137,1795,0.0763,3,0.0004,15.26,1
+Software Development,PHP,language,0,57,1795,0.0318,0,0.0,6.35,1
+Software Development,Ruby,language,0,68,1795,0.0379,0,0.0,7.58,1
+Software Development,Go,language,0,49,1795,0.0273,0,0.0,5.46,1
+Software Development,Rust,language,0,81,1795,0.0451,0,0.0,9.03,1
+Software Development,C / C++,language,0,145,1795,0.0808,10,0.0013,16.16,0
+Software Development,C#,language,0,193,1795,0.1075,120,0.015,7.17,0
+Software Development,Kotlin,language,0,76,1795,0.0423,0,0.0,8.47,1
+Software Development,Swift,language,0,37,1795,0.0206,2,0.0003,4.12,1
+Software Development,iOS,mobile,0,67,1795,0.0373,7,0.0009,7.47,0
+Software Development,Android,mobile,0,78,1795,0.0435,5,0.0006,8.69,0
+Software Development,React Native / Flutter,mobile,0,47,1795,0.0262,0,0.0,5.24,1
+Software Development,GraphQL,web,0,48,1795,0.0267,2,0.0003,5.35,1
+Software Development,Microservices,web,0,154,1795,0.0858,11,0.0014,17.16,0
+Software Development,System Design,cs,0,283,1795,0.1577,29,0.0036,31.53,0
+Software Development,Testing / QA,engineering,0,341,1795,0.19,10,0.0013,37.99,0
+Software Development,Code Review,engineering,0,370,1795,0.2061,15,0.0019,41.23,0
+Software Development,Object-Oriented Design,cs,0,109,1795,0.0607,17,0.0021,12.14,0
+Software Development,Embedded Systems,engineering,0,73,1795,0.0407,7,0.0009,8.13,0
+Software Development,Blockchain,engineering,0,34,1795,0.0189,5,0.0006,3.79,0
+Software Development,Game Development,engineering,0,20,1795,0.0111,2,0.0003,2.23,1
+Software Development,Monitoring / Observability,devops,0,380,1795,0.2117,13,0.0016,42.34,0
+Software Development,Ansible / Chef / Puppet,devops,0,74,1795,0.0412,0,0.0,8.25,1
+Software Development,Jenkins / GitHub Actions,devops,0,186,1795,0.1036,38,0.0048,20.72,0
+Software Development,Networking,devops,0,157,1795,0.0875,54,0.0068,12.95,0
+Software Development,Site Reliability,devops,0,294,1795,0.1638,16,0.002,32.76,0
+Software Development,Information Security,security,0,208,1795,0.1159,71,0.0089,13.05,0
+Software Development,Identity / Access Management,security,0,159,1795,0.0886,29,0.0036,17.72,0
+Software Development,Figma,design,0,30,1795,0.0167,0,0.0,3.34,1
+Software Development,Adobe Creative Suite,design,0,1,1795,0.0006,3,0.0004,0.11,1
+Software Development,UX Research,design,0,7,1795,0.0039,0,0.0,0.78,1
+Software Development,UI Design,design,0,46,1795,0.0256,2,0.0003,5.13,1
+Software Development,Wireframing / Prototyping,design,0,46,1795,0.0256,22,0.0028,5.13,0
+Software Development,Branding,design,0,4,1795,0.0022,8,0.001,0.45,0
+Software Development,3D / CAD,design,0,56,1795,0.0312,10,0.0013,6.24,0
+Software Development,Accessibility,design,0,72,1795,0.0401,46,0.0058,6.97,0
+Software Development,SEO,marketing,0,14,1795,0.0078,0,0.0,1.56,1
+Software Development,SEM / Paid Ads,marketing,0,10,1795,0.0056,0,0.0,1.11,1
+Software Development,Content Marketing,marketing,0,44,1795,0.0245,4,0.0005,4.9,1
+Software Development,Social Media,marketing,0,27,1795,0.015,6,0.0008,3.01,0
+Software Development,Email Marketing,marketing,0,3,1795,0.0017,1,0.0001,0.33,1
+Software Development,Marketing Automation,marketing,0,11,1795,0.0061,1,0.0001,1.23,1
+Software Development,Google Analytics,marketing,0,11,1795,0.0061,1,0.0001,1.23,1
+Software Development,Growth Marketing,marketing,0,10,1795,0.0056,0,0.0,1.11,1
+Software Development,Brand Strategy,marketing,0,33,1795,0.0184,9,0.0011,3.68,0
+Software Development,Market Research,marketing,0,9,1795,0.005,31,0.0039,1.0,0
+Software Development,Public Relations,marketing,0,18,1795,0.01,0,0.0,2.01,1
+Software Development,Community Management,marketing,0,3,1795,0.0017,0,0.0,0.33,1
+Software Development,E-commerce,marketing,0,72,1795,0.0401,17,0.0021,8.02,0
+Software Development,Affiliate / Influencer,marketing,0,3,1795,0.0017,0,0.0,0.33,1
+Software Development,Technical Writing,writing,0,122,1795,0.068,4,0.0005,13.59,1
+Software Development,Editing / Proofreading,writing,0,15,1795,0.0084,12,0.0015,1.67,0
+Software Development,Translation / Localization,writing,0,31,1795,0.0173,33,0.0041,3.45,0
+Software Development,CRM,sales,0,91,1795,0.0507,7,0.0009,10.14,0
+Software Development,Lead Generation / Prospecting,sales,0,7,1795,0.0039,15,0.0019,0.78,0
+Software Development,Negotiation / Closing,sales,0,19,1795,0.0106,28,0.0035,2.12,0
+Software Development,Account Management,sales,0,29,1795,0.0162,15,0.0019,3.23,0
+Software Development,B2B / SaaS Sales,sales,0,10,1795,0.0056,0,0.0,1.11,1
+Software Development,Sales Operations,sales,0,6,1795,0.0033,0,0.0,0.67,1
+Software Development,Partnerships,sales,0,8,1795,0.0045,0,0.0,0.89,1
+Software Development,Customer Support,support,0,83,1795,0.0462,58,0.0073,6.38,0
+Software Development,Customer Success,support,0,42,1795,0.0234,2,0.0003,4.68,1
+Software Development,Technical Support,support,0,251,1795,0.1398,31,0.0039,27.97,0
+Software Development,Live Chat / Phone Support,support,0,14,1795,0.0078,41,0.0051,1.52,0
+Software Development,Windows / Active Directory,support,0,81,1795,0.0451,384,0.048,0.94,0
+Software Development,Accounting,finance,0,53,1795,0.0295,274,0.0343,0.86,0
+Software Development,Financial Modeling,finance,0,11,1795,0.0061,17,0.0021,1.23,0
+Software Development,Financial Reporting,finance,0,116,1795,0.0646,53,0.0066,9.75,0
+Software Development,Tax,finance,0,48,1795,0.0267,22,0.0028,5.35,0
+Software Development,ERP / Finance Systems,finance,0,113,1795,0.063,63,0.0079,7.99,0
+Software Development,Risk / Investment,finance,0,90,1795,0.0501,33,0.0041,10.03,0
+Software Development,Fintech / Payments,finance,0,111,1795,0.0618,7,0.0009,12.37,0
+Software Development,CPA / CFA,finance,0,1,1795,0.0006,0,0.0,0.11,1
+Software Development,Product Management,product,0,133,1795,0.0741,4,0.0005,14.82,1
+Software Development,Jira / Confluence,product,0,116,1795,0.0646,13,0.0016,12.92,0
+Software Development,Project Management,ops,0,109,1795,0.0607,26,0.0033,12.14,0
+Software Development,Process Improvement,ops,0,170,1795,0.0947,11,0.0014,18.94,0
+Software Development,Supply Chain / Logistics,ops,0,121,1795,0.0674,174,0.0218,3.1,0
+Software Development,Operations Management,ops,0,98,1795,0.0546,24,0.003,10.92,0
+Software Development,Budget / Vendor Contracts,ops,0,3,1795,0.0017,1,0.0001,0.33,1
+Software Development,Quality / Compliance Ops,ops,0,29,1795,0.0162,10,0.0013,3.23,0
+Software Development,Administrative / Office,ops,0,56,1795,0.0312,30,0.0038,6.24,0
+Software Development,Google Workspace,ops,0,42,1795,0.0234,0,0.0,4.68,1
+Software Development,Recruiting,hr,0,140,1795,0.078,0,0.0,15.6,1
+Software Development,HR Operations,hr,0,6,1795,0.0033,0,0.0,0.67,1
+Software Development,Learning & Development,hr,0,98,1795,0.0546,95,0.0119,4.6,0
+Software Development,Employment Law,hr,0,4,1795,0.0022,0,0.0,0.45,1
+Software Development,Contract Law,legal,0,2,1795,0.0011,3,0.0004,0.22,1
+Software Development,Privacy / GDPR,legal,0,44,1795,0.0245,2,0.0003,4.9,1
+Software Development,Intellectual Property,legal,0,22,1795,0.0123,22,0.0028,2.45,0
+Software Development,Regulatory Compliance,legal,0,18,1795,0.01,10,0.0013,2.01,0
+Software Development,Clinical / Patient Care,health,0,46,1795,0.0256,12,0.0015,5.13,0
+Software Development,Therapy / Counseling,health,0,101,1795,0.0563,75,0.0094,6.0,0
+Software Development,Pharma / Biotech,health,0,28,1795,0.0156,130,0.0163,0.96,0
+Software Development,Teaching,education,0,48,1795,0.0267,242,0.0303,0.88,0
+Software Development,EdTech,education,0,4,1795,0.0022,2,0.0003,0.45,1
+Software Development,Leadership,soft,1,530,1795,0.2953,138,0.0173,17.11,0
+Software Development,Collaboration,soft,1,939,1795,0.5231,226,0.0283,18.51,0
+Software Development,Problem Solving,soft,1,332,1795,0.185,49,0.0061,30.19,0
+Software Development,Time Management,soft,1,214,1795,0.1192,9,0.0011,23.84,0
+Software Development,Written / Verbal Communication,soft,1,319,1795,0.1777,13,0.0016,35.54,0
+Software Development,Adaptability / Self-starter,soft,1,129,1795,0.0719,1,0.0001,14.37,1
+Software Development,Languages (spoken),soft,1,51,1795,0.0284,5,0.0006,5.68,0
+Software Development,Microsoft Office,tool,0,27,1795,0.015,58,0.0073,2.07,0
+Software Development,Graphic Design,design,0,1,1795,0.0006,1,0.0001,0.11,1
+Software Development,Data Annotation,ml,0,22,1795,0.0123,6,0.0008,2.45,0
