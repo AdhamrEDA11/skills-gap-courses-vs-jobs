@@ -27,7 +27,7 @@
 | Rebuild the PDFs | `python pipeline/build_docs.py --force` | Every document, from its markdown |
 | Rebuild the diagrams | `python pipeline/build_diagrams.py` | The SVGs in `docs/assets/` (the draw.io set in `docs/analysis-design/diagrams/` is `build_drawio.py`) |
 | Verify the model | `python pipeline/verify_model.py` | Every key, reference, bridge and total check, one line each; exits 1 on any failure and writes `data/exports/model_verification.csv` |
-| Rebuild the poster | `python pipeline/build_poster.py` | `poster/poster.html`, `.png` and `.pdf` from the exports. Not part of the daily run |
+| Rebuild the poster | `python pipeline/build_poster.py` | `poster/poster.html`, `.png` and `.pdf` from the exports. The daily run rebuilds it after the tests, so it always shows the current run |
 
 The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint also needs the pango libraries, which the workflows install.
 

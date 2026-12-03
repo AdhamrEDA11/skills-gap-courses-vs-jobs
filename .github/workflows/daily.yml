@@ -49,12 +49,16 @@ jobs:
           python pipeline/build_docs.py
           python pipeline/build_master.py
           python pipeline/build_powerbi.py
+      - name: Poster (figures read from this run's exports; Chrome is preinstalled on the runner)
+        if: steps.pipeline.outputs.skipped != 'true'
+        continue-on-error: true
+        run: python pipeline/build_poster.py
       - name: Commit refreshed site, notebooks, exports and history
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
           git config user.name "daily-refresh"
           git config user.email "actions@users.noreply.github.com"
-          git add site notebooks docs data/exports data/history
+          git add site notebooks docs poster data/exports data/history
           if git diff --cached --quiet; then echo "no changes"; else git commit -m "Daily refresh $(date -u +%F)"; git pull --rebase origin main; git push; fi
   deploy:
     needs: refresh

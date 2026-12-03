@@ -37,7 +37,7 @@ docs/
   reference/                data_dictionary.md, generated from the real columns
   assets/                   docs.css (the design shared by every PDF), flow.svg, the figures, and the pipeline canvas
   pdf/                      every document as a PDF, plus the combined bundle (generated)
-poster/                     poster.html, .png, .pdf (built by hand with pipeline/build_poster.py, not in CI)
+poster/                     poster.html, .png, .pdf (rebuilt by the daily run with pipeline/build_poster.py)
 scheduling/                 automation notes, optional n8n trigger
 tests/                      test_pipeline.py
 .github/workflows/          daily.yml (refresh), pages.yml (deploy), docs.yml (PDF build check)
