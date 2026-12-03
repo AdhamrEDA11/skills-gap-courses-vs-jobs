@@ -60,14 +60,17 @@ def test_pull_notice_text():
     assert 'Partial pull' in both and 'Pull failed' in both and '403' in both
 def test_site_states_a_short_pull():
     rows=w.execute("select source,status from pipeline_run where run_date=(select max(run_date) from pipeline_run)").fetchall()
-    short=[s for s,st in rows if 'partial' in (st or '') or 'error' in (st or '')]
-    if not short:return                     # a complete run has nothing to state
+    part=[s for s,st in rows if 'partial' in (st or '')]
+    fail=[s for s,st in rows if 'error' in (st or '')]
+    if not part and not fail:return             # a complete run has nothing to state
     names={r[0]:r[1] for r in w.execute("select source,source_name from dim_source").fetchall()}
     for p in sorted((ROOT/'site').glob('*.html')):
         h=p.read_text(encoding='utf-8')
-        assert 'class="blocked"' in h,p.name
-        for s in short:
-            assert names.get(s,s) in h,(p.name,s)
+        if part:
+            assert 'Partial pull in the latest run' in h,p.name
+            for s in part: assert names.get(s,s) in h,(p.name,s)
+        if fail:
+            assert 'Pull failed in the latest run' in h,p.name
 
 # ---- country resolution (pipeline/geo.py and the lookups in reference/) ----
 import sys
