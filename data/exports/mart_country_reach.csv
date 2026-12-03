@@ -1,234 +1,234 @@
 country_iso2,country,continent,region_group,single_jobs,listed_jobs
-AD,Andorra,Europe,Other / mixed,1,96
-AE,United Arab Emirates,Asia,Other / mixed,46,174
-AF,Afghanistan,Asia,Other / mixed,0,19
-AG,Antigua and Barbuda,North America,Other / mixed,0,240
-AI,Anguilla,North America,Other / mixed,0,104
-AL,Albania,Europe,Other / mixed,2,234
-AM,Armenia,Asia,Other / mixed,2,25
-AO,Angola,Africa,Other / mixed,0,153
-AQ,Antarctica,Antarctica,Other / mixed,0,16
-AR,Argentina,South America,Other / mixed,59,276
+AD,Andorra,Europe,Other / mixed,1,97
+AE,United Arab Emirates,Asia,Other / mixed,46,175
+AF,Afghanistan,Asia,Other / mixed,0,20
+AG,Antigua and Barbuda,North America,Other / mixed,0,241
+AI,Anguilla,North America,Other / mixed,0,105
+AL,Albania,Europe,Other / mixed,2,235
+AM,Armenia,Asia,Other / mixed,2,27
+AO,Angola,Africa,Other / mixed,0,154
+AQ,Antarctica,Antarctica,Other / mixed,0,17
+AR,Argentina,South America,Other / mixed,63,275
 AS,American Samoa,Oceania,Other / mixed,0,12
-AT,Austria,Europe,Europe,18,255
-AU,Australia,Oceania,Other / mixed,253,214
-AW,Aruba,North America,Other / mixed,0,104
-AX,Åland Islands,Europe,Other / mixed,0,96
-AZ,Azerbaijan,Asia,Other / mixed,0,20
-BA,Bosnia and Herzegovina,Europe,Other / mixed,0,236
-BB,Barbados,North America,Other / mixed,0,106
-BD,Bangladesh,Asia,Other / mixed,4,178
+AT,Austria,Europe,Europe,17,255
+AU,Australia,Oceania,Other / mixed,257,213
+AW,Aruba,North America,Other / mixed,0,105
+AX,Åland Islands,Europe,Other / mixed,0,98
+AZ,Azerbaijan,Asia,Other / mixed,0,21
+BA,Bosnia and Herzegovina,Europe,Other / mixed,0,237
+BB,Barbados,North America,Other / mixed,0,107
+BD,Bangladesh,Asia,Other / mixed,4,181
 BE,Belgium,Europe,Europe,30,253
-BF,Burkina Faso,Africa,Other / mixed,0,19
-BG,Bulgaria,Europe,Europe,24,254
-BH,Bahrain,Asia,Other / mixed,0,156
-BI,Burundi,Africa,Other / mixed,0,18
-BJ,Benin,Africa,Other / mixed,0,154
-BM,Bermuda,North America,Other / mixed,0,104
+BF,Burkina Faso,Africa,Other / mixed,0,20
+BG,Bulgaria,Europe,Europe,25,252
+BH,Bahrain,Asia,Other / mixed,0,157
+BI,Burundi,Africa,Other / mixed,0,19
+BJ,Benin,Africa,Other / mixed,0,155
+BM,Bermuda,North America,Other / mixed,0,105
 BN,Brunei,Asia,Other / mixed,0,153
 BO,Bolivia,South America,Other / mixed,0,243
-BQ,"Bonaire, Sint Eustatius and Saba",North America,Other / mixed,0,104
-BR,Brazil,South America,Other / mixed,465,301
-BS,Bahamas,North America,Other / mixed,0,105
-BT,Bhutan,Asia,Other / mixed,0,35
-BW,Botswana,Africa,Other / mixed,0,153
-BY,Belarus,Europe,Other / mixed,0,96
-BZ,Belize,North America,Other / mixed,1,105
-CA,Canada,North America,North America,876,423
-CD,Congo (Democratic Republic),Africa,Other / mixed,0,18
-CF,Central African Republic,Africa,Other / mixed,0,18
-CG,Congo,Africa,Other / mixed,0,18
-CH,Switzerland,Europe,Europe,542,244
-CI,Côte d'Ivoire,Africa,Other / mixed,0,154
+BQ,"Bonaire, Sint Eustatius and Saba",North America,Other / mixed,0,105
+BR,Brazil,South America,Other / mixed,518,301
+BS,Bahamas,North America,Other / mixed,0,106
+BT,Bhutan,Asia,Other / mixed,0,36
+BW,Botswana,Africa,Other / mixed,0,154
+BY,Belarus,Europe,Other / mixed,0,97
+BZ,Belize,North America,Other / mixed,1,106
+CA,Canada,North America,North America,879,421
+CD,Congo (Democratic Republic),Africa,Other / mixed,0,19
+CF,Central African Republic,Africa,Other / mixed,0,19
+CG,Congo,Africa,Other / mixed,0,19
+CH,Switzerland,Europe,Europe,545,247
+CI,Côte d'Ivoire,Africa,Other / mixed,0,155
 CK,Cook Islands,Oceania,Other / mixed,0,17
-CL,Chile,South America,Other / mixed,15,254
-CM,Cameroon,Africa,Other / mixed,0,18
-CN,China,Asia,Other / mixed,57,24
-CO,Colombia,South America,Other / mixed,91,273
-CR,Costa Rica,North America,Other / mixed,17,250
-CU,Cuba,North America,Other / mixed,0,105
-CV,Cabo Verde,Africa,Other / mixed,0,19
-CW,Curaçao,North America,Other / mixed,0,37
-CY,Cyprus,Europe,Europe,10,244
-CZ,Czechia,Europe,Europe,10,246
-DE,Germany,Europe,Europe,2477,340
-DJ,Djibouti,Africa,Other / mixed,0,18
-DK,Denmark,Europe,Europe,32,249
-DM,Dominica,North America,Other / mixed,0,104
-DO,Dominican Republic,North America,Other / mixed,4,247
-DZ,Algeria,Africa,Other / mixed,2,153
-EC,Ecuador,South America,Other / mixed,8,252
-EE,Estonia,Europe,Europe,8,243
-EG,Egypt,Africa,Other / mixed,19,160
-EH,Western Sahara,Africa,Other / mixed,0,18
-ER,Eritrea,Africa,Other / mixed,0,18
-ES,Spain,Europe,Europe,221,311
-ET,Ethiopia,Africa,Other / mixed,1,20
-FI,Finland,Europe,Europe,9,242
+CL,Chile,South America,Other / mixed,16,254
+CM,Cameroon,Africa,Other / mixed,0,19
+CN,China,Asia,Other / mixed,57,27
+CO,Colombia,South America,Other / mixed,92,272
+CR,Costa Rica,North America,Other / mixed,18,251
+CU,Cuba,North America,Other / mixed,0,106
+CV,Cabo Verde,Africa,Other / mixed,0,20
+CW,Curaçao,North America,Other / mixed,0,36
+CY,Cyprus,Europe,Europe,9,243
+CZ,Czechia,Europe,Europe,10,245
+DE,Germany,Europe,Europe,2473,345
+DJ,Djibouti,Africa,Other / mixed,0,19
+DK,Denmark,Europe,Europe,32,252
+DM,Dominica,North America,Other / mixed,0,105
+DO,Dominican Republic,North America,Other / mixed,4,248
+DZ,Algeria,Africa,Other / mixed,2,154
+EC,Ecuador,South America,Other / mixed,9,252
+EE,Estonia,Europe,Europe,7,243
+EG,Egypt,Africa,Other / mixed,19,159
+EH,Western Sahara,Africa,Other / mixed,0,19
+ER,Eritrea,Africa,Other / mixed,0,19
+ES,Spain,Europe,Europe,221,315
+ET,Ethiopia,Africa,Other / mixed,1,21
+FI,Finland,Europe,Europe,9,246
 FJ,Fiji,Oceania,Other / mixed,0,12
-FK,Falkland Islands,South America,Other / mixed,0,101
+FK,Falkland Islands,South America,Other / mixed,0,102
 FM,Micronesia,Oceania,Other / mixed,0,12
-FO,Faroe Islands,Europe,Other / mixed,0,96
-FR,France,Europe,Europe,752,292
-GA,Gabon,Africa,Other / mixed,0,153
-GB,United Kingdom,Europe,Europe,1973,415
-GD,Grenada,North America,Other / mixed,0,105
+FO,Faroe Islands,Europe,Other / mixed,0,98
+FR,France,Europe,Europe,745,295
+GA,Gabon,Africa,Other / mixed,0,154
+GB,United Kingdom,Europe,Europe,1976,423
+GD,Grenada,North America,Other / mixed,0,106
 GF,French Guiana,South America,Other / mixed,0,32
-GG,Guernsey,Europe,Other / mixed,0,96
-GH,Ghana,Africa,Other / mixed,2,155
-GI,Gibraltar,Europe,Other / mixed,0,95
+GG,Guernsey,Europe,Other / mixed,0,98
+GH,Ghana,Africa,Other / mixed,2,156
+GI,Gibraltar,Europe,Other / mixed,0,98
 GL,Greenland,North America,Other / mixed,0,37
-GM,Gambia,Africa,Other / mixed,0,154
-GN,Guinea,Africa,Other / mixed,0,19
-GP,Guadeloupe,North America,Other / mixed,0,37
-GQ,Equatorial Guinea,Africa,Other / mixed,0,18
-GR,Greece,Europe,Europe,42,248
-GS,South Georgia and the South Sandwich Islands,Antarctica,Other / mixed,0,84
-GT,Guatemala,North America,Other / mixed,2,248
+GM,Gambia,Africa,Other / mixed,0,155
+GN,Guinea,Africa,Other / mixed,0,20
+GP,Guadeloupe,North America,Other / mixed,0,36
+GQ,Equatorial Guinea,Africa,Other / mixed,0,19
+GR,Greece,Europe,Europe,43,249
+GS,South Georgia and the South Sandwich Islands,Antarctica,Other / mixed,0,86
+GT,Guatemala,North America,Other / mixed,3,248
 GU,Guam,Oceania,Other / mixed,0,12
-GW,Guinea-Bissau,Africa,Other / mixed,0,19
+GW,Guinea-Bissau,Africa,Other / mixed,0,20
 GY,Guyana,South America,Other / mixed,0,240
-HK,Hong Kong,Asia,Other / mixed,29,27
-HN,Honduras,North America,Other / mixed,1,111
-HR,Croatia,Europe,Europe,6,251
-HT,Haiti,North America,Other / mixed,0,106
-HU,Hungary,Europe,Europe,14,246
-ID,Indonesia,Asia,Other / mixed,23,178
-IE,Ireland,Europe,Europe,417,326
-IL,Israel,Asia,Other / mixed,60,162
-IM,Isle of Man,Europe,Other / mixed,0,96
-IN,India,Asia,Other / mixed,589,203
+HK,Hong Kong,Asia,Other / mixed,32,27
+HN,Honduras,North America,Other / mixed,1,112
+HR,Croatia,Europe,Europe,7,250
+HT,Haiti,North America,Other / mixed,0,107
+HU,Hungary,Europe,Europe,13,245
+ID,Indonesia,Asia,Other / mixed,26,179
+IE,Ireland,Europe,Europe,417,333
+IL,Israel,Asia,Other / mixed,60,163
+IM,Isle of Man,Europe,Other / mixed,0,98
+IN,India,Asia,Other / mixed,600,215
 IO,British Indian Ocean Territory,Asia,Other / mixed,0,14
-IQ,Iraq,Asia,Other / mixed,1,20
-IR,Iran,Asia,Other / mixed,0,19
-IS,Iceland,Europe,Europe,2,233
-IT,Italy,Europe,Europe,56,259
-JM,Jamaica,North America,Other / mixed,0,242
-JO,Jordan,Asia,Other / mixed,1,156
-JP,Japan,Asia,Other / mixed,278,166
-KE,Kenya,Africa,Other / mixed,4,22
-KG,Kyrgyzstan,Asia,Other / mixed,1,19
-KH,Cambodia,Asia,Other / mixed,3,37
+IQ,Iraq,Asia,Other / mixed,1,21
+IR,Iran,Asia,Other / mixed,0,20
+IS,Iceland,Europe,Europe,2,237
+IT,Italy,Europe,Europe,56,260
+JM,Jamaica,North America,Other / mixed,0,243
+JO,Jordan,Asia,Other / mixed,1,157
+JP,Japan,Asia,Other / mixed,276,165
+KE,Kenya,Africa,Other / mixed,4,23
+KG,Kyrgyzstan,Asia,Other / mixed,1,20
+KH,Cambodia,Asia,Other / mixed,3,40
 KI,Kiribati,Oceania,Other / mixed,0,12
-KM,Comoros,Africa,Other / mixed,0,18
-KN,Saint Kitts and Nevis,North America,Other / mixed,0,104
-KR,South Korea,Asia,Other / mixed,85,165
-KW,Kuwait,Asia,Other / mixed,8,156
-KY,Cayman Islands,North America,Other / mixed,0,104
-KZ,Kazakhstan,Asia,Other / mixed,2,20
+KM,Comoros,Africa,Other / mixed,0,19
+KN,Saint Kitts and Nevis,North America,Other / mixed,0,105
+KR,South Korea,Asia,Other / mixed,87,167
+KW,Kuwait,Asia,Other / mixed,8,157
+KY,Cayman Islands,North America,Other / mixed,0,105
+KZ,Kazakhstan,Asia,Other / mixed,2,21
 LA,Laos,Asia,Other / mixed,0,153
-LB,Lebanon,Asia,Other / mixed,0,23
-LC,Saint Lucia,North America,Other / mixed,0,240
-LI,Liechtenstein,Europe,Other / mixed,1,96
-LK,Sri Lanka,Asia,Other / mixed,10,170
-LR,Liberia,Africa,Other / mixed,0,19
-LS,Lesotho,Africa,Other / mixed,0,18
+LB,Lebanon,Asia,Other / mixed,0,24
+LC,Saint Lucia,North America,Other / mixed,0,241
+LI,Liechtenstein,Europe,Other / mixed,1,99
+LK,Sri Lanka,Asia,Other / mixed,11,173
+LR,Liberia,Africa,Other / mixed,0,20
+LS,Lesotho,Africa,Other / mixed,0,19
 LT,Lithuania,Europe,Europe,3,242
-LU,Luxembourg,Europe,Europe,15,244
+LU,Luxembourg,Europe,Europe,15,245
 LV,Latvia,Europe,Europe,1,244
-LY,Libya,Africa,Other / mixed,0,18
-MA,Morocco,Africa,Other / mixed,6,155
-MC,Monaco,Europe,Other / mixed,0,233
-MD,Moldova,Europe,Other / mixed,0,100
-ME,Montenegro,Europe,Other / mixed,0,99
-MG,Madagascar,Africa,Other / mixed,0,153
+LY,Libya,Africa,Other / mixed,0,19
+MA,Morocco,Africa,Other / mixed,7,156
+MC,Monaco,Europe,Other / mixed,0,236
+MD,Moldova,Europe,Other / mixed,0,101
+ME,Montenegro,Europe,Other / mixed,0,100
+MG,Madagascar,Africa,Other / mixed,0,154
 MH,Marshall Islands,Oceania,Other / mixed,0,12
-MK,North Macedonia,Europe,Other / mixed,1,234
-ML,Mali,Africa,Other / mixed,0,19
+MK,North Macedonia,Europe,Other / mixed,2,235
+ML,Mali,Africa,Other / mixed,0,20
 MM,Myanmar,Asia,Other / mixed,0,18
 MN,Mongolia,Asia,Other / mixed,0,150
-MO,Macao,Asia,Other / mixed,0,16
-MQ,Martinique,North America,Other / mixed,0,38
-MR,Mauritania,Africa,Other / mixed,0,19
-MS,Montserrat,North America,Other / mixed,0,104
-MT,Malta,Europe,Europe,4,247
-MU,Mauritius,Africa,Other / mixed,1,155
+MO,Macao,Asia,Other / mixed,0,17
+MQ,Martinique,North America,Other / mixed,0,37
+MR,Mauritania,Africa,Other / mixed,0,20
+MS,Montserrat,North America,Other / mixed,0,105
+MT,Malta,Europe,Europe,3,248
+MU,Mauritius,Africa,Other / mixed,1,157
 MV,Maldives,Asia,Other / mixed,0,15
-MW,Malawi,Africa,Other / mixed,0,18
-MX,Mexico,North America,North America,171,297
-MY,Malaysia,Asia,Other / mixed,34,183
-MZ,Mozambique,Africa,Other / mixed,0,153
-NA,Namibia,Africa,Other / mixed,0,153
+MW,Malawi,Africa,Other / mixed,0,19
+MX,Mexico,North America,North America,170,294
+MY,Malaysia,Asia,Other / mixed,34,188
+MZ,Mozambique,Africa,Other / mixed,0,154
+NA,Namibia,Africa,Other / mixed,0,154
 NC,New Caledonia,Oceania,Other / mixed,0,12
-NE,Niger,Africa,Other / mixed,0,19
-NG,Nigeria,Africa,Other / mixed,26,155
-NI,Nicaragua,North America,Other / mixed,4,108
-NL,Netherlands,Europe,Europe,844,288
-NO,Norway,Europe,Europe,12,235
-NP,Nepal,Asia,Other / mixed,4,170
+NE,Niger,Africa,Other / mixed,0,20
+NG,Nigeria,Africa,Other / mixed,26,156
+NI,Nicaragua,North America,Other / mixed,3,109
+NL,Netherlands,Europe,Europe,934,289
+NO,Norway,Europe,Europe,11,240
+NP,Nepal,Asia,Other / mixed,4,172
 NR,Nauru,Oceania,Other / mixed,0,12
 NU,Niue,Oceania,Other / mixed,0,12
-NZ,New Zealand,Oceania,Other / mixed,19,180
-OM,Oman,Asia,Other / mixed,0,156
-PA,Panama,North America,Other / mixed,2,252
-PE,Peru,South America,Other / mixed,29,254
+NZ,New Zealand,Oceania,Other / mixed,19,181
+OM,Oman,Asia,Other / mixed,0,157
+PA,Panama,North America,Other / mixed,3,252
+PE,Peru,South America,Other / mixed,25,253
 PF,French Polynesia,Oceania,Other / mixed,0,12
 PG,Papua New Guinea,Oceania,Other / mixed,0,13
-PH,Philippines,Asia,Other / mixed,178,203
-PK,Pakistan,Asia,Other / mixed,34,43
-PL,Poland,Europe,Europe,170,290
-PR,Puerto Rico,North America,Other / mixed,1,107
-PS,Palestine,Asia,Other / mixed,0,20
-PT,Portugal,Europe,Europe,74,271
+PH,Philippines,Asia,Other / mixed,186,203
+PK,Pakistan,Asia,Other / mixed,35,49
+PL,Poland,Europe,Europe,171,287
+PR,Puerto Rico,North America,Other / mixed,1,108
+PS,Palestine,Asia,Other / mixed,0,21
+PT,Portugal,Europe,Europe,76,271
 PW,Palau,Oceania,Other / mixed,0,12
 PY,Paraguay,South America,Other / mixed,1,246
-QA,Qatar,Asia,Other / mixed,5,158
-RE,Réunion,Africa,Other / mixed,0,18
-RO,Romania,Europe,Europe,45,259
-RS,Serbia,Europe,Europe,24,243
+QA,Qatar,Asia,Other / mixed,5,160
+RE,Réunion,Africa,Other / mixed,0,19
+RO,Romania,Europe,Europe,46,258
+RS,Serbia,Europe,Europe,25,243
 RU,Russia,Europe,Other / mixed,0,17
-RW,Rwanda,Africa,Other / mixed,0,153
-SA,Saudi Arabia,Asia,Other / mixed,8,164
+RW,Rwanda,Africa,Other / mixed,0,154
+SA,Saudi Arabia,Asia,Other / mixed,8,167
 SB,Solomon Islands,Oceania,Other / mixed,0,12
-SC,Seychelles,Africa,Other / mixed,0,18
-SD,Sudan,Africa,Other / mixed,0,18
-SE,Sweden,Europe,Europe,86,263
-SG,Singapore,Asia,Other / mixed,313,200
-SI,Slovenia,Europe,Europe,4,242
-SJ,Svalbard and Jan Mayen,Europe,Other / mixed,0,96
-SK,Slovakia,Europe,Europe,7,241
-SL,Sierra Leone,Africa,Other / mixed,0,19
-SM,San Marino,Europe,Other / mixed,0,230
-SN,Senegal,Africa,Other / mixed,1,154
-SO,Somalia,Africa,Other / mixed,0,18
+SC,Seychelles,Africa,Other / mixed,0,19
+SD,Sudan,Africa,Other / mixed,0,19
+SE,Sweden,Europe,Europe,86,271
+SG,Singapore,Asia,Other / mixed,315,203
+SI,Slovenia,Europe,Europe,4,241
+SJ,Svalbard and Jan Mayen,Europe,Other / mixed,0,98
+SK,Slovakia,Europe,Europe,9,240
+SL,Sierra Leone,Africa,Other / mixed,0,20
+SM,San Marino,Europe,Other / mixed,0,233
+SN,Senegal,Africa,Other / mixed,1,155
+SO,Somalia,Africa,Other / mixed,0,19
 SR,Suriname,South America,Other / mixed,0,103
-SS,South Sudan,Africa,Other / mixed,0,18
-ST,Sao Tome and Principe,Africa,Other / mixed,0,18
-SV,El Salvador,North America,Other / mixed,3,246
-SX,Sint Maarten,North America,Other / mixed,0,37
-SY,Syria,Asia,Other / mixed,2,20
-SZ,Eswatini,Africa,Other / mixed,0,18
-TC,Turks and Caicos Islands,North America,Other / mixed,0,104
-TD,Chad,Africa,Other / mixed,0,18
-TG,Togo,Africa,Other / mixed,0,19
-TH,Thailand,Asia,Other / mixed,29,176
-TJ,Tajikistan,Asia,Other / mixed,1,20
+SS,South Sudan,Africa,Other / mixed,0,19
+ST,Sao Tome and Principe,Africa,Other / mixed,0,19
+SV,El Salvador,North America,Other / mixed,4,246
+SX,Sint Maarten,North America,Other / mixed,0,36
+SY,Syria,Asia,Other / mixed,2,21
+SZ,Eswatini,Africa,Other / mixed,0,19
+TC,Turks and Caicos Islands,North America,Other / mixed,0,105
+TD,Chad,Africa,Other / mixed,0,19
+TG,Togo,Africa,Other / mixed,0,20
+TH,Thailand,Asia,Other / mixed,29,178
+TJ,Tajikistan,Asia,Other / mixed,1,21
 TK,Tokelau,Oceania,Other / mixed,0,12
-TL,Timor-Leste,Oceania,Other / mixed,0,32
-TM,Turkmenistan,Asia,Other / mixed,0,19
-TN,Tunisia,Africa,Other / mixed,0,153
+TL,Timor-Leste,Oceania,Other / mixed,0,34
+TM,Turkmenistan,Asia,Other / mixed,0,20
+TN,Tunisia,Africa,Other / mixed,0,154
 TO,Tonga,Oceania,Other / mixed,0,12
-TR,Turkey,Asia,Other / mixed,42,161
-TT,Trinidad and Tobago,North America,Other / mixed,0,239
+TR,Turkey,Asia,Other / mixed,42,162
+TT,Trinidad and Tobago,North America,Other / mixed,0,240
 TV,Tuvalu,Oceania,Other / mixed,0,12
-TW,Taiwan,Asia,Other / mixed,37,157
-TZ,Tanzania,Africa,Other / mixed,0,153
-UA,Ukraine,Europe,Europe,25,113
-UG,Uganda,Africa,Other / mixed,1,18
-US,United States,North America,North America,8514,497
+TW,Taiwan,Asia,Other / mixed,37,159
+TZ,Tanzania,Africa,Other / mixed,0,154
+UA,Ukraine,Europe,Europe,26,113
+UG,Uganda,Africa,Other / mixed,1,19
+US,United States,North America,North America,8587,504
 UY,Uruguay,South America,Other / mixed,7,253
-UZ,Uzbekistan,Asia,Other / mixed,1,155
-VA,Vatican City,Europe,Other / mixed,0,95
-VC,Saint Vincent and the Grenadines,North America,Other / mixed,0,104
-VE,Venezuela,South America,Other / mixed,2,104
-VG,British Virgin Islands,North America,Other / mixed,0,104
-VI,US Virgin Islands,North America,Other / mixed,0,104
-VN,Vietnam,Asia,Other / mixed,24,176
+UZ,Uzbekistan,Asia,Other / mixed,1,156
+VA,Vatican City,Europe,Other / mixed,0,96
+VC,Saint Vincent and the Grenadines,North America,Other / mixed,0,105
+VE,Venezuela,South America,Other / mixed,2,105
+VG,British Virgin Islands,North America,Other / mixed,0,105
+VI,US Virgin Islands,North America,Other / mixed,0,105
+VN,Vietnam,Asia,Other / mixed,25,177
 VU,Vanuatu,Oceania,Other / mixed,0,12
 WF,Wallis and Futuna,Oceania,Other / mixed,0,12
 WS,Samoa,Oceania,Other / mixed,0,12
-XK,Kosovo,Europe,Other / mixed,0,97
-YE,Yemen,Asia,Other / mixed,0,20
-ZA,South Africa,Africa,Other / mixed,66,169
-ZM,Zambia,Africa,Other / mixed,0,18
-ZW,Zimbabwe,Africa,Other / mixed,5,18
+XK,Kosovo,Europe,Other / mixed,0,98
+YE,Yemen,Asia,Other / mixed,0,21
+ZA,South Africa,Africa,Other / mixed,65,169
+ZM,Zambia,Africa,Other / mixed,0,19
+ZW,Zimbabwe,Africa,Other / mixed,5,19
