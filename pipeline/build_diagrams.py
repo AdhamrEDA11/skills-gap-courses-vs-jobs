@@ -298,7 +298,7 @@ def source_matrix():
 
 
 def wireframes():
-    W,H=900,414
+    W,H=900,486
     c=C(W,H)
     tiles=[
      (1,"Market overview",["kpi","bars","limits"]),
@@ -308,6 +308,7 @@ def wireframes():
      (5,"Gap analysis",["scatter","bars","table"]),
      (6,"Learning paths",["cards","ring"]),
      (7,"Trends and health",["line","health"]),
+     (8,"Countries",["map","table","note8"]),
     ]
     TW_,TH=210,196; GAP=10; X0=15; Y0=8
     for i,(num,title,parts) in enumerate(tiles):
@@ -391,6 +392,15 @@ def wireframes():
                 for k in range(6):
                     c.rect(x+16+k*30,by+16,22,13,fill=GREEN,rx=3)
                 by+=42
+            elif part=="map":
+                c.rect(x+8,by,TW_-16,62,fill="#fbfcfe",stroke=LINE,sw=0.8,rx=3)
+                c.text(x+12,by+10,"world map by country",6.4,MUTE,"bold")
+                for (mx,my,mw,mh,f) in [(24,24,34,20,BLUE),(30,46,14,12,"#9fc0e6"),(72,22,16,14,NAVY),(90,28,12,16,BLUE),(106,22,48,22,"#9fc0e6"),(138,46,18,10,BLUE),(80,46,16,10,"#dbe7f7")]:
+                    c.rect(x+mx,by+my-8,mw,mh,fill=f,rx=3)
+                by+=68
+            elif part=="note8":
+                c.text(x+8,by+6,"single-country postings only",6.8,TEAL,"bold")
+                by+=12
             elif part=="limits":
                 c.rect(x+8,by,TW_-16,34,fill="#fff7e8",stroke=ORANGE,sw=0.8,rx=3)
                 c.text(x+14,by+13,"limits box",7,MUTE,"bold")
@@ -400,16 +410,17 @@ def wireframes():
             elif part=="note":
                 c.text(x+8,by+6,"unfiltered feeds only",6.8,TEAL,"bold")
                 by+=12
-    # the key
-    x=X0+3*(TW_+GAP); y=Y0+(TH+8)
-    c.rect(x,y,TW_,TH,fill=BG,stroke=LINE,sw=1.2,rx=4)
-    c.text(x+10,y+20,"How to read these",10.4,NAVY,"bold")
+    # the key, as a strip under the pages
+    x=X0; y=Y0+2*(TH+8)-2; kw=4*TW_+3*GAP
+    c.rect(x,y,kw,62,fill=BG,stroke=LINE,sw=1.2,rx=4)
+    c.text(x+10,y+16,"How to read these",10.4,NAVY,"bold")
     key=[("Navy bar","the page title"),("KPI","a single number card"),("bars","a ranked bar chart"),
          ("table","rows with a link column"),("shapes","charts, not data"),("orange","a limits or warning box")]
-    for k,(a,b) in enumerate(key):
-        c.text(x+10,y+42+k*19,a,8.2,NAVY,"bold")
-        c.text(x+62,y+42+k*19,b,8.2,MUTE)
-    c.wrap(x+10,y+168,"Each page is a wireframe: layout, not the live numbers.",8,MUTE,TW_-20,lead=10)
+    for k,(a_,b_) in enumerate(key):
+        cx_=x+10+(k%3)*280; cy_=y+34+(k//3)*16
+        c.text(cx_,cy_,a_,8.2,NAVY,"bold")
+        c.text(cx_+56,cy_,b_,8.2,MUTE)
+    c.text(x+kw-10,y+16,"Each page is a wireframe: layout, not the live numbers.",8,MUTE,anchor="end")
     return c.save("page-wireframes.svg")
 
 

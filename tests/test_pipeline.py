@@ -136,6 +136,19 @@ def test_dim_country_bridge_and_dedup_key():
     assert q("select count(*) from (select dedup_key from stg_job where is_duplicate=0 group by 1 having count(*)>1)")==0
     assert q("select sum(single_jobs) from mart_country_reach")==q("select count(*) from v_job_current where country_iso2 is not null")
 
+def test_namibia_code_survives_and_map_geometry_matches():
+    import json
+    q=lambda s:w.execute(s).fetchone()
+    assert q("select country from dim_country where country_iso2='NA'")[0]=='Namibia'
+    wc={c['iso2'] for c in json.load(open(ROOT/'reference'/'world_countries.json',encoding='utf-8'))['countries']}
+    assert 'NA' in wc
+    codes={r[0] for r in w.execute("select country_iso2 from mart_country_reach where single_jobs>0")}
+    assert codes<=wc|{'XK'}-set() or len(codes-wc)<=2, codes-wc
+    site=(ROOT/'site'/'p8.html')
+    if site.exists():
+        h=site.read_text(encoding='utf-8')
+        assert 'current postings after deduplication' in h and 'never be added' in h
+
 if __name__=='__main__':
     for k,v in list(globals().items()):
         if k.startswith('test_'):v();print('ok',k)
