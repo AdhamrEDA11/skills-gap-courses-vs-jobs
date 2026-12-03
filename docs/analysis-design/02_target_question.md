@@ -19,6 +19,10 @@
 
 The data is one slice of the market, not all of it. Every posting is put into one of 15 role families (software, data and AI, sales, marketing, finance, operations, design, people and HR, support, healthcare, education, legal, hardware and engineering, product, other), so the pages compare families instead of describing one field.
 
+<img src="assets/target-question.svg" alt="The question splits into demand from five job APIs and supply from four course catalogs, joined on one 181-skill dictionary, reduced to a gap index, and shown on pages 2 to 7">
+
+<p class="cap"><b>Figure 2.</b> How the question becomes an answer: two sides measured with the same dictionary, one gap index, and the pages that show it.</p>
+
 Two sides are joined on one skill dictionary:
 
 | Side | Source | What is measured |

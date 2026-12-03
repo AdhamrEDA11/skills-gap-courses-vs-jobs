@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 414" width="900" height="414">
+<rect x="0" y="0" width="900" height="414" fill="#ffffff"/>
+<rect x="15" y="8" width="210" height="196" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<rect x="15" y="8" width="210" height="24" rx="4" fill="#0f2a4a"/>
+<rect x="15" y="24" width="210" height="8" rx="0" fill="#0f2a4a"/>
+<text x="23" y="24" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#ffffff" font-weight="bold" text-anchor="start">1  Market overview</text>
+<rect x="23" y="38" width="34" height="24" rx="3" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="0.8"/>
+<text x="40" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.6" fill="#5b6b82" font-weight="bold" text-anchor="middle">KPI</text>
+<rect x="62" y="38" width="34" height="24" rx="3" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="0.8"/>
+<text x="79" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.6" fill="#5b6b82" font-weight="bold" text-anchor="middle">KPI</text>
+<rect x="101" y="38" width="34" height="24" rx="3" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="0.8"/>
+<text x="118" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.6" fill="#5b6b82" font-weight="bold" text-anchor="middle">KPI</text>
+<rect x="140" y="38" width="34" height="24" rx="3" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="0.8"/>
+<text x="157" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.6" fill="#5b6b82" font-weight="bold" text-anchor="middle">KPI</text>
+<rect x="179" y="38" width="34" height="24" rx="3" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="0.8"/>
+<text x="196" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.6" fill="#5b6b82" font-weight="bold" text-anchor="middle">KPI</text>
+<rect x="23" y="68" width="194" height="48" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<rect x="31" y="96" width="14" height="14" rx="1.5" fill="#1f6fd1"/>
+<rect x="53" y="84" width="14" height="26" rx="1.5" fill="#1f6fd1"/>
+<rect x="75" y="90" width="14" height="20" rx="1.5" fill="#1f6fd1"/>
+<rect x="97" y="76" width="14" height="34" rx="1.5" fill="#1f6fd1"/>
+<rect x="119" y="83" width="14" height="27" rx="1.5" fill="#1f6fd1"/>
+<rect x="141" y="93" width="14" height="17" rx="1.5" fill="#1f6fd1"/>
+<rect x="163" y="72" width="14" height="38" rx="1.5" fill="#1f6fd1"/>
+<rect x="185" y="87" width="14" height="23" rx="1.5" fill="#1f6fd1"/>
+<line x1="29" y1="110" x2="211" y2="110" stroke="#c9d4e5" stroke-width="0.8"/>
+<text x="27" y="78" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.6" fill="#5b6b82" font-weight="bold" text-anchor="start">bars</text>
+<rect x="23" y="122" width="194" height="34" rx="3" fill="#fff7e8" stroke="#f08a24" stroke-width="0.8"/>
+<text x="29" y="135" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#5b6b82" font-weight="bold" text-anchor="start">limits box</text>
+<line x1="29" y1="143" x2="205" y2="143" stroke="#f0dcc0" stroke-width="2"/>
+<line x1="29" y1="149" x2="165" y2="149" stroke="#f0e5d0" stroke-width="2"/>
+<rect x="235" y="8" width="210" height="196" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<rect x="235" y="8" width="210" height="24" rx="4" fill="#0f2a4a"/>
+<rect x="235" y="24" width="210" height="8" rx="0" fill="#0f2a4a"/>
+<text x="243" y="24" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#ffffff" font-weight="bold" text-anchor="start">2  Role families</text>
+<rect x="243" y="38" width="194" height="48" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<rect x="251" y="66" width="14" height="14" rx="1.5" fill="#1f6fd1"/>
+<rect x="273" y="54" width="14" height="26" rx="1.5" fill="#1f6fd1"/>
+<rect x="295" y="60" width="14" height="20" rx="1.5" fill="#1f6fd1"/>
+<rect x="317" y="46" width="14" height="34" rx="1.5" fill="#1f6fd1"/>
+<rect x="339" y="53" width="14" height="27" rx="1.5" fill="#1f6fd1"/>
+<rect x="361" y="63" width="14" height="17" rx="1.5" fill="#1f6fd1"/>
+<rect x="383" y="42" width="14" height="38" rx="1.5" fill="#1f6fd1"/>
+<rect x="405" y="57" width="14" height="23" rx="1.5" fill="#1f6fd1"/>
+<line x1="249" y1="80" x2="431" y2="80" stroke="#c9d4e5" stroke-width="0.8"/>
+<text x="247" y="48" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.6" fill="#5b6b82" font-weight="bold" text-anchor="start">bars</text>
+<rect x="243" y="92" width="194" height="46" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<rect x="243" y="92" width="194" height="9" rx="0" fill="#dde6f4"/>
+<line x1="247" y1="113" x2="433" y2="113" stroke="#e6ecf5" stroke-width="0.8"/>
+<line x1="247" y1="121" x2="433" y2="121" stroke="#e6ecf5" stroke-width="0.8"/>
+<line x1="247" y1="129" x2="433" y2="129" stroke="#e6ecf5" stroke-width="0.8"/>
+<line x1="247" y1="137" x2="433" y2="137" stroke="#e6ecf5" stroke-width="0.8"/>
+<text x="247" y="99" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.4" fill="#5b6b82" font-weight="bold" text-anchor="start">table</text>
+<text x="243" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.8" fill="#12a38f" font-weight="bold" text-anchor="start">unfiltered feeds only</text>
+<rect x="455" y="8" width="210" height="196" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<rect x="455" y="8" width="210" height="24" rx="4" fill="#0f2a4a"/>
+<rect x="455" y="24" width="210" height="8" rx="0" fill="#0f2a4a"/>
+<text x="463" y="24" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#ffffff" font-weight="bold" text-anchor="start">3  Skill demand and pay</text>
+<rect x="463" y="38" width="194" height="48" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<rect x="471" y="66" width="14" height="14" rx="1.5" fill="#1f6fd1"/>
+<rect x="493" y="54" width="14" height="26" rx="1.5" fill="#1f6fd1"/>
+<rect x="515" y="60" width="14" height="20" rx="1.5" fill="#1f6fd1"/>
+<rect x="537" y="46" width="14" height="34" rx="1.5" fill="#1f6fd1"/>
+<rect x="559" y="53" width="14" height="27" rx="1.5" fill="#1f6fd1"/>
+<rect x="581" y="63" width="14" height="17" rx="1.5" fill="#1f6fd1"/>
+<rect x="603" y="42" width="14" height="38" rx="1.5" fill="#1f6fd1"/>
+<rect x="625" y="57" width="14" height="23" rx="1.5" fill="#1f6fd1"/>
+<line x1="469" y1="80" x2="651" y2="80" stroke="#c9d4e5" stroke-width="0.8"/>
+<text x="467" y="48" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.6" fill="#5b6b82" font-weight="bold" text-anchor="start">bars</text>
+<rect x="463" y="92" width="194" height="52" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<text x="467" y="102" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.4" fill="#5b6b82" font-weight="bold" text-anchor="start">family x skill</text>
+<rect x="469" y="108" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="495" y="108" width="22" height="6" rx="1" fill="#1f6fd1"/>
+<rect x="521" y="108" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="547" y="108" width="22" height="6" rx="1" fill="#1f6fd1"/>
+<rect x="573" y="108" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="599" y="108" width="22" height="6" rx="1" fill="#1f6fd1"/>
+<rect x="625" y="108" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="469" y="116" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="495" y="116" width="22" height="6" rx="1" fill="#1f6fd1"/>
+<rect x="521" y="116" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="547" y="116" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="573" y="116" width="22" height="6" rx="1" fill="#1f6fd1"/>
+<rect x="599" y="116" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="625" y="116" width="22" height="6" rx="1" fill="#1f6fd1"/>
+<rect x="469" y="124" width="22" height="6" rx="1" fill="#1f6fd1"/>
+<rect x="495" y="124" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="521" y="124" width="22" height="6" rx="1" fill="#1f6fd1"/>
+<rect x="547" y="124" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="573" y="124" width="22" height="6" rx="1" fill="#1f6fd1"/>
+<rect x="599" y="124" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="625" y="124" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="469" y="132" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="495" y="132" width="22" height="6" rx="1" fill="#1f6fd1"/>
+<rect x="521" y="132" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="547" y="132" width="22" height="6" rx="1" fill="#1f6fd1"/>
+<rect x="573" y="132" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="599" y="132" width="22" height="6" rx="1" fill="#1f6fd1"/>
+<rect x="625" y="132" width="22" height="6" rx="1" fill="#dbe7f7"/>
+<rect x="463" y="150" width="194" height="46" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<rect x="463" y="150" width="194" height="9" rx="0" fill="#dde6f4"/>
+<line x1="467" y1="171" x2="653" y2="171" stroke="#e6ecf5" stroke-width="0.8"/>
+<line x1="467" y1="179" x2="653" y2="179" stroke="#e6ecf5" stroke-width="0.8"/>
+<line x1="467" y1="187" x2="653" y2="187" stroke="#e6ecf5" stroke-width="0.8"/>
+<line x1="467" y1="195" x2="653" y2="195" stroke="#e6ecf5" stroke-width="0.8"/>
+<text x="467" y="157" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.4" fill="#5b6b82" font-weight="bold" text-anchor="start">table</text>
+<rect x="675" y="8" width="210" height="196" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<rect x="675" y="8" width="210" height="24" rx="4" fill="#0f2a4a"/>
+<rect x="675" y="24" width="210" height="8" rx="0" fill="#0f2a4a"/>
+<text x="683" y="24" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#ffffff" font-weight="bold" text-anchor="start">4  Course supply</text>
+<rect x="683" y="38" width="194" height="48" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<text x="687" y="48" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.4" fill="#5b6b82" font-weight="bold" text-anchor="start">share by family</text>
+<circle cx="839" cy="64" r="15" fill="none" stroke="#12a38f" stroke-width="8" stroke-dasharray="58 36"/>
+<circle cx="839" cy="64" r="15" fill="none" stroke="#1f6fd1" stroke-width="8" stroke-dasharray="21 73" transform="rotate(230 839 64)"/>
+<rect x="689" y="54" width="70" height="5" rx="2" fill="#dbe7f7"/>
+<rect x="689" y="62" width="70" height="5" rx="2" fill="#dbe7f7"/>
+<rect x="689" y="70" width="70" height="5" rx="2" fill="#dbe7f7"/>
+<rect x="689" y="78" width="70" height="5" rx="2" fill="#dbe7f7"/>
+<rect x="683" y="92" width="194" height="48" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<rect x="691" y="120" width="14" height="14" rx="1.5" fill="#1f6fd1"/>
+<rect x="713" y="108" width="14" height="26" rx="1.5" fill="#1f6fd1"/>
+<rect x="735" y="114" width="14" height="20" rx="1.5" fill="#1f6fd1"/>
+<rect x="757" y="100" width="14" height="34" rx="1.5" fill="#1f6fd1"/>
+<rect x="779" y="107" width="14" height="27" rx="1.5" fill="#1f6fd1"/>
+<rect x="801" y="117" width="14" height="17" rx="1.5" fill="#1f6fd1"/>
+<rect x="823" y="96" width="14" height="38" rx="1.5" fill="#1f6fd1"/>
+<rect x="845" y="111" width="14" height="23" rx="1.5" fill="#1f6fd1"/>
+<line x1="689" y1="134" x2="871" y2="134" stroke="#c9d4e5" stroke-width="0.8"/>
+<text x="687" y="102" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.6" fill="#5b6b82" font-weight="bold" text-anchor="start">bars</text>
+<rect x="683" y="146" width="194" height="46" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<rect x="683" y="146" width="194" height="9" rx="0" fill="#dde6f4"/>
+<line x1="687" y1="167" x2="873" y2="167" stroke="#e6ecf5" stroke-width="0.8"/>
+<line x1="687" y1="175" x2="873" y2="175" stroke="#e6ecf5" stroke-width="0.8"/>
+<line x1="687" y1="183" x2="873" y2="183" stroke="#e6ecf5" stroke-width="0.8"/>
+<line x1="687" y1="191" x2="873" y2="191" stroke="#e6ecf5" stroke-width="0.8"/>
+<text x="687" y="153" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.4" fill="#5b6b82" font-weight="bold" text-anchor="start">table</text>
+<rect x="15" y="212" width="210" height="196" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<rect x="15" y="212" width="210" height="24" rx="4" fill="#0f2a4a"/>
+<rect x="15" y="228" width="210" height="8" rx="0" fill="#0f2a4a"/>
+<text x="23" y="228" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#ffffff" font-weight="bold" text-anchor="start">5  Gap analysis</text>
+<rect x="23" y="242" width="194" height="48" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<text x="27" y="252" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.4" fill="#5b6b82" font-weight="bold" text-anchor="start">supply x demand</text>
+<line x1="31" y1="284" x2="209" y2="284" stroke="#c9d4e5" stroke-width="0.8"/>
+<line x1="31" y1="256" x2="31" y2="284" stroke="#c9d4e5" stroke-width="0.8"/>
+<circle cx="49" cy="276" r="3" fill="#f08a24"/>
+<circle cx="67" cy="268" r="3" fill="#f08a24"/>
+<circle cx="85" cy="272" r="3" fill="#f08a24"/>
+<circle cx="107" cy="260" r="3" fill="#f08a24"/>
+<circle cx="125" cy="266" r="3" fill="#f08a24"/>
+<circle cx="145" cy="256" r="3" fill="#f08a24"/>
+<circle cx="165" cy="262" r="3" fill="#f08a24"/>
+<circle cx="183" cy="254" r="3" fill="#f08a24"/>
+<rect x="23" y="296" width="194" height="48" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<rect x="31" y="324" width="14" height="14" rx="1.5" fill="#1f6fd1"/>
+<rect x="53" y="312" width="14" height="26" rx="1.5" fill="#1f6fd1"/>
+<rect x="75" y="318" width="14" height="20" rx="1.5" fill="#1f6fd1"/>
+<rect x="97" y="304" width="14" height="34" rx="1.5" fill="#1f6fd1"/>
+<rect x="119" y="311" width="14" height="27" rx="1.5" fill="#1f6fd1"/>
+<rect x="141" y="321" width="14" height="17" rx="1.5" fill="#1f6fd1"/>
+<rect x="163" y="300" width="14" height="38" rx="1.5" fill="#1f6fd1"/>
+<rect x="185" y="315" width="14" height="23" rx="1.5" fill="#1f6fd1"/>
+<line x1="29" y1="338" x2="211" y2="338" stroke="#c9d4e5" stroke-width="0.8"/>
+<text x="27" y="306" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.6" fill="#5b6b82" font-weight="bold" text-anchor="start">bars</text>
+<rect x="23" y="350" width="194" height="46" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<rect x="23" y="350" width="194" height="9" rx="0" fill="#dde6f4"/>
+<line x1="27" y1="371" x2="213" y2="371" stroke="#e6ecf5" stroke-width="0.8"/>
+<line x1="27" y1="379" x2="213" y2="379" stroke="#e6ecf5" stroke-width="0.8"/>
+<line x1="27" y1="387" x2="213" y2="387" stroke="#e6ecf5" stroke-width="0.8"/>
+<line x1="27" y1="395" x2="213" y2="395" stroke="#e6ecf5" stroke-width="0.8"/>
+<text x="27" y="357" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.4" fill="#5b6b82" font-weight="bold" text-anchor="start">table</text>
+<rect x="235" y="212" width="210" height="196" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<rect x="235" y="212" width="210" height="24" rx="4" fill="#0f2a4a"/>
+<rect x="235" y="228" width="210" height="8" rx="0" fill="#0f2a4a"/>
+<text x="243" y="228" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#ffffff" font-weight="bold" text-anchor="start">6  Learning paths</text>
+<rect x="243" y="242" width="194" height="25" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<circle cx="257" cy="254" r="7" fill="#12a38f"/>
+<text x="257" y="257" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#ffffff" font-weight="bold" text-anchor="middle">1</text>
+<line x1="271" y1="251" x2="427" y2="251" stroke="#dbe7f7" stroke-width="3"/>
+<line x1="271" y1="259" x2="395" y2="259" stroke="#e6ecf5" stroke-width="3"/>
+<rect x="243" y="271" width="194" height="25" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<circle cx="257" cy="283" r="7" fill="#12a38f"/>
+<text x="257" y="286" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#ffffff" font-weight="bold" text-anchor="middle">2</text>
+<line x1="271" y1="280" x2="427" y2="280" stroke="#dbe7f7" stroke-width="3"/>
+<line x1="271" y1="288" x2="395" y2="288" stroke="#e6ecf5" stroke-width="3"/>
+<rect x="243" y="300" width="194" height="25" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<circle cx="257" cy="312" r="7" fill="#12a38f"/>
+<text x="257" y="315" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#ffffff" font-weight="bold" text-anchor="middle">3</text>
+<line x1="271" y1="309" x2="427" y2="309" stroke="#dbe7f7" stroke-width="3"/>
+<line x1="271" y1="317" x2="395" y2="317" stroke="#e6ecf5" stroke-width="3"/>
+<circle cx="340.0" cy="363" r="24" fill="none" stroke="#dbe7f7" stroke-width="9"/>
+<circle cx="340.0" cy="363" r="24" fill="none" stroke="#2e9e5b" stroke-width="9" stroke-dasharray="101 50" transform="rotate(-90 340.0 363)"/>
+<text x="340.0" y="366" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.2" fill="#0f2a4a" font-weight="bold" text-anchor="middle">coverage</text>
+<rect x="455" y="212" width="210" height="196" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<rect x="455" y="212" width="210" height="24" rx="4" fill="#0f2a4a"/>
+<rect x="455" y="228" width="210" height="8" rx="0" fill="#0f2a4a"/>
+<text x="463" y="228" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#ffffff" font-weight="bold" text-anchor="start">7  Trends and health</text>
+<rect x="463" y="242" width="194" height="62" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<text x="467" y="252" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.4" fill="#5b6b82" font-weight="bold" text-anchor="start">by posting date</text>
+<polyline points="473,292 503,282 533,287 563,272 593,277 623,262 649,267" fill="none" stroke="#1f6fd1" stroke-width="2.2"/>
+<line x1="471" y1="298" x2="649" y2="298" stroke="#c9d4e5" stroke-width="0.8"/>
+<rect x="463" y="310" width="194" height="36" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
+<text x="467" y="320" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.4" fill="#5b6b82" font-weight="bold" text-anchor="start">gate results</text>
+<rect x="471" y="326" width="22" height="13" rx="3" fill="#2e9e5b"/>
+<rect x="501" y="326" width="22" height="13" rx="3" fill="#2e9e5b"/>
+<rect x="531" y="326" width="22" height="13" rx="3" fill="#2e9e5b"/>
+<rect x="561" y="326" width="22" height="13" rx="3" fill="#2e9e5b"/>
+<rect x="591" y="326" width="22" height="13" rx="3" fill="#2e9e5b"/>
+<rect x="621" y="326" width="22" height="13" rx="3" fill="#2e9e5b"/>
+<rect x="675" y="212" width="210" height="196" rx="4" fill="#eef2f8" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="685" y="232" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">How to read these</text>
+<text x="685" y="254" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.2" fill="#0f2a4a" font-weight="bold" text-anchor="start">Navy bar</text>
+<text x="737" y="254" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.2" fill="#5b6b82" font-weight="normal" text-anchor="start">the page title</text>
+<text x="685" y="273" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.2" fill="#0f2a4a" font-weight="bold" text-anchor="start">KPI</text>
+<text x="737" y="273" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.2" fill="#5b6b82" font-weight="normal" text-anchor="start">a single number card</text>
+<text x="685" y="292" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.2" fill="#0f2a4a" font-weight="bold" text-anchor="start">bars</text>
+<text x="737" y="292" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.2" fill="#5b6b82" font-weight="normal" text-anchor="start">a ranked bar chart</text>
+<text x="685" y="311" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.2" fill="#0f2a4a" font-weight="bold" text-anchor="start">table</text>
+<text x="737" y="311" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.2" fill="#5b6b82" font-weight="normal" text-anchor="start">rows with a link column</text>
+<text x="685" y="330" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.2" fill="#0f2a4a" font-weight="bold" text-anchor="start">shapes</text>
+<text x="737" y="330" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.2" fill="#5b6b82" font-weight="normal" text-anchor="start">charts, not data</text>
+<text x="685" y="349" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.2" fill="#0f2a4a" font-weight="bold" text-anchor="start">orange</text>
+<text x="737" y="349" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.2" fill="#5b6b82" font-weight="normal" text-anchor="start">a limits or warning box</text>
+<text x="685" y="380" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#5b6b82" font-weight="normal" text-anchor="start">Each page is a wireframe: layout, not the</text>
+<text x="685" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#5b6b82" font-weight="normal" text-anchor="start">live numbers.</text>
+</svg>

@@ -23,6 +23,10 @@ Checked on 2 Dec 2026 from live requests and the sources' own terms. **Allowed**
 | Course catalogs | MIT Learn (OCW), MITx Online, Microsoft Learn, freeCodeCamp | Yale Open Courses | Kaggle Learn, Google Cloud Skills Boost, Stanford Online, OpenLearn, HarvardX, Saylor Academy |
 | Job sources | Himalayas, Remotive, Arbeitnow, Jobicy, Remote OK | Adzuna (needs a free key) | USAJobs (skipped), The Muse |
 
+<img src="assets/source-matrix.svg" alt="Every source probed, with the access found and the decision: nine allowed, one conditional, one that needs a key, one skipped and six blocked">
+
+<p class="cap"><b>Figure 3.</b> Every source probed, what access was found, and the decision. Red rows are blocked and not worked around.</p>
+
 ## 2. Course catalogs
 
 | Source | Access found | Terms | Decision |

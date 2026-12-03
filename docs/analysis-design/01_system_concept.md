@@ -2,9 +2,9 @@
 
 > The whole system on one page: the sources, the warehouse, what is published, and what runs it.
 
-<!-- no-toc -->
+<img src="assets/flow.svg" alt="The pipeline: five job APIs and four course catalogs feed collection, cleaning, skills, quality gates, marts and finally the site pages and these documents, with the daily automation underneath">
 
-<img src="assets/flow.svg" alt="The pipeline from the public sources through the warehouse to the site and the documents, with the quality gates as a checkpoint and the daily automation underneath" style="width:97%">
+<p class="cap"><b>Figure 1.</b> The whole pipeline on one diagram: where the data comes from, the six stages, the gates every run must pass, what the reader gets, and what runs it.</p>
 
 <p class="legend"><b>Legend.</b> Navy box: a stage of the pipeline, one notebook. White box with a blue edge: the tables that stage writes. Orange band: the quality gates every run must pass before anything is published. Dashed box: a source probed and blocked, so not used. Grey band: the automation.</p>
 

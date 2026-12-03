@@ -8,9 +8,9 @@
 - [1. Pipeline at a glance](#1-pipeline-at-a-glance)
 - [2. Stages](#2-stages)
 - [3. Design decisions](#3-design-decisions)
-- [4. Quality gates](#4-quality-gates)
-- [5. Automation](#5-automation)
-- [6. Risks](#6-risks)
+- [4. Risks](#4-risks)
+- [5. Quality gates](#5-quality-gates)
+- [6. Automation](#6-automation)
 
 <!-- /toc -->
 
@@ -18,28 +18,10 @@
 
 The raw, clean and warehouse pattern, applied to the whole job market. Each stage is one numbered notebook that owns its logic. A thin entry point, `pipeline/run.py`, runs the notebooks in order; the daily automation calls only that entry point.
 
-```
- sources (4 course catalogs, 5 job APIs)
-    |  notebooks/01_collect      one collector per source, polite and resumable
-    v
- RAW        data/raw.db          verbatim API responses and a pull log (not published)
-    |  notebooks/02_clean_load   sql/schema/*.sql
-    v
- STAGING    stg_course, stg_job  HTML stripped, dates parsed, role family, duplicates, active flag
-    |  notebooks/03_skills      reference/skill_dictionary.csv
-    v
- FACTS      fact_job_skill, fact_course_skill
-    |  notebooks/04_quality_gates   any failed gate raises, nothing is published
-    v
- GATES      gate_results
-    |  notebooks/05_marts        sql/views, sql/marts
-    v
- MARTS      mart_skill_gap, mart_family_summary, mart_family_skill_gap, fact_family_path
-    |  notebooks/06_site_and_docs
-    v
- OUTPUT     site/, data/exports/*.csv, generated docs
- SCHEDULE   daily.yml -> pipeline/run.py -> tests -> commit -> pages.yml
-```
+<img src="assets/architecture.svg" alt="Public sources feed a landing database, then a warehouse of staging, dimensions, facts, quality gates, views and marts, then the published site, exports and documents; GitHub Actions runs it">
+
+<p class="cap"><b>Figure 5.</b> The same pipeline as layers: sources, landing, warehouse, presentation, and the automation that runs it. The stage numbers match section 2.</p>
+
 
 ## 2. Stages
 
@@ -51,6 +33,7 @@ The raw, clean and warehouse pattern, applied to the whole job market. Each stag
 | 4. Quality gates | `04_quality_gates` | The warehouse | `gate_results` (raises on failure) |
 | 5. Marts | `05_marts` | Views | Marts, family paths, `data/history/skill_daily.csv`, `data/exports/` |
 | 6. Site and docs | `06_site_and_docs` | Marts | `site/`, data dictionary, gate report |
+
 
 ## 3. Design decisions
 
@@ -64,7 +47,18 @@ The raw, clean and warehouse pattern, applied to the whole job market. Each stag
 | Hiring volume per family comes only from unfiltered feeds. | Family-targeted queries are used only for skills, so they cannot inflate a family. |
 | Notebooks hold the logic; `pipeline/run.py` only executes them. | The work is readable and shows its outputs, and it still runs unattended. |
 
-## 4. Quality gates
+
+## 4. Risks
+
+| Risk | Handling |
+|---|---|
+| Himalayas and Remotive terms restrict passing postings on. | The raw store, the warehouse and job-level exports are not published. The site shows aggregates with source links. |
+| Free API shapes can change. | Raw is stored verbatim so cleaners can be re-run. |
+| GitHub can delay or drop scheduled runs. | Fallback crons and the same-day guard. |
+| Power BI Desktop is not available here. | DAX is written and reviewed, not executed. |
+
+
+## 5. Quality gates
 
 Any failed gate raises an error, so the daily run stops before the site is rebuilt or committed. The result of the last run is in the quality gate report (document 9).
 
@@ -81,7 +75,8 @@ Any failed gate raises an error, so the daily run stops before the site is rebui
 | G9 | The data dictionary matches the warehouse columns: no undocumented and no unknown column. |
 | R1 | Rows dropped for an empty title are counted and logged. |
 
-## 5. Automation
+
+## 6. Automation
 
 | Part | Behaviour |
 |---|---|
@@ -89,12 +84,3 @@ Any failed gate raises an error, so the daily run stops before the site is rebui
 | Same-day guard | `pipeline/run.py` exits successfully before collecting when `data/history/skill_daily.csv` already has rows for today, so extra triggers do not refresh twice. `FORCE_REFRESH=1` overrides it. |
 | `pages.yml` | Builds and deploys `site/` to GitHub Pages. |
 | n8n (optional) | A visible external trigger that sends the dispatch event. GitHub's own schedule is the permanent driver. |
-
-## 6. Risks
-
-| Risk | Handling |
-|---|---|
-| Himalayas and Remotive terms restrict passing postings on. | The raw store, the warehouse and job-level exports are not published. The site shows aggregates with source links. |
-| Free API shapes can change. | Raw is stored verbatim so cleaners can be re-run. |
-| GitHub can delay or drop scheduled runs. | Fallback crons and the same-day guard. |
-| Power BI Desktop is not available here. | DAX is written and reviewed, not executed. |

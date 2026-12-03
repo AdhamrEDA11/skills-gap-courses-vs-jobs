@@ -1,51 +1,68 @@
-/* Design language shared with the site and the poster: navy header band, one accent colour per document group,
-   DejaVu Sans, rounded cards. Used by pipeline/build_docs.py for every PDF. */
-:root{--navy:#0f2a4a;--blue:#1f6fd1;--teal:#12a38f;--purple:#7b4fc9;--orange:#f08a24;--red:#d9534f;--green:#2e9e5b;--ink:#17263c;--mute:#5b6b82;--line:#c9d4e5;--bg:#eef2f8}
-@page{size:A4;margin:22mm 16mm 20mm 16mm;
-  @top-left{content:string(doctitle);font:7.5pt 'DejaVu Sans';color:#5b6b82;border-bottom:.6pt solid #c9d4e5;padding-bottom:2mm;width:62%;white-space:nowrap}
-  @top-right{content:"Skills Gap: Courses vs Jobs";font:7.5pt 'DejaVu Sans';color:#5b6b82;border-bottom:.6pt solid #c9d4e5;padding-bottom:2mm;width:38%;text-align:right;white-space:nowrap}
-  @bottom-left{content:"Adham Reda";font:7.5pt 'DejaVu Sans';color:#5b6b82}
-  @bottom-right{content:counter(page) " / " counter(pages);font:7.5pt 'DejaVu Sans';color:#5b6b82}}
-@page cover{margin:0;background:#0f2a4a;@top-left{content:none;border:0}@top-right{content:none;border:0}@bottom-left{content:none}@bottom-right{content:none}}
-html{font-family:'DejaVu Sans',Arial,sans-serif;font-size:9.4pt;line-height:1.5;color:var(--ink)}
+/* Design language shared with the site and the poster: one accent colour per document group, DejaVu Sans,
+   a thin header rule, and diagrams in docs/assets/ drawn in the same palette. Used by pipeline/build_docs.py. */
+:root{--navy:#0f2a4a;--blue:#1f6fd1;--teal:#12a38f;--purple:#7b4fc9;--orange:#f08a24;--red:#c0392b;--green:#2e9e5b;
+      --ink:#17263c;--mute:#5b6b82;--line:#c9d4e5;--hair:#e4eaf3;--bg:#eef2f8;--soft:#f7f9fd}
+
+@page{size:A4;margin:15mm 15mm 12mm 15mm;
+  @top-left{content:string(docnum,first-except) "  ·  " string(doctitle,first-except);font:7pt 'DejaVu Sans';color:#5b6b82;
+    width:68%;vertical-align:bottom;white-space:nowrap}
+  @top-right{content:string(project,first-except);font:7pt 'DejaVu Sans';color:#8b98ab;
+    width:32%;text-align:right;vertical-align:bottom;white-space:nowrap}
+  @bottom-left{content:"Adham Reda";font:7pt 'DejaVu Sans';color:#8b98ab;border-top:.5pt solid #e8edf5;padding-top:1.6mm;width:68%}
+  @bottom-right{content:counter(page) " / " counter(pages);font:7pt 'DejaVu Sans';color:#8b98ab;
+    border-top:.5pt solid #e8edf5;padding-top:1.6mm;width:32%;text-align:right}}
+@page cover{margin:0;background:#0f2a4a;
+  @top-left{content:none;border:0}@top-right{content:none;border:0}@bottom-left{content:none}@bottom-right{content:none}}
+
+html{font-family:'DejaVu Sans',Arial,sans-serif;font-size:9.1pt;line-height:1.44;color:var(--ink)}
 body{margin:0}
-.band{margin:-16mm -16mm 7mm -16mm;padding:11mm 16mm 9mm 16mm;background:var(--navy);color:#fff;border-bottom:3mm solid var(--accent)}
-.band .kicker{display:inline-block;background:var(--accent);color:#fff;font-weight:700;font-size:7.5pt;letter-spacing:.12em;text-transform:uppercase;padding:1.2mm 3mm;border-radius:1.6mm}
-.band h1{font-size:23pt;line-height:1.15;margin:4mm 0 2.5mm 0;string-set:doctitle content();color:#fff}
-.band .purpose{font-size:10pt;color:#cfe0f5;margin:0}
-.band .meta{font-size:7.5pt;color:#9fb6d3;margin-top:4mm}
-.toc{background:var(--bg);border-radius:3mm;padding:4mm 6mm 3.5mm 6mm;margin:0 0 6mm 0;break-inside:avoid}
-.toc h2{font-size:9pt;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin:0 0 2mm 0;border:0;padding:0}
-.toc ol{margin:0;padding:0;list-style:none;columns:2;column-gap:8mm}
-.toc li{margin:0 0 1mm 0;font-size:8.6pt}
-.toc a{color:var(--ink);text-decoration:none}
-.toc a::after{content:leader('.') target-counter(attr(href),page);color:var(--mute)}
-h2{font-size:13.5pt;color:var(--navy);margin:7mm 0 2.5mm 0;padding-bottom:1.4mm;border-bottom:1.2pt solid var(--accent);break-after:avoid}
-h3{font-size:10.5pt;color:var(--accent);margin:5mm 0 1.5mm 0;break-after:avoid}
-h4{font-size:9.4pt;color:var(--navy);margin:4mm 0 1mm 0;break-after:avoid}
-p{margin:0 0 2.6mm 0;orphans:3;widows:3}
-ul,ol{margin:0 0 3mm 0;padding-left:5.5mm}li{margin:0 0 1mm 0}
+
+/* ---- first page of a document: one thin bar, the number, the title, one line of purpose ---- */
+.dochead{margin:0 0 5mm 0;break-after:avoid}
+.dochead .rule{height:2.2mm;background:var(--accent);border-radius:1mm;margin:0 0 3.2mm 0;string-set:project "Skills Gap: Courses vs Jobs"}
+.dochead .kicker{font-size:7.1pt;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);
+  font-weight:700;string-set:docnum content()}
+.dochead h1{font-size:18pt;line-height:1.12;margin:1.4mm 0 0 0;color:var(--navy);string-set:doctitle content()}
+.dochead .purpose{font-size:8.6pt;color:var(--mute);margin:1.6mm 0 0 0;max-width:172mm}
+
+h2{font-size:12.4pt;color:var(--navy);margin:4mm 0 1.6mm 0;padding-bottom:1.2mm;border-bottom:1pt solid var(--accent);break-after:avoid}
+h2:first-of-type{margin-top:0}
+h3{font-size:9.9pt;color:var(--accent);margin:4mm 0 1.2mm 0;break-after:avoid}
+h4{font-size:9.1pt;color:var(--navy);margin:3.2mm 0 .8mm 0;break-after:avoid}
+p{margin:0 0 2.3mm 0;orphans:2;widows:2}
+p.lead{break-after:avoid}
+ul,ol{margin:0 0 2.6mm 0;padding-left:5mm}li{margin:0 0 .8mm 0}
 a{color:var(--blue);text-decoration:none;overflow-wrap:anywhere}
 strong{color:var(--navy)}
-code{font-family:'DejaVu Sans Mono',monospace;font-size:8pt;background:#e8eef8;color:#14355f;padding:.3mm 1.2mm;border-radius:1mm;overflow-wrap:anywhere}
-pre{background:#f3f6fb;border:.6pt solid var(--line);border-left:1.6mm solid var(--accent);border-radius:1.5mm;padding:3mm 4mm;margin:0 0 4mm 0;font-size:7.2pt;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}
+code{font-family:'DejaVu Sans Mono',monospace;font-size:7.8pt;background:#e9eef8;color:#14355f;padding:.2mm 1mm;border-radius:.8mm;overflow-wrap:anywhere}
+pre{background:#f4f7fb;border:.5pt solid var(--line);border-left:1.4mm solid var(--accent);border-radius:1.2mm;
+  padding:2.4mm 3.4mm;margin:0 0 3.2mm 0;font-size:7pt;line-height:1.32;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}
 pre code{background:none;padding:0;font-size:inherit;color:var(--ink)}
-blockquote{margin:0 0 4mm 0;padding:2.5mm 4mm;background:#fff7e8;border-left:1.6mm solid var(--orange);border-radius:0 1.5mm 1.5mm 0;color:#4a3a1c;break-inside:avoid}
+blockquote{margin:0 0 3mm 0;padding:2mm 3.4mm;background:#fff7e8;border-left:1.4mm solid var(--orange);
+  border-radius:0 1.2mm 1.2mm 0;color:#4a3a1c;break-inside:avoid}
 blockquote p{margin:0}
-table{width:100%;border-collapse:collapse;margin:0 0 4.5mm 0;font-size:8.2pt;line-height:1.35;border:.6pt solid var(--line)}
+
+table{width:100%;border-collapse:collapse;margin:0 0 3mm 0;font-size:8pt;line-height:1.3;border:.5pt solid var(--line)}
 thead{display:table-header-group}
-th{background:var(--navy);color:#fff;text-align:left;font-weight:700;padding:1.6mm 2mm;vertical-align:bottom}
-td{padding:1.4mm 2mm;vertical-align:top;border-top:.5pt solid var(--line);overflow-wrap:break-word;hyphens:none}
+th{background:var(--navy);color:#fff;text-align:left;font-weight:700;padding:1.3mm 1.8mm;vertical-align:bottom}
+td{padding:.9mm 1.8mm;vertical-align:top;border-top:.4pt solid var(--line);overflow-wrap:break-word;hyphens:none}
 tr{break-inside:avoid}
 tbody tr:nth-child(even) td{background:#f5f8fc}
-td code{font-size:7.4pt}
-hr{border:0;border-top:.6pt solid var(--line);margin:4mm 0}
-.cover{page:cover;height:297mm;box-sizing:border-box;background:var(--navy);color:#fff;padding:38mm 22mm 0 22mm;break-after:page;position:relative;overflow:hidden}
+td code{font-size:7.2pt}
+hr{border:0;border-top:.5pt solid var(--line);margin:3.4mm 0}
+
+/* ---- figures ---- */
+img{width:100%;display:block;margin:0 0 1.6mm 0;break-inside:avoid}
+p.cap,.cap{font-size:7.6pt;color:var(--mute);margin:0 0 3.4mm 0;line-height:1.35}
+p.cap b,.cap b{color:var(--navy)}
+.legend{font-size:8pt;line-height:1.4;color:var(--mute);background:var(--bg);border-radius:1.8mm;padding:2.4mm 3.4mm;margin:0 0 3mm 0}
+
+/* ---- cover (bundle only) ---- */
+.cover{page:cover;height:297mm;box-sizing:border-box;background:var(--navy);color:#fff;padding:40mm 22mm 0 22mm;break-after:page;position:relative;overflow:hidden}
 .cover .stripe{position:absolute;left:0;right:0;bottom:0;height:34mm;background:var(--bg)}
 .cover .kicker{font-size:9pt;letter-spacing:.18em;text-transform:uppercase;color:#7fc4f2;font-weight:700}
-.cover h1{font-size:38pt;line-height:1.1;margin:8mm 0 6mm 0;color:#fff;string-set:doctitle "Project documentation"}
+.cover h1{font-size:38pt;line-height:1.1;margin:8mm 0 6mm 0;color:#fff;string-set:docnum "Project documentation", doctitle " ", project " "}
 .cover p{font-size:12pt;color:#cfe0f5;max-width:150mm;margin:0 0 9mm 0}
-.cover .facts{margin-top:14mm;font-size:9pt;color:#9fb6d3;line-height:1.9}
 .cover .list{position:absolute;left:22mm;right:22mm;bottom:56mm;border-top:.5pt solid rgba(255,255,255,.18)}
 .cover .lbl{font-size:7.5pt;letter-spacing:.16em;text-transform:uppercase;color:#7fc4f2;font-weight:700;padding:4mm 0 1mm 0}
 .cover .note{margin:10mm 0 0 0;padding-left:5mm;border-left:1.6mm solid #1f6fd1;font-size:9.5pt;color:#9fb6d3;max-width:145mm;line-height:1.6}
@@ -54,11 +71,17 @@ hr{border:0;border-top:.6pt solid var(--line);margin:4mm 0}
 .cover .list span{float:right;color:#9fb6d3;font-size:9pt;padding-top:.8mm}
 .cover .foot{position:absolute;left:22mm;right:22mm;bottom:12mm;font-size:8pt;color:#5b6b82}
 .cover .chips span{display:inline-block;color:#fff;font-weight:700;font-size:8.5pt;padding:1.6mm 4mm;border-radius:5mm;margin:0 2mm 2mm 0}
-.bundle-toc h2{border-bottom-color:var(--blue)}
-.bundle-toc .grp{font-size:8pt;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin:5mm 0 1.5mm 0}
-.bundle-toc a{display:block;color:var(--ink);padding:1.4mm 0;border-bottom:.5pt dotted var(--line);font-size:9.4pt}
+
+/* ---- bundle contents: one compact page ---- */
+.bundle-toc .grp{font-size:7.6pt;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin:4.6mm 0 1mm 0}
+.bundle-toc a{display:block;color:var(--ink);padding:1.1mm 0;border-bottom:.4pt dotted var(--line);font-size:9pt}
 .bundle-toc a::after{content:leader('.') target-counter(attr(href),page);color:var(--mute)}
-.bundle-toc a small{display:block;color:var(--mute);font-size:7.8pt}
+.bundle-toc a small{display:block;color:var(--mute);font-size:7.4pt;margin-top:.3mm}
+.bundle-toc .lead{font-size:8.4pt;color:var(--mute);margin:0 0 3mm 0}
+
+@page s0{@top-left{content:none;border:0}@top-right{content:none;border:0}}
+table.keep{break-inside:avoid}
+table.dense{font-size:7pt}
+table.dense td{padding:.5mm 1.6mm}
+table.dense th{padding:.9mm 1.6mm}
 .docsec{break-before:page}
-img{width:100%;display:block;margin:0 auto 4mm auto}
-.legend{font-size:8.4pt;line-height:1.45;color:var(--mute);background:var(--bg);border-radius:2mm;padding:3mm 4mm;margin:0 0 4mm 0}

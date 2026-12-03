@@ -7,8 +7,8 @@
 
 - [1. Summary](#1-summary)
 - [2. Results by gate](#2-results-by-gate)
-- [3. All checks](#3-all-checks)
-- [4. Rows per source](#4-rows-per-source)
+- [3. Rows per source](#3-rows-per-source)
+- [4. All checks](#4-all-checks)
 
 <!-- /toc -->
 
@@ -19,6 +19,10 @@ Run date 2026-12-02. Gates are defined in `notebooks/04_quality_gates.ipynb`.
 | Checks run | Passed | Failed |
 |---|---|---|
 | 46 | 46 | 0 |
+
+<img src="assets/gate-flow.svg" alt="The ten gate groups in execution order with the number of checks in each, and the two outcomes: publish, or stop the run">
+
+<p class="cap"><b>Figure 8.</b> The ten gate groups in the order they run, with the number of checks in each, and the two outcomes.</p>
 
 ## 2. Results by gate
 
@@ -35,7 +39,22 @@ Run date 2026-12-02. Gates are defined in `notebooks/04_quality_gates.ipynb`.
 | G9 data dictionary matches warehouse columns | 1 | 1 |
 | R1 dropped rows with empty title | 1 | 1 |
 
-## 3. All checks
+## 3. Rows per source
+
+<!-- dense -->
+| Source | Requests | Raw records | Clean rows | Status |
+|---|---|---|---|---|
+| mit_ocw | 127 | 12640 | 2781 | ok |
+| mitx_online | 5 | 478 | 478 | ok |
+| ms_learn | 1 | 4637 | 4637 | ok |
+| freecodecamp | 103 | 783 | 101 | ok |
+| himalayas | 390 | 7800 | 5557 | ok,ok |
+| arbeitnow | 30 | 5996 | 5485 | ok |
+| jobicy | 10 | 500 | 499 | ok |
+| remoteok | 1 | 100 | 99 | ok |
+| remotive | 1 | 16 | 16 | ok |
+
+## 4. All checks
 
 | Gate | Scope | Result | Detail |
 |---|---|---|---|
@@ -85,17 +104,3 @@ Run date 2026-12-02. Gates are defined in `notebooks/04_quality_gates.ipynb`.
 | G8 source_name and source_url present | remotive | pass |  |
 | G9 data dictionary matches warehouse columns | all | pass | undocumented: [] unknown: [] |
 | R1 dropped rows with empty title | all | pass | see notebook 02 output |
-
-## 4. Rows per source
-
-| Source | Requests | Raw records | Clean rows | Status |
-|---|---|---|---|---|
-| mit_ocw | 127 | 12640 | 2781 | ok |
-| mitx_online | 5 | 478 | 478 | ok |
-| ms_learn | 1 | 4637 | 4637 | ok |
-| freecodecamp | 103 | 783 | 101 | ok |
-| himalayas | 390 | 7800 | 5557 | ok,ok |
-| arbeitnow | 30 | 5996 | 5485 | ok |
-| jobicy | 10 | 500 | 499 | ok |
-| remoteok | 1 | 100 | 99 | ok |
-| remotive | 1 | 16 | 16 | ok |

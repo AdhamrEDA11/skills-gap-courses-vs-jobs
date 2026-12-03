@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470">
+<rect x="0" y="0" width="900" height="470" fill="#ffffff"/>
+<text x="14" y="20" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">Ten phases, each with the check that closed it. The plan is in section 1; what each phase did is in the write-ups.</text>
+<line x1="150" y1="36" x2="150" y2="412" stroke="#c9d4e5" stroke-width="2"/>
+<circle cx="150" cy="44" r="11" fill="#0f2a4a"/>
+<text x="150" y="47.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#ffffff" font-weight="bold" text-anchor="middle">0</text>
+<text x="16" y="48" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">Phase 0</text>
+<text x="172" y="48" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="normal" text-anchor="start">Source probes and terms</text>
+<text x="880" y="48" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="end">a live request result for each source</text>
+<line x1="14" y1="58" x2="886" y2="58" stroke="#eef2f8" stroke-width="0.8"/>
+<circle cx="150" cy="84" r="11" fill="#0f2a4a"/>
+<text x="150" y="87.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#ffffff" font-weight="bold" text-anchor="middle">1</text>
+<text x="16" y="88" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">Phase 1</text>
+<text x="172" y="88" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="normal" text-anchor="start">Plan and design</text>
+<text x="880" y="88" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="end">reviewed</text>
+<line x1="14" y1="98" x2="886" y2="98" stroke="#eef2f8" stroke-width="0.8"/>
+<circle cx="150" cy="124" r="11" fill="#0f2a4a"/>
+<text x="150" y="127.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#ffffff" font-weight="bold" text-anchor="middle">2</text>
+<text x="16" y="128" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">Phase 2</text>
+<text x="172" y="128" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="normal" text-anchor="start">Collect: one collector per allowed source, raw storage</text>
+<text x="880" y="128" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="end">row counts per source</text>
+<line x1="14" y1="138" x2="886" y2="138" stroke="#eef2f8" stroke-width="0.8"/>
+<circle cx="150" cy="164" r="11" fill="#0f2a4a"/>
+<text x="150" y="167.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#ffffff" font-weight="bold" text-anchor="middle">3</text>
+<text x="16" y="168" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">Phase 3</text>
+<text x="172" y="168" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="normal" text-anchor="start">Clean to common shapes, role families, load to the warehouse</text>
+<text x="880" y="168" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="end">an idempotent re-run</text>
+<line x1="14" y1="178" x2="886" y2="178" stroke="#eef2f8" stroke-width="0.8"/>
+<circle cx="150" cy="204" r="11" fill="#0f2a4a"/>
+<text x="150" y="207.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#ffffff" font-weight="bold" text-anchor="middle">4</text>
+<text x="16" y="208" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">Phase 4</text>
+<text x="172" y="208" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="normal" text-anchor="start">Skill dictionary and matching</text>
+<text x="880" y="208" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="end">a matched-string spot check</text>
+<line x1="14" y1="218" x2="886" y2="218" stroke="#eef2f8" stroke-width="0.8"/>
+<circle cx="150" cy="244" r="11" fill="#0f2a4a"/>
+<text x="150" y="247.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#ffffff" font-weight="bold" text-anchor="middle">5</text>
+<text x="16" y="248" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">Phase 5</text>
+<text x="172" y="248" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="normal" text-anchor="start">Quality gates</text>
+<text x="880" y="248" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="end">a failed gate raises</text>
+<line x1="14" y1="258" x2="886" y2="258" stroke="#eef2f8" stroke-width="0.8"/>
+<circle cx="150" cy="284" r="11" fill="#0f2a4a"/>
+<text x="150" y="287.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#ffffff" font-weight="bold" text-anchor="middle">6</text>
+<text x="16" y="288" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">Phase 6</text>
+<text x="172" y="288" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="normal" text-anchor="start">Marts</text>
+<text x="880" y="288" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="end">counts add up (tests)</text>
+<line x1="14" y1="298" x2="886" y2="298" stroke="#eef2f8" stroke-width="0.8"/>
+<circle cx="150" cy="324" r="11" fill="#0f2a4a"/>
+<text x="150" y="327.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#ffffff" font-weight="bold" text-anchor="middle">7</text>
+<text x="16" y="328" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">Phase 7</text>
+<text x="172" y="328" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="normal" text-anchor="start">Site, exports and generated docs</text>
+<text x="880" y="328" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="end">pages read and viewed</text>
+<line x1="14" y1="338" x2="886" y2="338" stroke="#eef2f8" stroke-width="0.8"/>
+<circle cx="150" cy="364" r="11" fill="#0f2a4a"/>
+<text x="150" y="367.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#ffffff" font-weight="bold" text-anchor="middle">8</text>
+<text x="16" y="368" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">Phase 8</text>
+<text x="172" y="368" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="normal" text-anchor="start">Scheduling</text>
+<text x="880" y="368" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="end">a green CI run</text>
+<line x1="14" y1="378" x2="886" y2="378" stroke="#eef2f8" stroke-width="0.8"/>
+<circle cx="150" cy="404" r="11" fill="#ffffff" stroke="#f08a24" stroke-width="2.4"/>
+<text x="150" y="407.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#f08a24" font-weight="bold" text-anchor="middle">9</text>
+<text x="16" y="408" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#f08a24" font-weight="bold" text-anchor="start">Phase 9</text>
+<text x="172" y="408" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="normal" text-anchor="start">Let it run</text>
+<text x="880" y="408" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="end">the trend page needs more days</text>
+<text x="14" y="434" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="start">Filled: done and checked. Open: running now, waiting on more days of history.</text>
+</svg>

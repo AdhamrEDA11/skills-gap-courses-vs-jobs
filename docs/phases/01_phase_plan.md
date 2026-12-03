@@ -12,6 +12,10 @@
 
 ## 1. Phases
 
+<img src="assets/phase-timeline.svg" alt="A timeline of phases 0 to 9 with the check that closed each one; phase 9 is still open">
+
+<p class="cap"><b>Figure 7.</b> The ten phases and the check that closed each one. Phase 9 stays open while the history builds up.</p>
+
 | Phase | What | Owner | Check |
 |---|---|---|---|
 | 0 | Source probes and terms | `docs/analysis-design/02_source_register.md` | A live request result for each source |

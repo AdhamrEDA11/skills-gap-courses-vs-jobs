@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 672" width="900" height="672">
+<rect x="0" y="0" width="900" height="672" fill="#ffffff"/>
+<text x="14" y="22" font-family="DejaVu Sans, Arial, sans-serif" font-size="13.6" fill="#0f2a4a" font-weight="bold" text-anchor="start">19 sources probed: 9 allowed, 1 conditional, 1 needs a key, 1 skipped, 6 blocked</text>
+<text x="14" y="38" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="start">Access found on 2 Dec 2026 from live requests and each source's own terms. Nothing bypasses a challenge, a login or a key gate.</text>
+<text x="14" y="65" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start" letter-spacing="0.6">Course catalogs (11)</text>
+<line x1="14" y1="72" x2="886" y2="72" stroke="#c9d4e5" stroke-width="1"/>
+<rect x="0" y="74" width="6" height="23" rx="0" fill="#2e9e5b"/>
+<text x="16" y="91" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">MIT Learn (OCW)</text>
+<text x="330" y="91" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Public JSON API, 100 per page</text>
+<rect x="650" y="78" width="150" height="17" rx="8.5" fill="#2e9e5b"/>
+<text x="725" y="90" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Allowed</text>
+<line x1="14" y1="97" x2="886" y2="97" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="100" width="6" height="23" rx="0" fill="#2e9e5b"/>
+<text x="16" y="117" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">MITx Online</text>
+<text x="330" y="117" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Public JSON API, no key</text>
+<rect x="650" y="104" width="150" height="17" rx="8.5" fill="#2e9e5b"/>
+<text x="725" y="116" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Allowed</text>
+<line x1="14" y1="123" x2="886" y2="123" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="126" width="6" height="23" rx="0" fill="#2e9e5b"/>
+<text x="16" y="143" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">Microsoft Learn catalog</text>
+<text x="330" y="143" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Public JSON, one call</text>
+<rect x="650" y="130" width="150" height="17" rx="8.5" fill="#2e9e5b"/>
+<text x="725" y="142" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Allowed</text>
+<line x1="14" y1="149" x2="886" y2="149" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="152" width="6" height="23" rx="0" fill="#2e9e5b"/>
+<text x="16" y="169" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">freeCodeCamp curriculum</text>
+<text x="330" y="169" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Open GitHub repository</text>
+<rect x="650" y="156" width="150" height="17" rx="8.5" fill="#2e9e5b"/>
+<text x="725" y="168" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Allowed</text>
+<line x1="14" y1="175" x2="886" y2="175" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="178" width="6" height="23" rx="0" fill="#c97a10"/>
+<text x="16" y="195" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">Yale Open Courses</text>
+<text x="330" y="195" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">HTML pages, no API</text>
+<rect x="650" y="182" width="150" height="17" rx="8.5" fill="#c97a10"/>
+<text x="725" y="194" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Conditional</text>
+<line x1="14" y1="201" x2="886" y2="201" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="204" width="6" height="23" rx="0" fill="#c0392b"/>
+<text x="16" y="221" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#5b6b82" font-weight="bold" text-anchor="start">Kaggle Learn</text>
+<text x="330" y="221" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#5b6b82" font-weight="normal" text-anchor="start">No API</text>
+<rect x="650" y="208" width="150" height="17" rx="8.5" fill="#c0392b"/>
+<text x="725" y="220" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Blocked</text>
+<line x1="14" y1="227" x2="886" y2="227" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="230" width="6" height="23" rx="0" fill="#c0392b"/>
+<text x="16" y="247" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#5b6b82" font-weight="bold" text-anchor="start">Google Cloud Skills Boost</text>
+<text x="330" y="247" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#5b6b82" font-weight="normal" text-anchor="start">403 to automated requests</text>
+<rect x="650" y="234" width="150" height="17" rx="8.5" fill="#c0392b"/>
+<text x="725" y="246" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Blocked</text>
+<line x1="14" y1="253" x2="886" y2="253" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="256" width="6" height="23" rx="0" fill="#c0392b"/>
+<text x="16" y="273" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#5b6b82" font-weight="bold" text-anchor="start">Stanford Online</text>
+<text x="330" y="273" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#5b6b82" font-weight="normal" text-anchor="start">403 on robots.txt and pages</text>
+<rect x="650" y="260" width="150" height="17" rx="8.5" fill="#c0392b"/>
+<text x="725" y="272" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Blocked</text>
+<line x1="14" y1="279" x2="886" y2="279" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="282" width="6" height="23" rx="0" fill="#c0392b"/>
+<text x="16" y="299" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#5b6b82" font-weight="bold" text-anchor="start">OpenLearn (Open University)</text>
+<text x="330" y="299" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#5b6b82" font-weight="normal" text-anchor="start">Cloudflare challenge</text>
+<rect x="650" y="286" width="150" height="17" rx="8.5" fill="#c0392b"/>
+<text x="725" y="298" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Blocked</text>
+<line x1="14" y1="305" x2="886" y2="305" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="308" width="6" height="23" rx="0" fill="#c0392b"/>
+<text x="16" y="325" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#5b6b82" font-weight="bold" text-anchor="start">HarvardX / Harvard Online</text>
+<text x="330" y="325" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#5b6b82" font-weight="normal" text-anchor="start">No API</text>
+<rect x="650" y="312" width="150" height="17" rx="8.5" fill="#c0392b"/>
+<text x="725" y="324" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Blocked</text>
+<line x1="14" y1="331" x2="886" y2="331" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="334" width="6" height="23" rx="0" fill="#c0392b"/>
+<text x="16" y="351" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#5b6b82" font-weight="bold" text-anchor="start">Saylor Academy</text>
+<text x="330" y="351" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#5b6b82" font-weight="normal" text-anchor="start">robots.txt returns 403</text>
+<rect x="650" y="338" width="150" height="17" rx="8.5" fill="#c0392b"/>
+<text x="725" y="350" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Blocked</text>
+<line x1="14" y1="357" x2="886" y2="357" stroke="#e6ecf5" stroke-width="0.8"/>
+<text x="14" y="399" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start" letter-spacing="0.6">Job sources (8)</text>
+<line x1="14" y1="406" x2="886" y2="406" stroke="#c9d4e5" stroke-width="1"/>
+<rect x="0" y="408" width="6" height="23" rx="0" fill="#2e9e5b"/>
+<text x="16" y="425" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">Himalayas</text>
+<text x="330" y="425" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Public JSON, no key</text>
+<rect x="650" y="412" width="150" height="17" rx="8.5" fill="#2e9e5b"/>
+<text x="725" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Allowed</text>
+<line x1="14" y1="431" x2="886" y2="431" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="434" width="6" height="23" rx="0" fill="#2e9e5b"/>
+<text x="16" y="451" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">Remotive</text>
+<text x="330" y="451" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Public JSON, 16 jobs, 4 calls a day</text>
+<rect x="650" y="438" width="150" height="17" rx="8.5" fill="#2e9e5b"/>
+<text x="725" y="450" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Allowed</text>
+<line x1="14" y1="457" x2="886" y2="457" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="460" width="6" height="23" rx="0" fill="#2e9e5b"/>
+<text x="16" y="477" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">Arbeitnow</text>
+<text x="330" y="477" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Public JSON, 300 per page</text>
+<rect x="650" y="464" width="150" height="17" rx="8.5" fill="#2e9e5b"/>
+<text x="725" y="476" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Allowed</text>
+<line x1="14" y1="483" x2="886" y2="483" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="486" width="6" height="23" rx="0" fill="#2e9e5b"/>
+<text x="16" y="503" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">Jobicy</text>
+<text x="330" y="503" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Public JSON, cursor pagination</text>
+<rect x="650" y="490" width="150" height="17" rx="8.5" fill="#2e9e5b"/>
+<text x="725" y="502" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Allowed</text>
+<line x1="14" y1="509" x2="886" y2="509" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="512" width="6" height="23" rx="0" fill="#2e9e5b"/>
+<text x="16" y="529" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">Remote OK</text>
+<text x="330" y="529" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Public JSON, about 100 jobs</text>
+<rect x="650" y="516" width="150" height="17" rx="8.5" fill="#2e9e5b"/>
+<text x="725" y="528" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Allowed</text>
+<line x1="14" y1="535" x2="886" y2="535" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="538" width="6" height="23" rx="0" fill="#1f6fd1"/>
+<text x="16" y="555" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">Adzuna</text>
+<text x="330" y="555" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Needs an app id and key</text>
+<rect x="650" y="542" width="150" height="17" rx="8.5" fill="#1f6fd1"/>
+<text x="725" y="554" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Needs a key</text>
+<line x1="14" y1="561" x2="886" y2="561" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="564" width="6" height="23" rx="0" fill="#5b6b82"/>
+<text x="16" y="581" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">USAJobs</text>
+<text x="330" y="581" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Needs a key, US federal only</text>
+<rect x="650" y="568" width="150" height="17" rx="8.5" fill="#5b6b82"/>
+<text x="725" y="580" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Skipped</text>
+<line x1="14" y1="587" x2="886" y2="587" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="590" width="6" height="23" rx="0" fill="#c0392b"/>
+<text x="16" y="607" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#5b6b82" font-weight="bold" text-anchor="start">The Muse</text>
+<text x="330" y="607" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#5b6b82" font-weight="normal" text-anchor="start">Cloudflare challenge</text>
+<rect x="650" y="594" width="150" height="17" rx="8.5" fill="#c0392b"/>
+<text x="725" y="606" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Blocked</text>
+<line x1="14" y1="613" x2="886" y2="613" stroke="#e6ecf5" stroke-width="0.8"/>
+<text x="14" y="654" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.2" fill="#5b6b82" font-weight="normal" text-anchor="start">Allowed: a public API or open license, or a page whose robots rules and terms permit it, read politely.</text>
+</svg>

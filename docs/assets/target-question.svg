@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470">
+<rect x="0" y="0" width="900" height="470" fill="#ffffff"/>
+<rect x="60" y="6" width="780" height="66" rx="5" fill="#0f2a4a"/>
+<text x="78" y="26" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.6" fill="#7fc4f2" font-weight="bold" text-anchor="start" letter-spacing="1.4">THE QUESTION</text>
+<text x="78" y="46" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="start">What do jobs across the market ask for, how well do free online courses cover it, and where is</text>
+<text x="78" y="65" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="start">the gap, per role family?</text>
+<line x1="450" y1="72" x2="450" y2="88" stroke="#0f2a4a" stroke-width="1.8"/>
+<line x1="230" y1="88" x2="650" y2="88" stroke="#0f2a4a" stroke-width="1.8"/>
+<line x1="230" y1="88" x2="230" y2="110" stroke="#0f2a4a" stroke-width="1.8"/>
+<polygon points="224.5,100 235.5,100 230,110" fill="#0f2a4a"/>
+<line x1="650" y1="88" x2="650" y2="110" stroke="#0f2a4a" stroke-width="1.8"/>
+<polygon points="644.5,100 655.5,100 650,110" fill="#0f2a4a"/>
+<rect x="30" y="110" width="400" height="96" rx="5" fill="#edf3fd" stroke="#1f6fd1" stroke-width="1.4"/>
+<text x="46" y="132" font-family="DejaVu Sans, Arial, sans-serif" font-size="13.6" fill="#1f6fd1" font-weight="bold" text-anchor="start">Demand · 5 job APIs</text>
+<text x="46" y="152" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.6" fill="#17263c" font-weight="normal" text-anchor="start">each posting: one role family, then its skills</text>
+<text x="46" y="169" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.6" fill="#17263c" font-weight="normal" text-anchor="start">demand share = postings with the skill / current postings</text>
+<text x="46" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.6" fill="#17263c" font-weight="normal" text-anchor="start">hiring volume read only from unfiltered feeds</text>
+<rect x="470" y="110" width="400" height="96" rx="5" fill="#e9f7f4" stroke="#12a38f" stroke-width="1.4"/>
+<text x="486" y="132" font-family="DejaVu Sans, Arial, sans-serif" font-size="13.6" fill="#12a38f" font-weight="bold" text-anchor="start">Supply · 4 course catalogs</text>
+<text x="486" y="152" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.6" fill="#17263c" font-weight="normal" text-anchor="start">each course is scanned for the same skills</text>
+<text x="486" y="169" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.6" fill="#17263c" font-weight="normal" text-anchor="start">supply share = courses with the skill / courses</text>
+<text x="486" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.6" fill="#17263c" font-weight="normal" text-anchor="start">soft skills flagged, and can be hidden</text>
+<line x1="230" y1="206" x2="230" y2="224" stroke="#1f6fd1" stroke-width="1.8"/>
+<polygon points="224.5,214 235.5,214 230,224" fill="#1f6fd1"/>
+<line x1="650" y1="206" x2="650" y2="224" stroke="#12a38f" stroke-width="1.8"/>
+<polygon points="644.5,214 655.5,214 650,224" fill="#12a38f"/>
+<line x1="230" y1="224" x2="670" y2="224" stroke="#c9d4e5" stroke-width="1.8"/>
+<line x1="450" y1="224" x2="450" y2="240" stroke="#0f2a4a" stroke-width="1.8"/>
+<polygon points="444.5,230 455.5,230 450,240" fill="#0f2a4a"/>
+<rect x="270" y="240" width="360" height="46" rx="5" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.4"/>
+<text x="450" y="258" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.6" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Join on one skill dictionary · 181 skills</text>
+<text x="450" y="275" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">the same skill is counted on both sides</text>
+<line x1="450" y1="286" x2="450" y2="306" stroke="#0f2a4a" stroke-width="1.8"/>
+<polygon points="444.5,296 455.5,296 450,306" fill="#0f2a4a"/>
+<rect x="180" y="306" width="540" height="62" rx="5" fill="#0f2a4a"/>
+<text x="450" y="328" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle">Gap index = demand share / max(supply share, 0.5%)</text>
+<text x="450" y="350" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#cfe0f5" font-weight="normal" text-anchor="middle">per skill and per role family; above 1 means free courses under-serve it</text>
+<line x1="450" y1="368" x2="450" y2="392" stroke="#0f2a4a" stroke-width="1.8"/>
+<line x1="98" y1="392" x2="802" y2="392" stroke="#0f2a4a" stroke-width="1.8"/>
+<line x1="98" y1="392" x2="98" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
+<rect x="14" y="404" width="168" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="98" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Pages 2-3</text>
+<text x="98" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">families and pay</text>
+<line x1="272" y1="392" x2="272" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
+<rect x="188" y="404" width="168" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="272" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 4</text>
+<text x="272" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">course supply</text>
+<line x1="446" y1="392" x2="446" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
+<rect x="362" y="404" width="168" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="446" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 5</text>
+<text x="446" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">gap analysis</text>
+<line x1="620" y1="392" x2="620" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
+<rect x="536" y="404" width="168" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="620" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 6</text>
+<text x="620" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">learning paths</text>
+<line x1="794" y1="392" x2="794" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
+<rect x="710" y="404" width="168" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="794" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 7</text>
+<text x="794" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">trends and health</text>
+</svg>

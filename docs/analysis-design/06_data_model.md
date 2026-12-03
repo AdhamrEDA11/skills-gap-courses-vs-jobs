@@ -39,6 +39,10 @@ The warehouse is `data/warehouse.db`. It is built by the SQL files in `sql/` and
 | `stg_course.course_key` | `fact_course_skill.course_key` | one to many |
 | `dim_source.source` | `stg_job.source`, `stg_course.source` | one to many |
 
+<img src="assets/data-model-er.svg" alt="Entity diagram: dim_source and dim_skill, the staging tables, the two bridge fact tables, the views, the marts and the operations tables, with the foreign keys between them">
+
+<p class="cap"><b>Figure 6.</b> The tables, views and marts by layer, with the foreign keys from the table above.</p>
+
 ## 4. Definitions
 
 | Term | Definition |
