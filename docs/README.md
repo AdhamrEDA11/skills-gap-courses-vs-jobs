@@ -54,6 +54,9 @@ python pipeline/build_docs.py       # rebuild the PDFs whose markdown or style c
 python pipeline/build_docs.py --force   # rebuild every PDF
 python pipeline/build_master.py         # rebuild the one-document master, docs/pdf/Analysis-and-Design.pdf
 python pipeline/build_drawio.py         # rebuild the diagrams in analysis-design/diagrams/
+python pipeline/build_powerbi.py        # rebuild docs/pdf/Power-BI-Dashboard.pdf and its seven page wireframes
 ```
+
+The Power BI build guide, [pdf/Power-BI-Dashboard.pdf](pdf/Power-BI-Dashboard.pdf), is a standalone document and is deliberately not in the bundle or the master: it is the instruction set for rebuilding the seven-page report in Power BI Desktop, with every field well, the DAX, the filters and a wireframe per page. Its source is [Power-BI-Dashboard.md](Power-BI-Dashboard.md) and its wireframes are in `assets/powerbi/`.
 
 `build_docs.py` refreshes the contents list between `<!-- toc -->` markers in each markdown file, then builds the PDFs from the same text, so the two cannot disagree. Every document opens with the same slim header and carries no contents box of its own; the only contents page is in the bundle and in the master. Figures are the draw.io set in `analysis-design/diagrams/` plus five SVGs in `assets/` for the figures the set does not cover. The two generated documents (`phases/03_quality_gate_results.md`, `reference/data_dictionary.md`) are written by notebook 06 from the live warehouse; edit the notebook, not those files. `daily.yml` builds the PDFs after the tests on every refresh, so the committed PDFs match the committed markdown.

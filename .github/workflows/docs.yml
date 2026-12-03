@@ -9,6 +9,8 @@ on:
       - "docs/assets/**"
       - "pipeline/build_docs.py"
       - "pipeline/build_master.py"
+      - "pipeline/build_powerbi.py"
+      - "docs/Power-BI-Dashboard.md"
       - "requirements.txt"
       - ".github/workflows/docs.yml"
 permissions:
@@ -35,6 +37,8 @@ jobs:
         run: python pipeline/build_docs.py --force
       - name: Build the one-document master
         run: python pipeline/build_master.py --force
+      - name: Build the Power BI dashboard guide
+        run: python pipeline/build_powerbi.py --force
       - name: Check that every document produced a PDF with pages
         run: |
           python - <<'PY'
@@ -54,6 +58,9 @@ jobs:
           master = root/'docs'/'pdf'/'Analysis-and-Design.pdf'
           if not master.exists() or master.stat().st_size < 20000:
               bad.append(f'{master} missing or too small')
+          powerbi = root/'docs'/'pdf'/'Power-BI-Dashboard.pdf'
+          if not powerbi.exists() or powerbi.stat().st_size < 20000:
+              bad.append(f'{powerbi} missing or too small')
           print(f'{len(docs)} documents checked, bundle {bundle.stat().st_size // 1024 if bundle.exists() else 0} KB')
           if bad:
               print('\n'.join(bad)); sys.exit(1)
