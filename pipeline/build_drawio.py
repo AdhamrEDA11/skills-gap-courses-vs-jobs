@@ -423,13 +423,26 @@ DRAWIO_GLYPH = {'BLUE': '#000000', 'NAVY': '#000000', 'TEAL': '#82b366', 'MINT':
                 'ROSE': '#f8cecc', 'LINE': '#666666', 'MUTE': '#000000', 'BG': '#f5f5f5'}
 
 
+DRAWIO_GLYPH_KIND = {
+    'proc': {'BLUE': '#6c8ebf', 'WHITE': '#dae8fc'}, 'phase': {'BLUE': '#6c8ebf', 'WHITE': '#dae8fc'},
+    'entity': {'NAVY': '#666666', 'WHITE': '#f5f5f5'},
+    'store': {'TEAL': '#82b366', 'MINT': '#d5e8d4'},
+    'table': {'PURPLE': '#6c8ebf', 'WHITE': '#dae8fc'},
+    'uc': {'TEAL': '#6c8ebf', 'MINT': '#dae8fc'},
+    'dec': {'ORANGE': '#d79b00', 'PEACH': '#ffe6cc'},
+    'note': {'ORANGE': '#d6b656', 'PEACH': '#fff2cc'},
+    'stop': {'RED': '#b85450', 'ROSE': '#f8cecc'},
+    'lane': {'LINE': '#666666', 'BG': '#f5f5f5'},
+}
+
+
 def legend_glyph(kind, x, y):
     """Legend glyphs in the draw.io palette when the PNG skin is on, otherwise in the project palette."""
     if not SKIN['drawio']:
         return _legend_glyph(kind, x, y)
     saved = {}
     try:
-        for name, val in DRAWIO_GLYPH.items():
+        for name, val in dict(DRAWIO_GLYPH, **DRAWIO_GLYPH_KIND.get(kind, {})).items():
             saved[name] = globals()[name]
             globals()[name] = val
         return _legend_glyph(kind, x, y)
@@ -480,6 +493,9 @@ def _legend_glyph(kind, x, y):
     if kind == 'msg':
         return [f'<line x1="{x}" y1="{y-1}" x2="{x+13}" y2="{y-1}" stroke="{BLUE}" stroke-width="1.3"/>',
                 f'<polygon points="{x+16},{y-1} {x+11},{y-3.6} {x+11},{y+1.6}" fill="{BLUE}"/>']
+    if kind == 'reply':
+        return [f'<line x1="{x}" y1="{y-1}" x2="{x+13}" y2="{y-1}" stroke="{MUTE}" stroke-width="1.2" stroke-dasharray="4 3"/>',
+                f'<polygon points="{x+16},{y-1} {x+11},{y-4} {x+11},{y+2}" fill="{MUTE}"/>']
     if kind == 'seq':
         return [f'<line x1="{x}" y1="{y-1}" x2="{x+13}" y2="{y-1}" stroke="{MUTE}" stroke-width="1.2" stroke-dasharray="4 3"/>',
                 f'<polygon points="{x+16},{y-1} {x+11},{y-4} {x+11},{y+2}" fill="{MUTE}"/>']
@@ -663,13 +679,13 @@ def render_drawio(d):
                              '<mxGeometry x="%s" y="%s" width="16" height="10" as="geometry"/></mxCell>'
                              % (i, shape, fill, stroke, gx, gy - 6))
             else:
-                arrow = 'block' if kind in ('flow', 'msg', 'seq') else 'ERmany'
+                arrow = 'block' if kind in ('flow', 'msg', 'seq', 'reply') else 'ERmany'
                 col = PURPLE if kind == 'erd' else (BLUE if kind == 'msg' else MUTE)
                 cells.append('<mxCell id="lg_l%d" value="" style="html=1;rounded=0;endArrow=%s;endFill=1;'
                              'strokeColor=%s;strokeWidth=1.3;%s" edge="1" parent="1">'
                              '<mxGeometry relative="1" as="geometry"><mxPoint x="%s" y="%s" as="sourcePoint"/>'
                              '<mxPoint x="%s" y="%s" as="targetPoint"/></mxGeometry></mxCell>'
-                             % (i, arrow, col, 'dashed=1;' if kind == 'seq' else '', gx, gy - 1, gx + 16, gy - 1))
+                             % (i, arrow, col, 'dashed=1;' if kind in ('seq', 'reply') else '', gx, gy - 1, gx + 16, gy - 1))
             cells.append('<mxCell id="lg_t%d" value="%s" style="text;html=1;align=left;verticalAlign=middle;'
                          'fontFamily=%s;fontSize=9.2;fontColor=%s;" vertex="1" parent="1">'
                          '<mxGeometry x="%s" y="%s" width="%s" height="12" as="geometry"/></mxCell>'
@@ -700,9 +716,9 @@ def context():
     d.node('maint', 'entity', 720, 215, 160, 58, 'Maintainer', 'Adham: code, docs, data',
            size=11.6, bold=True, colour=NAVY)
     d.node('disp', 'entity', 320, 400, 260, 64, 'Cron and n8n dispatcher',
-           'GitHub schedule 01:17 UTC · repository_dispatch', size=11.6, bold=True, colour=NAVY)
-    d.node('note', 'note', 30, 330, 250, 78, 'Nine sources refused automated access: a 403, a challenge, or no '
-           'API. Nothing here bypasses a challenge, a login or a key gate.',
+           'GitHub schedule, or a dispatch event', size=11.6, bold=True, colour=NAVY)
+    d.node('note', 'note', 30, 330, 250, 78, 'Some sources refused automated access: a block, a challenge or no API. Nothing here '
+           'bypasses a challenge, a login or a key gate.',
            size=9.8, fill=PEACH, stroke=ORANGE, dashed=True)
     d.edge('f1', 'jobs', 'sys', 'postings, JSON', points=[(270, 139), (270, 185)],
            exit=(1, 0.5), entry=(0, 0.25), label_at=(265, 132))
@@ -731,26 +747,26 @@ def dfd1():
                 'the process that writes it; the next process reads it.', 900, 800)
     PX, PW, PH = 210, 200, 64
     procs = [
-        ('p1', 70, 'Collect', 'one collector per source, responses stored verbatim'),
+        ('p1', 70, 'Collect', 'a collector per source, responses stored verbatim'),
         ('p2', 180, 'Clean and load', 'HTML stripped, dates parsed, role family assigned'),
-        ('p3', 300, 'Skills', 'the 181-skill dictionary, word-boundary matching'),
-        ('p4', 420, 'Quality gates', 'G1 to G9 and R1: 46 checks, a failure raises'),
+        ('p3', 300, 'Skills', 'the skill dictionary, word-boundary matching'),
+        ('p4', 420, 'Quality gates', 'a failed check raises, so the run stops'),
         ('p5', 540, 'Marts', 'shares, gap index, family paths, daily snapshot'),
-        ('p6', 660, 'Site and docs', '7 pages, the data dictionary, the gate report'),
+        ('p6', 660, 'Site and docs', 'the site, the data dictionary, the gate report'),
     ]
     for pid, y, label, sub in procs:
         d.node(pid, 'proc', PX, y, PW, PH, label, sub, fill=BG, stroke=BLUE, size=12.4, bold=True, colour=NAVY)
     d.node('jobs', 'entity', 14, 60, 142, 44, 'Job APIs', '', size=11.4, bold=True, colour=NAVY)
     d.node('cours', 'entity', 14, 112, 142, 44, 'Course catalogs', '', size=11.4, bold=True, colour=NAVY)
     d.node('reader', 'entity', 14, 660, 142, 50, 'Reader', 'GitHub Pages', size=11.4, bold=True, colour=NAVY)
-    d.node('raw', 'store', 520, 75, 360, 46, 'raw.db', 'raw, pull_log: one row per response, never edited',
+    d.node('raw', 'store', 520, 75, 360, 46, 'raw.db', 'raw and pull_log: verbatim responses, never edited',
            size=11.6, bold=True, fill=MINT, stroke=TEAL)
     d.node('stg', 'store', 520, 175, 360, 70, 'staging and dimensions',
-           'stg_job, stg_course, dim_skill (181 skills), dim_source', size=11.6, bold=True, fill=MINT, stroke=TEAL)
+           'stg_job, stg_course, dim_skill, dim_source', size=11.6, bold=True, fill=MINT, stroke=TEAL)
     d.node('facts', 'store', 520, 300, 360, 56, 'facts and views',
-           'fact_job_skill, fact_course_skill, fact_daily_snapshot, fact_family_path, the three v_ views',
+           'fact_job_skill, fact_course_skill, fact_daily_snapshot, fact_family_path, and the v_ views',
            size=11.6, bold=True, fill=MINT, stroke=TEAL)
-    d.node('gates', 'store', 14, 420, 142, 50, 'gate_results', 'one row per check', size=11.4, bold=True,
+    d.node('gates', 'store', 14, 420, 142, 50, 'gate_results', 'each check, recorded', size=11.4, bold=True,
            fill=MINT, stroke=TEAL)
     d.node('marts', 'store', 520, 540, 360, 80, 'marts, history and exports',
            'mart_skill_gap, mart_family_summary, mart_family_skill_gap, data/history/skill_daily.csv, data/exports/',
@@ -776,7 +792,7 @@ def dfd1():
            label_at=(450, 396))
     d.edge('b7', 'facts', 'marts', 'facts and views, re-read', points=[(700, 356), (700, 540)],
            exit=(0.5, 1), entry=(0.5, 0), label_at=(700, 448))
-    d.edge('b8', 'p5', 'marts', '3 marts, history', exit=(1, 0.4), entry=(0, 0.3), label_at=(465, 566))
+    d.edge('b8', 'p5', 'marts', 'marts, history', exit=(1, 0.4), entry=(0, 0.3), label_at=(465, 566))
     d.edge('b9', 'marts', 'p6', 'mart rows', points=[(450, 600), (450, 692)], exit=(0, 0.75), entry=(1, 0.5),
            label_at=(450, 646))
     d.edge('c1', 'p4', 'gates', 'results', exit=(0, 0.4), entry=(1, 0.4), colour=TEAL, label_at=(183, 440))
@@ -798,25 +814,25 @@ def erd():
     TABLES = [
         ('a', 80, 'raw', 'verbatim responses', [('PK', 'source, page_key, run_date', ''), ('', 'body', 'JSON'),
                                                 ('', 'fetched_at', 'UTC')]),
-        ('a', 170, 'pull_log', 'one row per source per run', [('PK', 'id', ''), ('', 'source, run_date', ''),
+        ('a', 170, 'pull_log', 'a row per source per run', [('PK', 'id', ''), ('', 'source, run_date', ''),
                                                               ('', 'requests, records, status', '')]),
-        ('a', 259, 'dim_source', '19 sources, 9 allowed', [('PK', 'source', ''), ('', 'kind, source_name', ''),
+        ('a', 259, 'dim_source', 'every source and its terms', [('PK', 'source', ''), ('', 'kind, source_name', ''),
                                                            ('', 'license_terms, access', '')]),
-        ('a', 349, 'dim_skill', '181 skills', [('PK', 'skill_id', ''), ('', 'skill, family', ''),
+        ('a', 349, 'dim_skill', 'the skill dictionary', [('PK', 'skill_id', ''), ('', 'skill, family', ''),
                                                ('', 'is_soft_skill, origin', '')]),
-        ('b', 80, 'stg_job', '1 row per posting', [('PK', 'job_key', ''), ('FK', 'source', 'dim_source'),
-                                                   ('', '30 columns', 'dictionary')]),
-        ('b', 170, 'stg_course', '1 row per course', [('PK', 'course_key', ''), ('FK', 'source', 'dim_source'),
-                                                      ('', '22 columns', 'dictionary')]),
+        ('b', 80, 'stg_job', 'a row per posting', [('PK', 'job_key', ''), ('FK', 'source', 'dim_source'),
+                                                   ('', 'source_name, source_url', 'required')]),
+        ('b', 170, 'stg_course', 'a row per course', [('PK', 'course_key', ''), ('FK', 'source', 'dim_source'),
+                                                      ('', 'source_name, source_url', 'required')]),
         ('b', 259, 'fact_job_skill', 'bridge', [('PK', 'job_key', ''), ('PK', 'skill_id', ''),
                                                 ('FK', 'job_key', 'stg_job'), ('FK', 'skill_id', 'dim_skill')]),
         ('b', 363, 'fact_course_skill', 'bridge', [('PK', 'course_key', ''), ('PK', 'skill_id', ''),
                                                    ('FK', 'course_key', 'stg_course'), ('FK', 'skill_id', 'dim_skill')]),
-        ('b', 467, 'fact_daily_snapshot', 'one row per day', [('PK', 'run_date', ''), ('PK', 'entity, entity_key', ''),
+        ('b', 467, 'fact_daily_snapshot', 'a row per day', [('PK', 'run_date', ''), ('PK', 'entity, entity_key', ''),
                                                               ('', 'source', '')]),
         ('b', 557, 'fact_family_path', 'path per family', [('', 'role_family, step', ''), ('', 'course_key', ''),
                                                            ('', 'new_skills, covered_after', '')]),
-        ('c', 80, 'v_job_current', 'view over stg_job', [('PK', 'job_key', ''), ('', 'is_duplicate=0', 'filter')]),
+        ('c', 80, 'v_job_current', 'view over stg_job', [('PK', 'job_key', ''), ('', 'duplicates removed', 'filter')]),
         ('c', 155, 'v_job_skill', 'view over fact_job_skill and dim_skill', [('', 'job_key, skill_id', ''),
                                                                             ('', 'role_family, skill', ''),
                                                                             ('', 'skill_family, is_soft_skill', '')]),
@@ -831,8 +847,8 @@ def erd():
         ('c', 513, 'mart_family_skill_gap', 'family x skill', [('', 'role_family, skill', ''),
                                                                ('', 'demand_share, supply_share', ''),
                                                                ('', 'gap_index, thin_coverage', '')]),
-        ('c', 603, 'gate_results', 'written by notebook 04', [('', 'run_date, gate, scope', ''), ('', 'passed, detail', '')]),
-        ('c', 678, 'pipeline_run', 'written by notebook 02', [('', 'run_date, source', ''), ('', 'status, records', '')]),
+        ('c', 603, 'gate_results', 'written by the gates notebook', [('', 'run_date, gate, scope', ''), ('', 'passed, detail', '')]),
+        ('c', 678, 'pipeline_run', 'written by the load notebook', [('', 'run_date, source', ''), ('', 'status, records', '')]),
     ]
     geo = {}
     for col, y, name, sub, rows in TABLES:
@@ -856,8 +872,7 @@ def erd():
            kind='erd', colour=PURPLE, start_arrow='one', arrow='many', ends=('', 'n'))
     d.edge('r6', 'stg_course', 'fact_course_skill', points=[(606, 220), (606, 410)], exit=(1, 0.63), entry=(1, 0.5),
            kind='erd', colour=PURPLE, start_arrow='one', arrow='many', ends=('', 'n'))
-    d.node('note', 'note', 14, 445, 250, 62, 'Every stg_ and fact_ row keeps source_name and source_url: gate G8 '
-           'fails the run otherwise.', size=9.4, fill=PEACH, stroke=ORANGE, dashed=True)
+    d.node('note', 'note', 14, 445, 250, 62, 'Every stg_ and fact_ row keeps source_name and source_url: the run fails otherwise.', size=9.4, fill=PEACH, stroke=ORANGE, dashed=True)
     d.node('note2', 'note', 14, 520, 250, 62, 'Views and marts are rebuilt on every run; their inputs are named '
            'in each row above.', size=9.4, fill=SOFT, stroke=LINE, dashed=True)
     d.legend(('table', 'table, PK and FK marked'), ('erd', 'one to many'), ('note', 'a rule worth remembering'))
@@ -869,16 +884,16 @@ def activity():
                 'What happens from the trigger to the published site, including the same-day guard, the gate '
                 'decision and the stop path.', 900, 1010)
     d.node('start', 'start', 440, 70, 20, 20)
-    d.node('a1', 'proc', 300, 115, 300, 44, 'Trigger: cron 01:17 UTC, a fallback cron, a manual run or n8n',
+    d.node('a1', 'proc', 300, 115, 300, 44, 'Trigger: the schedule, a fallback schedule, a manual run or n8n',
            fill=BG, stroke=BLUE, size=11)
     d.node('d1', 'dec', 330, 185, 240, 84, 'Already refreshed today?', fill=PEACH, stroke=ORANGE, size=11.2,
            bold=True)
-    d.node('a2', 'box', 640, 200, 240, 54, 'Log skipped=true and exit 0', 'the guard in pipeline/run.py',
+    d.node('a2', 'box', 640, 200, 240, 54, 'Log skipped and exit cleanly', 'the guard in pipeline/run.py',
            fill=MINT, stroke=TEAL, size=11, bold=True, colour=NAVY)
     d.node('end1', 'end', 750, 288, 20, 20)
     d.node('a3', 'proc', 300, 300, 300, 44, 'Check out the repo, install requirements.txt', fill=BG, stroke=BLUE,
            size=11)
-    d.node('a4', 'proc', 300, 370, 300, 60, 'Run notebooks 01 to 06',
+    d.node('a4', 'proc', 300, 370, 300, 60, 'Run the notebooks',
            'collect, clean and load, skills, gates, marts, site', fill=BG, stroke=BLUE, size=11.4, bold=True,
            colour=NAVY)
     d.node('a5', 'proc', 300, 456, 300, 44, 'Run the tests', 'tests/test_pipeline.py', fill=BG, stroke=BLUE, size=11)
@@ -893,8 +908,7 @@ def activity():
     d.node('a9', 'proc', 300, 862, 300, 44, 'pages.yml builds site/ and deploys it to Pages', fill=MINT,
            stroke=TEAL, size=11)
     d.node('end2', 'end', 440, 932, 20, 20)
-    d.node('note', 'note', 640, 690, 240, 86, 'FORCE_REFRESH=1 overrides the guard for a deliberate second run '
-           'on the same day.', size=9.6, fill=PEACH, stroke=ORANGE, dashed=True)
+    d.node('note', 'note', 640, 690, 240, 86, 'FORCE_REFRESH overrides the guard for a deliberate second run on the same day.', size=9.6, fill=PEACH, stroke=ORANGE, dashed=True)
     d.edge('t1', 'start', 'a1', exit=(0.5, 1), entry=(0.5, 0))
     d.edge('t2', 'a1', 'd1', exit=(0.5, 1), entry=(0.5, 0))
     d.edge('t3', 'd1', 'a2', 'yes', exit=(1, 0.5), entry=(0, 0.5), colour=TEAL, label_at=(605, 219))
@@ -927,8 +941,8 @@ def sequence():
     def fy(y):
         return round((y - TOP) / (BOT - TOP), 4)
     msgs = [
-        ('m1', 'sch', 'act', 180, 'schedule 01:17 UTC, or a dispatch', False, 180, 173),
-        ('m2', 'act', 'run', 220, 'checkout, install, run.py 1 6', False, 360, 213),
+        ('m1', 'sch', 'act', 180, 'the schedule, or a dispatch', False, 180, 173),
+        ('m2', 'act', 'run', 220, 'checkout, install, run.py', False, 360, 213),
         ('m3', 'run', 'wh', 258, 'write raw, staging, facts, gates, marts', False, 540, 251),
         ('m4', 'act', 'run', 360, 'tests, then the document PDFs', False, 360, 353),
         ('m5', 'act', 'gh', 412, 'commit and push to main', False, 540, 405),
@@ -938,11 +952,11 @@ def sequence():
     for mid, a, b, y, label, dashed, lx, ly in msgs:
         d.edge(mid, a, b, label, exit=(0.5, fy(y)), entry=(0.5, fy(y)), colour=BLUE if not dashed else MUTE,
                dashed=dashed, arrow='block', label_at=(lx, ly))
-    d.edge('m4b', 'run', 'run', '46 gates: a failure raises', exit=(0.5, fy(300)), entry=(0.5, fy(322)),
+    d.edge('m4b', 'run', 'run', 'a failed gate raises', exit=(0.5, fy(300)), entry=(0.5, fy(322)),
            points=[(500, 300), (500, 322)], colour=ORANGE, arrow='block', label_at=(560, 296), floating=True)
-    d.node('note', 'note', 20, 532, 430, 42, 'The same-day guard runs before the notebooks: if today already has '
-           'rows, the run exits 0 and nothing below happens.', size=9.2, fill=PEACH, stroke=ORANGE, dashed=True)
-    d.legend(('msg', 'a call'), ('flow', 'a reply'), ('actor', 'a participant'))
+    d.node('note', 'note', 20, 532, 430, 42, 'The same-day guard runs before the notebooks: if today already has rows, the run '
+           'exits cleanly and nothing below happens.', size=9.2, fill=PEACH, stroke=ORANGE, dashed=True)
+    d.legend(('msg', 'a call'), ('reply', 'a reply'), ('actor', 'a participant'))
     return d
 
 
@@ -971,7 +985,7 @@ def usecase():
         d.edge('e_' + uid, 'reader', uid, '', exit=(1, 0.5), entry=(0, 0.5), colour=MUTE, arrow='none', lw=1.1)
     for uid, y, label in right:
         d.edge('e_' + uid, 'maint', uid, '', exit=(0, 0.5), entry=(1, 0.5), colour=MUTE, arrow='none', lw=1.1)
-    d.edge('e_sched', 'sched', 'u11', '01:17 UTC, or n8n', exit=(1, 0.5), entry=(0, 0.5), colour=MUTE,
+    d.edge('e_sched', 'sched', 'u11', 'the schedule, or n8n', exit=(1, 0.5), entry=(0, 0.5), colour=MUTE,
            arrow='none', lw=1.1, label_at=(240, 470))
     d.legend(('actor', 'actor'), ('uc', 'use case'), ('lane', 'the system'))
     return d
@@ -982,9 +996,9 @@ def deployment():
                 'What runs where: GitHub holds the code and the site, a fresh runner does the work, n8n is the '
                 'outside trigger, and the reader only sees Pages.', 900, 620)
     d.node('api', 'box', 20, 80, 250, 96, 'Public sources',
-           '5 job APIs and 4 course catalogs over HTTPS; 6 more probed and blocked', fill=BG, stroke=BLUE,
+           'job APIs and course catalogs over HTTPS; some probed and blocked', fill=BG, stroke=BLUE,
            size=11.4, bold=True, colour=NAVY)
-    d.node('n8n', 'box', 630, 80, 250, 96, 'n8n Cloud', 'a workflow at 01:20 UTC sends repository_dispatch',
+    d.node('n8n', 'box', 630, 80, 250, 96, 'n8n Cloud', 'a workflow sends repository_dispatch',
            fill=BG, stroke=BLUE, size=11.4, bold=True, colour=NAVY)
     d.node('gh', 'lane', 20, 210, 540, 310, 'GitHub', fill=SOFT, stroke=LINE, size=9.4, colour=MUTE,
            align='left', valign='top', dashed=True, rx=4)
@@ -994,7 +1008,7 @@ def deployment():
     d.node('pages', 'box', 320, 250, 220, 110, 'GitHub Pages', 'serves site/ at the project URL',
            fill=MINT, stroke=TEAL, size=11.2, bold=True, colour=NAVY)
     d.node('runner', 'box', 40, 400, 500, 100, 'Actions runner, ubuntu-latest',
-           'python 3.12, run.py, the notebooks, the tests, weasyprint; 150-minute timeout', fill=WHITE,
+           'python, run.py, the notebooks, the tests, weasyprint', fill=WHITE,
            stroke=NAVY, size=11.2, bold=True, colour=NAVY)
     d.node('reader', 'box', 630, 430, 250, 80, 'Reader', 'a browser on any device', fill=BG, stroke=BLUE,
            size=11.2, bold=True, colour=NAVY)

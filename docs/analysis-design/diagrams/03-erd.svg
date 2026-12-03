@@ -15,7 +15,7 @@
 <text x="255.0" y="161.6" font-family="DejaVu Sans" font-size="9" fill="#5b6b82" font-weight="normal" text-anchor="end">UTC</text>
 <rect x="14" y="170" width="250" height="83.5" rx="6" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.2"/>
 <text x="23.0" y="189.1" font-family="DejaVu Sans" font-size="10.6" fill="#0f2a4a" font-weight="bold" text-anchor="start">pull_log</text>
-<text x="23.0" y="201.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">one row per source per run</text>
+<text x="23.0" y="201.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">a row per source per run</text>
 <line x1="14" y1="208.07" x2="264" y2="208.07" stroke="#0f2a4a" stroke-width="1"/>
 <rect x="23" y="214.07" width="15" height="11" rx="2" fill="#f08a24"/>
 <text x="30.5" y="222.6" font-family="DejaVu Sans" font-size="7.2" fill="#ffffff" font-weight="bold" text-anchor="middle">PK</text>
@@ -24,7 +24,7 @@
 <text x="43.0" y="251.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">requests, records, status</text>
 <rect x="14" y="259" width="250" height="83.5" rx="6" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.2"/>
 <text x="23.0" y="278.1" font-family="DejaVu Sans" font-size="10.6" fill="#0f2a4a" font-weight="bold" text-anchor="start">dim_source</text>
-<text x="23.0" y="290.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">19 sources, 9 allowed</text>
+<text x="23.0" y="290.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">every source and its terms</text>
 <line x1="14" y1="297.07" x2="264" y2="297.07" stroke="#0f2a4a" stroke-width="1"/>
 <rect x="23" y="303.07" width="15" height="11" rx="2" fill="#f08a24"/>
 <text x="30.5" y="311.6" font-family="DejaVu Sans" font-size="7.2" fill="#ffffff" font-weight="bold" text-anchor="middle">PK</text>
@@ -33,7 +33,7 @@
 <text x="43.0" y="340.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">license_terms, access</text>
 <rect x="14" y="349" width="250" height="83.5" rx="6" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.2"/>
 <text x="23.0" y="368.1" font-family="DejaVu Sans" font-size="10.6" fill="#0f2a4a" font-weight="bold" text-anchor="start">dim_skill</text>
-<text x="23.0" y="380.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">181 skills</text>
+<text x="23.0" y="380.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">the skill dictionary</text>
 <line x1="14" y1="387.07" x2="264" y2="387.07" stroke="#0f2a4a" stroke-width="1"/>
 <rect x="23" y="393.07" width="15" height="11" rx="2" fill="#f08a24"/>
 <text x="30.5" y="401.6" font-family="DejaVu Sans" font-size="7.2" fill="#ffffff" font-weight="bold" text-anchor="middle">PK</text>
@@ -42,7 +42,7 @@
 <text x="43.0" y="430.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">is_soft_skill, origin</text>
 <rect x="310" y="80" width="270" height="83.5" rx="6" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.2"/>
 <text x="319.0" y="99.1" font-family="DejaVu Sans" font-size="10.6" fill="#0f2a4a" font-weight="bold" text-anchor="start">stg_job</text>
-<text x="319.0" y="111.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">1 row per posting</text>
+<text x="319.0" y="111.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">a row per posting</text>
 <line x1="310" y1="118.07" x2="580" y2="118.07" stroke="#0f2a4a" stroke-width="1"/>
 <rect x="319" y="124.07" width="15" height="11" rx="2" fill="#f08a24"/>
 <text x="326.5" y="132.6" font-family="DejaVu Sans" font-size="7.2" fill="#ffffff" font-weight="bold" text-anchor="middle">PK</text>
@@ -51,11 +51,11 @@
 <text x="326.5" y="147.1" font-family="DejaVu Sans" font-size="7.2" fill="#ffffff" font-weight="bold" text-anchor="middle">FK</text>
 <text x="339.0" y="147.1" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">source</text>
 <text x="571.0" y="147.1" font-family="DejaVu Sans" font-size="9" fill="#5b6b82" font-weight="normal" text-anchor="end">dim_source</text>
-<text x="339.0" y="161.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">30 columns</text>
-<text x="571.0" y="161.6" font-family="DejaVu Sans" font-size="9" fill="#5b6b82" font-weight="normal" text-anchor="end">dictionary</text>
+<text x="339.0" y="161.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">source_name, source_url</text>
+<text x="571.0" y="161.6" font-family="DejaVu Sans" font-size="9" fill="#5b6b82" font-weight="normal" text-anchor="end">required</text>
 <rect x="310" y="170" width="270" height="83.5" rx="6" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.2"/>
 <text x="319.0" y="189.1" font-family="DejaVu Sans" font-size="10.6" fill="#0f2a4a" font-weight="bold" text-anchor="start">stg_course</text>
-<text x="319.0" y="201.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">1 row per course</text>
+<text x="319.0" y="201.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">a row per course</text>
 <line x1="310" y1="208.07" x2="580" y2="208.07" stroke="#0f2a4a" stroke-width="1"/>
 <rect x="319" y="214.07" width="15" height="11" rx="2" fill="#f08a24"/>
 <text x="326.5" y="222.6" font-family="DejaVu Sans" font-size="7.2" fill="#ffffff" font-weight="bold" text-anchor="middle">PK</text>
@@ -64,8 +64,8 @@
 <text x="326.5" y="237.1" font-family="DejaVu Sans" font-size="7.2" fill="#ffffff" font-weight="bold" text-anchor="middle">FK</text>
 <text x="339.0" y="237.1" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">source</text>
 <text x="571.0" y="237.1" font-family="DejaVu Sans" font-size="9" fill="#5b6b82" font-weight="normal" text-anchor="end">dim_source</text>
-<text x="339.0" y="251.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">22 columns</text>
-<text x="571.0" y="251.6" font-family="DejaVu Sans" font-size="9" fill="#5b6b82" font-weight="normal" text-anchor="end">dictionary</text>
+<text x="339.0" y="251.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">source_name, source_url</text>
+<text x="571.0" y="251.6" font-family="DejaVu Sans" font-size="9" fill="#5b6b82" font-weight="normal" text-anchor="end">required</text>
 <rect x="310" y="259" width="270" height="98.0" rx="6" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.2"/>
 <text x="319.0" y="278.1" font-family="DejaVu Sans" font-size="10.6" fill="#0f2a4a" font-weight="bold" text-anchor="start">fact_job_skill</text>
 <text x="319.0" y="290.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">bridge</text>
@@ -104,7 +104,7 @@
 <text x="571.0" y="459.1" font-family="DejaVu Sans" font-size="9" fill="#5b6b82" font-weight="normal" text-anchor="end">dim_skill</text>
 <rect x="310" y="467" width="270" height="83.5" rx="6" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.2"/>
 <text x="319.0" y="486.1" font-family="DejaVu Sans" font-size="10.6" fill="#0f2a4a" font-weight="bold" text-anchor="start">fact_daily_snapshot</text>
-<text x="319.0" y="498.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">one row per day</text>
+<text x="319.0" y="498.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">a row per day</text>
 <line x1="310" y1="505.07" x2="580" y2="505.07" stroke="#0f2a4a" stroke-width="1"/>
 <rect x="319" y="511.06999999999994" width="15" height="11" rx="2" fill="#f08a24"/>
 <text x="326.5" y="519.6" font-family="DejaVu Sans" font-size="7.2" fill="#ffffff" font-weight="bold" text-anchor="middle">PK</text>
@@ -127,7 +127,7 @@
 <rect x="629" y="124.07" width="15" height="11" rx="2" fill="#f08a24"/>
 <text x="636.5" y="132.6" font-family="DejaVu Sans" font-size="7.2" fill="#ffffff" font-weight="bold" text-anchor="middle">PK</text>
 <text x="649.0" y="132.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">job_key</text>
-<text x="649.0" y="147.1" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">is_duplicate=0</text>
+<text x="649.0" y="147.1" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">duplicates removed</text>
 <text x="877.0" y="147.1" font-family="DejaVu Sans" font-size="9" fill="#5b6b82" font-weight="normal" text-anchor="end">filter</text>
 <rect x="620" y="155" width="266" height="83.5" rx="6" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.2"/>
 <text x="629.0" y="174.1" font-family="DejaVu Sans" font-size="10.6" fill="#0f2a4a" font-weight="bold" text-anchor="start">v_job_skill</text>
@@ -167,20 +167,19 @@
 <text x="649.0" y="594.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">gap_index, thin_coverage</text>
 <rect x="620" y="603" width="266" height="69.0" rx="6" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.2"/>
 <text x="629.0" y="622.1" font-family="DejaVu Sans" font-size="10.6" fill="#0f2a4a" font-weight="bold" text-anchor="start">gate_results</text>
-<text x="629.0" y="634.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">written by notebook 04</text>
+<text x="629.0" y="634.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">written by the gates notebook</text>
 <line x1="620" y1="641.07" x2="886" y2="641.07" stroke="#0f2a4a" stroke-width="1"/>
 <text x="649.0" y="655.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">run_date, gate, scope</text>
 <text x="649.0" y="670.1" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">passed, detail</text>
 <rect x="620" y="678" width="266" height="69.0" rx="6" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.2"/>
 <text x="629.0" y="697.1" font-family="DejaVu Sans" font-size="10.6" fill="#0f2a4a" font-weight="bold" text-anchor="start">pipeline_run</text>
-<text x="629.0" y="709.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">written by notebook 02</text>
+<text x="629.0" y="709.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">written by the load notebook</text>
 <line x1="620" y1="716.07" x2="886" y2="716.07" stroke="#0f2a4a" stroke-width="1"/>
 <text x="649.0" y="730.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">run_date, source</text>
 <text x="649.0" y="745.1" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">status, records</text>
 <rect x="14" y="445" width="250" height="62" rx="3" fill="#fff2e0" stroke="#f08a24" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="139.0" y="472.1" font-family="DejaVu Sans" font-size="9.4" fill="#17263c" font-weight="normal" text-anchor="middle">Every stg_ and fact_ row keeps source_name</text>
-<text x="139.0" y="484.1" font-family="DejaVu Sans" font-size="9.4" fill="#17263c" font-weight="normal" text-anchor="middle">and source_url: gate G8 fails the run</text>
-<text x="139.0" y="496.1" font-family="DejaVu Sans" font-size="9.4" fill="#17263c" font-weight="normal" text-anchor="middle">otherwise.</text>
+<text x="139.0" y="478.1" font-family="DejaVu Sans" font-size="9.4" fill="#17263c" font-weight="normal" text-anchor="middle">Every stg_ and fact_ row keeps source_name</text>
+<text x="139.0" y="490.1" font-family="DejaVu Sans" font-size="9.4" fill="#17263c" font-weight="normal" text-anchor="middle">and source_url: the run fails otherwise.</text>
 <rect x="14" y="520" width="250" height="62" rx="3" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2" stroke-dasharray="5 4"/>
 <text x="139.0" y="553.1" font-family="DejaVu Sans" font-size="9.4" fill="#17263c" font-weight="normal" text-anchor="middle">Views and marts are rebuilt on every run;</text>
 <text x="139.0" y="565.1" font-family="DejaVu Sans" font-size="9.4" fill="#17263c" font-weight="normal" text-anchor="middle">their inputs are named in each row above.</text>

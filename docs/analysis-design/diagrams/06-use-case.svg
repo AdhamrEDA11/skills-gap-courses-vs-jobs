@@ -56,8 +56,8 @@
 <polyline points="760.0,276.0 685.0,341.0" fill="none" stroke="#5b6b82" stroke-width="1.1" stroke-linejoin="round"/>
 <polyline points="760.0,276.0 685.0,406.0" fill="none" stroke="#5b6b82" stroke-width="1.1" stroke-linejoin="round"/>
 <polyline points="130.0,475.0 345.0,491.0" fill="none" stroke="#5b6b82" stroke-width="1.1" stroke-linejoin="round"/>
-<rect x="191.9" y="460.6" width="96.2" height="13" rx="2.5" fill="#ffffff" fill-opacity="0.94"/>
-<text x="240.0" y="470.5" font-family="DejaVu Sans" font-size="9.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">01:17 UTC, or n8n</text>
+<rect x="184.1" y="460.6" width="111.8" height="13" rx="2.5" fill="#ffffff" fill-opacity="0.94"/>
+<text x="240.0" y="470.5" font-family="DejaVu Sans" font-size="9.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">the schedule, or n8n</text>
 <rect x="16" y="580" width="868" height="36" rx="4" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1"/>
 <text x="26.0" y="594.0" font-family="DejaVu Sans" font-size="7.6" fill="#5b6b82" font-weight="bold" text-anchor="start" letter-spacing="1.4">LEGEND</text>
 <circle cx="36.0" cy="599" r="2.6" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.1"/>

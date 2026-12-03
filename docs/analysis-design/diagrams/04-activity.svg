@@ -4,19 +4,19 @@
 <text x="16.0" y="44.0" font-family="DejaVu Sans" font-size="10.6" fill="#5b6b82" font-weight="normal" text-anchor="start">What happens from the trigger to the published site, including the same-day guard, the gate decision and the stop path.</text>
 <circle cx="450.0" cy="80.0" r="10.0" fill="#0f2a4a" stroke="#0f2a4a"/>
 <rect x="300" y="115" width="300" height="44" rx="10" fill="#eef2f8" stroke="#1f6fd1" stroke-width="1.2"/>
-<text x="450.0" y="139.4" font-family="DejaVu Sans" font-size="11" fill="#17263c" font-weight="normal" text-anchor="middle">Trigger: cron 01:17 UTC, a fallback cron, a</text>
+<text x="450.0" y="139.4" font-family="DejaVu Sans" font-size="11" fill="#17263c" font-weight="normal" text-anchor="middle">Trigger: the schedule, a fallback schedule, a</text>
 <text x="450.0" y="153.5" font-family="DejaVu Sans" font-size="11" fill="#17263c" font-weight="normal" text-anchor="middle">manual run or n8n</text>
 <polygon points="450.0,185 570,227.0 450.0,269 330,227.0" fill="#fff2e0" stroke="#f08a24" stroke-width="1.2"/>
 <text x="450.0" y="236.6" font-family="DejaVu Sans" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="middle">Already refreshed today?</text>
 <rect x="640" y="200" width="240" height="54" rx="3" fill="#e3f4f0" stroke="#12a38f" stroke-width="1.2"/>
-<text x="760.0" y="230.0" font-family="DejaVu Sans" font-size="11" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Log skipped=true and exit 0</text>
+<text x="760.0" y="230.0" font-family="DejaVu Sans" font-size="11" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Log skipped and exit cleanly</text>
 <text x="760.0" y="244.0" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">the guard in pipeline/run.py</text>
 <circle cx="760.0" cy="298.0" r="10.0" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.6"/>
 <circle cx="760.0" cy="298.0" r="5.5" fill="#0f2a4a"/>
 <rect x="300" y="300" width="300" height="44" rx="10" fill="#eef2f8" stroke="#1f6fd1" stroke-width="1.2"/>
 <text x="450.0" y="331.5" font-family="DejaVu Sans" font-size="11" fill="#17263c" font-weight="normal" text-anchor="middle">Check out the repo, install requirements.txt</text>
 <rect x="300" y="370" width="300" height="60" rx="10" fill="#eef2f8" stroke="#1f6fd1" stroke-width="1.2"/>
-<text x="450.0" y="403.3" font-family="DejaVu Sans" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Run notebooks 01 to 06</text>
+<text x="450.0" y="403.3" font-family="DejaVu Sans" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Run the notebooks</text>
 <text x="450.0" y="417.3" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">collect, clean and load, skills, gates, marts, site</text>
 <rect x="300" y="456" width="300" height="44" rx="10" fill="#eef2f8" stroke="#1f6fd1" stroke-width="1.2"/>
 <text x="450.0" y="481.0" font-family="DejaVu Sans" font-size="11" fill="#17263c" font-weight="normal" text-anchor="middle">Run the tests</text>
@@ -41,7 +41,7 @@
 <circle cx="450.0" cy="942.0" r="10.0" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.6"/>
 <circle cx="450.0" cy="942.0" r="5.5" fill="#0f2a4a"/>
 <rect x="640" y="690" width="240" height="86" rx="3" fill="#fff2e0" stroke="#f08a24" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="760.0" y="735.1" font-family="DejaVu Sans" font-size="9.6" fill="#17263c" font-weight="normal" text-anchor="middle">FORCE_REFRESH=1 overrides the guard for a</text>
+<text x="760.0" y="735.1" font-family="DejaVu Sans" font-size="9.6" fill="#17263c" font-weight="normal" text-anchor="middle">FORCE_REFRESH overrides the guard for a</text>
 <text x="760.0" y="747.4" font-family="DejaVu Sans" font-size="9.6" fill="#17263c" font-weight="normal" text-anchor="middle">deliberate second run on the same day.</text>
 <polyline points="450.0,90.0 450.0,115.0" fill="none" stroke="#5b6b82" stroke-width="1.4" stroke-linejoin="round"/>
 <polygon points="450.0,115.0 446.6,107.0 453.4,107.0" fill="#5b6b82"/>
