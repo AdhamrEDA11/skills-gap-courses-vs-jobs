@@ -38,13 +38,14 @@ Each requirement has an identifier, a statement that can be tested, the place in
 | FR-12 | Rank up to twelve courses per family by the number of new skills each adds | `fact_family_path`. Checked by Every family with courses has a path; steps start at 1 and are unbroken |
 | FR-13 | Write a daily snapshot and one history block per day | `fact_daily_snapshot`, `data/history/skill_daily.csv`. Checked by `test_history_has_one_block_per_day` |
 | FR-14 | Run the quality gates and stop the run before publication on any failure | `notebooks/04_quality_gates.ipynb`. Checked by Gate results table; `test_no_failed_gates` |
-| FR-15 | Publish the seven dashboard pages and a sources page, and build every PDF from markdown | `notebooks/06_site_and_docs.ipynb`, `pipeline/build_docs.py`. Checked by The site folder holds every page; `docs.yml` fails if any document produces no PDF |
+| FR-15 | Publish the eight dashboard pages and a sources page, and build every PDF from markdown | `notebooks/06_site_and_docs.ipynb`, `pipeline/build_docs.py`. Checked by The site folder holds every page; `docs.yml` fails if any document produces no PDF |
 | FR-16 | Export CSVs for Power BI, keeping job-level files out of the repository | `data/exports/`, `.gitignore`. Checked by `git ls-files data/exports` shows no job-level file |
 | FR-17 | Run the whole pipeline from one entry point, all stages or a range | `pipeline/run.py`. Checked by `python pipeline/run.py 3 5` runs stages 3 to 5 |
 | FR-18 | Skip a run when the history already holds today, with a documented override | `already_refreshed()` in `pipeline/run.py`. Checked by `test_same_day_guard` |
 | FR-19 | Record what each source returned and whether it failed | `pipeline_run`. Checked by one row per source, with requests, raw records and clean rows |
 | FR-20 | Resolve one country per posting from its location text, from committed lookups, and say how it was found or why it was not | `pipeline/geo.py`, `reference/country_lookup.csv`, `place_lookup.csv`, `location_phrases.csv`, `stg_job.country_*`. Checked by Gate G10, `test_country_*` |
-| FR-21 | Publish country aggregates with the excluded share stated | `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`. Checked by `test_country_marts_add_up` |
+| FR-21 | Publish country aggregates and a country map with the excluded share stated, and keep the listed-countries count out of every total | `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`. Checked by `test_country_marts_add_up` |
+| FR-22 | Show on every page when a source failed to answer in the latest run, without failing the run | `pipeline_run.status`, the notice and the pulled-in-run columns built by `notebooks/06_site_and_docs.ipynb` |
 
 ## 3. Non-functional requirements
 

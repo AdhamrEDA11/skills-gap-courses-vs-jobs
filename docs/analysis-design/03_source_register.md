@@ -49,7 +49,7 @@ Checked from live requests and the sources' own terms. **Allowed** means a publi
 |---|---|---|---|
 | Himalayas, `himalayas.app/jobs/api` | Public JSON, no key; categories, seniority, salary | Use the application link, show a source link, own sites only, do not pass to other job boards, remove expired jobs | **Allowed** |
 | Remotive, `remotive.com/api/remote-jobs` | Public JSON; the free feed is small and delayed | Attribute and link back, no re-posting, capped calls per day | **Allowed** at one call a day |
-| Arbeitnow, `arbeitnow.com/api/job-board-api` | Public JSON, 300 per page | Free, credit appreciated, "do not abuse" | **Allowed** (Germany and Europe bias) |
+| Arbeitnow, `arbeitnow.com/api/job-board-api` | Public JSON, 300 per page | Free, credit appreciated, "do not abuse" | **Allowed** (Germany and Europe bias). It answers HTTP 429 (too many requests) when called repeatedly on one day; the run then keeps the earlier rows and the site shows the failed pull |
 | Jobicy, `jobicy.com/api/v2/remote-jobs` | Public JSON, cursor pagination | Credit Jobicy with a direct link | **Allowed** |
 | Remote OK, `remoteok.com/api` | Public JSON, a small feed | Link back, mention Remote OK, no logo use | **Allowed** (small, daily) |
 | Greenhouse Job Board API, `boards-api.greenhouse.io` | Public JSON, no key, one feed per employer from a curated list | Public by design for career pages; only aggregates are published and every posting keeps its employer link | **Allowed**, one request per employer per day |

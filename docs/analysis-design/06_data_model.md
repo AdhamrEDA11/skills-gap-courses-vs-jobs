@@ -9,7 +9,8 @@
 - [2. Layers](#2-layers)
 - [3. Relationships](#3-relationships)
 - [4. Definitions](#4-definitions)
-- [5. Naming](#5-naming)
+- [5. Totals that agree and counts that are never added](#5-totals-that-agree-and-counts-that-are-never-added)
+- [6. Naming](#6-naming)
 
 <!-- /toc -->
 
@@ -57,7 +58,23 @@ The warehouse is `data/warehouse.db`. It is built by the SQL files in `sql/` and
 | Current posting | A posting in `v_job_current`: duplicates removed (same `dedup_key`: company, title and country seen before). |
 | Source link | Every row in `stg_*` keeps `source_name` and `source_url`; gate G8 fails the run otherwise. |
 
-## 5. Naming
+## 5. Totals that agree and counts that are never added
+
+Every table that totals current postings must give the same number as `v_job_current`: `mart_family_summary`, `mart_source_region`, `mart_source_family`, `mart_job_mix`, `mart_country_coverage` and the job rows of the latest `fact_daily_snapshot`. Placed postings plus postings not placed equal the current postings, and the single-country rows of `job_country` equal `mart_country_reach.single_jobs` and `mart_country_summary.jobs`. Course totals agree between `stg_course`, `mart_skill_gap` and the snapshot.
+
+These counts count one posting more than once, so they must never be added to a posting total or to each other:
+
+| Count | Why it repeats a posting |
+|---|---|
+| `listed_jobs` in `mart_country_reach` | A posting that lists several countries is counted once for every country it names. |
+| `job_country` row count | One row per posting and country, so a multi-country posting has several rows. Only rows with relation `named` or `place` are one per posting. |
+| `fact_job_skill` row count | One row per posting and skill, so a posting counts once for each skill it mentions. |
+| `mart_skill_gap.jobs` and the other `jobs` columns by skill | A posting appears under every skill it mentions; divide by the matching total, never sum. |
+| `feed_jobs` in `mart_family_summary` | A subset (unfiltered feeds only) of `all_jobs`; the two are different samples. |
+
+`pipeline/verify_model.py` checks all of this after the marts are built (keys, references, the bridge, joins on keys and totals), writes the result to `data/exports/model_verification.csv`, and stops the run if any check fails.
+
+## 6. Naming
 
 | Prefix | Use |
 |---|---|

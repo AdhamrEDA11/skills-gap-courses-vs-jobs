@@ -40,7 +40,11 @@ The raw, clean and warehouse pattern, applied to the whole job market. Each stag
 | 3. Skills | `03_skills` | `reference/skill_dictionary.csv` | `fact_job_skill`, `fact_course_skill` |
 | 4. Quality gates | `04_quality_gates` | The warehouse | `gate_results` (raises on failure) |
 | 5. Marts | `05_marts` | Views | Marts, family paths, `data/history/skill_daily.csv`, `data/exports/` |
-| 6. Site and docs | `06_site_and_docs` | Marts | `site/`, data dictionary, gate report |
+| 6. Site and docs | `06_site_and_docs` | Marts | `site/` (eight pages and a sources page), data dictionary, gate report |
+
+Stage 2 also resolves the country of each posting (`pipeline/geo.py` with the committed lookups) and fills `dim_country` and the bridge `job_country`; gate group G12 checks that the country tables agree with the postings. The country is part of the `dedup_key`, so the same title at the same company in two countries is two current postings.
+
+Source status is shown, not enforced: stage 6 reads `pipeline_run` and puts a notice on every page when a source returned an error in the latest run, and the source tables show for each source whether it was pulled in that run. A failed pull never fails the run; that source's postings come from its earlier stored rows.
 
 
 ## 3. Design decisions

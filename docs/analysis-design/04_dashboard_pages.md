@@ -1,6 +1,6 @@
 # Dashboard pages
 
-> The seven dashboard pages: the question each answers, its visuals, the data behind it and the measures.
+> The eight dashboard pages: the question each answers, its visuals, the data behind it and the measures.
 
 <!-- toc -->
 **Contents**
@@ -13,13 +13,14 @@
 - [6. Page 5: Gap analysis](#6-page-5-gap-analysis)
 - [7. Page 6: Learning paths per family](#7-page-6-learning-paths-per-family)
 - [8. Page 7: Trends and pipeline health](#8-page-7-trends-and-pipeline-health)
-- [9. Model behind the pages](#9-model-behind-the-pages)
+- [9. Page 8: Countries](#9-page-8-countries)
+- [10. Model behind the pages](#10-model-behind-the-pages)
 
 <!-- /toc -->
 
 ## 1. Overview
 
-The same seven pages exist as the static site (`site/p1.html` to `p7.html`) and as the Power BI build guide. Global filters: source, role family, skill family, soft skills (show or hide) and posting date range. Every page shows source credit links and the note that the skill counts are mentions, not depth.
+The static site has eight pages (`site/p1.html` to `p8.html`). The Power BI build guide describes the first seven; page 8 is not part of that guide. Every site page also shows a red notice when a source failed to answer in the latest run. Global filters: source, role family, skill family, soft skills (show or hide) and posting date range. Every page shows source credit links and the note that the skill counts are mentions, not depth.
 
 | Page | Title | Question answered | Main data |
 |---|---|---|---|
@@ -30,10 +31,11 @@ The same seven pages exist as the static site (`site/p1.html` to `p7.html`) and 
 | 5 | Gap analysis | Which skills are under-served or oversupplied? | `mart_skill_gap`, `mart_family_skill_gap` |
 | 6 | Learning paths per family | Which courses cover the most required skills? | `fact_family_path` |
 | 7 | Trends and pipeline health | How does the picture move, and can the data be trusted? | `skill_daily.csv`, `gate_results`, `pipeline_run` |
+| 8 | Countries | Where are the postings placed, how much of the total is not placed, and which skills lead in the larger countries? | `dim_country`, `mart_country_reach`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_source_region`, `job_country` |
 
-<img src="assets/page-wireframes.svg" alt="Wireframes of the seven dashboard pages, showing the layout of each: KPI cards, bars, tables, a scatter plot, path cards and a trend line">
+<img src="assets/page-wireframes.svg" alt="Wireframes of the eight dashboard pages, showing the layout of each: KPI cards, bars, tables, a scatter plot, path cards, a trend line and a world map">
 
-<p class="cap">The seven pages as wireframes: the layout of each page, not the live numbers. Sections 2 to 8 give the visuals and measures of each one.</p>
+<p class="cap">The eight pages as wireframes: the layout of each page, not the live numbers. Sections 2 to 9 give the visuals and measures of each one.</p>
 
 ## 2. Page 1: Market overview
 
@@ -77,14 +79,22 @@ The same seven pages exist as the static site (`site/p1.html` to `p7.html`) and 
 - **Visuals:** postings by posting date and source; skill share history from `data/history/skill_daily.csv`; rows per source per run; gate results; freshness. Weeks with too few postings are hidden.
 - **Measures:** `Postings by Date`, `Gate Pass Rate`, `Hours Since Last Pull`.
 
-## 9. Model behind the pages
+## 9. Page 8: Countries
+
+- **Insight:** where current postings can be placed, how much of the total cannot be placed in exactly one country and why, and which skills lead in the larger countries.
+- **Visuals:** KPI cards; a world map and an enlarged Europe map coloured by placed postings; a ranked bar chart of countries; a table that adds the placed postings by continent to the postings not placed and arrives at the current postings after dedup; the reasons postings are not placed; the placed share per source, with a column saying whether the source was pulled in the latest run; a table of postings that list several countries; per-country skill gap tables for countries with enough postings.
+- **Rules:** a posting is placed only when its location text names exactly one country, or a city or region that belongs to exactly one country. Region phrases, country lists and remote-only postings are never guessed. For remote boards the country is where the posting says it can be filled, not where the work is done. The listed-countries column counts a multi-country posting once per country it names, so it is a count of country rows and is never added to the placed postings or to any total. Country codes are kept as text, so Namibia's code `NA` is not read as a missing value. Countries with fewer than 10 postings are suppressed in the skill tables, and the world map shows every country with its own count.
+- **Data:** `dim_country`, `job_country` (the bridge from a posting to each country it is placed in or lists), `mart_country_reach`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_source_region`. Map outlines are `reference/world_countries.json` (Natural Earth, public domain).
+- **Measures:** none in the Power BI guide; the page is computed by notebook 06.
+
+## 10. Model behind the pages
 
 | Layer | Tables |
 |---|---|
-| Facts | `fact_job_skill`, `fact_course_skill`, `fact_daily_snapshot`, `fact_family_path` |
-| Dimensions | `dim_skill`, `dim_source` |
+| Facts | `fact_job_skill`, `fact_course_skill`, `fact_daily_snapshot`, `fact_family_path`, `job_country` (bridge) |
+| Dimensions | `dim_skill`, `dim_source`, `dim_country` |
 | Staging | `stg_job`, `stg_course` |
-| Marts | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap` |
+| Marts | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, `mart_source_region` |
 | Operations | `gate_results`, `pipeline_run` |
 
 The full description is in document 6, the data model. Power BI measures are in `dashboard/measures.dax`; they are written against the exported CSV columns and were not run in Power BI Desktop.

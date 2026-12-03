@@ -64,7 +64,7 @@ Gates G1 to G12 and R1 write to `gate_results`. Any failure raises, so the daily
 
 **Notebook:** `notebooks/06_site_and_docs.ipynb`.
 
-- Builds the static site `site/` (seven pages and a sources page) and the CSV exports in `data/exports/`.
+- Builds the static site `site/` (eight pages and a sources page) and the CSV exports in `data/exports/`.
 - Generates the data dictionary and the quality gate report from the live warehouse.
 - Soft skills are flagged and hidden by default. Salary is USD only, shown with n, with cells under 10 postings suppressed. Trends use posting dates, and weeks with too few postings are hidden.
 

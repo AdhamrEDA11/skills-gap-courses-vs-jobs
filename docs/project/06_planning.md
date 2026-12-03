@@ -61,7 +61,7 @@ There are no calendar dates, because the work was not scheduled against one. Eac
 | Notebooks | Six, one per stage, each with real outputs |
 | SQL files | Schema, views and marts, each with a header comment |
 | Python entry points and builders | The entry point, the document builders and the diagram builder |
-| Reference files | Seven CSVs: skill dictionary, family rules, three country lookups, mined candidates, column descriptions |
+| Reference files | CSV lookups (skill dictionary, family rules, employer list, employment type and work mode, three country lookups, country to continent, mined candidates, column descriptions) and one geometry file with country outlines for the map |
 | Tests | Provenance, gates, shares, family counts, skill matching, the same-day guard and history |
 | Published surface | Site pages, exports, PDFs and DAX measures |
 

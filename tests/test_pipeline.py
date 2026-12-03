@@ -149,6 +149,15 @@ def test_namibia_code_survives_and_map_geometry_matches():
         h=site.read_text(encoding='utf-8')
         assert 'current postings after deduplication' in h and 'never be added' in h
 
+def test_model_verification_passes():
+    sys_path=str(ROOT/'pipeline')
+    import sys; sys.path.insert(0,sys_path)
+    import verify_model
+    res=verify_model.run(w,ROOT)
+    bad=[(n,d) for g,n,ok,d in res if not ok]
+    assert not bad, bad
+    assert len(res)>=60
+
 if __name__=='__main__':
     for k,v in list(globals().items()):
         if k.startswith('test_'):v();print('ok',k)
