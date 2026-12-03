@@ -36,3 +36,6 @@ The 7 nodes that call GitHub need one **Bearer Auth** credential in n8n: Dispatc
 2. Create the Bearer Auth credential and select it on the 7 nodes.
 3. Create the "ntfy topic" credential (Custom Auth, JSON above) and select it on the two Send nodes, then subscribe to the topic in the ntfy app.
 4. Press Execute. Arabic step-by-step for a local install: `scheduling/n8n_self_hosted_ar.md`. Generator for the JSON: `scheduling/build_n8n_workflow.py`.
+
+## Current setup in the n8n Cloud account
+Both credentials exist and are attached: "Bearer Auth account" on the 7 GitHub nodes and "ntfy topic" (Custom Auth) on Send green message and Send red message. The workflow "Skills gap pipeline: run, follow, report" is saved. It starts from a Manual Trigger, so n8n's Publish button stays disabled for it; that is expected, because the workflow runs only when someone presses Execute. A delivery test published one message to a throwaway topic and one to the private topic, and both arrived.

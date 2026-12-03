@@ -58,3 +58,6 @@ npx n8n
 ## مهم تعرفه
 - n8n بيشتغل بس لما الجهاز شغال والـ Terminal مفتوح. جيت هاب مش بيعتمد عليه.
 - الـ token بيتخزن جوه n8n على جهازك. لو ضاع اعمل واحد جديد.
+
+## الوضع الحالي في حساب n8n Cloud
+الـ credentials الاتنين موجودين ومربوطين: `Bearer Auth account` على الـ 7 nodes اللي بتكلم GitHub، و`ntfy topic` (Custom Auth) على Send green message و Send red message. الـ workflow محفوظ. بيبدأ من Manual Trigger فزرار Publish في n8n مقفول ليه، وده طبيعي لأنه بيشتغل بس لما حد يدوس Execute. اتعمل اختبار بعتنا فيه رسالة لموضوع تجريبي ورسالة للموضوع الخاص، والاتنين وصلوا.
