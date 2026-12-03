@@ -1,16 +1,16 @@
 # Quality gate results (last run)
 
-Run date 2026-12-02. Gates are defined in `notebooks/04_quality_gates.ipynb`.
+Run date 2026-12-03. Gates are defined in `notebooks/04_quality_gates.ipynb`.
 
 | Gate | Scope | Result | Detail |
 |---|---|---|---|
-| G1 rows loaded > 0 | arbeitnow | pass | 4971 |
+| G1 rows loaded > 0 | arbeitnow | pass | 4022 |
 | G1 rows loaded > 0 | freecodecamp | pass | 101 |
-| G1 rows loaded > 0 | himalayas | pass | 5859 |
+| G1 rows loaded > 0 | himalayas | pass | 5835 |
 | G1 rows loaded > 0 | jobicy | pass | 499 |
-| G1 rows loaded > 0 | mit_ocw | pass | 2781 |
+| G1 rows loaded > 0 | mit_ocw | pass | 2771 |
 | G1 rows loaded > 0 | mitx_online | pass | 482 |
-| G1 rows loaded > 0 | ms_learn | pass | 4637 |
+| G1 rows loaded > 0 | ms_learn | pass | 4643 |
 | G1 rows loaded > 0 | remoteok | pass | 99 |
 | G1 rows loaded > 0 | remotive | pass | 16 |
 | G2 no null/empty title or url | arbeitnow | pass |  |
@@ -33,12 +33,12 @@ Run date 2026-12-02. Gates are defined in `notebooks/04_quality_gates.ipynb`.
 | G3 no duplicate key | remotive | pass | primary key enforced |
 | G4 no future posted dates | all | pass |  |
 | G5 salary min<=max | all | pass |  |
-| G6 skill hit rate >= 50% of current postings | arbeitnow | pass | 4101/4492 |
-| G6 skill hit rate >= 50% of current postings | himalayas | pass | 5453/5586 |
-| G6 skill hit rate >= 50% of current postings | jobicy | pass | 476/477 |
-| G6 skill hit rate >= 50% of current postings | remoteok | pass | 90/90 |
+| G6 skill hit rate >= 50% of current postings | arbeitnow | pass | 3347/3657 |
+| G6 skill hit rate >= 50% of current postings | himalayas | pass | 5441/5568 |
+| G6 skill hit rate >= 50% of current postings | jobicy | pass | 469/470 |
+| G6 skill hit rate >= 50% of current postings | remoteok | pass | 87/87 |
 | G6 skill hit rate >= 50% of current postings | remotive | pass | 14/14 |
-| G7 role families with 30+ postings >= 3 and unclassified < 25% | all | pass | 14 families; 7.3% unclassified |
+| G7 role families with 30+ postings >= 3 and unclassified < 25% | all | pass | 14 families; 7.2% unclassified |
 | G8 source_name and source_url present | arbeitnow | pass |  |
 | G8 source_name and source_url present | freecodecamp | pass |  |
 | G8 source_name and source_url present | himalayas | pass |  |
@@ -55,12 +55,12 @@ Run date 2026-12-02. Gates are defined in `notebooks/04_quality_gates.ipynb`.
 
 | Source | Requests | Raw records | Clean rows | Status |
 |---|---|---|---|---|
-| mit_ocw | 127 | 12640 | 2781 | ok |
+| mit_ocw | 127 | 12630 | 2771 | ok |
 | mitx_online | 5 | 482 | 482 | ok |
-| ms_learn | 1 | 4637 | 4637 | ok |
+| ms_learn | 1 | 4643 | 4643 | ok |
 | freecodecamp | 103 | 783 | 101 | ok |
-| himalayas | 390 | 7726 | 5859 | ok,ok |
-| arbeitnow | 0 | 0 | 4971 | error |
+| himalayas | 389 | 7705 | 5835 | ok,ok |
+| arbeitnow | 0 | 0 | 4022 | error |
 | jobicy | 10 | 500 | 499 | ok |
 | remoteok | 1 | 100 | 99 | ok |
 | remotive | 1 | 16 | 16 | ok |

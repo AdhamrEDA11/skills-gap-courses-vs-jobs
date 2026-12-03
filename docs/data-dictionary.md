@@ -26,7 +26,7 @@ table, defined in `sql/schema/10_dimensions.sql`, 9 rows in the last run.
 | access | TEXT | How the data is obtained (public JSON API, open repository). |
 
 ## stg_course
-table, defined in `sql/schema/11_staging.sql`, 8,001 rows in the last run.
+table, defined in `sql/schema/11_staging.sql`, 7,997 rows in the last run.
 
 | Column | Type | Description |
 |---|---|---|
@@ -54,7 +54,7 @@ table, defined in `sql/schema/11_staging.sql`, 8,001 rows in the last run.
 | collected_at | TEXT | Collection date of the run that loaded the row. |
 
 ## stg_job
-table, defined in `sql/schema/11_staging.sql`, 11,444 rows in the last run.
+table, defined in `sql/schema/11_staging.sql`, 10,471 rows in the last run.
 
 | Column | Type | Description |
 |---|---|---|
@@ -88,7 +88,7 @@ table, defined in `sql/schema/11_staging.sql`, 11,444 rows in the last run.
 | collected_at | TEXT | Collection date of the run that loaded the row. |
 
 ## fact_course_skill
-table, defined in `sql/schema/12_facts.sql`, 7,637 rows in the last run.
+table, defined in `sql/schema/12_facts.sql`, 7,605 rows in the last run.
 
 | Column | Type | Description |
 |---|---|---|
@@ -96,7 +96,7 @@ table, defined in `sql/schema/12_facts.sql`, 7,637 rows in the last run.
 | skill_id | INT | Skill (dim_skill.skill_id) mentioned in the course. |
 
 ## fact_daily_snapshot
-table, defined in `sql/schema/12_facts.sql`, 18,660 rows in the last run.
+table, defined in `sql/schema/12_facts.sql`, 17,793 rows in the last run.
 
 | Column | Type | Description |
 |---|---|---|
@@ -123,7 +123,7 @@ table, defined in `sql/schema/12_facts.sql`, 41 rows in the last run.
 | source_url | TEXT | Link to the course. |
 
 ## fact_job_skill
-table, defined in `sql/schema/12_facts.sql`, 82,386 rows in the last run.
+table, defined in `sql/schema/12_facts.sql`, 76,262 rows in the last run.
 
 | Column | Type | Description |
 |---|---|---|
@@ -131,7 +131,7 @@ table, defined in `sql/schema/12_facts.sql`, 82,386 rows in the last run.
 | skill_id | INT | Skill (dim_skill.skill_id) mentioned in the posting. |
 
 ## v_course_skill
-view, defined in `sql/views/32_v_course_skill.sql`, 7,637 rows in the last run.
+view, defined in `sql/views/32_v_course_skill.sql`, 7,605 rows in the last run.
 
 | Column | Type | Description |
 |---|---|---|
@@ -143,7 +143,7 @@ view, defined in `sql/views/32_v_course_skill.sql`, 7,637 rows in the last run.
 | is_soft_skill | INT | (view column: same as in its source table) |
 
 ## v_job_current
-view, defined in `sql/views/30_v_job_current.sql`, 10,659 rows in the last run.
+view, defined in `sql/views/30_v_job_current.sql`, 9,796 rows in the last run.
 
 | Column | Type | Description |
 |---|---|---|
@@ -177,7 +177,7 @@ view, defined in `sql/views/30_v_job_current.sql`, 10,659 rows in the last run.
 | collected_at | TEXT | (view column: same as in its source table) |
 
 ## v_job_skill
-view, defined in `sql/views/31_v_job_skill.sql`, 82,386 rows in the last run.
+view, defined in `sql/views/31_v_job_skill.sql`, 76,262 rows in the last run.
 
 | Column | Type | Description |
 |---|---|---|
@@ -190,7 +190,7 @@ view, defined in `sql/views/31_v_job_skill.sql`, 82,386 rows in the last run.
 | is_soft_skill | INT | (view column: same as in its source table) |
 
 ## mart_family_skill_gap
-table, defined in `sql/marts/42_mart_family_skill_gap.sql`, 2,138 rows in the last run.
+table, defined in `sql/marts/42_mart_family_skill_gap.sql`, 2,117 rows in the last run.
 
 | Column | Type | Description |
 |---|---|---|
