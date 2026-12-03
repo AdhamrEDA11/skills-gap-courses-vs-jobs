@@ -17,7 +17,7 @@
 <rect x="560" y="110" width="140" height="44" rx="4" fill="#eef2f8" stroke="#0f2a4a" stroke-width="1.2"/>
 <line x1="630.0" y1="154" x2="630.0" y2="520" stroke="#0f2a4a" stroke-width="1.1" stroke-dasharray="5 5"/>
 <text x="630.0" y="128.0" font-family="DejaVu Sans" font-size="10.8" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Warehouse</text>
-<text x="630.0" y="142.0" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="middle">SQLite, history</text>
+<text x="630.0" y="142.0" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="middle">SQL Server, history</text>
 <rect x="740" y="110" width="140" height="44" rx="4" fill="#eef2f8" stroke="#0f2a4a" stroke-width="1.2"/>
 <line x1="810.0" y1="154" x2="810.0" y2="520" stroke="#0f2a4a" stroke-width="1.1" stroke-dasharray="5 5"/>
 <text x="810.0" y="128.0" font-family="DejaVu Sans" font-size="10.8" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Repository</text>
