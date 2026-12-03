@@ -83,6 +83,7 @@ def _from_warehouse():
              skills=sum(soft.values()),hard=soft.get(0,0),soft=soft.get(1,0),
              gates=len(gates),gates_passed=sum(1 for g in gates if g[0]),
              comm_jobs=comm[0],comm_courses=comm[1])
+    fig['skill_bars']=[(r[0],r[1],r[2]) for r in q("select skill, demand_share, supply_share from mart_skill_gap where is_soft_skill=0 order by demand_share desc limit 9")]
     c.close(); return fig
 
 def _from_exports():
@@ -100,7 +101,8 @@ def _from_exports():
                 skills=len(skills),hard=sum(1 for r in skills if r['is_soft_skill']!='1'),
                 soft=sum(1 for r in skills if r['is_soft_skill']=='1'),
                 gates=len(gates),gates_passed=sum(1 for g in gates if g['passed']=='1'),
-                comm_jobs=int(comm['jobs']),comm_courses=int(comm['courses']))
+                comm_jobs=int(comm['jobs']),comm_courses=int(comm['courses']),
+                skill_bars=[(r['skill'],float(r['demand_share']),float(r['supply_share'])) for r in sorted((r for r in rows('mart_skill_gap.csv') if r['is_soft_skill']!='1'),key=lambda r:-float(r['demand_share']))[:9]])
 
 def load_figures():
     found=[]
@@ -231,25 +233,23 @@ def cover_svg():
     o.append('<rect x="18" y="99" width="22" height="1.3" fill="#f08a24"/>')
     o.append('<text x="18" y="112" font-family="DejaVu Serif" font-size="10.5" font-weight="bold" fill="#ffffff">Courses vs Jobs</text>')
     o.append('<text x="18" y="120" font-size="3.3" fill="#b7cbe4">What the market asks for, measured against what free courses teach.</text>')
-    # schematic bars: demand (from real family shares, unlabeled) vs supply (schematic)
-    fam=[v for _n,v in FIG['families'] if v][:9]
-    mx=max(fam) or 1
-    x0=18; y0=140; rh=11.4; wmax=150
-    sup=[.10,.34,.18,.46,.12,.28,.08,.22,.14]
-    for i,v in enumerate(fam):
+    # bars: the nine hard skills most named in postings, demand share against supply share on one common scale
+    bars=FIG.get('skill_bars') or []
+    x0=18; y0=134; rh=12.4; wmax=150
+    mx=max([d for _s,d,_u in bars] or [1])
+    for i,(name,d,u) in enumerate(bars):
         y=y0+i*rh
-        dw=max(40,wmax*(.40+.60*v/mx)); sw=wmax*sup[i%len(sup)]
-        o.append(f'<rect x="{x0}" y="{y}" width="{dw:.1f}" height="3.4" rx="1.7" fill="#3f8fe6"/>')
-        o.append(f'<rect x="{x0}" y="{y+4.4}" width="{sw:.1f}" height="3.4" rx="1.7" fill="#22b8a2"/>')
-        if dw>sw+4:
-            o.append(f'<rect x="{x0+sw+1.2:.1f}" y="{y+4.4}" width="{dw-sw-1.2:.1f}" height="3.4" rx="1.7" fill="#f08a24" fill-opacity=".75"/>')
-    ye=y0+len(fam)*rh
-    # legend
-    ly=ye+3
+        dw=wmax*d/mx; sw=max(1.6,wmax*u/mx)
+        o.append(f'<text x="{x0}" y="{y+2.2}" font-size="2.5" fill="#b7cbe4" font-weight="bold">{html.escape(name)}</text>')
+        o.append(f'<rect x="{x0}" y="{y+3.4}" width="{dw:.1f}" height="3" rx="1.5" fill="#3f8fe6"/>')
+        o.append(f'<rect x="{x0}" y="{y+7.2}" width="{sw:.1f}" height="3" rx="1.5" fill="#22b8a2"/>')
+        if dw>sw+3:
+            o.append(f'<rect x="{x0+sw+1.2:.1f}" y="{y+7.2}" width="{dw-sw-1.2:.1f}" height="3" rx="1.5" fill="#f08a24" fill-opacity=".75"/>')
+    ly=y0+len(bars)*rh+1
     o.append(f'<rect x="18" y="{ly}" width="6" height="2.2" rx="1.1" fill="#3f8fe6"/><text x="26" y="{ly+2}" font-size="2.7" fill="#c3d6ea">What jobs ask for</text>')
     o.append(f'<rect x="64" y="{ly}" width="6" height="2.2" rx="1.1" fill="#22b8a2"/><text x="72" y="{ly+2}" font-size="2.7" fill="#c3d6ea">What free courses teach</text>')
     o.append(f'<rect x="120" y="{ly}" width="6" height="2.2" rx="1.1" fill="#f08a24"/><text x="128" y="{ly+2}" font-size="2.7" fill="#c3d6ea">The gap</text>')
-    o.append(f'<text x="18" y="{ly+8}" font-size="2.2" fill="#7f97b8">Schematic: demand against supply for the largest families, not to scale.</text>')
+    o.append(f'<text x="18" y="{ly+7}" font-size="2.2" fill="#7f97b8">Snapshot of the current run: the nine hard skills named most in postings, demand and supply on one scale.</text>')
     # pipeline strip
     py=262; steps=['Job APIs','Course catalogs','Warehouse','Quality gates','Dashboard']
     sw_=30; gp=6
