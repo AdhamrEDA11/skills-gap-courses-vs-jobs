@@ -8,6 +8,7 @@ on:
       - "docs/**/*.md"
       - "docs/assets/**"
       - "pipeline/build_docs.py"
+      - "pipeline/build_master.py"
       - "requirements.txt"
       - ".github/workflows/docs.yml"
 permissions:
@@ -32,6 +33,8 @@ jobs:
           pip install -r requirements.txt
       - name: Build every PDF
         run: python pipeline/build_docs.py --force
+      - name: Build the one-document master
+        run: python pipeline/build_master.py --force
       - name: Check that every document produced a PDF with pages
         run: |
           python - <<'PY'
@@ -48,6 +51,9 @@ jobs:
           bundle = root/'docs'/'pdf'/'Skills-Gap-Project-Docs.pdf'
           if not bundle.exists() or bundle.stat().st_size < 20000:
               bad.append(f'{bundle} missing or too small')
+          master = root/'docs'/'pdf'/'Analysis-and-Design.pdf'
+          if not master.exists() or master.stat().st_size < 20000:
+              bad.append(f'{master} missing or too small')
           print(f'{len(docs)} documents checked, bundle {bundle.stat().st_size // 1024 if bundle.exists() else 0} KB')
           if bad:
               print('\n'.join(bad)); sys.exit(1)
