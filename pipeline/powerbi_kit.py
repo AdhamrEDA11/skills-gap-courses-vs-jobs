@@ -213,7 +213,7 @@ def bullet(x, y, w, h, rows, title, note=None, maxv=None, lab_w=170, colors=(ACC
 def stacked100(x, y, w, h, rows, series, matrix, title, note=None, row_label_w=170):
     s = [card(x, y, w, h, title, note)]
     top = y + (66 if note else 52)
-    n = len(rows)
+    n = max(1, len(rows))
     bh = min(22, (y + h - 40 - top) / n - 7)
     avail = w - row_label_w - 30
     for i, lab in enumerate(rows):
