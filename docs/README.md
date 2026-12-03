@@ -30,7 +30,7 @@ The markdown is the source of truth. `pipeline/build_docs.py` reads it and write
 | 3 | Source register | Every job source and course catalog that was probed, what was found, the terms that apply, the decision, the rules the collectors follow. | [md](analysis-design/03_source_register.md) | [pdf](pdf/03_source_register.pdf) |
 | 4 | Dashboard pages | The eight pages: the question each answers, its visuals, the data behind it and the measures. | [md](analysis-design/04_dashboard_pages.md) | [pdf](pdf/04_dashboard_pages.pdf) |
 | 5 | Architecture | How data moves from the public sources to the site: stages, notebooks, quality gates, design decisions and risks. | [md](analysis-design/05_architecture.md) | [pdf](pdf/05_architecture.pdf) |
-| 6 | Data model | Tables, relationships, grain, keys, definitions and naming rules of the SQLite warehouse. | [md](analysis-design/06_data_model.md) | [pdf](pdf/06_data_model.pdf) |
+| 6 | Data model | Tables, relationships, grain, keys, definitions and naming rules of the SQL Server warehouse. | [md](analysis-design/06_data_model.md) | [pdf](pdf/06_data_model.pdf) |
 
 ## 3. Build phases
 

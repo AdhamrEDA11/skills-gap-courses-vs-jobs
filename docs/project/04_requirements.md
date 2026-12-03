@@ -59,7 +59,7 @@ Each requirement has an identifier, a statement that can be tested, the place in
 | NFR-05 | Never publish a partial or failing result | A failed gate raises and the run stops | `04_quality_gates.ipynb`. Checked by Every check passes; a forced failure stops before the site is written |
 | NFR-06 | Be idempotent within a day | A second run on the same day changes nothing | `already_refreshed()`. Checked by `test_same_day_guard`; `FORCE_REFRESH=1` overrides |
 | NFR-07 | Hold no personal data | Postings and catalog metadata only | The whole pipeline. Checked by No table has a candidate, applicant or contact field |
-| NFR-08 | Run without a server | SQLite files, standard library HTTP, no external service | `data/`, `requirements.txt`. Checked by The workflow runs on a stock runner |
+| NFR-08 | Run without a server of our own | SQL Server runs as a service container on the runner, the raw store is a SQLite file, no paid or external service | `data/`, `requirements.txt`. Checked by The workflow runs on a stock runner |
 | NFR-09 | Finish a full run in a bounded time | Bounded by rate-limited collection | `README.md`, the workflow timeout. Checked by The daily run completes inside the job limit |
 | NFR-10 | Keep the published surface derivable | Every PDF and page generated, no hand-edited output | `pipeline/build_docs.py`, `06_site_and_docs.ipynb`. Checked by The markdown is the source; CI rebuilds and diffs |
 | NFR-11 | Respect every source's terms | Blocked sources recorded, not bypassed; postings not republished | `03_source_register.md`, `.gitignore`. Checked by `git ls-files` shows no raw or job-level data file |

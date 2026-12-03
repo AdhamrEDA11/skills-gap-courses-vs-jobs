@@ -288,7 +288,7 @@ Empty titles are counted separately by gate R1 and are expected to be none. A ro
 | Not carried | Where it stops | Why |
 |---|---|---|
 | Posting description text | Stays in `stg_job`, never in a mart or an export | It is the source's text; the job APIs do not allow republishing it |
-| Posting-level rows | `data/raw.db`, `data/warehouse.db`, `stg_job.csv`, `fact_job_skill.csv`, `fact_daily_snapshot.csv`; the `job_country` bridge is never exported | Git-ignored or not exported, for the same reason; only aggregates are published |
+| Posting-level rows | `data/raw.db`, the SQL Server warehouse, `stg_job.csv`, `fact_job_skill.csv`, `fact_daily_snapshot.csv`; the `job_country` bridge is never exported | Git-ignored or not exported, for the same reason; only aggregates are published |
 | Company names | Stays in staging | Not needed for any published figure, and it keeps the published surface aggregate |
 | Course descriptions | Stays in `stg_course` | Used for skill matching only; the published page links to the course instead |
 | Fields a source states inconsistently | Dropped at the source, not filled in | A filled value would be an estimate; the column stays null and the count of non-null values is published |

@@ -18,9 +18,9 @@
 
 The raw, clean and warehouse pattern, applied to the whole job market. Each stage is one numbered notebook that owns its logic. A thin entry point, `pipeline/run.py`, runs the notebooks in order; the daily automation calls only that entry point.
 
-<img src="analysis-design/diagrams/07-deployment.png" alt="Deployment diagram: the runner, the two SQLite databases, the repository, GitHub Pages and the scheduler, and what runs where">
+<img src="analysis-design/diagrams/07-deployment.png" alt="Deployment diagram: the runner, the SQLite raw store and the SQL Server warehouse, the repository, GitHub Pages and the scheduler, and what runs where">
 
-<p class="cap">Where it runs. One runner holds the code and both SQLite files for the length of a run; the repository keeps the code, the site, the documents and the history; Pages serves the site. Nothing runs on a server the project owns.</p>
+<p class="cap">Where it runs. One runner holds the code and the raw SQLite file and a SQL Server service container for the length of a run; the repository keeps the code, the site, the documents and the history; Pages serves the site. Nothing runs on a server the project owns.</p>
 
 
 <div style="break-before:page"></div>
