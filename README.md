@@ -47,6 +47,20 @@ tests/                      test_pipeline.py
 ## Notebooks and automation
 The logic lives in the notebooks, one per stage, with markdown before each step and real outputs saved. `pipeline/run.py` executes them in order with nbclient (`python pipeline/run.py` for all, `python pipeline/run.py 3 5` for a range). The GitHub Actions workflow `daily.yml` runs that entry point every day at 01:17 UTC with no one at the keyboard, then the tests, then the document PDFs, then commits the refreshed notebooks, site, docs, exports and history, then `pages.yml` publishes `site/`. A failed quality gate raises inside notebook 04, and a failed model check (`pipeline/verify_model.py`, called at the end of notebook 05) raises there, so the run stops before anything is published.
 
+### How a run starts, and what covers it
+
+`daily.yml` asks for a run at 01:17 UTC, with two later attempts at 05:47 and 13:07 UTC. Each attempt exits early when
+the day is already in the history, so an extra start costs seconds and changes nothing. A run can also be started by
+hand from the Actions tab, with `force` set to refresh even when today is already loaded, or by any service that posts a
+`daily-refresh` repository dispatch with a token; that is the path an outside scheduler would use, and it is proven.
+After every run, whatever its result, the `notify` job posts the outcome to the n8n webhook held in the
+`N8N_WEBHOOK_URL` secret, and n8n sends one message to the phone.
+
+Honest status: GitHub has not fired a single cron in this repository since the workflow was added, so the scheduled path
+has never started a run by itself; the manual and dispatch paths have. The audit record in
+[`docs/audit/2026-12-03-full-audit.md`](docs/audit/2026-12-03-full-audit.md) holds the evidence and the options for a
+fallback scheduler.
+
 ## Run it
 ```
 pip install -r requirements.txt

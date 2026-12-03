@@ -91,5 +91,9 @@ The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint al
 | `daily.yml` | 01:17, 05:47 and 13:07 UTC | Runs stages 1 to 6 (including the model checks), the tests, the PDFs, then commits the refreshed notebooks, site, docs and history |
 | `docs.yml` | A push that touches `docs/` | Builds every PDF and fails if a document produces no pages |
 | `pages.yml` | A push to `site/` | Publishes the site folder to GitHub Pages |
+| `notify`, a job inside `daily.yml` | After every refresh, whatever its result | Posts the run result to the n8n webhook, which turns it into one message on the phone: the numbers on a green run, the run link on a failure, and one line when the run found today already refreshed |
 
-The two later daily attempts exist because a scheduled run can be dropped. Each one exits early when today is already in the history, so the cost of a fallback that is not needed is a few seconds. No credential is stored in the repository: the workflows use the built-in token to commit and deploy.
+The two later daily attempts exist because a scheduled run can be dropped. Each one exits early when today is already in the history, so the cost of a fallback that is not needed is a few seconds. The workflows use the built-in token to commit and deploy, so no login for git is stored anywhere. Three repository
+secrets exist and none of them is a login: `MSSQL_SA_PASSWORD` for the throwaway container, `N8N_WEBHOOK_URL` for
+the notification, and `NTFY_TOPIC` as a copy of the topic name. The topic itself never appears in the repository,
+the workflow files or the documents.

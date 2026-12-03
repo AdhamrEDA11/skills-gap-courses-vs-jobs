@@ -60,3 +60,12 @@ python pipeline/build_powerbi.py        # rebuild both Power BI PDFs, the seven 
 Two Power BI documents, both standalone and deliberately not in the bundle or the master. The build guide, [pdf/Power-BI-Dashboard.pdf](pdf/Power-BI-Dashboard.pdf), is the instruction set for rebuilding the seven-page report in Power BI Desktop: the design system, the model, every visual with the field in each well, the filters and the build order, with a full-page design of each page. Its source is [Power-BI-Dashboard.md](Power-BI-Dashboard.md) and the page designs are in `assets/powerbi/`. The measure library, [pdf/DAX-Measures.pdf](pdf/DAX-Measures.pdf), holds every measure as DAX in one query that can be run once in DAX query view and saved to a table named `Measures`; it is generated from `pipeline/measures_lib.py`, which also writes `dashboard/measures.dax`.
 
 `build_docs.py` refreshes the contents list between `<!-- toc -->` markers in each markdown file, then builds the PDFs from the same text, so the two cannot disagree. Every document opens with the same slim header and carries no contents box of its own; the only contents page is in the bundle and in the master. Figures are the draw.io set in `analysis-design/diagrams/` plus the SVGs in `assets/` (including the pipeline canvas, built by `pipeline/build_pipeline_canvas.py`) for the figures the set does not cover. The two generated documents (`phases/03_quality_gate_results.md`, `reference/data_dictionary.md`) are written by notebook 06 from the live warehouse; edit the notebook, not those files. `daily.yml` builds the PDFs after the tests on every refresh, so the committed PDFs match the committed markdown.
+
+## 6. Records
+
+Two documents record how the system was built and how it was checked. They are kept as markdown in the repository and are deliberately not in the bundle or the master: they are dated records, not parts of the reader's document, and adding them would change the page structure the master is built around.
+
+| Document | What it covers | Markdown |
+|---|---|---|
+| SQL Server warehouse, automation and notifications | What changed on 3 December and why, how the warehouse, the run and the notification chain work, the proof, the known limits and the housekeeping still open. | [md](sql-server-and-automation.md) |
+| Full audit, 3 December 2026 | Every check run against the repository, the data, the site, the documents and the automation, with the evidence for each and what was done about anything that failed. | [md](audit/2026-12-03-full-audit.md) |
