@@ -19,7 +19,7 @@
 
 One list of measures, written once and used three times: this document, the paste-ready `dashboard/measures.dax`, and the query in section 3. The list lives in `pipeline/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
 
-There are 103 measures, in 9 display folders that follow the seven pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
+There are 104 measures, in 9 display folders that follow the seven pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
 
 No measure contains a literal figure. Every number a measure returns comes from a column, from a threshold that the page states, or from another measure. That is what keeps the report honest when the pipeline reruns: nothing in the model is a number someone typed once.
 
@@ -76,18 +76,36 @@ ADDCOLUMNS (
     "Quarter", QUARTER ( [Date] ),
     "Month", MONTH ( [Date] ),
     "Month Name", FORMAT ( [Date], "MMMM" ),
+    "Month Year", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
     "Day Name", FORMAT ( [Date], "dddd" ),
-    "Day of Week", WEEKDAY ( [Date], 2 )
+    "Day of Week", WEEKDAY ( [Date], 2 ),
+    "Is Weekend", WEEKDAY ( [Date], 2 ) > 5
 )
 ```
 
-Seven columns, nothing else: `Date`, `Year`, `Quarter`, `Month` (the month number), `Month Name`, `Day Name` and `Day of Week` (the weekday number, Monday as one). The two name columns carry no sort key of their own. They are sorted by the number beside them, which is the reason those two numbers stay in the table.
+Nine columns, and each one is used by a page:
+
+| Column | What it is | Why it earns its place |
+|---|---|---|
+| `Date` | the day, one row each | the column the table is marked on and related by |
+| `Year` | the year number | the year comparison and the year to date figure |
+| `Quarter` | the quarter number | the quarter view on the trend page |
+| `Month` | the month number | sorts `Month Name`, and is the month comparison |
+| `Month Name` | January, February | the label a monthly axis reads best in |
+| `Month Year` | the first of the month, as a date | the label for a trend line: reads Dec 2026, sorts by itself |
+| `Day Name` | Monday, Tuesday | the weekday profile of the posting flow |
+| `Day of Week` | the weekday number, Monday as one | sorts `Day Name` |
+| `Is Weekend` | true on Saturday and Sunday | the filter behind the weekend share |
+
+`Month Year` is a date rather than text on purpose. It holds the first of the month and is displayed with a custom format, so it reads "Dec 2026" on an axis and still sorts in calendar order across years. A text label would sort alphabetically, and fixing that with a sort key would mean a tenth column for no gain.
+
+**Set the format.** Select `Month Year`, then Column tools, Format, Custom, and enter `mmm yyyy`. Nothing else about the column changes.
 
 **Mark it.** Select the table, then Table tools, Mark as date table, and choose `Date`. Until it is marked, the time intelligence functions do not resolve against it and quietly fall back to the hidden auto date tables that Power BI adds per column.
 
 **Relate it.** `Date[Date]` one-to-many to `stg_job[posted_at]` and to `skill_daily[run_date]`, single direction. Both columns arrive from the warehouse as text, so set their type to Date when you import them; a text date cannot be the many side of a date relationship.
 
-**Sort the names.** Two settings, both in Column tools, Sort by column: `Month Name` sorts by `Month`, and `Day Name` sorts by `Day of Week`. Without them a chart puts April first and Friday first.
+**Sort the names.** Two settings, both in Column tools, Sort by column: `Month Name` sorts by `Month`, and `Day Name` sorts by `Day of Week`. Without them a chart puts April first and Friday first. `Month Year` needs no setting: it is a date, so it sorts itself.
 
 ### 2.4 What is not published
 
@@ -414,6 +432,9 @@ DEFINE
     // 8 Time · Whether this month is ahead of the same month last year
     MEASURE 'Measures'[Postings Year on Year] =
         DIVIDE([Postings This Month] - [Postings Same Month Last Year], [Postings Same Month Last Year])
+    // 8 Time · How much of the flow lands on a Saturday or a Sunday
+    MEASURE 'Measures'[Weekend Share] =
+        DIVIDE(CALCULATE([Jobs], 'Date'[Is Weekend] = TRUE()), [Jobs])
     // 8 Time · Age of the newest posting in the sample
     MEASURE 'Measures'[Days Since Last Posting] =
         DATEDIFF(MAX(stg_job[posted_at]), TODAY(), DAY)
@@ -467,8 +488,8 @@ ROW(
     [Postings This Month], "Postings Last Month", [Postings Last Month],
     "Postings Month on Month", [Postings Month on Month], "Postings Year to Date",
     [Postings Year to Date], "Postings Same Month Last Year", [Postings Same Month Last Year],
-    "Postings Year on Year", [Postings Year on Year], "Days Since Last Posting",
-    [Days Since Last Posting]
+    "Postings Year on Year", [Postings Year on Year], "Weekend Share", [Weekend Share],
+    "Days Since Last Posting", [Days Since Last Posting]
 )
 ```
 
@@ -605,6 +626,7 @@ DATATABLE(
             { "Postings Year to Date", "8 Time", "#,##0", "Postings since the first of the year" },
             { "Postings Same Month Last Year", "8 Time", "#,##0", "Postings in the same month a year earlier" },
             { "Postings Year on Year", "8 Time", "+0.0%;-0.0%;0.0%", "Whether this month is ahead of the same month last year" },
+            { "Weekend Share", "8 Time", "0.0%", "How much of the flow lands on a Saturday or a Sunday" },
             { "Days Since Last Posting", "8 Time", "#,##0 "d"", "Age of the newest posting in the sample" }
     }
 )
@@ -768,6 +790,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Postings Year to Date` | `#,##0` | Postings since the first of the year |
 | `Postings Same Month Last Year` | `#,##0` | Postings in the same month a year earlier |
 | `Postings Year on Year` | `+0.0%;-0.0%;0.0%` | Whether this month is ahead of the same month last year |
+| `Weekend Share` | `0.0%` | How much of the flow lands on a Saturday or a Sunday |
 | `Days Since Last Posting` | `#,##0 "d"` | Age of the newest posting in the sample |
 
 ## 6. Spot checks

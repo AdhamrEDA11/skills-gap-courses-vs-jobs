@@ -478,8 +478,10 @@ ADDCOLUMNS (
     "Quarter", QUARTER ( [Date] ),
     "Month", MONTH ( [Date] ),
     "Month Name", FORMAT ( [Date], "MMMM" ),
+    "Month Year", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
     "Day Name", FORMAT ( [Date], "dddd" ),
-    "Day of Week", WEEKDAY ( [Date], 2 )
+    "Day of Week", WEEKDAY ( [Date], 2 ),
+    "Is Weekend", WEEKDAY ( [Date], 2 ) > 5
 )'''
 
 
@@ -599,10 +601,27 @@ def dax_markdown():
         a(line)
     a('```')
     a('')
-    a('Seven columns, nothing else: `Date`, `Year`, `Quarter`, `Month` (the month number), `Month Name`, '
-      '`Day Name` and `Day of Week` (the weekday number, Monday as one). The two name columns carry no sort '
-      'key of their own. They are sorted by the number beside them, which is the reason those two numbers stay '
-      'in the table.')
+    a('Nine columns, and each one is used by a page:')
+    a('')
+    a('| Column | What it is | Why it earns its place |')
+    a('|---|---|---|')
+    a('| `Date` | the day, one row each | the column the table is marked on and related by |')
+    a('| `Year` | the year number | the year comparison and the year to date figure |')
+    a('| `Quarter` | the quarter number | the quarter view on the trend page |')
+    a('| `Month` | the month number | sorts `Month Name`, and is the month comparison |')
+    a('| `Month Name` | January, February | the label a monthly axis reads best in |')
+    a('| `Month Year` | the first of the month, as a date | the label for a trend line: reads Dec 2026, sorts by itself |')
+    a('| `Day Name` | Monday, Tuesday | the weekday profile of the posting flow |')
+    a('| `Day of Week` | the weekday number, Monday as one | sorts `Day Name` |')
+    a('| `Is Weekend` | true on Saturday and Sunday | the filter behind the weekend share |')
+    a('')
+    a('`Month Year` is a date rather than text on purpose. It holds the first of the month and is displayed '
+      'with a custom format, so it reads "Dec 2026" on an axis and still sorts in calendar order across years. '
+      'A text label would sort alphabetically, and fixing that with a sort key would mean a tenth column for '
+      'no gain.')
+    a('')
+    a('**Set the format.** Select `Month Year`, then Column tools, Format, Custom, and enter `mmm yyyy`. '
+      'Nothing else about the column changes.')
     a('')
     a('**Mark it.** Select the table, then Table tools, Mark as date table, and choose `Date`. Until it is '
       'marked, the time intelligence functions do not resolve against it and quietly fall back to the hidden '
@@ -613,7 +632,8 @@ def dax_markdown():
       'them; a text date cannot be the many side of a date relationship.')
     a('')
     a('**Sort the names.** Two settings, both in Column tools, Sort by column: `Month Name` sorts by `Month`, '
-      'and `Day Name` sorts by `Day of Week`. Without them a chart puts April first and Friday first.')
+      'and `Day Name` sorts by `Day of Week`. Without them a chart puts April first and Friday first. '
+      '`Month Year` needs no setting: it is a date, so it sorts itself.')
     a('')
     a('### 2.4 What is not published')
     a('')

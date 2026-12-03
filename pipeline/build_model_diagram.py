@@ -59,15 +59,9 @@ def path(d, fill='none', stroke=None, sw=1.2):
 
 TABLES = {
     'Date': ('dim', 'calculated table, marked', [
-        ('Date', 'PK'), ('Year', ''), ('Quarter Number', ''), ('Quarter', ''), ('Year Quarter', ''),
-        ('Year Quarter Sort', 'sort'), ('Month Number', ''), ('Month', ''), ('Month Short', ''),
-        ('Year Month', ''), ('Year Month Sort', 'sort'), ('Month Year', ''), ('Day of Month', ''),
-        ('Day of Year', ''), ('Day Name', ''), ('Day Short', ''), ('Day of Week', ''),
-        ('Is Weekend', ''), ('Is Working Day', ''), ('Week of Year', ''), ('ISO Week', ''),
-        ('ISO Year', ''), ('Year Week', ''), ('Year Week Sort', 'sort'), ('Start of Week', ''),
-        ('Start of Month', ''), ('End of Month', ''), ('Start of Quarter', ''), ('End of Quarter', ''),
-        ('Start of Year', ''), ('End of Year', ''), ('Is Today', ''), ('Is Past', ''), ('Is Future', ''),
-        ('Day Offset', ''), ('Month Offset', '')], {'Date'}),
+        ('Date', 'PK'), ('Year', ''), ('Quarter', ''), ('Month', ''),
+        ('Month Name', ''), ('Month Year', ''), ('Day Name', ''), ('Day of Week', ''),
+        ('Is Weekend', '')], {'Date'}),
     'dim_source': ('dim', 'one row per source',
                    [('source', 'PK'), ('kind', ''), ('source_name', ''), ('source_url', ''),
                     ('license_terms', ''), ('access', '')], {'source'}),
@@ -120,17 +114,17 @@ TABLES = {
 }
 
 POS = {
-    'dim_source': (90, 210), 'skill_daily': (90, 440), 'Date': (90, 712),
+    'Date': (90, 210), 'dim_source': (90, 500), 'skill_daily': (90, 740),
     'stg_job': (560, 210), 'stg_course': (560, 900),
     'fact_job_skill': (1030, 430), 'fact_course_skill': (1030, 1120),
     'dim_skill': (1500, 760),
 }
-PANEL = [('mart_skill_gap', 1950, 350), ('mart_family_skill_gap', 1950, 700),
-         ('mart_family_summary', 1950, 1050),
-         ('fact_family_path', 2320, 350), ('gate_results', 2320, 700),
-         ('pipeline_run', 2320, 950)]
-W, H = 2760, 1660
-PX, PY, PW, PH = 1900, 240, 810, 1240
+PANEL = [('mart_skill_gap', 1950, 350), ('mart_family_skill_gap', 1950, 680),
+         ('mart_family_summary', 1950, 1010),
+         ('fact_family_path', 2320, 350), ('gate_results', 2320, 680),
+         ('pipeline_run', 2320, 880)]
+W, H = 2760, 1520
+PX, PY, PW, PH = 1900, 240, 810, 1020
 
 # (kind, from, from-col, to, to-col, lane)
 # lr: source right edge -> target left edge    rl: source left edge -> target right edge
@@ -138,7 +132,7 @@ PX, PY, PW, PH = 1900, 240, 810, 1240
 RELS = [
     ('lr', 'dim_source', 'source', 'stg_job', 'source', 60),
     ('lr', 'dim_source', 'source', 'stg_course', 'source', 30),
-    ('lr', 'Date', 'Date', 'stg_job', 'posted_at', 118),
+    ('lr', 'Date', 'Date', 'stg_job', 'posted_at', 88),
     ('ll', 'Date', 'Date', 'skill_daily', 'run_date', 0),
     ('lr', 'stg_job', 'job_key', 'fact_job_skill', 'job_key', 62),
     ('lr', 'stg_course', 'course_key', 'fact_course_skill', 'course_key', 62),
@@ -285,7 +279,7 @@ def build():
                           'reads them comes back blank.', size=11.5, fill=MUTE))
     s.append(text(90, fy + 22, 'Columns and keys taken from sql/schema and the headers in data/exports. '
                                'Date is built in DAX, marked as the date table, and filters posted_at and '
-                               'run_date; its sort keys (grey) exist only to order the month and day labels.',
+                               'run_date. Month Name sorts by Month, Day Name by Day of Week; Month Year is a date and sorts itself.',
                   size=11.5, fill=MUTE))
     s.append('</svg>')
     return ''.join(s)

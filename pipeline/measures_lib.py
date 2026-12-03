@@ -232,6 +232,8 @@ MEASURES = [
     ('Postings Year on Year', '8 Time', 'Whether this month is ahead of the same month last year',
      '+0.0%;-0.0%;0.0%',
      'DIVIDE([Postings This Month] - [Postings Same Month Last Year], [Postings Same Month Last Year])'),
+    ('Weekend Share', '8 Time', 'How much of the flow lands on a Saturday or a Sunday', '0.0%',
+     "DIVIDE(CALCULATE([Jobs], 'Date'[Is Weekend] = TRUE()), [Jobs])"),
     ('Days Since Last Posting', '8 Time', 'Age of the newest posting in the sample', '#,##0 "d"',
      'DATEDIFF(MAX(stg_job[posted_at]), TODAY(), DAY)'),
 ]

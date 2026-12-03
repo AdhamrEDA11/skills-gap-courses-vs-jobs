@@ -220,5 +220,7 @@ Postings Year to Date = CALCULATE([Jobs], DATESYTD('Date'[Date]))
 Postings Same Month Last Year = CALCULATE([Jobs], SAMEPERIODLASTYEAR('Date'[Date]))
 // Whether this month is ahead of the same month last year
 Postings Year on Year = DIVIDE([Postings This Month] - [Postings Same Month Last Year], [Postings Same Month Last Year])
+// How much of the flow lands on a Saturday or a Sunday
+Weekend Share = DIVIDE(CALCULATE([Jobs], 'Date'[Is Weekend] = TRUE()), [Jobs])
 // Age of the newest posting in the sample
 Days Since Last Posting = DATEDIFF(MAX(stg_job[posted_at]), TODAY(), DAY)
