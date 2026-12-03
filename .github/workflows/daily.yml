@@ -1,7 +1,9 @@
 name: daily-refresh
 on:
   schedule:
-    - cron: "17 1 * * *"
+    - cron: "17 1 * * *"   # primary
+    - cron: "47 5 * * *"   # fallback if the primary was dropped (exits early if today is already refreshed)
+    - cron: "7 13 * * *"   # second fallback
   workflow_dispatch:
   repository_dispatch:
     types: [daily-refresh]
@@ -15,6 +17,8 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    outputs:
+      skipped: ${{ steps.pipeline.outputs.skipped }}
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +43,7 @@ jobs:
           if git diff --cached --quiet; then echo "no changes"; else git commit -m "Daily refresh $(date -u +%F)"; git pull --rebase origin main; git push; fi
   deploy:
     needs: refresh
+    if: needs.refresh.outputs.skipped != 'true'
     uses: ./.github/workflows/pages.yml
     permissions:
       pages: write
