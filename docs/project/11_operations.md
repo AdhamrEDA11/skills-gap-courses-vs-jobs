@@ -1,0 +1,80 @@
+# Operations
+
+> How to run the project, what to check after a run, what fails and how to recover, and how to change a rule.
+
+<!-- toc -->
+**Contents**
+
+- [1. Commands](#1-commands)
+- [2. What a run does, in order](#2-what-a-run-does-in-order)
+- [3. After a run, check four things](#3-after-a-run-check-four-things)
+- [4. Failures and recovery](#4-failures-and-recovery)
+- [5. Changing a rule](#5-changing-a-rule)
+- [6. Automation](#6-automation)
+
+<!-- /toc -->
+
+## 1. Commands
+
+| Task | Command | What it does |
+|---|---|---|
+| Full run | `python pipeline/run.py` | Stages 1 to 6 in order, stopping on a failed gate |
+| Part of a run | `python pipeline/run.py 3 5` | Stages 3 to 5 only, against the existing warehouse |
+| Force a second run in a day | `FORCE_REFRESH=1 python pipeline/run.py` | Bypasses the same-day guard |
+| One source only | `SOURCES=arb,rema python pipeline/run.py 1` | Collects only the named collectors |
+| Tests | `python tests/test_pipeline.py` | Seven checks against the last warehouse |
+| Rebuild the PDFs | `python pipeline/build_docs.py --force` | Every document, from its markdown |
+| Rebuild the diagrams | `python pipeline/build_diagrams.py` | The eight SVGs in `docs/assets/` |
+
+The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint also needs the pango libraries, which the workflows install.
+
+## 2. What a run does, in order
+
+| Step | Effect | If it fails |
+|---|---|---|
+| 1 Collect | Writes raw responses to `data/raw.db`, one `pull_log` row per source | The source is recorded as an error and the run continues with the others |
+| 2 Clean and load | Rebuilds `data/warehouse.db` from scratch | The run stops: there is no warehouse to check |
+| 3 Skills | Writes `fact_job_skill` and `fact_course_skill` | The run stops |
+| 4 Gates | Writes `gate_results`, raises on the first failure | The run stops before anything is published |
+| 5 Marts | Writes the three marts and the learning paths | The run stops |
+| 6 Site and docs | Writes `site/`, `data/exports/`, the data dictionary | The site keeps its previous version, which is dated, so the staleness is visible |
+
+## 3. After a run, check four things
+
+| Check | Query or file | What good looks like |
+|---|---|---|
+| Every source reported | `select source, status, requests, records_raw, records_clean from pipeline_run where run_date = '<date>'` | One row per source, status ok, requests above zero |
+| Every gate passed | `select gate, scope, passed, detail from gate_results where passed = 0` | No rows |
+| The counts moved for a reason | `select count(*) from v_job_current` compared with the previous day | A change explained by a source, not by a rule change |
+| The history has one block per day | `select run_date, count(*) from fact_daily_snapshot group by 1` | 181 skills per day, one row each |
+
+## 4. Failures and recovery
+
+| Symptom | Likely cause | What to do |
+|---|---|---|
+| A source returns zero rows | API changed, or the endpoint is refusing | Read `pipeline_run.note`; check the source register for its terms; do not raise the request rate |
+| A run stops at gate G6 | Skill hit rate below 50% for one source | Inspect the source's description field; a markup change usually empties it |
+| A run stops at gate G7 | More than 25% of postings unclassified | A source changed its category labels; add a rule to `reference/role_families.csv` |
+| A run stops at gate G8 | Rows without source name or URL | A collector stopped writing the URL field; fix the collector, do not patch the rows |
+| The site shows an old date | Stage 6 did not finish, or the run was skipped by the guard | Rerun with `FORCE_REFRESH=1` after the cause is fixed |
+| A PDF is missing | `docs.yml` failed | Run `python pipeline/build_docs.py --force` and read the error; the check fails when a document produces no pages |
+
+## 5. Changing a rule
+
+| Change | Where | What to watch afterwards |
+|---|---|---|
+| Add or fix a skill | `reference/skill_dictionary.csv` | The hit-rate gate and the four negative tests in `test_skill_matching` |
+| Add a family rule | `reference/role_families.csv` | The unclassified share in `mart_family_summary`; a rule that is too broad moves volume between families |
+| Add a source | A collector in `notebooks/01_collect.ipynb`, a row in `dim_source`, a mapping in `02_clean_load.ipynb` | `03_source_register.md` and the terms decision first; gate G1 after |
+| Change a gate | `notebooks/04_quality_gates.ipynb` | The gate count in `03_quality_gate_results.md` is generated from the run, so it updates itself |
+| Change the document design | `docs/assets/docs.css` and `pipeline/build_docs.py` | Every PDF rebuilds; check a first page and a figure page before committing |
+
+## 6. Automation
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `daily.yml` | 01:17, 05:47 and 13:07 UTC | Runs stages 1 to 6, the tests, the PDFs, then commits the refreshed notebooks, site, docs and history |
+| `docs.yml` | A push that touches `docs/` | Builds every PDF and fails if a document produces no pages |
+| `pages.yml` | A push to `site/` | Publishes the site folder to GitHub Pages |
+
+The two later daily attempts exist because a scheduled run can be dropped. Each one exits early when today is already in the history, so the cost of a fallback that is not needed is a few seconds. No credential is stored in the repository: the workflows use the built-in token to commit and deploy.

@@ -30,6 +30,21 @@ DOCS=[  # (path under docs/, group)
  ('phases/03_quality_gate_results.md','phases'),
  ('reference/data_dictionary.md','reference'),
 ]
+# Documents built as their own PDFs but not yet part of the bundle. Each entry carries the kicker label
+# and accent colour the section uses, because these groups are not in GROUPS.
+STANDALONE=[
+ ('project/01_introduction.md','Project definition','#c97a10'),
+ ('project/02_scope.md','Project definition','#c97a10'),
+ ('project/03_stakeholders.md','Project definition','#c97a10'),
+ ('project/04_requirements.md','Project definition','#c97a10'),
+ ('project/05_methodology.md','Project definition','#c97a10'),
+ ('project/06_planning.md','Project definition','#c97a10'),
+ ('project/07_source_mapping.md','Project definition','#c97a10'),
+ ('project/08_kpis.md','Project definition','#c97a10'),
+ ('project/09_assumptions_limitations.md','Project definition','#c97a10'),
+ ('project/10_glossary.md','Project definition','#c97a10'),
+ ('project/11_operations.md','Project definition','#c97a10'),
+]
 TOC_RE=re.compile(r'<!-- toc -->.*?<!-- /toc -->',re.S)
 
 def gh_slug(t):
@@ -56,6 +71,7 @@ def keep_short_tables(html):
     run-log tables to the dense style so a 40-plus-row check table fits on one page.
     Tables in between are left to break, with the header row repeated."""
     html=re.sub(r'<!-- dense -->\s*<table>',lambda m:'<table class="dense">',html)
+    html=re.sub(r'<!-- widefirst -->\s*<table>',lambda m:'<table class="wf">',html)
     def mark(m):
         block=m.group(0); n=block.count('<tr')
         if n<=12: return block.replace('<table>','<table class="keep">',1)
@@ -69,8 +85,8 @@ def keep_short_tables(html):
 def to_html(body):
     md=markdown.Markdown(extensions=['tables','fenced_code','sane_lists','attr_list','toc'],extension_configs={'toc':{'permalink':False}})
     return keep_short_tables(md.convert(body)),[(t['id'],t['name']) for t in md.toc_tokens]
-def section(i,doc,path_key,number_label):
-    grp=doc['group']; label,color=GROUPS[grp]
+def section(i,doc,path_key,number_label,label=None,color=None):
+    if label is None: label,color=GROUPS[doc['group']]
     h,_toc=to_html(doc['body']); sid=f's{i}'
     h=re.sub(r'id="([^"]+)"',lambda m:f'id="{sid}-{m.group(1)}"',h)   # unique heading ids across the bundle
     kick=f'{label} &middot; {number_label}' if number_label else label
@@ -135,5 +151,17 @@ def main(force=False,diagrams=True):
             toc+=f'<a href="#s{i}">{html.escape(d["title"])}<small>{html.escape(d["purpose"])}</small></a>'
         toc+='</section>'
         HTML(string=page_html([s for _,s in sections],csss,allkw,cover+toc),base_url=str(DOCS_DIR)).write_pdf(bundle); built.append(bundle.name)
+    # standalone documents: same design, their own PDF, not in the bundle
+    for key,label,color in STANDALONE:
+        path=DOCS_DIR/key
+        if not path.exists(): print('missing',key); continue
+        text,title,purpose,body,heads=parse(path)
+        if refresh_md_toc(path,text,heads): changed_md.append(key)
+        d=dict(group='standalone',title=title,purpose=purpose,body=body,heads=heads,
+               hash=hashlib.sha256((body+title+purpose).encode()).hexdigest()[:12])
+        sec,pcss=section(0,d,key,number_label(key),label,color)
+        out=PDF_DIR/(Path(key).stem+'.pdf'); kw=f'src:{d["hash"]} style:{style_hash}'
+        if not force and out.exists() and kw.encode() in out.read_bytes(): continue
+        HTML(string=page_html([sec],[pcss],kw),base_url=str(DOCS_DIR)).write_pdf(out); built.append(out.name)
     print('markdown contents refreshed:',changed_md or 'none'); print('PDFs built:',built or 'none (up to date)')
 if __name__=='__main__': main('--force' in sys.argv,'--no-diagrams' not in sys.argv)

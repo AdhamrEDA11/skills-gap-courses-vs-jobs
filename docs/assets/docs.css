@@ -81,6 +81,7 @@ p.cap b,.cap b{color:var(--navy)}
 
 @page s0{@top-left{content:none;border:0}@top-right{content:none;border:0}}
 table.keep{break-inside:avoid}
+table.wf td:first-child,table.wf th:first-child{width:31%}
 table.dense{font-size:7pt}
 table.dense td{padding:.5mm 1.6mm}
 table.dense th{padding:.9mm 1.6mm}

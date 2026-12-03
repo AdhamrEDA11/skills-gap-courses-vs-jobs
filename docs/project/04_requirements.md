@@ -1,0 +1,70 @@
+# Requirements
+
+> What the system must do, what it must do well, and where each requirement is satisfied and checked.
+
+<!-- toc -->
+**Contents**
+
+- [1. How to read this document](#1-how-to-read-this-document)
+- [2. Functional requirements](#2-functional-requirements)
+- [3. Non-functional requirements](#3-non-functional-requirements)
+- [4. Traceability](#4-traceability)
+
+<!-- /toc -->
+
+## 1. How to read this document
+
+Each requirement has an identifier, a statement that can be tested, the place in the repository that satisfies it, and the check that proves it. A requirement with no check is a wish, so none are listed without one. The checks are the 46 gate results in `gate_results`, the seven tests in `tests/test_pipeline.py`, or a query that returns a known count.
+
+## 2. Functional requirements
+
+| ID | The system must | Where it is satisfied, and what checks it |
+|---|---|---|
+| FR-01 | Collect postings from five public job APIs, paged, with a delay between requests and a stop on HTTP 403 or 429 | `notebooks/01_collect.ipynb`. Checked by `pipeline_run` has a row per source with a status; gate G1 requires rows loaded above zero |
+| FR-02 | Collect free course metadata from four public catalogs | `01_collect.ipynb`, `02_clean_load.ipynb`. Checked by Gate G1 per course source |
+| FR-03 | Keep every raw response with the URL it came from and the run date | `raw` table in `data/raw.db`. Checked by Every staging row traces to a raw row through its source and source id |
+| FR-04 | Turn HTML descriptions into plain text | `txt()` in `02_clean_load.ipynb`. Checked by Descriptions in `stg_course` and `stg_job` carry no markup |
+| FR-05 | Keep the source name and source URL on every staging row | `stg_job`, `stg_course`. Checked by Gate G8, `test_every_row_has_source` |
+| FR-06 | Assign one role family to every posting, from 15 families | `classify()` in `02_clean_load.ipynb`. Checked by Gate G7, `test_every_job_has_one_family` |
+| FR-07 | Mark postings that are data roles by title | `role()` in `02_clean_load.ipynb`, `stg_job.data_role`. Checked by `is_data_job` counts appear in the family summary |
+| FR-08 | Detect the same posting on two sources by company and title | Duplicate block in `02_clean_load.ipynb`, `stg_job.is_duplicate`. Checked by Gate G3 on duplicate keys; `test_family_counts_add_up` |
+| FR-09 | Exclude duplicates and expired postings from current figures, keep them in staging | `v_job_current`, `stg_job.is_active`. Checked by Gate G4 on future dates; the current count is reproducible from the view |
+| FR-10 | Match skills on both sides against one dictionary of alias patterns | `notebooks/03_skills.ipynb`, `dim_skill`. Checked by Gate G6, `test_skill_matching` |
+| FR-11 | Build the skill gap, family summary, family skill gap and family path marts | `sql/marts/`, `notebooks/05_marts.ipynb`. Checked by Row counts per mart are recorded in the data dictionary |
+| FR-12 | Rank up to 12 courses per family by the number of new skills each adds | `fact_family_path`, 42 rows in the last run. Checked by Every family with courses has a path; steps start at 1 and are unbroken |
+| FR-13 | Write a daily snapshot and one history block per day | `fact_daily_snapshot`, `data/history/skill_daily.csv`. Checked by `test_history_has_one_block_per_day` |
+| FR-14 | Run 46 quality gates and stop the run before publication on any failure | `notebooks/04_quality_gates.ipynb`. Checked by Gate results table; `test_no_failed_gates` |
+| FR-15 | Publish 7 dashboard pages and a sources page, and build every PDF from markdown | `notebooks/06_site_and_docs.ipynb`, `pipeline/build_docs.py`. Checked by The site folder holds 9 pages; `docs.yml` fails if any document produces no PDF |
+| FR-16 | Export CSVs for Power BI, keeping job-level files out of the repository | `data/exports/`, `.gitignore`. Checked by `git ls-files data/exports` shows no job-level file |
+| FR-17 | Run the whole pipeline from one entry point, all stages or a range | `pipeline/run.py`. Checked by `python pipeline/run.py 3 5` runs stages 3 to 5 |
+| FR-18 | Skip a run when the history already holds today, with a documented override | `already_refreshed()` in `pipeline/run.py`. Checked by `test_same_day_guard` |
+| FR-19 | Record what each source returned and whether it failed | `pipeline_run`. Checked by 9 rows in the last run, one per source, with requests, raw records and clean rows |
+
+## 3. Non-functional requirements
+
+| ID | The system must | Target | Where it is satisfied, and what checks it |
+|---|---|---|---|
+| NFR-01 | Rebuild the warehouse from raw data in one command | Any machine with Python 3 and the 6 packages in `requirements.txt` | `pipeline/run.py`, SQL files under `sql/`. Checked by The daily workflow does it from a clean checkout |
+| NFR-02 | Carry provenance on every published row | 100% of staging rows | `stg_job`, `stg_course`. Checked by Gate G8: 0 rows without source name or URL |
+| NFR-03 | Keep classification rules as data, not code | 181 dictionary rows, 70 family rules in CSV | `reference/`. Checked by The files are the only place a rule lives; a change there changes the run |
+| NFR-04 | Collect politely | 1.5 to 2 s between requests, capped pages per source, named user agent, stop on 403 or 429 | `01_collect.ipynb`. Checked by `pipeline_run.requests` per source in the last run: 668 requests total |
+| NFR-05 | Never publish a partial or failing result | A failed gate raises and the run stops | `04_quality_gates.ipynb`. Checked by 46 of 46 checks passed; a forced failure stops before the site is written |
+| NFR-06 | Be idempotent within a day | A second run on the same day changes nothing | `already_refreshed()`. Checked by `test_same_day_guard`; `FORCE_REFRESH=1` overrides |
+| NFR-07 | Hold no personal data | Postings and catalog metadata only | The whole pipeline. Checked by No table has a candidate, applicant or contact field |
+| NFR-08 | Run without a server | SQLite files, standard library HTTP, no external service | `data/`, `requirements.txt`. Checked by The workflow runs on a stock runner |
+| NFR-09 | Finish a full run in a bounded time | 15 to 30 minutes, dominated by rate-limited collection | `README.md`, the workflow timeout. Checked by The daily run completes inside the job limit |
+| NFR-10 | Keep the published surface derivable | Every PDF and page generated, no hand-edited output | `pipeline/build_docs.py`, `06_site_and_docs.ipynb`. Checked by The markdown is the source; CI rebuilds and diffs |
+| NFR-11 | Respect every source's terms | Blocked sources recorded, not bypassed; postings not republished | `03_source_register.md`, `.gitignore`. Checked by `git ls-files` shows no raw or job-level data file |
+
+## 4. Traceability
+
+The chain from requirement to evidence, in the order a reviewer would walk it:
+
+| Layer | Where | What it proves |
+|---|---|---|
+| Requirement | This document | What was asked for |
+| Implementation | Notebook and SQL paths named in each row | Where it happens |
+| Gate or test | `gate_results`, `tests/test_pipeline.py` | That it happened in the last run |
+| Published figure | Site page or mart named in `04_dashboard_pages.md` | What a reader sees |
+
+A requirement whose gate passes but whose figure is absent is not satisfied; a figure whose gate is absent is not trusted. Both halves are checked in the last run: 46 of 46 gates passed, and every mart named above has rows.
