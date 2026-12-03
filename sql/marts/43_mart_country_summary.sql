@@ -4,13 +4,14 @@
 -- mart_country_coverage says how many there are and why. share_of_current is against all current postings, so the
 -- gap to 1 across the table is the excluded share.
 drop table if exists mart_country_summary;
-create table mart_country_summary as
+GO
 with t as (select count(*) n from v_job_current),
      r as (select count(*) n from v_job_current where country_iso2 is not null)
 select country_iso2, country, count(*) jobs,
        sum(case when country_method='named' then 1 else 0 end) named_jobs,
        sum(case when country_method='place' then 1 else 0 end) place_jobs,
-       round(1.0*count(*)/(select n from r),4) share_of_resolved,
-       round(1.0*count(*)/(select n from t),4) share_of_current
+       round(1e0*count(*)/nullif((select n from r),0),4) share_of_resolved,
+       round(1e0*count(*)/nullif((select n from t),0),4) share_of_current
+into mart_country_summary
 from v_job_current where country_iso2 is not null
-group by 1,2;
+group by country_iso2, country;

@@ -4,7 +4,7 @@ Every check has its own pass or fail and the numbers behind it. `run(conn)` retu
 prints the table, writes data/exports/model_verification.csv (aggregates only) and exits 1 if any check fails.
 Notebook 05 calls it after the marts are built, so a broken model stops the run before the site is published.
 """
-import sqlite3, sys, csv, re
+import sys, csv, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,7 +61,7 @@ def run(w, root=ROOT):
     chk('Job-country bridge', 'every listed or placed country is a dim_country row', n == 0, f'{n} unknown country codes')
     n = q1("select count(*) from job_country b join stg_job j on j.job_key=b.job_key where b.relation='listed' and j.country_iso2 is not null")
     chk('Job-country bridge', 'a posting is either placed (one named or place row) or listed (2+ rows), never both', n == 0, f'{n} listed rows on a placed posting')
-    n = q1("select count(*) from (select job_key,count(*) c,min(n_countries) a,max(n_countries) b from job_country where relation='listed' group by 1) where c<2 or c!=a or a!=b")
+    n = q1("select count(*) from (select job_key,count(*) c,min(n_countries) a,max(n_countries) b from job_country where relation='listed' group by job_key) x where x.c<2 or x.c!=x.a or x.a!=x.b")
     chk('Job-country bridge', 'a listed posting has as many rows as its n_countries, and at least 2', n == 0, f'{n} inconsistent lists')
     placed = q1("select count(*) from v_job_current where country_iso2 is not null")
     single = q1("select count(*) from job_country b join v_job_current j on j.job_key=b.job_key where b.relation in('named','place')")
@@ -78,7 +78,7 @@ def run(w, root=ROOT):
 
     # unique keys
     def uniq(group, tbl, cols, where=''):
-        n = q1(f"select count(*) from (select {cols} from {tbl} {where} group by {cols} having count(*)>1)")
+        n = q1(f"select count(*) from (select {cols} from {tbl} {where} group by {cols} having count(*)>1) x")
         t = q1(f"select count(*) from {tbl} {where}")
         chk(group, f'{tbl} is unique on ({cols})', n == 0, f'{n} repeated keys in {t:,} rows')
     G = 'Unique keys'
@@ -110,12 +110,12 @@ def run(w, root=ROOT):
     for t in ('mart_source_region', 'mart_source_family', 'mart_country_coverage'):
         n = q1(f"select count(*) from {t} where source not in (select source from dim_source where kind='job')")
         chk(G, f'{t}.source is a job source in dim_source', n == 0, f'{n} rows outside it')
-    n = q1("select count(*) from (select source from stg_job group by source having count(distinct source_kind)>1)")
+    n = q1("select count(*) from (select source from stg_job group by source having count(distinct source_kind)>1) x")
     chk(G, 'each job source has exactly one source_kind (board type) in stg_job; dim_source.kind is only job or course', n == 0, f'{n} sources with more than one board type')
     for t in ('mart_source_region', 'mart_source_family'):
         n = q1(f"select count(*) from {t} m where m.source_kind != (select min(source_kind) from stg_job j where j.source=m.source)")
         chk(G, f'{t}.source_kind equals the board type of the same source key in stg_job', n == 0, f'{n} of {q1(f"select count(*) from {t}")} rows differ')
-    n = q1("select count(*) from (select distinct role_family from mart_family_summary) where role_family not in (select role_family from stg_job)")
+    n = q1("select count(*) from (select distinct role_family from mart_family_summary) x where role_family not in (select role_family from stg_job)")
     n += q1("select count(*) from mart_family_skill_gap where role_family not in (select role_family from mart_family_summary)")
     n += q1("select count(*) from fact_family_path where role_family not in (select role_family from mart_family_summary)")
     chk(G, 'role_family labels in the marts and paths all exist in mart_family_summary (the family key is the rule name)', n == 0, f'{n} unknown families')
@@ -162,8 +162,10 @@ def write_csv(res, path):
             wr.writerow([g, n, 'pass' if ok else 'FAIL', d])
 
 
-def main(db=None):
-    w = sqlite3.connect(db or ROOT / 'data' / 'warehouse.db')
+def main():
+    sys.path.insert(0, str(ROOT / 'pipeline'))
+    import wh
+    w = wh.connect()
     res = run(w)
     for g, n, ok, d in res:
         print(('PASS' if ok else 'FAIL'), '|', g, '|', n, '|', d)
@@ -175,4 +177,4 @@ def main(db=None):
 
 
 if __name__ == '__main__':
-    sys.exit(1 if main(sys.argv[1] if len(sys.argv) > 1 else None) else 0)
+    sys.exit(1 if main() else 0)

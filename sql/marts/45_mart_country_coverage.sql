@@ -3,6 +3,7 @@
 -- country_method is named, place or unresolved; unresolved_reason says why a posting could not be placed.
 -- This is the table that states how much a country map leaves out.
 drop table if exists mart_country_coverage;
-create table mart_country_coverage as
+GO
 select source, country_method, coalesce(country_unresolved_reason,'') unresolved_reason, count(*) jobs
-from v_job_current group by 1,2,3;
+into mart_country_coverage
+from v_job_current group by source, country_method, coalesce(country_unresolved_reason,'');
