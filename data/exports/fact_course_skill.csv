@@ -2978,7 +2978,8 @@ ms_learn:learn.wwl.get-started-mongodb-api-azure-cosmos-db,45
 ms_learn:learn.wwl.describe-network-based-threats-mitigations,39
 ms_learn:learn.wwl.describe-network-based-threats-mitigations,54
 ms_learn:learn.devrel.understand-windows-server-service-accounts,140
-ms_learn:learn-wwl.preprocess-data-with-data-wrangler-microsoft-fabric,15
+ms_learn:learn-wwl.preprocess-data-with-data-wrangler-microsoft-fabric,2
+ms_learn:learn-wwl.preprocess-data-with-data-wrangler-microsoft-fabric,28
 ms_learn:learn-wwl.preprocess-data-with-data-wrangler-microsoft-fabric,65
 ms_learn:learn.wwl.plan-agile-github-projects-azure-boards,35
 ms_learn:learn.wwl.plan-agile-github-projects-azure-boards,39
@@ -3994,6 +3995,7 @@ ms_learn:learn.wwl.set-up-microsoft-defender-cloud,1
 ms_learn:learn.wwl.set-up-microsoft-defender-cloud,39
 ms_learn:learn.wwl.set-up-microsoft-defender-cloud,100
 ms_learn:learn.wwl.get-started-data-science-fabric,20
+ms_learn:learn.wwl.get-started-data-science-fabric,43
 ms_learn:learn.wwl.get-started-data-science-fabric,58
 ms_learn:learn.wwl.get-started-data-science-fabric,65
 ms_learn:learn.wwl.select-and-configure-compute,1
@@ -4930,6 +4932,8 @@ ms_learn:learn.wwl.manage-git-branches-workflows,35
 ms_learn:learn.wwl.manage-git-branches-workflows,39
 ms_learn:learn.wwl.fabric-transform-data-dataflows,65
 ms_learn:learn.wwl.fabric-transform-data-dataflows,66
+ms_learn:learn-wwl.explore-data-for-data-science-microsoft-fabric,14
+ms_learn:learn-wwl.explore-data-for-data-science-microsoft-fabric,42
 ms_learn:learn-wwl.explore-data-for-data-science-microsoft-fabric,58
 ms_learn:learn-wwl.explore-data-for-data-science-microsoft-fabric,65
 ms_learn:learn.dpu.facilitator-in-microsoft-teams,173

@@ -32,9 +32,9 @@ Gates are defined in `notebooks/04_quality_gates.ipynb`. Every gate passes on ev
 | G10 country resolved for >= 50% of current postings (sources with 30+ postings) | Country fields agree with the lookup, and most postings of each larger source resolve to one country | each source |
 | G11 employment type and work mode are in their closed sets | Employment type and work mode are in their closed sets, and the sources that publish an employment field state it | all |
 | G11 employment type stated for >= 20% of current postings (sources with 30+ postings) | Employment type and work mode are in their closed sets, and the sources that publish an employment field state it | each source |
-| G12 dim_country is complete and covers every resolved country | Every country has a continent and a name, and every resolved posting points at a row | all |
-| G12 job_country bridge keeps single-country postings once and lists only countries a posting names | Each resolved posting has exactly one bridge row, a listed posting has two or more, and no listed row sits on a resolved posting | all |
-| G12 dedup_key is set, unique among current postings, and every duplicate points at a kept posting | The key is never empty, no current posting repeats it, and each duplicate has a kept twin | all |
+| G12 dim_country is complete and covers every resolved country |  | all |
+| G12 job_country bridge keeps single-country postings once and lists only countries a posting names |  | all |
+| G12 dedup_key is set, unique among current postings, and every duplicate points at a kept posting |  | all |
 | R1 dropped rows with empty title | Rows with an empty title are dropped and recorded | all |
 
 ## 3. Sources in the run log
