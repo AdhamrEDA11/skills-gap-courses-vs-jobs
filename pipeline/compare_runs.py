@@ -63,5 +63,10 @@ for pa in sorted((A / 'site').glob('*.html')) + sorted((A / 'docs' / 'reference'
         la, lb = a.decode('utf-8', 'replace').splitlines(), b.decode('utf-8', 'replace').splitlines()
         d = [i for i in range(min(len(la), len(lb))) if la[i] != lb[i]]
         print(f'{pa.relative_to(A)}: DIFFERENT, {len(d)} changed lines of {len(la)} vs {len(lb)}')
-        for i in d[:3]: print('   baseline:', la[i][:200]); print('   branch  :', lb[i][:200])
+        for i in d[:3]:
+            x, y = la[i], lb[i]
+            k = next((j for j in range(min(len(x), len(y))) if x[j] != y[j]), min(len(x), len(y)))
+            print(f'   line {i + 1}, first difference at character {k}')
+            print('   baseline: ...' + x[max(0, k - 150):k + 250])
+            print('   branch  : ...' + y[max(0, k - 150):k + 250])
 print('RESULT:', 'identical' if not bad else f'{bad} files differ')
