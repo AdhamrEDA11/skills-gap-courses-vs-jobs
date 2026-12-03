@@ -52,40 +52,95 @@ def load(key):
     return dict(group='master',title=title,purpose=purpose,body=body,heads=heads,
                 hash=hashlib.sha256((body+title+purpose).encode()).hexdigest()[:12])
 
-# ---- the figures on the cover and the opening page -------------------------------------------
-# These are the numbers the document set describes: the run recorded in project/00_summary.md
-# (2026-12-02). data/exports is rewritten by every daily run and describes a later run, so it is
-# not read at build time. Refresh this block together with the markdown when the numbers move.
-RUN_DATE='2026-12-02'
-POSTINGS=10826
-COURSES=7997
-SKILLS=181; SKILLS_HARD=173; SKILLS_SOFT=8
-GATES=46; GATES_PASSED=46
-COMM_JOBS=2554; COMM_COURSES=41
-SALARY_PCT='26.6'
-FAMILIES=[('Software Development',1795),('Sales & Business Development',1264),('Marketing & Content',1192),
-          ('Data & AI',1064),('Hardware, Research & Engineering',999),('Other / unclassified',820),
-          ('Finance & Accounting',635),('Operations & Logistics',615),('People & HR',577),
-          ('Customer Support & Success',480),('Product & Project Management',344),('Design & Creative',330),
-          ('Healthcare',321),('Legal & Compliance',234),('Education',156)]
-PALETTE=['#12a38f','#1f6fd1','#7b4fc9','#f08a24','#2e9e5b','#c97a10']+['#a9b8cc']*9
-assert sum(v for _n,v in FAMILIES)==POSTINGS, 'family counts must add up to the posting total'
+# ---- headline figures for the cover and the opening page -------------------------------------
+# The master must describe the same run as the site, so the figures are read at build time: the
+# warehouse when it is there (daily.yml, right after the notebooks), else the committed exports,
+# whichever carries the later run date. SNAP below is only the last resort for a tree without
+# either. The hand-written prose in the markdown keeps its own dated numbers.
+SNAP=dict(source='snapshot (2026-12-02)',run_date='2026-12-02',postings=10826,courses=7997,
+          skills=181,hard=173,soft=8,gates=46,gates_passed=46,comm_jobs=2554,comm_courses=41,
+          families=[('Software Development',1795),('Sales & Business Development',1264),('Marketing & Content',1192),
+                    ('Data & AI',1064),('Hardware, Research & Engineering',999),('Other / unclassified',820),
+                    ('Finance & Accounting',635),('Operations & Logistics',615),('People & HR',577),
+                    ('Customer Support & Success',480),('Product & Project Management',344),('Design & Creative',330),
+                    ('Healthcare',321),('Legal & Compliance',234),('Education',156)])
+PALETTE=['#12a38f','#1f6fd1','#7b4fc9','#f08a24','#2e9e5b','#c97a10']
+
+def _from_warehouse():
+    import sqlite3
+    db=ROOT/'data'/'warehouse.db'
+    c=sqlite3.connect(f'file:{db}?mode=ro',uri=True)
+    q=lambda sql,*a:c.execute(sql,*a).fetchall()
+    run=max(r[0] for r in q('select run_date from gate_results'))
+    gates=q('select passed from gate_results where run_date=?',(run,))
+    fam=sorted(q('select role_family, all_jobs from mart_family_summary order by all_jobs desc'),key=lambda t:-t[1])
+    comm=q("select jobs, courses from mart_skill_gap where skill='Communication'")[0]
+    soft=q('select is_soft_skill, count(*) from dim_skill group by 1')
+    soft=dict(soft)
+    fig=dict(source='data/warehouse.db',run_date=run,families=fam,
+             postings=q('select count(*) from v_job_current')[0][0],
+             courses=q('select count(*) from stg_course')[0][0],
+             skills=sum(soft.values()),hard=soft.get(0,0),soft=soft.get(1,0),
+             gates=len(gates),gates_passed=sum(1 for g in gates if g[0]),
+             comm_jobs=comm[0],comm_courses=comm[1])
+    c.close(); return fig
+
+def _from_exports():
+    import csv
+    ex=ROOT/'data'/'exports'
+    def rows(name):
+        with open(ex/name,newline='',encoding='utf-8') as f: return list(csv.DictReader(f))
+    gates=rows('gate_results.csv')
+    run=max(g['run_date'] for g in gates); gates=[g for g in gates if g['run_date']==run]
+    fam=sorted(((r['role_family'],int(r['all_jobs'])) for r in rows('mart_family_summary.csv')),key=lambda t:-t[1])
+    comm=[r for r in rows('mart_skill_gap.csv') if r['skill']=='Communication'][0]
+    skills=rows('dim_skill.csv')
+    with open(ex/'stg_course.csv',encoding='utf-8') as f: courses=sum(1 for _ in f)-1
+    return dict(source='data/exports',run_date=run,families=fam,postings=sum(v for _n,v in fam),courses=courses,
+                skills=len(skills),hard=sum(1 for r in skills if r['is_soft_skill']!='1'),
+                soft=sum(1 for r in skills if r['is_soft_skill']=='1'),
+                gates=len(gates),gates_passed=sum(1 for g in gates if g['passed']=='1'),
+                comm_jobs=int(comm['jobs']),comm_courses=int(comm['courses']))
+
+def load_figures():
+    found=[]
+    for reader in (_from_warehouse,_from_exports):
+        try: found.append(reader())
+        except Exception as e: print(f'figures: {reader.__name__} unavailable ({e})')
+    if not found:
+        print(f'figures: no warehouse and no exports, using {SNAP["source"]}')
+        return dict(SNAP)
+    fig=max(found,key=lambda f:f['run_date'])
+    fam_total=sum(v for _n,v in fig['families'])
+    if fam_total!=fig['postings']:
+        print(f'figures: warning, families add to {fam_total:,} but there are {fig["postings"]:,} postings')
+    print(f'figures: {fig["source"]}, run {fig["run_date"]}, {fig["postings"]:,} postings, {len(fig["families"])} families')
+    return fig
+
+FIG=load_figures()
+
+WORDS={n:w for n,w in zip(range(1,21),'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split())}
+
+def word(n):
+    return WORDS.get(n,str(n))
 
 def pct(n,d,dp=1):
     return f'{100*n/d:.{dp}f}%'
 
 def donut(size=88):
+    fam=FIG['families']; total=sum(v for _n,v in fam) or 1
+    cols=PALETTE+['#a9b8cc']*len(fam)
     r=size/2-9; cx=size/2; cy=size/2; circ=2*math.pi*r
     out=[f'<svg width="{size}mm" height="{size}mm" viewBox="0 0 {size} {size}" xmlns="http://www.w3.org/2000/svg">']
     off=0
-    for i,(name,v) in enumerate(FAMILIES):
-        dash=v/POSTINGS*circ
-        out.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{PALETTE[i]}" stroke-width="13" '
+    for i,(name,v) in enumerate(fam):
+        dash=v/total*circ
+        out.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{cols[i]}" stroke-width="13" '
                    f'stroke-dasharray="{dash-0.7:.3f} {circ-dash+0.7:.3f}" stroke-dashoffset="{-off:.3f}" '
                    f'transform="rotate(-90 {cx} {cy})"/>')
         off+=dash
     out.append(f'<text x="{cx}" y="{cy-1}" text-anchor="middle" font-family="DejaVu Sans" font-size="11" '
-               f'font-weight="bold" fill="#0f2a4a">{POSTINGS:,}</text>')
+               f'font-weight="bold" fill="#0f2a4a">{FIG["postings"]:,}</text>')
     out.append(f'<text x="{cx}" y="{cy+5.6}" text-anchor="middle" font-family="DejaVu Sans" font-size="3.2" '
                'fill="#5b6b82" letter-spacing="0.5">CURRENT POSTINGS</text>')
     out.append('</svg>')
@@ -150,48 +205,55 @@ FRONT_CSS="""
 """
 
 def cover():
-    facts=(f'<div><b>{POSTINGS:,}</b><span>postings</span></div>'
-           f'<div><b>{COURSES:,}</b><span>courses</span></div>'
-           f'<div><b>{SKILLS}</b><span>skills</span></div>'
-           f'<div><b>{GATES_PASSED} of {GATES}</b><span>gates passed</span></div>')
+    f=FIG
+    facts=(f'<div><b>{f["postings"]:,}</b><span>postings</span></div>'
+           f'<div><b>{f["courses"]:,}</b><span>courses</span></div>'
+           f'<div><b>{f["skills"]}</b><span>skills</span></div>'
+           f'<div><b>{f["gates_passed"]} of {f["gates"]}</b><span>gates passed</span></div>')
     return ('<section class="cv"><div class="cvrule"></div>'
             '<div class="cvkick">Data analysis &middot; Adham Reda</div>'
             '<h1 class="cvt"><span>Skills</span><span class="cvg">Gap</span></h1>'
             '<div class="cvband"><b>Courses vs Jobs</b><p>What the market asks for, measured against what free '
-            f'courses teach. {POSTINGS:,} postings and {COURSES:,} courses, joined through one dictionary of {SKILLS} skills.</p></div>'
+            f'courses teach. {f["postings"]:,} postings and {f["courses"]:,} courses, joined through one dictionary of '
+            f'{f["skills"]} skills.</p></div>'
             f'<div class="cvfacts">{facts}</div>'
             '<p class="cvclose">The gap is not a shortage of courses. It is a mismatch: the skills named most often '
             'are the ones taught least.</p>'
             f'<div class="cvdonut">{donut()}</div>'
-            '<p class="cvcap">The market in fifteen role families. Each arc is one family&#39;s share of current postings; '
-            'the four largest take half of it.</p>'
+            f'<p class="cvcap">The market in {word(len(f["families"]))} role families. Each arc is one family&#39;s share of '
+            'current postings; the four largest take half of it.</p>'
             '<div class="cvfoot">adhamreda11.github.io/skills-gap-courses-vs-jobs'
             '<i>github.com/AdhamrEDA11/skills-gap-courses-vs-jobs</i></div></section>')
 
 def dashboard():
-    unclass=[v for n,v in FAMILIES if n.startswith('Other')][0]
+    f=FIG; fam=f['families']
+    unclass=next((v for n,v in fam if n.startswith('Other')),0)
+    top4=sum(v for _n,v in fam[:4])
     return ('<section class="db"><div class="dbtop">'
             '<div class="dbkick">Skills gap: courses vs jobs &middot; project summary</div>'
             '<h1 class="dbh1">What the market asks for, against what free courses teach<span>.</span></h1>'
             '<p class="dblede">One pipeline, run daily: five job APIs and four free catalogs, cleaned into a warehouse, '
-            f'matched through one dictionary of {SKILLS} skills, checked by {GATES} gates, and published as a site and a '
-            'document set where every number keeps its source and URL.</p></div>'
+            f'matched through one dictionary of {f["skills"]} skills, checked by {f["gates"]} gates, and published as a site '
+            'and a document set where every number keeps its source and URL.</p></div>'
             '<table class="dbk"><tr>'
-            f'<td><b>{POSTINGS:,}</b><span>current postings</span><i>5 public job APIs</i></td>'
-            f'<td><b>{COURSES:,}</b><span>free courses</span><i>4 public catalogs</i></td>'
-            f'<td><b>{SKILLS}</b><span>skills, one dictionary</span><i>{SKILLS_HARD} hard, {SKILLS_SOFT} soft</i></td>'
-            f'<td><b>{GATES_PASSED} of {GATES}</b><span>gates, all passed</span><i>a failure stops the run</i></td>'
+            f'<td><b>{f["postings"]:,}</b><span>current postings</span><i>5 public job APIs</i></td>'
+            f'<td><b>{f["courses"]:,}</b><span>free courses</span><i>4 public catalogs</i></td>'
+            f'<td><b>{f["skills"]}</b><span>skills, one dictionary</span><i>{f["hard"]} hard, {f["soft"]} soft</i></td>'
+            f'<td><b>{f["gates_passed"]} of {f["gates"]}</b><span>gates, all passed</span><i>a failure stops the run</i></td>'
             '</tr></table>'
             '<div class="dbfig"><img src="analysis-design/diagrams/02-dfd-level-1.png" '
             'alt="Data flow diagram, level 1: six processes, the stores each one writes, and the flows between them"></div>'
             '<table class="dbf"><tr>'
-            f'<td><b>{pct(COMM_JOBS,POSTINGS)}</b><p>of postings name Communication; {COMM_COURSES} of {COURSES:,} courses teach it.</p></td>'
-            f'<td><b>{100-100*unclass/POSTINGS:.1f}%</b><p>of postings sit inside the 15 role families; '
-            f'{pct(unclass,POSTINGS,2)} stay unclassified.</p></td>'
-            f'<td><b>{SALARY_PCT}%</b><p>of postings state a salary. None is converted between currencies.</p></td>'
+            f'<td><b>{pct(f["comm_jobs"],f["postings"])}</b><p>of postings name Communication; '
+            f'{f["comm_courses"]} of {f["courses"]:,} courses teach it.</p></td>'
+            f'<td><b>{100-100*unclass/f["postings"]:.1f}%</b><p>of postings sit inside the {word(len(fam))} role families; '
+            f'{pct(unclass,f["postings"],2)} stay unclassified.</p></td>'
+            f'<td><b>{pct(top4,f["postings"])}</b><p>of postings sit in the four largest families; the other '
+            f'{word(len(fam)-4)} share the rest.</p></td>'
             '</tr></table>'
-            f'<div class="dbfoot">Run of {RUN_DATE} &middot; {POSTINGS:,} postings, {COURSES:,} courses, {SKILLS} skills, '
-            f'{GATES_PASSED} of {GATES} gates passed<i>adhamreda11.github.io/skills-gap-courses-vs-jobs</i></div></section>')
+            f'<div class="dbfoot">Run of {f["run_date"]} &middot; {f["postings"]:,} postings, {f["courses"]:,} courses, '
+            f'{f["skills"]} skills, {f["gates_passed"]} of {f["gates"]} gates passed'
+            '<i>adhamreda11.github.io/skills-gap-courses-vs-jobs</i></div></section>')
 
 def divider(i,label,color,desc,keys,first,last):
     return (f'<section class="partdiv" style="--accent:{color}"><div class="pnum">Part {i}</div>'

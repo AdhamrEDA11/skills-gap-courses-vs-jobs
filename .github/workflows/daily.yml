@@ -5,6 +5,11 @@ on:
     - cron: "47 5 * * *"   # fallback if the primary was dropped (exits early if today is already refreshed)
     - cron: "7 13 * * *"   # second fallback
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Refresh even if today is already loaded (sets FORCE_REFRESH=1)"
+        type: boolean
+        default: false
   repository_dispatch:
     types: [daily-refresh]
 permissions:
@@ -30,6 +35,8 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run notebooks 01 to 06 (collect, clean, skills, gates, marts, site); exits early if today is already refreshed
         id: pipeline
+        env:
+          FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '' }}
         run: python pipeline/run.py 1 6
       - name: Tests
         if: steps.pipeline.outputs.skipped != 'true'
