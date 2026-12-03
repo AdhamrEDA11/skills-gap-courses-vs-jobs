@@ -45,6 +45,30 @@ def test_history_has_one_block_per_day():
     per=collections.Counter((r['run_date'],r['skill']) for r in rows)
     assert max(per.values())==1,'duplicate history rows for one day and skill'
 
+# ---- the pull notice: a short pull is stated on the pages, never hidden ----
+import notices
+def test_pull_notice_text():
+    names={'himalayas':'Himalayas','arbeitnow':'Arbeitnow'}
+    assert notices.pull_notice([('himalayas','ok,ok'),('arbeitnow','ok')],names)==''
+    assert notices.pull_notice([('himalayas','not collected today')],names)==''
+    part=notices.pull_notice([('himalayas','ok,partial:429')],names)
+    assert 'Partial pull' in part and 'Himalayas' in part and '429' in part and 'blocked' in part
+    assert 'estimated' in part
+    err=notices.pull_notice([('himalayas','error')],names)
+    assert 'Pull failed' in err and 'Partial pull' not in err
+    both=notices.pull_notice([('himalayas','partial:403'),('arbeitnow','error')],names)
+    assert 'Partial pull' in both and 'Pull failed' in both and '403' in both
+def test_site_states_a_short_pull():
+    rows=w.execute("select source,status from pipeline_run where run_date=(select max(run_date) from pipeline_run)").fetchall()
+    short=[s for s,st in rows if 'partial' in (st or '') or 'error' in (st or '')]
+    if not short:return                     # a complete run has nothing to state
+    names={r[0]:r[1] for r in w.execute("select source,source_name from dim_source").fetchall()}
+    for p in sorted((ROOT/'site').glob('*.html')):
+        h=p.read_text(encoding='utf-8')
+        assert 'class="blocked"' in h,p.name
+        for s in short:
+            assert names.get(s,s) in h,(p.name,s)
+
 # ---- country resolution (pipeline/geo.py and the lookups in reference/) ----
 import sys
 sys.path.insert(0,str(ROOT/'pipeline'))

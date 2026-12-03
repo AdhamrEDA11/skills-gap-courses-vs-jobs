@@ -27,7 +27,7 @@ Live requests to every candidate and its terms page. The result is in the source
 
 - One function per source, 1.5 to 2 s between requests, resumable (a URL already stored today is not fetched again).
 - Raw JSON is stored verbatim in `data/raw.db` with the URL and fetch time, and a `pull_log` row per run.
-- Eight job sources: five boards and the Greenhouse, Lever and Ashby feeds of a curated employer list. A source that answers HTTP 403 or 429 is stopped for the run and shown as failed on the site.
+- Eight job sources: five boards and the Greenhouse, Lever and Ashby feeds of a curated employer list. A source that answers HTTP 403 or 429 is stopped for the run, recorded as `partial` with the code, and stated in a notice on every site page.
 - Himalayas is read two ways: the unfiltered feed (hiring volume) and family queries of several pages each (skills only).
 - Remotive is called once a day and returns a small free feed.
 

@@ -60,7 +60,7 @@ Checked from live requests and the sources' own terms. **Allowed** means a publi
 
 ## 4. Rules the collectors follow
 
-- One identifying User-Agent, at least 1.5 s between requests to the same host, stop on 403 or 429.
+- One identifying User-Agent, at least 1.5 s between requests to the same host, stop on 403 or 429 and record the stop as `partial` with its code, which the site states in a notice on every page.
 - Remotive at most once a day. Himalayas well under its limits. Raw responses are stored verbatim.
 - Every row keeps `source`, `source_url` and `collected_at`. The site credits each job source with its link.
 - Postings not seen in a run are marked inactive (the Himalayas terms ask for this).

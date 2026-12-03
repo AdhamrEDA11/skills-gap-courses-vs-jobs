@@ -93,7 +93,7 @@ pipeline_run,source,Source id.
 pipeline_run,requests,API requests made in the run.
 pipeline_run,records_raw,Records returned by the source.
 pipeline_run,records_clean,Rows loaded into staging.
-pipeline_run,status,Pull status from the collection log.
+pipeline_run,status,Pull status from the collection log: ok, partial:403 or partial:429 when the source stopped partway through the run, or error when it returned no rows.
 mart_skill_gap,skill_id,Skill key.
 mart_skill_gap,skill,Skill name.
 mart_skill_gap,family,Skill family.
