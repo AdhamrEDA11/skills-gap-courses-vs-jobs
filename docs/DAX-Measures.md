@@ -19,7 +19,7 @@
 
 One list of measures, written once and used three times: this document, the paste-ready `dashboard/measures.dax`, and the query in section 3. The list lives in `pipeline/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
 
-There are 107 measures, in 9 display folders that follow the seven pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
+There are 103 measures, in 9 display folders that follow the seven pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
 
 No measure contains a literal figure. Every number a measure returns comes from a column, from a threshold that the page states, or from another measure. That is what keeps the report honest when the pipeline reruns: nothing in the model is a number someone typed once.
 
@@ -63,7 +63,7 @@ The marts and the operations tables stay stand-alone. They are already aggregate
 
 ### 2.3 The date table
 
-One date table serves the whole report. It is a calculated table, so it is rebuilt with the model and cannot drift from the facts, and it covers whole years: every date from the first of January of the earliest posting year to the last of December of the latest. Whole years, no gaps and one row per date are the conditions a date table has to meet before Power BI will treat it as one.
+One date table serves the whole report. It is a calculated table, so it is rebuilt with the model and cannot drift from the facts, and it spans whole years: every date from the first of January of the earliest posting year to the last of December of the latest. Whole years, no gaps and one row per date are the conditions Power BI checks before it will treat a table as a date table.
 
 ```dax
 Date =
@@ -73,68 +73,21 @@ RETURN
 ADDCOLUMNS (
     CALENDAR ( FirstDate, LastDate ),
     "Year", YEAR ( [Date] ),
-    "Quarter Number", QUARTER ( [Date] ),
-    "Quarter", "Q" & QUARTER ( [Date] ),
-    "Year Quarter", YEAR ( [Date] ) & " Q" & QUARTER ( [Date] ),
-    "Year Quarter Sort", YEAR ( [Date] ) * 10 + QUARTER ( [Date] ),
-    "Month Number", MONTH ( [Date] ),
-    "Month", FORMAT ( [Date], "MMMM" ),
-    "Month Short", FORMAT ( [Date], "MMM" ),
-    "Year Month", FORMAT ( [Date], "yyyy-MM" ),
-    "Year Month Sort", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
-    "Month Year", FORMAT ( [Date], "MMM yyyy" ),
-    "Day of Month", DAY ( [Date] ),
-    "Day of Year", DATEDIFF ( DATE ( YEAR ( [Date] ), 1, 1 ), [Date], DAY ) + 1,
+    "Quarter", QUARTER ( [Date] ),
+    "Month", MONTH ( [Date] ),
+    "Month Name", FORMAT ( [Date], "MMMM" ),
     "Day Name", FORMAT ( [Date], "dddd" ),
-    "Day Short", FORMAT ( [Date], "ddd" ),
-    "Day of Week", WEEKDAY ( [Date], 2 ),
-    "Is Weekend", WEEKDAY ( [Date], 2 ) > 5,
-    "Is Working Day", WEEKDAY ( [Date], 2 ) <= 5,
-    "Week of Year", WEEKNUM ( [Date], 2 ),
-    "ISO Week", WEEKNUM ( [Date], 21 ),
-    "ISO Year", YEAR ( [Date] - WEEKDAY ( [Date], 2 ) + 4 ),
-    "Year Week", YEAR ( [Date] - WEEKDAY ( [Date], 2 ) + 4 ) & "-W" & FORMAT ( WEEKNUM ( [Date], 21 ), "00" ),
-    "Year Week Sort", YEAR ( [Date] - WEEKDAY ( [Date], 2 ) + 4 ) * 100 + WEEKNUM ( [Date], 21 ),
-    "Start of Week", [Date] - WEEKDAY ( [Date], 2 ) + 1,
-    "Start of Month", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
-    "End of Month", EOMONTH ( [Date], 0 ),
-    "Start of Quarter", DATE ( YEAR ( [Date] ), ( QUARTER ( [Date] ) - 1 ) * 3 + 1, 1 ),
-    "End of Quarter", EOMONTH ( DATE ( YEAR ( [Date] ), QUARTER ( [Date] ) * 3, 1 ), 0 ),
-    "Start of Year", DATE ( YEAR ( [Date] ), 1, 1 ),
-    "End of Year", DATE ( YEAR ( [Date] ), 12, 31 ),
-    "Is Today", [Date] = TODAY (),
-    "Is Past", [Date] < TODAY (),
-    "Is Future", [Date] > TODAY (),
-    "Day Offset", DATEDIFF ( TODAY (), [Date], DAY ),
-    "Month Offset", DATEDIFF ( TODAY (), [Date], MONTH )
+    "Day of Week", WEEKDAY ( [Date], 2 )
 )
 ```
+
+Seven columns, nothing else: `Date`, `Year`, `Quarter`, `Month` (the month number), `Month Name`, `Day Name` and `Day of Week` (the weekday number, Monday as one). The two name columns carry no sort key of their own. They are sorted by the number beside them, which is the reason those two numbers stay in the table.
 
 **Mark it.** Select the table, then Table tools, Mark as date table, and choose `Date`. Until it is marked, the time intelligence functions do not resolve against it and quietly fall back to the hidden auto date tables that Power BI adds per column.
 
 **Relate it.** `Date[Date]` one-to-many to `stg_job[posted_at]` and to `skill_daily[run_date]`, single direction. Both columns arrive from the warehouse as text, so set their type to Date when you import them; a text date cannot be the many side of a date relationship.
 
-**Sort the names.** A text column sorts alphabetically, so April would come before January. Each label below is set in Column tools, Sort by column:
-
-| Column | Sort by | Why |
-|---|---|---|
-| `Month` | `Month Number` | January first, not April |
-| `Month Short` | `Month Number` | the same order in an axis |
-| `Year Month` | `Year Month Sort` | runs across years, so a month number alone would repeat |
-| `Month Year` | `Year Month Sort` | the label that reads best on a card |
-| `Quarter` | `Quarter Number` | Q1 to Q4 |
-| `Year Quarter` | `Year Quarter Sort` | quarters across years |
-| `Day Name` | `Day of Week` | Monday first |
-| `Day Short` | `Day of Week` | the same order in a narrow column |
-| `Year Week` | `Year Week Sort` | ISO week across years |
-
-**Hide the sort keys.** `Year Month Sort`, `Year Quarter Sort` and `Year Week Sort` exist only to sort the labels above them. Hide them so the field list stays readable, and leave the visible labels as the only month and day columns anyone can drag.
-
-**Two things the columns are for.** `Is Working Day` and `Is Weekend` turn the weekend question into a filter instead of an assumption, which is what `Postings per Working Day` and `Weekend Share` read. `Day Offset` and `Month Offset` give a relative window without a hard-coded range: a page can show a rolling window by filtering the offset, and that window moves with the calendar rather than with the day someone edited a visual.
-
-**The today columns are as fresh as the refresh.** `Is Today`, `Is Past`, `Is Future`, `Day Offset` and `Month Offset` are computed when the model refreshes, not when a page is opened. A report left open past midnight keeps yesterday as today until the next refresh, which matters for a card that says "today" and for a rolling window measured from it.
-
-**ISO week, not calendar week.** `Week of Year` counts weeks from 1 January in the Monday-first convention; `ISO Week` follows ISO 8601, where the week belongs to the year that holds its Thursday. They disagree at a year boundary, so `Year Week` pairs the ISO week with the ISO year rather than the calendar year, which is what keeps a week label from repeating.
+**Sort the names.** Two settings, both in Column tools, Sort by column: `Month Name` sorts by `Month`, and `Day Name` sorts by `Day of Week`. Without them a chart puts April first and Friday first.
 
 ### 2.4 What is not published
 
@@ -461,18 +414,6 @@ DEFINE
     // 8 Time · Whether this month is ahead of the same month last year
     MEASURE 'Measures'[Postings Year on Year] =
         DIVIDE([Postings This Month] - [Postings Same Month Last Year], [Postings Same Month Last Year])
-    // 8 Time · Weekdays the selected period covers
-    MEASURE 'Measures'[Working Days in Period] =
-        CALCULATE(COUNTROWS('Date'), 'Date'[Is Working Day] = TRUE())
-    // 8 Time · Daily posting rate with the weekend taken out
-    MEASURE 'Measures'[Postings per Working Day] =
-        DIVIDE([Jobs], [Working Days in Period])
-    // 8 Time · How much of the flow lands on a Saturday or a Sunday
-    MEASURE 'Measures'[Weekend Share] =
-        DIVIDE(CALCULATE([Jobs], 'Date'[Is Weekend] = TRUE()), [Jobs])
-    // 8 Time · Days in the period that carried at least one posting
-    MEASURE 'Measures'[Active Posting Days] =
-        COUNTROWS(FILTER(VALUES('Date'[Date]), [Jobs] > 0))
     // 8 Time · Age of the newest posting in the sample
     MEASURE 'Measures'[Days Since Last Posting] =
         DATEDIFF(MAX(stg_job[posted_at]), TODAY(), DAY)
@@ -526,10 +467,8 @@ ROW(
     [Postings This Month], "Postings Last Month", [Postings Last Month],
     "Postings Month on Month", [Postings Month on Month], "Postings Year to Date",
     [Postings Year to Date], "Postings Same Month Last Year", [Postings Same Month Last Year],
-    "Postings Year on Year", [Postings Year on Year], "Working Days in Period",
-    [Working Days in Period], "Postings per Working Day", [Postings per Working Day],
-    "Weekend Share", [Weekend Share], "Active Posting Days", [Active Posting Days],
-    "Days Since Last Posting", [Days Since Last Posting]
+    "Postings Year on Year", [Postings Year on Year], "Days Since Last Posting",
+    [Days Since Last Posting]
 )
 ```
 
@@ -666,10 +605,6 @@ DATATABLE(
             { "Postings Year to Date", "8 Time", "#,##0", "Postings since the first of the year" },
             { "Postings Same Month Last Year", "8 Time", "#,##0", "Postings in the same month a year earlier" },
             { "Postings Year on Year", "8 Time", "+0.0%;-0.0%;0.0%", "Whether this month is ahead of the same month last year" },
-            { "Working Days in Period", "8 Time", "#,##0", "Weekdays the selected period covers" },
-            { "Postings per Working Day", "8 Time", "#,##0.0", "Daily posting rate with the weekend taken out" },
-            { "Weekend Share", "8 Time", "0.0%", "How much of the flow lands on a Saturday or a Sunday" },
-            { "Active Posting Days", "8 Time", "#,##0", "Days in the period that carried at least one posting" },
             { "Days Since Last Posting", "8 Time", "#,##0 "d"", "Age of the newest posting in the sample" }
     }
 )
@@ -833,10 +768,6 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Postings Year to Date` | `#,##0` | Postings since the first of the year |
 | `Postings Same Month Last Year` | `#,##0` | Postings in the same month a year earlier |
 | `Postings Year on Year` | `+0.0%;-0.0%;0.0%` | Whether this month is ahead of the same month last year |
-| `Working Days in Period` | `#,##0` | Weekdays the selected period covers |
-| `Postings per Working Day` | `#,##0.0` | Daily posting rate with the weekend taken out |
-| `Weekend Share` | `0.0%` | How much of the flow lands on a Saturday or a Sunday |
-| `Active Posting Days` | `#,##0` | Days in the period that carried at least one posting |
 | `Days Since Last Posting` | `#,##0 "d"` | Age of the newest posting in the sample |
 
 ## 6. Spot checks
