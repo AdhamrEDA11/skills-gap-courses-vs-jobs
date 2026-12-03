@@ -1,104 +1,105 @@
 country_iso2,country,jobs,named_jobs,place_jobs,share_of_resolved,share_of_current
-AD,Andorra,1,1,0,0.0,0.0
-AE,United Arab Emirates,46,43,3,0.0022,0.0019
-AL,Albania,2,2,0,0.0001,0.0001
-AM,Armenia,2,2,0,0.0001,0.0001
-AR,Argentina,63,63,0,0.003,0.0026
-AT,Austria,17,17,0,0.0008,0.0007
-AU,Australia,257,208,49,0.0123,0.0105
-BD,Bangladesh,4,4,0,0.0002,0.0002
-BE,Belgium,30,27,3,0.0014,0.0012
-BG,Bulgaria,25,25,0,0.0012,0.001
-BR,Brazil,518,484,34,0.0249,0.0213
-BZ,Belize,1,1,0,0.0,0.0
-CA,Canada,879,754,125,0.0422,0.0361
-CH,Switzerland,545,136,409,0.0262,0.0224
-CL,Chile,16,16,0,0.0008,0.0007
-CN,China,57,57,0,0.0027,0.0023
-CO,Colombia,92,92,0,0.0044,0.0038
-CR,Costa Rica,18,18,0,0.0009,0.0007
-CY,Cyprus,9,9,0,0.0004,0.0004
-CZ,Czechia,10,8,2,0.0005,0.0004
-DE,Germany,2473,756,1717,0.1188,0.1015
-DK,Denmark,32,32,0,0.0015,0.0013
-DO,Dominican Republic,4,4,0,0.0002,0.0002
-DZ,Algeria,2,2,0,0.0001,0.0001
-EC,Ecuador,9,9,0,0.0004,0.0004
-EE,Estonia,7,7,0,0.0003,0.0003
-EG,Egypt,19,16,3,0.0009,0.0008
-ES,Spain,221,192,29,0.0106,0.0091
-ET,Ethiopia,1,1,0,0.0,0.0
-FI,Finland,9,9,0,0.0004,0.0004
-FR,France,745,405,340,0.0358,0.0306
-GB,United Kingdom,1976,966,1010,0.0949,0.0811
+AE,United Arab Emirates,49,46,3,0.0026,0.0022
+AG,Antigua and Barbuda,2,2,0,0.0001,0.0001
+AI,Anguilla,1,1,0,0.0001,0.0
+AL,Albania,1,1,0,0.0001,0.0
+AR,Argentina,41,41,0,0.0022,0.0018
+AT,Austria,9,9,0,0.0005,0.0004
+AU,Australia,240,191,49,0.0126,0.0108
+BB,Barbados,1,1,0,0.0001,0.0
+BD,Bangladesh,2,2,0,0.0001,0.0001
+BE,Belgium,23,20,3,0.0012,0.001
+BG,Bulgaria,11,11,0,0.0006,0.0005
+BR,Brazil,261,227,34,0.0137,0.0118
+BS,Bahamas,3,3,0,0.0002,0.0001
+CA,Canada,829,703,126,0.0436,0.0374
+CH,Switzerland,529,130,399,0.0278,0.0238
+CL,Chile,9,9,0,0.0005,0.0004
+CN,China,46,46,0,0.0024,0.0021
+CO,Colombia,44,44,0,0.0023,0.002
+CR,Costa Rica,16,16,0,0.0008,0.0007
+CY,Cyprus,7,7,0,0.0004,0.0003
+CZ,Czechia,8,6,2,0.0004,0.0004
+DE,Germany,2402,655,1747,0.1262,0.1083
+DK,Denmark,32,32,0,0.0017,0.0014
+DO,Dominican Republic,6,6,0,0.0003,0.0003
+EC,Ecuador,6,6,0,0.0003,0.0003
+EE,Estonia,5,5,0,0.0003,0.0002
+EG,Egypt,13,10,3,0.0007,0.0006
+ES,Spain,197,168,29,0.0104,0.0089
+ET,Ethiopia,1,1,0,0.0001,0.0
+FI,Finland,7,7,0,0.0004,0.0003
+FR,France,712,350,362,0.0374,0.0321
+GB,United Kingdom,1921,883,1038,0.101,0.0866
+GD,Grenada,1,1,0,0.0001,0.0
 GH,Ghana,2,2,0,0.0001,0.0001
-GR,Greece,43,43,0,0.0021,0.0018
-GT,Guatemala,3,3,0,0.0001,0.0001
-HK,Hong Kong,32,32,0,0.0015,0.0013
-HN,Honduras,1,1,0,0.0,0.0
-HR,Croatia,7,7,0,0.0003,0.0003
-HU,Hungary,13,13,0,0.0006,0.0005
-ID,Indonesia,26,26,0,0.0012,0.0011
-IE,Ireland,417,304,113,0.02,0.0171
-IL,Israel,60,54,6,0.0029,0.0025
-IN,India,600,442,158,0.0288,0.0246
-IQ,Iraq,1,1,0,0.0,0.0
-IS,Iceland,2,2,0,0.0001,0.0001
-IT,Italy,56,51,5,0.0027,0.0023
-JO,Jordan,1,1,0,0.0,0.0
-JP,Japan,276,226,50,0.0133,0.0113
-KE,Kenya,4,4,0,0.0002,0.0002
-KG,Kyrgyzstan,1,1,0,0.0,0.0
-KH,Cambodia,3,3,0,0.0001,0.0001
-KR,South Korea,87,87,0,0.0042,0.0036
-KW,Kuwait,8,8,0,0.0004,0.0003
+GR,Greece,38,38,0,0.002,0.0017
+HK,Hong Kong,27,27,0,0.0014,0.0012
+HR,Croatia,5,5,0,0.0003,0.0002
+HU,Hungary,8,8,0,0.0004,0.0004
+ID,Indonesia,21,21,0,0.0011,0.0009
+IE,Ireland,416,302,114,0.0219,0.0187
+IL,Israel,62,56,6,0.0033,0.0028
+IN,India,556,398,158,0.0292,0.0251
+IQ,Iraq,1,1,0,0.0001,0.0
+IS,Iceland,3,3,0,0.0002,0.0001
+IT,Italy,46,41,5,0.0024,0.0021
+JM,Jamaica,4,4,0,0.0002,0.0002
+JO,Jordan,1,1,0,0.0001,0.0
+JP,Japan,271,221,50,0.0142,0.0122
+KE,Kenya,5,5,0,0.0003,0.0002
+KG,Kyrgyzstan,1,1,0,0.0001,0.0
+KH,Cambodia,3,3,0,0.0002,0.0001
+KN,Saint Kitts and Nevis,1,1,0,0.0001,0.0
+KR,South Korea,78,78,0,0.0041,0.0035
+KW,Kuwait,8,8,0,0.0004,0.0004
 KZ,Kazakhstan,2,2,0,0.0001,0.0001
-LI,Liechtenstein,1,1,0,0.0,0.0
-LK,Sri Lanka,11,11,0,0.0005,0.0005
-LT,Lithuania,3,3,0,0.0001,0.0001
-LU,Luxembourg,15,15,0,0.0007,0.0006
-LV,Latvia,1,1,0,0.0,0.0
-MA,Morocco,7,7,0,0.0003,0.0003
-MK,North Macedonia,2,2,0,0.0001,0.0001
-MT,Malta,3,3,0,0.0001,0.0001
-MU,Mauritius,1,1,0,0.0,0.0
-MX,Mexico,170,134,36,0.0082,0.007
-MY,Malaysia,34,34,0,0.0016,0.0014
-NG,Nigeria,26,26,0,0.0012,0.0011
-NI,Nicaragua,3,3,0,0.0001,0.0001
-NL,Netherlands,934,445,489,0.0449,0.0383
-NO,Norway,11,11,0,0.0005,0.0005
-NP,Nepal,4,4,0,0.0002,0.0002
-NZ,New Zealand,19,17,2,0.0009,0.0008
-PA,Panama,3,3,0,0.0001,0.0001
-PE,Peru,25,25,0,0.0012,0.001
-PH,Philippines,186,186,0,0.0089,0.0076
-PK,Pakistan,35,35,0,0.0017,0.0014
-PL,Poland,171,148,23,0.0082,0.007
-PR,Puerto Rico,1,1,0,0.0,0.0
-PT,Portugal,76,70,6,0.0037,0.0031
-PY,Paraguay,1,1,0,0.0,0.0
-QA,Qatar,5,5,0,0.0002,0.0002
-RO,Romania,46,41,5,0.0022,0.0019
-RS,Serbia,25,25,0,0.0012,0.001
-SA,Saudi Arabia,8,8,0,0.0004,0.0003
-SE,Sweden,86,69,17,0.0041,0.0035
-SG,Singapore,315,315,0,0.0151,0.0129
-SI,Slovenia,4,4,0,0.0002,0.0002
-SK,Slovakia,9,9,0,0.0004,0.0004
-SN,Senegal,1,1,0,0.0,0.0
-SV,El Salvador,4,4,0,0.0002,0.0002
-SY,Syria,2,2,0,0.0001,0.0001
-TH,Thailand,29,29,0,0.0014,0.0012
-TJ,Tajikistan,1,1,0,0.0,0.0
-TR,Turkey,42,41,1,0.002,0.0017
-TW,Taiwan,37,37,0,0.0018,0.0015
-UA,Ukraine,26,26,0,0.0012,0.0011
-UG,Uganda,1,1,0,0.0,0.0
-US,United States,8587,6276,2311,0.4126,0.3523
-UY,Uruguay,7,7,0,0.0003,0.0003
-UZ,Uzbekistan,1,1,0,0.0,0.0
-VE,Venezuela,2,2,0,0.0001,0.0001
-VN,Vietnam,25,25,0,0.0012,0.001
-ZA,South Africa,65,65,0,0.0031,0.0027
-ZW,Zimbabwe,5,5,0,0.0002,0.0002
+LB,Lebanon,1,1,0,0.0001,0.0
+LC,Saint Lucia,1,1,0,0.0001,0.0
+LK,Sri Lanka,28,28,0,0.0015,0.0013
+LT,Lithuania,2,2,0,0.0001,0.0001
+LU,Luxembourg,13,13,0,0.0007,0.0006
+MA,Morocco,2,2,0,0.0001,0.0001
+MK,North Macedonia,1,1,0,0.0001,0.0
+MT,Malta,4,4,0,0.0002,0.0002
+MU,Mauritius,1,1,0,0.0001,0.0
+MX,Mexico,146,110,36,0.0077,0.0066
+MY,Malaysia,40,40,0,0.0021,0.0018
+NG,Nigeria,12,12,0,0.0006,0.0005
+NI,Nicaragua,1,1,0,0.0001,0.0
+NL,Netherlands,1004,513,491,0.0528,0.0452
+NO,Norway,9,9,0,0.0005,0.0004
+NP,Nepal,2,2,0,0.0001,0.0001
+NZ,New Zealand,16,14,2,0.0008,0.0007
+PE,Peru,9,9,0,0.0005,0.0004
+PH,Philippines,185,185,0,0.0097,0.0083
+PK,Pakistan,28,28,0,0.0015,0.0013
+PL,Poland,161,138,23,0.0085,0.0073
+PR,Puerto Rico,1,1,0,0.0001,0.0
+PT,Portugal,68,62,6,0.0036,0.0031
+PY,Paraguay,1,1,0,0.0001,0.0
+QA,Qatar,5,5,0,0.0003,0.0002
+RO,Romania,38,33,5,0.002,0.0017
+RS,Serbia,26,26,0,0.0014,0.0012
+SA,Saudi Arabia,9,9,0,0.0005,0.0004
+SE,Sweden,81,63,18,0.0043,0.0037
+SG,Singapore,326,326,0,0.0171,0.0147
+SI,Slovenia,3,3,0,0.0002,0.0001
+SK,Slovakia,4,4,0,0.0002,0.0002
+SV,El Salvador,1,1,0,0.0001,0.0
+SX,Sint Maarten,1,1,0,0.0001,0.0
+SY,Syria,1,1,0,0.0001,0.0
+TC,Turks and Caicos Islands,1,1,0,0.0001,0.0
+TH,Thailand,32,32,0,0.0017,0.0014
+TR,Turkey,13,12,1,0.0007,0.0006
+TW,Taiwan,36,36,0,0.0019,0.0016
+UA,Ukraine,19,19,0,0.001,0.0009
+UG,Uganda,1,1,0,0.0001,0.0
+US,United States,7642,5330,2312,0.4016,0.3444
+UY,Uruguay,7,7,0,0.0004,0.0003
+VC,Saint Vincent and the Grenadines,1,1,0,0.0001,0.0
+VE,Venezuela,1,1,0,0.0001,0.0
+VG,British Virgin Islands,1,1,0,0.0001,0.0
+VN,Vietnam,19,19,0,0.001,0.0009
+ZA,South Africa,26,26,0,0.0014,0.0012
+ZW,Zimbabwe,3,3,0,0.0002,0.0001
