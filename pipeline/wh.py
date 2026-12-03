@@ -4,7 +4,8 @@ The warehouse is a SQL Server database named by MSSQL_DATABASE (default skillsga
 (mcr.microsoft.com/mssql/server, Developer edition); on a laptop any SQL Server works, for example
 docker run -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=... -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
 Settings come from the environment: MSSQL_HOST (localhost), MSSQL_PORT (1433), MSSQL_SA_PASSWORD (required), MSSQL_DATABASE.
-The raw store (data/raw.db, verbatim API responses) stays a SQLite file; only the warehouse is on SQL Server.
+The warehouse is SQL Server, and only the warehouse: the raw store (data/raw.db, verbatim API responses) is a local file
+on the runner that never enters the repo.
 
 Conn wraps a pyodbc connection with the small API the notebooks use: execute (results are read completely, so a second
 statement never meets an open result on the same connection), executemany, bulk, script (batches separated by GO),
@@ -17,7 +18,7 @@ HOST = os.environ.get('MSSQL_HOST', 'localhost')
 PORT = os.environ.get('MSSQL_PORT', '1433')
 DB = os.environ.get('MSSQL_DATABASE', 'skillsgap')
 DRIVER = os.environ.get('MSSQL_DRIVER', 'ODBC Driver 18 for SQL Server')
-# binary collation: comparisons and sorting are exact and case sensitive, as they were on SQLite (BINARY)
+# binary collation: comparisons and sorting are exact and case sensitive, the same byte comparison the raw store gives (BINARY)
 COLLATION = 'Latin1_General_100_BIN2'
 
 

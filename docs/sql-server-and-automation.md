@@ -12,10 +12,11 @@ The project joins two public data sets, job postings and free course catalogs, i
 eight page site, a set of documents and a poster from it. Every row keeps its source name and URL, nothing is
 estimated, and the whole refresh runs on GitHub Actions.
 
-Until 3 December the warehouse was a SQLite file built on the runner. It is now Microsoft SQL Server 2022, running as
-a service container on the same runner, for one job, and thrown away at the end of it. The raw store, the verbatim API
-responses, stays a SQLite file: that part did not change and must not change, because the job APIs do not allow their
-postings to be republished and the raw store never leaves the machine.
+Until 3 December the warehouse was one database file built on the runner. It is now Microsoft SQL Server 2022, running
+as a service container on the same runner, for one job, and thrown away at the end of it. Only the warehouse changed
+engine. The raw store, the verbatim API responses, is still a local file on the runner that never enters the repo, and
+it must stay that way: the job APIs do not allow their postings to be republished, and the raw store never leaves the
+machine.
 
 ---
 
@@ -23,11 +24,11 @@ postings to be republished and the raw store never leaves the machine.
 
 | Change | Before | Now | Why |
 |---|---|---|---|
-| Warehouse engine | `data/warehouse.db`, SQLite | SQL Server 2022 Developer in a service container | It is the engine the roles in the data ask for, and the schema can be written the way it would be in a real warehouse |
-| Schema | SQLite DDL | T-SQL in `sql/schema/*.sql`, applied at the start of each run | Types are explicit, views and marts are real objects, and the schema is versioned in the repo |
-| Connection layer | `sqlite3` | `pipeline/wh.py` over pyodbc and ODBC Driver 18 | One place for the connection, the parameter handling and the small query API the notebooks use |
-| Ordering | whatever SQLite returned | explicit `ORDER BY` tie-breakers on every ranked query | With no ties left open, the same data gives the same order on any engine |
-| Text comparison | SQLite `BINARY` | `Latin1_General_100_BIN2` collation | Case sensitive comparison, as before, so identifiers do not silently fold |
+| Warehouse engine | one file on the runner, `data/warehouse.db` | SQL Server 2022 Developer in a service container | It is the engine the roles in the data ask for, and the schema can be written the way it would be in a real warehouse |
+| Schema | DDL inside the notebooks | T-SQL in `sql/schema/*.sql`, applied at the start of each run | Types are explicit, views and marts are real objects, and the schema is versioned in the repo |
+| Connection layer | the built-in driver | `pipeline/wh.py` over pyodbc and ODBC Driver 18 | One place for the connection, the parameter handling and the small query API the notebooks use |
+| Ordering | whatever the file returned | explicit `ORDER BY` tie-breakers on every ranked query | With no ties left open, the same data gives the same order on any engine |
+| Text comparison | byte comparison in the file | `Latin1_General_100_BIN2` collation | Case sensitive comparison, as before, so identifiers do not silently fold |
 | Status of a short pull | recorded as `ok` | `partial:403` or `partial:429`, and a notice on every site page | A source that stops partway is now stated instead of looking fine |
 | Notification | manual, from the n8n run button | a `notify` job calls an n8n webhook after every run | A run reports itself without anyone pressing anything |
 
@@ -87,17 +88,17 @@ type, work mode), the bridge fact tables, the views the site reads, the marts, a
 container is enough and why the model checks can compare the whole structure.
 
 Column types are SQL Server types: the data dictionary built from the live database lists 154 `nvarchar` columns and
-no SQLite type names.
+no generic type names.
 
 ### 3.4 Ordering and collation
 
 Two changes came with the engine, both deliberate:
 
 - **Explicit tie-breakers.** Every ranked query ends with a deterministic key, for example `order by jobs desc,
-  skill_id`. Before, ties fell back to whatever order SQLite happened to store; now the order is a property of the
+  skill_id`. Before, ties fell back to whatever order the file happened to store; now the order is a property of the
   query. The comparison run found six differences, all of them this class or a column type, listed in section 6.
 - **Binary collation.** `Latin1_General_100_BIN2` makes comparison and sorting exact and case sensitive, matching the
-  SQLite behaviour the numbers were built on.
+  behaviour the numbers were built on.
 
 ### 3.5 What is not in the warehouse
 
@@ -177,11 +178,11 @@ schedule, starts from a Manual Trigger, and is what to press when a run must be 
 
 ## 6. Proof
 
-### 6.1 SQLite against SQL Server, on the same data
+### 6.1 The previous engine against SQL Server, on the same data
 
 Both engines were run over the same collected data on a branch, before the merge:
 
-| Measure | SQLite | SQL Server |
+| Measure | Previous engine | SQL Server |
 |---|---|---|
 | Notebooks 02 to 06 | 4 m 54 s | 6 m 11 s |
 | Model checks | 72 of 72 | 72 of 72, identical `model_verification.csv` |
@@ -194,7 +195,7 @@ The six differences, each explained:
 |---|---|---|
 | `fact_family_path` | one row | tie order in a path ranking, now fixed by an explicit tie-breaker |
 | site pages 1, 5, 6, 7 | a few cells | the same tie order |
-| `data_dictionary` | column types | SQL Server types instead of SQLite affinities |
+| `data_dictionary` | column types | SQL Server types instead of the file's affinities |
 
 ### 6.2 The first main run
 
@@ -222,7 +223,7 @@ The commit it produced, `01ccd83`, carried the site, the notebooks, the exports,
 
 | Run | When (UTC) | Engine | Postings | Courses | Gates | Result |
 |---|---|---|---|---|---|---|
-| 47113472956 | 3 Dec, morning | SQLite | 24,375 | 7,996 | 80 of 80 | success |
+| 47113472956 | 3 Dec, morning | previous engine | 24,375 | 7,996 | 80 of 80 | success |
 | 47175777206 | 3 Dec 18:36 | SQL Server | 22,188 | 8,002 | 80 of 80 | success |
 | later runs | 3 Dec, evening | SQL Server | see the site | see the site | 80 of 80 | success |
 
@@ -251,11 +252,11 @@ The same behaviour predates the migration, so it is the source, not the load pat
 
 | Run | Feed | Queries | Records per request | Stop |
 |---|---|---|---|---|
-| 2 Dec 18:42 (SQLite) | 60 requests, 1,200 | 184 requests, 3,680 | 20.0 | HTTP 429 |
-| 2 Dec 19:41 (SQLite) | 60, 1,200 | 58, 1,160 | 20.0 | HTTP 429 |
-| 2 Dec 20:10 (SQLite) | 60, 1,200 | 155, 3,100 | 20.0 | HTTP 429 |
-| 3 Dec 03:37 (SQLite) | 60, 1,200 | 329, 6,505 | 19.8 | HTTP 429 at the last request |
-| 3 Dec 13:44 (SQLite) | 60, 1,200 | 330, 6,597 | 20.0 | none, complete |
+| 2 Dec 18:42 (previous engine) | 60 requests, 1,200 | 184 requests, 3,680 | 20.0 | HTTP 429 |
+| 2 Dec 19:41 (previous engine) | 60, 1,200 | 58, 1,160 | 20.0 | HTTP 429 |
+| 2 Dec 20:10 (previous engine) | 60, 1,200 | 155, 3,100 | 20.0 | HTTP 429 |
+| 3 Dec 03:37 (previous engine) | 60, 1,200 | 329, 6,505 | 19.8 | HTTP 429 at the last request |
+| 3 Dec 13:44 (previous engine) | 60, 1,200 | 330, 6,597 | 20.0 | none, complete |
 | 3 Dec 18:37 (SQL Server) | 60, 1,200 | 165, 3,257 | 19.7 | HTTP 429 |
 
 A live re-query on 3 December at 19:18 UTC, at the collector's own 2.0 second cadence, got 36 consecutive HTTP 200

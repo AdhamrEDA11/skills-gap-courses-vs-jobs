@@ -20,7 +20,7 @@ The raw, clean and warehouse pattern, applied to the whole job market. Each stag
 
 <img src="analysis-design/diagrams/07-deployment.png" alt="Deployment diagram: the public sources, n8n Cloud, the GitHub repository and Actions runner, GitHub Pages and the reader, and the run result going back to n8n by webhook">
 
-<p class="cap">Where it runs. One runner holds the code and the raw SQLite file and a SQL Server service container for the length of a run; the repository keeps the code, the site, the documents and the history; Pages serves the site. Nothing runs on a server the project owns.</p>
+<p class="cap">Where it runs. One runner holds the code, the raw store of verbatim API responses as a local file, and a SQL Server service container that holds the whole warehouse for the length of a run; the repository keeps the code, the site, the documents and the history; Pages serves the site. Nothing runs on a server the project owns.</p>
 
 
 <div style="break-before:page"></div>
