@@ -24,11 +24,14 @@ jobs:
           cache: pip
       - name: Install notebook tools
         run: pip install -r requirements.txt
-      - name: Run notebooks 01 to 06 (collect, clean, skills, gates, marts, site)
+      - name: Run notebooks 01 to 06 (collect, clean, skills, gates, marts, site); exits early if today is already refreshed
+        id: pipeline
         run: python pipeline/run.py 1 6
       - name: Tests
+        if: steps.pipeline.outputs.skipped != 'true'
         run: python tests/test_pipeline.py
       - name: Commit refreshed site, notebooks, exports and history
+        if: steps.pipeline.outputs.skipped != 'true'
         run: |
           git config user.name "daily-refresh"
           git config user.email "actions@users.noreply.github.com"

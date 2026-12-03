@@ -27,6 +27,21 @@ def test_skill_matching():
     assert not any(p.search("a tough R&D role") for p in _compile('R'))
     assert not any(p.search("Unity Catalog and Delta Lake") for p in _compile('Game Development'))
     assert not any(p.search("professional networking events") for p in _compile('Networking'))
+def test_same_day_guard(tmp_path=None):
+    import sys,tempfile
+    sys.path.insert(0,str(ROOT/'pipeline'))
+    from run import already_refreshed
+    d=Path(tempfile.mkdtemp());h=d/'skill_daily.csv'
+    assert already_refreshed('2026-12-03',h) is False      # no history file yet
+    h.write_text('run_date,skill,jobs\n2026-12-02,SQL,5\n')
+    assert already_refreshed('2026-12-02',h) is True       # today already in history: skip
+    assert already_refreshed('2026-12-03',h) is False      # a new day runs
+    assert len({r[0] for r in w.execute("select run_date from pipeline_run")})>=1
+def test_history_has_one_block_per_day():
+    import collections
+    rows=list(csv.DictReader(open(ROOT/'data'/'history'/'skill_daily.csv')))
+    per=collections.Counter((r['run_date'],r['skill']) for r in rows)
+    assert max(per.values())==1,'duplicate history rows for one day and skill'
 if __name__=='__main__':
     for k,v in list(globals().items()):
         if k.startswith('test_'):v();print('ok',k)
