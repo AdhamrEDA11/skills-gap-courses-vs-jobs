@@ -7,19 +7,19 @@ run_date,gate,scope,passed,detail
 2026-12-03,G2 no null/empty title or url,mitx_online,1,
 2026-12-03,G3 no duplicate key,mitx_online,1,primary key enforced
 2026-12-03,G8 source_name and source_url present,mitx_online,1,
-2026-12-03,G1 rows loaded > 0,ms_learn,1,4643
+2026-12-03,G1 rows loaded > 0,ms_learn,1,4642
 2026-12-03,G2 no null/empty title or url,ms_learn,1,
 2026-12-03,G3 no duplicate key,ms_learn,1,primary key enforced
 2026-12-03,G8 source_name and source_url present,ms_learn,1,
-2026-12-03,G1 rows loaded > 0,freecodecamp,1,101
+2026-12-03,G1 rows loaded > 0,freecodecamp,1,99
 2026-12-03,G2 no null/empty title or url,freecodecamp,1,
 2026-12-03,G3 no duplicate key,freecodecamp,1,primary key enforced
 2026-12-03,G8 source_name and source_url present,freecodecamp,1,
-2026-12-03,G1 rows loaded > 0,himalayas,1,5863
+2026-12-03,G1 rows loaded > 0,himalayas,1,5843
 2026-12-03,G2 no null/empty title or url,himalayas,1,
 2026-12-03,G3 no duplicate key,himalayas,1,primary key enforced
 2026-12-03,G8 source_name and source_url present,himalayas,1,
-2026-12-03,G1 rows loaded > 0,arbeitnow,1,4942
+2026-12-03,G1 rows loaded > 0,arbeitnow,1,5359
 2026-12-03,G2 no null/empty title or url,arbeitnow,1,
 2026-12-03,G3 no duplicate key,arbeitnow,1,primary key enforced
 2026-12-03,G8 source_name and source_url present,arbeitnow,1,
@@ -31,17 +31,28 @@ run_date,gate,scope,passed,detail
 2026-12-03,G2 no null/empty title or url,remoteok,1,
 2026-12-03,G3 no duplicate key,remoteok,1,primary key enforced
 2026-12-03,G8 source_name and source_url present,remoteok,1,
-2026-12-03,G1 rows loaded > 0,remotive,1,16
+2026-12-03,G1 rows loaded > 0,remotive,1,15
 2026-12-03,G2 no null/empty title or url,remotive,1,
 2026-12-03,G3 no duplicate key,remotive,1,primary key enforced
 2026-12-03,G8 source_name and source_url present,remotive,1,
 2026-12-03,G4 no future posted dates,all,1,
 2026-12-03,G5 salary min<=max,all,1,
-2026-12-03,G6 skill hit rate >= 50% of current postings,himalayas,1,5482/5604
+2026-12-03,G6 skill hit rate >= 50% of current postings,himalayas,1,5458/5580
 2026-12-03,G6 skill hit rate >= 50% of current postings,jobicy,1,470/472
-2026-12-03,G6 skill hit rate >= 50% of current postings,remotive,1,14/14
-2026-12-03,G6 skill hit rate >= 50% of current postings,remoteok,1,88/88
-2026-12-03,G6 skill hit rate >= 50% of current postings,arbeitnow,1,4083/4478
-2026-12-03,G7 role families with 30+ postings >= 3 and unclassified < 25%,all,1,14 families; 8.1% unclassified
+2026-12-03,G6 skill hit rate >= 50% of current postings,remotive,1,13/13
+2026-12-03,G6 skill hit rate >= 50% of current postings,remoteok,1,89/89
+2026-12-03,G6 skill hit rate >= 50% of current postings,arbeitnow,1,4450/4857
+2026-12-03,G7 role families with 30+ postings >= 3 and unclassified < 25%,all,1,14 families; 8.6% unclassified
 2026-12-03,G9 data dictionary matches warehouse columns,all,1,undocumented: [] unknown: []
+2026-12-03,G10 country fields consistent with the lookup,all,1,0 inconsistent rows
+2026-12-03,G10 country resolved for >= 50% of current postings (sources with 30+ postings),himalayas,1,4508/5580
+2026-12-03,G10 country resolved for >= 50% of current postings (sources with 30+ postings),jobicy,1,376/472
+2026-12-03,G10 country resolved for >= 50% of current postings (sources with 30+ postings),remotive,1,3/13
+2026-12-03,G10 country resolved for >= 50% of current postings (sources with 30+ postings),remoteok,1,68/89
+2026-12-03,G10 country resolved for >= 50% of current postings (sources with 30+ postings),arbeitnow,1,4171/4857
+2026-12-03,G11 employment type and work mode are in their closed sets,all,1,0 rows outside the sets
+2026-12-03,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),himalayas,1,5580/5580
+2026-12-03,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),jobicy,1,472/472
+2026-12-03,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),remotive,1,13/13
+2026-12-03,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),arbeitnow,1,4021/4857
 2026-12-03,R1 dropped rows with empty title,all,1,see notebook 02 output
