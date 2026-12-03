@@ -23,13 +23,13 @@ Nothing in this audit changed a published number. The only run that touched data
 
 ## 2. The checks
 
-61 checks, 60 passed and 1 failed. Every failure is listed in section 3 with what was done.
+61 checks, 59 passed and 2 failed. The document failures and their fixes are in section 3; the trigger failure is in section 4, because it is a decision rather than a repair.
 
 ### Repository hygiene
 
 | # | Check | Evidence | Result |
 |---|---|---|---|
-| 1 | no raw store, warehouse file or job-level export is tracked | 192 tracked files, offenders: none | **PASS** |
+| 1 | no raw store, warehouse file or job-level export is tracked | 193 tracked files, offenders: none | **PASS** |
 | 2 | .gitignore covers the raw store, the warehouse and the job-level exports | missing: none | **PASS** |
 
 ### Secrets
@@ -129,7 +129,7 @@ Nothing in this audit changed a published number. The only run that touched data
 | 9 | a webhook that refuses cannot fail the job | notify.py against a sink that answered 501: it printed the failure, raised a warning, exited 0 | **PASS** |
 | 10 | the docs build runs on a clean machine | run 47198030487 (docs-pdf, push): green | **PASS** |
 | 11 | the live site is the committed site | sha256 of live p1.html equals site/p1.html | **PASS** |
-| 12 | the schedule probe answers whether GitHub fires cron here | committed at 20:53Z with a 15-minute cron; by 21:10Z no run had appeared, and the decisive test is the primary 01:17 UTC cron | **PENDING** |
+| 12 | the schedule probe answers whether GitHub fires cron here | committed at 20:53Z with a 15-minute cron; four slots passed (21:00, 21:15, 21:30 and 21:45Z) and the API still reports zero runs with event=schedule, so GitHub is not firing cron for this repository at all | **FAIL** |
 
 ## 3. What failed, and what was done
 
@@ -171,6 +171,9 @@ Two things were found and deliberately not changed, because each is a behaviour 
 
 One note that is not a defect: the poster says "Daily run at 01:17 UTC", which is the configuration, while section 4
 records that the schedule has never actually fired. The poster states the intent; the audit states the reality.
+
+One failure is not a document defect and is not fixed here: the trigger. It is the single FAIL in the automation table
+and it is covered in section 4, because fixing it means choosing a scheduler, which is Adham's decision.
 ## 4. What starts a run, and what covers what
 
 This is the part that needed a real answer rather than a description. The short version: the three cron entries are
@@ -181,7 +184,7 @@ not three chances, they are one mechanism tried three times, and that mechanism 
 | 01:17 UTC, primary | GitHub cron | No | due on 3 December, 0 runs with event=schedule |
 | 05:47 UTC, fallback | GitHub cron | No | due on 3 December, same mechanism, no run |
 | 13:07 UTC, second fallback | GitHub cron | No | due on 3 December, same mechanism, no run |
-| probe, every 15 minutes | GitHub cron | PENDING | committed at 20:53Z with a 15-minute cron; by 21:10Z no run had appeared, and the decisive test is the primary 01:17 UTC cron |
+| probe, every 15 minutes | GitHub cron | FAIL | committed at 20:53Z with a 15-minute cron; four slots passed (21:00, 21:15, 21:30 and 21:45Z) and the API still reports zero runs with event=schedule, so GitHub is not firing cron for this repository at all |
 | manual dispatch | a person with write access | Yes | runs 47191041044 and 47184337462 |
 | outside trigger | any holder of a repo-scoped token POSTs /dispatches | Yes | run 47200725592 |
 | push to a document | docs.yml | Yes, but it never refreshes data | run 47198030487 |
