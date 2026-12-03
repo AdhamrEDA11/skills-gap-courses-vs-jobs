@@ -91,3 +91,23 @@ jobs:
       pages: write
       id-token: write
       contents: read
+
+  notify:
+    needs: [refresh]
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send the run result to n8n, which turns it into one ntfy message
+        continue-on-error: true
+        env:
+          N8N_WEBHOOK_URL: ${{ secrets.N8N_WEBHOOK_URL }}
+          REFRESH_RESULT: ${{ needs.refresh.result }}
+          SKIPPED: ${{ needs.refresh.outputs.skipped }}
+        run: python pipeline/notify.py
