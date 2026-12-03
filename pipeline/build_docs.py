@@ -17,11 +17,12 @@ DOCS_DIR=ROOT/'docs'; PDF_DIR=DOCS_DIR/'pdf'; CSS=DOCS_DIR/'assets'/'docs.css'
 PROJECT='Skills Gap: Courses vs Jobs'
 GROUPS={'analysis-design':('Analysis and design','#1f6fd1'),'phases':('Build phases','#12a38f'),'reference':('Reference','#7b4fc9')}
 DOCS=[  # (path under docs/, group)
- ('analysis-design/01_target_question.md','analysis-design'),
- ('analysis-design/02_source_register.md','analysis-design'),
- ('analysis-design/03_dashboard_pages.md','analysis-design'),
- ('analysis-design/04_architecture.md','analysis-design'),
- ('analysis-design/05_data_model.md','analysis-design'),
+ ('analysis-design/01_system_concept.md','analysis-design'),
+ ('analysis-design/02_target_question.md','analysis-design'),
+ ('analysis-design/03_source_register.md','analysis-design'),
+ ('analysis-design/04_dashboard_pages.md','analysis-design'),
+ ('analysis-design/05_architecture.md','analysis-design'),
+ ('analysis-design/06_data_model.md','analysis-design'),
  ('phases/01_phase_plan.md','phases'),
  ('phases/02_phase_writeups.md','phases'),
  ('phases/03_quality_gate_results.md','phases'),
@@ -48,7 +49,7 @@ def refresh_md_toc(path,text,heads):
     if new!=text: path.write_text(new,encoding='utf-8'); return True
     return False
 def to_html(body):
-    md=markdown.Markdown(extensions=['tables','fenced_code','sane_lists','toc'],extension_configs={'toc':{'permalink':False}})
+    md=markdown.Markdown(extensions=['tables','fenced_code','sane_lists','attr_list','toc'],extension_configs={'toc':{'permalink':False}})
     h=md.convert(body)
     return h,[(t['id'],t['name']) for t in md.toc_tokens]
 def section(i,doc,path_key,number_label):
@@ -57,11 +58,11 @@ def section(i,doc,path_key,number_label):
     # make heading ids unique across the bundle
     h=re.sub(r'id="([^"]+)"',lambda m:f'id="{sid}-{m.group(1)}"',h)
     toc=[(f'{sid}-{a}',b) for a,b in toc]
-    tochtml='<div class="toc"><h2>Contents</h2><ol>'+''.join(f'<li><a href="#{a}">{html.escape(b)}</a></li>' for a,b in toc)+'</ol></div>' if toc else ''
+    tochtml='' if doc.get('notoc') else ('<div class="toc"><h2>Contents</h2><ol>'+''.join(f'<li><a href="#{a}">{html.escape(b)}</a></li>' for a,b in toc)+'</ol></div>' if toc else '')
     kick=f'{label} &middot; {number_label}' if number_label else label
     band=(f'<div class="band"><span class="kicker">{kick}</span><h1>{html.escape(doc["title"])}</h1>'
           f'<p class="purpose">{html.escape(doc["purpose"])}</p><div class="meta">{PROJECT} &middot; docs/{path_key}</div></div>')
-    page_css=f'@page {sid}:first{{margin-top:16mm;@top-left{{content:none;border:0}}@top-right{{content:none;border:0}}}}'
+    page_css=f'@page {sid}:nth(1){{margin-top:16mm;@top-left{{content:none;border:0}}@top-right{{content:none;border:0}}}}'
     return (f'<section class="docsec" id="{sid}" style="page:{sid};--accent:{color}">{band}{tochtml}{h}</section>',page_css)
 def page_html(parts,css_extra,keywords,body_prefix=''):
     css=CSS.read_text(encoding='utf-8')+'\n'+'\n'.join(css_extra)
@@ -78,13 +79,13 @@ def main(force=False):
         if not path.exists(): print('missing',key); continue
         text,title,purpose,body,heads=parse(path)
         if refresh_md_toc(path,text,heads): changed_md.append(key)
-        docs[key]=dict(group=grp,title=title,purpose=purpose,body=body,heads=heads,hash=hashlib.sha256((body+title+purpose).encode()).hexdigest()[:12])
+        docs[key]=dict(group=grp,title=title,purpose=purpose,body=body,heads=heads,notoc=('<!-- no-toc -->' in text),hash=hashlib.sha256((body+title+purpose).encode()).hexdigest()[:12])
     built=[]; sections=[]; csss=[]
     for i,(key,d) in enumerate(docs.items(),1):
         sec,pcss=section(i,d,key,number_label(key)); sections.append((key,sec)); csss.append(pcss)
         out=PDF_DIR/(Path(key).stem+'.pdf'); kw=f'src:{d["hash"]} style:{style_hash}'
         if not force and out.exists() and kw.encode() in out.read_bytes(): continue
-        HTML(string=page_html([sec],[pcss],kw)).write_pdf(out); built.append(out.name)
+        HTML(string=page_html([sec],[pcss],kw),base_url=str(DOCS_DIR)).write_pdf(out); built.append(out.name)
     # all documents in one file: cover, contents with page numbers, then every document
     allkw='bundle '+' '.join(f'{d["hash"]}' for d in docs.values())+f' style:{style_hash}'
     bundle=PDF_DIR/'Skills-Gap-Project-Docs.pdf'
@@ -110,6 +111,6 @@ def main(force=False):
             if d['group']!=last: toc+=f'<div class="grp" style="color:{color}">{label}</div>'; last=d['group']
             toc+=f'<a href="#s{i}">{html.escape(d["title"])}<small>{html.escape(d["purpose"])}</small></a>'
         toc+='</section>'
-        HTML(string=page_html([s for _,s in sections],csss+['@page s0:first{margin-top:16mm;@top-left{content:none;border:0}@top-right{content:none;border:0}}'],allkw,cover+toc)).write_pdf(bundle); built.append(bundle.name)
+        HTML(string=page_html([s for _,s in sections],csss+['@page s0:nth(1){margin-top:16mm;@top-left{content:none;border:0}@top-right{content:none;border:0}}'],allkw,cover+toc),base_url=str(DOCS_DIR)).write_pdf(bundle); built.append(bundle.name)
     print('markdown contents refreshed:',changed_md or 'none'); print('PDFs built:',built or 'none (up to date)')
 if __name__=='__main__': main('--force' in sys.argv)

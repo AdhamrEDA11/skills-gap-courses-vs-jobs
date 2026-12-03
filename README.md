@@ -26,10 +26,11 @@ site/                       the one static site (GitHub Pages deploys this folde
 dashboard/                  measures.dax, build-guide.md (Power BI, not run in Desktop)
 docs/
   README.md                 index of the documents, one line each
-  analysis-design/          01 target question, 02 source register, 03 dashboard pages, 04 architecture, 05 data model
+  analysis-design/          01 system concept, 02 target question, 03 source register, 04 dashboard pages,
+                            05 architecture, 06 data model
   phases/                   01 phase plan, 02 phase write-ups, 03 quality gate results (generated)
   reference/                data_dictionary.md, generated from the real columns
-  assets/docs.css           the design shared by every PDF
+  assets/                   docs.css (the design shared by every PDF), flow.svg (the system diagram)
   pdf/                      every document as a PDF, plus the combined bundle (generated)
 pipeline/build_docs.py      builds the PDFs from the markdown
 poster/                     poster.html, .png, .pdf

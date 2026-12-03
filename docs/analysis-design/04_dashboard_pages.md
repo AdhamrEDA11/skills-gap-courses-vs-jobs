@@ -83,4 +83,4 @@ The same seven pages exist as the static site (`site/p1.html` to `p7.html`) and 
 | Marts | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap` |
 | Operations | `gate_results`, `pipeline_run` |
 
-The full description is in document 5, the data model. Power BI measures are in `dashboard/measures.dax`; they are written against the exported CSV columns and were not run in Power BI Desktop.
+The full description is in document 6, the data model. Power BI measures are in `dashboard/measures.dax`; they are written against the exported CSV columns and were not run in Power BI Desktop.

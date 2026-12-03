@@ -66,7 +66,7 @@ The raw, clean and warehouse pattern, applied to the whole job market. Each stag
 
 ## 4. Quality gates
 
-Any failed gate raises an error, so the daily run stops before the site is rebuilt or committed. The result of the last run is in the quality gate report (document 8).
+Any failed gate raises an error, so the daily run stops before the site is rebuilt or committed. The result of the last run is in the quality gate report (document 9).
 
 | Gate | Checks |
 |---|---|

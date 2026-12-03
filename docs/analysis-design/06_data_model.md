@@ -15,7 +15,7 @@
 
 ## 1. Overview
 
-The warehouse is `data/warehouse.db`. It is built by the SQL files in `sql/` and filled by the notebooks. Column-level definitions are in the data dictionary (document 9), which is generated from the real tables, so it cannot disagree with the SQL.
+The warehouse is `data/warehouse.db`. It is built by the SQL files in `sql/` and filled by the notebooks. Column-level definitions are in the data dictionary (document 10), which is generated from the real tables, so it cannot disagree with the SQL.
 
 ## 2. Layers
 

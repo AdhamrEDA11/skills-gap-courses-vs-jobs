@@ -19,7 +19,7 @@
 
 ## 1. Phase 0: source probes
 
-Live requests to every candidate and its terms page on 2 Dec 2026. The result is in the source register (document 2). Of the 10 requested catalogs, 6 were blocked or unusable and 1 is conditional; nothing was bypassed.
+Live requests to every candidate and its terms page on 2 Dec 2026. The result is in the source register (document 3). Of the 10 requested catalogs, 6 were blocked or unusable and 1 is conditional; nothing was bypassed.
 
 ## 2. Phase 2: collect
 
@@ -50,7 +50,7 @@ Live requests to every candidate and its terms page on 2 Dec 2026. The result is
 
 **Notebook:** `notebooks/04_quality_gates.ipynb`.
 
-Gates G1 to G9 and R1 write to `gate_results`. Any failure raises, so the daily run stops before the site is rebuilt or committed. The list is in document 4; the last run is in document 8.
+Gates G1 to G9 and R1 write to `gate_results`. Any failure raises, so the daily run stops before the site is rebuilt or committed. The list is in document 5; the last run is in document 9.
 
 ## 6. Phase 6: marts
 
