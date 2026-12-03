@@ -1,0 +1,27 @@
+source,source_kind,region_group,jobs
+arbeitnow,remote_board,Europe,5499
+ashby,company_board,Europe,333
+ashby,company_board,North America,1639
+ashby,company_board,Other / mixed,329
+greenhouse,company_board,Europe,1371
+greenhouse,company_board,North America,4638
+greenhouse,company_board,Other / mixed,2393
+himalayas,remote_board,Europe,754
+himalayas,remote_board,Europe + North America,13
+himalayas,remote_board,North America,2518
+himalayas,remote_board,Other / mixed,1785
+himalayas,remote_board,Worldwide,412
+jobicy,remote_board,Europe,116
+jobicy,remote_board,Europe + North America,12
+jobicy,remote_board,North America,238
+jobicy,remote_board,Other / mixed,109
+lever,company_board,Europe,68
+lever,company_board,North America,68
+lever,company_board,Other / mixed,27
+remoteok,remote_board,Europe,5
+remoteok,remote_board,North America,1
+remoteok,remote_board,Other / mixed,79
+remoteok,remote_board,Worldwide,4
+remotive,remote_board,North America,3
+remotive,remote_board,Other / mixed,5
+remotive,remote_board,Worldwide,5

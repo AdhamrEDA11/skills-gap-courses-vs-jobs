@@ -26,8 +26,10 @@
 - [19. mart_family_summary](#19-martfamilysummary)
 - [20. mart_job_mix](#20-martjobmix)
 - [21. mart_skill_gap](#21-martskillgap)
-- [22. gate_results](#22-gateresults)
-- [23. pipeline_run](#23-pipelinerun)
+- [22. mart_source_family](#22-martsourcefamily)
+- [23. mart_source_region](#23-martsourceregion)
+- [24. gate_results](#24-gateresults)
+- [25. pipeline_run](#25-pipelinerun)
 
 <!-- /toc -->
 
@@ -352,7 +354,27 @@ Table, defined in `sql/marts/40_mart_skill_gap.sql`.
 | `supply_share` |  | courses / all_courses. |
 | `gap_index` |  | demand_share / max(supply_share, 0.005). |
 
-## 22. gate_results
+## 22. mart_source_family
+Table, defined in `sql/marts/48_mart_source_family.sql`.
+
+| Column | Type | Description |
+|---|---|---|
+| `source` | TEXT | Job source id. |
+| `source_kind` | TEXT | remote_board or company_board. |
+| `role_family` | TEXT | Role family of the posting. |
+| `jobs` |  | Current postings in the group. |
+
+## 23. mart_source_region
+Table, defined in `sql/marts/47_mart_source_region.sql`.
+
+| Column | Type | Description |
+|---|---|---|
+| `source` | TEXT | Job source id. |
+| `source_kind` | TEXT | remote_board or company_board. |
+| `region_group` | TEXT | Europe, North America, Europe + North America, Worldwide or Other / mixed. |
+| `jobs` |  | Current postings in the group. |
+
+## 24. gate_results
 Table, defined in `sql/schema/13_operations.sql`.
 
 | Column | Type | Description |
@@ -363,7 +385,7 @@ Table, defined in `sql/schema/13_operations.sql`.
 | `passed` | INT | 1 passed, 0 failed. |
 | `detail` | TEXT | Counts or reason. |
 
-## 23. pipeline_run
+## 25. pipeline_run
 Table, defined in `sql/schema/13_operations.sql`.
 
 | Column | Type | Description |
