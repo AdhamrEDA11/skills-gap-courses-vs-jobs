@@ -1,20 +1,11 @@
 {
-  "name": "Skills gap pipeline daily trigger",
+  "name": "Skills gap pipeline manual run",
   "nodes": [
     {
-      "parameters": {
-        "rule": {
-          "interval": [
-            {
-              "field": "cronExpression",
-              "expression": "20 1 * * *"
-            }
-          ]
-        }
-      },
-      "name": "Schedule Trigger",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
+      "parameters": {},
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
       "position": [
         240,
         300
@@ -49,7 +40,7 @@
     }
   ],
   "connections": {
-    "Schedule Trigger": {
+    "Run now": {
       "main": [
         [
           {
@@ -62,7 +53,6 @@
     }
   },
   "settings": {
-    "timezone": "UTC",
     "executionOrder": "v1"
   }
 }
