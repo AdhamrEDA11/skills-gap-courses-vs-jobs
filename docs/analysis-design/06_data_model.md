@@ -22,12 +22,12 @@ The warehouse is `data/warehouse.db`. It is built by the SQL files in `sql/` and
 | Layer | SQL file | Objects |
 |---|---|---|
 | Raw | `sql/schema/00_raw.sql` | `raw`, `pull_log` in `data/raw.db`: verbatim API responses |
-| Dimensions | `sql/schema/10_dimensions.sql` | `dim_skill` (from `reference/skill_dictionary.csv`), `dim_source`, `dim_employment_type`, `dim_work_mode` (from `reference/employment_type_dim.csv` and `work_mode_dim.csv`) |
+| Dimensions | `sql/schema/10_dimensions.sql` | `dim_skill` (from `reference/skill_dictionary.csv`), `dim_source`, `dim_employment_type`, `dim_work_mode`, `dim_country` (from `reference/employment_type_dim.csv` and `work_mode_dim.csv`, and `country_continent.csv` with the country lookup) |
 | Staging | `sql/schema/11_staging.sql` | `stg_course`, `stg_job`: one row per course or posting |
-| Facts | `sql/schema/12_facts.sql` | `fact_job_skill`, `fact_course_skill` (bridges), `fact_daily_snapshot`, `fact_family_path` |
+| Facts | `sql/schema/12_facts.sql` | `fact_job_skill`, `fact_course_skill` (bridges), `fact_daily_snapshot`, `fact_family_path`, and the bridge `job_country` (a posting and each country it is placed in or lists) |
 | Operations | `sql/schema/13_operations.sql` | `gate_results`, `pipeline_run` |
 | Views | `sql/views/` | `v_job_current` (duplicates removed), `v_job_skill`, `v_course_skill` |
-| Marts | `sql/marts/` | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage` |
+| Marts | `sql/marts/` | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, `mart_job_mix`, `mart_source_region`, `mart_source_family` |
 
 ## 3. Relationships
 
@@ -38,6 +38,8 @@ The warehouse is `data/warehouse.db`. It is built by the SQL files in `sql/` and
 | `stg_job.job_key` | `fact_job_skill.job_key` | one to many |
 | `stg_course.course_key` | `fact_course_skill.course_key` | one to many |
 | `dim_source.source` | `stg_job.source`, `stg_course.source` | one to many |
+| `dim_country.country_iso2` | `job_country.country_iso2`, `stg_job.country_iso2` | one to many |
+| `stg_job.job_key` | `job_country.job_key` | one to many |
 
 <img src="analysis-design/diagrams/03-erd.png" alt="Entity relationship diagram: the dimensions, the two staging tables, the bridge fact tables, the views, the marts and the operations tables, with their keys and relationships">
 
@@ -52,7 +54,7 @@ The warehouse is `data/warehouse.db`. It is built by the SQL files in `sql/` and
 | Gap index | Demand share divided by max(supply share, 0.5%). |
 | Family hiring volume | `mart_family_summary` uses only unfiltered feeds, so a family cannot be inflated by the queries used to collect skills. |
 | `thin_coverage` | In `mart_family_skill_gap`: 1 when fewer than 5 courses in all collected catalogs mention the skill. |
-| Current posting | A posting in `v_job_current`: duplicates removed (same company and title seen in another source). |
+| Current posting | A posting in `v_job_current`: duplicates removed (same `dedup_key`: company, title and country seen before). |
 | Source link | Every row in `stg_*` keeps `source_name` and `source_url`; gate G8 fails the run otherwise. |
 
 ## 5. Naming

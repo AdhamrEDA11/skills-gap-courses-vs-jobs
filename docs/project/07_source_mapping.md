@@ -232,7 +232,8 @@ Greenhouse publishes no employment type, so its postings are `unknown` rather th
 | `family_rule` | `stg_job` | Which of those steps decided the family: `title:data_role`, `source_label`, `title_pattern`, `tag_pattern` or `none` |
 | `data_role`, `is_data_job` | `stg_job` | Five data titles matched by pattern before family classification |
 | `in_unfiltered_feed` | `stg_job` | 1 for Arbeitnow, Jobicy and Remote OK, and for Himalayas and Remotive rows seen in their unfiltered feeds |
-| `is_duplicate` | `stg_job` | 1 when company plus title, reduced to letters and digits, was already seen; the surviving row is the one from the higher-priority source: Himalayas, Jobicy, Remotive, Remote OK, Arbeitnow. |
+| `is_duplicate` | `stg_job` | 1 when the `dedup_key` was already seen; the surviving row is the one from the higher-priority source: Himalayas, Jobicy, Remotive, Remote OK, Arbeitnow, then the employer boards. |
+| `dedup_key` | `stg_job` | Company, title and resolved country, each reduced to letters and digits and joined with a bar. The same role open in two countries has two keys, so it stays two postings. A posting with no single country has an empty country part. |
 | `is_active` | `stg_job` | 0 when `expires_at` is in the past; the current count is staging minus duplicates and expired rows |
 | `region_group` | `stg_job` | Europe, North America, Europe + North America, Worldwide or Other / mixed, from the source's location values |
 | `collected_at` | both staging tables | The run date |
@@ -240,6 +241,8 @@ Greenhouse publishes no employment type, so its postings are `unknown` rather th
 | `employment_type_std` | `stg_job` | One closed value (full_time, part_time, contract, temporary, internship, freelance, other, unknown) from the source's own string by the ordered rules in `reference/employment_type_rules.csv`; the source string stays in `employment_type` |
 | `work_mode` | `stg_job` | remote, hybrid, onsite or unknown, taken only from what the source states: a remote-only board is remote by scope, Arbeitnow's own remote flag, or a hybrid word in the title |
 | `source_kind` | `stg_job` | `remote_board` for the five boards, `company_board` for the Greenhouse, Lever and Ashby feeds, so every view can separate the two samples |
+| `job_country` | bridge | One row per posting and country. A posting that resolves to one country has one row (`named` or `place`). A posting that names several countries has one row for each country it names (`listed`), found by `resolve_all()` in `pipeline/geo.py`; its `country_iso2` in `stg_job` stays null, and a country is never added that the text does not name. |
+| `dim_country` | dimension | Code, name, continent, UN region and sub-region, and the coarse site region group, for every country in the lookup. Continent and UN region come from the committed `reference/country_continent.csv`, taken from the datasets/country-codes table (https://github.com/datasets/country-codes); Kosovo is added by hand. |
 | `country_method` | `stg_job` | `named` when the text names the country, `place` when a city or region in the lookup belongs to exactly one country, `unresolved` otherwise |
 | `country_unresolved_reason` | `stg_job` | Set only when unresolved: `no_text`, `remote_only`, `region_only`, `region_and_country`, `multiple_countries` or `unrecognised` |
 | `run_date` | `pipeline_run`, `fact_daily_snapshot`, `gate_results` | The run date, so every figure is dated |

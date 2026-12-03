@@ -123,7 +123,7 @@ def flow():
     c.vline(SC/2,348,360)
     c.rect(0,360,W,60,fill="#fff4e6",stroke=ORANGE,sw=1.8)
     c.rect(0,360,7,60,fill=ORANGE,rx=0)
-    c.text(20,385,"04  Quality gates: G1 to G11 and R1",15,"#8a4b00","bold")
+    c.text(20,385,"04  Quality gates: G1 to G12 and R1",15,"#8a4b00","bold")
     c.text(20,404,"Every run must pass before anything is published. A failed gate raises, so the run stops: no commit, no deploy.",12,"#6b3d0d")
     c.chip(W-100,374,86,24,"STOP",ORANGE,size=12)
     c.vline(SC/2,420,432)
@@ -425,7 +425,7 @@ def architecture():
              ("staging","stg_job, stg_course: one row per posting or course","02"),
              ("dimensions",f"dim_skill ({NSK} skills), dim_source, dim_employment_type, dim_work_mode","02"),
              ("facts","fact_job_skill, fact_course_skill","03"),
-             ("GATES","quality gates G1 to G11 and R1, raises on failure","04"),
+             ("GATES","quality gates G1 to G12 and R1, raises on failure","04"),
              ("views","v_job_current, v_job_skill, v_course_skill","05"),
              ("marts","mart_skill_gap, mart_family_*, mart_country_*, mart_job_mix, mart_source_*, fact_family_path","05"),
              ("operations","gate_results, pipeline_run","")]),
@@ -548,7 +548,7 @@ def gate_flow():
     c=C(900,H)
     gates=[("G1","rows loaded",9),("G2","title and url",9),("G3","no duplicate key",9),
            ("G4","posted dates",1),("G5","salary bounds",1),("G6","skill hit rate",5),
-           ("G7","role families",1),("G8","source links",9),("G9","dictionary",1),("G10","country fields",1),("G11","employment",1),("R1","dropped rows",1)]
+           ("G7","role families",1),("G8","source links",9),("G9","dictionary",1),("G10","country fields",1),("G11","employment",1),("G12","country model",3),("R1","dropped rows",1)]
     c.text(14,20,"Every check runs, in this order, on every run. Every check must pass before anything downstream is written.",11.4,NAVY,"bold")
     c.rect(14,36,120,34,fill=NAVY)
     c.text(74,58,"run starts",10.4,WHITE,"bold","middle")
@@ -575,7 +575,7 @@ def gate_flow():
     c.line(224,168,224,190,NAVY,1.7)
     c.rect(14,190,350,46,fill=WHITE,stroke=NAVY,sw=1.6)
     c.text(189,210,"every check must pass",12,NAVY,"bold","middle")
-    c.text(189,226,"gate groups G1 to G11 and R1",9.8,MUTE,"normal","middle")
+    c.text(189,226,"gate groups G1 to G12 and R1",9.8,MUTE,"normal","middle")
     c.line(80,236,80,286,GREEN,1.8)
     c.add(f'<polygon points="{75.5},{286} {84.5},{286} {80},{292}" fill="{GREEN}"/>')
     c.text(86,262,"pass",9.4,GREEN,"bold")

@@ -78,3 +78,18 @@ def resolve(text):
     if work and not re.sub(r"(?<![a-z0-9'])(?:%s)(?![a-z0-9'])"%'|'.join(re.escape(a) for a in sorted((a for a,k in t['kinds'].items() if k=='work'),key=len,reverse=True)),' ',n).strip():
         return None,None,'unresolved','remote_only'
     return None,None,'unresolved','unrecognised'
+
+
+def resolve_all(text):
+    """-> sorted list of every country the text names (a name, a safe code, or a place that sits in one country).
+    Used only for postings that list several countries (unresolved_reason 'multiple_countries'): each listed
+    country is one bridge row. It never guesses a country that the text does not name."""
+    if text is None or not str(text).strip():return []
+    t=tables();raw=str(text);n=norm(raw);found=set()
+    for m in t['rx'].finditer(n):
+        k=t['kinds'][m.group(0)]
+        if k=='country':found.add(t['country'][m.group(0)])
+        elif k=='place':found.add(t['place'][m.group(0)])
+    for code in re.findall(r"(?<![A-Za-z])([A-Z]{2})(?![A-Za-z])",unicodedata.normalize('NFKD',raw)):
+        if code in SAFE_CODES:found.add(SAFE_CODES[code])
+    return sorted(found)

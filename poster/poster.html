@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><style>
+<!doctype html><html><head><meta charset="utf-8"><style>@page{size:1800px 1500px;margin:0}
 *{box-sizing:border-box}body{margin:0;width:1800px;background:#eef2f8;font-family:'DejaVu Sans',Arial,sans-serif;color:#17263c}
 .top{background:#0f2a4a;color:#fff;height:210px;position:relative;padding:28px 40px}
 .depi{position:absolute;left:40px;top:34px;width:300px}.depi .m{display:inline-block;background:#e63946;color:#fff;font-weight:700;font-size:30px;padding:4px 14px;border-radius:6px;letter-spacing:2px}
@@ -18,32 +18,32 @@
 .foot{text-align:center;font-size:14px;color:#556;padding:0 0 16px}
 </style></head><body>
 <div class="top"><div class="depi"><span class="m">DEPI</span><div class="t">Digital Egypt Pioneers Initiative</div></div><div class="trk">Track: Professional Data Analyst</div>
-<h1 style="margin-top:36px">Skills Gap: Courses vs Jobs</h1><div class="sub">What jobs across the market ask for vs what free courses teach &nbsp;|&nbsp; 7,997 courses + 10,826 job postings from 9 public sources</div></div>
+<h1 style="margin-top:36px">Skills Gap: Courses vs Jobs</h1><div class="sub">What jobs across the market ask for vs what free courses teach &nbsp;|&nbsp; 7,996 courses + 22,424 current postings after deduplication, from 12 public sources</div></div>
 <div class="wrap">
 <div class="row">
-<div class="card"><h3 class="b1"><span class="ic">i</span>Project Overview</h3><ul><li>Joins two public data sets on one list of 181 skills</li><li>Demand side: 10,826 job postings in 15 role families (5 job sources)</li><li>Supply side: 7,997 free courses (4 catalogs)</li><li>Output: a skills gap ranking, salary and a learning path per family</li></ul></div>
+<div class="card"><h3 class="b1"><span class="ic">i</span>Project Overview</h3><ul><li>Joins two public data sets on one list of 181 skills</li><li>Demand side: 22,424 current postings after deduplication in 15 role families (8 job feeds)</li><li>Supply side: 7,996 free courses (4 catalogs)</li><li>Output: a skills gap ranking, salary and a learning path per family</li></ul></div>
 <div class="card"><h3 class="b2"><span class="ic">!</span>Business Problem</h3><ul><li>Learners pick free courses without knowing what employers ask for</li><li>No single view compares job demand with course coverage</li><li>Course catalogs and job boards sit in different formats and places</li></ul></div>
 <div class="card"><h3 class="b3"><span class="ic">&#10003;</span>Proposed Solution</h3><ul><li>Collect through public APIs only, with source link kept on every row</li><li>Match skills the same way in jobs and courses</li><li>Gap index = demand share / supply share</li><li>Publish as a site anyone can open</li></ul></div>
 <div class="card"><h3 class="b4"><span class="ic">&#9733;</span>Core Features</h3><ul><li>7 pages: families, skills, supply, gaps, paths, trends</li><li>Salary shown with n; thin cells hidden</li><li>Learning paths per family with course links</li><li>Daily refresh and quality gates</li></ul></div>
 </div>
 <div class="row"><div style="flex:2.1">
 <div class="flow"><h3>System Architecture</h3><div class="steps">
-<div class="st b1"><b>1. Collect</b>9 sources, polite API calls, raw JSON kept</div><div class="ar">&#10140;</div>
+<div class="st b1"><b>1. Collect</b>12 sources, polite API calls, raw JSON kept</div><div class="ar">&#10140;</div>
 <div class="st b3"><b>2. Clean</b>Common shapes, role family, duplicates flagged</div><div class="ar">&#10140;</div>
-<div class="st b4"><b>3. Gates</b>46 checks per run; a fail stops the load</div><div class="ar">&#10140;</div>
+<div class="st b4"><b>3. Gates</b>77 checks per run; a fail stops the load</div><div class="ar">&#10140;</div>
 <div class="st b5"><b>4. Warehouse</b>SQLite, SQL in schema, views, marts</div><div class="ar">&#10140;</div>
 <div class="st b6"><b>5. Marts, site</b>Gap, paths, 7 pages</div></div>
-<div class="bar"><b>Inputs:</b> MIT OCW, MITx Online, Microsoft Learn, freeCodeCamp, Himalayas, Arbeitnow, Jobicy, RemoteOK, Remotive &nbsp;&nbsp;|&nbsp;&nbsp; <b>Audience:</b> learners and course reviewers</div></div></div>
+<div class="bar"><b>Inputs:</b> MIT OCW, MITx Online, Microsoft Learn, freeCodeCamp, Himalayas, Arbeitnow, Jobicy, RemoteOK, Remotive, Greenhouse, Lever and Ashby career boards &nbsp;&nbsp;|&nbsp;&nbsp; <b>Audience:</b> learners and course reviewers</div></div></div>
 <div class="card" style="flex:1"><h3 class="b3"><span class="ic">&#9881;</span>Analysis Components</h3><ul><li>Skill dictionary: 181 skills, curated + mined and reviewed</li><li>Role family from source label and title rules (15 families)</li><li>Gap index and rank gap per skill</li><li>Greedy course path per family</li><li>Trends from posting dates</li></ul></div>
 <div class="card" style="flex:.8"><h3 class="b7"><span class="ic">&#9874;</span>Technology Stack</h3><div style="padding:16px 20px 18px"><span class="pill">Python</span><span class="pill">SQL / SQLite</span><span class="pill">Jupyter notebooks</span><span class="pill">REST APIs</span><span class="pill">GitHub Actions</span><span class="pill">GitHub Pages</span><span class="pill">pytest-style tests</span><span class="pill">Power BI (DAX)</span><span class="pill">SVG / HTML</span></div></div></div>
 <div class="row"><div style="flex:1.9"><div class="flow"><h3>Development Timeline (2 Dec 2026)</h3><div class="tl">
 <div class="chev b1"><b>Plan</b>Sources, terms<br><i>6:31 PM</i></div>
-<div class="chev b3"><b>Collect</b>9 sources pulled raw<br><i>6:34 PM</i></div>
-<div class="chev b4"><b>Clean, gates</b>Skills, families, 46 checks<br><i>6:42 PM</i></div>
+<div class="chev b3"><b>Collect</b>Sources pulled raw<br><i>6:34 PM</i></div>
+<div class="chev b4"><b>Clean, gates</b>Skills, families<br><i>6:42 PM</i></div>
 <div class="chev b5"><b>Marts, site</b>Gap, paths, 7 pages<br><i>6:44 PM</i></div>
 <div class="chev b6"><b>Automate</b>Daily workflow<br><i>7:05 PM</i></div></div></div></div>
 <div class="card" style="flex:.8"><h3 class="b2"><span class="ic">&#9729;</span>Deployment</h3><ul><li>GitHub repo and Pages site</li><li>Daily run at 01:17 UTC</li><li>History of daily skill shares kept</li></ul></div>
 <div class="card" style="flex:.9"><h3 class="b5"><span class="ic">&#10138;</span>Future Improvements</h3><ul><li>More weeks of history for real trends</li><li>Cloud catalogs once access allows</li><li>Power BI file built and tested</li></ul></div></div>
-<div class="out"><h3>Project Outcomes</h3><span class="ok">&#10003; 7,997 courses and 10,826 jobs in one warehouse</span><span class="ok">&#10003; Gap ranking by skill and family</span><span class="ok">&#10003; Learning path per role family</span><span class="ok">&#10003; Source link on every row</span><span class="ok">&#10003; Public site and repo</span><span class="ok">&#10003; Limits stated: remote-first jobs, 7 weeks of dates, 6 catalogs blocked</span></div>
+<div class="out"><h3>Project Outcomes</h3><span class="ok">&#10003; 7,996 courses and 22,424 current postings (after dedup) in one warehouse</span><span class="ok">&#10003; Gap ranking by skill and family</span><span class="ok">&#10003; Learning path per role family</span><span class="ok">&#10003; Source link on every row</span><span class="ok">&#10003; Public site and repo</span><span class="ok">&#10003; Limits stated: remote-heavy boards, curated employers, blocked catalogs listed</span></div>
 <div class="foot">Adham Reda &nbsp;|&nbsp; github.com/AdhamrEDA11/skills-gap-courses-vs-jobs &nbsp;|&nbsp; adhamreda11.github.io/skills-gap-courses-vs-jobs</div>
 </div></body></html>

@@ -164,7 +164,7 @@ def hbar(x, y, w, h, rows, title, note=None, fmt='{v:,}', color=ACCENT, value_pa
     s = [card(x, y, w, h, title, note)]
     top = y + (62 if note else 48)
     bottom = y + h - 14
-    n = len(rows)
+    n = max(1, len(rows))
     if spread and n > 1:
         bh = min(22, (bottom - top) / n - 5)
         gap = max(3, (bottom - top - n * bh) / (n - 1))

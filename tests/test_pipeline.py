@@ -119,6 +119,23 @@ def test_source_kind_and_job_mix():
     for m in ('mart_job_mix','mart_source_region','mart_source_family'):
         assert q(f"select sum(jobs) from {m}")==cur,m
 
+def test_resolve_all_lists_only_named_countries():
+    import geo
+    assert geo.resolve_all('Germany, France or Spain')==['DE','ES','FR']
+    assert geo.resolve_all('Remote')==[] and geo.resolve_all(None)==[]
+    assert geo.resolve('Germany, France or Spain')[3]=='multiple_countries'
+
+def test_dim_country_bridge_and_dedup_key():
+    q=lambda s:w.execute(s).fetchone()[0]
+    assert q("select count(*) from dim_country where continent is null or continent=''")==0
+    assert q("select count(*) from stg_job where country_iso2 is not null and country_iso2 not in (select country_iso2 from dim_country)")==0
+    assert q("select count(*) from job_country where country_iso2 not in (select country_iso2 from dim_country)")==0
+    assert q("select count(*) from stg_job where country_iso2 is not null")==q("select count(*) from job_country where relation in('named','place')")
+    assert q("select count(*) from job_country b join stg_job j using(job_key) where b.relation='listed' and j.country_iso2 is not null")==0
+    assert q("select count(*) from stg_job where dedup_key is null or dedup_key=''")==0
+    assert q("select count(*) from (select dedup_key from stg_job where is_duplicate=0 group by 1 having count(*)>1)")==0
+    assert q("select sum(single_jobs) from mart_country_reach")==q("select count(*) from v_job_current where country_iso2 is not null")
+
 if __name__=='__main__':
     for k,v in list(globals().items()):
         if k.startswith('test_'):v();print('ok',k)

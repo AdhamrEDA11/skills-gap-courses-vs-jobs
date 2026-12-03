@@ -8,3 +8,5 @@ create table dim_employment_type(
   employment_type_std text primary key, label text, sort_order integer);
 create table dim_work_mode(
   work_mode text primary key, label text, sort_order integer);
+create table dim_country(
+  country_iso2 text primary key, country text, continent text, un_region text, un_subregion text, region_group text);

@@ -380,7 +380,7 @@ Table, defined in `sql/schema/13_operations.sql`.
 | Column | Type | Description |
 |---|---|---|
 | `run_date` | TEXT | Run day. |
-| `gate` | TEXT | Gate id and name (G1 to G11, R1). |
+| `gate` | TEXT | Gate id and name (G1 to G12, R1). |
 | `scope` | TEXT | Source id or all. |
 | `passed` | INT | 1 passed, 0 failed. |
 | `detail` | TEXT | Counts or reason. |

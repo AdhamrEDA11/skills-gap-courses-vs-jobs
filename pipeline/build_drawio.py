@@ -807,7 +807,7 @@ def dfd1():
 def erd():
     d = Diagram('03-erd', 'Entity relationship diagram',
                 'Every table in sql/schema and sql/marts. Keys only; the rest of the columns are in the data '
-                'dictionary. A crow\'s foot is the many end, a bar the one end.', 900, 820)
+                'dictionary. A crow\'s foot is the many end, a bar the one end.', 900, 1020)
     cols = {
         'a': (14, 250), 'b': (310, 270), 'c': (620, 266),
     }
@@ -821,17 +821,27 @@ def erd():
         ('a', 349, 'dim_skill', 'the skill dictionary', [('PK', 'skill_id', ''), ('', 'skill, family', ''),
                                                ('', 'is_soft_skill, origin', '')]),
         ('b', 80, 'stg_job', 'a row per posting', [('PK', 'job_key', ''), ('FK', 'source', 'dim_source'),
+                                                   ('FK', 'country_iso2', 'dim_country'),
+                                                   ('', 'dedup_key, is_duplicate', ''),
+                                                   ('', 'employment_type_std, work_mode', 'closed sets'),
                                                    ('', 'source_name, source_url', 'required')]),
-        ('b', 170, 'stg_course', 'a row per course', [('PK', 'course_key', ''), ('FK', 'source', 'dim_source'),
+        ('b', 215, 'stg_course', 'a row per course', [('PK', 'course_key', ''), ('FK', 'source', 'dim_source'),
                                                       ('', 'source_name, source_url', 'required')]),
-        ('b', 259, 'fact_job_skill', 'bridge', [('PK', 'job_key', ''), ('PK', 'skill_id', ''),
+        ('b', 304, 'fact_job_skill', 'bridge', [('PK', 'job_key', ''), ('PK', 'skill_id', ''),
                                                 ('FK', 'job_key', 'stg_job'), ('FK', 'skill_id', 'dim_skill')]),
-        ('b', 363, 'fact_course_skill', 'bridge', [('PK', 'course_key', ''), ('PK', 'skill_id', ''),
+        ('b', 408, 'fact_course_skill', 'bridge', [('PK', 'course_key', ''), ('PK', 'skill_id', ''),
                                                    ('FK', 'course_key', 'stg_course'), ('FK', 'skill_id', 'dim_skill')]),
-        ('b', 467, 'fact_daily_snapshot', 'a row per day', [('PK', 'run_date', ''), ('PK', 'entity, entity_key', ''),
+        ('b', 512, 'fact_daily_snapshot', 'a row per day', [('PK', 'run_date', ''), ('PK', 'entity, entity_key', ''),
                                                               ('', 'source', '')]),
-        ('b', 557, 'fact_family_path', 'path per family', [('', 'role_family, step', ''), ('', 'course_key', ''),
+        ('b', 602, 'fact_family_path', 'path per family', [('', 'role_family, step', ''), ('', 'course_key', ''),
                                                            ('', 'new_skills, covered_after', '')]),
+        ('b', 695, 'job_country', 'bridge: a posting and each country', [('PK', 'job_key, country_iso2', ''),
+                                                ('FK', 'job_key', 'stg_job'), ('FK', 'country_iso2', 'dim_country'),
+                                                ('', 'relation, n_countries', 'named, place, listed')]),
+        ('a', 600, 'dim_country', 'country, continent, region', [('PK', 'country_iso2', ''),
+                                                ('', 'country, continent', ''), ('', 'un_region, region_group', '')]),
+        ('a', 705, 'dim_employment_type', 'closed set', [('PK', 'employment_type_std', ''), ('', 'label, sort_order', '')]),
+        ('a', 800, 'dim_work_mode', 'closed set', [('PK', 'work_mode', ''), ('', 'label, sort_order', '')]),
         ('c', 80, 'v_job_current', 'view over stg_job', [('PK', 'job_key', ''), ('', 'duplicates removed', 'filter')]),
         ('c', 155, 'v_job_skill', 'view over fact_job_skill and dim_skill', [('', 'job_key, skill_id', ''),
                                                                             ('', 'role_family, skill', ''),
@@ -847,8 +857,14 @@ def erd():
         ('c', 513, 'mart_family_skill_gap', 'family x skill', [('', 'role_family, skill', ''),
                                                                ('', 'demand_share, supply_share', ''),
                                                                ('', 'gap_index, thin_coverage', '')]),
-        ('c', 603, 'gate_results', 'written by the gates notebook', [('', 'run_date, gate, scope', ''), ('', 'passed, detail', '')]),
-        ('c', 678, 'pipeline_run', 'written by the load notebook', [('', 'run_date, source', ''), ('', 'status, records', '')]),
+        ('c', 603, 'mart_country_*', 'summary, skill gap, coverage, reach', [('', 'country_iso2, continent', ''),
+                                                           ('', 'single_jobs, listed_jobs', 'reach'),
+                                                           ('', 'excluded share, method', 'coverage')]),
+        ('c', 698, 'mart_job_mix, mart_source_*', 'sample composition', [('', 'source, source_kind', ''),
+                                                           ('', 'employment_type_std, work_mode', ''),
+                                                           ('', 'region_group, role_family', '')]),
+        ('c', 793, 'gate_results', 'written by the gates notebook', [('', 'run_date, gate, scope', ''), ('', 'passed, detail', '')]),
+        ('c', 868, 'pipeline_run', 'written by the load notebook', [('', 'run_date, source', ''), ('', 'status, records', '')]),
     ]
     geo = {}
     for col, y, name, sub, rows in TABLES:
@@ -860,17 +876,21 @@ def erd():
         x, y, w, h = geo[n]
         return (x + w, y + h * fy)
     # dim_source feeds both staging tables, through one fork in the gap
-    d.edge('r1', 'dim_source', 'stg_job', points=[(280, 297), (280, 110)], exit=(1, 0.49), entry=(0, 0.39),
+    d.edge('r1', 'dim_source', 'stg_job', points=[(280, 297), (280, 124)], exit=(1, 0.49), entry=(0, 0.39),
            kind='erd', colour=PURPLE, start_arrow='one', arrow='many', ends=('', 'n'))
-    d.edge('r2', 'dim_source', 'stg_course', points=[(280, 297), (280, 205)], exit=(1, 0.49), entry=(0, 0.45),
+    d.edge('r2', 'dim_source', 'stg_course', points=[(280, 297), (280, 252)], exit=(1, 0.49), entry=(0, 0.45),
            kind='erd', colour=PURPLE, start_arrow='one', arrow='many', ends=('', 'n'))
-    d.edge('r3', 'dim_skill', 'fact_job_skill', points=[(296, 387), (296, 290)], exit=(1, 0.49), entry=(0, 0.34),
+    d.edge('r3', 'dim_skill', 'fact_job_skill', points=[(296, 387), (296, 334)], exit=(1, 0.49), entry=(0, 0.34),
            kind='erd', colour=PURPLE, start_arrow='one', arrow='many', ends=('', 'n'))
-    d.edge('r4', 'dim_skill', 'fact_course_skill', points=[(288, 404), (288, 395)], exit=(1, 0.72), entry=(0, 0.34),
+    d.edge('r4', 'dim_skill', 'fact_course_skill', points=[(288, 404), (288, 438)], exit=(1, 0.72), entry=(0, 0.34),
            kind='erd', colour=PURPLE, start_arrow='one', arrow='many', ends=('', 'n'))
-    d.edge('r5', 'stg_job', 'fact_job_skill', points=[(594, 140), (594, 300)], exit=(1, 0.76), entry=(1, 0.44),
+    d.edge('r5', 'stg_job', 'fact_job_skill', points=[(594, 165), (594, 340)], exit=(1, 0.76), entry=(1, 0.44),
            kind='erd', colour=PURPLE, start_arrow='one', arrow='many', ends=('', 'n'))
-    d.edge('r6', 'stg_course', 'fact_course_skill', points=[(606, 220), (606, 410)], exit=(1, 0.63), entry=(1, 0.5),
+    d.edge('r6', 'stg_course', 'fact_course_skill', points=[(606, 267), (606, 450)], exit=(1, 0.63), entry=(1, 0.5),
+           kind='erd', colour=PURPLE, start_arrow='one', arrow='many', ends=('', 'n'))
+    d.edge('r7', 'dim_country', 'job_country', points=[(290, 645), (290, 740)], exit=(1, 0.5), entry=(0, 0.5),
+           kind='erd', colour=PURPLE, start_arrow='one', arrow='many', ends=('', 'n'))
+    d.edge('r8', 'stg_job', 'job_country', points=[(304, 175), (304, 765)], exit=(0, 0.8), entry=(0, 0.8),
            kind='erd', colour=PURPLE, start_arrow='one', arrow='many', ends=('', 'n'))
     d.node('note', 'note', 14, 445, 250, 62, 'Every stg_ and fact_ row keeps source_name and source_url: the run fails otherwise.', size=9.4, fill=PEACH, stroke=ORANGE, dashed=True)
     d.node('note2', 'note', 14, 520, 250, 62, 'Views and marts are rebuilt on every run; their inputs are named '

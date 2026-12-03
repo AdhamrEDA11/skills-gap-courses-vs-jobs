@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@page{size:1800px 1500px;margin:0}
+*{box-sizing:border-box}body{margin:0;width:1800px;background:#eef2f8;font-family:'DejaVu Sans',Arial,sans-serif;color:#17263c}
+.top{background:#0f2a4a;color:#fff;height:210px;position:relative;padding:28px 40px}
+.depi{position:absolute;left:40px;top:34px;width:300px}.depi .m{display:inline-block;background:#e63946;color:#fff;font-weight:700;font-size:30px;padding:4px 14px;border-radius:6px;letter-spacing:2px}
+.depi .t{font-size:13px;margin-top:6px;color:#cfe0f5;line-height:1.3}.trk{position:absolute;left:360px;top:44px;border-left:3px solid #4fc3f7;padding-left:16px;font-size:20px;color:#bfe3fb}
+.top h1{margin:0;text-align:center;font-size:54px;letter-spacing:.5px;padding-top:2px}.top .sub{text-align:center;font-size:22px;color:#cfe0f5;margin-top:12px}
+.wrap{padding:22px 34px 0}.row{display:flex;gap:20px;margin-bottom:20px}.card{flex:1;background:#fff;border-radius:16px;box-shadow:0 2px 6px #0003;overflow:hidden}
+.card h3{margin:0;color:#fff;font-size:24px;padding:14px 20px}.card ul{margin:0;padding:16px 22px 18px 38px;font-size:19px;line-height:1.45}.card li{margin-bottom:6px}
+.ic{display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;background:#ffffff33;margin-right:10px;font-size:20px}
+.b1{background:#1f6fd1}.b2{background:#d9534f}.b3{background:#12a38f}.b4{background:#7b4fc9}.b5{background:#f08a24}.b6{background:#2e9e5b}.b7{background:#0f2a4a}
+.flow{background:#fff;border-radius:16px;box-shadow:0 2px 6px #0003;padding:16px 20px}.flow h3{margin:0 0 12px;color:#0f2a4a;font-size:24px}
+.steps{display:flex;align-items:stretch;gap:0}.st{flex:1;border-radius:12px;color:#fff;padding:12px 12px;font-size:16px;line-height:1.35;min-height:150px}.st b{display:block;font-size:20px;margin-bottom:4px}
+.ar{width:34px;text-align:center;font-size:34px;color:#0f2a4a;align-self:center}
+.bar{margin-top:12px;background:#e6eefb;border-radius:10px;padding:9px 16px;font-size:17px;color:#0f2a4a}
+.pill{display:inline-block;background:#eef2f8;border:2px solid #c3cee0;border-radius:20px;padding:4px 13px;margin:4px 4px 0 0;font-size:17px;font-weight:600;color:#0f2a4a}
+.tl{display:flex;gap:0}.chev{flex:1;color:#fff;padding:14px 12px 14px 20px;font-size:16px;line-height:1.35;height:150px;position:relative;margin-right:34px}.chev:after{content:'';position:absolute;right:-34px;top:0;border-top:75px solid transparent;border-bottom:75px solid transparent;border-left:34px solid #000}.chev.b1:after{border-left-color:#1f6fd1}.chev.b3:after{border-left-color:#12a38f}.chev.b4:after{border-left-color:#7b4fc9}.chev.b5:after{border-left-color:#f08a24}.chev.b6{margin-right:0}.chev.b6:after{border-left-color:#2e9e5b}.chev b{display:block;font-size:19px}.chev i{font-style:normal;font-size:15px;opacity:.9}
+.out{background:#0f2a4a;border-radius:16px;padding:16px 24px;margin-bottom:20px}.out h3{margin:0 0 8px;color:#fff;font-size:24px}.ok{display:inline-block;background:#2e9e5b;color:#fff;border-radius:22px;padding:8px 18px;margin:5px 6px 0 0;font-size:18px;font-weight:600}
+.foot{text-align:center;font-size:14px;color:#556;padding:0 0 16px}
+</style></head><body>
+<div class="top"><div class="depi"><span class="m">DEPI</span><div class="t">Digital Egypt Pioneers Initiative</div></div><div class="trk">Track: Professional Data Analyst</div>
+<h1 style="margin-top:36px">Skills Gap: Courses vs Jobs</h1><div class="sub">What jobs across the market ask for vs what free courses teach &nbsp;|&nbsp; {COURSES} courses + {JOBS} current postings after deduplication, from {NSRC} public sources</div></div>
+<div class="wrap">
+<div class="row">
+<div class="card"><h3 class="b1"><span class="ic">i</span>Project Overview</h3><ul><li>Joins two public data sets on one list of {NSK} skills</li><li>Demand side: {JOBS} current postings after deduplication in {FAM} role families ({NJOB} job feeds)</li><li>Supply side: {COURSES} free courses ({NCAT} catalogs)</li><li>Output: a skills gap ranking, salary and a learning path per family</li></ul></div>
+<div class="card"><h3 class="b2"><span class="ic">!</span>Business Problem</h3><ul><li>Learners pick free courses without knowing what employers ask for</li><li>No single view compares job demand with course coverage</li><li>Course catalogs and job boards sit in different formats and places</li></ul></div>
+<div class="card"><h3 class="b3"><span class="ic">&#10003;</span>Proposed Solution</h3><ul><li>Collect through public APIs only, with source link kept on every row</li><li>Match skills the same way in jobs and courses</li><li>Gap index = demand share / supply share</li><li>Publish as a site anyone can open</li></ul></div>
+<div class="card"><h3 class="b4"><span class="ic">&#9733;</span>Core Features</h3><ul><li>7 pages: families, skills, supply, gaps, paths, trends</li><li>Salary shown with n; thin cells hidden</li><li>Learning paths per family with course links</li><li>Daily refresh and quality gates</li></ul></div>
+</div>
+<div class="row"><div style="flex:2.1">
+<div class="flow"><h3>System Architecture</h3><div class="steps">
+<div class="st b1"><b>1. Collect</b>{NSRC} sources, polite API calls, raw JSON kept</div><div class="ar">&#10140;</div>
+<div class="st b3"><b>2. Clean</b>Common shapes, role family, duplicates flagged</div><div class="ar">&#10140;</div>
+<div class="st b4"><b>3. Gates</b>{GATES} checks per run; a fail stops the load</div><div class="ar">&#10140;</div>
+<div class="st b5"><b>4. Warehouse</b>SQLite, SQL in schema, views, marts</div><div class="ar">&#10140;</div>
+<div class="st b6"><b>5. Marts, site</b>Gap, paths, 7 pages</div></div>
+<div class="bar"><b>Inputs:</b> MIT OCW, MITx Online, Microsoft Learn, freeCodeCamp, Himalayas, Arbeitnow, Jobicy, RemoteOK, Remotive, Greenhouse, Lever and Ashby career boards &nbsp;&nbsp;|&nbsp;&nbsp; <b>Audience:</b> learners and course reviewers</div></div></div>
+<div class="card" style="flex:1"><h3 class="b3"><span class="ic">&#9881;</span>Analysis Components</h3><ul><li>Skill dictionary: {NSK} skills, curated + mined and reviewed</li><li>Role family from source label and title rules ({FAM} families)</li><li>Gap index and rank gap per skill</li><li>Greedy course path per family</li><li>Trends from posting dates</li></ul></div>
+<div class="card" style="flex:.8"><h3 class="b7"><span class="ic">&#9874;</span>Technology Stack</h3><div style="padding:16px 20px 18px"><span class="pill">Python</span><span class="pill">SQL / SQLite</span><span class="pill">Jupyter notebooks</span><span class="pill">REST APIs</span><span class="pill">GitHub Actions</span><span class="pill">GitHub Pages</span><span class="pill">pytest-style tests</span><span class="pill">Power BI (DAX)</span><span class="pill">SVG / HTML</span></div></div></div>
+<div class="row"><div style="flex:1.9"><div class="flow"><h3>Development Timeline (2 Dec 2026)</h3><div class="tl">
+<div class="chev b1"><b>Plan</b>Sources, terms<br><i>6:31 PM</i></div>
+<div class="chev b3"><b>Collect</b>Sources pulled raw<br><i>6:34 PM</i></div>
+<div class="chev b4"><b>Clean, gates</b>Skills, families<br><i>6:42 PM</i></div>
+<div class="chev b5"><b>Marts, site</b>Gap, paths, 7 pages<br><i>6:44 PM</i></div>
+<div class="chev b6"><b>Automate</b>Daily workflow<br><i>7:05 PM</i></div></div></div></div>
+<div class="card" style="flex:.8"><h3 class="b2"><span class="ic">&#9729;</span>Deployment</h3><ul><li>GitHub repo and Pages site</li><li>Daily run at 01:17 UTC</li><li>History of daily skill shares kept</li></ul></div>
+<div class="card" style="flex:.9"><h3 class="b5"><span class="ic">&#10138;</span>Future Improvements</h3><ul><li>More weeks of history for real trends</li><li>Cloud catalogs once access allows</li><li>Power BI file built and tested</li></ul></div></div>
+<div class="out"><h3>Project Outcomes</h3><span class="ok">&#10003; {COURSES} courses and {JOBS} current postings (after dedup) in one warehouse</span><span class="ok">&#10003; Gap ranking by skill and family</span><span class="ok">&#10003; Learning path per role family</span><span class="ok">&#10003; Source link on every row</span><span class="ok">&#10003; Public site and repo</span><span class="ok">&#10003; Limits stated: remote-heavy boards, curated employers, blocked catalogs listed</span></div>
+<div class="foot">Adham Reda &nbsp;|&nbsp; github.com/AdhamrEDA11/skills-gap-courses-vs-jobs &nbsp;|&nbsp; adhamreda11.github.io/skills-gap-courses-vs-jobs</div>
+</div></body></html>

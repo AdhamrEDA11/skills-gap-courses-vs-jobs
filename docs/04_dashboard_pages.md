@@ -1,0 +1,90 @@
+# Dashboard pages
+
+> The seven dashboard pages: the question each answers, its visuals, the data behind it and the measures.
+
+<!-- toc -->
+**Contents**
+
+- [1. Overview](#1-overview)
+- [2. Page 1: Market overview](#2-page-1-market-overview)
+- [3. Page 2: Role families](#3-page-2-role-families)
+- [4. Page 3: Skill demand and pay](#4-page-3-skill-demand-and-pay)
+- [5. Page 4: Course supply](#5-page-4-course-supply)
+- [6. Page 5: Gap analysis](#6-page-5-gap-analysis)
+- [7. Page 6: Learning paths per family](#7-page-6-learning-paths-per-family)
+- [8. Page 7: Trends and pipeline health](#8-page-7-trends-and-pipeline-health)
+- [9. Model behind the pages](#9-model-behind-the-pages)
+
+<!-- /toc -->
+
+## 1. Overview
+
+The same seven pages exist as the static site (`site/p1.html` to `p7.html`) and as the Power BI build guide. Global filters: source, role family, skill family, soft skills (show or hide) and posting date range. Every page shows source credit links and the note that the skill counts are mentions, not depth.
+
+| Page | Title | Question answered | Main data |
+|---|---|---|---|
+| 1 | Market overview | How big are the two sides, and what are the limits? | `stg_job`, `stg_course`, `dim_source` |
+| 2 | Role families | Which families hire the most? | `mart_family_summary`, `mart_family_skill_gap` |
+| 3 | Skill demand and pay | Which skills are asked for most, and what is paid? | `mart_skill_gap`, `stg_job` |
+| 4 | Course supply | What do free courses teach? | `stg_course`, `fact_course_skill` |
+| 5 | Gap analysis | Which skills are under-served or oversupplied? | `mart_skill_gap`, `mart_family_skill_gap` |
+| 6 | Learning paths per family | Which courses cover the most required skills? | `fact_family_path` |
+| 7 | Trends and pipeline health | How does the picture move, and can the data be trusted? | `skill_daily.csv`, `gate_results`, `pipeline_run` |
+
+<img src="assets/page-wireframes.svg" alt="Wireframes of the seven dashboard pages, showing the layout of each: KPI cards, bars, tables, a scatter plot, path cards and a trend line">
+
+<p class="cap">The seven pages as wireframes: the layout of each page, not the live numbers. Sections 2 to 8 give the visuals and measures of each one.</p>
+
+## 2. Page 1: Market overview
+
+- **Insight:** size of both sides and the honest limits.
+- **Visuals:** KPI cards (current postings, courses, skills, families, skills with no course); postings by source; courses by provider; a limits box (sample, geography, blocked catalogs).
+- **Measures:** `Jobs`, `Courses`, `Skills Tracked`, `Uncovered Skills`.
+
+## 3. Page 2: Role families
+
+- **Insight:** which families hire the most, read only from unfiltered feeds.
+- **Visuals:** bar of unfiltered-feed postings per family; table with share (all unfiltered sources, Himalayas feed only) and the top five skills of each family; family mix inside each source, which shows each source's own bias.
+- **Measures:** `Family Jobs`, `Family Share`.
+
+## 4. Page 3: Skill demand and pay
+
+- **Insight:** the most-asked skills overall and per family, and pay where a salary is stated.
+- **Visuals:** ranked bar of demand share (soft skills hidden by default); family by skill matrix; salary table with n. Only USD is shown, with no conversion, and cells under 10 postings are suppressed.
+- **Measures:** `Demand Share`, `Salary Coverage %`, `Avg Min Salary USD`.
+
+## 5. Page 4: Course supply
+
+- **Insight:** what free courses teach, by provider and skill family.
+- **Visuals:** courses by provider and skill family; level and listed hours; oversupplied skills; link table to the courses.
+- **Measures:** `Supply Share`, `Skill Course Count`.
+
+## 6. Page 5: Gap analysis
+
+- **Insight:** which skills are under-served by free courses and which are oversupplied.
+- **Visuals:** scatter of supply share against demand share; ranked gap index; oversupplied table; per-family tables with a thin-coverage flag. A skill needs at least 30 postings to be ranked.
+- **Measures:** `Gap Index`, `Gap Quadrant`, `Uncovered Skills`, `Thin Coverage Skills`.
+
+## 7. Page 6: Learning paths per family
+
+- **Insight:** for each family, how much of its required skill set free courses can cover, and in what order.
+- **Visuals:** path table (step, course, provider, hours, skills added, link); coverage card (covered of the top 12 required skills); the required skills no collected course adds.
+- **Measures:** `Path Coverage %`, `Path Hours`.
+
+## 8. Page 7: Trends and pipeline health
+
+- **Insight:** how the picture moves by posting date, and whether the data can be trusted.
+- **Visuals:** postings by posting date and source; skill share history from `data/history/skill_daily.csv`; rows per source per run; gate results; freshness. Weeks with too few postings are hidden.
+- **Measures:** `Postings by Date`, `Gate Pass Rate`, `Hours Since Last Pull`.
+
+## 9. Model behind the pages
+
+| Layer | Tables |
+|---|---|
+| Facts | `fact_job_skill`, `fact_course_skill`, `fact_daily_snapshot`, `fact_family_path` |
+| Dimensions | `dim_skill`, `dim_source` |
+| Staging | `stg_job`, `stg_course` |
+| Marts | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap` |
+| Operations | `gate_results`, `pipeline_run` |
+
+The full description is in document 6, the data model. Power BI measures are in `dashboard/measures.dax`; they are written against the exported CSV columns and were not run in Power BI Desktop.

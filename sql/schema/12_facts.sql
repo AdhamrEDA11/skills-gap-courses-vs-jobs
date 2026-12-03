@@ -6,3 +6,6 @@ create table fact_daily_snapshot(run_date text, entity text, entity_key text, so
 create table fact_family_path(
   role_family text, step int, course_key text, title text, provider text, level text, hours real,
   new_skills text, covered_after int, required int, source_url text);
+create table job_country(
+  job_key text, country_iso2 text, relation text, n_countries integer,
+  primary key(job_key, country_iso2));

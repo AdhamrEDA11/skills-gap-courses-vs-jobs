@@ -124,8 +124,17 @@ WEEKLY = [('Software', [9, 17, 22]), ('Sales', [1, 2, 13]), ('Data & AI', [1, 6,
 POST_DATES = [('Himalayas', '05 Nov', '03 Dec', 5568), ('Arbeitnow', '26 Nov', '03 Dec', 3657),
               ('Jobicy', '01 Dec', '02 Dec', 470), ('Remote OK', '27 Nov', '02 Dec', 87),
               ('Remotive', '02 Nov', '29 Nov', 14)]
-POSTINGS_BY_SOURCE = [('Himalayas', 5568, 56.8), ('Arbeitnow', 3657, 37.3), ('Jobicy', 470, 4.8),
-                      ('Remote OK', 87, 0.9), ('Remotive', 14, 0.1)]
+def _postings_by_source():
+    """Current postings per source, from mart_source_region, so the bars add up to the KPI."""
+    f = EX / 'mart_source_region.csv'
+    if not f.exists():
+        return []
+    d = pd.read_csv(f).groupby('source').jobs.sum().sort_values(ascending=False)
+    tot = d.sum()
+    return [(SRC_LABEL[s], int(n), round(100 * n / tot, 1)) for s, n in d.items()]
+
+
+POSTINGS_BY_SOURCE = _postings_by_source()
 PROVIDERS = [('MS Learn modules', 3514), ('MIT OpenCourseWare', 2592), ('MS Learn paths', 841),
              ('MITx Online', 482)]
 SOURCES = ['Himalayas', 'Arbeitnow', 'Microsoft Learn', 'MIT Learn (OCW)', 'Jobicy', 'MITx Online',
@@ -149,14 +158,14 @@ def kpis(page_no, title, sub, cards):
 # ---------------------------------------------------------------- page 1
 def p1():
     s = kpis(1, 'Market overview', 'Two sides of one comparison: what is hiring, and what is taught', [
-        ('Postings in the sample', kfmt(JOBS), 'unfiltered feed: ' + kfmt(FEED), K.ACCENT, 'deduplicated'),
+        ('Postings after dedup', kfmt(JOBS), 'current postings; unfiltered feed: ' + kfmt(FEED), K.ACCENT, 'current'),
         ('Course catalogue', kfmt(COURSES), 'four open catalogues', K.TEAL, pct(co.is_free.mean(), 0) + ' free'),
         ('Skills tracked', str(SKILLS), f'{RANKED} asked for 30+ times', K.PURPLE, f'{len(SOFT_SK)} soft'),
         ('Role families', str(FAMILIES), 'one holds what fits nowhere', K.AMBER, '14 with 30+'),
         ('Skills no course teaches', str(len(UNCOVERED)), 'asked for 30+ times', K.RED, 'gap')])
     s.append(K.hbar(28, 252, 800, 254, POSTINGS_BY_SOURCE, 'Postings by source',
-                    'job boards only; each counts its own sample', sub_fmt='{v:.1f}%',
-                    bar_max=6000, label_w=190, gap=10))
+                    'remote boards and employer career boards; the bars add up to the total above', sub_fmt='{v:.1f}%',
+                    bar_max=max([r[1] for r in POSTINGS_BY_SOURCE] or [1]) * 1.14, label_w=190, gap=10))
     s.append(K.hbar(842, 252, 730, 254, PROVIDERS, 'Course catalogue by provider',
                     'MIT and Microsoft carry almost all of it', bar_max=4800, label_w=190,
                     sub_fmt=None, gap=10))
@@ -410,7 +419,7 @@ def p7():
     s.append(K.vbar(28, 574, 760, 216, rows, 'Rows kept per source, this run',
                     'before gates, after cleaning', fs=9))
     s.append(K.donut(802, 574, 770, 216, [('Passed', GATES_OK, K.TEAL), ('Failed', GATES - GATES_OK, K.RED)],
-                     'Quality gates, this run', 'G1 to G11 and R1, every source',
+                     'Quality gates, this run', 'G1 to G12 and R1, every source',
                      center_top=f'{GATES_OK}', center_bottom='of ' + str(GATES)))
     s.append(K.t(820, 776, '46 checks: rows loaded · empty titles and URLs · duplicate keys · future dates · salary '
                  'range · skill hit rate · families · source fields · dictionary · dropped rows', 9, K.FAINT))

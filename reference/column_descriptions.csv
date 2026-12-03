@@ -167,3 +167,20 @@ mart_source_family,source,Job source id.
 mart_source_family,source_kind,remote_board or company_board.
 mart_source_family,role_family,Role family of the posting.
 mart_source_family,jobs,Current postings in the group.
+stg_job,dedup_key,"Normalised company, normalised title and resolved country joined with a vertical bar. The first posting per key is kept (is_duplicate=0); later ones are duplicates of it. The same role open in two countries has two keys."
+dim_country,country_iso2,"ISO 3166-1 alpha-2 code, one row per country in the committed country lookup."
+dim_country,country,Country name from the lookup.
+dim_country,continent,"Continent from GeoNames via the datasets/country-codes table (reference/country_continent.csv). Cyprus and Russia are Europe, Turkey is Asia in that table."
+dim_country,un_region,UN M49 region name.
+dim_country,un_subregion,UN M49 sub-region name.
+dim_country,region_group,"Coarse group used on the site: Europe, North America or Other / mixed."
+job_country,job_key,Posting key in stg_job.
+job_country,country_iso2,Country the posting is placed in or lists.
+job_country,relation,named or place (posting resolves to this single country) or listed (posting names several countries and this is one of them).
+job_country,n_countries,"Countries on the posting: 1 for named or place, the list length for listed."
+mart_country_reach,country_iso2,Country code.
+mart_country_reach,country,Country name.
+mart_country_reach,continent,Continent of the country.
+mart_country_reach,region_group,Coarse region group.
+mart_country_reach,single_jobs,"Current postings that name exactly this one country, or a place in it."
+mart_country_reach,listed_jobs,Current postings that list this country among several; one posting counts in every country it lists.
