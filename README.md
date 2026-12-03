@@ -42,7 +42,7 @@ scheduling/                 automation notes, optional n8n trigger
 tests/                      test_pipeline.py
 .github/workflows/          daily.yml (refresh), pages.yml (deploy), docs.yml (PDF build check)
 ```
-`data/raw.db` and `data/warehouse.db` are rebuilt by every run and git-ignored, because the job APIs do not allow republishing postings.
+`data/raw.db` is rebuilt by every run and git-ignored, and the SQL Server warehouse lives only inside the run, because the job APIs do not allow republishing postings.
 
 ## Notebooks and automation
 The logic lives in the notebooks, one per stage, with markdown before each step and real outputs saved. `pipeline/run.py` executes them in order with nbclient (`python pipeline/run.py` for all, `python pipeline/run.py 3 5` for a range). The GitHub Actions workflow `daily.yml` runs that entry point every day at 01:17 UTC with no one at the keyboard, then the tests, then the document PDFs, then commits the refreshed notebooks, site, docs, exports and history, then `pages.yml` publishes `site/`. A failed quality gate raises inside notebook 04, and a failed model check (`pipeline/verify_model.py`, called at the end of notebook 05) raises there, so the run stops before anything is published.

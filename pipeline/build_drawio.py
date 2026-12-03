@@ -953,7 +953,7 @@ def sequence():
                 'The scheduler, GitHub Actions, the runner, the warehouse and the deploy, in order. A solid arrow '
                 'is a call, a dashed arrow is a reply.', 900, 650)
     names = [('sch', 90, 'Scheduler', 'cron or n8n'), ('act', 270, 'GitHub Actions', 'daily.yml'),
-             ('run', 450, 'Runner', 'run.py, notebooks'), ('wh', 630, 'Warehouse', 'SQLite, history'),
+             ('run', 450, 'Runner', 'run.py, notebooks'), ('wh', 630, 'Warehouse', 'SQL Server, history'),
              ('gh', 810, 'Repository', 'main, then Pages')]
     TOP, BOT = 110, 520
     for nid, cx, label, sub in names:

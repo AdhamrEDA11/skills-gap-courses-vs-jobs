@@ -433,7 +433,7 @@ def architecture():
     cols=[dict(x=14,w=206,title="Landing",sub="data/raw.db",col=NAVY,boxes=[
              ("raw","verbatim API responses, one row per record","01"),
              ("pull_log","requests and records per source per run","01")]),
-          dict(x=300,w=300,title="Warehouse",sub="data/warehouse.db",col=BLUE,boxes=[
+          dict(x=300,w=300,title="Warehouse",sub="SQL Server",col=BLUE,boxes=[
              ("staging","stg_job, stg_course: one row per posting or course","02"),
              ("dimensions",f"dim_skill ({NSK} skills), dim_source, dim_employment_type, dim_work_mode","02"),
              ("facts","fact_job_skill, fact_course_skill","03"),

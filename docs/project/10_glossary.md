@@ -22,7 +22,7 @@
 | Unfiltered feed | A source's most-recent listing with no query applied; the only basis for hiring volume per family |
 | Stratified sample | Postings gathered by running one query per role family; good for finding vocabulary, not for counting volume |
 | Staging | The cleaned tables that keep one row per posting or course, with provenance |
-| Warehouse | The SQLite database holding staging, dimensions, facts, views and marts; rebuilt by every run |
+| Warehouse | The SQL Server database holding staging, dimensions, facts, views and marts; rebuilt by every run |
 | Dimension | A table of the things being counted: `dim_skill`, `dim_source`, `dim_country`, `dim_employment_type`, `dim_work_mode` |
 | Fact | A table of links or measures: postings to skills, courses to skills, postings to countries (`job_country`), the daily snapshot, learning paths |
 | View | A named query over staging, such as `v_job_current` |

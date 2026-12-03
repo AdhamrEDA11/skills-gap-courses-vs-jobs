@@ -72,4 +72,4 @@ python tests/test_pipeline.py     # the tests (provenance, gates, country resolu
 python pipeline/build_docs.py     # rebuild the PDFs from the markdown
 ```
 
-The warehouse is rebuilt by every run, so each figure can be re-derived by querying `data/warehouse.db` after a run. `09_assumptions_limitations.md` states what each figure cannot support.
+The warehouse is rebuilt by every run, so each figure can be re-derived by querying the SQL Server warehouse during a run. `09_assumptions_limitations.md` states what each figure cannot support.

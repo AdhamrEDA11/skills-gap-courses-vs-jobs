@@ -36,7 +36,7 @@
 | Salary conversion between currencies | No exchange rate is applied anywhere; a converted number would be an estimate | Salary is shown only as stated, in its own currency, with the count of postings that state one |
 | LinkedIn, Indeed, Glassdoor and similar | Their terms prohibit automated collection; each was recorded as blocked in the source register | They appear in `03_source_register.md` as blocked, not worked around |
 | Soft-skill measurement depth | Free-text mentions of soft skills are lexical matches, not assessments | Soft skills are flagged in every table and hidden by default |
-| Posting-level republication | Job API terms forbid passing postings on | `data/raw.db`, `data/warehouse.db`, `stg_job.csv`, `fact_job_skill.csv` and `fact_daily_snapshot.csv` are git-ignored |
+| Posting-level republication | Job API terms forbid passing postings on | `data/raw.db`, the SQL Server warehouse, `stg_job.csv`, `fact_job_skill.csv` and `fact_daily_snapshot.csv` are git-ignored |
 | Real-time figures | Collection is a daily batch, rate-limited by the sources | Every page states the run date |
 | Rendering the Power BI report | Power BI Desktop is not run in automation | `dashboard/measures.dax` and `build-guide.md` ship; the measures are not executed here |
 | Non-English catalogs and postings | The catalogs collected are English-language | Language is recorded where the source states it, and no translation is attempted |

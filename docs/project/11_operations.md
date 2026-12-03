@@ -36,7 +36,7 @@ The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint al
 | Step | Effect | If it fails |
 |---|---|---|
 | 1 Collect | Writes raw responses to `data/raw.db`, one `pull_log` row per source | The source is recorded as an error and the run continues with the others |
-| 2 Clean and load | Rebuilds `data/warehouse.db` from scratch | The run stops: there is no warehouse to check |
+| 2 Clean and load | Rebuilds the SQL Server warehouse from scratch | The run stops: there is no warehouse to check |
 | 3 Skills | Writes `fact_job_skill` and `fact_course_skill` | The run stops |
 | 4 Gates | Writes one `gate_results` row per check, then raises if any failed | The run stops before anything is published |
 | 5 Marts | Builds the views and every mart, the learning paths, the history block and `data/exports/`, then runs the model checks | The run stops, and the model checks name the failing check |

@@ -53,7 +53,7 @@ The questions the site answers, one per dashboard page, are listed with the page
 | Role families | Fifteen groups with classification rules held as data | `reference/role_families.csv` |
 | Quality gates | Every gate, and then the model checks, must pass before anything is published | `notebooks/04_quality_gates.ipynb`, results in `gate_results` |
 
-Every figure the pipeline publishes is dated by its run and can be re-derived by running `python pipeline/run.py` and querying `data/warehouse.db`, which is rebuilt by every run and is not published, because the job APIs do not permit republishing postings. This document states no run figures, because they change every day; the site and the exports carry them.
+Every figure the pipeline publishes is dated by its run and can be re-derived by running `python pipeline/run.py` and querying the SQL Server warehouse, which is rebuilt by every run and is not published, because the job APIs do not permit republishing postings. This document states no run figures, because they change every day; the site and the exports carry them.
 
 ## 6. Who this is written for
 
