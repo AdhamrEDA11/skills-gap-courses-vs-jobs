@@ -42,6 +42,62 @@ def test_history_has_one_block_per_day():
     rows=list(csv.DictReader(open(ROOT/'data'/'history'/'skill_daily.csv')))
     per=collections.Counter((r['run_date'],r['skill']) for r in rows)
     assert max(per.values())==1,'duplicate history rows for one day and skill'
+
+# ---- country resolution (pipeline/geo.py and the lookups in reference/) ----
+import sys
+sys.path.insert(0,str(ROOT/'pipeline'))
+import geo
+def test_country_named_and_place():
+    assert geo.resolve('United States')[:3]==('US','United States','named')
+    assert geo.resolve('London, England, United Kingdom')[0]=='GB'
+    assert geo.resolve('Amsterdam, Noord-Holland, Nederland')[:3][2]=='named'
+    assert geo.resolve('Berlin')[0::2]==('DE','place')
+    assert geo.resolve('Zürich')[0]=='CH' and geo.resolve('Köln')[0]=='DE'
+def test_country_never_guessed_from_regions():
+    for t in ['Worldwide','Anywhere','EMEA','Europe','LATAM','Latin America','APAC','Americas']:
+        r=geo.resolve(t); assert r[0] is None and r[2]=='unresolved' and r[3]=='region_only',(t,r)
+    assert geo.resolve('Remote')[3]=='remote_only' and geo.resolve('')[3]=='no_text' and geo.resolve(None)[3]=='no_text'
+def test_country_several_or_wider_than_one_stays_unresolved():
+    assert geo.resolve('Canada, United States')[3]=='multiple_countries'
+    assert geo.resolve('USA, Canada, USA timezones')[3]=='multiple_countries'
+    assert geo.resolve('Europe, Germany')[3]=='region_and_country'
+    assert geo.resolve('LATAM, Europe, USA, Canada, APAC')[0] is None
+    assert geo.resolve('Albania, Algeria, Angola, Argentina, Australia, Austria')[3]=='multiple_countries'
+def test_country_codes_and_words_that_are_not_countries():
+    assert geo.resolve('NL - Amsterdam')[0]=='NL' and geo.resolve('London (GB)')[0]=='GB'
+    assert geo.resolve('Work in the office')[0] is None          # "in", "it", "no" etc. are not codes
+    assert geo.resolve('IT Support, Remote')[0] is None           # capital IT is not Italy
+    assert geo.resolve('Nigeria')[0]=='NG' and geo.resolve('Niger')[0]=='NE'   # whole words only
+def test_country_lookup_files_are_clean():
+    import csv
+    rows=list(csv.DictReader(open(ROOT/'reference'/'country_lookup.csv',encoding='utf-8')))
+    seen={}
+    for r in rows:
+        a=geo.norm(r['alias']); assert seen.setdefault(a,r['iso2'])==r['iso2'],('alias on two countries',a)
+        assert len(r['iso2'])==2
+    pl={}
+    for r in csv.DictReader(open(ROOT/'reference'/'place_lookup.csv',encoding='utf-8')):
+        a=geo.norm(r['place']); assert pl.setdefault(a,r['iso2'])==r['iso2'],('place on two countries',a)
+        assert r['iso2'] in {x['iso2'] for x in rows},('place country not in country list',r)
+def test_country_columns_are_consistent():
+    q=lambda s:w.execute(s).fetchone()[0]
+    assert q("select count(*) from stg_job where country_method not in('named','place','unresolved') or country_method is null")==0
+    assert q("select count(*) from stg_job where (country_iso2 is null) != (country_method='unresolved')")==0
+    assert q("select count(*) from stg_job where (country_unresolved_reason is null) != (country_method!='unresolved')")==0
+    assert q("select count(*) from stg_job where country_iso2 is not null and (country is null or length(country_iso2)!=2)")==0
+def test_country_resolution_recomputes_from_location():
+    import random
+    rows=w.execute("select location,country_iso2,country_method,country_unresolved_reason from stg_job").fetchall()
+    random.seed(1)
+    for loc,iso,meth,reason in random.sample(rows,min(len(rows),500)):
+        r=geo.resolve(loc); assert (r[0],r[2],r[3])==(iso,meth,reason),(loc,r,iso,meth,reason)
+def test_country_marts_add_up():
+    q=lambda s:w.execute(s).fetchone()[0]
+    cur=q("select count(*) from v_job_current"); res=q("select count(*) from v_job_current where country_iso2 is not null")
+    assert q("select sum(jobs) from mart_country_summary")==res
+    assert q("select sum(jobs) from mart_country_coverage")==cur
+    assert q("select count(*) from mart_country_skill_gap where demand_share<0 or demand_share>1")==0
+
 if __name__=='__main__':
     for k,v in list(globals().items()):
         if k.startswith('test_'):v();print('ok',k)

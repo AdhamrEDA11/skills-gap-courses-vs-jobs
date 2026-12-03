@@ -43,6 +43,8 @@ Each requirement has an identifier, a statement that can be tested, the place in
 | FR-17 | Run the whole pipeline from one entry point, all stages or a range | `pipeline/run.py`. Checked by `python pipeline/run.py 3 5` runs stages 3 to 5 |
 | FR-18 | Skip a run when the history already holds today, with a documented override | `already_refreshed()` in `pipeline/run.py`. Checked by `test_same_day_guard` |
 | FR-19 | Record what each source returned and whether it failed | `pipeline_run`. Checked by one row per source, with requests, raw records and clean rows |
+| FR-20 | Resolve one country per posting from its location text, from committed lookups, and say how it was found or why it was not | `pipeline/geo.py`, `reference/country_lookup.csv`, `place_lookup.csv`, `location_phrases.csv`, `stg_job.country_*`. Checked by Gate G10, `test_country_*` |
+| FR-21 | Publish country aggregates with the excluded share stated | `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`. Checked by `test_country_marts_add_up` |
 
 ## 3. Non-functional requirements
 

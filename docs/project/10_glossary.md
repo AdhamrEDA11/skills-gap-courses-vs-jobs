@@ -55,6 +55,8 @@
 | Soft skill | A skill such as Communication or Leadership, matched as words in text; a small part of the dictionary, flagged and hidden by default |
 | Data role | One of five data titles detected by pattern before family classification |
 | Unclassified | A posting that no rule placed; a small share of current postings |
+| Placed posting | A posting whose location text means exactly one country, by name or through a city or region in the lookup |
+| Country method | How a country was found: `named`, `place` or `unresolved` |
 
 ## 4. Process terms
 

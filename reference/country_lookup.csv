@@ -1,0 +1,357 @@
+alias,iso2,country,kind
+Afghanistan,AF,Afghanistan,name
+Albania,AL,Albania,name
+Algeria,DZ,Algeria,name
+American Samoa,AS,American Samoa,name
+Andorra,AD,Andorra,name
+Angola,AO,Angola,name
+Anguilla,AI,Anguilla,name
+Antigua and Barbuda,AG,Antigua and Barbuda,name
+Argentina,AR,Argentina,name
+Armenia,AM,Armenia,name
+Aruba,AW,Aruba,name
+Australia,AU,Australia,name
+Austria,AT,Austria,name
+Österreich,AT,Austria,variant
+Oesterreich,AT,Austria,variant
+Azerbaijan,AZ,Azerbaijan,name
+Bahamas,BS,Bahamas,name
+The Bahamas,BS,Bahamas,variant
+Bahrain,BH,Bahrain,name
+Bangladesh,BD,Bangladesh,name
+Barbados,BB,Barbados,name
+Belarus,BY,Belarus,name
+Belgium,BE,Belgium,name
+België,BE,Belgium,variant
+Belgique,BE,Belgium,variant
+Belgien,BE,Belgium,variant
+Belize,BZ,Belize,name
+Benin,BJ,Benin,name
+Bermuda,BM,Bermuda,name
+Bhutan,BT,Bhutan,name
+Bolivia,BO,Bolivia,name
+"Bonaire, Sint Eustatius and Saba",BQ,"Bonaire, Sint Eustatius and Saba",name
+Bosnia and Herzegovina,BA,Bosnia and Herzegovina,name
+Bosnia,BA,Bosnia and Herzegovina,variant
+Botswana,BW,Botswana,name
+Brazil,BR,Brazil,name
+Brasil,BR,Brazil,variant
+British Indian Ocean Territory,IO,British Indian Ocean Territory,name
+"Virgin Islands, British",VG,British Virgin Islands,name
+British Virgin Islands,VG,British Virgin Islands,variant
+Brunei Darussalam,BN,Brunei,name
+Brunei,BN,Brunei,variant
+Bulgaria,BG,Bulgaria,name
+Burkina Faso,BF,Burkina Faso,name
+Burundi,BI,Burundi,name
+Cambodia,KH,Cambodia,name
+Cameroon,CM,Cameroon,name
+Canada,CA,Canada,name
+Cabo Verde,CV,Cabo Verde,name
+Cape Verde,CV,Cabo Verde,variant
+Cayman Islands,KY,Cayman Islands,name
+Central African Republic,CF,Central African Republic,name
+Chad,TD,Chad,name
+Chile,CL,Chile,name
+China,CN,China,name
+People's Republic of China,CN,China,variant
+PRC,CN,China,variant
+Colombia,CO,Colombia,name
+Comoros,KM,Comoros,name
+Congo,CG,Congo,name
+Republic of the Congo,CG,Congo,variant
+"Congo, The Democratic Republic of the",CD,Congo (Democratic Republic),name
+DR Congo,CD,Congo (Democratic Republic),variant
+Democratic Republic of the Congo,CD,Congo (Democratic Republic),variant
+DRC,CD,Congo (Democratic Republic),variant
+Cook Islands,CK,Cook Islands,name
+Costa Rica,CR,Costa Rica,name
+Côte d'Ivoire,CI,Côte d'Ivoire,name
+Ivory Coast,CI,Côte d'Ivoire,variant
+Cote d'Ivoire,CI,Côte d'Ivoire,variant
+Croatia,HR,Croatia,name
+Hrvatska,HR,Croatia,variant
+Cuba,CU,Cuba,name
+Curaçao,CW,Curaçao,name
+Curacao,CW,Curaçao,variant
+Cyprus,CY,Cyprus,name
+Czechia,CZ,Czechia,name
+Czech Republic,CZ,Czechia,variant
+Česko,CZ,Czechia,variant
+Tschechien,CZ,Czechia,variant
+Denmark,DK,Denmark,name
+Danmark,DK,Denmark,variant
+Dänemark,DK,Denmark,variant
+Djibouti,DJ,Djibouti,name
+Dominica,DM,Dominica,name
+Dominican Republic,DO,Dominican Republic,name
+Ecuador,EC,Ecuador,name
+Egypt,EG,Egypt,name
+El Salvador,SV,El Salvador,name
+Equatorial Guinea,GQ,Equatorial Guinea,name
+Eritrea,ER,Eritrea,name
+Estonia,EE,Estonia,name
+Eesti,EE,Estonia,variant
+Eswatini,SZ,Eswatini,name
+Swaziland,SZ,Eswatini,variant
+Ethiopia,ET,Ethiopia,name
+Falkland Islands (Malvinas),FK,Falkland Islands,name
+Falkland Islands,FK,Falkland Islands,variant
+Faroe Islands,FO,Faroe Islands,name
+Fiji,FJ,Fiji,name
+Finland,FI,Finland,name
+Suomi,FI,Finland,variant
+Finnland,FI,Finland,variant
+France,FR,France,name
+Frankreich,FR,France,variant
+French Guiana,GF,French Guiana,name
+French Polynesia,PF,French Polynesia,name
+Gabon,GA,Gabon,name
+Gambia,GM,Gambia,name
+The Gambia,GM,Gambia,variant
+Germany,DE,Germany,name
+Deutschland,DE,Germany,variant
+Allemagne,DE,Germany,variant
+Alemania,DE,Germany,variant
+Ghana,GH,Ghana,name
+Gibraltar,GI,Gibraltar,name
+Greece,GR,Greece,name
+Griechenland,GR,Greece,variant
+Hellas,GR,Greece,variant
+Greenland,GL,Greenland,name
+Grenada,GD,Grenada,name
+Guadeloupe,GP,Guadeloupe,name
+Guam,GU,Guam,name
+Guatemala,GT,Guatemala,name
+Guernsey,GG,Guernsey,name
+Guinea,GN,Guinea,name
+Guinea-Bissau,GW,Guinea-Bissau,name
+Guyana,GY,Guyana,name
+Haiti,HT,Haiti,name
+Holy See (Vatican City State),VA,Vatican City,name
+Vatican City,VA,Vatican City,variant
+Vatican,VA,Vatican City,variant
+Honduras,HN,Honduras,name
+Hong Kong,HK,Hong Kong,name
+Hong Kong SAR,HK,Hong Kong,variant
+Hungary,HU,Hungary,name
+Ungarn,HU,Hungary,variant
+Magyarország,HU,Hungary,variant
+Iceland,IS,Iceland,name
+India,IN,India,name
+Indonesia,ID,Indonesia,name
+Iran,IR,Iran,name
+Iraq,IQ,Iraq,name
+Ireland,IE,Ireland,name
+Republic of Ireland,IE,Ireland,variant
+Irland,IE,Ireland,variant
+Isle of Man,IM,Isle of Man,name
+Israel,IL,Israel,name
+Italy,IT,Italy,name
+Italia,IT,Italy,variant
+Italien,IT,Italy,variant
+Italie,IT,Italy,variant
+Jamaica,JM,Jamaica,name
+Japan,JP,Japan,name
+Jersey Channel Islands,JE,Jersey,name
+Jordan,JO,Jordan,name
+Kazakhstan,KZ,Kazakhstan,name
+Kenya,KE,Kenya,name
+Kiribati,KI,Kiribati,name
+North Korea,KP,North Korea,name
+South Korea,KR,South Korea,name
+South Korea,KR,South Korea,variant
+Republic of Korea,KR,South Korea,variant
+Kosovo,XK,Kosovo,name
+Kuwait,KW,Kuwait,name
+Kyrgyzstan,KG,Kyrgyzstan,name
+Lao People's Democratic Republic,LA,Laos,name
+Laos,LA,Laos,variant
+Latvia,LV,Latvia,name
+Latvija,LV,Latvia,variant
+Lebanon,LB,Lebanon,name
+Lesotho,LS,Lesotho,name
+Liberia,LR,Liberia,name
+Libya,LY,Libya,name
+Liechtenstein,LI,Liechtenstein,name
+Lithuania,LT,Lithuania,name
+Lietuva,LT,Lithuania,variant
+Luxembourg,LU,Luxembourg,name
+Luxemburg,LU,Luxembourg,variant
+Macao,MO,Macao,name
+Macau,MO,Macao,variant
+Madagascar,MG,Madagascar,name
+Malawi,MW,Malawi,name
+Malaysia,MY,Malaysia,name
+Maldives,MV,Maldives,name
+Mali,ML,Mali,name
+Malta,MT,Malta,name
+Marshall Islands,MH,Marshall Islands,name
+Martinique,MQ,Martinique,name
+Mauritania,MR,Mauritania,name
+Mauritius,MU,Mauritius,name
+Mexico,MX,Mexico,name
+México,MX,Mexico,variant
+Micronesia,FM,Micronesia,name
+Moldova,MD,Moldova,name
+Monaco,MC,Monaco,name
+Mongolia,MN,Mongolia,name
+Montenegro,ME,Montenegro,name
+Montserrat,MS,Montserrat,name
+Morocco,MA,Morocco,name
+Mozambique,MZ,Mozambique,name
+Myanmar,MM,Myanmar,name
+Burma,MM,Myanmar,variant
+Namibia,NA,Namibia,name
+Nauru,NR,Nauru,name
+Nepal,NP,Nepal,name
+Netherlands,NL,Netherlands,name
+The Netherlands,NL,Netherlands,variant
+Nederland,NL,Netherlands,variant
+Holland,NL,Netherlands,variant
+Niederlande,NL,Netherlands,variant
+Pays-Bas,NL,Netherlands,variant
+New Caledonia,NC,New Caledonia,name
+New Zealand,NZ,New Zealand,name
+Nicaragua,NI,Nicaragua,name
+Niger,NE,Niger,name
+Nigeria,NG,Nigeria,name
+Niue,NU,Niue,name
+North Macedonia,MK,North Macedonia,name
+Macedonia,MK,North Macedonia,variant
+Norway,NO,Norway,name
+Norge,NO,Norway,variant
+Norwegen,NO,Norway,variant
+Oman,OM,Oman,name
+Pakistan,PK,Pakistan,name
+Palau,PW,Palau,name
+Palestine,PS,Palestine,name
+State of Palestine,PS,Palestine,variant
+Panama,PA,Panama,name
+Papua New Guinea,PG,Papua New Guinea,name
+Paraguay,PY,Paraguay,name
+Peru,PE,Peru,name
+Perú,PE,Peru,variant
+Philippines,PH,Philippines,name
+The Philippines,PH,Philippines,variant
+Poland,PL,Poland,name
+Polska,PL,Poland,variant
+Polen,PL,Poland,variant
+Portugal,PT,Portugal,name
+Puerto Rico,PR,Puerto Rico,name
+Qatar,QA,Qatar,name
+Réunion,RE,Réunion,name
+Reunion,RE,Réunion,variant
+Romania,RO,Romania,name
+România,RO,Romania,variant
+Rumänien,RO,Romania,variant
+Russia,RU,Russia,name
+Russian Federation,RU,Russia,variant
+Rwanda,RW,Rwanda,name
+Saint Kitts and Nevis,KN,Saint Kitts and Nevis,name
+Saint Lucia,LC,Saint Lucia,name
+Saint Vincent and the Grenadines,VC,Saint Vincent and the Grenadines,name
+Samoa,WS,Samoa,name
+San Marino,SM,San Marino,name
+Sao Tome and Principe,ST,Sao Tome and Principe,name
+São Tomé and Príncipe,ST,Sao Tome and Principe,variant
+Saudi Arabia,SA,Saudi Arabia,name
+KSA,SA,Saudi Arabia,variant
+Senegal,SN,Senegal,name
+Serbia,RS,Serbia,name
+Seychelles,SC,Seychelles,name
+Sierra Leone,SL,Sierra Leone,name
+Singapore,SG,Singapore,name
+Sint Maarten,SX,Sint Maarten,name
+Slovakia,SK,Slovakia,name
+Slovensko,SK,Slovakia,variant
+Slovenia,SI,Slovenia,name
+Slovenija,SI,Slovenia,variant
+Solomon Islands,SB,Solomon Islands,name
+Somalia,SO,Somalia,name
+South Africa,ZA,South Africa,name
+South Sudan,SS,South Sudan,name
+Spain,ES,Spain,name
+España,ES,Spain,variant
+Spanien,ES,Spain,variant
+Espagne,ES,Spain,variant
+Sri Lanka,LK,Sri Lanka,name
+Sudan,SD,Sudan,name
+Suriname,SR,Suriname,name
+Sweden,SE,Sweden,name
+Sverige,SE,Sweden,variant
+Schweden,SE,Sweden,variant
+Switzerland,CH,Switzerland,name
+Schweiz,CH,Switzerland,variant
+Suisse,CH,Switzerland,variant
+Svizzera,CH,Switzerland,variant
+Swiss,CH,Switzerland,variant
+Syria,SY,Syria,name
+Taiwan,TW,Taiwan,name
+Tajikistan,TJ,Tajikistan,name
+Tanzania,TZ,Tanzania,name
+Thailand,TH,Thailand,name
+Timor-Leste,TL,Timor-Leste,name
+East Timor,TL,Timor-Leste,variant
+Togo,TG,Togo,name
+Tokelau,TK,Tokelau,name
+Tonga,TO,Tonga,name
+Trinidad and Tobago,TT,Trinidad and Tobago,name
+Tunisia,TN,Tunisia,name
+Turkey,TR,Turkey,name
+Türkiye,TR,Turkey,variant
+Turkiye,TR,Turkey,variant
+Turquie,TR,Turkey,variant
+Turkmenistan,TM,Turkmenistan,name
+Turks and Caicos Islands,TC,Turks and Caicos Islands,name
+Tuvalu,TV,Tuvalu,name
+Uganda,UG,Uganda,name
+Ukraine,UA,Ukraine,name
+United Arab Emirates,AE,United Arab Emirates,name
+UAE,AE,United Arab Emirates,variant
+United Kingdom,GB,United Kingdom,name
+UK,GB,United Kingdom,variant
+U.K.,GB,United Kingdom,variant
+Great Britain,GB,United Kingdom,variant
+GB,GB,United Kingdom,variant
+Britain,GB,United Kingdom,variant
+England,GB,United Kingdom,variant
+Scotland,GB,United Kingdom,variant
+Wales,GB,United Kingdom,variant
+Northern Ireland,GB,United Kingdom,variant
+Vereinigtes Königreich,GB,United Kingdom,variant
+United States,US,United States,name
+USA,US,United States,variant
+US,US,United States,variant
+U.S.,US,United States,variant
+U.S.A.,US,United States,variant
+United States of America,US,United States,variant
+Uruguay,UY,Uruguay,name
+"Virgin Islands, U.S.",VI,US Virgin Islands,name
+U.S. Virgin Islands,VI,US Virgin Islands,variant
+US Virgin Islands,VI,US Virgin Islands,variant
+Uzbekistan,UZ,Uzbekistan,name
+Vanuatu,VU,Vanuatu,name
+Venezuela,VE,Venezuela,name
+Vietnam,VN,Vietnam,name
+Viet Nam,VN,Vietnam,variant
+Wallis and Futuna,WF,Wallis and Futuna,name
+Western Sahara,EH,Western Sahara,name
+Yemen,YE,Yemen,name
+Zambia,ZM,Zambia,name
+Zimbabwe,ZW,Zimbabwe,name
+Åland Islands,AX,Åland Islands,name
+Svalbard and Jan Mayen,SJ,Svalbard and Jan Mayen,name
+South Georgia and the South Sandwich Islands,GS,South Georgia and the South Sandwich Islands,name
+Antarctica,AQ,Antarctica,name
+Syrian Arab Republic,SY,Syria,variant
+"Iran, Islamic Republic of",IR,Iran,variant
+"Tanzania, United Republic of",TZ,Tanzania,variant
+"Moldova, Republic of",MD,Moldova,variant
+"Bolivia, Plurinational State of",BO,Bolivia,variant
+"Venezuela, Bolivarian Republic of",VE,Venezuela,variant
+"Korea, Republic of",KR,South Korea,variant
+"Taiwan, Province of China",TW,Taiwan,variant
+"Palestine, State of",PS,Palestine,variant
+"Micronesia, Federated States of",FM,Micronesia,variant
+"Korea, Democratic People's Republic of",KP,North Korea,variant

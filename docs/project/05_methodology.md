@@ -26,7 +26,7 @@ The project uses a raw, clean and warehouse pattern, applied to the whole job ma
 | 2. Clean and load | `02_clean_load.ipynb` | `stg_job`, `stg_course`, `fact_daily_snapshot` | Every row has a source name, URL and a family |
 | 3. Skills | `03_skills.ipynb` | `fact_job_skill`, `fact_course_skill` | Both sides use the same skill identifiers |
 | 4. Quality gates | `04_quality_gates.ipynb` | `gate_results` | Nothing downstream runs on a failing warehouse |
-| 5. Marts | `05_marts.ipynb` | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `fact_family_path` | Every share is a ratio of two counted integers |
+| 5. Marts | `05_marts.ipynb` | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, the three `mart_country_*` tables, `fact_family_path` | Every share is a ratio of two counted integers |
 | 6. Site and docs | `06_site_and_docs.ipynb` | `site/`, `data/exports/`, `docs/reference/` | The published text is generated, not typed |
 
 The reads and writes of each stage, with the tables it touches, are in `05_architecture.md` section 2, which is the design view of the same six stages.
@@ -55,6 +55,10 @@ Two choices inside those definitions matter and are deliberate. The gap index fl
 | Lexical matching, flagged | Model-based extraction | A model would add recall and remove reproducibility; the dictionary is auditable line by line |
 | Family rules as CSV | Rules in Python | A reviewer can read and change a rule without touching code, and the run picks it up |
 | Gates that stop the run | Warnings in a log | A published number that failed a check is worse than a missing one |
+
+### Geography
+
+A posting is placed in a country only when its location text means exactly one. The method, the lookup files and the reasons a posting stays unplaced are described in `07_source_mapping.md` section 5. Country views use only placed postings and always show how many postings are left out, so a map is read as a map of the placed postings, not of the whole market.
 
 ## 5. Phases, and what each one produced
 

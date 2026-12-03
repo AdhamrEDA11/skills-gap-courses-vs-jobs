@@ -18,7 +18,7 @@ sql/
   schema/                   tables (raw, dimensions, staging, facts, operations)
   views/                    v_job_current, v_job_skill, v_course_skill
   marts/                    mart_skill_gap, mart_family_summary, mart_family_skill_gap
-reference/                  skill_dictionary.csv, role_families.csv, mined_skill_review.csv, column_descriptions.csv
+reference/                  skill_dictionary.csv, role_families.csv, country_lookup.csv, place_lookup.csv, location_phrases.csv, mined_skill_review.csv, column_descriptions.csv
 data/
   exports/                  CSVs for Power BI (job-level files are not published)
   history/                  skill_daily.csv, one set of rows per run

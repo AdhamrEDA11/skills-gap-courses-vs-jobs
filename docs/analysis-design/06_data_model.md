@@ -27,7 +27,7 @@ The warehouse is `data/warehouse.db`. It is built by the SQL files in `sql/` and
 | Facts | `sql/schema/12_facts.sql` | `fact_job_skill`, `fact_course_skill` (bridges), `fact_daily_snapshot`, `fact_family_path` |
 | Operations | `sql/schema/13_operations.sql` | `gate_results`, `pipeline_run` |
 | Views | `sql/views/` | `v_job_current` (duplicates removed), `v_job_skill`, `v_course_skill` |
-| Marts | `sql/marts/` | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap` |
+| Marts | `sql/marts/` | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage` |
 
 ## 3. Relationships
 

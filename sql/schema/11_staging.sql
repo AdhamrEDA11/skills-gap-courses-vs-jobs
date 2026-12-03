@@ -10,4 +10,5 @@ create table stg_job(
   seniority text, employment_type text, location text, region_group text,
   salary_min real, salary_max real, currency text, salary_period text, category text, tags text, description text,
   role_family text, family_rule text, data_role text, is_data_job int, in_unfiltered_feed int, is_duplicate int, is_active int,
-  source_name text, source_url text, collected_at text);
+  source_name text, source_url text, collected_at text,
+  country_iso2 text, country text, country_method text, country_unresolved_reason text);

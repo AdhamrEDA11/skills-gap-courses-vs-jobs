@@ -43,6 +43,7 @@
 | L10 | Duplicate detection is a heuristic | A small share of staging rows is flagged | Demand may be slightly overstated where two different roles share a title |
 | L11 | Soft skills are matched as words | Soft skills are a small part of the dictionary; Communication appears in a large share of postings | Soft-skill figures describe wording in postings, not measured ability |
 | L12 | One day of history | History grows by one block per run | No trend is published yet; the history file is the start of one |
+| L13 | Country is derived from free location text, as application eligibility | Postings with a region phrase, a country list, a remote marker only or an unknown town have no country | Read country views as placed postings only, beside the excluded share |
 
 ## 3. What the data cannot support
 

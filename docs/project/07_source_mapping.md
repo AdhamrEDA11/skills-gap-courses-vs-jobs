@@ -214,7 +214,31 @@ Raw records are what the source returned, counted before cleaning. Rows loaded a
 | `is_active` | `stg_job` | 0 when `expires_at` is in the past; the current count is staging minus duplicates and expired rows |
 | `region_group` | `stg_job` | Europe, North America, Europe + North America, Worldwide or Other / mixed, from the source's location values |
 | `collected_at` | both staging tables | The run date |
+| `country_iso2`, `country` | `stg_job` | The one country the location text means, found by `pipeline/geo.py` with the lookups in `reference/`; null when no single country can be named. See the method below |
+| `country_method` | `stg_job` | `named` when the text names the country, `place` when a city or region in the lookup belongs to exactly one country, `unresolved` otherwise |
+| `country_unresolved_reason` | `stg_job` | Set only when unresolved: `no_text`, `remote_only`, `region_only`, `region_and_country`, `multiple_countries` or `unrecognised` |
 | `run_date` | `pipeline_run`, `fact_daily_snapshot`, `gate_results` | The run date, so every figure is dated |
+
+### Country resolution method
+
+Location text is free text, so a country is derived, never copied. The derivation is one function, `resolve()` in `pipeline/geo.py`, applied to `stg_job.location` in `notebooks/02_clean_load.ipynb`. It reads three committed files and calls no service at run time:
+
+| File | Holds |
+|---|---|
+| `reference/country_lookup.csv` | Every country with its English name, common variants and local-language names (Deutschland, Nederland, Schweiz, Türkiye, UK, USA) |
+| `reference/place_lookup.csv` | Cities and regions that belong to exactly one country, including the city strings Arbeitnow publishes; a name shared by two countries is left out |
+| `reference/location_phrases.csv` | Region phrases (Europe, EMEA, LATAM, Worldwide, Anywhere) and workplace words (Remote, Hybrid, Homeoffice) |
+
+The rules, in order:
+
+1. The text is lower-cased, accents are removed and punctuation becomes a space. Aliases match whole words only, longest first, so Niger is not read inside Nigeria. Two-letter codes count only when written in capitals and only for codes that are not also everyday words (IN, IT, AT and NO are never read as countries).
+2. One distinct country named: the posting is `named` with that country.
+3. Two or more countries named: `unresolved`, reason `multiple_countries`. Lists of eligible countries therefore never collapse to one of them.
+4. A region phrase next to a country (for example Europe, Germany): `unresolved`, reason `region_and_country`, because the posting is open to more than the country.
+5. No country named, one city or region from the lookup: `place`. If the places belong to different countries, `unresolved`, reason `multiple_countries`.
+6. Region phrases alone resolve to nothing (`region_only`). Workplace words alone are `remote_only`, empty text is `no_text`, and text the lookups do not recognise is `unrecognised`.
+
+The meaning is application eligibility, not the workplace: the boards are remote-first, so a country is where a candidate may apply from or where the employer states the role is based. How much each source resolves is held in `mart_country_coverage`, and gate G10 stops a run when the fields are inconsistent or when a larger source resolves less than half of its current postings.
 
 ## 6. What was dropped, and why
 

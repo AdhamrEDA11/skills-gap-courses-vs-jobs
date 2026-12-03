@@ -60,6 +60,10 @@ stg_job,is_active,0 when the posting expiry date has passed.
 stg_job,source_name,Source name.
 stg_job,source_url,Link to the posting.
 stg_job,collected_at,Collection date of the run that loaded the row.
+stg_job,country_iso2,"ISO 3166-1 alpha-2 code of the one country the location text means, from pipeline/geo.py and the lookups in reference/. Null when no single country can be named."
+stg_job,country,"Country name for country_iso2, as in reference/country_lookup.csv."
+stg_job,country_method,"How the country was found: named (the text names the country), place (a city or region in reference/place_lookup.csv belongs to one country) or unresolved."
+stg_job,country_unresolved_reason,"Why no country was set: no_text, remote_only, region_only, region_and_country, multiple_countries or unrecognised. Null when a country was set."
 fact_job_skill,job_key,Posting (stg_job.job_key).
 fact_job_skill,skill_id,Skill (dim_skill.skill_id) mentioned in the posting.
 fact_course_skill,course_key,Course (stg_course.course_key).
@@ -80,7 +84,7 @@ fact_family_path,covered_after,Number of required skills covered after this step
 fact_family_path,required,Number of required skills for the family.
 fact_family_path,source_url,Link to the course.
 gate_results,run_date,Run day.
-gate_results,gate,"Gate id and name (G1 to G9, R1)."
+gate_results,gate,"Gate id and name (G1 to G10, R1)."
 gate_results,scope,Source id or all.
 gate_results,passed,"1 passed, 0 failed."
 gate_results,detail,Counts or reason.
@@ -119,3 +123,26 @@ mart_family_skill_gap,courses,Courses mentioning the skill.
 mart_family_skill_gap,supply_share,courses / all courses.
 mart_family_skill_gap,gap_index,"demand_share / max(supply_share, 0.005)."
 mart_family_skill_gap,thin_coverage,1 when fewer than 5 courses mention the skill.
+mart_country_summary,country_iso2,ISO 3166-1 alpha-2 country code.
+mart_country_summary,country,Country name.
+mart_country_summary,jobs,Current postings that resolve to this country.
+mart_country_summary,named_jobs,"Of those, postings whose text names the country."
+mart_country_summary,place_jobs,"Of those, postings placed through a city or region lookup."
+mart_country_summary,share_of_resolved,jobs / current postings that resolve to any country.
+mart_country_summary,share_of_current,jobs / all current postings; the gap to 1 across the table is the excluded share.
+mart_country_skill_gap,country_iso2,ISO 3166-1 alpha-2 country code.
+mart_country_skill_gap,country,Country name.
+mart_country_skill_gap,skill,Skill name.
+mart_country_skill_gap,skill_family,Skill family.
+mart_country_skill_gap,is_soft_skill,1 for soft skills.
+mart_country_skill_gap,jobs,Postings in the country mentioning the skill.
+mart_country_skill_gap,country_jobs,Current postings that resolve to the country.
+mart_country_skill_gap,demand_share,jobs / country_jobs.
+mart_country_skill_gap,courses,Courses mentioning the skill.
+mart_country_skill_gap,supply_share,courses / all courses (supply is not country-specific).
+mart_country_skill_gap,gap_index,"demand_share / max(supply_share, 0.005)."
+mart_country_skill_gap,thin_coverage,1 when fewer than 5 courses mention the skill.
+mart_country_coverage,source,Source id.
+mart_country_coverage,country_method,"named, place or unresolved."
+mart_country_coverage,unresolved_reason,Reason a posting stayed unresolved; empty when a country was set.
+mart_country_coverage,jobs,"Current postings with this source, method and reason."

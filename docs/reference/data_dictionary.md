@@ -17,11 +17,14 @@
 - [10. v_course_skill](#10-vcourseskill)
 - [11. v_job_current](#11-vjobcurrent)
 - [12. v_job_skill](#12-vjobskill)
-- [13. mart_family_skill_gap](#13-martfamilyskillgap)
-- [14. mart_family_summary](#14-martfamilysummary)
-- [15. mart_skill_gap](#15-martskillgap)
-- [16. gate_results](#16-gateresults)
-- [17. pipeline_run](#17-pipelinerun)
+- [13. mart_country_coverage](#13-martcountrycoverage)
+- [14. mart_country_skill_gap](#14-martcountryskillgap)
+- [15. mart_country_summary](#15-martcountrysummary)
+- [16. mart_family_skill_gap](#16-martfamilyskillgap)
+- [17. mart_family_summary](#17-martfamilysummary)
+- [18. mart_skill_gap](#18-martskillgap)
+- [19. gate_results](#19-gateresults)
+- [20. pipeline_run](#20-pipelinerun)
 
 <!-- /toc -->
 
@@ -113,6 +116,10 @@ Table, defined in `sql/schema/11_staging.sql`.
 | `source_name` | TEXT | Source name. |
 | `source_url` | TEXT | Link to the posting. |
 | `collected_at` | TEXT | Collection date of the run that loaded the row. |
+| `country_iso2` | TEXT | ISO 3166-1 alpha-2 code of the one country the location text means, from pipeline/geo.py and the lookups in reference/. Null when no single country can be named. |
+| `country` | TEXT | Country name for country_iso2, as in reference/country_lookup.csv. |
+| `country_method` | TEXT | How the country was found: named (the text names the country), place (a city or region in reference/place_lookup.csv belongs to one country) or unresolved. |
+| `country_unresolved_reason` | TEXT | Why no country was set: no_text, remote_only, region_only, region_and_country, multiple_countries or unrecognised. Null when a country was set. |
 
 ## 6. fact_course_skill
 Table, defined in `sql/schema/12_facts.sql`.
@@ -202,6 +209,10 @@ View, defined in `sql/views/30_v_job_current.sql`.
 | `source_name` | TEXT | (view column: same as in its source table) |
 | `source_url` | TEXT | (view column: same as in its source table) |
 | `collected_at` | TEXT | (view column: same as in its source table) |
+| `country_iso2` | TEXT | (view column: same as in its source table) |
+| `country` | TEXT | (view column: same as in its source table) |
+| `country_method` | TEXT | (view column: same as in its source table) |
+| `country_unresolved_reason` | TEXT | (view column: same as in its source table) |
 
 ## 12. v_job_skill
 View, defined in `sql/views/31_v_job_skill.sql`.
@@ -216,7 +227,48 @@ View, defined in `sql/views/31_v_job_skill.sql`.
 | `skill_family` | TEXT | (view column: same as in its source table) |
 | `is_soft_skill` | INT | (view column: same as in its source table) |
 
-## 13. mart_family_skill_gap
+## 13. mart_country_coverage
+Table, defined in `sql/marts/45_mart_country_coverage.sql`.
+
+| Column | Type | Description |
+|---|---|---|
+| `source` | TEXT | Source id. |
+| `country_method` | TEXT | named, place or unresolved. |
+| `unresolved_reason` |  | Reason a posting stayed unresolved; empty when a country was set. |
+| `jobs` |  | Current postings with this source, method and reason. |
+
+## 14. mart_country_skill_gap
+Table, defined in `sql/marts/44_mart_country_skill_gap.sql`.
+
+| Column | Type | Description |
+|---|---|---|
+| `country_iso2` | TEXT | ISO 3166-1 alpha-2 country code. |
+| `country` | TEXT | Country name. |
+| `skill` | TEXT | Skill name. |
+| `skill_family` | TEXT | Skill family. |
+| `is_soft_skill` | INT | 1 for soft skills. |
+| `jobs` |  | Postings in the country mentioning the skill. |
+| `country_jobs` |  | Current postings that resolve to the country. |
+| `demand_share` |  | jobs / country_jobs. |
+| `courses` |  | Courses mentioning the skill. |
+| `supply_share` |  | courses / all courses (supply is not country-specific). |
+| `gap_index` |  | demand_share / max(supply_share, 0.005). |
+| `thin_coverage` |  | 1 when fewer than 5 courses mention the skill. |
+
+## 15. mart_country_summary
+Table, defined in `sql/marts/43_mart_country_summary.sql`.
+
+| Column | Type | Description |
+|---|---|---|
+| `country_iso2` | TEXT | ISO 3166-1 alpha-2 country code. |
+| `country` | TEXT | Country name. |
+| `jobs` |  | Current postings that resolve to this country. |
+| `named_jobs` |  | Of those, postings whose text names the country. |
+| `place_jobs` |  | Of those, postings placed through a city or region lookup. |
+| `share_of_resolved` |  | jobs / current postings that resolve to any country. |
+| `share_of_current` |  | jobs / all current postings; the gap to 1 across the table is the excluded share. |
+
+## 16. mart_family_skill_gap
 Table, defined in `sql/marts/42_mart_family_skill_gap.sql`.
 
 | Column | Type | Description |
@@ -233,7 +285,7 @@ Table, defined in `sql/marts/42_mart_family_skill_gap.sql`.
 | `gap_index` |  | demand_share / max(supply_share, 0.005). |
 | `thin_coverage` |  | 1 when fewer than 5 courses mention the skill. |
 
-## 14. mart_family_summary
+## 17. mart_family_summary
 Table, defined in `sql/marts/41_mart_family_summary.sql`.
 
 | Column | Type | Description |
@@ -246,7 +298,7 @@ Table, defined in `sql/marts/41_mart_family_summary.sql`.
 | `himalayas_feed_share` |  | Share of the Himalayas unfiltered feed. |
 | `usd_salary_jobs` |  | Postings with an annual USD salary. |
 
-## 15. mart_skill_gap
+## 18. mart_skill_gap
 Table, defined in `sql/marts/40_mart_skill_gap.sql`.
 
 | Column | Type | Description |
@@ -263,18 +315,18 @@ Table, defined in `sql/marts/40_mart_skill_gap.sql`.
 | `supply_share` |  | courses / all_courses. |
 | `gap_index` |  | demand_share / max(supply_share, 0.005). |
 
-## 16. gate_results
+## 19. gate_results
 Table, defined in `sql/schema/13_operations.sql`.
 
 | Column | Type | Description |
 |---|---|---|
 | `run_date` | TEXT | Run day. |
-| `gate` | TEXT | Gate id and name (G1 to G9, R1). |
+| `gate` | TEXT | Gate id and name (G1 to G10, R1). |
 | `scope` | TEXT | Source id or all. |
 | `passed` | INT | 1 passed, 0 failed. |
 | `detail` | TEXT | Counts or reason. |
 
-## 17. pipeline_run
+## 20. pipeline_run
 Table, defined in `sql/schema/13_operations.sql`.
 
 | Column | Type | Description |

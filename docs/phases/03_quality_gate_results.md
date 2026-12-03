@@ -28,6 +28,8 @@ Gates are defined in `notebooks/04_quality_gates.ipynb`. Every gate passes on ev
 | G7 role families with 30+ postings >= 3 and unclassified < 25% | Enough role families, and the unclassified share stays low | all |
 | G8 source_name and source_url present | Source name and URL on every row | each source |
 | G9 data dictionary matches warehouse columns | Data dictionary matches the warehouse columns | all |
+| G10 country fields consistent with the lookup | Country fields agree with the lookup, and most postings of each larger source resolve to one country | all |
+| G10 country resolved for >= 50% of current postings (sources with 30+ postings) | Country fields agree with the lookup, and most postings of each larger source resolve to one country | each source |
 | R1 dropped rows with empty title | Rows with an empty title are dropped and recorded | all |
 
 ## 3. Sources in the run log

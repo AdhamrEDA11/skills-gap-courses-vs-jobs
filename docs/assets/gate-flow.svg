@@ -5,58 +5,63 @@
 <text x="74" y="58" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#ffffff" font-weight="bold" text-anchor="middle">run starts</text>
 <line x1="134" y1="53" x2="166" y2="53" stroke="#0f2a4a" stroke-width="1.7"/>
 <polygon points="157,48.5 157,57.5 166,53" fill="#0f2a4a"/>
-<rect x="170" y="36" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<rect x="170" y="36" width="108" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
 <text x="180" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G1</text>
 <text x="180" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">rows loaded</text>
-<line x1="307" y1="61" x2="315" y2="61" stroke="#5b6b82" stroke-width="1.4"/>
-<polygon points="311,57.5 311,64.5 315,61" fill="#5b6b82"/>
-<rect x="316" y="36" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
-<text x="326" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G2</text>
-<text x="326" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">title and url</text>
-<line x1="453" y1="61" x2="461" y2="61" stroke="#5b6b82" stroke-width="1.4"/>
-<polygon points="457,57.5 457,64.5 461,61" fill="#5b6b82"/>
-<rect x="462" y="36" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
-<text x="472" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G3</text>
-<text x="472" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">no duplicate key</text>
-<line x1="599" y1="61" x2="607" y2="61" stroke="#5b6b82" stroke-width="1.4"/>
-<polygon points="603,57.5 603,64.5 607,61" fill="#5b6b82"/>
-<rect x="608" y="36" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
-<text x="618" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G4</text>
-<text x="618" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">posted dates</text>
-<line x1="745" y1="61" x2="753" y2="61" stroke="#5b6b82" stroke-width="1.4"/>
-<polygon points="749,57.5 749,64.5 753,61" fill="#5b6b82"/>
-<rect x="754" y="36" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
-<text x="764" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G5</text>
-<text x="764" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">salary bounds</text>
-<line x1="822" y1="86" x2="822" y2="110" stroke="#5b6b82" stroke-width="1.6"/>
-<polygon points="817.5,110 826.5,110 822,118" fill="#5b6b82"/>
-<rect x="754" y="118" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
-<text x="764" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G6</text>
-<text x="764" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">skill hit rate</text>
-<line x1="753" y1="143" x2="745" y2="143" stroke="#5b6b82" stroke-width="1.4"/>
-<polygon points="749,139.5 749,146.5 745,143" fill="#5b6b82"/>
-<rect x="608" y="118" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
-<text x="618" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G7</text>
-<text x="618" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">role families</text>
-<line x1="607" y1="143" x2="599" y2="143" stroke="#5b6b82" stroke-width="1.4"/>
-<polygon points="603,139.5 603,146.5 599,143" fill="#5b6b82"/>
-<rect x="462" y="118" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
-<text x="472" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G8</text>
-<text x="472" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">source links</text>
-<line x1="461" y1="143" x2="453" y2="143" stroke="#5b6b82" stroke-width="1.4"/>
-<polygon points="457,139.5 457,146.5 453,143" fill="#5b6b82"/>
-<rect x="316" y="118" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
-<text x="326" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G9</text>
-<text x="326" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">dictionary</text>
-<line x1="315" y1="143" x2="307" y2="143" stroke="#5b6b82" stroke-width="1.4"/>
-<polygon points="311,139.5 311,146.5 307,143" fill="#5b6b82"/>
-<rect x="170" y="118" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
-<text x="180" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">R1</text>
-<text x="180" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">dropped rows</text>
-<line x1="238" y1="168" x2="238" y2="190" stroke="#0f2a4a" stroke-width="1.7"/>
-<rect x="14" y="190" width="310" height="46" rx="5" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.6"/>
-<text x="169" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#0f2a4a" font-weight="bold" text-anchor="middle">every check must pass</text>
-<text x="169" y="226" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="middle">gate groups G1 to G9 and R1</text>
+<line x1="279" y1="61" x2="285" y2="61" stroke="#5b6b82" stroke-width="1.4"/>
+<polygon points="281,57.5 281,64.5 285,61" fill="#5b6b82"/>
+<rect x="286" y="36" width="108" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="296" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G2</text>
+<text x="296" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">title and url</text>
+<line x1="395" y1="61" x2="401" y2="61" stroke="#5b6b82" stroke-width="1.4"/>
+<polygon points="397,57.5 397,64.5 401,61" fill="#5b6b82"/>
+<rect x="402" y="36" width="108" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="412" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G3</text>
+<text x="412" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">no duplicate key</text>
+<line x1="511" y1="61" x2="517" y2="61" stroke="#5b6b82" stroke-width="1.4"/>
+<polygon points="513,57.5 513,64.5 517,61" fill="#5b6b82"/>
+<rect x="518" y="36" width="108" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="528" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G4</text>
+<text x="528" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">posted dates</text>
+<line x1="627" y1="61" x2="633" y2="61" stroke="#5b6b82" stroke-width="1.4"/>
+<polygon points="629,57.5 629,64.5 633,61" fill="#5b6b82"/>
+<rect x="634" y="36" width="108" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="644" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G5</text>
+<text x="644" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">salary bounds</text>
+<line x1="743" y1="61" x2="749" y2="61" stroke="#5b6b82" stroke-width="1.4"/>
+<polygon points="745,57.5 745,64.5 749,61" fill="#5b6b82"/>
+<rect x="750" y="36" width="108" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="760" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G6</text>
+<text x="760" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">skill hit rate</text>
+<line x1="804" y1="86" x2="804" y2="110" stroke="#5b6b82" stroke-width="1.6"/>
+<polygon points="799.5,110 808.5,110 804,118" fill="#5b6b82"/>
+<rect x="750" y="118" width="108" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="760" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G7</text>
+<text x="760" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">role families</text>
+<line x1="749" y1="143" x2="743" y2="143" stroke="#5b6b82" stroke-width="1.4"/>
+<polygon points="747,139.5 747,146.5 743,143" fill="#5b6b82"/>
+<rect x="634" y="118" width="108" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="644" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G8</text>
+<text x="644" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">source links</text>
+<line x1="633" y1="143" x2="627" y2="143" stroke="#5b6b82" stroke-width="1.4"/>
+<polygon points="631,139.5 631,146.5 627,143" fill="#5b6b82"/>
+<rect x="518" y="118" width="108" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="528" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G9</text>
+<text x="528" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">dictionary</text>
+<line x1="517" y1="143" x2="511" y2="143" stroke="#5b6b82" stroke-width="1.4"/>
+<polygon points="515,139.5 515,146.5 511,143" fill="#5b6b82"/>
+<rect x="402" y="118" width="108" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="412" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G10</text>
+<text x="412" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">country fields</text>
+<line x1="401" y1="143" x2="395" y2="143" stroke="#5b6b82" stroke-width="1.4"/>
+<polygon points="399,139.5 399,146.5 395,143" fill="#5b6b82"/>
+<rect x="286" y="118" width="108" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="296" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">R1</text>
+<text x="296" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">dropped rows</text>
+<line x1="340" y1="168" x2="340" y2="190" stroke="#0f2a4a" stroke-width="1.7"/>
+<rect x="14" y="190" width="350" height="46" rx="5" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.6"/>
+<text x="189" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#0f2a4a" font-weight="bold" text-anchor="middle">every check must pass</text>
+<text x="189" y="226" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="middle">gate groups G1 to G10 and R1</text>
 <line x1="80" y1="236" x2="80" y2="286" stroke="#2e9e5b" stroke-width="1.8"/>
 <polygon points="75.5,286 84.5,286 80,292" fill="#2e9e5b"/>
 <text x="86" y="262" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.4" fill="#2e9e5b" font-weight="bold" text-anchor="start">pass</text>
@@ -72,5 +77,5 @@
 <text x="416" y="314" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#8e2b20" font-weight="bold" text-anchor="start">the run stops</text>
 <text x="416" y="332" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#a4443a" font-weight="normal" text-anchor="start">no mart, no page, no commit, no deploy</text>
 <text x="14" y="372" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.2" fill="#5b6b82" font-weight="normal" text-anchor="start">A run that reaches publish has passed every check.</text>
-<text x="14" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.2" fill="#5b6b82" font-weight="normal" text-anchor="start">G1, G2, G3 and G8 run once per source and G6 once per job source; the rest run once for the whole warehouse.</text>
+<text x="14" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.2" fill="#5b6b82" font-weight="normal" text-anchor="start">G1, G2, G3 and G8 run once per source and G6 once per job source; G10 once per source for its coverage; the rest run once for the whole warehouse.</text>
 </svg>

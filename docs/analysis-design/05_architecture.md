@@ -81,6 +81,7 @@ Any failed gate raises an error, so the daily run stops before the site is rebui
 | G7 | At least 3 role families have 30 or more postings, and the unclassified share is below 25%. |
 | G8 | Every posting and course has a source name and link. |
 | G9 | The data dictionary matches the warehouse columns: no undocumented and no unknown column. |
+| G10 | Country fields agree with the lookup files, and each source with enough postings resolves most of them to one country (catches a broken or emptied lookup). |
 | R1 | Rows dropped for an empty title are counted and logged. |
 
 
