@@ -1,61 +1,129 @@
 # Power BI dashboard
 
-> How to rebuild the seven-page report in Power BI Desktop: the question each page answers, every visual with the exact field in each well, the measures in DAX, the filters and slicers, and the layout of each page.
+> Seven pages, designed and specified: the question each page answers, the visual with the exact field in each well, the measure behind it, the filters, the layout, and the order to build it in.
 
 <!-- toc -->
 **Contents**
 
-- [1. Before you start](#1-before-you-start)
-- [2. Page 1: Market overview](#2-page-1-market-overview)
-- [3. Page 2: Role families](#3-page-2-role-families)
-- [4. Page 3: Skill demand and pay](#4-page-3-skill-demand-and-pay)
-- [5. Page 4: Course supply](#5-page-4-course-supply)
-- [6. Page 5: Gap analysis](#6-page-5-gap-analysis)
-- [7. Page 6: Learning paths per family](#7-page-6-learning-paths-per-family)
-- [8. Page 7: Trends and pipeline health](#8-page-7-trends-and-pipeline-health)
-- [9. Model reference](#9-model-reference)
-- [10. Rebuild checklist](#10-rebuild-checklist)
+- [1. How to read this document](#1-how-to-read-this-document)
+- [2. The design system](#2-the-design-system)
+- [3. The model](#3-the-model)
+- [4. Slicers, filters and interactions](#4-slicers-filters-and-interactions)
+- [5. Page 1: Market overview](#5-page-1-market-overview)
+- [6. Page 2: Role families](#6-page-2-role-families)
+- [7. Page 3: Skill demand and pay](#7-page-3-skill-demand-and-pay)
+- [8. Page 4: Course supply](#8-page-4-course-supply)
+- [9. Page 5: Gap analysis](#9-page-5-gap-analysis)
+- [10. Page 6: Learning paths per family](#10-page-6-learning-paths-per-family)
+- [11. Page 7: Trends and pipeline health](#11-page-7-trends-and-pipeline-health)
+- [12. Build order](#12-build-order)
+- [13. Checklist before you publish](#13-checklist-before-you-publish)
 
 <!-- /toc -->
 
-## 1. Before you start
+## 1. How to read this document
 
-Power BI Desktop was not available while this project was built, so none of this was executed in it. The DAX is written against the column names of `data/exports/*.csv` and the relationships below; it has been checked against the warehouse with the equivalent SQL, not run in the product. Treat this document as the build order, and expect to fix small things on the first pass.
+The page images are design references, drawn from one run of the pipeline so the shapes, the ranking and the density are real. Every value on them is computed live by the report you build, so read the images for layout, order and intent, and never as fixed numbers. Where a page needs posting-level detail that is not published in the repository, the image borrows the same figures the public site shows for that run.
 
-### 1.1 Load the tables
+Each page section has the same parts: the question the page answers, what the page says in words, a table with every visual and the field in each well, the filters and build notes, and a full-page design of the finished page at the end. The measures are named here and defined in [DAX-Measures.md](DAX-Measures.md): one query builds the whole library, and nothing in this document repeats the DAX.
+
+Power BI Desktop was not available while this was written, so none of it has been executed in the product. The DAX is written against the column names in `data/exports` and checked with equivalent SQL against the warehouse. Expect to fix small things on the first pass, mostly field names and sort orders.
+
+## 2. The design system
+
+The report is a working document before it is a pretty one, but it should still look like one product. These are the decisions that make the seven pages feel like seven pages of the same report.
+
+### 2.1 Palette
+
+| Role | Hex | Used for |
+|---|---|---|
+| Ink | `#14243b` | Body text, axis labels, table cells |
+| Navy | `#0b2340` | Header band, insight band, KPI values |
+| Accent blue | `#1f6fd1` | Primary series, active tab, card rule |
+| Teal | `#12a38f` | Second series, pass states, supply markers |
+| Amber | `#c97a10` | Third series, caution, one feed against another |
+| Purple | `#7b4fc9` | Fourth series, health and history |
+| Red | `#bf3b2f` | Gaps, failures, limits, a skill with no course |
+| Line | `#d7e1ee` | Card borders and gridlines |
+| Soft | `#f3f7fc` | Table zebra, chart tracks |
+
+One colour means one thing on all seven pages: blue is always the posting side or the primary series, teal always the course side or a pass, amber always the second feed or a caution, red always a gap. A reader who learns the palette on page 1 reads the other six faster.
+
+### 2.2 Type
+
+| Element | Size | Weight | Colour |
+|---|---|---|---|
+| Page title | 22 | Bold | White on the header band |
+| Page subtitle | 11 | Regular | Light blue on the header band |
+| Card title | 11 | Bold, uppercase, letterspaced | Navy |
+| Card note | 10.5 | Regular | Muted grey |
+| KPI value | 30 | Bold | Navy |
+| Chart labels, table cells | 10.5 | Regular | Ink |
+| Insight headline | 13.5 | Bold | White on navy |
+
+Use one family throughout, DejaVu Sans or Segoe UI. Never bold a whole table cell to make it important: the first column is bold because it is the key, and nothing else is.
+
+### 2.3 The page anatomy
+
+Every page carries the same five bands, top to bottom:
+
+1. **Header band**, navy, full width: the project name in small caps, the page title, one line saying what the page answers, and the seven page tabs with the current one filled. The tab strip is also the navigation: each tab is a button with a bookmark action.
+2. **Slicer strip**, white, under the header: the shared slicers, then a reset-filters button on the right.
+3. **The grid**: a row of KPI cards, then the argument visual and its supporting visual, then the detail strip. Never more than three bands of content.
+4. **Insight band**, navy, full width: one sentence that says what the page means, written as a claim, not a label. This is the part a reader remembers.
+5. **Source footer**: the sources on this page, the caveat that applies everywhere, and the collection date from `pipeline_run`.
+
+### 2.4 Grid and card
+
+The canvas is 16:9. Margins are 28 px, gutters 14 px, and the content sits on a 12-column grid. Cards are white with a 1 px border, an 8 px radius and a 3.5 px accent rule on top; the rule is the card's colour code. A KPI card is four times as wide as it is tall; a chart card is roughly 2:1; the insight band is 58 px high and always the last thing before the footer.
+
+Power BI does not snap to that grid, so build it with rectangles: a background shape per card, the border set in the shape's format pane, and the visual placed on top with its own background and border off. The shapes are what make the report look designed rather than assembled.
+
+### 2.5 Four rules for a card
+
+1. **The title asks the question.** "Postings by source" beats "Bar chart 1". A reader should be able to read the titles alone and follow the argument.
+2. **One card, one message.** If a card needs two sentences to explain, it is two cards.
+3. **A rate never travels without its count.** Every share on these pages has the count beside it, in the tooltip or in a column.
+4. **No colour without meaning.** Colour encodes a category or a threshold that the legend or the note states. Decorative colour is noise.
+
+### 2.6 Reading order inside a page
+
+KPI row first, because it sets the size of the thing. Then the visual that makes the argument, wide and central. Then the support visual that explains it. Then the caveat. A reader who stops after the KPI row should still be right; a reader who stops after the argument visual should understand the page.
+
+## 3. The model
+
+### 3.1 Load the tables
 
 Get Data > Text/CSV, one query per file, then Close & Apply. Name each query after the file without the extension.
 
-| File, and the query name to give it | Rows in the last run | Note |
+| File, and the query name to give it | Grain | Note |
 |---|---|---|
-| `dim_skill.csv` as `dim_skill` | {{rows:dim_skill|181}} | One row per skill, with family and the soft-skill flag |
-| `dim_source.csv` as `dim_source` | {{rows:dim_source|9}} | Source name, URL and licence terms |
-| `stg_course.csv` as `stg_course` | {{rows:stg_course|7,997}} | Free courses, one row per course |
-| `mart_skill_gap.csv` as `mart_skill_gap` | {{rows:mart_skill_gap|181}} | Demand and supply per skill with the gap index |
-| `mart_family_summary.csv` as `mart_family_summary` | {{rows:mart_family_summary|15}} | Postings per role family |
-| `mart_family_skill_gap.csv` as `mart_family_skill_gap` | {{rows:mart_family_skill_gap|2,117}} | Family by skill pairs with the thin-coverage flag |
-| `fact_family_path.csv` as `fact_family_path` | varies | Ordered learning path steps per family |
-| `fact_course_skill.csv` as `fact_course_skill` | varies | Course to skill bridge |
-| `gate_results.csv` as `gate_results` | {{rows:gate_results|46}} | One row per quality gate, latest run |
-| `pipeline_run.csv` as `pipeline_run` | {{rows:pipeline_run|9}} | Requests and rows per source per run |
-| `data/history/skill_daily.csv` as `skill_daily` | varies | One row per skill per run date |
-| `stg_job.csv` and `fact_job_skill.csv` | 9,796 and more | Job-level, not published: run `pipeline/run.py` locally to create them |
+| `dim_skill.csv` as `dim_skill` | One row per skill | Family and the soft-skill flag |
+| `dim_source.csv` as `dim_source` | One row per source | Source name, URL and licence terms |
+| `stg_course.csv` as `stg_course` | One row per course | Catalogue items |
+| `mart_skill_gap.csv` as `mart_skill_gap` | One row per skill | Demand and supply per skill with the gap index |
+| `mart_family_summary.csv` as `mart_family_summary` | One row per role family | Postings per family, two feeds |
+| `mart_family_skill_gap.csv` as `mart_family_skill_gap` | One row per family and skill pair | The thin-coverage flag |
+| `fact_family_path.csv` as `fact_family_path` | One row per path step | Ordered steps per family |
+| `fact_course_skill.csv` as `fact_course_skill` | One row per course and skill link | Course to skill bridge |
+| `gate_results.csv` as `gate_results` | One row per quality gate | Latest run |
+| `pipeline_run.csv` as `pipeline_run` | One row per source per run | Requests and rows per source per run |
+| `data/history/skill_daily.csv` as `skill_daily` | One row per skill per run date | The history the trend page reads |
+| `stg_job.csv` and `fact_job_skill.csv` | Job level, not published | Run `pipeline/run.py` locally to create them |
 
-The counts in that column are read from `data/exports` when this PDF is built, so they follow the last run; where a file is not published the count stays as written.
+Table sizes move with every daily refresh, so this guide gives the grain of each table rather than a count that would be wrong by tomorrow. The number of rows each query returns is on the Power BI side, in the query's status bar, after the refresh.
 
-Two files carry posting text and are excluded from the repository by the job APIs' terms. Without them pages 1, 2, 3 and 7 lose their posting-level visuals; everything that reads a mart still builds.
-
-### 1.2 Set the column types
+### 3.2 Column types
 
 | Column | Type | Why |
 |---|---|---|
-| `stg_job[posted_at]`, `stg_course[last_modified]` | Date/Time | Needed on time axes |
+| `stg_job[posted_at]`, `stg_course[last_modified]` | Date | Needed on time axes; both arrive as ISO text, so convert in Power Query, not with a DAX column |
 | `stg_job[job_key]`, `stg_course[course_key]`, `dim_skill[skill_id]` | Text | Keys join as text, not numbers |
 | `stg_job[is_duplicate]`, `stg_job[is_active]`, `stg_job[in_unfiltered_feed]`, `dim_skill[is_soft_skill]`, `mart_family_skill_gap[thin_coverage]`, `gate_results[passed]` | Whole number | Used as 0/1 filters |
-| `stg_job[salary_min]`, `stg_job[salary_max]` | Decimal number | Pay, never converted |
-| `dim_source[source_url]`, `stg_job[source_url]`, `stg_course[source_url]`, `fact_family_path[source_url]` | Web URL (Data category) | Makes the link clickable in a table |
+| `stg_job[salary_min]`, `stg_job[salary_max]` | Decimal | Pay, never converted |
+| `dim_source[source_url]`, `stg_job[source_url]`, `stg_course[source_url]`, `fact_family_path[source_url]` | Web URL | Makes the link clickable in a table |
 
-### 1.3 Relationships
+### 3.3 Relationships
 
 All single direction, dimension to fact, so filters flow from the dimension into the bridge tables and never back.
 
@@ -70,327 +138,418 @@ All single direction, dimension to fact, so filters flow from the dimension into
 
 `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `fact_family_path`, `gate_results`, `pipeline_run` and `skill_daily` are stand-alone: they are already aggregated per skill, family or run and are filtered by slicers on their own columns. Do not relate them to the detail tables, or the numbers double.
 
-### 1.4 Slicers shared by every page
+### 3.4 The date table
 
-Put these four on a hidden sync page, then Sync slicers across all seven pages with the eye icon set to show.
+```dax
+Date =
+ADDCOLUMNS(
+    CALENDAR(MIN(stg_job[posted_at]), MAX(stg_job[posted_at])),
+    "Year", YEAR([Date]),
+    "Month", FORMAT([Date], "MMM YYYY"),
+    "Week", FORMAT([Date], "YYYY-\"W\"WW"),
+    "Weekday", FORMAT([Date], "ddd")
+)
+```
+
+Mark it as the date table, relate `Date[Date]` to `stg_job[posted_at]` and to `skill_daily[run_date]`. Trends read posting dates, never collection dates: a chart on the collection date spikes on every refresh day and shows nothing in between.
+
+### 3.5 What is not published
+
+Two files carry posting text and are excluded from the repository by the job APIs' terms: `stg_job` and `fact_job_skill`. Without a local run, every measure that reads them comes back blank: postings, demand share, gap index, salary, family volume. The mart tables still build, so pages that read a mart keep working.
+
+The page sections say which visuals need the job tables. When you are building without them, keep the visual in place and let it show blank: a blank visual that you know about is easier to fix later than a page you quietly redesigned around missing data.
+
+## 4. Slicers, filters and interactions
+
+### 4.1 The five shared slicers
+
+Put them on a hidden sync page, then use Sync slicers to show them on all seven pages. Each one is a dropdown, not a list, so the strip stays one line high.
 
 | Slicer | Field | Default | Note |
 |---|---|---|---|
-| Source | `dim_source[source_name]` | All | Nine sources, five job APIs and four catalogs |
-| Role family | `mart_family_summary[role_family]` | All | Fifteen families including unclassified |
+| Source | `dim_source[source_name]` | All | Job boards and catalogues together, because page 1 compares them |
+| Role family | `mart_family_summary[role_family]` | All | Drives the family visuals on pages 2 and 6 |
 | Skill family | `dim_skill[family]` | All | The skill's own grouping, not the role family |
-| Soft skills | `dim_skill[is_soft_skill]` | 0, hidden | Soft skills are shown only when the reader asks |
-| Posting dates | `stg_job[posted_at]` | Last 90 days | Trends read posting dates, never collection dates |
+| Posting dates | `Date[Date]` | All | A between slicer, not a relative-date one: the feeds only carry recent weeks |
+| Soft skills | `dim_skill[is_soft_skill]` | 0 | Kept as a slicer, not a page filter, so the reader can see what soft skills do |
 
-### 1.5 Furniture every page carries
+Soft skills default to off on pages 3 and 5, and that default is the honest one to explain: they are the largest block of demand, so leaving them in would flatten every technical skill into noise. Page 3 keeps a KPI on soft skills precisely because the rest of the page hides them.
 
-A table visual with `dim_source[source_name]` and `dim_source[source_url]` in the bottom strip, and one line of text: skill counts are mentions, not depth, and no salary is converted between currencies.
+### 4.2 Filters
 
-## 2. Page 1: Market overview
+Page filters do the work that a slicer would only clutter. The recurring ones:
+
+| Filter | Field | Value | Where |
+|---|---|---|---|
+| Current postings only | `stg_job[is_active]` | 1 | Pages 1, 2, 3, 7 |
+| No duplicates | `stg_job[is_duplicate]` | 0 | Every visual that counts postings |
+| Unfiltered feed | `stg_job[in_unfiltered_feed]` | 1 | Family volume on page 2, never on page 3 |
+| Rankable skills | `mart_skill_gap[jobs]` | 30 or more | Pages 3 and 5, and the reason the scatter is readable |
+| Free items | `stg_course[is_free]` | 1 | Page 4 headline cards only; the paid tail stays visible in the detail |
+
+The unfiltered-feed filter is the one to get right. A family-targeted query returns whatever the query asked for, so hiring volume is read only from postings that arrived without a keyword filter. Page 2 says this in the card note, and page 1 keeps both counts so the difference is visible rather than hidden.
+
+### 4.3 Drill-through
+
+Two drill-through pages, both hidden:
+
+- **Skill detail**, from any skill name: the postings behind it by family, the courses that teach it, its pay band, and its history from `skill_daily`. Target: `dim_skill[skill]`.
+- **Family detail**, from any family name: its skills ranked by demand, the courses that cover them, and its path. Target: `mart_family_summary[role_family]`.
+
+Keep them to one screen each. A drill-through that needs scrolling is a page, not a detail.
+
+### 4.4 Tooltips
+
+Build one report-page tooltip, a card-sized canvas with the count behind every rate: for a skill, postings, courses, gap index and the two shares; for a family, the two feeds side by side. Turn it on for the charts on pages 2, 3 and 5. This is where the counts live so the visuals can stay clean.
+
+### 4.5 Bookmarks and navigation
+
+- A **reset filters** button on the slicer strip: bookmark with all slicers cleared, action = bookmark.
+- The **seven tabs** in the header: one button each, action = page navigation. Set the selected state by hand with two shapes per tab, because Power BI will not style the active tab for you.
+- A **show the data** bookmark on page 4 that swaps the charts for the course table, so the page answers "which course exactly" without a second page.
+
+### 4.6 Conditional formatting
+
+| Where | Rule |
+|---|---|
+| Gap index bars and matrix cells | Data colour, red above 15, amber above 8, blue below |
+| Scatter bubbles | Colour by the gap band, not by family: the page is about the gap |
+| Thin coverage table | A light amber row background where `thin_coverage` is 1 |
+| Gate results table | Pass in teal, fail in red, text only |
+| Salary cells | Blank below the suppression threshold, and the count column explains why |
+
+## 5. Page 1: Market overview
 
 ### The question
 
 How big are the two sides of the comparison, and what are the limits of the sample? A reader who looks at one page only should leave with the size of the market, the size of the catalogue, and the honest caveats.
 
+### What the page says
+
+- The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in.
+- The two sides are not collected the same way: postings come from job boards with their own geographies, courses come from open catalogues with their own subjects.
+- The limits are on the page, not in a footnote: a reader who quotes a number can see what it does and does not cover.
+
 ### Visuals
 
-| # | Visual | Type | Axis or category | Values | Notes |
+| # | Visual | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
-| 1 | Current postings | Card | | `[Jobs]` | Counts non-duplicate postings only |
-| 2 | Free courses | Card | | `[Courses]` | |
-| 3 | Skills tracked | Card | | `[Skills Tracked]` | 181 in the last run |
-| 4 | Role families | Card | | `COUNTROWS(mart_family_summary)` | |
-| 5 | Skills with no course | Card | | `[Uncovered Skills]` | Skills asked for 30 times or more and taught by nothing collected |
-| 6 | Postings by source | Clustered bar | `dim_source[source_name]` | `[Jobs]` | Sort by value, descending |
-| 7 | Courses by provider | Clustered bar | `stg_course[provider]` | `[Courses]` | Top 10 by value |
-| 8 | Limits of the sample | Text box | | | The five limits with their measured size |
-| 9 | Source credit | Table | `dim_source[source_name]`, `dim_source[source_url]` | | One row per source |
+| 1 | Postings in the sample | Card | | `[Jobs]` | Tag: deduplicated. Note: unfiltered feed count |
+| 2 | Course catalogue | Card | | `[Courses]` | Tag: free share, from `[Free Share]` |
+| 3 | Skills tracked | Card | | `[Skills Tracked]` | Note: `[Skills Ranked]`, the skills worth ranking |
+| 4 | Role families | Card | | `[Role Families]` | Tag: `[Role Families Ranked]` |
+| 5 | Skills no course teaches | Card | | `[Uncovered Skills]` | Red: this is the report's headline gap |
+| 6 | Postings by source | Clustered bar | `dim_source[source_name]` | `[Jobs]` | Data labels on, share in the tooltip, sorted descending |
+| 7 | Course catalogue by provider | Clustered bar | `stg_course[provider]` | `[Courses]` | Top 4 by value, the tail folded into the tooltip |
+| 8 | Where each source posts | 100% stacked bar | `dim_source[source_name]` | `[Jobs]` | Legend `stg_job[region_group]`; the bar is the board's own geography |
+| 9 | Read this page with its limits | Text box | | | Five limits, each one a measured fact from another page |
+| 10 | Source credit | Text box or table | `dim_source[source_name]` | `dim_source[source_url]` | Sits in the footer on every page |
 
-### Measures
+### Filters
 
-```
-Jobs = CALCULATE(COUNTROWS(stg_job), stg_job[is_duplicate]=0)
-Courses = COUNTROWS(stg_course)
-Skills Tracked = DISTINCTCOUNT(dim_skill[skill])
-Uncovered Skills = COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count]>=30 && [Skill Course Count]=0))
-```
-
-`Uncovered Skills` reads the two skill counts, so it needs the bridge tables loaded. On a machine without `fact_job_skill`, the card shows blank: replace it with a text box naming the count from the last published run rather than guessing.
-
-### Filters and slicers
-
-| Filter | Field | Values | Scope |
+| Filter | Field | Value | Scope |
 |---|---|---|---|
-| Page filter | `stg_job[is_active]` | 1 | Page |
-| Page filter | `stg_job[is_duplicate]` | 0 | Page |
-| Visual filter | `stg_course[is_free]` | 1 | Visuals 2 and 7 |
-| Slicer | `dim_source[source_name]` | All | Synced, all pages |
+| Current postings | `stg_job[is_active]` | 1 | Page |
+| No duplicates | `stg_job[is_duplicate]` | 0 | Page |
+| Free items | `stg_course[is_free]` | 1 | Visuals 2 and 7 only |
 
-### Layout
+### Build notes
 
-<img src="assets/powerbi/p1.svg" alt="Wireframe of page 1: five KPI cards across the top, two bar charts below them, a limits text box and a source credit table">
+KPI row is five cards of equal width across the full canvas; the tag is a small text box or a card with the title hidden, sitting on the card shape. Visuals 6 and 7 share the second band, 6 slightly wider because its labels are longer. Visual 8 and the limits box share the third band. The limits box is a text box, not a card with a title, so it reads as a note rather than a visual.
 
-<p class="cap">Page 1 layout. The five cards are the only large numbers on the page; the two bars sit side by side so the reader compares the two sides before reading any caveat.</p>
+Without the job tables, visuals 1, 6 and 8 are blank. Keep 1 and 6 and put the catalogue side alone on the page until you run the pipeline locally.
 
-## 3. Page 2: Role families
+<div class="pg"><img src="assets/powerbi/p1.svg" alt="Page 1 design: five KPI cards, postings by source, catalogue by provider, where each source posts, and the limits of the sample"></div>
+
+## 6. Page 2: Role families
 
 ### The question
 
-Which role families hire the most, and how much does each job board's own bias move that ranking? Hiring volume is read only from the unfiltered feed, because a family-targeted query returns whatever the query asked for.
+Which role families hire the most, and how far does one job board's own bias move that ranking? Hiring volume is read only from the unfiltered feed, because a family-targeted query returns whatever the query asked for.
+
+### What the page says
+
+- The ranking is stable at the top and thin at the bottom, and the family that fits nowhere is large enough to name rather than hide.
+- The same family can move by several points between two boards, so any single-board claim about a family is a claim about that board.
+- Every board leans somewhere, and the mix inside each source is the evidence.
 
 ### Visuals
 
-| # | Visual | Type | Axis or category | Values | Notes |
+| # | Visual | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
-| 1 | Postings per family | Clustered bar | `mart_family_summary[role_family]` | `[Family Jobs]` | Sort by value, descending; unclassified shown, not hidden |
-| 2 | Family share | Table | `role_family`, `feed_jobs`, `feed_share`, `himalayas_feed_jobs`, `himalayas_feed_share` | | Share of all unfiltered postings and of the Himalayas feed alone |
-| 3 | Family mix inside each source | 100% stacked bar | `dim_source[source_name]` on the axis, `stg_job[role_family]` in the legend | `[Jobs]` | Shows each board's own bias |
-| 4 | Top skills of the selected family | Table | `mart_family_skill_gap[skill]`, `jobs`, `demand_share`, `gap_index` | | Filtered by the family slicer |
+| 1 | Postings per role family | Clustered bar | `mart_family_summary[role_family]` | `[Family Jobs]` | All fifteen, sorted descending, unclassified shown not hidden |
+| 2 | One board, two pictures | Dumbbell | `mart_family_summary[role_family]` | `[Family Share]` and `[Himalayas Share]` | Two points per family on one axis, gap in points at the end |
+| 3 | Family mix inside each source | 100% stacked bar | `dim_source[source_name]` | `[Jobs]` | Legend `stg_job[role_family]`, top six families plus the rest |
+| 4 | Top skills of the selected family | Table | `mart_family_skill_gap[skill]` | `jobs`, `demand_share` | Filtered by the family slicer, sorted by demand |
+| 5 | Family share table | Table | `role_family`, `feed_jobs`, `feed_share`, `himalayas_feed_share` | | Optional: the numbers behind visual 2, for a reader who wants them |
 
-### Measures
+The dumbbell is not a native Power BI visual. Build it as a line chart with two series and the line turned off, or as a scatter with two points per family and a custom visual from AppSource. If neither fits, a clustered bar with two series does the same job with less elegance.
 
-```
-Family Jobs = SUM(mart_family_summary[feed_jobs])
-Family Share = DIVIDE(SUM(mart_family_summary[feed_jobs]), CALCULATE(SUM(mart_family_summary[feed_jobs]), ALL(mart_family_summary)))
-Family Demand Share = AVERAGE(mart_family_skill_gap[demand_share])
-```
+### Filters
 
-`Family Jobs` reads `feed_jobs`, not `all_jobs`: `all_jobs` includes postings that arrived through family-targeted queries and would inflate the families those queries named. The KPI on page 1 uses `[Jobs]` over the whole `stg_job`, so the two differ by design.
-
-### Filters and slicers
-
-| Filter | Field | Values | Scope |
+| Filter | Field | Value | Scope |
 |---|---|---|---|
-| Page filter | `stg_job[in_unfiltered_feed]` | 1 | Page, for visuals 1 and 3 |
-| Slicer | `mart_family_summary[role_family]` | All | Synced; drives visual 4 |
-| Visual filter | `mart_family_summary[feed_jobs]` | Top 15 by value | Visual 1 |
+| Unfiltered feed | `stg_job[in_unfiltered_feed]` | 1 | Visuals 1 and 3 |
+| Current postings | `stg_job[is_active]` | 1 | Page |
+| No duplicates | `stg_job[is_duplicate]` | 0 | Page |
 
-### Layout
+### Build notes
 
-<img src="assets/powerbi/p2.svg" alt="Wireframe of page 2: a bar chart of postings per family on the left, a share table on the right, and a wide stacked bar of family mix by source across the bottom">
+The family bars take the left two thirds of the second band and the dumbbell the right third. Fifteen rows need a small font and a row height you set by hand: if the labels collide, drop to the top ten families and keep the rest in the tooltip. The mix strip and the top-skills table share the third band.
 
-<p class="cap">Page 2 layout. The bar and the table answer the same question two ways; the wide strip underneath is the bias check, and it is the reason the page exists next to the site.</p>
+`Family Jobs` reads `feed_jobs`, not `all_jobs`: the two differ by design, and the KPI on page 1 uses the whole sample. Say so in the card note, because a reader will compare the two pages.
 
-## 4. Page 3: Skill demand and pay
+<div class="pg"><img src="assets/powerbi/p2.svg" alt="Page 2 design: postings per role family, the same families on two feeds, family mix inside each source, and the top skills of one family"></div>
+
+## 7. Page 3: Skill demand and pay
 
 ### The question
 
-Which skills do postings ask for most, overall and inside a family, and what is paid where a salary is stated? Pay is shown only where it is stated, in USD only, with the count beside it.
+Which skills do postings ask for most, inside which families, and what is paid where pay is stated? Pay is shown only where a posting states it, in USD only, with the count beside it.
+
+### What the page says
+
+- Demand concentrates in a handful of skills that every family asks for, and those are the skills the catalogue covers least well.
+- The families differ in what they ask for far more than they differ in how much they ask: the heatmap is the shape of each family's work.
+- Pay is stated by a minority of postings and rises with seniority, not with how often a skill is asked for.
 
 ### Visuals
 
-| # | Visual | Type | Axis or category | Values | Notes |
+| # | Visual | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
-| 1 | Demand share by skill | Clustered bar | `mart_skill_gap[skill]` | `[Demand Share]` | Sort descending, top 20; soft skills filtered out by default |
-| 2 | Family by skill matrix | Matrix | Rows `mart_family_skill_gap[role_family]`, columns `skill_family` | `[Family Demand Share]` | Conditional formatting on the value, no colour scale below 1% |
-| 3 | Salary where stated | Table | `skill`, `n` = `[Skill Job Count]`, `[Avg Min Salary USD]`, `[Salary Coverage %]` | | USD only, no conversion; a blank means the sample is under 10 |
+| 1 | Most asked hard skill | Card | | `[Top Skill]` | Soft skills off, so the answer is a technical skill |
+| 2 | Soft skills, share of mentions | Card | | `[Soft Skill Share]` | The page hides them; the card says why it matters |
+| 3 | Skills worth ranking | Card | | `[Skills Ranked]` | The threshold behind every ranked visual |
+| 4 | Postings stating USD pay | Card | | `[Salary Coverage %]` | Note: `[Salary Stated Jobs]` |
+| 5 | Senior pay against entry | Card | | `[Senior to Entry]` | One number for the pay ladder |
+| 6 | Demand against supply, top hard skills | Bullet | `dim_skill[skill]` | `[Demand Share]`, `[Supply Share]` | Bar is demand, dot is supply, sorted by demand |
+| 7 | Where each family asks for what | Matrix | Rows `mart_family_skill_gap[role_family]`, columns `dim_skill[family]` | `[Family Demand Share]` | Conditional formatting, no scale below one percent |
+| 8 | Stated pay by role family | Range bar | `mart_family_summary[role_family]` | `[Salary Mid USD]` | Median with the middle fifty percent behind it |
+| 9 | Pay by seniority | Column | `stg_job[seniority]` | `[Salary Mid USD]` | Entry to executive, ordered by the pay ladder not the alphabet |
 
-### Measures
+### Filters
 
-```
-Demand Share = DIVIDE([Skill Job Count], [Jobs])
-Salary Coverage % = DIVIDE(CALCULATE(COUNTROWS(stg_job), stg_job[is_duplicate]=0, stg_job[salary_min]>0), [Jobs])
-Avg Min Salary USD = IF(CALCULATE(COUNTROWS(stg_job), stg_job[currency]="USD", stg_job[salary_min]>0)>=10, CALCULATE(AVERAGE(stg_job[salary_min]), stg_job[currency]="USD", stg_job[salary_period] IN {"annual","yearly"}, stg_job[salary_min]>0))  // BLANK when n < 10
-Skill Job Count = CALCULATE(DISTINCTCOUNT(fact_job_skill[job_key]), stg_job[is_duplicate]=0)
-```
-
-`Avg Min Salary USD` returns blank below ten postings. That is the suppression rule, and it is why the table carries the count in its own column: a reader must be able to see that a blank means too few rows, not zero pay.
-
-### Filters and slicers
-
-| Filter | Field | Values | Scope |
+| Filter | Field | Value | Scope |
 |---|---|---|---|
-| Page filter | `dim_skill[is_soft_skill]` | 0 | Page; the reader can clear it from the synced slicer |
-| Visual filter | `mart_skill_gap[jobs]` | 30 or more | Visuals 1 and 3 |
-| Slicer | `dim_skill[family]` | All | Synced |
+| Soft skills | `dim_skill[is_soft_skill]` | 0 | Page; the reader can clear it from the slicer |
+| Rankable | `mart_skill_gap[jobs]` | 30 or more | Visuals 6 and 7 |
+| USD only | `stg_job[currency]` | USD | Visuals 4, 8 and 9 |
+| Suppression | `[Salary Sample USD]` | 10 or more | Visuals 8 and 9; blank below it, never zero |
 
-### Layout
+### Build notes
 
-<img src="assets/powerbi/p3.svg" alt="Wireframe of page 3: a ranked bar of demand share on the left, a family by skill matrix on the right, and a salary table across the bottom">
+The bullet chart is a bar chart with a second series set to a marker: in Power BI, add the supply measure to the line series of a line-and-clustered-column chart, or use a custom bullet visual. If you build it as a plain bar chart, the point is lost, so do not skip the marker.
 
-<p class="cap">Page 3 layout. The ranked bar answers the question at a glance, the matrix answers it inside one family, and the salary strip is deliberately at the bottom so pay is read as a caveat on demand, not as the headline.</p>
+The matrix needs a fixed sort on both axes, or it will reorder itself when a filter changes: sort families by postings and skill families by the dictionary order, both by a sort column you add in Power Query.
 
-## 5. Page 4: Course supply
+`Avg Min Salary USD` returns blank below ten postings, on purpose. The table and the cards carry the count so a blank reads as "too few rows", not as "no pay".
+
+<div class="pg"><img src="assets/powerbi/p3.svg" alt="Page 3 design: demand against supply for the top hard skills, a family by skill family heatmap, stated pay by family, and pay by seniority"></div>
+
+## 8. Page 4: Course supply
 
 ### The question
 
-What do free courses actually teach, by provider and by skill family, and which skills are oversupplied relative to demand? Every course row keeps its URL, so a reader can open the course.
+What do the free catalogues actually teach, by provider, by skill family, by level and by length, and what do they miss? Every course row keeps its URL, so a reader can open the course.
+
+### What the page says
+
+- The catalogue is deep in a few technical families and thin everywhere else, and it is built of short modules rather than courses.
+- A large part of it names none of the tracked skills: the catalogue is bigger than the part that is comparable to the market.
+- The missing families are partly a source problem, not only a market one, and the page says which sources refused access.
 
 ### Visuals
 
-| # | Visual | Type | Axis or category | Values | Notes |
+| # | Visual | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
-| 1 | Courses by provider | Clustered bar | `stg_course[provider]` | `[Courses]` | Four catalogs, one bar each plus long tail |
-| 2 | Courses by skill family | Clustered bar | `dim_skill[family]` | `[Skill Course Count]` | Uses the bridge table, so a course counts once per skill |
-| 3 | Level and listed hours | Column chart | `stg_course[level]` | `AVERAGE(stg_course[duration_hours])` | Blank hours excluded, not filled with zero |
-| 4 | Oversupplied skills | Table | `mart_skill_gap[skill]`, `[Supply Share]`, `[Demand Share]`, `[Gap Index]` | | Filtered to supply share above 5% and demand below 5% |
-| 5 | Course links | Table | `stg_course[title]`, `provider`, `level`, `duration_hours`, `source_url` | | URL column as Web URL |
+| 1 | Catalogue items | Card | | `[Courses]` | |
+| 2 | Free | Card | | `[Free Share]` | Note: paid items kept and flagged, not dropped |
+| 3 | Median length | Card | | `[Median Hours]` | Note: `[Hours Known %]`, how much states a length |
+| 4 | Teaching a tracked skill | Card | | `[Courses Teaching a Skill]` | The comparable part of the catalogue |
+| 5 | With a certificate | Card | | `[Certificate Share]` | Credential versus open material |
+| 6 | Course-skill links by skill family | Clustered bar | `dim_skill[family]` | `[Course-Skill Links]` | A course counts once per skill it teaches |
+| 7 | Level, as the source states it | Column | `stg_course[level]` | `[Courses]` | Keep the source's own words, including "not stated" |
+| 8 | Length, where stated | Column | A length band column on `stg_course` | `[Courses]` | Four bands; blanks excluded, never zero |
+| 9 | Skills the catalogue does not teach | Table | `mart_skill_gap[skill]`, `family`, `jobs`, `courses` | | `courses` is zero and `jobs` is at least thirty |
+| 10 | What this page cannot see | Text box | | | The blocked sources, by name |
+| 11 | Course links | Table | `title`, `provider`, `level`, `duration_hours`, `source_url` | | The drill target behind visual 9 |
 
-### Measures
+### Filters
 
-```
-Courses = COUNTROWS(stg_course)
-Skill Course Count = DISTINCTCOUNT(fact_course_skill[course_key])
-Supply Share = DIVIDE([Skill Course Count], [Courses])
-```
-
-### Filters and slicers
-
-| Filter | Field | Values | Scope |
+| Filter | Field | Value | Scope |
 |---|---|---|---|
-| Page filter | `stg_course[is_free]` | 1 | Page |
-| Visual filter | `mart_skill_gap[supply_share]` | greater than 0.05 | Visual 4 |
-| Slicer | `dim_source[source_name]` | All | Synced, filtered to the four catalogs |
+| Free items | `stg_course[is_free]` | 1 | Visuals 1, 2 and 7 |
+| Has a length | `stg_course[duration_hours]` | Not blank | Visual 8 |
+| Rankable | `mart_skill_gap[jobs]` | 30 or more | Visual 9 |
 
-### Layout
+### Build notes
 
-<img src="assets/powerbi/p4.svg" alt="Wireframe of page 4: two bar charts of courses by provider and by skill family at the top, an oversupplied table and a course link table below">
+The length band is a calculated column, not a measure, because it is a category:
 
-<p class="cap">Page 4 layout. Provider and skill family sit at the same weight because the question can be read either way: who publishes, or what is taught.</p>
+```dax
+Length Band =
+SWITCH(
+    TRUE(),
+    ISBLANK(stg_course[duration_hours]), "not stated",
+    stg_course[duration_hours] < 2, "under 2 h",
+    stg_course[duration_hours] < 10, "2 to 10 h",
+    stg_course[duration_hours] < 40, "10 to 40 h",
+    "40 h or more"
+)
+```
 
-## 6. Page 5: Gap analysis
+Set the sort order on that column with a small sort table, or the bands will sort alphabetically.
+
+<div class="pg"><img src="assets/powerbi/p4.svg" alt="Page 4 design: course-skill links by skill family, level, length, the skills nothing teaches, and what the page cannot see"></div>
+
+## 9. Page 5: Gap analysis
 
 ### The question
 
-Which skills are under-served by free courses, and which are oversupplied? A skill needs at least 30 postings before it is ranked, so the scatter is not dominated by skills that appear twice.
+Which skills are under-served by free courses, and which are oversupplied? A skill needs enough postings before it is ranked, so the scatter is not dominated by skills that appear twice.
+
+### What the page says
+
+- The gap is not where a technical reader expects it: it sits in the commercial and operational skills that every family asks for and the open catalogues barely teach.
+- Almost nothing is oversupplied, which says the catalogue is not chasing the market, it simply ignores parts of it.
+- The gap repeats inside families, not only across the whole sample, so it is not an artefact of the mix.
 
 ### Visuals
 
-| # | Visual | Type | Axis or category | Values | Notes |
+| # | Visual | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
-| 1 | Supply against demand | Scatter | X `mart_skill_gap[supply_share]`, Y `[Demand Share]`, details `skill` | | Reference lines at 1% supply and 5% demand mark the quadrants |
-| 2 | Ranked gap index | Clustered bar | `mart_skill_gap[skill]` | `[Gap Index]` | Top 15, sort descending |
-| 3 | Quadrant label | Table or slicer | `mart_skill_gap[skill]`, `[Gap Quadrant]` | | The label is a measure, so it filters through the visual only |
-| 4 | Oversupplied skills | Table | `skill`, `[Supply Share]`, `[Demand Share]` | | Supply above 5%, demand below 5% |
-| 5 | Thin coverage by family | Table | `mart_family_skill_gap[role_family]`, `skill`, `jobs`, `courses` | | Filtered to `thin_coverage = 1` |
+| 1 | Skills with no course | Card | | `[Uncovered Skills]` | Red, the page's reason to exist |
+| 2 | High demand, low supply | Card | | `[High Demand Low Supply]` | The quadrant, counted |
+| 3 | Thin coverage pairs | Card | | `[Thin Coverage Skills]` | Note: `[Thin Coverage %]` |
+| 4 | Over-supplied skills | Card | | `[Oversupplied Skills]` | Teal, because it is good news and rare |
+| 5 | Worst gap index | Card | | `MAXX` of `[Gap Index]` | The single worst skill, named in the note |
+| 6 | Supply against demand | Scatter | X `[Supply Share]`, Y `[Demand Share]`, details `dim_skill[skill]` | Size `[Skill Job Count]`, colour `[Gap Quadrant]` | Reference lines at one percent of courses and five percent of postings |
+| 7 | Ranked gap index | Clustered bar | `dim_skill[skill]` | `[Gap Index]` | Top twelve, sorted descending, data labels on |
+| 8 | Nothing in the catalogue teaches these | Table | `skill`, `jobs`, `courses` | | The uncovered skills, by postings |
+| 9 | Thin coverage by family | Bar | `mart_family_skill_gap[role_family]` | Count of `thin_coverage` rows | Where the gap repeats inside a family |
 
-### Measures
+The scatter needs a zoom: plot only skills whose supply share is under a few percent, or the one over-supplied skill stretches the axis and the cluster collapses into the corner. Put the excluded skill in the card note.
 
-```
-Skill Job Count = CALCULATE(DISTINCTCOUNT(fact_job_skill[job_key]), stg_job[is_duplicate]=0)
-Skill Course Count = DISTINCTCOUNT(fact_course_skill[course_key])
-Demand Share = DIVIDE([Skill Job Count], [Jobs])
-Supply Share = DIVIDE([Skill Course Count], [Courses])
-Gap Index = DIVIDE([Demand Share], MAX([Supply Share], 0.005))
-Gap Quadrant = SWITCH(TRUE(), [Demand Share]>=0.05 && [Supply Share]<0.01,"High demand, low supply",[Demand Share]>=0.05,"High demand, well supplied",[Supply Share]>=0.05,"Low demand, oversupplied","Low demand, low supply")
-Thin Coverage Skills = CALCULATE(COUNTROWS(mart_family_skill_gap), mart_family_skill_gap[thin_coverage]=1)
-```
+### Filters
 
-`Gap Index` divides by supply share with a floor of 0.5%, so a skill taught by no collected course ranks high without dividing by zero. The floor is stated here because it changes the ranking of the top few skills and a reader will ask.
-
-### Filters and slicers
-
-| Filter | Field | Values | Scope |
+| Filter | Field | Value | Scope |
 |---|---|---|---|
-| Page filter | `mart_skill_gap[jobs]` | 30 or more | Page, visuals 1 to 4 |
-| Page filter | `dim_skill[is_soft_skill]` | 0 | Page |
-| Slicer | `mart_family_skill_gap[role_family]` | All | Visual 5 only |
+| Rankable | `mart_skill_gap[jobs]` | 30 or more | Visuals 6, 7 and 8 |
+| Soft skills | `dim_skill[is_soft_skill]` | 0 | Page |
+| Thin only | `mart_family_skill_gap[thin_coverage]` | 1 | Visual 9 |
 
-### Layout
+### Build notes
 
-<img src="assets/powerbi/p5.svg" alt="Wireframe of page 5: a scatter plot of supply against demand, a ranked gap index bar on the right, and three tables across the bottom">
+`Gap Index` divides by supply share with a floor, so a skill taught by no collected course still ranks instead of dividing by zero. The floor changes the top of the ranking, so it is stated in the card note and in the measure's purpose line: a reader will ask.
 
-<p class="cap">Page 5 layout. The scatter is the argument and gets the most space; the ranked bar names the same thing in order, and the three tables underneath carry the detail a reader needs to act.</p>
+Label the scatter with the skill name, not the id, and turn on "show items with no data" off. If the labels collide, use a numbered label and a legend box, as the design does.
 
-## 7. Page 6: Learning paths per family
+<div class="pg"><img src="assets/powerbi/p5.svg" alt="Page 5 design: supply against demand as a labelled scatter, the ranked gap index, the skills nothing teaches, and thin coverage by family"></div>
+
+## 10. Page 6: Learning paths per family
 
 ### The question
 
 For one role family, how much of its required skill set can the collected free courses cover, and in what order should a learner take them? A path is built from the family's top required skills, adding the course that covers the most uncovered skills at each step.
 
+### What the page says
+
+- Every family is covered partly, and the best covered families are the technical ones: the catalogue is shaped like the market only where the market is technical.
+- A path is short, and its length is set by the catalogue, not by the family's real requirements.
+- The skills no course adds are the same skills pages 3 and 5 flag, which is what makes the report one argument rather than seven pages.
+
 ### Visuals
 
-| # | Visual | Type | Axis or category | Values | Notes |
+| # | Visual | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
-| 1 | Coverage | Card | | `[Path Coverage %]` | Covered of the top 12 required skills |
-| 2 | Total hours | Card | | `[Path Hours]` | Sum of listed hours only |
-| 3 | Path steps | Table | `step`, `title`, `provider`, `level`, `hours`, `new_skills`, `covered_after`, `source_url` | | Sorted by step; the URL column as Web URL |
-| 4 | Required skills no course adds | Table | `mart_family_skill_gap[skill]`, `jobs` | | Filtered to skills with zero courses in the family |
-| 5 | Family selector | Slicer | `fact_family_path[role_family]` | One family at a time | Single select, so the path reads as one path |
+| 1 | Families with a path | Card | | `[Families With a Path]` | |
+| 2 | Average coverage | Card | | `[Average Coverage]` | Across families, not across rows |
+| 3 | Best covered | Card | | `MAX([Path Coverage %])` | Family named in the note |
+| 4 | Worst covered | Card | | `MIN([Path Coverage %])` | Family named in the note |
+| 5 | Longest path | Card | | `MAX([Path Hours])` | Hours are listed hours, never estimated |
+| 6 | Coverage by family | Bar | `fact_family_path[role_family]` | `[Path Coverage %]` | Sorted by coverage, the count of covered skills in the label |
+| 7 | The path, step by step | Table | `step`, `title`, `provider`, `hours`, `new_skills`, `covered_after`, `source_url` | | Sorted by step; the URL column as Web URL |
+| 8 | Where the path stops | Table | `role_family`, the required skills with no course | | The missing third, by family |
+| 9 | How a path is built | Text box | | | Four lines, so the reader knows the rule |
 
-### Measures
+### Filters
 
-```
-Path Coverage % = DIVIDE(MAX(fact_family_path[covered_after]), MAX(fact_family_path[required]))
-Path Hours = SUM(fact_family_path[hours])
-```
-
-Both measures read the last step through `MAX`: `covered_after` and `required` are cumulative along the path, so the final row carries the total. With the family slicer on single select, the card shows that family's coverage and nothing else.
-
-### Filters and slicers
-
-| Filter | Field | Values | Scope |
+| Filter | Field | Value | Scope |
 |---|---|---|---|
-| Page filter | `fact_family_path[role_family]` | Single select | Page |
-| Visual filter | `fact_family_path[hours]` | Not blank | Visual 2, so unknown hours are not counted as zero |
+| One family | `fact_family_path[role_family]` | Single select | Page |
+| Hours stated | `fact_family_path[hours]` | Not blank | Visual 5, so unknown hours are not counted as zero |
 
-### Layout
+### Build notes
 
-<img src="assets/powerbi/p6.svg" alt="Wireframe of page 6: two cards and a missing-skills list at the top, and a wide path table with one row per step below">
+The family slicer is single-select on this page and nowhere else: a path is one path, and two families on one page would be two tables. Set the slicer to single select in its format pane, and let the other pages keep the multi-select one.
 
-<p class="cap">Page 6 layout. The path table is the page; the two cards are a summary of it and sit above it, and the missing-skills list sits beside the cards so a gap is visible before the reader scrolls the steps.</p>
+`Path Coverage %` reads the last step through `MAX`: `covered_after` and `required` are cumulative along the path, so the final row carries the total. Do not average the column, or a four-step path will look better than a three-step one for the wrong reason.
 
-## 8. Page 7: Trends and pipeline health
+<div class="pg"><img src="assets/powerbi/p6.svg" alt="Page 6 design: coverage by family, the step-by-step path for one family, where the path stops, and how a path is built"></div>
+
+## 11. Page 7: Trends and pipeline health
 
 ### The question
 
 How does the picture move over time, and can the numbers be trusted? Trends use posting dates, never the date the pipeline ran, and weeks with too few postings are hidden rather than drawn as a drop.
 
+### What the page says
+
+- The history is short: the trend lines show a shape forming, not a trend, and the page says so in the card note.
+- The pipeline is healthy in the way that matters: the gates ran, they passed, and the one source that failed said so instead of returning an empty result.
+- Freshness is the number to check before quoting anything else on the report.
+
 ### Visuals
 
-| # | Visual | Type | Axis or category | Values | Notes |
+| # | Visual | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
-| 1 | Postings by posting date | Line chart | Date table week on the axis, `dim_source[source_name]` in the legend | `[Postings by Date]` | Weeks with fewer than 20 postings filtered out |
-| 2 | Skill share history | Line chart | `skill_daily[run_date]`, legend `skill` | `AVERAGE(skill_daily[demand_share])` | One line per selected skill |
-| 3 | Rows per source per run | Clustered column | `pipeline_run[source]` | `SUM(pipeline_run[records_clean])` | Latest run only |
-| 4 | Gate results | Table | `gate_results[gate]`, `scope`, `passed`, `detail` | | Sorted by gate id |
-| 5 | Freshness | Card | | `[Hours Since Last Pull]` | Over 36 hours is amber, over 72 red |
-| 6 | Gate pass rate | Card | | `[Gate Pass Rate]` | 46 of 46 in the last run |
+| 1 | Quality gates | Card | | `[Gate Pass Rate]` | Note: passed of run |
+| 2 | Sources reporting | Card | | `[Sources Reporting]` | |
+| 3 | Sources in error | Card | | `[Sources In Error]` | Red even when it is zero: the card is a check, not a score |
+| 4 | Raw to clean | Card | | `[Raw to Clean]` | How much of what arrived survived cleaning |
+| 5 | Runs recorded | Card | | `[Runs Recorded]` | The depth of the history behind the trends |
+| 6 | Share of postings by family, by week | Line | `Date[Week]`, legend `stg_job[role_family]` | `[Demand Share]` | One board only; weeks under thirty postings filtered out |
+| 7 | Posting dates per source | Table | `dim_source[source_name]`, `MIN(posted_at)`, `MAX(posted_at)`, `[Jobs]` | | What the dates actually cover |
+| 8 | Rows kept per source | Column | `pipeline_run[source]` | `[Records Clean]` | Latest run only |
+| 9 | Quality gates, this run | Donut | `gate_results[passed]` | `[Gates Run]` | Two slices, pass and fail, and the count in the middle |
+| 10 | Freshness | Card | | `[Freshness Flag]` | The one word to read before quoting anything |
 
-### Measures
+### Filters
 
-```
-Postings by Date = [Jobs]  // put a Date table (relationship dim_date[date] to stg_job[posted_at] converted to Date in Power Query) on the axis; trends use posting dates
-Gate Pass Rate = DIVIDE(CALCULATE(COUNTROWS(gate_results), gate_results[passed]=1), COUNTROWS(gate_results))
-Hours Since Last Pull = DATEDIFF(MAX(pipeline_run[run_date]), NOW(), HOUR)
-```
-
-`Postings by Date` is `[Jobs]` on a date axis. Build the Date table with `CALENDAR(MIN(stg_job[posted_at]), MAX(stg_job[posted_at]))`, mark it as the date table, and relate it to the posting date; a chart on the collection date would show a spike on every refresh day and nothing in between.
-
-### Filters and slicers
-
-| Filter | Field | Values | Scope |
+| Filter | Field | Value | Scope |
 |---|---|---|---|
-| Page filter | `gate_results[run_date]` | Latest run date | Visuals 4 and 6 |
-| Page filter | `pipeline_run[run_date]` | Latest run date | Visuals 3 and 5 |
-| Visual filter | weekly posting count | 20 or more | Visual 1 |
-| Slicer | `skill_daily[skill]` | Top 6 by demand | Visual 2 |
+| Latest run | `gate_results[run_date]` | Latest | Visuals 1 and 9 |
+| Latest run | `pipeline_run[run_date]` | Latest | Visuals 2, 3, 4 and 8 |
+| Weekly volume | Count per week | 30 or more | Visual 6, a visual-level filter on the count |
 
-### Layout
+### Build notes
 
-<img src="assets/powerbi/p7.svg" alt="Wireframe of page 7: a wide postings trend line, a skill share line beside it, a rows per source column chart, a gate table and two health cards">
+The weekly line reads one board on purpose. Feeds list current openings sorted by recency, so older weeks are thin because postings expired, not because hiring fell; pooling boards with different histories would draw that artefact as a trend.
 
-<p class="cap">Page 7 layout. The two trend lines share the top half because the page is read left to right; the health block at the bottom is what a reader checks before trusting anything above it.</p>
+`Hours Since Last Pull` and `Freshness Flag` are the two measures to put on the hidden tooltip of every page: a reader should be able to ask "how old is this" anywhere.
 
-## 9. Model reference
+## 12. Build order
 
-| Layer | Tables | Rows in the last run |
-|---|---|---|
-| Facts | `fact_job_skill`, `fact_course_skill`, `fact_family_path`, `fact_daily_snapshot` | Bridge and path rows |
-| Dimensions | `dim_skill`, `dim_source` | 181 and 9 |
-| Staging | `stg_job`, `stg_course` | 9,796 and 7,997 |
-| Marts | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap` | 181, 15 and 2,117 |
-| Operations | `gate_results`, `pipeline_run` | 46 and 9 |
-| History | `skill_daily` | One row per skill per run |
+1. Load the twelve tables, set the types, and add the relationships. Nothing else until a `COUNTROWS` on each table returns what the file holds.
+2. Build the date table and mark it. A wrong date table breaks page 7 quietly.
+3. Run the query in [DAX-Measures.md](DAX-Measures.md) once. If `[Jobs]` and `[Courses]` return numbers, the model is sound; if not, fix the model before touching a visual.
+4. Build page 1 and stop. Five cards and two bars that agree with the file mean the model is right, and every later page is repetition.
+5. Build pages 2 to 7 in order. Each one introduces one new pattern: two feeds, a matrix, a range, a scatter, a path, a health block.
+6. Add the interactions last: sync the slicers, wire the tabs, build the tooltip page and the drill-throughs.
+7. Publish, then check one number per page against the site, which is built from the same warehouse.
 
-The column-level description of every table is in the data dictionary, generated from the live warehouse. The site pages (`site/p1.html` to `site/p7.html`) show the same seven pages with real numbers, which is the fastest way to see what each visual should look like before building it.
+## 13. Checklist before you publish
 
-## 10. Rebuild checklist
+1. The five KPI cards on page 1 match `[Jobs]`, `[Courses]`, `[Skills Tracked]`, `[Role Families]` and `[Uncovered Skills]` computed by hand in the model.
+2. Every page shows the same five slicers, and clearing one on page 3 changes page 5.
+3. Soft skills are off by default on pages 3 and 5, and the slicer still lets a reader turn them on.
+4. Every rate on every page has its count in the tooltip or in a column beside it.
+5. The pay visuals are blank, not zero, where the sample is under the suppression threshold.
+6. The scatter excludes the over-supplied skill and says so in the note.
+7. The path page is single-select and the path table is sorted by step.
+8. The freshness card reads the latest run, and the gate card reads the same run as the gate table.
+9. The source footer is on every page and its links open.
+10. The seven tabs navigate, the active tab is styled, and reset filters clears every slicer.
 
-1. Run `pipeline/run.py 1 6` locally so `data/exports/` carries today's run, then reload every query.
-2. Check the relationships before the measures: a missing one turns a measure blank rather than wrong, which is easier to spot.
-3. Add the measures from `dashboard/measures.dax` in one block, then check `[Jobs]` against the postings card on page 1.
-4. Build page 1 first and stop: if the five cards and the two bars are right, the model is right.
-5. Set the four slicers to sync across all seven pages, then confirm a filter on page 3 reaches page 5.
-6. Add the source credit table to every page before calling a page done.
-7. Publish, then compare one number per page against the site: postings, the largest family, the top skill by demand, courses by provider, the top gap index, path coverage for one family, and the gate pass rate.
+<div class="pg"><img src="assets/powerbi/p7.svg" alt="Page 7 design: weekly family share, posting dates per source, rows kept per source, and the quality gates"></div>
+

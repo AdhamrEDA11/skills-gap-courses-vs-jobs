@@ -1,27 +1,208 @@
-// Model: import data/exports/*.csv (stg_job.csv and fact_job_skill.csv are job-level and not published; run the pipeline locally to get them).
+// Model: import data/exports/*.csv (stg_job and fact_job_skill are job-level and not published; run the pipeline locally to get them).
 // Relationships (single direction, dim -> fact):
 // dim_skill[skill_id] 1-* fact_job_skill[skill_id];  dim_skill[skill_id] 1-* fact_course_skill[skill_id]
 // stg_job[job_key] 1-* fact_job_skill[job_key];      stg_course[course_key] 1-* fact_course_skill[course_key]
 // dim_source[source] 1-* stg_job[source] and 1-* stg_course[source]
 // mart_* and fact_family_path are stand-alone tables (no relationships needed).
-// Not executed in Power BI Desktop (not available here). Column names are from data/exports/*.csv.
-Jobs = CALCULATE(COUNTROWS(stg_job), stg_job[is_duplicate]=0)
+// Every measure lives on the table Measures. Generated from pipeline/measures_lib.py.
+
+// ---- 0 Model
+// Postings in the sample, duplicates removed
+Jobs = CALCULATE(COUNTROWS(stg_job), stg_job[is_duplicate] = 0, stg_job[is_active] = 1)
+// Rows that repeat a posting already counted
+Duplicate Postings = CALCULATE(COUNTROWS(stg_job), stg_job[is_duplicate] = 1)
+// Catalogue items loaded
 Courses = COUNTROWS(stg_course)
-Skill Job Count = CALCULATE(DISTINCTCOUNT(fact_job_skill[job_key]), stg_job[is_duplicate]=0)
-Skill Course Count = DISTINCTCOUNT(fact_course_skill[course_key])
-Demand Share = DIVIDE([Skill Job Count], [Jobs])
-Supply Share = DIVIDE([Skill Course Count], [Courses])
-Gap Index = DIVIDE([Demand Share], MAX([Supply Share], 0.005))
-Gap Quadrant = SWITCH(TRUE(), [Demand Share]>=0.05 && [Supply Share]<0.01,"High demand, low supply",[Demand Share]>=0.05,"High demand, well supplied",[Supply Share]>=0.05,"Low demand, oversupplied","Low demand, low supply")
-Uncovered Skills = COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count]>=30 && [Skill Course Count]=0))
+// Catalogue items with no price
+Free Courses = CALCULATE(COUNTROWS(stg_course), stg_course[is_free] = 1)
+// How much of the catalogue is free
+Free Share = DIVIDE([Free Courses], [Courses])
+// Distinct skills the dictionary holds
+Skills Tracked = DISTINCTCOUNT(dim_skill[skill])
+// Skill groupings in the dictionary
+Skill Families = DISTINCTCOUNT(dim_skill[family])
+// Skills flagged as behavioural rather than technical
+Soft Skills = CALCULATE(DISTINCTCOUNT(dim_skill[skill]), dim_skill[is_soft_skill] = 1)
+// Role families with any posting
+Role Families = COUNTROWS(FILTER(mart_family_summary, mart_family_summary[all_jobs] > 0))
+// Families with enough postings to compare
+Role Families Ranked = COUNTROWS(FILTER(mart_family_summary, mart_family_summary[feed_jobs] >= 30))
+// Sources in the register
+Sources = DISTINCTCOUNT(dim_source[source])
+// Sources that supply postings
+Job Sources = CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = "job")
+// Sources that supply catalogue items
+Course Sources = CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = "course")
+// Rows in this library, a check that it loaded whole
+Measures In Model = COUNTROWS(Measures)
+// ---- 1 Market
+// Postings that arrived through the unfiltered feed
+Feed Jobs = SUM(mart_family_summary[feed_jobs])
+// Postings no family claimed, as a share
+Unclassified Share = DIVIDE(CALCULATE(SUM(mart_family_summary[feed_jobs]), mart_family_summary[role_family] = "Other / unclassified"), [Feed Jobs])
+// Postings that state annual pay in USD
+Salary Stated Jobs = SUM(mart_family_summary[usd_salary_jobs])
+// How much of the sample can speak about pay
+Salary Coverage % = DIVIDE([Salary Stated Jobs], [Jobs])
+// Average skills named by one posting
+Skills per Posting = DIVIDE(CALCULATE(COUNTROWS(fact_job_skill), stg_job[is_duplicate] = 0), [Jobs])
+// Course and skill pairs the catalogue records
+Course-Skill Links = COUNTROWS(fact_course_skill)
+// Average skills one course teaches
+Catalogue Depth = DIVIDE([Course-Skill Links], [Courses])
+// Postings behind the average tracked skill
+Postings per Skill = DIVIDE([Jobs], [Skills Tracked])
+// ---- 2 Families
+// Postings in the selected family, unfiltered feed
 Family Jobs = SUM(mart_family_summary[feed_jobs])
-Family Share = DIVIDE(SUM(mart_family_summary[feed_jobs]), CALCULATE(SUM(mart_family_summary[feed_jobs]), ALL(mart_family_summary)))
+// Postings in the family including targeted queries
+Family All Jobs = SUM(mart_family_summary[all_jobs])
+// Share of the unfiltered feed the family holds
+Family Share = DIVIDE([Family Jobs], CALCULATE([Family Jobs], ALL(mart_family_summary[role_family])))
+// How much targeted queries add to a family
+Targeted Inflation % = DIVIDE([Family All Jobs] - [Family Jobs], [Family All Jobs])
+// The family as one board sees it
+Himalayas Jobs = SUM(mart_family_summary[himalayas_feed_jobs])
+// The family as a share of that one board
+Himalayas Share = DIVIDE([Himalayas Jobs], CALCULATE([Himalayas Jobs], ALL(mart_family_summary[role_family])))
+// Points between the two feeds for the same family
+Family Share Gap = ([Family Share] - [Himalayas Share]) * 100
+// Where the family sits by postings
+Family Rank = RANKX(ALL(mart_family_summary[role_family]), [Family Jobs], , DESC, DENSE)
+// Skills the family asks for
+Family Skills = DISTINCTCOUNT(mart_family_skill_gap[skill])
+// Average share a skill holds inside the family
 Family Demand Share = AVERAGE(mart_family_skill_gap[demand_share])
-Thin Coverage Skills = CALCULATE(COUNTROWS(mart_family_skill_gap), mart_family_skill_gap[thin_coverage]=1)
-Salary Coverage % = DIVIDE(CALCULATE(COUNTROWS(stg_job), stg_job[is_duplicate]=0, stg_job[salary_min]>0), [Jobs])
-Avg Min Salary USD = IF(CALCULATE(COUNTROWS(stg_job), stg_job[currency]="USD", stg_job[salary_min]>0)>=10, CALCULATE(AVERAGE(stg_job[salary_min]), stg_job[currency]="USD", stg_job[salary_period] IN {"annual","yearly"}, stg_job[salary_min]>0))  // BLANK when n < 10
+// The skill the family asks for most
+Family Top Skill = CONCATENATEX(TOPN(1, VALUES(mart_family_skill_gap[skill]), [Family Demand Share], DESC), mart_family_skill_gap[skill], ", ")
+// The family with the most unfiltered postings
+Largest Family = CONCATENATEX(TOPN(1, VALUES(mart_family_summary[role_family]), [Family Jobs], DESC), mart_family_summary[role_family], ", ")
+// ---- 3 Demand
+// Postings that name the skill
+Skill Job Count = CALCULATE(DISTINCTCOUNT(fact_job_skill[job_key]), stg_job[is_duplicate] = 0)
+// Share of postings that name the skill
+Demand Share = DIVIDE([Skill Job Count], [Jobs])
+// Where the skill sits by postings
+Demand Rank = RANKX(ALL(dim_skill[skill]), [Skill Job Count], , DESC, DENSE)
+// Skills with enough postings to rank
+Skills Ranked = COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30))
+// Postings that name a soft skill
+Soft Skill Mentions = CALCULATE([Skill Job Count], dim_skill[is_soft_skill] = 1)
+// Soft skills as a share of every skill mention
+Soft Skill Share = DIVIDE([Soft Skill Mentions], CALCULATE([Skill Job Count], ALL(dim_skill)))
+// The most asked skill in the current filter
+Top Skill = CONCATENATEX(TOPN(1, VALUES(dim_skill[skill]), [Skill Job Count], DESC), dim_skill[skill], ", ")
+// Postings with an annual USD figure to average
+Salary Sample USD = CALCULATE(COUNTROWS(stg_job), stg_job[is_duplicate] = 0, stg_job[currency] = "USD", stg_job[salary_min] > 0)
+// Average bottom of the stated band, suppressed under ten postings
+Avg Min Salary USD = IF([Salary Sample USD] >= 10, CALCULATE(AVERAGE(stg_job[salary_min]), stg_job[currency] = "USD", stg_job[salary_min] > 0, stg_job[salary_period] IN {"annual", "yearly"}))
+// Average top of the stated band, suppressed under ten postings
+Avg Max Salary USD = IF([Salary Sample USD] >= 10, CALCULATE(AVERAGE(stg_job[salary_max]), stg_job[currency] = "USD", stg_job[salary_max] > 0, stg_job[salary_period] IN {"annual", "yearly"}))
+// Midpoint of the stated band
+Salary Mid USD = DIVIDE([Avg Min Salary USD] + [Avg Max Salary USD], 2)
+// The same midpoint with every filter cleared
+Salary Mid All USD = CALCULATE([Salary Mid USD], ALL(dim_skill), ALL(mart_family_summary))
+// What the skill pays above the sample average
+Skill Pay Premium = [Salary Mid USD] - [Salary Mid All USD]
+// How far senior pay sits above entry pay
+Senior to Entry = DIVIDE(CALCULATE([Salary Mid USD], stg_job[seniority] = "Senior"), CALCULATE([Salary Mid USD], stg_job[seniority] = "Entry-level"))
+// ---- 4 Supply
+// Courses that teach the skill
+Skill Course Count = DISTINCTCOUNT(fact_course_skill[course_key])
+// Share of the catalogue that teaches the skill
+Supply Share = DIVIDE([Skill Course Count], [Courses])
+// Catalogue items that state a length
+Courses With Hours = CALCULATE(COUNTROWS(stg_course), NOT ISBLANK(stg_course[duration_hours]))
+// How much of the catalogue states its length
+Hours Known % = DIVIDE([Courses With Hours], [Courses])
+// Average stated length
+Avg Hours = AVERAGE(stg_course[duration_hours])
+// Typical stated length, resistant to long courses
+Median Hours = MEDIAN(stg_course[duration_hours])
+// How much of the catalogue ends in a certificate
+Certificate Share = DIVIDE(CALCULATE(COUNTROWS(stg_course), stg_course[certificate] = "Certificate of Completion"), [Courses])
+// Items that state a beginner level
+Beginner Share = DIVIDE(CALCULATE(COUNTROWS(stg_course), CONTAINSSTRING(stg_course[level], "beginner")), [Courses])
+// How much of the catalogue one provider holds
+Provider Share = DIVIDE([Courses], CALCULATE([Courses], ALL(stg_course[provider])))
+// The provider holding the most items
+Top Provider = CONCATENATEX(TOPN(1, VALUES(stg_course[provider]), [Courses], DESC), stg_course[provider], ", ")
+// Items that name at least one tracked skill
+Courses Teaching a Skill = COUNTROWS(FILTER(VALUES(stg_course[course_key]), [Skill Course Count] > 0))
+// Items that name none of the tracked skills
+Courses Teaching Nothing = [Courses] - [Courses Teaching a Skill]
+// Items touched in the last year
+Courses Updated Recently = CALCULATE(COUNTROWS(stg_course), stg_course[last_modified] >= TODAY() - 365)
+// ---- 5 Gap
+// Demand against supply for one skill, floored so zero supply still ranks
+Gap Index = DIVIDE([Demand Share], MAX([Supply Share], 0.005))
+// Which corner of the scatter the skill sits in
+Gap Quadrant = SWITCH(TRUE(), [Demand Share] >= 0.05 && [Supply Share] < 0.01, "High demand, low supply", [Demand Share] >= 0.05, "High demand, well supplied", [Supply Share] >= 0.05, "Low demand, oversupplied", "Low demand, low supply")
+// Skills in the quadrant that needs action
+High Demand Low Supply = COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Demand Share] >= 0.05 && [Supply Share] < 0.01))
+// Skills asked for often and taught by nothing
+Uncovered Skills = COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Skill Course Count] = 0))
+// How much of the sample the uncovered skills touch
+Uncovered Demand Share = SUMX(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Skill Course Count] = 0), [Demand Share])
+// Skills taught far more than they are asked for
+Oversupplied Skills = COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Supply Share] >= 0.05 && [Demand Share] < 0.05))
+// Family and skill pairs with almost no course
+Thin Coverage Skills = CALCULATE(COUNTROWS(mart_family_skill_gap), mart_family_skill_gap[thin_coverage] = 1)
+// Share of family and skill pairs that are thin
+Thin Coverage % = DIVIDE([Thin Coverage Skills], COUNTROWS(mart_family_skill_gap))
+// Skills the catalogue teaches that no posting names
+Taught But Not Asked = COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Course Count] > 0 && [Skill Job Count] = 0))
+// The middle gap, to judge what counts as a big one
+Median Gap Index = MEDIANX(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30), [Gap Index])
+// Gap weighted by how often the skill is asked for
+Priority Score = [Demand Share] * [Gap Index]
+// ---- 6 Paths
+// Courses in the selected path
+Path Steps = COUNTROWS(fact_family_path)
+// Share of the top required skills the path covers
 Path Coverage % = DIVIDE(MAX(fact_family_path[covered_after]), MAX(fact_family_path[required]))
+// Listed hours along the path
 Path Hours = SUM(fact_family_path[hours])
-Postings by Date = [Jobs]  // put a Date table (relationship dim_date[date] to stg_job[posted_at] converted to Date in Power Query) on the axis; trends use posting dates
-Gate Pass Rate = DIVIDE(CALCULATE(COUNTROWS(gate_results), gate_results[passed]=1), COUNTROWS(gate_results))
+// Required skills no course in the path adds
+Path Missing Skills = MAX(fact_family_path[required]) - MAX(fact_family_path[covered_after])
+// Families that have an ordered path
+Families With a Path = DISTINCTCOUNT(fact_family_path[role_family])
+// Coverage averaged across families
+Average Coverage = AVERAGEX(VALUES(fact_family_path[role_family]), [Path Coverage %])
+// Listed hours averaged across families
+Average Path Hours = AVERAGEX(VALUES(fact_family_path[role_family]), [Path Hours])
+// The family the catalogue serves best
+Best Covered Family = CONCATENATEX(TOPN(1, VALUES(fact_family_path[role_family]), [Path Coverage %], DESC), fact_family_path[role_family], ", ")
+// Where the family sits by coverage
+Coverage Rank = RANKX(ALL(fact_family_path[role_family]), [Path Coverage %], , DESC, DENSE)
+// How long one course in the path runs
+Hours per Step = DIVIDE([Path Hours], [Path Steps])
+// ---- 7 Health
+// Postings on the date axis, for trends
+Postings by Date = [Jobs]
+// Share of quality checks that passed
+Gate Pass Rate = DIVIDE([Gates Passed], [Gates Run])
+// Checks that passed in the latest run
+Gates Passed = CALCULATE(COUNTROWS(gate_results), gate_results[passed] = 1)
+// Checks recorded in the latest run
+Gates Run = COUNTROWS(gate_results)
+// Sources that returned rows this run
+Sources Reporting = COUNTROWS(pipeline_run)
+// Sources that failed and said so
+Sources In Error = COUNTROWS(FILTER(pipeline_run, NOT CONTAINSSTRING(pipeline_run[status], "ok")))
+// Rows kept after cleaning
+Records Clean = SUM(pipeline_run[records_clean])
+// Rows returned before cleaning
+Records Raw = SUM(pipeline_run[records_raw])
+// How much of what arrived survived cleaning
+Raw to Clean = DIVIDE([Records Clean], [Records Raw])
+// Age of the newest pull
 Hours Since Last Pull = DATEDIFF(MAX(pipeline_run[run_date]), NOW(), HOUR)
+// One word on whether to trust the numbers
+Freshness Flag = SWITCH(TRUE(), [Hours Since Last Pull] > 72, "Stale", [Hours Since Last Pull] > 36, "Check", "Fresh")
+// Daily snapshots behind the trend lines
+Runs Recorded = DISTINCTCOUNT(skill_daily[run_date])
+// Day over day move in the selected skill
+Skill Share Change = AVERAGE(skill_daily[demand_share]) - CALCULATE(AVERAGE(skill_daily[demand_share]), DATEADD('Date'[Date], -1, DAY))
+// Average postings on a day with any
+Postings per Day = DIVIDE([Jobs], DISTINCTCOUNT(stg_job[posted_at]))

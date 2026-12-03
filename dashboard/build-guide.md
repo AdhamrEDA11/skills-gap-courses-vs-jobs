@@ -1,4 +1,6 @@
 # Power BI build guide (7 pages)
+
+The guide itself is `docs/Power-BI-Dashboard.md` (PDF in `docs/pdf/`), the measure library is `docs/DAX-Measures.md`, and every measure is generated into `measures.dax` from `pipeline/measures_lib.py`.
 Power BI Desktop could not be run while building this project, so the DAX is written against the CSV column names and not executed.
 
 1. Get Data > Text/CSV for each file in `data/exports/`. Job-level files (`stg_job.csv`, `fact_job_skill.csv`) are not published (job API terms); run `pipeline/run.py` locally to create them, or use only the mart files.

@@ -10,7 +10,10 @@ on:
       - "pipeline/build_docs.py"
       - "pipeline/build_master.py"
       - "pipeline/build_powerbi.py"
+      - "pipeline/powerbi_kit.py"
+      - "pipeline/measures_lib.py"
       - "docs/Power-BI-Dashboard.md"
+      - "docs/DAX-Measures.md"
       - "requirements.txt"
       - ".github/workflows/docs.yml"
 permissions:
@@ -61,6 +64,9 @@ jobs:
           powerbi = root/'docs'/'pdf'/'Power-BI-Dashboard.pdf'
           if not powerbi.exists() or powerbi.stat().st_size < 20000:
               bad.append(f'{powerbi} missing or too small')
+          dax = root/'docs'/'pdf'/'DAX-Measures.pdf'
+          if not dax.exists() or dax.stat().st_size < 20000:
+              bad.append(f'{dax} missing or too small')
           print(f'{len(docs)} documents checked, bundle {bundle.stat().st_size // 1024 if bundle.exists() else 0} KB')
           if bad:
               print('\n'.join(bad)); sys.exit(1)
