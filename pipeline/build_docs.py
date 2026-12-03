@@ -17,8 +17,20 @@ from weasyprint import HTML
 ROOT=Path(__file__).resolve().parents[1]
 DOCS_DIR=ROOT/'docs'; PDF_DIR=DOCS_DIR/'pdf'; CSS=DOCS_DIR/'assets'/'docs.css'
 PROJECT='Skills Gap: Courses vs Jobs'
-GROUPS={'analysis-design':('Analysis and design','#1f6fd1'),'phases':('Build phases','#12a38f'),'reference':('Reference','#7b4fc9')}
+GROUPS={'project':('Project definition','#c97a10'),'analysis-design':('Analysis and design','#1f6fd1'),'phases':('Build phases','#12a38f'),'reference':('Reference','#7b4fc9')}
 DOCS=[  # (path under docs/, group)
+ ('project/00_summary.md','project'),
+ ('project/01_introduction.md','project'),
+ ('project/02_scope.md','project'),
+ ('project/03_stakeholders.md','project'),
+ ('project/04_requirements.md','project'),
+ ('project/05_methodology.md','project'),
+ ('project/06_planning.md','project'),
+ ('project/07_source_mapping.md','project'),
+ ('project/08_kpis.md','project'),
+ ('project/09_assumptions_limitations.md','project'),
+ ('project/10_glossary.md','project'),
+ ('project/11_operations.md','project'),
  ('analysis-design/01_system_concept.md','analysis-design'),
  ('analysis-design/02_target_question.md','analysis-design'),
  ('analysis-design/03_source_register.md','analysis-design'),
@@ -29,21 +41,6 @@ DOCS=[  # (path under docs/, group)
  ('phases/02_phase_writeups.md','phases'),
  ('phases/03_quality_gate_results.md','phases'),
  ('reference/data_dictionary.md','reference'),
-]
-# Documents built as their own PDFs but not yet part of the bundle. Each entry carries the kicker label
-# and accent colour the section uses, because these groups are not in GROUPS.
-STANDALONE=[
- ('project/01_introduction.md','Project definition','#c97a10'),
- ('project/02_scope.md','Project definition','#c97a10'),
- ('project/03_stakeholders.md','Project definition','#c97a10'),
- ('project/04_requirements.md','Project definition','#c97a10'),
- ('project/05_methodology.md','Project definition','#c97a10'),
- ('project/06_planning.md','Project definition','#c97a10'),
- ('project/07_source_mapping.md','Project definition','#c97a10'),
- ('project/08_kpis.md','Project definition','#c97a10'),
- ('project/09_assumptions_limitations.md','Project definition','#c97a10'),
- ('project/10_glossary.md','Project definition','#c97a10'),
- ('project/11_operations.md','Project definition','#c97a10'),
 ]
 TOC_RE=re.compile(r'<!-- toc -->.*?<!-- /toc -->',re.S)
 
@@ -151,17 +148,5 @@ def main(force=False,diagrams=True):
             toc+=f'<a href="#s{i}">{html.escape(d["title"])}<small>{html.escape(d["purpose"])}</small></a>'
         toc+='</section>'
         HTML(string=page_html([s for _,s in sections],csss,allkw,cover+toc),base_url=str(DOCS_DIR)).write_pdf(bundle); built.append(bundle.name)
-    # standalone documents: same design, their own PDF, not in the bundle
-    for key,label,color in STANDALONE:
-        path=DOCS_DIR/key
-        if not path.exists(): print('missing',key); continue
-        text,title,purpose,body,heads=parse(path)
-        if refresh_md_toc(path,text,heads): changed_md.append(key)
-        d=dict(group='standalone',title=title,purpose=purpose,body=body,heads=heads,
-               hash=hashlib.sha256((body+title+purpose).encode()).hexdigest()[:12])
-        sec,pcss=section(0,d,key,number_label(key),label,color)
-        out=PDF_DIR/(Path(key).stem+'.pdf'); kw=f'src:{d["hash"]} style:{style_hash}'
-        if not force and out.exists() and kw.encode() in out.read_bytes(): continue
-        HTML(string=page_html([sec],[pcss],kw),base_url=str(DOCS_DIR)).write_pdf(out); built.append(out.name)
     print('markdown contents refreshed:',changed_md or 'none'); print('PDFs built:',built or 'none (up to date)')
 if __name__=='__main__': main('--force' in sys.argv,'--no-diagrams' not in sys.argv)

@@ -7,10 +7,11 @@
 
 - [1. Commands](#1-commands)
 - [2. What a run does, in order](#2-what-a-run-does-in-order)
-- [3. After a run, check four things](#3-after-a-run-check-four-things)
-- [4. Failures and recovery](#4-failures-and-recovery)
-- [5. Changing a rule](#5-changing-a-rule)
-- [6. Automation](#6-automation)
+- [3. One run, from trigger to published page](#3-one-run-from-trigger-to-published-page)
+- [4. After a run, check four things](#4-after-a-run-check-four-things)
+- [5. Failures and recovery](#5-failures-and-recovery)
+- [6. Changing a rule](#6-changing-a-rule)
+- [7. Automation](#7-automation)
 
 <!-- /toc -->
 
@@ -39,7 +40,13 @@ The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint al
 | 5 Marts | Writes the three marts and the learning paths | The run stops |
 | 6 Site and docs | Writes `site/`, `data/exports/`, the data dictionary | The site keeps its previous version, which is dated, so the staleness is visible |
 
-## 3. After a run, check four things
+## 3. One run, from trigger to published page
+
+<img src="analysis-design/diagrams/04-activity.png" alt="Activity diagram: trigger, same-day guard, notebooks, tests, PDFs, the gate decision, the commit and the deploy, with the two stop paths">
+
+<p class="cap">One run end to end. The guard decides whether the run happens at all; the gate decision is the only path to a commit; the stop paths leave the published site as it was, still dated from its last successful run.</p>
+
+## 4. After a run, check four things
 
 | Check | Query or file | What good looks like |
 |---|---|---|
@@ -48,7 +55,7 @@ The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint al
 | The counts moved for a reason | `select count(*) from v_job_current` compared with the previous day | A change explained by a source, not by a rule change |
 | The history has one block per day | `select run_date, count(*) from fact_daily_snapshot group by 1` | 181 skills per day, one row each |
 
-## 4. Failures and recovery
+## 5. Failures and recovery
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
@@ -59,7 +66,7 @@ The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint al
 | The site shows an old date | Stage 6 did not finish, or the run was skipped by the guard | Rerun with `FORCE_REFRESH=1` after the cause is fixed |
 | A PDF is missing | `docs.yml` failed | Run `python pipeline/build_docs.py --force` and read the error; the check fails when a document produces no pages |
 
-## 5. Changing a rule
+## 6. Changing a rule
 
 | Change | Where | What to watch afterwards |
 |---|---|---|
@@ -69,7 +76,7 @@ The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint al
 | Change a gate | `notebooks/04_quality_gates.ipynb` | The gate count in `03_quality_gate_results.md` is generated from the run, so it updates itself |
 | Change the document design | `docs/assets/docs.css` and `pipeline/build_docs.py` | Every PDF rebuilds; check a first page and a figure page before committing |
 
-## 6. Automation
+## 7. Automation
 
 | Workflow | Trigger | What it does |
 |---|---|---|

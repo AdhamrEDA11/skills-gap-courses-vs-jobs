@@ -33,7 +33,7 @@ The same seven pages exist as the static site (`site/p1.html` to `p7.html`) and 
 
 <img src="assets/page-wireframes.svg" alt="Wireframes of the seven dashboard pages, showing the layout of each: KPI cards, bars, tables, a scatter plot, path cards and a trend line">
 
-<p class="cap"><b>Figure 4.</b> The seven pages as wireframes: the layout of each page, not the live numbers. Sections 2 to 8 give the visuals and measures of each one.</p>
+<p class="cap">The seven pages as wireframes: the layout of each page, not the live numbers. Sections 2 to 8 give the visuals and measures of each one.</p>
 
 ## 2. Page 1: Market overview
 

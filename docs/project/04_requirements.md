@@ -14,6 +14,10 @@
 
 ## 1. How to read this document
 
+<img src="analysis-design/diagrams/06-use-case.png" alt="Use case diagram: the learner, the analyst, the maintainer and the automation, and the cases each one drives">
+
+<p class="cap">Who the system serves and what each one drives. The four actors on the outside are the ones the requirements are written for; the cases on the inside are what the functional requirements below make testable.</p>
+
 Each requirement has an identifier, a statement that can be tested, the place in the repository that satisfies it, and the check that proves it. A requirement with no check is a wish, so none are listed without one. The checks are the 46 gate results in `gate_results`, the seven tests in `tests/test_pipeline.py`, or a query that returns a known count.
 
 ## 2. Functional requirements

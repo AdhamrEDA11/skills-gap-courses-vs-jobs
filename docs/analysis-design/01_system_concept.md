@@ -2,11 +2,9 @@
 
 > The whole system on one page: the sources, the warehouse, what is published, and what runs it.
 
-<img src="assets/flow.svg" alt="The pipeline: five job APIs and four course catalogs feed collection, cleaning, skills, quality gates, marts and finally the site pages and these documents, with the daily automation underneath">
+<img src="analysis-design/diagrams/01-context.png" alt="Context diagram: the system as one process, the parties outside it, and the data that crosses the boundary">
 
-<p class="cap"><b>Figure 1.</b> The whole pipeline on one diagram: where the data comes from, the six stages, the gates every run must pass, what the reader gets, and what runs it.</p>
-
-<p class="legend"><b>Legend.</b> Navy box: a stage of the pipeline, one notebook. White box with a blue edge: the tables that stage writes. Orange band: the quality gates every run must pass before anything is published. Dashed box: a source probed and blocked, so not used. Grey band: the automation.</p>
+<p class="cap">The system in context. Five job sources and four course catalogs feed one process; the reader receives pages and exports, the maintainer receives the gate report and the documents, and a cron or an n8n dispatch starts a run and reads back its status. The note at the left records the nine sources that refused automated access.</p>
 
 <b>How it runs.</b> One collector per source stores the response verbatim, so every number later can be traced back to it. The later stages clean and classify the rows, match them against one 181-skill dictionary and write the warehouse; the marts turn those tables into shares, a gap index, learning paths and trend rows.
 

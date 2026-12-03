@@ -18,9 +18,9 @@
 
 The raw, clean and warehouse pattern, applied to the whole job market. Each stage is one numbered notebook that owns its logic. A thin entry point, `pipeline/run.py`, runs the notebooks in order; the daily automation calls only that entry point.
 
-<img src="assets/architecture.svg" alt="Public sources feed a landing database, then a warehouse of staging, dimensions, facts, quality gates, views and marts, then the published site, exports and documents; GitHub Actions runs it">
+<img src="analysis-design/diagrams/07-deployment.png" alt="Deployment diagram: the runner, the two SQLite databases, the repository, GitHub Pages and the scheduler, and what runs where">
 
-<p class="cap"><b>Figure 5.</b> The same pipeline as layers: sources, landing, warehouse, presentation, and the automation that runs it. The stage numbers match section 2.</p>
+<p class="cap">Where it runs. One runner holds the code and both SQLite files for the length of a run; the repository keeps the code, the site, the documents and the history; Pages serves the site. Nothing runs on a server the project owns.</p>
 
 
 ## 2. Stages

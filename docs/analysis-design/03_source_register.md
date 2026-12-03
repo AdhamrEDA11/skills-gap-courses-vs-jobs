@@ -25,7 +25,7 @@ Checked on 2 Dec 2026 from live requests and the sources' own terms. **Allowed**
 
 <img src="assets/source-matrix.svg" alt="Every source probed, with the access found and the decision: nine allowed, one conditional, one that needs a key, one skipped and six blocked">
 
-<p class="cap"><b>Figure 3.</b> Every source probed, what access was found, and the decision. Red rows are blocked and not worked around.</p>
+<p class="cap">Every source probed, what access was found, and the decision. Red rows are blocked and not worked around.</p>
 
 ## 2. Course catalogs
 

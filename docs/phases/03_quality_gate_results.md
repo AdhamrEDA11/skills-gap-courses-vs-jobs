@@ -22,7 +22,7 @@ Run date 2026-12-02. Gates are defined in `notebooks/04_quality_gates.ipynb`.
 
 <img src="assets/gate-flow.svg" alt="The ten gate groups in execution order with the number of checks in each, and the two outcomes: publish, or stop the run">
 
-<p class="cap"><b>Figure 8.</b> The ten gate groups in the order they run, with the number of checks in each, and the two outcomes.</p>
+<p class="cap">The ten gate groups in the order they run, with the number of checks in each, and the two outcomes.</p>
 
 ## 2. Results by gate
 

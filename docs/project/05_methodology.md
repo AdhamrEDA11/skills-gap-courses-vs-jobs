@@ -18,20 +18,18 @@
 
 The project uses a raw, clean and warehouse pattern, applied to the whole job market rather than to one employer. Each stage is one numbered notebook that owns its logic and leaves its outputs behind. The stages are ordered so that every published number is downstream of a gate, and no figure is written before the run has checked itself.
 
-<img src="assets/architecture.svg" alt="The pipeline as layers: sources, landing, warehouse, presentation, and the automation that runs it">
-
-<p class="cap">The pipeline as it runs: five job sources and four course catalogs, a landing layer that keeps raw responses, a warehouse of staging, dimensions, facts, views and marts, and a presentation layer of site pages, exports, PDFs and the data dictionary. The stage numbers match section 2.</p>
-
 ## 2. Stages, and what each one guarantees
 
-| Stage | Notebook | What it does | Output | What it guarantees |
-|---|---|---|---|---|
-| 1. Collect | `01_collect.ipynb` | Calls each public API, pages it, waits between requests, stores each response with its URL | `raw` table, `pull_log` | Nothing is parsed at collection time, so a parser bug never loses data |
-| 2. Clean and load | `02_clean_load.ipynb` | Turns raw JSON into staging rows, classifies family, detects duplicates, marks expired rows | `stg_job`, `stg_course`, `fact_daily_snapshot` | Every row has a source name, URL and a family |
-| 3. Skills | `03_skills.ipynb` | Matches dictionary patterns in titles, tags, topics and descriptions on both sides | `fact_job_skill`, `fact_course_skill` | Both sides use the same skill identifiers |
-| 4. Quality gates | `04_quality_gates.ipynb` | Runs 46 checks over the warehouse and raises on failure | `gate_results` | Nothing downstream runs on a failing warehouse |
-| 5. Marts | `05_marts.ipynb` | Builds shares, gap index, thin coverage and learning paths | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `fact_family_path` | Every share is a ratio of two counted integers |
-| 6. Site and docs | `06_site_and_docs.ipynb` | Renders the pages, the CSVs and the data dictionary | `site/`, `data/exports/`, `docs/reference/` | The published text is generated, not typed |
+| Stage | Notebook | Output | What it guarantees |
+|---|---|---|---|
+| 1. Collect | `01_collect.ipynb` | `raw` table, `pull_log` | Nothing is parsed at collection time, so a parser bug never loses data |
+| 2. Clean and load | `02_clean_load.ipynb` | `stg_job`, `stg_course`, `fact_daily_snapshot` | Every row has a source name, URL and a family |
+| 3. Skills | `03_skills.ipynb` | `fact_job_skill`, `fact_course_skill` | Both sides use the same skill identifiers |
+| 4. Quality gates | `04_quality_gates.ipynb` | `gate_results` | Nothing downstream runs on a failing warehouse |
+| 5. Marts | `05_marts.ipynb` | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `fact_family_path` | Every share is a ratio of two counted integers |
+| 6. Site and docs | `06_site_and_docs.ipynb` | `site/`, `data/exports/`, `docs/reference/` | The published text is generated, not typed |
+
+The reads and writes of each stage, with the tables it touches, are in `05_architecture.md` section 2, which is the design view of the same six stages.
 
 ## 3. How the two sides are measured
 

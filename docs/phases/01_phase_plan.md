@@ -14,7 +14,7 @@
 
 <img src="assets/phase-timeline.svg" alt="A timeline of phases 0 to 9 with the check that closed each one; phase 9 is still open">
 
-<p class="cap"><b>Figure 7.</b> The ten phases and the check that closed each one. Phase 9 stays open while the history builds up.</p>
+<p class="cap">The ten phases and the check that closed each one. Phase 9 stays open while the history builds up.</p>
 
 | Phase | What | Owner | Check |
 |---|---|---|---|

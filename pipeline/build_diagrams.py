@@ -589,9 +589,8 @@ def gate_flow():
     return c.save("gate-flow.svg")
 
 
-DIAGRAMS=[("flow.svg",flow),("target-question.svg",target_question),("source-matrix.svg",source_matrix),
-          ("page-wireframes.svg",wireframes),("architecture.svg",architecture),("data-model-er.svg",er),
-          ("phase-timeline.svg",timeline),("gate-flow.svg",gate_flow)]
+DIAGRAMS=[("target-question.svg",target_question),("source-matrix.svg",source_matrix),
+          ("page-wireframes.svg",wireframes),("phase-timeline.svg",timeline),("gate-flow.svg",gate_flow)]
 
 
 def build(verbose=True):

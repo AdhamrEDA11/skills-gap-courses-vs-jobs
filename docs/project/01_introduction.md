@@ -40,14 +40,7 @@ Stated as a test: after a run, a reader can open any number in any published tab
 
 ## 4. What the reader can do with it
 
-| Question | Answered in |
-|---|---|
-| Which skills does the market ask for, overall and per family | `04_dashboard_pages.md` page 3, `mart_skill_gap`, `mart_family_skill_gap` |
-| Which free courses teach those skills, and which teach the most of them | `04_dashboard_pages.md` page 4 and page 6, `fact_family_path` |
-| Where is the gap widest, and how thin is the evidence there | `04_dashboard_pages.md` page 5, `thin_coverage` flag |
-| Which sources were probed, and which were refused | `03_source_register.md`, `site/sources.html` |
-| How a number was produced | `06_data_model.md`, `07_source_mapping.md` in this set |
-| Whether the last run was sound | `03_quality_gate_results.md`, `08_kpis.md` |
+The questions the site answers, one per dashboard page, are listed with the page and the mart that holds each in `02_target_question.md`, section 3. That table is the map from a question to the place it is answered, and it is kept there rather than repeated here.
 
 ## 5. The evidence base of the last run
 
