@@ -1,4 +1,4 @@
--- Builds: the raw store (data/raw.db): verbatim API responses and the pull log.
+-- Builds: the raw store (data/raw.db), a SQLite file: verbatim API responses and the pull log. This is the only SQLite file left; the warehouse is on SQL Server.
 -- Depends on: nothing. Run by: notebooks/01_collect.ipynb.
 -- Rule: raw rows are never edited; cleaning happens only in the warehouse.
 create table if not exists raw(

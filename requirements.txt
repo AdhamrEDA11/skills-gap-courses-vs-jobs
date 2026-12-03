@@ -4,3 +4,4 @@ nbclient
 ipykernel
 markdown
 weasyprint
+pyodbc

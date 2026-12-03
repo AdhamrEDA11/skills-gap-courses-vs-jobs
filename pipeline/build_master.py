@@ -67,23 +67,23 @@ SNAP=dict(source='snapshot (2026-12-02)',run_date='2026-12-02',postings=10826,co
 PALETTE=['#12a38f','#1f6fd1','#7b4fc9','#f08a24','#2e9e5b','#c97a10']
 
 def _from_warehouse():
-    import sqlite3
-    db=ROOT/'data'/'warehouse.db'
-    c=sqlite3.connect(f'file:{db}?mode=ro',uri=True)
+    sys.path.insert(0,str(ROOT/'pipeline'))
+    import wh
+    c=wh.connect()
     q=lambda sql,*a:c.execute(sql,*a).fetchall()
     run=max(r[0] for r in q('select run_date from gate_results'))
     gates=q('select passed from gate_results where run_date=?',(run,))
-    fam=sorted(q('select role_family, all_jobs from mart_family_summary order by all_jobs desc'),key=lambda t:-t[1])
+    fam=sorted(q('select role_family, all_jobs from mart_family_summary order by all_jobs desc, role_family'),key=lambda t:-t[1])
     comm=q("select jobs, courses from mart_skill_gap where skill='Communication'")[0]
-    soft=q('select is_soft_skill, count(*) from dim_skill group by 1')
+    soft=q('select is_soft_skill, count(*) from dim_skill group by is_soft_skill')
     soft=dict(soft)
-    fig=dict(source='data/warehouse.db',run_date=run,families=fam,
+    fig=dict(source='SQL Server warehouse',run_date=run,families=fam,
              postings=q('select count(*) from v_job_current')[0][0],
              courses=q('select count(*) from stg_course')[0][0],
              skills=sum(soft.values()),hard=soft.get(0,0),soft=soft.get(1,0),
              gates=len(gates),gates_passed=sum(1 for g in gates if g[0]),
              comm_jobs=comm[0],comm_courses=comm[1])
-    fig['skill_bars']=[(r[0],r[1],r[2]) for r in q("select skill, demand_share, supply_share from mart_skill_gap where is_soft_skill=0 order by demand_share desc limit 9")]
+    fig['skill_bars']=[(r[0],r[1],r[2]) for r in q("select skill, demand_share, supply_share from mart_skill_gap where is_soft_skill=0 order by demand_share desc, skill_id")[:9]]
     c.close(); return fig
 
 def _from_exports():

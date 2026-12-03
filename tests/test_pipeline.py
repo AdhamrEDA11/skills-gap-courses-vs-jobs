@@ -1,8 +1,10 @@
-"""Checks on the last pipeline run. Run: python tests/test_pipeline.py (needs data/warehouse.db from pipeline/run.py)."""
-import sqlite3,json,re,csv
+"""Checks on the last pipeline run. Run: python tests/test_pipeline.py (needs the SQL Server warehouse that pipeline/run.py just built: MSSQL_SA_PASSWORD and, if not local, MSSQL_HOST)."""
+import sys,json,re,csv
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-w=sqlite3.connect(ROOT/'data'/'warehouse.db')
+sys.path.insert(0,str(ROOT/'pipeline'))
+import wh
+w=wh.connect()
 def test_every_row_has_source():
     for t in('stg_course','stg_job'):
         assert w.execute(f"select count(*) from {t} where source_url is null or source_name is null").fetchone()[0]==0
@@ -82,9 +84,9 @@ def test_country_lookup_files_are_clean():
 def test_country_columns_are_consistent():
     q=lambda s:w.execute(s).fetchone()[0]
     assert q("select count(*) from stg_job where country_method not in('named','place','unresolved') or country_method is null")==0
-    assert q("select count(*) from stg_job where (country_iso2 is null) != (country_method='unresolved')")==0
-    assert q("select count(*) from stg_job where (country_unresolved_reason is null) != (country_method!='unresolved')")==0
-    assert q("select count(*) from stg_job where country_iso2 is not null and (country is null or length(country_iso2)!=2)")==0
+    assert q("select count(*) from stg_job where (case when country_iso2 is null then 1 else 0 end) != (case when country_method='unresolved' then 1 else 0 end)")==0
+    assert q("select count(*) from stg_job where (case when country_unresolved_reason is null then 1 else 0 end) != (case when country_method!='unresolved' then 1 else 0 end)")==0
+    assert q("select count(*) from stg_job where country_iso2 is not null and (country is null or len(country_iso2)!=2)")==0
 def test_country_resolution_recomputes_from_location():
     import random
     rows=w.execute("select location,country_iso2,country_method,country_unresolved_reason from stg_job").fetchall()
@@ -114,7 +116,7 @@ def test_employment_type_columns_in_warehouse():
 def test_source_kind_and_job_mix():
     q=lambda s:w.execute(s).fetchone()[0]
     assert q("select count(*) from stg_job where source_kind not in('remote_board','company_board') or source_kind is null")==0
-    assert q("select count(*) from stg_job where (source in('greenhouse','lever','ashby'))!=(source_kind='company_board')")==0
+    assert q("select count(*) from stg_job where (case when source in('greenhouse','lever','ashby') then 1 else 0 end)!=(case when source_kind='company_board' then 1 else 0 end)")==0
     cur=q("select count(*) from v_job_current")
     for m in ('mart_job_mix','mart_source_region','mart_source_family'):
         assert q(f"select sum(jobs) from {m}")==cur,m
@@ -131,9 +133,9 @@ def test_dim_country_bridge_and_dedup_key():
     assert q("select count(*) from stg_job where country_iso2 is not null and country_iso2 not in (select country_iso2 from dim_country)")==0
     assert q("select count(*) from job_country where country_iso2 not in (select country_iso2 from dim_country)")==0
     assert q("select count(*) from stg_job where country_iso2 is not null")==q("select count(*) from job_country where relation in('named','place')")
-    assert q("select count(*) from job_country b join stg_job j using(job_key) where b.relation='listed' and j.country_iso2 is not null")==0
+    assert q("select count(*) from job_country b join stg_job j on j.job_key=b.job_key where b.relation='listed' and j.country_iso2 is not null")==0
     assert q("select count(*) from stg_job where dedup_key is null or dedup_key=''")==0
-    assert q("select count(*) from (select dedup_key from stg_job where is_duplicate=0 group by 1 having count(*)>1)")==0
+    assert q("select count(*) from (select dedup_key from stg_job where is_duplicate=0 group by dedup_key having count(*)>1) x")==0
     assert q("select sum(single_jobs) from mart_country_reach")==q("select count(*) from v_job_current where country_iso2 is not null")
 
 def test_namibia_code_survives_and_map_geometry_matches():
