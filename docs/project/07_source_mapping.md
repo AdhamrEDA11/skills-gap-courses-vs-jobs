@@ -39,6 +39,9 @@ Each source has one table. A row names the field in the source response, the col
 | Jobicy | job | `jobicy.com/api/v2/remote-jobs` | `id` |
 | Remote OK | job | `remoteok.com/api` | `id` |
 | Remotive | job | `remotive.com/api/remote-jobs` | `id` |
+| Greenhouse boards | job | `boards-api.greenhouse.io/v1/boards/{employer}/jobs?content=true` | `id` |
+| Lever boards | job | `api.lever.co/v0/postings/{employer}` | `id` |
+| Ashby boards | job | `api.ashbyhq.com/posting-api/job-board/{employer}` | `id` |
 
 Raw records are what the source returned, counted before cleaning. Rows loaded are what reached the staging table after the rules in this document. The difference is explained per source in section 4.
 
@@ -202,6 +205,25 @@ Raw records are what the source returned, counted before cleaning. Rows loaded a
 | `url` | `source_url` | Copied |
 | Salary fields | not carried | The API states none |
 
+### Greenhouse, Lever and Ashby career boards
+
+One feed per employer, read from the curated list in `reference/employers.csv` (ATS, board token, display name). The employer name comes from that list. Fields not named here are not carried.
+
+| Staging column | Greenhouse | Lever | Ashby |
+|---|---|---|---|
+| `job_key`, `source_id` | `greenhouse:` plus `id` | `lever:` plus `id` | `ashby:` plus `id` |
+| `title` | `title` | `text` | `title` |
+| `posted_at` | `first_published`, else `updated_at` | `createdAt` | `publishedAt` |
+| `location` | `location.name` | `categories.location` | `location`, with `address.addressCountry` appended when it is not already in the text |
+| `employment_type` | not published | `categories.commitment` | `employmentType` |
+| `category`, `tags` | department names | department, team | department, team |
+| `salary_*`, `currency`, `salary_period` | not published | `salaryRange` when present | not carried |
+| `description` | `content` | `descriptionPlain` | `descriptionPlain` |
+| `source_url` | `absolute_url` | `hostedUrl` | `jobUrl` |
+| `work_mode` | `remote` when the location text says remote | `workplaceType` | `isRemote`, else `workplaceType` |
+
+Greenhouse publishes no employment type, so its postings are `unknown` rather than guessed. Region group for these feeds comes from the resolved country, not from the location text.
+
 ## 5. Columns the warehouse adds, with no source field
 
 | Column | Table | Rule |
@@ -217,6 +239,7 @@ Raw records are what the source returned, counted before cleaning. Rows loaded a
 | `country_iso2`, `country` | `stg_job` | The one country the location text means, found by `pipeline/geo.py` with the lookups in `reference/`; null when no single country can be named. See the method below |
 | `employment_type_std` | `stg_job` | One closed value (full_time, part_time, contract, temporary, internship, freelance, other, unknown) from the source's own string by the ordered rules in `reference/employment_type_rules.csv`; the source string stays in `employment_type` |
 | `work_mode` | `stg_job` | remote, hybrid, onsite or unknown, taken only from what the source states: a remote-only board is remote by scope, Arbeitnow's own remote flag, or a hybrid word in the title |
+| `source_kind` | `stg_job` | `remote_board` for the five boards, `company_board` for the Greenhouse, Lever and Ashby feeds, so every view can separate the two samples |
 | `country_method` | `stg_job` | `named` when the text names the country, `place` when a city or region in the lookup belongs to exactly one country, `unresolved` otherwise |
 | `country_unresolved_reason` | `stg_job` | Set only when unresolved: `no_text`, `remote_only`, `region_only`, `region_and_country`, `multiple_countries` or `unrecognised` |
 | `run_date` | `pipeline_run`, `fact_daily_snapshot`, `gate_results` | The run date, so every figure is dated |
@@ -240,7 +263,7 @@ The rules, in order:
 5. No country named, one city or region from the lookup: `place`. If the places belong to different countries, `unresolved`, reason `multiple_countries`.
 6. Region phrases alone resolve to nothing (`region_only`). Workplace words alone are `remote_only`, empty text is `no_text`, and text the lookups do not recognise is `unrecognised`.
 
-The meaning is application eligibility, not the workplace: the boards are remote-first, so a country is where a candidate may apply from or where the employer states the role is based. How much each source resolves is held in `mart_country_coverage`, and gate G10 stops a run when the fields are inconsistent or when a larger source resolves less than half of its current postings.
+The meaning is application eligibility, not the workplace: most boards are remote-first, so a country is where a candidate may apply from or where the employer states the role is based. How much each source resolves is held in `mart_country_coverage`, and gate G10 stops a run when the fields are inconsistent or when a larger source resolves less than half of its current postings.
 
 ## 6. What was dropped, and why
 

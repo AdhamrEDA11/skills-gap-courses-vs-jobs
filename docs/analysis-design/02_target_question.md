@@ -19,7 +19,7 @@
 
 The data is one slice of the market, not all of it. Every posting is put into one of fifteen role families (software, data and AI, sales, marketing, finance, operations, design, people and HR, support, healthcare, education, legal, hardware and engineering, product, other), so the pages compare families instead of describing one field.
 
-<img src="assets/target-question.svg" alt="The question splits into demand from five job APIs and supply from four course catalogs, joined on one 181-skill dictionary, reduced to a gap index, and shown on pages 2 to 7">
+<img src="assets/target-question.svg" alt="The question splits into demand from job APIs and employer career boards and supply from four course catalogs, joined on one 181-skill dictionary, reduced to a gap index, and shown on pages 2 to 7">
 
 <p class="cap">How the question becomes an answer: two sides measured with the same dictionary, one gap index, and the pages that show it.</p>
 
@@ -63,7 +63,7 @@ These limits are also stated on the site pages.
 
 | Limit | Effect on the reading |
 |---|---|
-| Job APIs are remote-first. Arbeitnow is Germany and Europe heavy. | Results describe remote and European postings, not every job in the world. |
+| Job boards are remote-first and Arbeitnow is Germany and Europe heavy; employer boards cover a curated list of companies, mostly technology. | Results describe these postings, not every job in the world. |
 | The unfiltered Himalayas feed is a large sample of the feed. | Family shares come from the sample. |
 | Remotive's free API returns a small free feed and allows a few calls a day. | Remotive adds little volume. |
 | Collectable course catalogs are technical-heavy. | Few sales, HR or legal courses exist in them, so "thin coverage" in those families partly reflects the catalogs. |

@@ -24,9 +24,10 @@
 - [17. mart_country_summary](#17-martcountrysummary)
 - [18. mart_family_skill_gap](#18-martfamilyskillgap)
 - [19. mart_family_summary](#19-martfamilysummary)
-- [20. mart_skill_gap](#20-martskillgap)
-- [21. gate_results](#21-gateresults)
-- [22. pipeline_run](#22-pipelinerun)
+- [20. mart_job_mix](#20-martjobmix)
+- [21. mart_skill_gap](#21-martskillgap)
+- [22. gate_results](#22-gateresults)
+- [23. pipeline_run](#23-pipelinerun)
 
 <!-- /toc -->
 
@@ -142,6 +143,7 @@ Table, defined in `sql/schema/11_staging.sql`.
 | `country_unresolved_reason` | TEXT | Why no country was set: no_text, remote_only, region_only, region_and_country, multiple_countries or unrecognised. Null when a country was set. |
 | `employment_type_std` | TEXT | Normalised employment type from employment_type by reference/employment_type_rules.csv; unknown when the source gives none. |
 | `work_mode` | TEXT | Work mode stated by the source (remote, hybrid, onsite) or unknown; never inferred from the description. |
+| `source_kind` | TEXT | remote_board for the remote-first job boards, company_board for employer career boards (Greenhouse, Lever, Ashby); lets every view separate the two kinds of sample. |
 
 ## 8. fact_course_skill
 Table, defined in `sql/schema/12_facts.sql`.
@@ -237,6 +239,7 @@ View, defined in `sql/views/30_v_job_current.sql`.
 | `country_unresolved_reason` | TEXT | (view column: same as in its source table) |
 | `employment_type_std` | TEXT | (view column: same as in its source table) |
 | `work_mode` | TEXT | (view column: same as in its source table) |
+| `source_kind` | TEXT | (view column: same as in its source table) |
 
 ## 14. v_job_skill
 View, defined in `sql/views/31_v_job_skill.sql`.
@@ -322,7 +325,17 @@ Table, defined in `sql/marts/41_mart_family_summary.sql`.
 | `himalayas_feed_share` |  | Share of the Himalayas unfiltered feed. |
 | `usd_salary_jobs` |  | Postings with an annual USD salary. |
 
-## 20. mart_skill_gap
+## 20. mart_job_mix
+Table, defined in `sql/marts/46_mart_job_mix.sql`.
+
+| Column | Type | Description |
+|---|---|---|
+| `source_kind` | TEXT | remote_board or company_board. |
+| `employment_type_std` | TEXT | Closed-set employment type. |
+| `work_mode` | TEXT | remote, hybrid, onsite or unknown. |
+| `jobs` |  | Current postings in the group. |
+
+## 21. mart_skill_gap
 Table, defined in `sql/marts/40_mart_skill_gap.sql`.
 
 | Column | Type | Description |
@@ -339,7 +352,7 @@ Table, defined in `sql/marts/40_mart_skill_gap.sql`.
 | `supply_share` |  | courses / all_courses. |
 | `gap_index` |  | demand_share / max(supply_share, 0.005). |
 
-## 21. gate_results
+## 22. gate_results
 Table, defined in `sql/schema/13_operations.sql`.
 
 | Column | Type | Description |
@@ -350,7 +363,7 @@ Table, defined in `sql/schema/13_operations.sql`.
 | `passed` | INT | 1 passed, 0 failed. |
 | `detail` | TEXT | Counts or reason. |
 
-## 22. pipeline_run
+## 23. pipeline_run
 Table, defined in `sql/schema/13_operations.sql`.
 
 | Column | Type | Description |

@@ -16,11 +16,10 @@
 
 | Area | Covered | Where it lives |
 |---|---|---|
-| Job postings from public APIs | Five sources, current postings only | `notebooks/01_collect.ipynb`, `stg_job`, `v_job_current` |
+| Job postings from public APIs | Job boards and employer career boards, current postings only | `notebooks/01_collect.ipynb`, `stg_job`, `v_job_current` |
 | Free course metadata from public catalogs | Four sources | `stg_course` |
 | One skill dictionary for both sides | Hard and soft skills with alias patterns | `reference/skill_dictionary.csv`, `dim_skill` |
 | Role family classification | Fifteen families, rules held as data, per-source labels first then title and tag patterns | `reference/role_families.csv`, `stg_job.role_family` |
-| Country of each posting | Derived from the location text with committed lookups, with the method and the reason a posting is left unplaced | `pipeline/geo.py`, `reference/country_lookup.csv`, `stg_job.country_iso2` |
 | Demand and supply measures | Demand share, supply share, gap index, thin coverage, per skill and per family | `mart_skill_gap`, `mart_family_skill_gap` |
 | Learning paths | Up to 12 courses per family, ranked by new skills added | `fact_family_path` |
 | Quality control | Gate checks that stop a run before publication | `notebooks/04_quality_gates.ipynb`, `gate_results` |

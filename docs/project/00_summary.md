@@ -39,7 +39,7 @@ Six numbered notebooks run in order: collect from each source at a polite rate, 
 
 ## What it cannot say
 
-It measures what postings state and what catalogs list. It cannot say whether a course is any good, whether a learner will be hired, or what the market pays in one currency. The sample is five remote-first and European-weighted boards, salary is stated in only a minority of postings and never converted, and a small share of postings fall outside the fifteen families. Each limit is described, with how to read it, in `09_assumptions_limitations.md`.
+It measures what postings state and what catalogs list. It cannot say whether a course is any good, whether a learner will be hired, or what the market pays in one currency. The sample is five remote-first and European-weighted boards plus a curated list of employer career boards, mostly technology companies, salary is stated in only a minority of postings and never converted, and a small share of postings fall outside the fifteen families. Each limit is described, with how to read it, in `09_assumptions_limitations.md`.
 
 <div style="break-before:page"></div>
 

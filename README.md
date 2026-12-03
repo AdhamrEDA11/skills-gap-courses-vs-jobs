@@ -5,7 +5,7 @@ What jobs across the market ask for, against what free online courses teach, per
 - Live site: https://adhamreda11.github.io/skills-gap-courses-vs-jobs/
 - Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs
 
-The data is one slice of the market (remote-first and European job APIs, technical-heavy free catalogs). Limits are stated on every page and in `docs/analysis-design/01_target_question.md`. Every fact keeps its source name and URL. Nothing is invented, estimated or currency-converted.
+The data is one slice of the market (remote-first and European job APIs plus a curated list of employer career boards, technical-heavy free catalogs). Limits are stated on every page and in `docs/analysis-design/01_target_question.md`. Every fact keeps its source name and URL. Nothing is invented, estimated or currency-converted.
 
 ## Folder map
 ```
@@ -50,4 +50,4 @@ python pipeline/run.py       # about 15 to 30 min: collection is rate-limited
 python tests/test_pipeline.py
 python pipeline/build_docs.py   # PDFs for every document (needs markdown and weasyprint)
 ```
-Job data comes from Himalayas, Arbeitnow, Jobicy, Remote OK and Remotive; follow each one's attribution terms (see site/sources.html).
+Job data comes from Himalayas, Arbeitnow, Jobicy, Remote OK and Remotive, and from the Greenhouse, Lever and Ashby career boards of a curated employer list; follow each one's attribution terms (see site/sources.html).

@@ -31,7 +31,7 @@
 
 | ID | Limitation | Size | What a reader should do with it |
 |---|---|---|---|
-| L1 | The sample is remote-first and European-weighted | Five sources; Arbeitnow is European by construction | Read family shares as this sample, not the market |
+| L1 | The sample is remote boards plus a curated employer list | Employers were chosen, mostly technology firms; Arbeitnow is European | Read family shares as this sample, not the market |
 | L2 | Salary is sparse and never converted | Only a minority of postings state a minimum | Treat pay comparisons as indicative and always read the count |
 | L3 | English only | All four catalogs are English-language | Do not extend the supply reading to other languages |
 | L4 | Matching is lexical, not semantic | Nearly every posting is matched to at least one skill | A skill absent from a posting may still be required; the dictionary is auditable line by line |

@@ -21,7 +21,7 @@ Checked from live requests and the sources' own terms. **Allowed** means a publi
 | Kind | Allowed | Conditional or needs a key | Blocked or skipped |
 |---|---|---|---|
 | Course catalogs | MIT Learn (OCW), MITx Online, Microsoft Learn, freeCodeCamp | Yale Open Courses | Kaggle Learn, Google Cloud Skills Boost, Stanford Online, OpenLearn, HarvardX, Saylor Academy |
-| Job sources | Himalayas, Remotive, Arbeitnow, Jobicy, Remote OK | Adzuna (needs a free key) | USAJobs (skipped), The Muse |
+| Job sources | Himalayas, Remotive, Arbeitnow, Jobicy, Remote OK, Greenhouse, Lever, Ashby career boards | Adzuna (needs a free key) | USAJobs (skipped), The Muse |
 
 <img src="assets/source-matrix.svg" alt="Every source probed, with the access found and the decision: nine allowed, one conditional, one that needs a key, one skipped and six blocked">
 
@@ -52,6 +52,10 @@ Checked from live requests and the sources' own terms. **Allowed** means a publi
 | Arbeitnow, `arbeitnow.com/api/job-board-api` | Public JSON, 300 per page | Free, credit appreciated, "do not abuse" | **Allowed** (Germany and Europe bias) |
 | Jobicy, `jobicy.com/api/v2/remote-jobs` | Public JSON, cursor pagination | Credit Jobicy with a direct link | **Allowed** |
 | Remote OK, `remoteok.com/api` | Public JSON, a small feed | Link back, mention Remote OK, no logo use | **Allowed** (small, daily) |
+| Greenhouse Job Board API, `boards-api.greenhouse.io` | Public JSON, no key, one feed per employer from a curated list | Public by design for career pages; only aggregates are published and every posting keeps its employer link | **Allowed**, one request per employer per day |
+| Lever Postings API, `api.lever.co` | Public JSON, no key | Lever documents published postings as publicly viewable and readable by third parties | **Allowed**, one request per employer per day |
+| Ashby public job posting API, `api.ashbyhq.com` | Public JSON, no key | Public posting API documented by Ashby; only aggregates are published | **Allowed**, one request per employer per day |
+| The Muse, `themuse.com/api/public` | Public JSON, but a bot challenge answered the test request | Not read | **Blocked**, not worked around |
 | Adzuna, `developer.adzuna.com` | Needs a free app id and key | Developer terms | **Needs a key**, held until one is registered |
 | USAJobs | Needs a key, US federal jobs only | Key gate | **Skipped** (low relevance) |
 | The Muse | Cloudflare challenge on automated requests | Challenge page | **Blocked** |

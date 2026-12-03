@@ -154,3 +154,8 @@ dim_work_mode,label,Label shown on pages.
 dim_work_mode,sort_order,Display order.
 stg_job,employment_type_std,Normalised employment type from employment_type by reference/employment_type_rules.csv; unknown when the source gives none.
 stg_job,work_mode,"Work mode stated by the source (remote, hybrid, onsite) or unknown; never inferred from the description."
+stg_job,source_kind,"remote_board for the remote-first job boards, company_board for employer career boards (Greenhouse, Lever, Ashby); lets every view separate the two kinds of sample."
+mart_job_mix,source_kind,remote_board or company_board.
+mart_job_mix,employment_type_std,Closed-set employment type.
+mart_job_mix,work_mode,"remote, hybrid, onsite or unknown."
+mart_job_mix,jobs,Current postings in the group.

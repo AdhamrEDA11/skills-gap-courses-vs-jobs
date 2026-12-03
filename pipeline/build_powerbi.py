@@ -380,7 +380,8 @@ def p7():
                      widths=[1.6, 1, 1, 1], aligns=['start', 'start', 'start', 'end'], row_h=42, fs=10.5))
     SLAB = {'mit_ocw': 'MIT OCW', 'mitx_online': 'MITx', 'ms_learn': 'MS Learn',
             'freecodecamp': 'freeCodeCamp', 'himalayas': 'Himalayas', 'arbeitnow': 'Arbeitnow',
-            'jobicy': 'Jobicy', 'remoteok': 'Remote OK', 'remotive': 'Remotive'}
+            'jobicy': 'Jobicy', 'remoteok': 'Remote OK', 'remotive': 'Remotive',
+            'greenhouse': 'Greenhouse boards', 'lever': 'Lever boards', 'ashby': 'Ashby boards'}
     rows = [(SLAB.get(r.source, r.source), int(r.records_clean))
             for r in pr.sort_values('records_clean', ascending=False).itertuples()]
     s.append(K.vbar(28, 574, 760, 216, rows, 'Rows kept per source, this run',

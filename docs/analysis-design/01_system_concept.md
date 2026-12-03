@@ -4,7 +4,7 @@
 
 <img src="analysis-design/diagrams/01-context.png" alt="Context diagram: the system as one process, the parties outside it, and the data that crosses the boundary">
 
-<p class="cap">The system in context. Five job sources and four course catalogs feed one process; the reader receives pages and exports, the maintainer receives the gate report and the documents, and a cron or an n8n dispatch starts a run and reads back its status. The note at the left records the nine sources that refused automated access.</p>
+<p class="cap">The system in context. Eight job feeds and four course catalogs feed one process; the reader receives pages and exports, the maintainer receives the gate report and the documents, and a cron or an n8n dispatch starts a run and reads back its status. The note at the left records the nine sources that refused automated access.</p>
 
 <b>How it runs.</b> One collector per source stores the response verbatim, so every number later can be traced back to it. The later stages clean and classify the rows, match them against one skill dictionary and write the warehouse; the marts turn those tables into shares, a gap index, learning paths and trend rows.
 

@@ -276,7 +276,7 @@ def dashboard():
     return ('<section class="db"><div class="dbtop">'
             '<div class="dbkick">Skills gap: courses vs jobs &middot; project summary</div>'
             '<h1 class="dbh1">What the market asks for, against what free courses teach<span>.</span></h1>'
-            '<p class="dblede">One pipeline, run daily: five job APIs and four free catalogs, cleaned into a warehouse, '
+            '<p class="dblede">One pipeline, run daily: job APIs, employer career boards and four free catalogs, cleaned into a warehouse, '
             f'matched through one skill dictionary, checked by quality gates, and published as a site '
             'and a document set where every number keeps its source and URL.</p></div>'
             '<div class="dbfig"><img src="analysis-design/diagrams/02-dfd-level-1.png" '

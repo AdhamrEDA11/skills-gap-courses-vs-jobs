@@ -12,4 +12,4 @@ create table stg_job(
   role_family text, family_rule text, data_role text, is_data_job int, in_unfiltered_feed int, is_duplicate int, is_active int,
   source_name text, source_url text, collected_at text,
   country_iso2 text, country text, country_method text, country_unresolved_reason text,
-  employment_type_std text, work_mode text);
+  employment_type_std text, work_mode text, source_kind text);

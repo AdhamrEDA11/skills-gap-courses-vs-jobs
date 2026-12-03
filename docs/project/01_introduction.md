@@ -46,7 +46,7 @@ The questions the site answers, one per dashboard page, are listed with the page
 
 | Input | What it is | Where it comes from |
 |---|---|---|
-| Job postings, current | Postings left after duplicates and expiry are removed | Himalayas, Arbeitnow, Jobicy, Remote OK, Remotive public APIs |
+| Job postings, current | Postings left after duplicates and expiry are removed | Himalayas, Arbeitnow, Jobicy, Remote OK, Remotive and the Greenhouse, Lever and Ashby career-board feeds |
 | Postings seen in an unfiltered feed | The subset used for hiring volume per family | Himalayas most-recent feed and Remotive |
 | Free courses | Every course the four catalogs list as free | MIT Learn (OCW), MITx Online, Microsoft Learn catalog, freeCodeCamp curriculum |
 | Skills in the dictionary | Hard skills and a few soft skills, flagged and hidden by default | `reference/skill_dictionary.csv`, mined from the postings and reviewed by hand |
