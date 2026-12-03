@@ -434,4 +434,4 @@ Table, defined in `sql/schema/13_operations.sql`.
 | `requests` | int | API requests made in the run. |
 | `records_raw` | int | Records returned by the source. |
 | `records_clean` | int | Rows loaded into staging. |
-| `status` | nvarchar(max) | Pull status from the collection log. |
+| `status` | nvarchar(max) | Pull status from the collection log: ok, partial:403 or partial:429 when the source stopped partway through the run, or error when it returned no rows. |
