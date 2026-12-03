@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
 """Writes scheduling/n8n_trigger_workflow.json: one manual n8n workflow that dispatches the daily run, follows it
 to the end, reads the stages and the exported numbers, and reports green or red.
-Every node makes a real request or does real work. Usage: python scheduling/build_n8n_workflow.py [--topic NAME] [--out FILE] [--test-run-id ID --cred ID]"""
+Every node makes a real request or does real work. Usage: python scheduling/build_n8n_workflow.py [--out FILE] [--test-run-id ID --cred ID]"""
 import json, sys, argparse
 ap = argparse.ArgumentParser()
-ap.add_argument('--topic', default='skillsgap-REPLACE-ME')
 ap.add_argument('--out', default='scheduling/n8n_trigger_workflow.json')
 ap.add_argument('--test-run-id', default=None, help='testing only: skip the dispatch and follow this finished run')
 ap.add_argument('--cred', default=None, help='testing only: credential id to attach to the GitHub nodes')
 ap.add_argument('--credname', default='GitHub token')
+ap.add_argument('--ntfycred', default=None, help='testing only: credential id of the ntfy topic credential')
 a = ap.parse_args()
 REPO = 'AdhamrEDA11/skills-gap-courses-vs-jobs'
 API = f'https://api.github.com/repos/{REPO}'
 SITE = 'https://adhamreda11.github.io/skills-gap-courses-vs-jobs/'
 nodes, conns = [], {}
 
-def add(name, typ, ver, params, x, y, cred=False, note=None):
+def add(name, typ, ver, params, x, y, cred=False, note=None, ntfycred=False):
     n = {'parameters': params, 'name': name, 'type': typ, 'typeVersion': ver, 'position': [x, y]}
+    if ntfycred and a.ntfycred:
+        n['credentials'] = {'httpCustomAuth': {'id': a.ntfycred, 'name': 'ntfy topic'}}
     if cred and a.cred:
         n['credentials'] = {'httpBearerAuth': {'id': a.cred, 'name': a.credname}}
     if note: n['notes'] = note; n['notesInFlow'] = True
@@ -54,10 +56,10 @@ def wait(name, secs, x, y):
     add(name, 'n8n-nodes-base.wait', 1.1, {'amount': secs, 'unit': 'seconds'}, x, y)
 
 def ntfy(name, x, y, title, tags, prio):
-    add(name, 'n8n-nodes-base.httpRequest', 4.2, {'method': 'POST', 'url': f'https://ntfy.sh/{a.topic}', 'sendHeaders': True,
-        'headerParameters': {'parameters': [{'name': 'Title', 'value': title}, {'name': 'Tags', 'value': tags},
-                                            {'name': 'Priority', 'value': prio}, {'name': 'Click', 'value': SITE}]},
-        'sendBody': True, 'contentType': 'raw', 'rawContentType': 'text/plain', 'body': '={{ $json.message }}'}, x, y)
+    # The topic is not in this file: the credential "ntfy topic" (type Custom Auth) adds {"topic": "..."} to the JSON body.
+    body = '={\n "title": "%s",\n "message": {{ JSON.stringify($json.message) }},\n "tags": ["%s"],\n "priority": %s,\n "click": "%s"\n}' % (title, tags, prio, SITE)
+    add(name, 'n8n-nodes-base.httpRequest', 4.2, {'method': 'POST', 'url': 'https://ntfy.sh', 'authentication': 'genericCredentialType', 'genericAuthType': 'httpCustomAuth',
+        'sendBody': True, 'specifyBody': 'json', 'jsonBody': body}, x, y, ntfycred=True)
 
 X = 240; DX = 230
 add('Run by hand', 'n8n-nodes-base.manualTrigger', 1, {}, X, 300)

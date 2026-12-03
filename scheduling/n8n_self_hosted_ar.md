@@ -33,13 +33,15 @@ npx n8n
 4. افتح كل node من الستة الباقيين واختار نفس الـ credential.
 
 ## 5. الإشعار بالنتيجة (ntfy)
-الـ workflow بيبعت رسالة واحدة قصيرة في الآخر: أخضر أو أحمر، عدد الوظايف، عدد الكورسات، ولينك التشغيل. الرسالة بتتبعت على موضوع ntfy اسمه:
+الـ workflow بيبعت رسالة واحدة قصيرة في الآخر: أخضر أو أحمر، عدد الوظايف، عدد الكورسات، ولينك التشغيل، على ntfy.sh. اسم الموضوع (topic) سرّي ومش مكتوب في الملفات ولا في الريبو، وبيتخزن في credential جوه n8n.
+1. في n8n: Credentials ثم Create credential ثم Custom Auth. الاسم: `ntfy topic`. في خانة JSON اكتب:
 ```
-skillsgap-c2d653dadae2
+{"body":{"topic":"اسم-الموضوع-اللي-هتاخده-من-Adham"}}
 ```
-1. نزّل تطبيق ntfy على موبايلك، أو افتح https://ntfy.sh/skillsgap-c2d653dadae2 في المتصفح.
-2. اعمل Subscribe على الموضوع ده. الموضوع عام لكل من يعرف اسمه، فماتشاركوش.
-3. لو عايز إيميل أو تليجرام بدل ntfy، بدّل الـ node الأخير (Send green message و Send red message) بـ node Gmail أو Telegram.
+2. افتح الـ node اللي اسمه Send green message و Send red message، واختار الـ credential ده في كل واحد.
+3. نزّل تطبيق ntfy على موبايلك واعمل Subscribe على نفس اسم الموضوع.
+4. أي حد يعرف الاسم يقدر يقرأ ويبعت على الموضوع، فماتشاركوش ولا تكتبه في أي ملف. لو اتسرّب اعمل اسم جديد وغيّره في الـ credential وفي الـ Subscribe.
+5. لو عايز إيميل أو تليجرام بدل ntfy، بدّل الـ node الأخير بـ node Gmail أو Telegram.
 
 ## 6. كل مرة عايز تشغّل
 افتح n8n، افتح الـ workflow، دوس Execute workflow. الـ workflow بيعمل الآتي بالترتيب:

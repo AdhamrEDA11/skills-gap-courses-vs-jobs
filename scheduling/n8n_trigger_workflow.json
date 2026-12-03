@@ -420,32 +420,12 @@
   {
    "parameters": {
     "method": "POST",
-    "url": "https://ntfy.sh/skillsgap-c2d653dadae2",
-    "sendHeaders": true,
-    "headerParameters": {
-     "parameters": [
-      {
-       "name": "Title",
-       "value": "Skills gap: run green"
-      },
-      {
-       "name": "Tags",
-       "value": "white_check_mark"
-      },
-      {
-       "name": "Priority",
-       "value": "3"
-      },
-      {
-       "name": "Click",
-       "value": "https://adhamreda11.github.io/skills-gap-courses-vs-jobs/"
-      }
-     ]
-    },
+    "url": "https://ntfy.sh",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpCustomAuth",
     "sendBody": true,
-    "contentType": "raw",
-    "rawContentType": "text/plain",
-    "body": "={{ $json.message }}"
+    "specifyBody": "json",
+    "jsonBody": "={\n \"title\": \"Skills gap: run green\",\n \"message\": {{ JSON.stringify($json.message) }},\n \"tags\": [\"white_check_mark\"],\n \"priority\": 3,\n \"click\": \"https://adhamreda11.github.io/skills-gap-courses-vs-jobs/\"\n}"
    },
    "name": "Send green message",
    "type": "n8n-nodes-base.httpRequest",
@@ -472,32 +452,12 @@
   {
    "parameters": {
     "method": "POST",
-    "url": "https://ntfy.sh/skillsgap-c2d653dadae2",
-    "sendHeaders": true,
-    "headerParameters": {
-     "parameters": [
-      {
-       "name": "Title",
-       "value": "Skills gap: run FAILED"
-      },
-      {
-       "name": "Tags",
-       "value": "rotating_light"
-      },
-      {
-       "name": "Priority",
-       "value": "5"
-      },
-      {
-       "name": "Click",
-       "value": "https://adhamreda11.github.io/skills-gap-courses-vs-jobs/"
-      }
-     ]
-    },
+    "url": "https://ntfy.sh",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpCustomAuth",
     "sendBody": true,
-    "contentType": "raw",
-    "rawContentType": "text/plain",
-    "body": "={{ $json.message }}"
+    "specifyBody": "json",
+    "jsonBody": "={\n \"title\": \"Skills gap: run FAILED\",\n \"message\": {{ JSON.stringify($json.message) }},\n \"tags\": [\"rotating_light\"],\n \"priority\": 5,\n \"click\": \"https://adhamreda11.github.io/skills-gap-courses-vs-jobs/\"\n}"
    },
    "name": "Send red message",
    "type": "n8n-nodes-base.httpRequest",

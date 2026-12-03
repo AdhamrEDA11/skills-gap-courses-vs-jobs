@@ -26,13 +26,13 @@ The data refresh itself runs in GitHub Actions (`.github/workflows/daily.yml`). 
 Tested on n8n Cloud: green path (ending at the same-day guard) and red path (against a failed run); both messages arrived.
 
 ## Delivery: ntfy
-Messages go by HTTP POST to `https://ntfy.sh/skillsgap-c2d653dadae2`. Subscribe to that topic in the ntfy app or at that URL. Anyone who knows the topic name can read it, so treat it as private. To use email or Telegram instead, replace the two Send nodes.
+Messages go by HTTP POST to `https://ntfy.sh`. The topic name is not in the repository, the workflow JSON or this file. It lives in an n8n credential named "ntfy topic" (type Custom Auth) whose JSON is `{"body":{"topic":"<your private topic>"}}`; n8n adds it to the request body of the two Send nodes. A copy is kept as the repository secret `NTFY_TOPIC`. On ntfy.sh anyone who knows a topic name can read and publish to it, so the name must stay private and long; if it leaks, make a new one, update the credential and the secret, and subscribe again. To use email or Telegram instead, replace the two Send nodes.
 
-## Credential
+## Credentials
 The 7 nodes that call GitHub need one **Bearer Auth** credential in n8n: Dispatch daily.yml, Find the run, Get run status, Get the stages, Read exported totals, Read model checks, Read source status. The token is a fine-grained personal access token for this repository only, with Actions set to Read and write. It stays inside n8n and is not in the JSON.
 
 ## Import and run
 1. n8n: menu, Import from file, choose `scheduling/n8n_trigger_workflow.json`.
 2. Create the Bearer Auth credential and select it on the 7 nodes.
-3. Subscribe to the ntfy topic.
+3. Create the "ntfy topic" credential (Custom Auth, JSON above) and select it on the two Send nodes, then subscribe to the topic in the ntfy app.
 4. Press Execute. Arabic step-by-step for a local install: `scheduling/n8n_self_hosted_ar.md`. Generator for the JSON: `scheduling/build_n8n_workflow.py`.
