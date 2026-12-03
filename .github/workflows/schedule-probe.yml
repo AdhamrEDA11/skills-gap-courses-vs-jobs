@@ -1,0 +1,18 @@
+name: schedule-probe
+# Temporary diagnostic: proves whether GitHub fires cron schedules for this repository at all.
+# It touches nothing, calls nothing and notifies no one. Delete it once the question is answered.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Report the time GitHub actually started this
+        run: |
+          echo "started at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "triggered by event: ${{ github.event_name }}"
