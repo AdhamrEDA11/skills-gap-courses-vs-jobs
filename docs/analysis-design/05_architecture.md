@@ -23,7 +23,15 @@ The raw, clean and warehouse pattern, applied to the whole job market. Each stag
 <p class="cap">Where it runs. One runner holds the code and both SQLite files for the length of a run; the repository keeps the code, the site, the documents and the history; Pages serves the site. Nothing runs on a server the project owns.</p>
 
 
+<div style="break-before:page"></div>
+
 ## 2. Stages
+
+<img src="analysis-design/diagrams/05-sequence.png" alt="Sequence diagram: one automated run end to end, the scheduler, GitHub Actions, the runner, the warehouse and the repository, in order">
+
+<p class="cap">One automated run over time. The schedule or a dispatch starts GitHub Actions, which checks out the repository and calls the runner; the runner writes raw, staging, facts, gates and marts into the warehouse; tests and the document PDFs follow; then a commit, a deploy to Pages, and the page URL comes back. A failed gate raises before any of it is committed.</p>
+
+<div style="break-before:page"></div>
 
 | Stage | Notebook | Reads | Writes |
 |---|---|---|---|

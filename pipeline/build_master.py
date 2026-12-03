@@ -274,11 +274,6 @@ def main(force=False):
         for k in keys: n+=1; nums[k]=n; idx.append(n)
         parts.append((label,color,desc,keys,idx[0],idx[-1]))
     sections=[];csss=[]
-    # the opening page carries the data flow diagram, so the summary keeps its prose only
-    sumdoc['body']=(sumdoc['body'].replace('<div style="break-before:page"></div>','')
-                    .replace('<img src="analysis-design/diagrams/02-dfd-level-1.png" alt="Data flow diagram, '
-                             'level 1: the six processes, the stores each one writes, and the flows between them">',''))
-    sumdoc['body']=re.sub(r'<p class="cap">The same run as data flow\..*?</p>\s*','',sumdoc['body'],flags=re.S)
     # front matter: summary, then the contents page
     n+=1
     sec,pc=B.section(n,sumdoc,SUMMARY,'','Summary','#c97a10'); sections.append(sec); csss.append(pc)
