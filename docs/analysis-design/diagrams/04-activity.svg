@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1010" width="900" height="1010">
+<rect x="0" y="0" width="900" height="1010" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="DejaVu Sans" font-size="15.5" fill="#0f2a4a" font-weight="bold" text-anchor="start">Activity diagram: one daily run</text>
+<text x="16.0" y="44.0" font-family="DejaVu Sans" font-size="10.6" fill="#5b6b82" font-weight="normal" text-anchor="start">What happens from the trigger to the published site, including the same-day guard, the gate decision and the stop path.</text>
+<circle cx="450.0" cy="80.0" r="10.0" fill="#0f2a4a" stroke="#0f2a4a"/>
+<rect x="300" y="115" width="300" height="44" rx="10" fill="#eef2f8" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="450.0" y="139.4" font-family="DejaVu Sans" font-size="11" fill="#17263c" font-weight="normal" text-anchor="middle">Trigger: cron 01:17 UTC, a fallback cron, a</text>
+<text x="450.0" y="153.5" font-family="DejaVu Sans" font-size="11" fill="#17263c" font-weight="normal" text-anchor="middle">manual run or n8n</text>
+<polygon points="450.0,185 570,227.0 450.0,269 330,227.0" fill="#fff2e0" stroke="#f08a24" stroke-width="1.2"/>
+<text x="450.0" y="236.6" font-family="DejaVu Sans" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="middle">Already refreshed today?</text>
+<rect x="640" y="200" width="240" height="54" rx="3" fill="#e3f4f0" stroke="#12a38f" stroke-width="1.2"/>
+<text x="760.0" y="230.0" font-family="DejaVu Sans" font-size="11" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Log skipped=true and exit 0</text>
+<text x="760.0" y="244.0" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">the guard in pipeline/run.py</text>
+<circle cx="760.0" cy="298.0" r="10.0" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.6"/>
+<circle cx="760.0" cy="298.0" r="5.5" fill="#0f2a4a"/>
+<rect x="300" y="300" width="300" height="44" rx="10" fill="#eef2f8" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="450.0" y="331.5" font-family="DejaVu Sans" font-size="11" fill="#17263c" font-weight="normal" text-anchor="middle">Check out the repo, install requirements.txt</text>
+<rect x="300" y="370" width="300" height="60" rx="10" fill="#eef2f8" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="450.0" y="403.3" font-family="DejaVu Sans" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Run notebooks 01 to 06</text>
+<text x="450.0" y="417.3" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">collect, clean and load, skills, gates, marts, site</text>
+<rect x="300" y="456" width="300" height="44" rx="10" fill="#eef2f8" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="450.0" y="481.0" font-family="DejaVu Sans" font-size="11" fill="#17263c" font-weight="normal" text-anchor="middle">Run the tests</text>
+<text x="450.0" y="495.0" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">tests/test_pipeline.py</text>
+<rect x="300" y="526" width="300" height="44" rx="10" fill="#eef2f8" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="450.0" y="551.0" font-family="DejaVu Sans" font-size="11" fill="#17263c" font-weight="normal" text-anchor="middle">Build the document PDFs</text>
+<text x="450.0" y="565.0" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">pipeline/build_docs.py</text>
+<polygon points="450.0,596 570,638.0 450.0,680 330,638.0" fill="#fff2e0" stroke="#f08a24" stroke-width="1.2"/>
+<text x="450.0" y="647.6" font-family="DejaVu Sans" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="middle">Gates and tests pass?</text>
+<rect x="40" y="610" width="240" height="64" rx="3" fill="#fbe9e7" stroke="#c0392b" stroke-width="1.2"/>
+<text x="160.0" y="638.8" font-family="DejaVu Sans" font-size="11.4" fill="#17263c" font-weight="bold" text-anchor="middle">STOP</text>
+<text x="160.0" y="652.8" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">a failed gate or test raises: nothing is</text>
+<text x="160.0" y="665.2" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">committed, nothing is deployed</text>
+<rect x="300" y="710" width="300" height="56" rx="10" fill="#eef2f8" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="450.0" y="733.9" font-family="DejaVu Sans" font-size="11" fill="#17263c" font-weight="normal" text-anchor="middle">Commit site, notebooks, docs, exports and</text>
+<text x="450.0" y="748.0" font-family="DejaVu Sans" font-size="11" fill="#17263c" font-weight="normal" text-anchor="middle">history</text>
+<text x="450.0" y="762.0" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">only when git diff shows a change</text>
+<rect x="300" y="792" width="300" height="44" rx="10" fill="#eef2f8" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="450.0" y="823.5" font-family="DejaVu Sans" font-size="11" fill="#17263c" font-weight="normal" text-anchor="middle">Push to main</text>
+<rect x="300" y="862" width="300" height="44" rx="10" fill="#e3f4f0" stroke="#12a38f" stroke-width="1.2"/>
+<text x="450.0" y="893.5" font-family="DejaVu Sans" font-size="11" fill="#17263c" font-weight="normal" text-anchor="middle">pages.yml builds site/ and deploys it to Pages</text>
+<circle cx="450.0" cy="942.0" r="10.0" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.6"/>
+<circle cx="450.0" cy="942.0" r="5.5" fill="#0f2a4a"/>
+<rect x="640" y="690" width="240" height="86" rx="3" fill="#fff2e0" stroke="#f08a24" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="760.0" y="735.1" font-family="DejaVu Sans" font-size="9.6" fill="#17263c" font-weight="normal" text-anchor="middle">FORCE_REFRESH=1 overrides the guard for a</text>
+<text x="760.0" y="747.4" font-family="DejaVu Sans" font-size="9.6" fill="#17263c" font-weight="normal" text-anchor="middle">deliberate second run on the same day.</text>
+<polyline points="450.0,90.0 450.0,115.0" fill="none" stroke="#5b6b82" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="450.0,115.0 446.6,107.0 453.4,107.0" fill="#5b6b82"/>
+<polyline points="450.0,159.0 450.0,185.0" fill="none" stroke="#5b6b82" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="450.0,185.0 446.6,177.0 453.4,177.0" fill="#5b6b82"/>
+<polyline points="570.0,227.0 640.0,227.0" fill="none" stroke="#12a38f" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="640.0,227.0 632.0,230.4 632.0,223.6" fill="#12a38f"/>
+<rect x="593.2" y="209.6" width="23.6" height="13" rx="2.5" fill="#ffffff" fill-opacity="0.94"/>
+<text x="605.0" y="219.5" font-family="DejaVu Sans" font-size="9.4" fill="#12a38f" font-weight="normal" text-anchor="middle">yes</text>
+<polyline points="760.0,254.0 760.0,288.0" fill="none" stroke="#12a38f" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="760.0,288.0 756.6,280.0 763.4,280.0" fill="#12a38f"/>
+<polyline points="450.0,269.0 450.0,300.0" fill="none" stroke="#5b6b82" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="450.0,300.0 446.6,292.0 453.4,292.0" fill="#5b6b82"/>
+<rect x="452.8" y="282.6" width="18.4" height="13" rx="2.5" fill="#ffffff" fill-opacity="0.94"/>
+<text x="462.0" y="292.5" font-family="DejaVu Sans" font-size="9.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">no</text>
+<polyline points="450.0,344.0 450.0,370.0" fill="none" stroke="#5b6b82" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="450.0,370.0 446.6,362.0 453.4,362.0" fill="#5b6b82"/>
+<polyline points="450.0,430.0 450.0,456.0" fill="none" stroke="#5b6b82" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="450.0,456.0 446.6,448.0 453.4,448.0" fill="#5b6b82"/>
+<polyline points="450.0,500.0 450.0,526.0" fill="none" stroke="#5b6b82" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="450.0,526.0 446.6,518.0 453.4,518.0" fill="#5b6b82"/>
+<polyline points="450.0,570.0 450.0,596.0" fill="none" stroke="#5b6b82" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="450.0,596.0 446.6,588.0 453.4,588.0" fill="#5b6b82"/>
+<polyline points="330.0,638.0 280.0,638.2" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="280.0,638.2 288.0,634.8 288.0,641.5" fill="#c0392b"/>
+<rect x="302.8" y="618.6" width="18.4" height="13" rx="2.5" fill="#ffffff" fill-opacity="0.94"/>
+<text x="312.0" y="628.5" font-family="DejaVu Sans" font-size="9.4" fill="#c0392b" font-weight="normal" text-anchor="middle">no</text>
+<polyline points="450.0,680.0 450.0,710.0" fill="none" stroke="#12a38f" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="450.0,710.0 446.6,702.0 453.4,702.0" fill="#12a38f"/>
+<rect x="450.2" y="682.6" width="23.6" height="13" rx="2.5" fill="#ffffff" fill-opacity="0.94"/>
+<text x="462.0" y="692.5" font-family="DejaVu Sans" font-size="9.4" fill="#12a38f" font-weight="normal" text-anchor="middle">yes</text>
+<polyline points="450.0,766.0 450.0,792.0" fill="none" stroke="#5b6b82" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="450.0,792.0 446.6,784.0 453.4,784.0" fill="#5b6b82"/>
+<polyline points="450.0,836.0 450.0,862.0" fill="none" stroke="#5b6b82" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="450.0,862.0 446.6,854.0 453.4,854.0" fill="#5b6b82"/>
+<polyline points="450.0,906.0 450.0,932.0" fill="none" stroke="#5b6b82" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="450.0,932.0 446.6,924.0 453.4,924.0" fill="#5b6b82"/>
+<rect x="16" y="950" width="868" height="50" rx="4" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1"/>
+<text x="26.0" y="964.0" font-family="DejaVu Sans" font-size="7.6" fill="#5b6b82" font-weight="bold" text-anchor="start" letter-spacing="1.4">LEGEND</text>
+<circle cx="36.0" cy="973" r="4" fill="#0f2a4a"/>
+<text x="50.0" y="977.4" font-family="DejaVu Sans" font-size="9.2" fill="#17263c" font-weight="normal" text-anchor="start">start</text>
+<rect x="28.0" y="982" width="16" height="10" rx="3" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.1"/>
+<text x="50.0" y="991.4" font-family="DejaVu Sans" font-size="9.2" fill="#17263c" font-weight="normal" text-anchor="start">step</text>
+<polygon points="248.0,968 256.0,973 248.0,978 240.0,973" fill="#fff2e0" stroke="#f08a24" stroke-width="1.1"/>
+<text x="262.0" y="977.4" font-family="DejaVu Sans" font-size="9.2" fill="#17263c" font-weight="normal" text-anchor="start">decision</text>
+<rect x="240.0" y="982" width="16" height="10" rx="2" fill="#fbe9e7" stroke="#c0392b" stroke-width="1.1"/>
+<text x="262.0" y="991.4" font-family="DejaVu Sans" font-size="9.2" fill="#17263c" font-weight="normal" text-anchor="start">stop path</text>
+<circle cx="460.0" cy="973" r="4.5" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.3"/>
+<circle cx="460.0" cy="973" r="2.2" fill="#0f2a4a"/>
+<text x="474.0" y="977.4" font-family="DejaVu Sans" font-size="9.2" fill="#17263c" font-weight="normal" text-anchor="start">end</text>
+<line x1="452.0" y1="987" x2="465.0" y2="987" stroke="#5b6b82" stroke-width="1.3"/>
+<polygon points="468.0,987 463.0,984 463.0,990" fill="#5b6b82"/>
+<text x="474.0" y="991.4" font-family="DejaVu Sans" font-size="9.2" fill="#17263c" font-weight="normal" text-anchor="start">control flow</text>
+</svg>
