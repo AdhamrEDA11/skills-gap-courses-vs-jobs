@@ -28,17 +28,17 @@ Each source has one table. A row names the field in the source response, the col
 
 ## 2. Sources at a glance
 
-| Source | Kind | Endpoint used | Raw records | Rows loaded | Key field |
-|---|---|---|---|---|---|
-| MIT Learn (OCW) | course | `api.learn.mit.edu/api/v1/learning_resources` | 12,640 | 2,781 | `id` |
-| MITx Online | course | `api.mitxonline.mit.edu/api/v2/courses` | 478 | 478 | `id` |
-| Microsoft Learn catalog | course | `learn.microsoft.com/api/catalog/` | 4,637 | 4,637 | `uid` |
+| Source | Kind | Endpoint used | Key field |
+|---|---|---|---|
+| MIT Learn (OCW) | course | `api.learn.mit.edu/api/v1/learning_resources` | `id` |
+| MITx Online | course | `api.mitxonline.mit.edu/api/v2/courses` | `id` |
+| Microsoft Learn catalog | course | `learn.microsoft.com/api/catalog/` | `uid` |
 | freeCodeCamp | course | raw curriculum files in the repository | 783 blocks | 101 | superblock name |
-| Himalayas | job | `himalayas.app/jobs/api` and `/api/search` | 7,800 | 5,557 | `guid` |
-| Arbeitnow | job | `arbeitnow.com/api/job-board-api` | 5,996 | 5,485 | `slug` |
-| Jobicy | job | `jobicy.com/api/v2/remote-jobs` | 500 | 499 | `id` |
-| Remote OK | job | `remoteok.com/api` | 100 | 99 | `id` |
-| Remotive | job | `remotive.com/api/remote-jobs` | 16 | 16 | `id` |
+| Himalayas | job | `himalayas.app/jobs/api` and `/api/search` | `guid` |
+| Arbeitnow | job | `arbeitnow.com/api/job-board-api` | `slug` |
+| Jobicy | job | `jobicy.com/api/v2/remote-jobs` | `id` |
+| Remote OK | job | `remoteok.com/api` | `id` |
+| Remotive | job | `remotive.com/api/remote-jobs` | `id` |
 
 Raw records are what the source returned, counted before cleaning. Rows loaded are what reached the staging table after the rules in this document. The difference is explained per source in section 4.
 
@@ -184,7 +184,7 @@ Raw records are what the source returned, counted before cleaning. Rows loaded a
 | `tags[]` | `tags` | Joined with a semicolon |
 | `description` | `description` | `txt()` |
 | `url` | `source_url` | Copied |
-| First element of the response | dropped | It is the API's legal notice, not a posting, which is why 100 records become 99 rows |
+| First element of the response | dropped | It is the API's legal notice, not a posting, which is why the response has one record more than the rows loaded |
 
 ### Remotive
 
@@ -208,28 +208,28 @@ Raw records are what the source returned, counted before cleaning. Rows loaded a
 |---|---|---|
 | `role_family` | `stg_job` | Data role by title first, then the source's own label (Himalayas parent category, Jobicy industry, Remotive category), then title patterns, then tag patterns, else `Other / unclassified` |
 | `family_rule` | `stg_job` | Which of those steps decided the family: `title:data_role`, `source_label`, `title_pattern`, `tag_pattern` or `none` |
-| `data_role`, `is_data_job` | `stg_job` | Five data titles matched by pattern before family classification; 635 postings in the last run |
-| `in_unfiltered_feed` | `stg_job` | 1 for Arbeitnow, Jobicy and Remote OK, and for Himalayas and Remotive rows seen in their unfiltered feeds; 7,343 staging rows, 6,767 after duplicates |
-| `is_duplicate` | `stg_job` | 1 when company plus title, reduced to letters and digits, was already seen; the surviving row is the one from the higher-priority source: Himalayas, Jobicy, Remotive, Remote OK, Arbeitnow. 830 rows |
-| `is_active` | `stg_job` | 0 when `expires_at` is in the past; 0 rows in the last run, which is why the current count equals staging minus duplicates |
+| `data_role`, `is_data_job` | `stg_job` | Five data titles matched by pattern before family classification |
+| `in_unfiltered_feed` | `stg_job` | 1 for Arbeitnow, Jobicy and Remote OK, and for Himalayas and Remotive rows seen in their unfiltered feeds |
+| `is_duplicate` | `stg_job` | 1 when company plus title, reduced to letters and digits, was already seen; the surviving row is the one from the higher-priority source: Himalayas, Jobicy, Remotive, Remote OK, Arbeitnow. |
+| `is_active` | `stg_job` | 0 when `expires_at` is in the past; the current count is staging minus duplicates and expired rows |
 | `region_group` | `stg_job` | Europe, North America, Europe + North America, Worldwide or Other / mixed, from the source's location values |
 | `collected_at` | both staging tables | The run date |
 | `run_date` | `pipeline_run`, `fact_daily_snapshot`, `gate_results` | The run date, so every figure is dated |
 
 ## 6. What was dropped, and why
 
-| Source | Records in | Rows out | Dropped | Reason |
-|---|---|---|---|---|
-| MIT Learn (OCW) | 12,640 | 2,781 | 9,859 | Resources that are not courses (videos, documents) and courses that are not free |
-| freeCodeCamp | 783 blocks | 101 | 682 | The structure files carry no per-block title; one course is made per superblock, and blocks become the block count |
-| Himalayas | 7,800 | 5,557 | 2,243 | The same posting returned by several family queries; the staging key keeps one row |
-| Arbeitnow | 5,996 | 5,485 | 511 | The same posting on more than one page |
-| Jobicy | 500 | 499 | 1 | One record without a usable id |
-| Remote OK | 100 | 99 | 1 | The legal notice at the head of the response |
-| Remotive | 16 | 16 | 0 | Nothing dropped |
-| Any source | 11,656 job rows | 10,826 current | 830 | Duplicate company and title across sources |
+| Source | What is dropped | Reason |
+|---|---|---|
+| MIT Learn (OCW) | Resources that are not courses (videos, documents) and courses that are not free | Only free courses are in scope |
+| freeCodeCamp | Blocks collapse into one course per superblock | The structure files carry no per-block title; one course is made per superblock, and blocks become the block count |
+| Himalayas | The same posting returned by several family queries | The staging key keeps one row |
+| Arbeitnow | The same posting on more than one page | The staging key keeps one row |
+| Jobicy | A record without a usable id | No key, no row |
+| Remote OK | The legal notice at the head of the response | It is the API's notice, not a posting |
+| Remotive | Nothing is normally dropped | The free feed is small |
+| Any source | Duplicate company and title across sources | The higher-priority source survives |
 
-Empty titles are counted separately by gate R1 and were 0 in the last run. A row is never dropped silently: each of these counts is visible in `pipeline_run` or in the gate results, and the gate that would catch an unexpected drop is G1 for rows loaded and R1 for empty titles.
+Empty titles are counted separately by gate R1 and are expected to be none. A row is never dropped silently: each of these counts is visible in `pipeline_run` or in the gate results, and the gate that would catch an unexpected drop is G1 for rows loaded and R1 for empty titles.
 
 ## 7. What is not carried through
 

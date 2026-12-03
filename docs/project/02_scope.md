@@ -16,13 +16,13 @@
 
 | Area | Covered | Where it lives |
 |---|---|---|
-| Job postings from public APIs | 5 sources, 10,826 current postings in the last run | `notebooks/01_collect.ipynb`, `stg_job`, `v_job_current` |
-| Free course metadata from public catalogs | 4 sources, 7,997 courses | `stg_course` |
-| One skill dictionary for both sides | 181 skills, 173 hard and 8 soft, with alias patterns | `reference/skill_dictionary.csv`, `dim_skill` |
-| Role family classification | 15 families, 70 rules, per-source labels first then title and tag patterns | `reference/role_families.csv`, `stg_job.role_family` |
+| Job postings from public APIs | Five sources, current postings only | `notebooks/01_collect.ipynb`, `stg_job`, `v_job_current` |
+| Free course metadata from public catalogs | Four sources | `stg_course` |
+| One skill dictionary for both sides | Hard and soft skills with alias patterns | `reference/skill_dictionary.csv`, `dim_skill` |
+| Role family classification | Fifteen families, rules held as data, per-source labels first then title and tag patterns | `reference/role_families.csv`, `stg_job.role_family` |
 | Demand and supply measures | Demand share, supply share, gap index, thin coverage, per skill and per family | `mart_skill_gap`, `mart_family_skill_gap` |
-| Learning paths | Up to 12 courses per family, ranked by new skills added | `fact_family_path`, 42 rows in the last run |
-| Quality control | 46 gate checks that stop a run before publication | `notebooks/04_quality_gates.ipynb`, `gate_results` |
+| Learning paths | Up to 12 courses per family, ranked by new skills added | `fact_family_path` |
+| Quality control | Gate checks that stop a run before publication | `notebooks/04_quality_gates.ipynb`, `gate_results` |
 | Publication | 7 dashboard pages plus a sources page, the PDFs, the Power BI exports | `site/`, `docs/pdf/`, `data/exports/` |
 | Automation | Daily collection, tests, PDF build, commit, deploy | `.github/workflows/daily.yml`, `docs.yml`, `pages.yml` |
 
@@ -56,7 +56,7 @@ Four rules decide the edge cases, and each one is enforced somewhere rather than
 
 | Decision taken | Alternative | Why this way |
 |---|---|---|
-| Hiring volume per family read only from unfiltered feeds (6,767 postings) | Count all postings per family | Family-targeted queries are stratified by design, so their counts are not proportional; using them would overstate the families with more queries |
+| Hiring volume per family read only from unfiltered feeds | Count all postings per family | Family-targeted queries are stratified by design, so their counts are not proportional; using them would overstate the families with more queries |
 | Family-targeted queries kept, but only for skills | Drop them | They widen skill vocabulary at little cost, and skills are shares within a family, which the stratification does not distort |
 | Duplicates collapsed by company plus title | Keep every posting | The same role on two sites would otherwise double-count demand |
 | Expired postings kept in staging, excluded from current | Delete them | History and the daily snapshot need them; `is_active` and `v_job_current` do the filtering |

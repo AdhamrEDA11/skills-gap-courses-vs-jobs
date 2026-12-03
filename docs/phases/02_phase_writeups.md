@@ -19,7 +19,7 @@
 
 ## 1. Phase 0: source probes
 
-Live requests to every candidate and its terms page on 2 Dec 2026. The result is in the source register (document 3). Of the 10 requested catalogs, 6 were blocked or unusable and 1 is conditional; nothing was bypassed.
+Live requests to every candidate and its terms page. The result is in the source register (document 3). Several catalogs were blocked or unusable and one is conditional; nothing was bypassed.
 
 ## 2. Phase 2: collect
 
@@ -27,8 +27,8 @@ Live requests to every candidate and its terms page on 2 Dec 2026. The result is
 
 - One function per source, 1.5 to 2 s between requests, resumable (a URL already stored today is not fetched again).
 - Raw JSON is stored verbatim in `data/raw.db` with the URL and fetch time, and a `pull_log` row per run.
-- Himalayas is read two ways: the unfiltered feed (hiring volume) and 55 family queries of 6 pages each (skills only).
-- Remotive is called once a day and returns 16 jobs (the free cap).
+- Himalayas is read two ways: the unfiltered feed (hiring volume) and family queries of several pages each (skills only).
+- Remotive is called once a day and returns a small free feed.
 
 ## 3. Phase 3: clean and load
 
@@ -42,15 +42,15 @@ Live requests to every candidate and its terms page on 2 Dec 2026. The result is
 
 **Notebook:** `notebooks/03_skills.ipynb`.
 
-- The dictionary has 181 skills: a curated base (the 67 data skills of the first version plus market skills for each family) and mined terms.
-- Mining is pattern extraction ("experience with ...", "knowledge of ...") over all current descriptions. Terms with 12 or more postings that the dictionary does not cover are listed, and each decision (add or reject) is stored in `reference/mined_skill_review.csv`.
+- The dictionary holds a curated base (the data skills of the first version plus market skills for each family) and mined terms.
+- Mining is pattern extraction ("experience with ...", "knowledge of ...") over all current descriptions. Terms with enough postings that the dictionary does not cover are listed, and each decision (add or reject) is stored in `reference/mined_skill_review.csv`.
 - Aliases of ambiguous skills were tightened after printing the strings that matched. For example, Reporting no longer matches a bare "KPI", Partnerships no longer matches "business development", and Tax no longer matches payroll.
 
 ## 5. Phase 5: quality gates
 
 **Notebook:** `notebooks/04_quality_gates.ipynb`.
 
-Gates G1 to G9 and R1 write to `gate_results`. Any failure raises, so the daily run stops before the site is rebuilt or committed. The list is in document 5; the last run is in document 9.
+Gates G1 to G9 and R1 write to `gate_results`. Any failure raises, so the daily run stops before the site is rebuilt or committed. The list is in document 5; what each gate covers is in document 9.
 
 ## 6. Phase 6: marts
 

@@ -30,7 +30,7 @@ PARTS=[
   ['analysis-design/01_system_concept.md','analysis-design/02_target_question.md','analysis-design/03_source_register.md',
    'analysis-design/04_dashboard_pages.md','analysis-design/05_architecture.md','analysis-design/06_data_model.md']),
  ('Build phases','#12a38f',
-  'The phases in order, what each one did and how it was checked, and the result of every gate in the last run.',
+  'The phases in order, what each one did and how it was checked, and what each quality gate covers.',
   ['phases/01_phase_plan.md','phases/02_phase_writeups.md','phases/03_quality_gate_results.md']),
  ('Reference','#7b4fc9',
   'Every table and view of the warehouse, generated from the live database.',
@@ -140,18 +140,18 @@ def donut(size=88):
                    f'transform="rotate(-90 {cx} {cy})"/>')
         off+=dash
     out.append(f'<text x="{cx}" y="{cy-1}" text-anchor="middle" font-family="DejaVu Sans" font-size="11" '
-               f'font-weight="bold" fill="#0f2a4a">{FIG["postings"]:,}</text>')
+               f'font-weight="bold" fill="#0f2a4a">{len(fam)}</text>')
     out.append(f'<text x="{cx}" y="{cy+5.6}" text-anchor="middle" font-family="DejaVu Sans" font-size="3.2" '
-               'fill="#5b6b82" letter-spacing="0.5">CURRENT POSTINGS</text>')
+               'fill="#5b6b82" letter-spacing="0.5">ROLE FAMILIES</text>')
     out.append('</svg>')
     return ''.join(out)
 
 FRONT_CSS="""
-@page coverL{margin:0;background:#f6f8fb;
+@page coverL{margin:0;background:#0f2a4a;
   @top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
 @page dash{margin:0;background:#fff;
   @top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
-.cv{page:coverL;position:relative;width:210mm;height:297mm;background:#f6f8fb;color:#0f2a4a;
+.cv{page:coverL;position:relative;width:210mm;height:297mm;background:#0f2a4a;color:#0f2a4a;
   overflow:hidden;break-after:page;font-family:'DejaVu Sans'}
 .cv .cvrule{position:absolute;left:18mm;top:16mm;right:18mm;border-top:.6pt solid #0f2a4a}
 .cv .cvkick{position:absolute;left:18mm;top:18.5mm;font-size:7pt;letter-spacing:.26em;text-transform:uppercase;
@@ -194,7 +194,7 @@ FRONT_CSS="""
 .db .dbk span{display:block;font-size:6.9pt;letter-spacing:.13em;text-transform:uppercase;color:#5b6b82;margin-top:1.6mm}
 .db .dbk i{display:block;font-style:normal;font-size:7.6pt;color:#4a5d75;margin-top:1mm}
 .db .dbfig{margin-top:7mm;text-align:center}
-.db .dbfig img{width:162mm}
+.db .dbfig img{width:180mm}
 .db .dbf{width:100%;border-collapse:collapse;margin-top:6mm;border-top:.5pt solid #c9d4e5}
 .db .dbf td{width:33.33%;vertical-align:top;padding:3.4mm 6mm 0 0}
 .db .dbf b{font-size:15pt;color:#1f6fd1}
@@ -204,26 +204,70 @@ FRONT_CSS="""
 .db .dbfoot i{font-style:normal;float:right}
 """
 
+def cover_svg():
+    """Full-bleed cover artwork. Bars are schematic (demand against supply), carry no figures or labels."""
+    W,H=210,297
+    o=[f'<svg width="{W}mm" height="{H}mm" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans">',
+       '<defs>'
+       '<linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#0a1c36"/><stop offset="0.55" stop-color="#0f2a4a"/><stop offset="1" stop-color="#0b2a44"/></linearGradient>'
+       '<linearGradient id="dem" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f6fd1"/><stop offset="1" stop-color="#5aa2f0"/></linearGradient>'
+       '<linearGradient id="sup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#12a38f"/><stop offset="1" stop-color="#46d0b8"/></linearGradient>'
+       '<linearGradient id="gap" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f08a24" stop-opacity=".95"/><stop offset="1" stop-color="#f08a24" stop-opacity=".25"/></linearGradient>'
+       '<linearGradient id="gt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5aa2f0"/><stop offset="1" stop-color="#46d0b8"/></linearGradient>'
+       '</defs>',
+       f'<rect width="{W}" height="{H}" fill="url(#bg)"/>']
+    # dot grid
+    for gy in range(10,H,10):
+        for gx in range(10,W,10):
+            o.append(f'<circle cx="{gx}" cy="{gy}" r=".28" fill="#6f8fb8" fill-opacity=".28"/>')
+    # soft glows
+    o.append('<circle cx="178" cy="60" r="70" fill="#1f6fd1" fill-opacity=".10"/><circle cx="30" cy="262" r="80" fill="#12a38f" fill-opacity=".09"/>')
+    # header
+    o.append('<rect x="18" y="17" width="174" height=".35" fill="#c3d6ea" fill-opacity=".7"/>')
+    o.append('<text x="18" y="23.5" font-size="2.6" letter-spacing=".7" fill="#9fb6d3" font-weight="bold">DATA ANALYSIS  ·  ADHAM REDA</text>')
+    # title
+    o.append('<text x="16" y="62" font-family="DejaVu Serif" font-size="30" font-weight="bold" fill="#ffffff" letter-spacing="-.8">Skills</text>')
+    o.append('<text x="16" y="90" font-family="DejaVu Serif" font-size="30" font-weight="bold" fill="#46d0b8" letter-spacing="-.8">Gap</text>')
+    o.append('<rect x="18" y="99" width="22" height="1.3" fill="#f08a24"/>')
+    o.append('<text x="18" y="112" font-family="DejaVu Serif" font-size="10.5" font-weight="bold" fill="#ffffff">Courses vs Jobs</text>')
+    o.append('<text x="18" y="120" font-size="3.3" fill="#b7cbe4">What the market asks for, measured against what free courses teach.</text>')
+    # schematic bars: demand (from real family shares, unlabeled) vs supply (schematic)
+    fam=[v for _n,v in FIG['families'] if v][:9]
+    mx=max(fam) or 1
+    x0=18; y0=140; rh=11.4; wmax=150
+    sup=[.10,.34,.18,.46,.12,.28,.08,.22,.14]
+    for i,v in enumerate(fam):
+        y=y0+i*rh
+        dw=max(40,wmax*(.40+.60*v/mx)); sw=wmax*sup[i%len(sup)]
+        o.append(f'<rect x="{x0}" y="{y}" width="{dw:.1f}" height="3.4" rx="1.7" fill="#3f8fe6"/>')
+        o.append(f'<rect x="{x0}" y="{y+4.4}" width="{sw:.1f}" height="3.4" rx="1.7" fill="#22b8a2"/>')
+        if dw>sw+4:
+            o.append(f'<rect x="{x0+sw+1.2:.1f}" y="{y+4.4}" width="{dw-sw-1.2:.1f}" height="3.4" rx="1.7" fill="#f08a24" fill-opacity=".75"/>')
+    ye=y0+len(fam)*rh
+    # legend
+    ly=ye+3
+    o.append(f'<rect x="18" y="{ly}" width="6" height="2.2" rx="1.1" fill="#3f8fe6"/><text x="26" y="{ly+2}" font-size="2.7" fill="#c3d6ea">What jobs ask for</text>')
+    o.append(f'<rect x="64" y="{ly}" width="6" height="2.2" rx="1.1" fill="#22b8a2"/><text x="72" y="{ly+2}" font-size="2.7" fill="#c3d6ea">What free courses teach</text>')
+    o.append(f'<rect x="120" y="{ly}" width="6" height="2.2" rx="1.1" fill="#f08a24"/><text x="128" y="{ly+2}" font-size="2.7" fill="#c3d6ea">The gap</text>')
+    o.append(f'<text x="18" y="{ly+8}" font-size="2.2" fill="#7f97b8">Schematic: demand against supply for the largest families, not to scale.</text>')
+    # pipeline strip
+    py=262; steps=['Job APIs','Course catalogs','Warehouse','Quality gates','Dashboard']
+    sw_=30; gp=6
+    for i,s in enumerate(steps):
+        x=18+i*(sw_+gp)
+        o.append(f'<rect x="{x}" y="{py}" width="{sw_}" height="9" rx="1.6" fill="#ffffff" fill-opacity=".07" stroke="#6f8fb8" stroke-opacity=".6" stroke-width=".25"/>')
+        o.append(f'<text x="{x+sw_/2}" y="{py+5.6}" font-size="2.7" fill="#e6eef8" text-anchor="middle" font-weight="bold">{s}</text>')
+        if i<len(steps)-1:
+            o.append(f'<path d="M{x+sw_+1} {py+4.5} h{gp-2.4}" stroke="#f08a24" stroke-width=".4"/><path d="M{x+sw_+gp-1.8} {py+3.2} l1.4 1.3 l-1.4 1.3" fill="none" stroke="#f08a24" stroke-width=".4"/>')
+    o.append(f'<text x="18" y="278" font-size="2.7" fill="#b7cbe4">One pipeline, run daily, with every fact traced to its source.</text>')
+    o.append('<rect x="18" y="283" width="174" height=".3" fill="#6f8fb8" fill-opacity=".7"/>')
+    o.append('<text x="18" y="288" font-size="2.5" fill="#9fb6d3">adhamreda11.github.io/skills-gap-courses-vs-jobs</text>')
+    o.append('<text x="192" y="288" font-size="2.5" fill="#5aa2f0" text-anchor="end">github.com/AdhamrEDA11/skills-gap-courses-vs-jobs</text>')
+    o.append('</svg>')
+    return ''.join(o)
+
 def cover():
-    f=FIG
-    facts=(f'<div><b>{f["postings"]:,}</b><span>postings</span></div>'
-           f'<div><b>{f["courses"]:,}</b><span>courses</span></div>'
-           f'<div><b>{f["skills"]}</b><span>skills</span></div>'
-           f'<div><b>{f["gates_passed"]} of {f["gates"]}</b><span>gates passed</span></div>')
-    return ('<section class="cv"><div class="cvrule"></div>'
-            '<div class="cvkick">Data analysis &middot; Adham Reda</div>'
-            '<h1 class="cvt"><span>Skills</span><span class="cvg">Gap</span></h1>'
-            '<div class="cvband"><b>Courses vs Jobs</b><p>What the market asks for, measured against what free '
-            f'courses teach. {f["postings"]:,} postings and {f["courses"]:,} courses, joined through one dictionary of '
-            f'{f["skills"]} skills.</p></div>'
-            f'<div class="cvfacts">{facts}</div>'
-            '<p class="cvclose">The gap is not a shortage of courses. It is a mismatch: the skills named most often '
-            'are the ones taught least.</p>'
-            f'<div class="cvdonut">{donut()}</div>'
-            f'<p class="cvcap">The market in {word(len(f["families"]))} role families. Each arc is one family&#39;s share of '
-            'current postings; the four largest take half of it.</p>'
-            '<div class="cvfoot">adhamreda11.github.io/skills-gap-courses-vs-jobs'
-            '<i>github.com/AdhamrEDA11/skills-gap-courses-vs-jobs</i></div></section>')
+    return f'<section class="cv">{cover_svg()}</section>'
 
 def dashboard():
     f=FIG; fam=f['families']
@@ -233,26 +277,16 @@ def dashboard():
             '<div class="dbkick">Skills gap: courses vs jobs &middot; project summary</div>'
             '<h1 class="dbh1">What the market asks for, against what free courses teach<span>.</span></h1>'
             '<p class="dblede">One pipeline, run daily: five job APIs and four free catalogs, cleaned into a warehouse, '
-            f'matched through one dictionary of {f["skills"]} skills, checked by {f["gates"]} gates, and published as a site '
+            f'matched through one skill dictionary, checked by quality gates, and published as a site '
             'and a document set where every number keeps its source and URL.</p></div>'
-            '<table class="dbk"><tr>'
-            f'<td><b>{f["postings"]:,}</b><span>current postings</span><i>5 public job APIs</i></td>'
-            f'<td><b>{f["courses"]:,}</b><span>free courses</span><i>4 public catalogs</i></td>'
-            f'<td><b>{f["skills"]}</b><span>skills, one dictionary</span><i>{f["hard"]} hard, {f["soft"]} soft</i></td>'
-            f'<td><b>{f["gates_passed"]} of {f["gates"]}</b><span>gates, all passed</span><i>a failure stops the run</i></td>'
-            '</tr></table>'
             '<div class="dbfig"><img src="analysis-design/diagrams/02-dfd-level-1.png" '
             'alt="Data flow diagram, level 1: six processes, the stores each one writes, and the flows between them"></div>'
             '<table class="dbf"><tr>'
-            f'<td><b>{pct(f["comm_jobs"],f["postings"])}</b><p>of postings name Communication; '
-            f'{f["comm_courses"]} of {f["courses"]:,} courses teach it.</p></td>'
-            f'<td><b>{100-100*unclass/f["postings"]:.1f}%</b><p>of postings sit inside the {word(len(fam))} role families; '
-            f'{pct(unclass,f["postings"],2)} stay unclassified.</p></td>'
-            f'<td><b>{pct(top4,f["postings"])}</b><p>of postings sit in the four largest families; the other '
-            f'{word(len(fam)-4)} share the rest.</p></td>'
+            '<td><b>Communication</b><p>is named in a large share of postings and taught by very few courses.</p></td>'
+            f'<td><b>{word(len(fam)).capitalize()} families</b><p>hold nearly every posting; a small share stays unclassified.</p></td>'
+            '<td><b>Concentrated</b><p>demand: the largest families carry most of the postings and the rest share what is left.</p></td>'
             '</tr></table>'
-            f'<div class="dbfoot">Run of {f["run_date"]} &middot; {f["postings"]:,} postings, {f["courses"]:,} courses, '
-            f'{f["skills"]} skills, {f["gates_passed"]} of {f["gates"]} gates passed'
+            f'<div class="dbfoot">Skills gap: courses vs jobs &middot; project summary'
             '<i>adhamreda11.github.io/skills-gap-courses-vs-jobs</i></div></section>')
 
 def divider(i,label,color,desc,keys,first,last):

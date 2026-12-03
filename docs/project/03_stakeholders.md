@@ -29,8 +29,8 @@
 |---|---|---|
 | Learner | A prediction of whether they will get hired | No outcome data exists for these catalogs or postings |
 | Learner | A course ranking by quality | The catalogs publish no completion or rating data that covers more than a fraction of rows |
-| Instructor | A claim that a skill is untaught anywhere | The measurement covers 7,997 free courses in 4 catalogs, not the whole market |
-| Analyst | A market-wide hiring count | 5 sources, remote-first and European-weighted, 10,826 current postings |
+| Instructor | A claim that a skill is untaught anywhere | The measurement covers the free courses of four catalogs, not the whole market |
+| Analyst | A market-wide hiring count | Five sources, remote-first and European-weighted |
 | Analyst | Salary benchmarks in one currency | No conversion is applied, by rule |
 | Reviewer | A polished dashboard on live data | The dashboard is a set of DAX measures and a build guide; the site is the rendered view |
 | Operator | A guarantee of daily freshness | Sources can refuse or rate-limit; the run records what happened per source and a gate stops publication on failure |

@@ -16,7 +16,7 @@
 
 ## 1. Summary
 
-Checked on 2 Dec 2026 from live requests and the sources' own terms. **Allowed** means a public API or open license, or a page whose robots rules and terms permit it, used politely. Nothing here bypasses a bot challenge, a login or a key gate.
+Checked from live requests and the sources' own terms. **Allowed** means a public API or open license, or a page whose robots rules and terms permit it, used politely. Nothing here bypasses a bot challenge, a login or a key gate.
 
 | Kind | Allowed | Conditional or needs a key | Blocked or skipped |
 |---|---|---|---|
@@ -47,11 +47,11 @@ Checked on 2 Dec 2026 from live requests and the sources' own terms. **Allowed**
 
 | Source | Access found | Terms | Decision |
 |---|---|---|---|
-| Himalayas, `himalayas.app/jobs/api` | Public JSON, no key; categories, seniority, salary; about 119.6k jobs in total | Use the application link, show a source link, own sites only, do not pass to other job boards, remove expired jobs | **Allowed** |
-| Remotive, `remotive.com/api/remote-jobs` | Public JSON; the free feed returns 16 jobs, delayed 24 h | Attribute and link back, no re-posting, max 4 calls a day | **Allowed** at 1 call a day |
+| Himalayas, `himalayas.app/jobs/api` | Public JSON, no key; categories, seniority, salary | Use the application link, show a source link, own sites only, do not pass to other job boards, remove expired jobs | **Allowed** |
+| Remotive, `remotive.com/api/remote-jobs` | Public JSON; the free feed is small and delayed | Attribute and link back, no re-posting, capped calls per day | **Allowed** at one call a day |
 | Arbeitnow, `arbeitnow.com/api/job-board-api` | Public JSON, 300 per page | Free, credit appreciated, "do not abuse" | **Allowed** (Germany and Europe bias) |
 | Jobicy, `jobicy.com/api/v2/remote-jobs` | Public JSON, cursor pagination | Credit Jobicy with a direct link | **Allowed** |
-| Remote OK, `remoteok.com/api` | Public JSON, about 100 jobs | Link back, mention Remote OK, no logo use | **Allowed** (small, daily) |
+| Remote OK, `remoteok.com/api` | Public JSON, a small feed | Link back, mention Remote OK, no logo use | **Allowed** (small, daily) |
 | Adzuna, `developer.adzuna.com` | Needs a free app id and key | Developer terms | **Needs a key**, held until one is registered |
 | USAJobs | Needs a key, US federal jobs only | Key gate | **Skipped** (low relevance) |
 | The Muse | Cloudflare challenge on automated requests | Challenge page | **Blocked** |
@@ -69,7 +69,7 @@ Checked on 2 Dec 2026 from live requests and the sources' own terms. **Allowed**
 | Read | Endpoint | Used for |
 |---|---|---|
 | Unfiltered feed | `himalayas.app/jobs/api?limit=20&offset=N` | Hiring volume per role family |
-| Family queries | `himalayas.app/jobs/api/search?q=...&page=N` (55 queries, 6 pages each) | Skill extraction only, never hiring volume |
+| Family queries | `himalayas.app/jobs/api/search?q=...&page=N` (several queries, several pages each) | Skill extraction only, never hiring volume |
 
 ## 6. Not used
 

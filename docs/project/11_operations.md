@@ -53,15 +53,15 @@ The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint al
 | Every source reported | `select source, status, requests, records_raw, records_clean from pipeline_run where run_date = '<date>'` | One row per source, status ok, requests above zero |
 | Every gate passed | `select gate, scope, passed, detail from gate_results where passed = 0` | No rows |
 | The counts moved for a reason | `select count(*) from v_job_current` compared with the previous day | A change explained by a source, not by a rule change |
-| The history has one block per day | `select run_date, count(*) from fact_daily_snapshot group by 1` | 181 skills per day, one row each |
+| The history has one block per day | `select run_date, count(*) from fact_daily_snapshot group by 1` | One row per skill per day |
 
 ## 5. Failures and recovery
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
 | A source returns zero rows | API changed, or the endpoint is refusing | Read `pipeline_run.note`; check the source register for its terms; do not raise the request rate |
-| A run stops at gate G6 | Skill hit rate below 50% for one source | Inspect the source's description field; a markup change usually empties it |
-| A run stops at gate G7 | More than 25% of postings unclassified | A source changed its category labels; add a rule to `reference/role_families.csv` |
+| A run stops at gate G6 | Skill hit rate below the threshold for one source | Inspect the source's description field; a markup change usually empties it |
+| A run stops at gate G7 | Unclassified share above the threshold | A source changed its category labels; add a rule to `reference/role_families.csv` |
 | A run stops at gate G8 | Rows without source name or URL | A collector stopped writing the URL field; fix the collector, do not patch the rows |
 | The site shows an old date | Stage 6 did not finish, or the run was skipped by the guard | Rerun with `FORCE_REFRESH=1` after the cause is fixed |
 | A PDF is missing | `docs.yml` failed | Run `python pipeline/build_docs.py --force` and read the error; the check fails when a document produces no pages |

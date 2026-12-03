@@ -68,7 +68,7 @@ The raw, clean and warehouse pattern, applied to the whole job market. Each stag
 
 ## 5. Quality gates
 
-Any failed gate raises an error, so the daily run stops before the site is rebuilt or committed. The result of the last run is in the quality gate report (document 9).
+Any failed gate raises an error, so the daily run stops before the site is rebuilt or committed. What each gate covers is in the quality gate report (document 9).
 
 | Gate | Checks |
 |---|---|
@@ -88,7 +88,7 @@ Any failed gate raises an error, so the daily run stops before the site is rebui
 
 | Part | Behaviour |
 |---|---|
-| `daily.yml` | Runs at 01:17 UTC with fallbacks at 05:47 and 13:07 UTC, on manual dispatch and on a `repository_dispatch` event. Installs requirements, runs `pipeline/run.py`, runs the tests, builds the document PDFs, commits and calls `pages.yml`. |
+| `daily.yml` | Runs once a day with two fallback times, on manual dispatch and on a `repository_dispatch` event. Installs requirements, runs `pipeline/run.py`, runs the tests, builds the document PDFs, commits and calls `pages.yml`. |
 | Same-day guard | `pipeline/run.py` exits successfully before collecting when `data/history/skill_daily.csv` already has rows for today, so extra triggers do not refresh twice. `FORCE_REFRESH=1` overrides it. |
 | `pages.yml` | Builds and deploys `site/` to GitHub Pages. |
 | n8n (optional) | A visible external trigger that sends the dispatch event. GitHub's own schedule is the permanent driver. |

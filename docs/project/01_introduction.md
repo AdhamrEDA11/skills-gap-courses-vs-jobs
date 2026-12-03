@@ -9,7 +9,7 @@
 - [2. Why it matters](#2-why-it-matters)
 - [3. The objective](#3-the-objective)
 - [4. What the reader can do with it](#4-what-the-reader-can-do-with-it)
-- [5. The evidence base of the last run](#5-the-evidence-base-of-the-last-run)
+- [5. The evidence base of each run](#5-the-evidence-base-of-each-run)
 - [6. Who this is written for](#6-who-this-is-written-for)
 
 <!-- /toc -->
@@ -22,13 +22,13 @@ The question is narrow on purpose: **for each role family, which skills do posti
 
 ## 2. Why it matters
 
-The gap is not uniform, and a learner who assumes it is spends months in the wrong place. In the last run (2026-12-02) the warehouse holds 10,826 current postings and 7,997 free courses, joined through one dictionary of 181 skills. Three results show why the measurement is worth doing:
+The gap is not uniform, and a learner who assumes it is spends months in the wrong place. Each run, the warehouse holds the current postings and the free courses, joined through one skill dictionary. Three kinds of result show why the measurement is worth doing:
 
-| Finding | Number from the last run | What it means for a decision |
+| Finding | What it shows | What it means for a decision |
 |---|---|---|
-| Demand is concentrated in a few families | Software Development 1,795 postings, Sales & Business Development 1,264, Marketing & Content 1,192, Data & AI 1,064, out of 10,826 | A course catalog built for "tech" misses most of the market |
-| Supply is thinner than demand for the same skill | Communication is named in 2,554 postings (23.6% of current postings) and 41 of 7,997 courses (0.5%) | The most asked-for skills are the least taught |
-| Some families are nearly unserved | Healthcare: Clinical / Patient Care is named in 180 of 321 Healthcare postings (56.1%) and 12 of 7,997 courses (0.15%) | A gap index of 112 on the same scale that reaches 46 for the top skill overall |
+| Demand is concentrated in a few families | The largest families, led by software development, sales, marketing and data, hold most of the postings | A course catalog built for "tech" misses most of the market |
+| Supply is thinner than demand for the same skill | Communication is named in a large share of postings and taught by a very small share of courses | The most asked-for skills are the least taught |
+| Some families are nearly unserved | In healthcare, clinical and patient care is named in more than half of that family's postings and in almost no course | A gap index far above the one for the top skill overall |
 
 The third row also shows the limit: a large gap can mean the market wants it and the free catalogs do not teach it, or that the family is thinly sampled. The project keeps both readings available instead of collapsing them, which is why every table carries its posting count beside its share.
 
@@ -42,18 +42,18 @@ Stated as a test: after a run, a reader can open any number in any published tab
 
 The questions the site answers, one per dashboard page, are listed with the page and the mart that holds each in `02_target_question.md`, section 3. That table is the map from a question to the place it is answered, and it is kept there rather than repeated here.
 
-## 5. The evidence base of the last run
+## 5. The evidence base of each run
 
-| Input | Count | Where it comes from |
+| Input | What it is | Where it comes from |
 |---|---|---|
-| Job postings, current | 10,826 | Himalayas, Arbeitnow, Jobicy, Remote OK, Remotive public APIs |
-| Postings seen in an unfiltered feed | 6,767 | Himalayas most-recent feed and Remotive, used for hiring volume per family |
-| Free courses | 7,997 | MIT Learn (OCW), MITx Online, Microsoft Learn catalog, freeCodeCamp curriculum |
-| Skills in the dictionary | 181 (173 hard, 8 soft) | `reference/skill_dictionary.csv`, mined from the postings and reviewed by hand |
-| Role families | 15 | `reference/role_families.csv`, 70 rules |
-| Quality gates run | 46, all passed | `notebooks/04_quality_gates.ipynb`, results in `gate_results` |
+| Job postings, current | Postings left after duplicates and expiry are removed | Himalayas, Arbeitnow, Jobicy, Remote OK, Remotive public APIs |
+| Postings seen in an unfiltered feed | The subset used for hiring volume per family | Himalayas most-recent feed and Remotive |
+| Free courses | Every course the four catalogs list as free | MIT Learn (OCW), MITx Online, Microsoft Learn catalog, freeCodeCamp curriculum |
+| Skills in the dictionary | Hard skills and a few soft skills, flagged and hidden by default | `reference/skill_dictionary.csv`, mined from the postings and reviewed by hand |
+| Role families | Fifteen groups with classification rules held as data | `reference/role_families.csv` |
+| Quality gates | Every gate must pass before anything is published | `notebooks/04_quality_gates.ipynb`, results in `gate_results` |
 
-The run date is 2026-12-02. Posting dates in that run span 2026-11-02 to 2026-12-02. Any number in this document can be re-derived by running `python pipeline/run.py` and querying `data/warehouse.db`, which is rebuilt by every run and is not published, because the job APIs do not permit republishing postings.
+Every figure the pipeline publishes is dated by its run and can be re-derived by running `python pipeline/run.py` and querying `data/warehouse.db`, which is rebuilt by every run and is not published, because the job APIs do not permit republishing postings. This document states no run figures, because they change every day; the site and the exports carry them.
 
 ## 6. Who this is written for
 

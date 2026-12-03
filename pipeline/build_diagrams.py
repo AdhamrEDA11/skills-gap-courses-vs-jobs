@@ -269,11 +269,11 @@ def source_matrix():
     H=48+2*26+len(cats)*RH+22+len(jobs)*RH+56
     c=C(900,H)
     COL={"Allowed":GREEN,"Conditional":AMBER,"Needs a key":BLUE,"Skipped":MUTE,"Blocked":RED}
-    c.text(14,22,"19 sources probed: 9 allowed, 1 conditional, 1 needs a key, 1 skipped, 6 blocked",13.6,NAVY,"bold")
-    c.text(14,38,"Access found on 2 Dec 2026 from live requests and each source's own terms. Nothing bypasses a challenge, a login or a key gate.",10.4,MUTE)
+    c.text(14,22,"Every candidate source probed, with its access decision",13.6,NAVY,"bold")
+    c.text(14,38,"Access found from live requests and each source's own terms. Nothing bypasses a challenge, a login or a key gate.",10.4,MUTE)
     y=48
     def group(title,count,rows,y):
-        c.text(14,y+17,f"{title} ({count})",11.4,NAVY,"bold",ls="0.6")
+        c.text(14,y+17,f"{title}",11.4,NAVY,"bold",ls="0.6")
         c.line(14,y+24,886,y+24,LINE,1)
         y+=26
         for name,access,decision in rows:
@@ -542,7 +542,7 @@ def gate_flow():
     gates=[("G1","rows loaded",9),("G2","title and url",9),("G3","no duplicate key",9),
            ("G4","posted dates",1),("G5","salary bounds",1),("G6","skill hit rate",5),
            ("G7","role families",1),("G8","source links",9),("G9","dictionary",1),("R1","dropped rows",1)]
-    c.text(14,20,"46 checks on every run, in the order they execute. Every check must pass before anything downstream is written.",11.4,NAVY,"bold")
+    c.text(14,20,"Every check runs, in this order, on every run. Every check must pass before anything downstream is written.",11.4,NAVY,"bold")
     c.rect(14,36,120,34,fill=NAVY)
     c.text(74,58,"run starts",10.4,WHITE,"bold","middle")
     c.hline(134,166,53,NAVY,1.7)
@@ -552,7 +552,6 @@ def gate_flow():
         c.rect(x,y,cw,50,fill=WHITE,stroke=BLUE,sw=1.2,rx=4)
         c.text(x+10,y+18,g,11.4,NAVY,"bold")
         c.text(x+10,y+32,label,9.8,INK)
-        c.chip(x+cw-34,y+8,28,16,str(n),BLUE,size=9)
         if i<4:
             c.line(x+cw+1,y+25,x+cw+gap-1,y+25,MUTE,1.4)
             c.add(f'<polygon points="{x+cw+gap-5},{y+21.5} {x+cw+gap-5},{y+28.5} {x+cw+gap-1},{y+25}" fill="{MUTE}"/>')
@@ -563,20 +562,19 @@ def gate_flow():
         c.rect(x,y,cw,50,fill=WHITE,stroke=BLUE,sw=1.2,rx=4)
         c.text(x+10,y+18,g,11.4,NAVY,"bold")
         c.text(x+10,y+32,label,9.8,INK)
-        c.chip(x+cw-34,y+8,28,16,str(n),BLUE,size=9)
         if i<4:
             c.line(x-1,y+25,x-gap+1,y+25,MUTE,1.4)
             c.add(f'<polygon points="{x-gap+5},{y+21.5} {x-gap+5},{y+28.5} {x-gap+1},{y+25}" fill="{MUTE}"/>')
     c.line(238,168,238,190,NAVY,1.7)
     c.rect(14,190,310,46,fill=WHITE,stroke=NAVY,sw=1.6)
     c.text(169,210,"every check must pass",12,NAVY,"bold","middle")
-    c.text(169,226,"46 checks: G1 to G9 and R1",9.8,MUTE,"normal","middle")
+    c.text(169,226,"gate groups G1 to G9 and R1",9.8,MUTE,"normal","middle")
     c.line(80,236,80,286,GREEN,1.8)
     c.add(f'<polygon points="{75.5},{286} {84.5},{286} {80},{292}" fill="{GREEN}"/>')
     c.text(86,262,"pass",9.4,GREEN,"bold")
     c.rect(14,292,300,54,fill="#eaf7ef",stroke=GREEN,sw=1.6)
     c.text(164,314,"publish",12.4,"#1e6b3d","bold","middle")
-    c.text(164,332,"marts, 7 pages, PDFs, commit, deploy",9.8,"#2c7a4b","normal","middle")
+    c.text(164,332,"marts, pages, PDFs, commit, deploy",9.8,"#2c7a4b","normal","middle")
     c.line(250,236,250,264,RED,1.6,dash="5 4"); c.line(250,264,400,264,RED,1.6,dash="5 4")
     c.line(400,264,400,286,RED,1.6,dash="5 4")
     c.add(f'<polygon points="{395.5},{286} {404.5},{286} {400},{292}" fill="{RED}"/>')
@@ -584,7 +582,7 @@ def gate_flow():
     c.rect(400,292,486,54,fill="#fdecea",stroke=RED,sw=1.6)
     c.text(416,314,"the run stops",12.4,"#8e2b20","bold")
     c.text(416,332,"no mart, no page, no commit, no deploy",9.8,"#a4443a")
-    c.text(14,372,"Counts per gate: G1 9, G2 9, G3 9, G4 1, G5 1, G6 5, G7 1, G8 9, G9 1, R1 1. All 46 passed in the last recorded run.",10.2,MUTE)
+    c.text(14,372,"A run that reaches publish has passed every check.",10.2,MUTE)
     c.text(14,390,"G1, G2, G3 and G8 run once per source and G6 once per job source; the rest run once for the whole warehouse.",10.2,MUTE)
     return c.save("gate-flow.svg")
 

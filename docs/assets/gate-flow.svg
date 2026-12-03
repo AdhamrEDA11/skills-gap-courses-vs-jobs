@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 404" width="900" height="404">
 <rect x="0" y="0" width="900" height="404" fill="#ffffff"/>
-<text x="14" y="20" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">46 checks on every run, in the order they execute. Every check must pass before anything downstream is written.</text>
+<text x="14" y="20" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">Every check runs, in this order, on every run. Every check must pass before anything downstream is written.</text>
 <rect x="14" y="36" width="120" height="34" rx="5" fill="#0f2a4a"/>
 <text x="74" y="58" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#ffffff" font-weight="bold" text-anchor="middle">run starts</text>
 <line x1="134" y1="53" x2="166" y2="53" stroke="#0f2a4a" stroke-width="1.7"/>
@@ -8,81 +8,61 @@
 <rect x="170" y="36" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
 <text x="180" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G1</text>
 <text x="180" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">rows loaded</text>
-<rect x="272" y="44" width="28" height="16" rx="8.0" fill="#1f6fd1"/>
-<text x="286.0" y="55.24" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#ffffff" font-weight="bold" text-anchor="middle">9</text>
 <line x1="307" y1="61" x2="315" y2="61" stroke="#5b6b82" stroke-width="1.4"/>
 <polygon points="311,57.5 311,64.5 315,61" fill="#5b6b82"/>
 <rect x="316" y="36" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
 <text x="326" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G2</text>
 <text x="326" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">title and url</text>
-<rect x="418" y="44" width="28" height="16" rx="8.0" fill="#1f6fd1"/>
-<text x="432.0" y="55.24" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#ffffff" font-weight="bold" text-anchor="middle">9</text>
 <line x1="453" y1="61" x2="461" y2="61" stroke="#5b6b82" stroke-width="1.4"/>
 <polygon points="457,57.5 457,64.5 461,61" fill="#5b6b82"/>
 <rect x="462" y="36" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
 <text x="472" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G3</text>
 <text x="472" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">no duplicate key</text>
-<rect x="564" y="44" width="28" height="16" rx="8.0" fill="#1f6fd1"/>
-<text x="578.0" y="55.24" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#ffffff" font-weight="bold" text-anchor="middle">9</text>
 <line x1="599" y1="61" x2="607" y2="61" stroke="#5b6b82" stroke-width="1.4"/>
 <polygon points="603,57.5 603,64.5 607,61" fill="#5b6b82"/>
 <rect x="608" y="36" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
 <text x="618" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G4</text>
 <text x="618" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">posted dates</text>
-<rect x="710" y="44" width="28" height="16" rx="8.0" fill="#1f6fd1"/>
-<text x="724.0" y="55.24" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#ffffff" font-weight="bold" text-anchor="middle">1</text>
 <line x1="745" y1="61" x2="753" y2="61" stroke="#5b6b82" stroke-width="1.4"/>
 <polygon points="749,57.5 749,64.5 753,61" fill="#5b6b82"/>
 <rect x="754" y="36" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
 <text x="764" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G5</text>
 <text x="764" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">salary bounds</text>
-<rect x="856" y="44" width="28" height="16" rx="8.0" fill="#1f6fd1"/>
-<text x="870.0" y="55.24" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#ffffff" font-weight="bold" text-anchor="middle">1</text>
 <line x1="822" y1="86" x2="822" y2="110" stroke="#5b6b82" stroke-width="1.6"/>
 <polygon points="817.5,110 826.5,110 822,118" fill="#5b6b82"/>
 <rect x="754" y="118" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
 <text x="764" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G6</text>
 <text x="764" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">skill hit rate</text>
-<rect x="856" y="126" width="28" height="16" rx="8.0" fill="#1f6fd1"/>
-<text x="870.0" y="137.24" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#ffffff" font-weight="bold" text-anchor="middle">5</text>
 <line x1="753" y1="143" x2="745" y2="143" stroke="#5b6b82" stroke-width="1.4"/>
 <polygon points="749,139.5 749,146.5 745,143" fill="#5b6b82"/>
 <rect x="608" y="118" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
 <text x="618" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G7</text>
 <text x="618" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">role families</text>
-<rect x="710" y="126" width="28" height="16" rx="8.0" fill="#1f6fd1"/>
-<text x="724.0" y="137.24" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#ffffff" font-weight="bold" text-anchor="middle">1</text>
 <line x1="607" y1="143" x2="599" y2="143" stroke="#5b6b82" stroke-width="1.4"/>
 <polygon points="603,139.5 603,146.5 599,143" fill="#5b6b82"/>
 <rect x="462" y="118" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
 <text x="472" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G8</text>
 <text x="472" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">source links</text>
-<rect x="564" y="126" width="28" height="16" rx="8.0" fill="#1f6fd1"/>
-<text x="578.0" y="137.24" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#ffffff" font-weight="bold" text-anchor="middle">9</text>
 <line x1="461" y1="143" x2="453" y2="143" stroke="#5b6b82" stroke-width="1.4"/>
 <polygon points="457,139.5 457,146.5 453,143" fill="#5b6b82"/>
 <rect x="316" y="118" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
 <text x="326" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G9</text>
 <text x="326" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">dictionary</text>
-<rect x="418" y="126" width="28" height="16" rx="8.0" fill="#1f6fd1"/>
-<text x="432.0" y="137.24" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#ffffff" font-weight="bold" text-anchor="middle">1</text>
 <line x1="315" y1="143" x2="307" y2="143" stroke="#5b6b82" stroke-width="1.4"/>
 <polygon points="311,139.5 311,146.5 307,143" fill="#5b6b82"/>
 <rect x="170" y="118" width="136" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
 <text x="180" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">R1</text>
 <text x="180" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">dropped rows</text>
-<rect x="272" y="126" width="28" height="16" rx="8.0" fill="#1f6fd1"/>
-<text x="286.0" y="137.24" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#ffffff" font-weight="bold" text-anchor="middle">1</text>
 <line x1="238" y1="168" x2="238" y2="190" stroke="#0f2a4a" stroke-width="1.7"/>
 <rect x="14" y="190" width="310" height="46" rx="5" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.6"/>
 <text x="169" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#0f2a4a" font-weight="bold" text-anchor="middle">every check must pass</text>
-<text x="169" y="226" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="middle">46 checks: G1 to G9 and R1</text>
+<text x="169" y="226" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="middle">gate groups G1 to G9 and R1</text>
 <line x1="80" y1="236" x2="80" y2="286" stroke="#2e9e5b" stroke-width="1.8"/>
 <polygon points="75.5,286 84.5,286 80,292" fill="#2e9e5b"/>
 <text x="86" y="262" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.4" fill="#2e9e5b" font-weight="bold" text-anchor="start">pass</text>
 <rect x="14" y="292" width="300" height="54" rx="5" fill="#eaf7ef" stroke="#2e9e5b" stroke-width="1.6"/>
 <text x="164" y="314" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#1e6b3d" font-weight="bold" text-anchor="middle">publish</text>
-<text x="164" y="332" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#2c7a4b" font-weight="normal" text-anchor="middle">marts, 7 pages, PDFs, commit, deploy</text>
+<text x="164" y="332" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#2c7a4b" font-weight="normal" text-anchor="middle">marts, pages, PDFs, commit, deploy</text>
 <line x1="250" y1="236" x2="250" y2="264" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="5 4"/>
 <line x1="250" y1="264" x2="400" y2="264" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="5 4"/>
 <line x1="400" y1="264" x2="400" y2="286" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="5 4"/>
@@ -91,6 +71,6 @@
 <rect x="400" y="292" width="486" height="54" rx="5" fill="#fdecea" stroke="#c0392b" stroke-width="1.6"/>
 <text x="416" y="314" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#8e2b20" font-weight="bold" text-anchor="start">the run stops</text>
 <text x="416" y="332" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#a4443a" font-weight="normal" text-anchor="start">no mart, no page, no commit, no deploy</text>
-<text x="14" y="372" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.2" fill="#5b6b82" font-weight="normal" text-anchor="start">Counts per gate: G1 9, G2 9, G3 9, G4 1, G5 1, G6 5, G7 1, G8 9, G9 1, R1 1. All 46 passed in the last recorded run.</text>
+<text x="14" y="372" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.2" fill="#5b6b82" font-weight="normal" text-anchor="start">A run that reaches publish has passed every check.</text>
 <text x="14" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.2" fill="#5b6b82" font-weight="normal" text-anchor="start">G1, G2, G3 and G8 run once per source and G6 once per job source; the rest run once for the whole warehouse.</text>
 </svg>

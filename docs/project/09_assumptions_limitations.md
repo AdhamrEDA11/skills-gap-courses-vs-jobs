@@ -1,12 +1,12 @@
 # Assumptions and limitations
 
-> What the project assumes to be true, what happens if an assumption fails, and the measured size of each known limit.
+> What the project assumes to be true, what happens if an assumption fails, and how large each known limit is.
 
 <!-- toc -->
 **Contents**
 
 - [1. Assumptions](#1-assumptions)
-- [2. Limitations, with their measured size](#2-limitations-with-their-measured-size)
+- [2. Limitations, and how large each is](#2-limitations-and-how-large-each-is)
 - [3. What the data cannot support](#3-what-the-data-cannot-support)
 - [4. How the limits are carried into the published work](#4-how-the-limits-are-carried-into-the-published-work)
 
@@ -27,22 +27,22 @@
 | A9 | A past expiry date means the posting is closed | A posting closed early but not updated stays counted as current |
 | A10 | One posting is one unit of demand | An employer posting the same role in three regions counts three times; no weighting is applied, because a weighting would be an assumption |
 
-## 2. Limitations, with their measured size
+## 2. Limitations, and how large each is
 
-| ID | Limitation | Size in the last run | What a reader should do with it |
+| ID | Limitation | Size | What a reader should do with it |
 |---|---|---|---|
-| L1 | The sample is remote-first and European-weighted | 5 sources, 10,826 postings; Arbeitnow is European by construction | Read family shares as this sample, not the market |
-| L2 | Salary is sparse and never converted | 2,882 of 10,826 postings state a minimum (26.6%) | Treat pay comparisons as indicative and always read the count |
+| L1 | The sample is remote-first and European-weighted | Five sources; Arbeitnow is European by construction | Read family shares as this sample, not the market |
+| L2 | Salary is sparse and never converted | Only a minority of postings state a minimum | Treat pay comparisons as indicative and always read the count |
 | L3 | English only | All four catalogs are English-language | Do not extend the supply reading to other languages |
-| L4 | Matching is lexical, not semantic | 95.3% of postings matched at least one skill | A skill absent from a posting may still be required; the dictionary is auditable line by line |
-| L5 | Some postings cannot be classified | 820 of 10,826 (7.57%) fall to Other / unclassified | Exclude or read that family separately; it is published rather than hidden |
-| L6 | Course coverage is four catalogs | 7,997 courses | "No free course teaches this" means none of these four catalogs |
-| L7 | The posting window is one month | 2026-11-02 to 2026-12-02 | Seasonal and cyclical effects are invisible |
-| L8 | Many family and skill pairs rest on few courses | 690 of 2,143 pairs (32.2%) flagged thin coverage | Read the flag before acting on a gap in those rows |
+| L4 | Matching is lexical, not semantic | Nearly every posting is matched to at least one skill | A skill absent from a posting may still be required; the dictionary is auditable line by line |
+| L5 | Some postings cannot be classified | A small share falls to Other / unclassified | Exclude or read that family separately; it is published rather than hidden |
+| L6 | Course coverage is four catalogs | Four catalogs, and no more | "No free course teaches this" means none of these four catalogs |
+| L7 | The posting window is one month | About one month of posting dates | Seasonal and cyclical effects are invisible |
+| L8 | Many family and skill pairs rest on few courses | A share of pairs is flagged thin coverage | Read the flag before acting on a gap in those rows |
 | L9 | Course quality is not measured | No completion or rating data covers more than a fraction of rows | A course in a path is a coverage claim, not a recommendation of quality |
-| L10 | Duplicate detection is a heuristic | 830 of 11,656 staging rows (7.1%) flagged | Demand may be slightly overstated where two different roles share a title |
-| L11 | Soft skills are matched as words | 8 of 181 skills are soft; Communication appears in 2,554 postings | Soft-skill figures describe wording in postings, not measured ability |
-| L12 | One day of history | 2 days, 181 skills per day | No trend is published yet; the history file is the start of one |
+| L10 | Duplicate detection is a heuristic | A small share of staging rows is flagged | Demand may be slightly overstated where two different roles share a title |
+| L11 | Soft skills are matched as words | Soft skills are a small part of the dictionary; Communication appears in a large share of postings | Soft-skill figures describe wording in postings, not measured ability |
+| L12 | One day of history | History grows by one block per run | No trend is published yet; the history file is the start of one |
 
 ## 3. What the data cannot support
 
@@ -51,7 +51,7 @@
 | "This skill will get you hired" | No hiring outcomes are observed |
 | "This course is the best way to learn X" | No completion, assessment or outcome data |
 | "The market needs N thousand people in this family" | The sample is five boards, not the market, and one posting is not one hire |
-| "Salaries for this family average X" | 26.6% of postings state a salary, in several currencies, with no conversion |
+| "Salaries for this family average X" | Only a minority of postings state a salary, in several currencies, with no conversion |
 | "This family is growing" | One month of postings and two days of history cannot separate growth from seasonality |
 | "Nothing teaches this skill" | Only four free catalogs were read; paid and institutional teaching is out of scope |
 
