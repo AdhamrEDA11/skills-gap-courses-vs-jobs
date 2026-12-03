@@ -34,6 +34,12 @@ jobs:
       - name: Tests
         if: steps.pipeline.outputs.skipped != 'true'
         run: python tests/test_pipeline.py
+      - name: Document PDFs (from the markdown, needs pango for weasyprint)
+        if: steps.pipeline.outputs.skipped != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libgdk-pixbuf-2.0-0 fonts-dejavu-core
+          python pipeline/build_docs.py
       - name: Commit refreshed site, notebooks, exports and history
         if: steps.pipeline.outputs.skipped != 'true'
         run: |

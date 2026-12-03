@@ -1,0 +1,54 @@
+name: docs-pdf
+# Builds every document PDF from the markdown on a clean machine, to prove the build works outside the developer's box.
+# It does not commit: the PDFs are committed by the daily refresh (daily.yml) and by hand after a docs edit.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "docs/**/*.md"
+      - "docs/assets/**"
+      - "pipeline/build_docs.py"
+      - "requirements.txt"
+      - ".github/workflows/docs.yml"
+permissions:
+  contents: read
+concurrency:
+  group: docs-pdf
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Python packages and the pango libraries weasyprint needs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libgdk-pixbuf-2.0-0 fonts-dejavu-core
+          pip install -r requirements.txt
+      - name: Build every PDF
+        run: python pipeline/build_docs.py --force
+      - name: Check that every document produced a PDF with pages
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from weasyprint import HTML
+          import re, sys
+          root = Path('.')
+          docs = re.findall(r"\('([^']+\.md)'", (root/'pipeline'/'build_docs.py').read_text())
+          bad = []
+          for d in docs:
+              pdf = root/'docs'/'pdf'/(Path(d).stem + '.pdf')
+              if not pdf.exists() or pdf.stat().st_size < 2000:
+                  bad.append(f'{pdf} missing or too small')
+          bundle = root/'docs'/'pdf'/'Skills-Gap-Project-Docs.pdf'
+          if not bundle.exists() or bundle.stat().st_size < 20000:
+              bad.append(f'{bundle} missing or too small')
+          print(f'{len(docs)} documents checked, bundle {bundle.stat().st_size // 1024 if bundle.exists() else 0} KB')
+          if bad:
+              print('\n'.join(bad)); sys.exit(1)
+          PY

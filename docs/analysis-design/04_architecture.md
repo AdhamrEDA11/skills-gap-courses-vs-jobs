@@ -1,41 +1,100 @@
-# 4. Design and architecture
+# Architecture
 
-Raw / clean / warehouse pattern, widened to the whole job market:
+> How data moves from the public sources to the site: stages, notebooks, quality gates, design decisions and risks.
+
+<!-- toc -->
+**Contents**
+
+- [1. Pipeline at a glance](#1-pipeline-at-a-glance)
+- [2. Stages](#2-stages)
+- [3. Design decisions](#3-design-decisions)
+- [4. Quality gates](#4-quality-gates)
+- [5. Automation](#5-automation)
+- [6. Risks](#6-risks)
+
+<!-- /toc -->
+
+## 1. Pipeline at a glance
+
+The raw, clean and warehouse pattern, applied to the whole job market. Each stage is one numbered notebook that owns its logic. A thin entry point, `pipeline/run.py`, runs the notebooks in order; the daily automation calls only that entry point.
 
 ```
- sources (5 course catalogs, 5 job APIs)       notebooks/01_collect.ipynb
-    |  one collector per source, polite, resumable
+ sources (4 course catalogs, 5 job APIs)
+    |  notebooks/01_collect      one collector per source, polite and resumable
     v
- RAW        data/raw.db  verbatim API responses + pull log (not published)
-    |
-    v   notebooks/02_clean_load.ipynb   sql/schema/*.sql
- STAGING    stg_course, stg_job  (HTML stripped, dates parsed, role family, dedupe, active flag)
-    |
-    v   notebooks/03_skills.ipynb   reference/skill_dictionary.csv
+ RAW        data/raw.db          verbatim API responses and a pull log (not published)
+    |  notebooks/02_clean_load   sql/schema/*.sql
+    v
+ STAGING    stg_course, stg_job  HTML stripped, dates parsed, role family, duplicates, active flag
+    |  notebooks/03_skills      reference/skill_dictionary.csv
+    v
  FACTS      fact_job_skill, fact_course_skill
-    |
-    v   notebooks/04_quality_gates.ipynb   (any failed gate raises: nothing is published)
+    |  notebooks/04_quality_gates   any failed gate raises, nothing is published
+    v
  GATES      gate_results
-    |
-    v   notebooks/05_marts.ipynb   sql/views, sql/marts
+    |  notebooks/05_marts        sql/views, sql/marts
+    v
  MARTS      mart_skill_gap, mart_family_summary, mart_family_skill_gap, fact_family_path
-    |
-    v   notebooks/06_site_and_docs.ipynb
- OUTPUT     site/ (static pages), data/exports/*.csv, docs/data-dictionary.md, docs/phases/quality_gate_results.md
- SCHEDULE   .github/workflows/daily.yml -> pipeline/run.py -> notebooks 01..06 -> tests -> commit -> pages.yml
+    |  notebooks/06_site_and_docs
+    v
+ OUTPUT     site/, data/exports/*.csv, generated docs
+ SCHEDULE   daily.yml -> pipeline/run.py -> tests -> commit -> pages.yml
 ```
 
-## Design decisions
-- **Skills by dictionary with word-boundary matching**, not an LLM, so results are reproducible and auditable. Ambiguous words (for example "R", "Go", "C") use case-sensitive or anchored patterns; notebook 03 prints which strings matched for risky skills.
-- **Common shapes.** Each source has its own cleaner but all emit `stg_job` or `stg_course` with the same columns, so adding a source never changes the model.
-- **Idempotent daily snapshot** keyed by (run_date, entity id), as in v1.
-- **Inactive handling:** a posting not seen in a run is marked inactive, not deleted.
-- **Attribution** columns (`source`, `source_url`) are required by the gates, so a row without a link back cannot load.
+## 2. Stages
 
-## Quality gates (v2 additions)
-G1 row count equals API count per source; G2 no null title or url; G3 no duplicate (source, id); G4 jobs: posted date not in the future, not older than 120 days for active; G5 salary sanity (min <= max, within bounds after normalisation); G6 skill extraction hit rate above a floor per source (catches broken descriptions); G7 each source has fresh data within its expected window; G8 every posting and course has a source link; G9 every column is documented; family and skill coverage gates (14 families with 30+ postings, unclassified share, hit rate over 50% per job source). Gates raise an error, so the daily run stops before publishing.
+| Stage | Notebook | Reads | Writes |
+|---|---|---|---|
+| 1. Collect | `01_collect` | Public APIs and repositories | `data/raw.db` |
+| 2. Clean and load | `02_clean_load` | `raw.db`, `reference/role_families.csv` | `stg_course`, `stg_job`, dimensions |
+| 3. Skills | `03_skills` | `reference/skill_dictionary.csv` | `fact_job_skill`, `fact_course_skill` |
+| 4. Quality gates | `04_quality_gates` | The warehouse | `gate_results` (raises on failure) |
+| 5. Marts | `05_marts` | Views | Marts, family paths, `data/history/skill_daily.csv`, `data/exports/` |
+| 6. Site and docs | `06_site_and_docs` | Marts | `site/`, data dictionary, gate report |
 
-## Risks
-- Remotive and Himalayas terms restrict passing jobs on to other job sites. The warehouse and dashboard stay private or portfolio-only with source links. Public re-hosting of raw postings is out of scope.
-- Free API shapes can change. Raw is stored verbatim so cleaners can be re-run.
-- Sandbox has no Power BI Desktop. DAX is written and reviewed, not executed.
+## 3. Design decisions
+
+| Decision | Reason |
+|---|---|
+| Skills are matched by dictionary with word-boundary rules, not by a language model. | Results are reproducible and auditable. Short or ambiguous words ("R", "Go", "C") use case-sensitive or anchored patterns, and notebook 03 prints which strings matched for risky skills. |
+| Each source has its own cleaner, but all emit `stg_job` or `stg_course` with the same columns. | Adding a source never changes the model. |
+| One snapshot per day, keyed by run date and entity. | A day cannot be written twice (see the same-day guard below). |
+| A posting not seen in a run is marked inactive, not deleted. | The Himalayas terms ask for expired jobs to be removed from display, and history stays complete. |
+| `source` and `source_url` are required columns, checked by a gate. | A row without a link back cannot load. |
+| Hiring volume per family comes only from unfiltered feeds. | Family-targeted queries are used only for skills, so they cannot inflate a family. |
+| Notebooks hold the logic; `pipeline/run.py` only executes them. | The work is readable and shows its outputs, and it still runs unattended. |
+
+## 4. Quality gates
+
+Any failed gate raises an error, so the daily run stops before the site is rebuilt or committed. The result of the last run is in the quality gate report (document 8).
+
+| Gate | Checks |
+|---|---|
+| G1 | Rows were loaded for each source. |
+| G2 | No empty title or URL. |
+| G3 | No duplicate key (primary key enforced). |
+| G4 | No posting date in the future. |
+| G5 | Salary minimum is not above the maximum. |
+| G6 | Skill hit rate is at least 50% of current postings, for each job source (catches broken descriptions). |
+| G7 | At least 3 role families have 30 or more postings, and the unclassified share is below 25%. |
+| G8 | Every posting and course has a source name and link. |
+| G9 | The data dictionary matches the warehouse columns: no undocumented and no unknown column. |
+| R1 | Rows dropped for an empty title are counted and logged. |
+
+## 5. Automation
+
+| Part | Behaviour |
+|---|---|
+| `daily.yml` | Runs at 01:17 UTC with fallbacks at 05:47 and 13:07 UTC, on manual dispatch and on a `repository_dispatch` event. Installs requirements, runs `pipeline/run.py`, runs the tests, builds the document PDFs, commits and calls `pages.yml`. |
+| Same-day guard | `pipeline/run.py` exits successfully before collecting when `data/history/skill_daily.csv` already has rows for today, so extra triggers do not refresh twice. `FORCE_REFRESH=1` overrides it. |
+| `pages.yml` | Builds and deploys `site/` to GitHub Pages. |
+| n8n (optional) | A visible external trigger that sends the dispatch event. GitHub's own schedule is the permanent driver. |
+
+## 6. Risks
+
+| Risk | Handling |
+|---|---|
+| Himalayas and Remotive terms restrict passing postings on. | The raw store, the warehouse and job-level exports are not published. The site shows aggregates with source links. |
+| Free API shapes can change. | Raw is stored verbatim so cleaners can be re-run. |
+| GitHub can delay or drop scheduled runs. | Fallback crons and the same-day guard. |
+| Power BI Desktop is not available here. | DAX is written and reviewed, not executed. |

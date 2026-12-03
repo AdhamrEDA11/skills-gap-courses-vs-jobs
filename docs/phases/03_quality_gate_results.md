@@ -1,16 +1,51 @@
-# Quality gate results (last run)
+# Quality gate results
 
-Run date 2026-12-03. Gates are defined in `notebooks/04_quality_gates.ipynb`.
+> The result of every quality gate in the last pipeline run; a failed gate stops the run before anything is published.
+
+<!-- toc -->
+**Contents**
+
+- [1. Summary](#1-summary)
+- [2. Results by gate](#2-results-by-gate)
+- [3. All checks](#3-all-checks)
+- [4. Rows per source](#4-rows-per-source)
+
+<!-- /toc -->
+
+## 1. Summary
+
+Run date 2026-12-02. Gates are defined in `notebooks/04_quality_gates.ipynb`.
+
+| Checks run | Passed | Failed |
+|---|---|---|
+| 46 | 46 | 0 |
+
+## 2. Results by gate
+
+| Gate | Checks | Passed |
+|---|---|---|
+| G1 rows loaded > 0 | 9 | 9 |
+| G2 no null/empty title or url | 9 | 9 |
+| G3 no duplicate key | 9 | 9 |
+| G4 no future posted dates | 1 | 1 |
+| G5 salary min<=max | 1 | 1 |
+| G6 skill hit rate >= 50% of current postings | 5 | 5 |
+| G7 role families with 30+ postings >= 3 and unclassified < 25% | 1 | 1 |
+| G8 source_name and source_url present | 9 | 9 |
+| G9 data dictionary matches warehouse columns | 1 | 1 |
+| R1 dropped rows with empty title | 1 | 1 |
+
+## 3. All checks
 
 | Gate | Scope | Result | Detail |
 |---|---|---|---|
-| G1 rows loaded > 0 | arbeitnow | pass | 4022 |
+| G1 rows loaded > 0 | arbeitnow | pass | 5485 |
 | G1 rows loaded > 0 | freecodecamp | pass | 101 |
-| G1 rows loaded > 0 | himalayas | pass | 5835 |
+| G1 rows loaded > 0 | himalayas | pass | 5557 |
 | G1 rows loaded > 0 | jobicy | pass | 499 |
-| G1 rows loaded > 0 | mit_ocw | pass | 2771 |
-| G1 rows loaded > 0 | mitx_online | pass | 482 |
-| G1 rows loaded > 0 | ms_learn | pass | 4643 |
+| G1 rows loaded > 0 | mit_ocw | pass | 2781 |
+| G1 rows loaded > 0 | mitx_online | pass | 478 |
+| G1 rows loaded > 0 | ms_learn | pass | 4637 |
 | G1 rows loaded > 0 | remoteok | pass | 99 |
 | G1 rows loaded > 0 | remotive | pass | 16 |
 | G2 no null/empty title or url | arbeitnow | pass |  |
@@ -33,12 +68,12 @@ Run date 2026-12-03. Gates are defined in `notebooks/04_quality_gates.ipynb`.
 | G3 no duplicate key | remotive | pass | primary key enforced |
 | G4 no future posted dates | all | pass |  |
 | G5 salary min<=max | all | pass |  |
-| G6 skill hit rate >= 50% of current postings | arbeitnow | pass | 3347/3657 |
-| G6 skill hit rate >= 50% of current postings | himalayas | pass | 5441/5568 |
-| G6 skill hit rate >= 50% of current postings | jobicy | pass | 469/470 |
-| G6 skill hit rate >= 50% of current postings | remoteok | pass | 87/87 |
-| G6 skill hit rate >= 50% of current postings | remotive | pass | 14/14 |
-| G7 role families with 30+ postings >= 3 and unclassified < 25% | all | pass | 14 families; 7.2% unclassified |
+| G6 skill hit rate >= 50% of current postings | arbeitnow | pass | 4568/4968 |
+| G6 skill hit rate >= 50% of current postings | himalayas | pass | 5173/5281 |
+| G6 skill hit rate >= 50% of current postings | jobicy | pass | 473/474 |
+| G6 skill hit rate >= 50% of current postings | remoteok | pass | 90/90 |
+| G6 skill hit rate >= 50% of current postings | remotive | pass | 13/13 |
+| G7 role families with 30+ postings >= 3 and unclassified < 25% | all | pass | 14 families; 7.6% unclassified |
 | G8 source_name and source_url present | arbeitnow | pass |  |
 | G8 source_name and source_url present | freecodecamp | pass |  |
 | G8 source_name and source_url present | himalayas | pass |  |
@@ -51,16 +86,16 @@ Run date 2026-12-03. Gates are defined in `notebooks/04_quality_gates.ipynb`.
 | G9 data dictionary matches warehouse columns | all | pass | undocumented: [] unknown: [] |
 | R1 dropped rows with empty title | all | pass | see notebook 02 output |
 
-## Rows per source
+## 4. Rows per source
 
 | Source | Requests | Raw records | Clean rows | Status |
 |---|---|---|---|---|
-| mit_ocw | 127 | 12630 | 2771 | ok |
-| mitx_online | 5 | 482 | 482 | ok |
-| ms_learn | 1 | 4643 | 4643 | ok |
+| mit_ocw | 127 | 12640 | 2781 | ok |
+| mitx_online | 5 | 478 | 478 | ok |
+| ms_learn | 1 | 4637 | 4637 | ok |
 | freecodecamp | 103 | 783 | 101 | ok |
-| himalayas | 389 | 7705 | 5835 | ok,ok |
-| arbeitnow | 0 | 0 | 4022 | error |
+| himalayas | 390 | 7800 | 5557 | ok,ok |
+| arbeitnow | 30 | 5996 | 5485 | ok |
 | jobicy | 10 | 500 | 499 | ok |
 | remoteok | 1 | 100 | 99 | ok |
 | remotive | 1 | 16 | 16 | ok |

@@ -2,3 +2,5 @@ pandas
 nbformat
 nbclient
 ipykernel
+markdown
+weasyprint

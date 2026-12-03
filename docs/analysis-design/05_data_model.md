@@ -1,0 +1,64 @@
+# Data model
+
+> Tables, relationships, definitions and naming rules of the SQLite warehouse.
+
+<!-- toc -->
+**Contents**
+
+- [1. Overview](#1-overview)
+- [2. Layers](#2-layers)
+- [3. Relationships](#3-relationships)
+- [4. Definitions](#4-definitions)
+- [5. Naming](#5-naming)
+
+<!-- /toc -->
+
+## 1. Overview
+
+The warehouse is `data/warehouse.db`. It is built by the SQL files in `sql/` and filled by the notebooks. Column-level definitions are in the data dictionary (document 9), which is generated from the real tables, so it cannot disagree with the SQL.
+
+## 2. Layers
+
+| Layer | SQL file | Objects |
+|---|---|---|
+| Raw | `sql/schema/00_raw.sql` | `raw`, `pull_log` in `data/raw.db`: verbatim API responses |
+| Dimensions | `sql/schema/10_dimensions.sql` | `dim_skill` (from `reference/skill_dictionary.csv`), `dim_source` |
+| Staging | `sql/schema/11_staging.sql` | `stg_course`, `stg_job`: one row per course or posting |
+| Facts | `sql/schema/12_facts.sql` | `fact_job_skill`, `fact_course_skill` (bridges), `fact_daily_snapshot`, `fact_family_path` |
+| Operations | `sql/schema/13_operations.sql` | `gate_results`, `pipeline_run` |
+| Views | `sql/views/` | `v_job_current` (duplicates removed), `v_job_skill`, `v_course_skill` |
+| Marts | `sql/marts/` | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap` |
+
+## 3. Relationships
+
+| From | To | Cardinality |
+|---|---|---|
+| `dim_skill.skill_id` | `fact_job_skill.skill_id` | one to many |
+| `dim_skill.skill_id` | `fact_course_skill.skill_id` | one to many |
+| `stg_job.job_key` | `fact_job_skill.job_key` | one to many |
+| `stg_course.course_key` | `fact_course_skill.course_key` | one to many |
+| `dim_source.source` | `stg_job.source`, `stg_course.source` | one to many |
+
+## 4. Definitions
+
+| Term | Definition |
+|---|---|
+| Demand share | Postings with the skill divided by current postings. |
+| Supply share | Courses with the skill divided by courses. |
+| Gap index | Demand share divided by max(supply share, 0.5%). |
+| Family hiring volume | `mart_family_summary` uses only unfiltered feeds, so a family cannot be inflated by the queries used to collect skills. |
+| `thin_coverage` | In `mart_family_skill_gap`: 1 when fewer than 5 courses in all collected catalogs mention the skill. |
+| Current posting | A posting in `v_job_current`: duplicates removed (same company and title seen in another source). |
+| Source link | Every row in `stg_*` keeps `source_name` and `source_url`; gate G8 fails the run otherwise. |
+
+## 5. Naming
+
+| Prefix | Use |
+|---|---|
+| `dim_` | Dimensions |
+| `stg_` | Staging tables |
+| `fact_` | Facts and bridge tables |
+| `v_` | Views |
+| `mart_` | Marts |
+
+SQL files are numbered by layer, and each starts with a header comment that says what it builds and what it depends on.

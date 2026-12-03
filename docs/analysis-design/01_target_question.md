@@ -1,38 +1,67 @@
-# 1. Target question
+# Target question
 
-**Question:** What do jobs across the whole market ask for, how well do free online courses cover it, and where is the gap, per role family?
+> What jobs across the whole market ask for, how well free online courses cover it, and where the gap is, per role family.
 
-The data is one slice of the market, not the whole of it. Role families put every posting into one of 15 groups (software, data and AI, sales, marketing, finance, operations, design, HR, support, healthcare, education, legal, hardware and engineering, product, other), so pages compare families instead of describing one field.
+<!-- toc -->
+**Contents**
+
+- [1. The question](#1-the-question)
+- [2. Who uses the answer](#2-who-uses-the-answer)
+- [3. Sub-questions and where they are answered](#3-sub-questions-and-where-they-are-answered)
+- [4. Definitions](#4-definitions)
+- [5. Honest limits](#5-honest-limits)
+
+<!-- /toc -->
+
+## 1. The question
+
+**What do jobs across the market ask for, how well do free online courses cover it, and where is the gap for each role family?**
+
+The data is one slice of the market, not all of it. Every posting is put into one of 15 role families (software, data and AI, sales, marketing, finance, operations, design, people and HR, support, healthcare, education, legal, hardware and engineering, product, other), so the pages compare families instead of describing one field.
 
 Two sides are joined on one skill dictionary:
 
-- **Demand side:** job postings from public job APIs. Each posting is classified into a role family and scanned for skills.
-- **Supply side:** free course catalogs. Each course is scanned for the same skills.
-- **Gap:** demand share against supply share, per skill and per role family.
+| Side | Source | What is measured |
+|---|---|---|
+| Demand | Public job APIs | Each posting is classified into a role family and scanned for skills. |
+| Supply | Free course catalogs | Each course is scanned for the same skills. |
+| Gap | Demand against supply | Demand share against supply share, per skill and per role family. |
 
-## Who uses the answer
+## 2. Who uses the answer
+
 A learner choosing what to study next (Adham is the first user), and anyone judging whether free courses prepare people for the current market.
 
-## Sub-questions the dashboard answers
-1. Which role families hire the most (read only from unfiltered feeds, so query choice cannot inflate a family)?
-2. Which skills does each family ask for, and what do they pay where a salary is stated (with n; cells under 10 postings are suppressed)?
-3. Which skills have many free courses, and which have few or none (thin coverage)?
-4. Where is the biggest gap overall and inside each family?
-5. For each family, which courses cover the most required skills with the fewest courses (learning path)?
-6. How do volumes and shares move by posting date, and is the pipeline healthy?
+## 3. Sub-questions and where they are answered
 
-## Definitions
-- **Role family:** assigned by rules in `reference/role_families.csv` (source category label first, then title patterns, English and German). No match = "Other / unclassified" (7.6% in the last run, shown on the pages).
-- **Skill:** an entry in `reference/skill_dictionary.csv` (181 skills). Built from a curated base (the 67 data skills of v1 plus market skills for every family) and terms mined from posting text; each mined term was reviewed and the decision is in `reference/mined_skill_review.csv`. Soft skills are flagged (`is_soft_skill`) and can be hidden.
-- **Demand share:** postings mentioning the skill / current postings (duplicates removed).
-- **Supply share:** courses mentioning the skill / courses.
-- **Gap index:** demand share / max(supply share, 0.5%). Above 1 = under-served.
-- **Trend dates** come from the posting date, not the collection date.
+| # | Question | Dashboard page | Data |
+|---|---|---|---|
+| 1 | Which role families hire the most? Hiring volume is read only from unfiltered feeds, so the queries we chose cannot inflate a family. | Page 2 | `mart_family_summary` |
+| 2 | Which skills does each family ask for, and what do they pay where a salary is stated? Salary shows n; cells under 10 postings are suppressed. | Pages 2 and 3 | `mart_family_skill_gap`, `stg_job` |
+| 3 | Which skills have many free courses, and which have few or none? | Page 4 | `mart_skill_gap` |
+| 4 | Where is the biggest gap overall and inside each family? | Page 5 | `mart_skill_gap`, `mart_family_skill_gap` |
+| 5 | For each family, which courses cover the most required skills with the fewest courses? | Page 6 | `fact_family_path` |
+| 6 | How do volumes and shares move by posting date, and is the pipeline healthy? | Page 7 | `fact_daily_snapshot`, `gate_results`, `pipeline_run` |
 
-## Honest limits (also on the pages)
-- Job APIs are remote-first. Arbeitnow is Germany/Europe heavy. Results describe remote and European postings, not every job in the world.
-- Himalayas' own totals are about 119.6k jobs; the unfiltered feed is a sample of it.
-- Remotive's free API returns 16 jobs and allows at most 4 calls a day.
-- The course catalogs that allow collection are technical-heavy; sales, HR or legal courses are rare there, so "thin coverage" in those families partly reflects the catalogs.
-- Skill matching is dictionary based: it counts mentions, not depth.
-- Blocked catalogs are listed in the source register and not worked around. Coursera is not used.
+## 4. Definitions
+
+| Term | Meaning |
+|---|---|
+| Role family | Assigned by the rules in `reference/role_families.csv`: the source's own category label first, then title patterns in English and German. No match gives "Other / unclassified" (7.6% in the last run, shown on the pages). |
+| Skill | An entry in `reference/skill_dictionary.csv` (181 skills). A curated base (the 67 data skills of the first version plus market skills for every family) plus terms mined from posting text. Each mined term was reviewed; the decision is in `reference/mined_skill_review.csv`. Soft skills are flagged (`is_soft_skill`) and can be hidden. |
+| Demand share | Postings mentioning the skill divided by current postings (duplicates removed). |
+| Supply share | Courses mentioning the skill divided by courses. |
+| Gap index | Demand share divided by max(supply share, 0.5%). Above 1 means under-served. |
+| Trend date | The posting date, not the collection date. |
+
+## 5. Honest limits
+
+These limits are also stated on the site pages.
+
+| Limit | Effect on the reading |
+|---|---|
+| Job APIs are remote-first. Arbeitnow is Germany and Europe heavy. | Results describe remote and European postings, not every job in the world. |
+| The unfiltered Himalayas feed is a sample of about 119.6k jobs. | Family shares come from the sample. |
+| Remotive's free API returns 16 jobs and allows at most 4 calls a day. | Remotive adds little volume. |
+| Collectable course catalogs are technical-heavy. | Few sales, HR or legal courses exist in them, so "thin coverage" in those families partly reflects the catalogs. |
+| Skill matching is dictionary based. | It counts mentions, not depth. |
+| Some catalogs are blocked or unusable. | They are listed in the source register and not worked around. |
