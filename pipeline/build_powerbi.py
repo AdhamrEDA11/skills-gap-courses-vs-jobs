@@ -464,7 +464,52 @@ TABLES = [('dim_skill', 'the skill dictionary'), ('dim_source', 'the source regi
           ('gate_results', 'quality gates'), ('pipeline_run', 'one row per source per run'),
           ('skill_daily', 'one row per skill per run')]
 
-FOLDERS = ['0 Model', '1 Market', '2 Families', '3 Demand', '4 Supply', '5 Gap', '6 Paths', '7 Health']
+FOLDERS = ['0 Model', '1 Market', '2 Families', '3 Demand', '4 Supply', '5 Gap', '6 Paths', '7 Health',
+           '8 Time']
+
+
+DATE_TABLE_DAX = '''Date =
+VAR FirstDate = DATE ( YEAR ( MIN ( stg_job[posted_at] ) ), 1, 1 )
+VAR LastDate = DATE ( YEAR ( MAX ( stg_job[posted_at] ) ), 12, 31 )
+RETURN
+ADDCOLUMNS (
+    CALENDAR ( FirstDate, LastDate ),
+    "Year", YEAR ( [Date] ),
+    "Quarter Number", QUARTER ( [Date] ),
+    "Quarter", "Q" & QUARTER ( [Date] ),
+    "Year Quarter", YEAR ( [Date] ) & " Q" & QUARTER ( [Date] ),
+    "Year Quarter Sort", YEAR ( [Date] ) * 10 + QUARTER ( [Date] ),
+    "Month Number", MONTH ( [Date] ),
+    "Month", FORMAT ( [Date], "MMMM" ),
+    "Month Short", FORMAT ( [Date], "MMM" ),
+    "Year Month", FORMAT ( [Date], "yyyy-MM" ),
+    "Year Month Sort", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+    "Month Year", FORMAT ( [Date], "MMM yyyy" ),
+    "Day of Month", DAY ( [Date] ),
+    "Day of Year", DATEDIFF ( DATE ( YEAR ( [Date] ), 1, 1 ), [Date], DAY ) + 1,
+    "Day Name", FORMAT ( [Date], "dddd" ),
+    "Day Short", FORMAT ( [Date], "ddd" ),
+    "Day of Week", WEEKDAY ( [Date], 2 ),
+    "Is Weekend", WEEKDAY ( [Date], 2 ) > 5,
+    "Is Working Day", WEEKDAY ( [Date], 2 ) <= 5,
+    "Week of Year", WEEKNUM ( [Date], 2 ),
+    "ISO Week", WEEKNUM ( [Date], 21 ),
+    "ISO Year", YEAR ( [Date] - WEEKDAY ( [Date], 2 ) + 4 ),
+    "Year Week", YEAR ( [Date] - WEEKDAY ( [Date], 2 ) + 4 ) & "-W" & FORMAT ( WEEKNUM ( [Date], 21 ), "00" ),
+    "Year Week Sort", YEAR ( [Date] - WEEKDAY ( [Date], 2 ) + 4 ) * 100 + WEEKNUM ( [Date], 21 ),
+    "Start of Week", [Date] - WEEKDAY ( [Date], 2 ) + 1,
+    "Start of Month", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+    "End of Month", EOMONTH ( [Date], 0 ),
+    "Start of Quarter", DATE ( YEAR ( [Date] ), ( QUARTER ( [Date] ) - 1 ) * 3 + 1, 1 ),
+    "End of Quarter", EOMONTH ( DATE ( YEAR ( [Date] ), QUARTER ( [Date] ) * 3, 1 ), 0 ),
+    "Start of Year", DATE ( YEAR ( [Date] ), 1, 1 ),
+    "End of Year", DATE ( YEAR ( [Date] ), 12, 31 ),
+    "Is Today", [Date] = TODAY (),
+    "Is Past", [Date] < TODAY (),
+    "Is Future", [Date] > TODAY (),
+    "Day Offset", DATEDIFF ( TODAY (), [Date], DAY ),
+    "Month Offset", DATEDIFF ( TODAY (), [Date], MONTH )
+)'''
 
 
 def dax_query():
@@ -534,9 +579,9 @@ def dax_markdown():
       'and the document is generated from it, so a measure cannot drift between the file you read and the '
       'model you build.')
     a('')
-    a(f'There are {n} measures, in eight display folders that follow the seven pages plus one for the model '
-      'itself. Every one of them is defined on a single home table, `Measures`, and every one carries a format '
-      'string, so a card never has to guess.')
+    a(f'There are {n} measures, in {len(FOLDERS)} display folders that follow the seven pages, plus one '
+      'for the model and one for time. Every one of them is defined on a single home table, `Measures`, and '
+      'every one carries a format string, so a card never has to guess.')
     a('')
     a('No measure contains a literal figure. Every number a measure returns comes from a column, from a '
       'threshold that the page states, or from another measure. That is what keeps the report honest when the '
@@ -550,6 +595,7 @@ def dax_markdown():
     a('')
     a('| Table | What it holds | Published |')
     a('|---|---|---|')
+    a('| `Date` | the calendar, built in DAX below | built in the model |')
     for name, what in TABLES:
         pub = 'no, run the pipeline locally' if name in ('stg_job', 'fact_job_skill') else 'yes, in `data/exports`'
         a(f'| `{name}` | {what} | {pub} |')
@@ -564,24 +610,66 @@ def dax_markdown():
     a('| `stg_course[course_key]` | `fact_course_skill[course_key]` | One to many | Single |')
     a('| `dim_source[source]` | `stg_job[source]` | One to many | Single |')
     a('| `dim_source[source]` | `stg_course[source]` | One to many | Single |')
+    a('| `Date[Date]` | `stg_job[posted_at]` | One to many | Single |')
+    a('| `Date[Date]` | `skill_daily[run_date]` | One to many | Single |')
     a('')
     a('The marts and the operations tables stay stand-alone. They are already aggregated, and a relationship '
       'would double every number that reads them.')
     a('')
     a('### 2.3 The date table')
     a('')
-    a('`Skill Share Change` is the one measure that needs a marked date table. Build it, mark it as a date '
-      'table, and relate it to `stg_job[posted_at]` and `skill_daily[run_date]`:')
+    a('One date table serves the whole report. It is a calculated table, so it is rebuilt with the model and '
+      'cannot drift from the facts, and it covers whole years: every date from the first of January of the '
+      'earliest posting year to the last of December of the latest. Whole years, no gaps and one row per date '
+      'are the conditions a date table has to meet before Power BI will treat it as one.')
     a('')
     a('```dax')
-    a('Date =')
-    a('ADDCOLUMNS(')
-    a('    CALENDAR(MIN(stg_job[posted_at]), MAX(stg_job[posted_at])),')
-    a('    "Year", YEAR([Date]),')
-    a('    "Month", FORMAT([Date], "MMM YYYY"),')
-    a('    "Week", FORMAT([Date], "YYYY-\"W\"WW")')
-    a(')')
+    for line in DATE_TABLE_DAX.split('\n'):
+        a(line)
     a('```')
+    a('')
+    a('**Mark it.** Select the table, then Table tools, Mark as date table, and choose `Date`. Until it is '
+      'marked, the time intelligence functions do not resolve against it and quietly fall back to the hidden '
+      'auto date tables that Power BI adds per column.')
+    a('')
+    a('**Relate it.** `Date[Date]` one-to-many to `stg_job[posted_at]` and to `skill_daily[run_date]`, single '
+      'direction. Both columns arrive from the warehouse as text, so set their type to Date when you import '
+      'them; a text date cannot be the many side of a date relationship.')
+    a('')
+    a('**Sort the names.** A text column sorts alphabetically, so April would come before January. Each label '
+      'below is set in Column tools, Sort by column:')
+    a('')
+    a('| Column | Sort by | Why |')
+    a('|---|---|---|')
+    a('| `Month` | `Month Number` | January first, not April |')
+    a('| `Month Short` | `Month Number` | the same order in an axis |')
+    a('| `Year Month` | `Year Month Sort` | runs across years, so a month number alone would repeat |')
+    a('| `Month Year` | `Year Month Sort` | the label that reads best on a card |')
+    a('| `Quarter` | `Quarter Number` | Q1 to Q4 |')
+    a('| `Year Quarter` | `Year Quarter Sort` | quarters across years |')
+    a('| `Day Name` | `Day of Week` | Monday first |')
+    a('| `Day Short` | `Day of Week` | the same order in a narrow column |')
+    a('| `Year Week` | `Year Week Sort` | ISO week across years |')
+    a('')
+    a('**Hide the sort keys.** `Year Month Sort`, `Year Quarter Sort` and `Year Week Sort` exist only to sort '
+      'the labels above them. Hide them so the field list stays readable, and leave the visible labels as the '
+      'only month and day columns anyone can drag.')
+    a('')
+    a('**Two things the columns are for.** `Is Working Day` and `Is Weekend` turn the weekend question into a '
+      'filter instead of an assumption, which is what `Postings per Working Day` and `Weekend Share` read. '
+      '`Day Offset` and `Month Offset` give a relative window without a hard-coded range: a page can show a rolling '
+      'window by filtering the offset, and that window moves with the calendar rather than with the day '
+      'someone edited a visual.')
+    a('')
+    a('**The today columns are as fresh as the refresh.** `Is Today`, `Is Past`, `Is Future`, `Day '
+      'Offset` and `Month Offset` are computed when the model refreshes, not when a page is opened. A report '
+      'left open past midnight keeps yesterday as today until the next refresh, which matters for a card that '
+      'says "today" and for a rolling window measured from it.')
+    a('')
+    a('**ISO week, not calendar week.** `Week of Year` counts weeks from 1 January in the Monday-first '
+      'convention; `ISO Week` follows ISO 8601, where the week belongs to the year that holds its Thursday. '
+      'They disagree at a year boundary, so `Year Week` pairs the ISO week with the ISO year rather than the '
+      'calendar year, which is what keeps a week label from repeating.')
     a('')
     a('### 2.4 What is not published')
     a('')
@@ -731,6 +819,7 @@ def dax_markdown():
     a('| One skill measure blank, its neighbours fine | A relationship missing on `fact_job_skill` or `fact_course_skill` | Check the six relationships in 2.2 |')
     a('| Salary blank for one family | The sample is under the suppression threshold | Read the count column: blank is the rule working |')
     a('| `Skill Share Change` blank | No marked date table, or `skill_daily` not related to it | Build the date table in 2.3 |')
+    a('| The time measures blank | The date table is not marked, or `posted_at` is text rather than a date | Mark the table, then set the column type |')
     a('| `Measures In Model` errors | The `Measures` table does not exist yet | Run the query in section 4 |')
     a('| A card shows a number with no format | The measure was created by hand and lost its format string | Re-apply the format from section 5 |')
     a('')
@@ -750,6 +839,7 @@ def write_measure_files():
              '// dim_skill[skill_id] 1-* fact_job_skill[skill_id];  dim_skill[skill_id] 1-* fact_course_skill[skill_id]',
              '// stg_job[job_key] 1-* fact_job_skill[job_key];      stg_course[course_key] 1-* fact_course_skill[course_key]',
              '// dim_source[source] 1-* stg_job[source] and 1-* stg_course[source]',
+             '// Date[Date] 1-* stg_job[posted_at] and 1-* skill_daily[run_date]; Date is marked as the date table',
              '// mart_* and fact_family_path are stand-alone tables (no relationships needed).',
              '// Every measure lives on the table Measures. Generated from pipeline/measures_lib.py.',
              '']

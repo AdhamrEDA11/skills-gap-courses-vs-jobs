@@ -3,6 +3,7 @@
 // dim_skill[skill_id] 1-* fact_job_skill[skill_id];  dim_skill[skill_id] 1-* fact_course_skill[skill_id]
 // stg_job[job_key] 1-* fact_job_skill[job_key];      stg_course[course_key] 1-* fact_course_skill[course_key]
 // dim_source[source] 1-* stg_job[source] and 1-* stg_course[source]
+// Date[Date] 1-* stg_job[posted_at] and 1-* skill_daily[run_date]; Date is marked as the date table
 // mart_* and fact_family_path are stand-alone tables (no relationships needed).
 // Every measure lives on the table Measures. Generated from pipeline/measures_lib.py.
 
@@ -206,3 +207,26 @@ Runs Recorded = DISTINCTCOUNT(skill_daily[run_date])
 Skill Share Change = AVERAGE(skill_daily[demand_share]) - CALCULATE(AVERAGE(skill_daily[demand_share]), DATEADD('Date'[Date], -1, DAY))
 // Average postings on a day with any
 Postings per Day = DIVIDE([Jobs], DISTINCTCOUNT(stg_job[posted_at]))
+// ---- 8 Time
+// Postings since the first of the selected month
+Postings This Month = CALCULATE([Jobs], DATESMTD('Date'[Date]))
+// Postings in the month before the selected one
+Postings Last Month = CALCULATE([Jobs], DATEADD('Date'[Date], -1, MONTH))
+// Whether this month is ahead of the month before
+Postings Month on Month = DIVIDE([Postings This Month] - [Postings Last Month], [Postings Last Month])
+// Postings since the first of the year
+Postings Year to Date = CALCULATE([Jobs], DATESYTD('Date'[Date]))
+// Postings in the same month a year earlier
+Postings Same Month Last Year = CALCULATE([Jobs], SAMEPERIODLASTYEAR('Date'[Date]))
+// Whether this month is ahead of the same month last year
+Postings Year on Year = DIVIDE([Postings This Month] - [Postings Same Month Last Year], [Postings Same Month Last Year])
+// Weekdays the selected period covers
+Working Days in Period = CALCULATE(COUNTROWS('Date'), 'Date'[Is Working Day] = TRUE())
+// Daily posting rate with the weekend taken out
+Postings per Working Day = DIVIDE([Jobs], [Working Days in Period])
+// How much of the flow lands on a Saturday or a Sunday
+Weekend Share = DIVIDE(CALCULATE([Jobs], 'Date'[Is Weekend] = TRUE()), [Jobs])
+// Days in the period that carried at least one posting
+Active Posting Days = COUNTROWS(FILTER(VALUES('Date'[Date]), [Jobs] > 0))
+// Age of the newest posting in the sample
+Days Since Last Posting = DATEDIFF(MAX(stg_job[posted_at]), TODAY(), DAY)
