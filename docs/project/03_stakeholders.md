@@ -19,6 +19,7 @@
 | Learner checking a specific skill | Is this skill worth my time | Demand share, supply share and gap index for one skill, with the posting count behind it | Site page 5; `mart_skill_gap` |
 | Instructor or curriculum designer | What is nobody teaching | Skills with high demand and low supply, and families flagged as thin coverage | Site page 4 and 5; `thin_coverage` in `mart_family_skill_gap` |
 | Hiring or people analyst | How does our family compare with the market | Postings per family, share of the unfiltered feed, salary-stating share | Site page 2; `mart_family_summary` |
+| Learner or analyst asking where postings are open | Which countries do postings name, and how many are not placed in one country | Placed postings per country, the not-placed share, listed counts in their own column | Site page 8; `mart_country_summary`, `mart_country_coverage` |
 | Data reviewer | Can I trust these numbers | Source register with terms and decisions, field-level mapping, gate results, KPI definitions | `03_source_register.md`, `07_source_mapping.md`, `03_quality_gate_results.md`, `08_kpis.md` |
 | The person who runs it | Did last night's run work | Run status per source, gate results, one command that reproduces everything | `pipeline_run`, `gate_results`, `README.md`, `11_operations.md` |
 | Portfolio or assessment reviewer | Is this a real data project | Requirements with traceability, phase record, risk register, tests, CI runs | `04_requirements.md`, `06_planning.md`, `01_phase_plan.md`, `tests/`, Actions runs |

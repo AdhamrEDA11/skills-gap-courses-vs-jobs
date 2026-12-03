@@ -18,13 +18,13 @@
 |---|---|
 | Posting | One job advertisement as returned by a source, identified by source and source id |
 | Current posting | A posting that is not a duplicate and has not expired; the basis of every demand figure |
-| Duplicate | A posting whose company and title match another after removing punctuation and case |
+| Duplicate | A posting whose company, title and country match another (the `dedup_key`) after removing punctuation and case |
 | Unfiltered feed | A source's most-recent listing with no query applied; the only basis for hiring volume per family |
 | Stratified sample | Postings gathered by running one query per role family; good for finding vocabulary, not for counting volume |
 | Staging | The cleaned tables that keep one row per posting or course, with provenance |
 | Warehouse | The SQLite database holding staging, dimensions, facts, views and marts; rebuilt by every run |
-| Dimension | A table of the things being counted: `dim_skill`, `dim_source` |
-| Fact | A table of links or measures: postings to skills, courses to skills, the daily snapshot, learning paths |
+| Dimension | A table of the things being counted: `dim_skill`, `dim_source`, `dim_country`, `dim_employment_type`, `dim_work_mode` |
+| Fact | A table of links or measures: postings to skills, courses to skills, postings to countries (`job_country`), the daily snapshot, learning paths |
 | View | A named query over staging, such as `v_job_current` |
 | Mart | A table built for one question, such as `mart_family_skill_gap` |
 | Snapshot | The set of rows seen on one run date, in `fact_daily_snapshot` |
@@ -59,6 +59,9 @@
 | Work mode | Remote, hybrid, on-site or unknown, as the source states it; never read from a description |
 | Placed posting | A posting whose location text means exactly one country, by name or through a city or region in the lookup |
 | Country method | How a country was found: `named`, `place` or `unresolved` |
+| Not placed | A current posting with no single country: it names several, only a region, only remote, nothing recognised, or has no text. It is counted in the total and shown beside the placed postings |
+| Listed posting | A posting that names two or more countries; it has one `job_country` row per country and is never placed in one of them |
+| Listed count | The number of listed rows for a country (`listed_jobs`). It counts a posting once per country it names, so it is not a posting count and is never added to a total |
 
 ## 4. Process terms
 
@@ -67,6 +70,8 @@
 | Stage | One numbered notebook, from 1 collect to 6 site and docs |
 | Gate | One of the checks over the warehouse that must pass before anything is published |
 | Gate group | A family of checks that run together, such as G1 rows loaded or G3 duplicate keys |
+| Model check | One of the checks that `pipeline/verify_model.py` runs after the marts are built: keys, references, the country bridge, joins on keys and totals |
+| Bridge | A table of links between two entities, such as `fact_job_skill` (postings to skills) and `job_country` (postings to countries) |
 | Same-day guard | The rule that a second run on the same day does nothing, unless `FORCE_REFRESH=1` is set |
 | Run date | The date a run collected on; printed on every page and stored on every row |
 | Bundle | The single PDF holding every document, with a cover and one contents page |

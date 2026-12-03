@@ -32,6 +32,8 @@
 | Thin-coverage rows | Pairs where few courses mention the skill; a minority of pairs | `mart_family_skill_gap.thin_coverage` |
 | Learning-path rows | Ranked courses across all families | `fact_family_path` |
 | Gate pass rate | Gates passed divided by gates run; always all of them, or the run stops | `gate_results` |
+| Placed share | Current postings placed in exactly one country, divided by current postings; the rest are shown as not placed | `mart_country_reach`, `mart_country_summary` |
+| Model checks passed | Checks passed divided by checks run in the final verification; always all of them, or the run stops | `data/exports/model_verification.csv` |
 | History blocks | One row per skill per day, growing by one block each run | `data/history/skill_daily.csv` |
 
 ## 2. Success criteria, and whether they are met
@@ -44,9 +46,11 @@
 | Classification does not collapse | Unclassified below 25% | Yes |
 | Shares are ratios of counted integers | No share outside 0 and 1 | Yes |
 | Family counts reconcile | Family totals equal non-duplicate postings | Yes |
-| No duplicate keys | None (gate G3) | Yes |
+| No duplicate keys | None (gate G3 per source, gate G12 for `dedup_key`, model checks for every table) | Yes |
 | A run stops on a failed check | Every gate enforced, and a failure raises | Yes |
 | The history holds one block per day | No duplicate per day and skill | Yes |
+| Country figures reconcile | Placed postings plus not-placed postings equal current postings; the listed-countries count is never added to a total (model checks) | Yes |
+| The whole model is consistent | Keys unique, every reference resolves, the bridge and the marts agree with the staging table (model checks) | Yes |
 | A full run finishes unattended | Inside the workflow limit | Yes |
 
 
@@ -64,7 +68,7 @@
 
 ```
 python pipeline/run.py            # collect, clean, match, gate, marts, site
-python tests/test_pipeline.py     # the seven checks
+python tests/test_pipeline.py     # the tests (provenance, gates, country resolution, the bridge, model verification)
 python pipeline/build_docs.py     # rebuild the PDFs from the markdown
 ```
 

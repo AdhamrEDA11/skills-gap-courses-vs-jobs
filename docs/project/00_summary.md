@@ -21,13 +21,14 @@ For each role family, which skills do job postings ask for, how much of that dem
 
 | Measure | What it covers |
 |---|---|
-| Current job postings | Five public job APIs, after duplicates and expired postings are removed |
+| Current job postings | Five public job-board APIs and the career-board feeds of a curated employer list, after duplicates and expired postings are removed. A posting counts once per company, title and country |
 | Free courses | Four public catalogs |
 | Skills | One dictionary used on both sides, with soft skills flagged and hidden by default |
 | Role families | Fifteen groups, which together cover most postings |
 | Skill match | Nearly every posting is matched to at least one skill |
 | Gap index | Measured for each pair of a family and a skill |
-| Quality gates | Every gate passes before anything is published |
+| Quality gates | Every gate passes before anything is published, and a final set of model checks (keys, references, the country bridge, totals) passes before the site is written |
+| Countries | A posting is placed in a country only when its text names exactly one; the rest stay unplaced and the unplaced share is shown |
 
 ## What it found
 

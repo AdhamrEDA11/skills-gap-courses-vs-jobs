@@ -47,11 +47,11 @@ The questions the site answers, one per dashboard page, are listed with the page
 | Input | What it is | Where it comes from |
 |---|---|---|
 | Job postings, current | Postings left after duplicates and expiry are removed | Himalayas, Arbeitnow, Jobicy, Remote OK, Remotive and the Greenhouse, Lever and Ashby career-board feeds |
-| Postings seen in an unfiltered feed | The subset used for hiring volume per family | Himalayas most-recent feed and Remotive |
+| Postings seen in an unfiltered feed | The subset used for hiring volume per family | Himalayas most-recent feed, Arbeitnow, Jobicy, Remote OK and Remotive, the sources collected without a keyword |
 | Free courses | Every course the four catalogs list as free | MIT Learn (OCW), MITx Online, Microsoft Learn catalog, freeCodeCamp curriculum |
 | Skills in the dictionary | Hard skills and a few soft skills, flagged and hidden by default | `reference/skill_dictionary.csv`, mined from the postings and reviewed by hand |
 | Role families | Fifteen groups with classification rules held as data | `reference/role_families.csv` |
-| Quality gates | Every gate must pass before anything is published | `notebooks/04_quality_gates.ipynb`, results in `gate_results` |
+| Quality gates | Every gate, and then the model checks, must pass before anything is published | `notebooks/04_quality_gates.ipynb`, results in `gate_results` |
 
 Every figure the pipeline publishes is dated by its run and can be re-derived by running `python pipeline/run.py` and querying `data/warehouse.db`, which is rebuilt by every run and is not published, because the job APIs do not permit republishing postings. This document states no run figures, because they change every day; the site and the exports carry them.
 

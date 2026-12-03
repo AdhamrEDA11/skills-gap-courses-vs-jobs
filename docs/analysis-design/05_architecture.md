@@ -27,6 +27,10 @@ The raw, clean and warehouse pattern, applied to the whole job market. Each stag
 
 ## 2. Stages
 
+<img src="assets/pipeline-canvas.svg" alt="Pipeline canvas: every collector, cleaning step, gate, mart, output and automation step as a node, with the connectors between them" style="width:100%">
+
+<p class="cap">The pipeline as a node-and-connector canvas. Every node is a step of the code, from the sources through the six notebooks to the site and the commit. The poster edge is dashed because the poster is built by hand and is not part of the daily run.</p>
+
 <img src="analysis-design/diagrams/05-sequence.png" alt="Sequence diagram: one automated run end to end, the scheduler, GitHub Actions, the runner, the warehouse and the repository, in order">
 
 <p class="cap">One automated run over time. The schedule or a dispatch starts GitHub Actions, which checks out the repository and calls the runner; the runner writes raw, staging, facts, gates and marts into the warehouse; tests and the document PDFs follow; then a commit, a deploy to Pages, and the page URL comes back. A failed gate raises before any of it is committed.</p>

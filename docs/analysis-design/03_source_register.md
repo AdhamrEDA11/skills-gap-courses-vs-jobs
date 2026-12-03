@@ -10,7 +10,6 @@
 - [3. Job sources](#3-job-sources)
 - [4. Rules the collectors follow](#4-rules-the-collectors-follow)
 - [5. How Himalayas is read](#5-how-himalayas-is-read)
-- [6. Not used](#6-not-used)
 
 <!-- /toc -->
 
@@ -23,7 +22,7 @@ Checked from live requests and the sources' own terms. **Allowed** means a publi
 | Course catalogs | MIT Learn (OCW), MITx Online, Microsoft Learn, freeCodeCamp | Yale Open Courses | Kaggle Learn, Google Cloud Skills Boost, Stanford Online, OpenLearn, HarvardX, Saylor Academy |
 | Job sources | Himalayas, Remotive, Arbeitnow, Jobicy, Remote OK, Greenhouse, Lever, Ashby career boards | Adzuna (needs a free key) | USAJobs (skipped), The Muse |
 
-<img src="assets/source-matrix.svg" alt="Every source probed, with the access found and the decision: nine allowed, one conditional, one that needs a key, one skipped and six blocked">
+<img src="assets/source-matrix.svg" alt="Every source probed, with the access found and the decision: twelve allowed, one conditional, one that needs a key, one skipped and seven blocked">
 
 <p class="cap">Every source probed, what access was found, and the decision. Red rows are blocked and not worked around.</p>
 
@@ -55,7 +54,6 @@ Checked from live requests and the sources' own terms. **Allowed** means a publi
 | Greenhouse Job Board API, `boards-api.greenhouse.io` | Public JSON, no key, one feed per employer from a curated list | Public by design for career pages; only aggregates are published and every posting keeps its employer link | **Allowed**, one request per employer per day |
 | Lever Postings API, `api.lever.co` | Public JSON, no key | Lever documents published postings as publicly viewable and readable by third parties | **Allowed**, one request per employer per day |
 | Ashby public job posting API, `api.ashbyhq.com` | Public JSON, no key | Public posting API documented by Ashby; only aggregates are published | **Allowed**, one request per employer per day |
-| The Muse, `themuse.com/api/public` | Public JSON, but a bot challenge answered the test request | Not read | **Blocked**, not worked around |
 | Adzuna, `developer.adzuna.com` | Needs a free app id and key | Developer terms | **Needs a key**, held until one is registered |
 | USAJobs | Needs a key, US federal jobs only | Key gate | **Skipped** (low relevance) |
 | The Muse | Cloudflare challenge on automated requests | Challenge page | **Blocked** |
@@ -67,6 +65,7 @@ Checked from live requests and the sources' own terms. **Allowed** means a publi
 - Every row keeps `source`, `source_url` and `collected_at`. The site credits each job source with its link.
 - Postings not seen in a run are marked inactive (the Himalayas terms ask for this).
 - Raw data and job-level exports stay out of the public repository, because the job API terms do not allow passing postings on.
+- No paid course platform is used as a source or in the project name, and no collection from one was attempted.
 
 ## 5. How Himalayas is read
 
@@ -74,7 +73,3 @@ Checked from live requests and the sources' own terms. **Allowed** means a publi
 |---|---|---|
 | Unfiltered feed | `himalayas.app/jobs/api?limit=20&offset=N` | Hiring volume per role family |
 | Family queries | `himalayas.app/jobs/api/search?q=...&page=N` (several queries, several pages each) | Skill extraction only, never hiring volume |
-
-## 6. Not used
-
-> No paid course platform is used as a source or in the project name. No collection from one was attempted.

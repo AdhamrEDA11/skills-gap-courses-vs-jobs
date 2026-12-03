@@ -27,6 +27,7 @@ Live requests to every candidate and its terms page. The result is in the source
 
 - One function per source, 1.5 to 2 s between requests, resumable (a URL already stored today is not fetched again).
 - Raw JSON is stored verbatim in `data/raw.db` with the URL and fetch time, and a `pull_log` row per run.
+- Eight job sources: five boards and the Greenhouse, Lever and Ashby feeds of a curated employer list. A source that answers HTTP 403 or 429 is stopped for the run and shown as failed on the site.
 - Himalayas is read two ways: the unfiltered feed (hiring volume) and family queries of several pages each (skills only).
 - Remotive is called once a day and returns a small free feed.
 
@@ -36,7 +37,7 @@ Live requests to every candidate and its terms page. The result is in the source
 
 - Common shapes `stg_course` and `stg_job`.
 - Role family from the source category label first, then title rules in `reference/role_families.csv` (English and German).
-- A cross-source duplicate flag and an active flag.
+- A cross-source duplicate flag from `dedup_key` (company, title and country), an active flag, and the country of each posting from `pipeline/geo.py`, with `dim_country` and the `job_country` bridge.
 
 ## 4. Phase 4: skills
 
@@ -56,7 +57,8 @@ Gates G1 to G12 and R1 write to `gate_results`. Any failure raises, so the daily
 
 **Notebook:** `notebooks/05_marts.ipynb`. **SQL:** `sql/views/`, `sql/marts/`.
 
-- `mart_skill_gap`, `mart_family_summary` and `mart_family_skill_gap`.
+- The skill, family and country marts, the job-mix and source marts, and the country reach mart (ten marts in `sql/marts/`).
+- After the marts and the exports, `pipeline/verify_model.py` runs the model checks and stops the run on any failure.
 - `fact_family_path` is a greedy course path per family: the course that adds the most still-uncovered required skills comes first.
 - A daily block of skill shares is appended to `data/history/skill_daily.csv`.
 

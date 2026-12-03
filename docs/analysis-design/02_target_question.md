@@ -19,7 +19,7 @@
 
 The data is one slice of the market, not all of it. Every posting is put into one of fifteen role families (software, data and AI, sales, marketing, finance, operations, design, people and HR, support, healthcare, education, legal, hardware and engineering, product, other), so the pages compare families instead of describing one field.
 
-<img src="assets/target-question.svg" alt="The question splits into demand from job APIs and employer career boards and supply from four course catalogs, joined on one 181-skill dictionary, reduced to a gap index, and shown on pages 2 to 7">
+<img src="assets/target-question.svg" alt="The question splits into demand from job APIs and employer career boards and supply from four course catalogs, joined on one 181-skill dictionary, reduced to a gap index, and shown on pages 2 to 8">
 
 <p class="cap">How the question becomes an answer: two sides measured with the same dictionary, one gap index, and the pages that show it.</p>
 
@@ -45,6 +45,7 @@ A learner choosing what to study next (Adham is the first user), and anyone judg
 | 4 | Where is the biggest gap overall and inside each family? | Page 5 | `mart_skill_gap`, `mart_family_skill_gap` |
 | 5 | For each family, which courses cover the most required skills with the fewest courses? | Page 6 | `fact_family_path` |
 | 6 | How do volumes and shares move by posting date, and is the pipeline healthy? | Page 7 | `fact_daily_snapshot`, `gate_results`, `pipeline_run` |
+| 7 | Which countries do postings name, how many postings are placed in one country and how many are not placed? | Page 8 | `mart_country_summary`, `mart_country_coverage`, `mart_country_reach`, `dim_country` |
 
 ## 4. Definitions
 
@@ -52,7 +53,8 @@ A learner choosing what to study next (Adham is the first user), and anyone judg
 |---|---|
 | Role family | Assigned by the rules in `reference/role_families.csv`: the source's own category label first, then title patterns in English and German. No match gives "Other / unclassified" (a small share, shown on the pages). |
 | Skill | An entry in `reference/skill_dictionary.csv` A curated base (the data skills of the first version plus market skills for every family) plus terms mined from posting text. Each mined term was reviewed; the decision is in `reference/mined_skill_review.csv`. Soft skills are flagged (`is_soft_skill`) and can be hidden. |
-| Demand share | Postings mentioning the skill divided by current postings (duplicates removed). |
+| Demand share | Postings mentioning the skill divided by current postings (duplicates removed; the same role in two countries is two postings). |
+| Placed posting | A posting whose location text means exactly one country. Postings that name several countries, only a region or only remote are not placed and stay in the total. |
 | Supply share | Courses mentioning the skill divided by courses. |
 | Gap index | Demand share divided by max(supply share, 0.5%). Above 1 means under-served. |
 | Trend date | The posting date, not the collection date. |

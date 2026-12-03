@@ -33,7 +33,7 @@ Each source has one table. A row names the field in the source response, the col
 | MIT Learn (OCW) | course | `api.learn.mit.edu/api/v1/learning_resources` | `id` |
 | MITx Online | course | `api.mitxonline.mit.edu/api/v2/courses` | `id` |
 | Microsoft Learn catalog | course | `learn.microsoft.com/api/catalog/` | `uid` |
-| freeCodeCamp | course | raw curriculum files in the repository | 783 blocks | 101 | superblock name |
+| freeCodeCamp | course | raw curriculum files in the repository | superblock name |
 | Himalayas | job | `himalayas.app/jobs/api` and `/api/search` | `guid` |
 | Arbeitnow | job | `arbeitnow.com/api/job-board-api` | `slug` |
 | Jobicy | job | `jobicy.com/api/v2/remote-jobs` | `id` |
@@ -279,7 +279,7 @@ The meaning is application eligibility, not the workplace: most boards are remot
 | Jobicy | A record without a usable id | No key, no row |
 | Remote OK | The legal notice at the head of the response | It is the API's notice, not a posting |
 | Remotive | Nothing is normally dropped | The free feed is small |
-| Any source | Duplicate company and title across sources | The higher-priority source survives |
+| Any source | Duplicate company, title and country across sources | The higher-priority source survives |
 
 Empty titles are counted separately by gate R1 and are expected to be none. A row is never dropped silently: each of these counts is visible in `pipeline_run` or in the gate results, and the gate that would catch an unexpected drop is G1 for rows loaded and R1 for empty titles.
 
@@ -288,7 +288,7 @@ Empty titles are counted separately by gate R1 and are expected to be none. A ro
 | Not carried | Where it stops | Why |
 |---|---|---|
 | Posting description text | Stays in `stg_job`, never in a mart or an export | It is the source's text; the job APIs do not allow republishing it |
-| Posting-level rows | `data/raw.db`, `data/warehouse.db`, `stg_job.csv`, `fact_job_skill.csv` | Git-ignored for the same reason; only aggregates are published |
+| Posting-level rows | `data/raw.db`, `data/warehouse.db`, `stg_job.csv`, `fact_job_skill.csv`, `fact_daily_snapshot.csv`; the `job_country` bridge is never exported | Git-ignored or not exported, for the same reason; only aggregates are published |
 | Company names | Stays in staging | Not needed for any published figure, and it keeps the published surface aggregate |
 | Course descriptions | Stays in `stg_course` | Used for skill matching only; the published page links to the course instead |
 | Fields a source states inconsistently | Dropped at the source, not filled in | A filled value would be an estimate; the column stays null and the count of non-null values is published |

@@ -26,7 +26,7 @@ PARTS=[
    'project/05_methodology.md','project/06_planning.md','project/07_source_mapping.md','project/08_kpis.md',
    'project/09_assumptions_limitations.md','project/10_glossary.md','project/11_operations.md']),
  ('Analysis and design','#1f6fd1',
-  'The question, the sources and their terms, the seven pages, the architecture and the warehouse.',
+  'The question, the sources and their terms, the eight pages, the architecture and the warehouse.',
   ['analysis-design/01_system_concept.md','analysis-design/02_target_question.md','analysis-design/03_source_register.md',
    'analysis-design/04_dashboard_pages.md','analysis-design/05_architecture.md','analysis-design/06_data_model.md']),
  ('Build phases','#12a38f',

@@ -24,17 +24,17 @@ Each requirement has an identifier, a statement that can be tested, the place in
 
 | ID | The system must | Where it is satisfied, and what checks it |
 |---|---|---|
-| FR-01 | Collect postings from five public job APIs, paged, with a delay between requests and a stop on HTTP 403 or 429 | `notebooks/01_collect.ipynb`. Checked by `pipeline_run` has a row per source with a status; gate G1 requires rows loaded above zero |
+| FR-01 | Collect postings from eight sources (five public job-board APIs and the Greenhouse, Lever and Ashby career-board feeds), paged, with a delay between requests and a stop on HTTP 403 or 429 | `notebooks/01_collect.ipynb`. Checked by `pipeline_run` has a row per source with a status; gate G1 requires rows loaded above zero |
 | FR-02 | Collect free course metadata from four public catalogs | `01_collect.ipynb`, `02_clean_load.ipynb`. Checked by Gate G1 per course source |
 | FR-03 | Keep every raw response with the URL it came from and the run date | `raw` table in `data/raw.db`. Checked by Every staging row traces to a raw row through its source and source id |
 | FR-04 | Turn HTML descriptions into plain text | `txt()` in `02_clean_load.ipynb`. Checked by Descriptions in `stg_course` and `stg_job` carry no markup |
 | FR-05 | Keep the source name and source URL on every staging row | `stg_job`, `stg_course`. Checked by Gate G8, `test_every_row_has_source` |
 | FR-06 | Assign one role family to every posting, from fifteen families | `classify()` in `02_clean_load.ipynb`. Checked by Gate G7, `test_every_job_has_one_family` |
 | FR-07 | Mark postings that are data roles by title | `role()` in `02_clean_load.ipynb`, `stg_job.data_role`. Checked by `is_data_job` counts appear in the family summary |
-| FR-08 | Detect the same posting on two sources by company and title | Duplicate block in `02_clean_load.ipynb`, `stg_job.is_duplicate`. Checked by Gate G3 on duplicate keys; `test_family_counts_add_up` |
+| FR-08 | Detect the same posting on two sources by company, title and country (`dedup_key`) | Duplicate block in `02_clean_load.ipynb`, `stg_job.is_duplicate`. Checked by Gate G12 (`dedup_key` set, unique among current postings, every duplicate points at a kept posting), `test_dim_country_bridge_and_dedup_key`, `test_family_counts_add_up` |
 | FR-09 | Exclude duplicates and expired postings from current figures, keep them in staging | `v_job_current`, `stg_job.is_active`. Checked by Gate G4 on future dates; the current count is reproducible from the view |
 | FR-10 | Match skills on both sides against one dictionary of alias patterns | `notebooks/03_skills.ipynb`, `dim_skill`. Checked by Gate G6, `test_skill_matching` |
-| FR-11 | Build the skill gap, family summary, family skill gap and family path marts | `sql/marts/`, `notebooks/05_marts.ipynb`. Checked by Row counts per mart are recorded in the data dictionary |
+| FR-11 | Build the skill gap, family summary, family skill gap, country, source and job-mix marts and the family path | `sql/marts/`, `notebooks/05_marts.ipynb`. Checked by Row counts per mart are recorded in the data dictionary |
 | FR-12 | Rank up to twelve courses per family by the number of new skills each adds | `fact_family_path`. Checked by Every family with courses has a path; steps start at 1 and are unbroken |
 | FR-13 | Write a daily snapshot and one history block per day | `fact_daily_snapshot`, `data/history/skill_daily.csv`. Checked by `test_history_has_one_block_per_day` |
 | FR-14 | Run the quality gates and stop the run before publication on any failure | `notebooks/04_quality_gates.ipynb`. Checked by Gate results table; `test_no_failed_gates` |
@@ -44,8 +44,9 @@ Each requirement has an identifier, a statement that can be tested, the place in
 | FR-18 | Skip a run when the history already holds today, with a documented override | `already_refreshed()` in `pipeline/run.py`. Checked by `test_same_day_guard` |
 | FR-19 | Record what each source returned and whether it failed | `pipeline_run`. Checked by one row per source, with requests, raw records and clean rows |
 | FR-20 | Resolve one country per posting from its location text, from committed lookups, and say how it was found or why it was not | `pipeline/geo.py`, `reference/country_lookup.csv`, `place_lookup.csv`, `location_phrases.csv`, `stg_job.country_*`. Checked by Gate G10, `test_country_*` |
-| FR-21 | Publish country aggregates and a country map with the excluded share stated, and keep the listed-countries count out of every total | `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`. Checked by `test_country_marts_add_up` |
+| FR-21 | Publish country aggregates and a country map with the excluded share stated, and keep the listed-countries count out of every total | `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, site page 8. Checked by `test_country_marts_add_up`, `test_dim_country_bridge_and_dedup_key`, `test_namibia_code_survives_and_map_geometry_matches` |
 | FR-22 | Show on every page when a source failed to answer in the latest run, without failing the run | `pipeline_run.status`, the notice and the pulled-in-run columns built by `notebooks/06_site_and_docs.ipynb` |
+| FR-23 | Check the whole model after the marts are built (keys, references, the country bridge, joins on keys, totals that must agree) and stop the run on any failure | `pipeline/verify_model.py`, notebook 05, `data/exports/model_verification.csv`. Checked by `test_model_verification_passes` |
 
 ## 3. Non-functional requirements
 

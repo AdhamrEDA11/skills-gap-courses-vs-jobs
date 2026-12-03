@@ -20,10 +20,11 @@
 | Free course metadata from public catalogs | Four sources | `stg_course` |
 | One skill dictionary for both sides | Hard and soft skills with alias patterns | `reference/skill_dictionary.csv`, `dim_skill` |
 | Role family classification | Fifteen families, rules held as data, per-source labels first then title and tag patterns | `reference/role_families.csv`, `stg_job.role_family` |
+| Countries | Country of each posting from its location text, the country dimension and the job-country bridge, aggregates with the unplaced share, a world map | `pipeline/geo.py`, `dim_country`, `job_country`, `mart_country_*` |
 | Demand and supply measures | Demand share, supply share, gap index, thin coverage, per skill and per family | `mart_skill_gap`, `mart_family_skill_gap` |
 | Learning paths | Up to 12 courses per family, ranked by new skills added | `fact_family_path` |
-| Quality control | Gate checks that stop a run before publication | `notebooks/04_quality_gates.ipynb`, `gate_results` |
-| Publication | 7 dashboard pages plus a sources page, the PDFs, the Power BI exports | `site/`, `docs/pdf/`, `data/exports/` |
+| Quality control | Gate checks and model checks that stop a run before publication | `notebooks/04_quality_gates.ipynb`, `gate_results` |
+| Publication | 8 site pages (the eighth is the country page) plus a sources page, the PDFs, the poster, the Power BI exports | `site/`, `docs/pdf/`, `data/exports/` |
 | Automation | Daily collection, tests, PDF build, commit, deploy | `.github/workflows/daily.yml`, `docs.yml`, `pages.yml` |
 
 ## 2. Out of scope
@@ -39,7 +40,7 @@
 | Real-time figures | Collection is a daily batch, rate-limited by the sources | Every page states the run date |
 | Rendering the Power BI report | Power BI Desktop is not run in automation | `dashboard/measures.dax` and `build-guide.md` ship; the measures are not executed here |
 | Non-English catalogs and postings | The catalogs collected are English-language | Language is recorded where the source states it, and no translation is attempted |
-| Job-level deduplication across markets | Duplicates are detected by company plus title within a run | A posting seen on two sites counts once, and the surviving row keeps the higher-priority source |
+| Job-level deduplication across markets | Duplicates are detected by company plus title plus country within a run | A posting seen on two sites in the same country counts once, and the surviving row keeps the higher-priority source. The same title at the same company in two countries counts twice |
 
 ## 3. Boundary rules
 
@@ -58,6 +59,6 @@ Four rules decide the edge cases, and each one is enforced somewhere rather than
 |---|---|---|
 | Hiring volume per family read only from unfiltered feeds | Count all postings per family | Family-targeted queries are stratified by design, so their counts are not proportional; using them would overstate the families with more queries |
 | Family-targeted queries kept, but only for skills | Drop them | They widen skill vocabulary at little cost, and skills are shares within a family, which the stratification does not distort |
-| Duplicates collapsed by company plus title | Keep every posting | The same role on two sites would otherwise double-count demand |
+| Duplicates collapsed by company, title and country | Keep every posting | The same role on two sites would otherwise double-count demand |
 | Expired postings kept in staging, excluded from current | Delete them | History and the daily snapshot need them; `is_active` and `v_job_current` do the filtering |
 | Soft skills in the dictionary, flagged | Leave them out | They are the largest measured gaps (Communication, Collaboration, Leadership) and hiding them would misreport supply; the flag lets a reader exclude them |

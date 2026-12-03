@@ -8,7 +8,7 @@
 - [1. Commands](#1-commands)
 - [2. What a run does, in order](#2-what-a-run-does-in-order)
 - [3. One run, from trigger to published page](#3-one-run-from-trigger-to-published-page)
-- [4. After a run, check four things](#4-after-a-run-check-four-things)
+- [4. After a run, check five things](#4-after-a-run-check-five-things)
 - [5. Failures and recovery](#5-failures-and-recovery)
 - [6. Changing a rule](#6-changing-a-rule)
 - [7. Automation](#7-automation)
@@ -23,9 +23,11 @@
 | Part of a run | `python pipeline/run.py 3 5` | Stages 3 to 5 only, against the existing warehouse |
 | Force a second run in a day | `FORCE_REFRESH=1 python pipeline/run.py` | Bypasses the same-day guard |
 | One source only | `SOURCES=arb,rema python pipeline/run.py 1` | Collects only the named collectors |
-| Tests | `python tests/test_pipeline.py` | Seven checks against the last warehouse |
+| Tests | `python tests/test_pipeline.py` | Every test in the file, against the last warehouse, including the model verification |
 | Rebuild the PDFs | `python pipeline/build_docs.py --force` | Every document, from its markdown |
-| Rebuild the diagrams | `python pipeline/build_diagrams.py` | The eight SVGs in `docs/assets/` |
+| Rebuild the diagrams | `python pipeline/build_diagrams.py` | The SVGs in `docs/assets/` (the draw.io set in `docs/analysis-design/diagrams/` is `build_drawio.py`) |
+| Verify the model | `python pipeline/verify_model.py` | Every key, reference, bridge and total check, one line each; exits 1 on any failure and writes `data/exports/model_verification.csv` |
+| Rebuild the poster | `python pipeline/build_poster.py` | `poster/poster.html`, `.png` and `.pdf` from the exports. Not part of the daily run |
 
 The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint also needs the pango libraries, which the workflows install.
 
@@ -36,9 +38,9 @@ The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint al
 | 1 Collect | Writes raw responses to `data/raw.db`, one `pull_log` row per source | The source is recorded as an error and the run continues with the others |
 | 2 Clean and load | Rebuilds `data/warehouse.db` from scratch | The run stops: there is no warehouse to check |
 | 3 Skills | Writes `fact_job_skill` and `fact_course_skill` | The run stops |
-| 4 Gates | Writes `gate_results`, raises on the first failure | The run stops before anything is published |
-| 5 Marts | Writes the three marts and the learning paths | The run stops |
-| 6 Site and docs | Writes `site/`, `data/exports/`, the data dictionary | The site keeps its previous version, which is dated, so the staleness is visible |
+| 4 Gates | Writes one `gate_results` row per check, then raises if any failed | The run stops before anything is published |
+| 5 Marts | Builds the views and every mart, the learning paths, the history block and `data/exports/`, then runs the model checks | The run stops, and the model checks name the failing check |
+| 6 Site and docs | Writes `site/` (eight pages and Sources), the data dictionary and the gate report | The site keeps its previous version, which is dated, so the staleness is visible |
 
 ## 3. One run, from trigger to published page
 
@@ -46,7 +48,7 @@ The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint al
 
 <p class="cap">One run end to end. The guard decides whether the run happens at all; the gate decision is the only path to a commit; the stop paths leave the published site as it was, still dated from its last successful run.</p>
 
-## 4. After a run, check four things
+## 4. After a run, check five things
 
 | Check | Query or file | What good looks like |
 |---|---|---|
@@ -54,14 +56,18 @@ The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint al
 | Every gate passed | `select gate, scope, passed, detail from gate_results where passed = 0` | No rows |
 | The counts moved for a reason | `select count(*) from v_job_current` compared with the previous day | A change explained by a source, not by a rule change |
 | The history has one block per day | `select run_date, count(*) from fact_daily_snapshot group by 1` | One row per skill per day |
+| The model checks passed | `data/exports/model_verification.csv`, column `result` | Every row is `pass` |
 
 ## 5. Failures and recovery
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
-| A source returns zero rows | API changed, or the endpoint is refusing | Read `pipeline_run.note`; check the source register for its terms; do not raise the request rate |
+| A source returns zero rows | API changed, or the endpoint is refusing | Read `pipeline_run.status` and the notice at the top of every site page; check the source register for its terms; do not raise the request rate |
 | A run stops at gate G6 | Skill hit rate below the threshold for one source | Inspect the source's description field; a markup change usually empties it |
 | A run stops at gate G7 | Unclassified share above the threshold | A source changed its category labels; add a rule to `reference/role_families.csv` |
+| A source answers HTTP 429 (too many requests), as Arbeitnow did on a repeated same-day run | The source is stopped for that run, its status shows as an error, and a red notice appears on every site page | Nothing to fix; its rows come from the earlier stored pull. Do not retry the same day |
+| A run stops at gate G10, G11 or G12 | Country fields disagree with the lookup, a value is outside its closed set, or the country tables or `dedup_key` disagree with the postings | Read the gate detail; fix the lookup file or the loader, not the rows |
+| A run stops in notebook 05 at the model checks | A key repeats, a reference does not resolve, or a total disagrees | Run `python pipeline/verify_model.py` and read the lines marked FAIL |
 | A run stops at gate G8 | Rows without source name or URL | A collector stopped writing the URL field; fix the collector, do not patch the rows |
 | The site shows an old date | Stage 6 did not finish, or the run was skipped by the guard | Rerun with `FORCE_REFRESH=1` after the cause is fixed |
 | A PDF is missing | `docs.yml` failed | Run `python pipeline/build_docs.py --force` and read the error; the check fails when a document produces no pages |
@@ -73,6 +79,7 @@ The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint al
 | Add or fix a skill | `reference/skill_dictionary.csv` | The hit-rate gate and the four negative tests in `test_skill_matching` |
 | Add a family rule | `reference/role_families.csv` | The unclassified share in `mart_family_summary`; a rule that is too broad moves volume between families |
 | Add a source | A collector in `notebooks/01_collect.ipynb`, a row in `dim_source`, a mapping in `02_clean_load.ipynb` | `03_source_register.md` and the terms decision first; gate G1 after |
+| Add a country name or a place | `reference/country_lookup.csv`, `place_lookup.csv`, `location_phrases.csv` | Gate G10 and `mart_country_coverage` (the not-placed reasons); a name shared by two countries must stay out of the place lookup |
 | Change a gate | `notebooks/04_quality_gates.ipynb` | The gate count in `03_quality_gate_results.md` is generated from the run, so it updates itself |
 | Change the document design | `docs/assets/docs.css` and `pipeline/build_docs.py` | Every PDF rebuilds; check a first page and a figure page before committing |
 
@@ -80,7 +87,7 @@ The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint al
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `daily.yml` | 01:17, 05:47 and 13:07 UTC | Runs stages 1 to 6, the tests, the PDFs, then commits the refreshed notebooks, site, docs and history |
+| `daily.yml` | 01:17, 05:47 and 13:07 UTC | Runs stages 1 to 6 (including the model checks), the tests, the PDFs, then commits the refreshed notebooks, site, docs and history |
 | `docs.yml` | A push that touches `docs/` | Builds every PDF and fails if a document produces no pages |
 | `pages.yml` | A push to `site/` | Publishes the site folder to GitHub Pages |
 

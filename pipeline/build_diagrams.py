@@ -233,13 +233,14 @@ def target_question():
     c.text(450,328,"Gap index = demand share / max(supply share, 0.5%)",14,WHITE,"bold","middle")
     c.text(450,350,"per skill and per role family; above 1 means free courses under-serve it",11,"#cfe0f5","normal","middle")
     c.line(450,368,450,392,NAVY,1.8)
-    c.line(98,392,802,392,NAVY,1.8)
-    for x,big,small in [(14,"Pages 2-3","families and pay"),(188,"Page 4","course supply"),
-                        (362,"Page 5","gap analysis"),(536,"Page 6","learning paths"),(710,"Page 7","trends and health")]:
-        c.line(x+84,392,x+84,404,NAVY,1.6)
-        c.rect(x,404,168,52,fill=SOFT,stroke=LINE,sw=1.2)
-        c.text(x+84,424,big,12.4,NAVY,"bold","middle")
-        c.text(x+84,441,small,10.4,MUTE,"normal","middle")
+    c.line(84,392,816,392,NAVY,1.8)
+    for i,(big,small) in enumerate([("Pages 2-3","families and pay"),("Page 4","course supply"),("Page 5","gap analysis"),
+                        ("Page 6","learning paths"),("Page 7","trends and health"),("Page 8","countries")]):
+        x=14+146*i
+        c.line(x+70,392,x+70,404,NAVY,1.6)
+        c.rect(x,404,140,52,fill=SOFT,stroke=LINE,sw=1.2)
+        c.text(x+70,424,big,12.4,NAVY,"bold","middle")
+        c.text(x+70,441,small,10.4,MUTE,"normal","middle")
     return c.save("target-question.svg")
 
 

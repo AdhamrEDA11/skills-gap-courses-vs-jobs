@@ -23,11 +23,11 @@ The project uses a raw, clean and warehouse pattern, applied to the whole job ma
 | Stage | Notebook | Output | What it guarantees |
 |---|---|---|---|
 | 1. Collect | `01_collect.ipynb` | `raw` table, `pull_log` | Nothing is parsed at collection time, so a parser bug never loses data |
-| 2. Clean and load | `02_clean_load.ipynb` | `stg_job`, `stg_course`, `fact_daily_snapshot` | Every row has a source name, URL and a family |
+| 2. Clean and load | `02_clean_load.ipynb` | `stg_job`, `stg_course`, `fact_daily_snapshot`, `dim_source`, `dim_country`, `job_country`, `pipeline_run` | Every row has a source name, URL and a family; every posting has a country decision and a `dedup_key` |
 | 3. Skills | `03_skills.ipynb` | `fact_job_skill`, `fact_course_skill` | Both sides use the same skill identifiers |
-| 4. Quality gates | `04_quality_gates.ipynb` | `gate_results` | Nothing downstream runs on a failing warehouse |
-| 5. Marts | `05_marts.ipynb` | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, the three `mart_country_*` tables, `fact_family_path` | Every share is a ratio of two counted integers |
-| 6. Site and docs | `06_site_and_docs.ipynb` | `site/`, `data/exports/`, `docs/reference/` | The published text is generated, not typed |
+| 4. Quality gates | `04_quality_gates.ipynb` | `gate_results` (gates G1 to G12 and the reported-only R1) | Nothing downstream runs on a failing warehouse |
+| 5. Marts | `05_marts.ipynb` | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, the four `mart_country_*` tables, `mart_job_mix`, `mart_source_region`, `mart_source_family`, `fact_family_path`, `data/exports/`, `data/history/skill_daily.csv`, then the model checks (`model_verification.csv`) | Every share is a ratio of two counted integers, and the keys, references and totals of the whole model are checked before the site is written |
+| 6. Site and docs | `06_site_and_docs.ipynb` | `site/` (eight pages and Sources), `docs/reference/`, `docs/phases/03_quality_gate_results.md` | The published text is generated, not typed |
 
 The reads and writes of each stage, with the tables it touches, are in `05_architecture.md` section 2, which is the design view of the same six stages.
 
@@ -54,7 +54,7 @@ Two choices inside those definitions matter and are deliberate. The gap index fl
 | Alias patterns with word boundaries | Substring matching | Substring matching turns "Javascript" into Java and "R&D" into R; the tests pin these four cases |
 | Lexical matching, flagged | Model-based extraction | A model would add recall and remove reproducibility; the dictionary is auditable line by line |
 | Family rules as CSV | Rules in Python | A reviewer can read and change a rule without touching code, and the run picks it up |
-| Gates that stop the run | Warnings in a log | A published number that failed a check is worse than a missing one |
+| Gates and model checks that stop the run | Warnings in a log | A published number that failed a check is worse than a missing one |
 
 ### Employment type, work mode and pay
 

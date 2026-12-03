@@ -36,25 +36,29 @@
 <text x="450" y="328" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle">Gap index = demand share / max(supply share, 0.5%)</text>
 <text x="450" y="350" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#cfe0f5" font-weight="normal" text-anchor="middle">per skill and per role family; above 1 means free courses under-serve it</text>
 <line x1="450" y1="368" x2="450" y2="392" stroke="#0f2a4a" stroke-width="1.8"/>
-<line x1="98" y1="392" x2="802" y2="392" stroke="#0f2a4a" stroke-width="1.8"/>
-<line x1="98" y1="392" x2="98" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
-<rect x="14" y="404" width="168" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
-<text x="98" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Pages 2-3</text>
-<text x="98" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">families and pay</text>
-<line x1="272" y1="392" x2="272" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
-<rect x="188" y="404" width="168" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
-<text x="272" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 4</text>
-<text x="272" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">course supply</text>
-<line x1="446" y1="392" x2="446" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
-<rect x="362" y="404" width="168" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
-<text x="446" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 5</text>
-<text x="446" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">gap analysis</text>
-<line x1="620" y1="392" x2="620" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
-<rect x="536" y="404" width="168" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
-<text x="620" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 6</text>
-<text x="620" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">learning paths</text>
-<line x1="794" y1="392" x2="794" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
-<rect x="710" y="404" width="168" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
-<text x="794" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 7</text>
-<text x="794" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">trends and health</text>
+<line x1="84" y1="392" x2="816" y2="392" stroke="#0f2a4a" stroke-width="1.8"/>
+<line x1="84" y1="392" x2="84" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
+<rect x="14" y="404" width="140" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="84" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Pages 2-3</text>
+<text x="84" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">families and pay</text>
+<line x1="230" y1="392" x2="230" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
+<rect x="160" y="404" width="140" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="230" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 4</text>
+<text x="230" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">course supply</text>
+<line x1="376" y1="392" x2="376" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
+<rect x="306" y="404" width="140" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="376" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 5</text>
+<text x="376" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">gap analysis</text>
+<line x1="522" y1="392" x2="522" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
+<rect x="452" y="404" width="140" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="522" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 6</text>
+<text x="522" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">learning paths</text>
+<line x1="668" y1="392" x2="668" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
+<rect x="598" y="404" width="140" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="668" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 7</text>
+<text x="668" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">trends and health</text>
+<line x1="814" y1="392" x2="814" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
+<rect x="744" y="404" width="140" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="814" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 8</text>
+<text x="814" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">countries</text>
 </svg>
