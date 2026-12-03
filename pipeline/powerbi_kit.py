@@ -118,7 +118,7 @@ def footer(sources):
     s = [line(0, 866, W, 866)]
     s.append(t(28, 884, 'SOURCE CREDIT', 9, FAINT, 'bold', spacing=1.4))
     s.append(t(146, 884, '  ·  '.join(sources), 9.5, MUTE))
-    s.append(t(W - 28, 884, 'Mentions, not depth. Pay in USD only, never converted.', 9.5, FAINT, anchor='end'))
+    s.append(t(W - 28, 884, 'Mentions, not depth. Pay stays in its own currency, never converted.', 9.5, FAINT, anchor='end'))
     return ''.join(s)
 
 
@@ -214,7 +214,7 @@ def stacked100(x, y, w, h, rows, series, matrix, title, note=None, row_label_w=1
     s = [card(x, y, w, h, title, note)]
     top = y + (66 if note else 52)
     n = len(rows)
-    bh = min(22, (y + h - 26 - top) / n - 5)
+    bh = min(22, (y + h - 40 - top) / n - 7)
     avail = w - row_label_w - 30
     for i, lab in enumerate(rows):
         by = top + i * (bh + 7)

@@ -27,7 +27,7 @@
 <text x="310.0" y="703.7" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">the site, the data dictionary, the</text>
 <text x="310.0" y="716.1" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">gate report</text>
 <rect x="14" y="60" width="142" height="44" rx="3" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.2"/>
-<text x="85.0" y="91.8" font-family="DejaVu Sans" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Job APIs</text>
+<text x="85.0" y="91.8" font-family="DejaVu Sans" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Job feeds</text>
 <rect x="14" y="112" width="142" height="44" rx="3" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.2"/>
 <text x="85.0" y="143.8" font-family="DejaVu Sans" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Course catalogs</text>
 <rect x="14" y="660" width="142" height="50" rx="3" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.2"/>
@@ -39,8 +39,9 @@
 <text x="700.0" y="115.5" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">raw and pull_log: verbatim responses, never edited</text>
 <path d="M520,182 L520,238 A180.0,7 0 0 0 880,238 L880,182 A180.0,7 0 0 0 520,182 Z" fill="#e3f4f0" stroke="#12a38f" stroke-width="1.2"/>
 <path d="M520,182 A180.0,7 0 0 0 880,182" fill="none" stroke="#12a38f" stroke-width="1.2"/>
-<text x="700.0" y="213.5" font-family="DejaVu Sans" font-size="11.6" fill="#17263c" font-weight="bold" text-anchor="middle">staging and dimensions</text>
-<text x="700.0" y="227.5" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">stg_job, stg_course, dim_skill, dim_source</text>
+<text x="700.0" y="207.0" font-family="DejaVu Sans" font-size="11.6" fill="#17263c" font-weight="bold" text-anchor="middle">staging and dimensions</text>
+<text x="700.0" y="221.0" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">stg_job, stg_course, dim_skill, dim_source, dim_employment_type,</text>
+<text x="700.0" y="233.4" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">dim_work_mode</text>
 <path d="M520,307 L520,349 A180.0,7 0 0 0 880,349 L880,307 A180.0,7 0 0 0 520,307 Z" fill="#e3f4f0" stroke="#12a38f" stroke-width="1.2"/>
 <path d="M520,307 A180.0,7 0 0 0 880,307" fill="none" stroke="#12a38f" stroke-width="1.2"/>
 <text x="700.0" y="325.0" font-family="DejaVu Sans" font-size="11.6" fill="#17263c" font-weight="bold" text-anchor="middle">facts and views</text>
@@ -53,8 +54,8 @@
 <path d="M520,547 L520,613 A180.0,7 0 0 0 880,613 L880,547 A180.0,7 0 0 0 520,547 Z" fill="#e3f4f0" stroke="#12a38f" stroke-width="1.2"/>
 <path d="M520,547 A180.0,7 0 0 0 880,547" fill="none" stroke="#12a38f" stroke-width="1.2"/>
 <text x="700.0" y="577.0" font-family="DejaVu Sans" font-size="11.6" fill="#17263c" font-weight="bold" text-anchor="middle">marts, history and exports</text>
-<text x="700.0" y="591.0" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">mart_skill_gap, mart_family_summary, mart_family_skill_gap,</text>
-<text x="700.0" y="603.4" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">data/history/skill_daily.csv, data/exports/</text>
+<text x="700.0" y="591.0" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">mart_skill_gap, mart_family_*, mart_country_*, mart_job_mix,</text>
+<text x="700.0" y="603.4" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">mart_source_*, data/history/skill_daily.csv, data/exports/</text>
 <rect x="14" y="515" width="142" height="52" rx="3" fill="#fbe9e7" stroke="#c0392b" stroke-width="1.2"/>
 <text x="85.0" y="544.3" font-family="DejaVu Sans" font-size="11.4" fill="#17263c" font-weight="bold" text-anchor="middle">STOP</text>
 <text x="85.0" y="558.3" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">no commit, no deploy</text>

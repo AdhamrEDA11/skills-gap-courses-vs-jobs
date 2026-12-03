@@ -13,6 +13,8 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/'docs'/'assets'
+import csv as _csv
+NSK=sum(1 for _ in _csv.DictReader(open(ROOT/'reference'/'skill_dictionary.csv',encoding='utf-8')))
 
 NAVY="#0f2a4a"; BLUE="#1f6fd1"; TEAL="#12a38f"; ORANGE="#f08a24"; PURPLE="#7b4fc9"
 RED="#c0392b"; GREEN="#2e9e5b"; AMBER="#c97a10"
@@ -102,11 +104,11 @@ def flow():
        "data/raw.db","one collector per source: verbatim responses and a pull log",
        "nothing is parsed at this stage"),
      (216,"02","Clean and load","notebooks/02_clean_load.ipynb",
-       "staging and dimensions","stg_job, stg_course · dim_skill (181 skills), dim_source",
+       "staging and dimensions",f"stg_job, stg_course · dim_skill ({NSK} skills), dim_source",
        "HTML stripped, dates parsed, role family assigned, duplicates removed"),
      (288,"03","Skills","notebooks/03_skills.ipynb",
        "facts","fact_job_skill, fact_course_skill",
-       "each posting and course scanned against the 181-skill dictionary; soft skills flagged"),
+       f"each posting and course scanned against the {NSK}-skill dictionary; soft skills flagged"),
     ]
     for y,num,name,sub,tab,tabline,tabnote in rows:
         c.rect(0,y,SC,60,fill=NAVY)
@@ -207,7 +209,7 @@ def target_question():
     c.line(230,88,650,88,NAVY,1.8)
     c.vline(230,88,110,NAVY,1.8); c.vline(650,88,110,NAVY,1.8)
     for x,fill,stroke,title,lines in [
-      (30,"#edf3fd",BLUE,"Demand · 5 job APIs",
+      (30,"#edf3fd",BLUE,"Demand · job boards and employer boards",
        ["each posting: one role family, then its skills",
         "demand share = postings with the skill / current postings",
         "hiring volume read only from unfiltered feeds"]),
@@ -224,7 +226,7 @@ def target_question():
     c.line(230,224,670,224,LINE,1.8)
     c.vline(450,224,240,NAVY,1.8)
     c.rect(270,240,360,46,fill=WHITE,stroke=BLUE,sw=1.4)
-    c.text(450,258,"Join on one skill dictionary · 181 skills",12.6,NAVY,"bold","middle")
+    c.text(450,258,f"Join on one skill dictionary · {NSK} skills",12.6,NAVY,"bold","middle")
     c.text(450,275,"the same skill is counted on both sides",10.6,MUTE,"normal","middle")
     c.vline(450,286,306,NAVY,1.8)
     c.rect(180,306,540,62,fill=NAVY)
@@ -257,10 +259,13 @@ def source_matrix():
     ]
     jobs=[
      ("Himalayas","Public JSON, no key","Allowed"),
-     ("Remotive","Public JSON, 16 jobs, 4 calls a day","Allowed"),
+     ("Remotive","Public JSON, small free feed, 4 calls a day","Allowed"),
      ("Arbeitnow","Public JSON, 300 per page","Allowed"),
      ("Jobicy","Public JSON, cursor pagination","Allowed"),
-     ("Remote OK","Public JSON, about 100 jobs","Allowed"),
+     ("Remote OK","Public JSON, a small feed","Allowed"),
+     ("Greenhouse career boards","Public JSON per employer, curated list","Allowed"),
+     ("Lever career boards","Public JSON per employer, curated list","Allowed"),
+     ("Ashby career boards","Public JSON per employer, curated list","Allowed"),
      ("Adzuna","Needs an app id and key","Needs a key"),
      ("USAJobs","Needs a key, US federal only","Skipped"),
      ("The Muse","Cloudflare challenge","Blocked"),
@@ -418,11 +423,11 @@ def architecture():
              ("pull_log","requests and records per source per run","01")]),
           dict(x=300,w=300,title="Warehouse",sub="data/warehouse.db",col=BLUE,boxes=[
              ("staging","stg_job, stg_course: one row per posting or course","02"),
-             ("dimensions","dim_skill (181 skills), dim_source","02"),
+             ("dimensions",f"dim_skill ({NSK} skills), dim_source, dim_employment_type, dim_work_mode","02"),
              ("facts","fact_job_skill, fact_course_skill","03"),
-             ("GATES","quality gates: 46 checks, raises on failure","04"),
+             ("GATES","quality gates G1 to G11 and R1, raises on failure","04"),
              ("views","v_job_current, v_job_skill, v_course_skill","05"),
-             ("marts","mart_skill_gap, mart_family_summary, mart_family_skill_gap, fact_family_path","05"),
+             ("marts","mart_skill_gap, mart_family_*, mart_country_*, mart_job_mix, mart_source_*, fact_family_path","05"),
              ("operations","gate_results, pipeline_run","")]),
           dict(x=660,w=226,title="Presentation",sub="published or exported",col=TEAL,boxes=[
              ("site/","7 dashboard pages, GitHub Pages","06"),
@@ -442,7 +447,7 @@ def architecture():
     c.rect(0,0,900,50,fill=BG,stroke=LINE,sw=1.3)
     c.text(16,21,"Public sources",12.4,NAVY,"bold")
     c.text(16,37,"read politely, one collector per source, responses stored verbatim",10.2,MUTE)
-    for x,label,col in [(420,"5 job APIs",BLUE),(548,"4 course catalogs",TEAL),(706,"6 probed, blocked",MUTE)]:
+    for x,label,col in [(420,"8 job feeds",BLUE),(548,"4 course catalogs",TEAL),(706,"6 probed, blocked",MUTE)]:
         c.rect(x,13,118,23,fill=WHITE,stroke=col,sw=1.1,rx=12)
         c.text(x+59,28.5,label,9.6,col,"bold","middle")
     c.vline(110,50,72,NAVY,1.8)
@@ -475,16 +480,18 @@ def er():
     def ent_h(rows): return 22+len(rows)*13+8
     A=dict(x=14,w=226); B=dict(x=280,w=226); Cc=dict(x=546,w=340)
     boxes={}
-    boxes['dim_source']=(A['x'],48,A['w'],[("source  PK","TEXT"),("kind","course / job"),("source_name","TEXT"),("source_url","TEXT"),("license_terms","TEXT"),("access","TEXT")],NAVY,"9 rows")
-    boxes['dim_skill']=(Cc['x'],48,Cc['w'],[("skill_id  PK","INTEGER"),("skill","TEXT"),("family","TEXT"),("is_soft_skill","INT"),("origin","TEXT")],NAVY,"181 rows")
-    boxes['stg_job']=(A['x'],176,A['w'],[("job_key  PK","TEXT"),("source  FK","dim_source"),("title","TEXT"),("posted_at","TEXT"),("role_family","TEXT")],BLUE,"")
+    boxes['dim_source']=(A['x'],48,A['w'],[("source  PK","TEXT"),("kind","course / job"),("source_name","TEXT"),("source_url","TEXT"),("license_terms","TEXT"),("access","TEXT")],NAVY,"")
+    boxes['dim_skill']=(Cc['x'],48,Cc['w'],[("skill_id  PK","INTEGER"),("skill","TEXT"),("family","TEXT"),("is_soft_skill","INT"),("origin","TEXT")],NAVY,f"{NSK} rows")
+    boxes['stg_job']=(A['x'],176,A['w'],[("job_key  PK","TEXT"),("source  FK","dim_source"),("title","TEXT"),("posted_at","TEXT"),("role_family","TEXT"),("country_iso2","TEXT"),("employment_type_std, work_mode","TEXT")],BLUE,"")
     boxes['fact_job_skill']=(B['x'],176,B['w'],[("job_key  FK","stg_job"),("skill_id  FK","dim_skill")],BLUE,"")
     boxes['stg_course']=(A['x'],304,A['w'],[("course_key  PK","TEXT"),("source  FK","dim_source"),("title","TEXT"),("provider","TEXT"),("level","TEXT")],BLUE,"")
     boxes['fact_course_skill']=(B['x'],304,B['w'],[("course_key  FK","stg_course"),("skill_id  FK","dim_skill")],BLUE,"")
     marts=[("mart_skill_gap",[("skill, family","demand_share, gap_index"),("jobs, all_jobs","counts")]),
            ("mart_family_skill_gap",[("role_family, skill","demand_share"),("thin_coverage","1 under 5 courses")]),
            ("mart_family_summary",[("role_family","feed_share"),("feed_jobs, usd_salary_jobs","unfiltered feeds")]),
-           ("fact_family_path",[("role_family, step","course_key"),("skills added, hours","greedy path")])]
+           ("fact_family_path",[("role_family, step","course_key"),("skills added, hours","greedy path")]),
+           ("mart_country_*",[("country_iso2","jobs, named_jobs, place_jobs"),("source, country_method","excluded share")]),
+           ("mart_job_mix, mart_source_*",[("source_kind","employment_type_std, work_mode"),("source","region_group, role_family")])]
     views=[("v_job_current",["duplicates removed","active flag"]),("v_job_skill",["role_family","skill"]),("v_course_skill",["skill","is_soft_skill"])]
     ops=[("gate_results",["gate, scope","passed, detail"]),("pipeline_run",["run_date, source","records_raw, status"]),("fact_daily_snapshot",["run_date, entity","entity_key"])]
     mart_y=190; mv_h=56; mv_gap=14
@@ -532,7 +539,7 @@ def er():
     c.add(f'<polygon points="{514},{199.5} {514},{208.5} {506},{204}" fill="{NAVY}"/>')
     c.line(546,132,532,132,NAVY,1.5); c.line(532,132,532,332,NAVY,1.5); c.line(532,332,506,332,NAVY,1.5)
     c.add(f'<polygon points="{514},{327.5} {514},{336.5} {506},{332}" fill="{NAVY}"/>')
-    c.text(14,H-14,"The views and the facts feed the marts; the marts are what the site reads. Column lists here are the keys and the columns that carry meaning; the full list is in the data dictionary.",9.4,MUTE)
+    c.text(14,H-14,"The views and the facts feed the marts; the marts are what the site reads. Column lists here are the keys and the columns that carry meaning; the full list is in the data dictionary. dim_employment_type and dim_work_mode hold the closed value lists that stg_job uses.",9.4,MUTE)
     return c.save("data-model-er.svg")
 
 

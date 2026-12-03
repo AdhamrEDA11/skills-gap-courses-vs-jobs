@@ -11,7 +11,7 @@
 <line x1="650" y1="88" x2="650" y2="110" stroke="#0f2a4a" stroke-width="1.8"/>
 <polygon points="644.5,100 655.5,100 650,110" fill="#0f2a4a"/>
 <rect x="30" y="110" width="400" height="96" rx="5" fill="#edf3fd" stroke="#1f6fd1" stroke-width="1.4"/>
-<text x="46" y="132" font-family="DejaVu Sans, Arial, sans-serif" font-size="13.6" fill="#1f6fd1" font-weight="bold" text-anchor="start">Demand · 5 job APIs</text>
+<text x="46" y="132" font-family="DejaVu Sans, Arial, sans-serif" font-size="13.6" fill="#1f6fd1" font-weight="bold" text-anchor="start">Demand · job boards and employer boards</text>
 <text x="46" y="152" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.6" fill="#17263c" font-weight="normal" text-anchor="start">each posting: one role family, then its skills</text>
 <text x="46" y="169" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.6" fill="#17263c" font-weight="normal" text-anchor="start">demand share = postings with the skill / current postings</text>
 <text x="46" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.6" fill="#17263c" font-weight="normal" text-anchor="start">hiring volume read only from unfiltered feeds</text>

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 672" width="900" height="672">
-<rect x="0" y="0" width="900" height="672" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 750" width="900" height="750">
+<rect x="0" y="0" width="900" height="750" fill="#ffffff"/>
 <text x="14" y="22" font-family="DejaVu Sans, Arial, sans-serif" font-size="13.6" fill="#0f2a4a" font-weight="bold" text-anchor="start">Every candidate source probed, with its access decision</text>
 <text x="14" y="38" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="start">Access found from live requests and each source's own terms. Nothing bypasses a challenge, a login or a key gate.</text>
 <text x="14" y="65" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start" letter-spacing="0.6">Course catalogs</text>
@@ -80,7 +80,7 @@
 <line x1="14" y1="431" x2="886" y2="431" stroke="#e6ecf5" stroke-width="0.8"/>
 <rect x="0" y="434" width="6" height="23" rx="0" fill="#2e9e5b"/>
 <text x="16" y="451" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">Remotive</text>
-<text x="330" y="451" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Public JSON, 16 jobs, 4 calls a day</text>
+<text x="330" y="451" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Public JSON, small free feed, 4 calls a day</text>
 <rect x="650" y="438" width="150" height="17" rx="8.5" fill="#2e9e5b"/>
 <text x="725" y="450" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Allowed</text>
 <line x1="14" y1="457" x2="886" y2="457" stroke="#e6ecf5" stroke-width="0.8"/>
@@ -98,27 +98,45 @@
 <line x1="14" y1="509" x2="886" y2="509" stroke="#e6ecf5" stroke-width="0.8"/>
 <rect x="0" y="512" width="6" height="23" rx="0" fill="#2e9e5b"/>
 <text x="16" y="529" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">Remote OK</text>
-<text x="330" y="529" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Public JSON, about 100 jobs</text>
+<text x="330" y="529" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Public JSON, a small feed</text>
 <rect x="650" y="516" width="150" height="17" rx="8.5" fill="#2e9e5b"/>
 <text x="725" y="528" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Allowed</text>
 <line x1="14" y1="535" x2="886" y2="535" stroke="#e6ecf5" stroke-width="0.8"/>
-<rect x="0" y="538" width="6" height="23" rx="0" fill="#1f6fd1"/>
-<text x="16" y="555" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">Adzuna</text>
-<text x="330" y="555" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Needs an app id and key</text>
-<rect x="650" y="542" width="150" height="17" rx="8.5" fill="#1f6fd1"/>
-<text x="725" y="554" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Needs a key</text>
+<rect x="0" y="538" width="6" height="23" rx="0" fill="#2e9e5b"/>
+<text x="16" y="555" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">Greenhouse career boards</text>
+<text x="330" y="555" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Public JSON per employer, curated list</text>
+<rect x="650" y="542" width="150" height="17" rx="8.5" fill="#2e9e5b"/>
+<text x="725" y="554" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Allowed</text>
 <line x1="14" y1="561" x2="886" y2="561" stroke="#e6ecf5" stroke-width="0.8"/>
-<rect x="0" y="564" width="6" height="23" rx="0" fill="#5b6b82"/>
-<text x="16" y="581" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">USAJobs</text>
-<text x="330" y="581" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Needs a key, US federal only</text>
-<rect x="650" y="568" width="150" height="17" rx="8.5" fill="#5b6b82"/>
-<text x="725" y="580" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Skipped</text>
+<rect x="0" y="564" width="6" height="23" rx="0" fill="#2e9e5b"/>
+<text x="16" y="581" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">Lever career boards</text>
+<text x="330" y="581" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Public JSON per employer, curated list</text>
+<rect x="650" y="568" width="150" height="17" rx="8.5" fill="#2e9e5b"/>
+<text x="725" y="580" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Allowed</text>
 <line x1="14" y1="587" x2="886" y2="587" stroke="#e6ecf5" stroke-width="0.8"/>
-<rect x="0" y="590" width="6" height="23" rx="0" fill="#c0392b"/>
-<text x="16" y="607" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#5b6b82" font-weight="bold" text-anchor="start">The Muse</text>
-<text x="330" y="607" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#5b6b82" font-weight="normal" text-anchor="start">Cloudflare challenge</text>
-<rect x="650" y="594" width="150" height="17" rx="8.5" fill="#c0392b"/>
-<text x="725" y="606" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Blocked</text>
+<rect x="0" y="590" width="6" height="23" rx="0" fill="#2e9e5b"/>
+<text x="16" y="607" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">Ashby career boards</text>
+<text x="330" y="607" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Public JSON per employer, curated list</text>
+<rect x="650" y="594" width="150" height="17" rx="8.5" fill="#2e9e5b"/>
+<text x="725" y="606" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Allowed</text>
 <line x1="14" y1="613" x2="886" y2="613" stroke="#e6ecf5" stroke-width="0.8"/>
-<text x="14" y="654" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.2" fill="#5b6b82" font-weight="normal" text-anchor="start">Allowed: a public API or open license, or a page whose robots rules and terms permit it, read politely.</text>
+<rect x="0" y="616" width="6" height="23" rx="0" fill="#1f6fd1"/>
+<text x="16" y="633" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">Adzuna</text>
+<text x="330" y="633" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Needs an app id and key</text>
+<rect x="650" y="620" width="150" height="17" rx="8.5" fill="#1f6fd1"/>
+<text x="725" y="632" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Needs a key</text>
+<line x1="14" y1="639" x2="886" y2="639" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="642" width="6" height="23" rx="0" fill="#5b6b82"/>
+<text x="16" y="659" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">USAJobs</text>
+<text x="330" y="659" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">Needs a key, US federal only</text>
+<rect x="650" y="646" width="150" height="17" rx="8.5" fill="#5b6b82"/>
+<text x="725" y="658" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Skipped</text>
+<line x1="14" y1="665" x2="886" y2="665" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="668" width="6" height="23" rx="0" fill="#c0392b"/>
+<text x="16" y="685" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#5b6b82" font-weight="bold" text-anchor="start">The Muse</text>
+<text x="330" y="685" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#5b6b82" font-weight="normal" text-anchor="start">Cloudflare challenge</text>
+<rect x="650" y="672" width="150" height="17" rx="8.5" fill="#c0392b"/>
+<text x="725" y="684" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Blocked</text>
+<line x1="14" y1="691" x2="886" y2="691" stroke="#e6ecf5" stroke-width="0.8"/>
+<text x="14" y="732" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.2" fill="#5b6b82" font-weight="normal" text-anchor="start">Allowed: a public API or open license, or a page whose robots rules and terms permit it, read politely.</text>
 </svg>

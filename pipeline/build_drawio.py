@@ -704,8 +704,8 @@ def context():
     d = Diagram('01-context', 'Context diagram (DFD level 0)',
                 'The whole project as one process, the parties outside it, and the data that crosses the boundary.',
                 900, 560)
-    d.node('jobs', 'entity', 30, 110, 180, 58, 'Job APIs',
-           'Himalayas · Arbeitnow · Jobicy · Remote OK · Remotive', size=11.6, bold=True, colour=NAVY)
+    d.node('jobs', 'entity', 30, 110, 180, 58, 'Job feeds',
+           'Remote job boards · Greenhouse · Lever · Ashby career boards', size=11.6, bold=True, colour=NAVY)
     d.node('courses', 'entity', 30, 210, 180, 58, 'Course catalogs',
            'MIT Learn · MITx Online · Microsoft Learn · freeCodeCamp', size=11.6, bold=True, colour=NAVY)
     d.node('sys', 'proc', 320, 150, 260, 140, 'Skills gap: courses vs jobs',
@@ -756,20 +756,20 @@ def dfd1():
     ]
     for pid, y, label, sub in procs:
         d.node(pid, 'proc', PX, y, PW, PH, label, sub, fill=BG, stroke=BLUE, size=12.4, bold=True, colour=NAVY)
-    d.node('jobs', 'entity', 14, 60, 142, 44, 'Job APIs', '', size=11.4, bold=True, colour=NAVY)
+    d.node('jobs', 'entity', 14, 60, 142, 44, 'Job feeds', '', size=11.4, bold=True, colour=NAVY)
     d.node('cours', 'entity', 14, 112, 142, 44, 'Course catalogs', '', size=11.4, bold=True, colour=NAVY)
     d.node('reader', 'entity', 14, 660, 142, 50, 'Reader', 'GitHub Pages', size=11.4, bold=True, colour=NAVY)
     d.node('raw', 'store', 520, 75, 360, 46, 'raw.db', 'raw and pull_log: verbatim responses, never edited',
            size=11.6, bold=True, fill=MINT, stroke=TEAL)
     d.node('stg', 'store', 520, 175, 360, 70, 'staging and dimensions',
-           'stg_job, stg_course, dim_skill, dim_source', size=11.6, bold=True, fill=MINT, stroke=TEAL)
+           'stg_job, stg_course, dim_skill, dim_source, dim_employment_type, dim_work_mode', size=11.6, bold=True, fill=MINT, stroke=TEAL)
     d.node('facts', 'store', 520, 300, 360, 56, 'facts and views',
            'fact_job_skill, fact_course_skill, fact_daily_snapshot, fact_family_path, and the v_ views',
            size=11.6, bold=True, fill=MINT, stroke=TEAL)
     d.node('gates', 'store', 14, 420, 142, 50, 'gate_results', 'each check, recorded', size=11.4, bold=True,
            fill=MINT, stroke=TEAL)
     d.node('marts', 'store', 520, 540, 360, 80, 'marts, history and exports',
-           'mart_skill_gap, mart_family_summary, mart_family_skill_gap, data/history/skill_daily.csv, data/exports/',
+           'mart_skill_gap, mart_family_*, mart_country_*, mart_job_mix, mart_source_*, data/history/skill_daily.csv, data/exports/',
            size=11.6, bold=True, fill=MINT, stroke=TEAL)
     d.node('stop', 'box', 14, 515, 142, 52, 'STOP', 'no commit, no deploy', size=11.4, bold=True,
            fill=ROSE, stroke=RED)

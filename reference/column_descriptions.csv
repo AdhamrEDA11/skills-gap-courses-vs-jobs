@@ -159,3 +159,11 @@ mart_job_mix,source_kind,remote_board or company_board.
 mart_job_mix,employment_type_std,Closed-set employment type.
 mart_job_mix,work_mode,"remote, hybrid, onsite or unknown."
 mart_job_mix,jobs,Current postings in the group.
+mart_source_region,source,Job source id.
+mart_source_region,source_kind,remote_board or company_board.
+mart_source_region,region_group,"Europe, North America, Europe + North America, Worldwide or Other / mixed."
+mart_source_region,jobs,Current postings in the group.
+mart_source_family,source,Job source id.
+mart_source_family,source_kind,remote_board or company_board.
+mart_source_family,role_family,Role family of the posting.
+mart_source_family,jobs,Current postings in the group.

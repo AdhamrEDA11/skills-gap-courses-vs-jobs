@@ -51,7 +51,7 @@
 |---|---|
 | "This skill will get you hired" | No hiring outcomes are observed |
 | "This course is the best way to learn X" | No completion, assessment or outcome data |
-| "The market needs N thousand people in this family" | The sample is five boards, not the market, and one posting is not one hire |
+| "The market needs N thousand people in this family" | The sample is a set of boards and employers, not the market, and one posting is not one hire |
 | "Salaries for this family average X" | Only a minority of postings state a salary, in several currencies, with no conversion |
 | "This family is growing" | One month of postings and two days of history cannot separate growth from seasonality |
 | "Nothing teaches this skill" | Only four free catalogs were read; paid and institutional teaching is out of scope |

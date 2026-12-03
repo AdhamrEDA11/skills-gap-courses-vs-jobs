@@ -78,16 +78,39 @@ def short(name):
 
 # Figures that need posting-level detail (not published in data/exports), read from site/pN.html
 # of the same run. The pages recompute them live; these only make the design readable.
-REGION_MIX = [('Himalayas', [48, 34, 15, 3]), ('Arbeitnow', [0, 0, 100, 0]),
-              ('Jobicy', [53, 20, 22, 2]), ('Remote OK', [1, 90, 5, 5]),
-              ('Remotive', [21, 36, 43, 0])]
 REGIONS = ['North America', 'Other / mixed', 'Europe', 'Worldwide']
-FAMILY_MIX = [('Arbeitnow', [14.0, 12.3, 17.4, 14.8, 10.3, 31.2]),
-              ('Himalayas', [22.4, 15.0, 3.4, 6.4, 9.1, 43.7]),
-              ('Jobicy', [24.7, 28.7, 0.0, 0.0, 10.2, 36.4]),
-              ('Remote OK', [11.5, 25.3, 5.7, 8.0, 6.9, 42.6]),
-              ('Remotive', [28.6, 7.1, 0.0, 0.0, 14.3, 50.0])]
 MIX_LEGEND = ['Software', 'Sales', 'Hardware & research', 'Unclassified', 'Data & AI', 'Other families']
+SRC_LABEL = {'himalayas': 'Himalayas', 'arbeitnow': 'Arbeitnow', 'jobicy': 'Jobicy', 'remoteok': 'Remote OK',
+             'remotive': 'Remotive', 'greenhouse': 'Greenhouse boards', 'lever': 'Lever boards', 'ashby': 'Ashby boards'}
+
+
+def _source_mix():
+    """Region and family mix per source, computed from the published marts mart_source_region and mart_source_family."""
+    global MIX_LEGEND
+    order = list(SRC_LABEL)
+    if not (EX / 'mart_source_region.csv').exists() or not (EX / 'mart_source_family.csv').exists():
+        return [], [], []  # the marts are published by the daily run; until then the charts are drawn empty
+    r = pd.read_csv(EX / 'mart_source_region.csv')
+    reg = []
+    for src in order:
+        d = r[r.source == src]
+        n = d.jobs.sum()
+        if n:
+            reg.append((SRC_LABEL[src], [round(100 * d[d.region_group == g].jobs.sum() / n) for g in REGIONS]))
+    f = pd.read_csv(EX / 'mart_source_family.csv')
+    f['fam'] = f.role_family.map(short)
+    top = f.groupby('fam').jobs.sum().sort_values(ascending=False).index[:5].tolist()
+    fam = []
+    for src in order:
+        d = f[f.source == src]
+        n = d.jobs.sum()
+        if n:
+            vals = [round(100 * d[d.fam == t].jobs.sum() / n, 1) for t in top]
+            fam.append((SRC_LABEL[src], vals + [round(100 - sum(vals), 1)]))
+    return reg, fam, top + ['Other families']
+
+
+REGION_MIX, FAMILY_MIX, MIX_LEGEND = _source_mix()
 SALARY = [('Software Development', 133625, 151750, 195250),
           ('Product & project mgmt', 126506, 157000, 200250),
           ('Data & AI', 137425, 164000, 202575),
@@ -106,7 +129,7 @@ POSTINGS_BY_SOURCE = [('Himalayas', 5568, 56.8), ('Arbeitnow', 3657, 37.3), ('Jo
 PROVIDERS = [('MS Learn modules', 3514), ('MIT OpenCourseWare', 2592), ('MS Learn paths', 841),
              ('MITx Online', 482)]
 SOURCES = ['Himalayas', 'Arbeitnow', 'Microsoft Learn', 'MIT Learn (OCW)', 'Jobicy', 'MITx Online',
-           'Remote OK', 'freeCodeCamp', 'Remotive']
+           'Remote OK', 'freeCodeCamp', 'Remotive', 'Greenhouse', 'Lever', 'Ashby']
 
 
 def frame(parts):
@@ -141,11 +164,11 @@ def p1():
                           [r[1] for r in REGION_MIX], 'Where each source posts',
                           "share of that source's location text"))
     s.append(K.listcard(842, 518, 730, 272, 'Read this page with its limits',
-                        ['Remote-first and Europe-based boards: not the whole labour market',
+                        ['Remote boards plus a curated employer list: not the whole labour market',
                          'A skill is a word match in the text, a mention, not a level',
                          'Free catalogues are strong in technical fields, thin elsewhere',
-                         'Pay appears only where a posting states it, in USD, never converted',
-                         'Three sources refused automated access, so their catalogues are absent'],
+                         'Pay appears only where a posting states it, in its own currency, never converted',
+                         'Some sources refused automated access, so their catalogues are absent'],
                         'every caveat has a measured size on the page it belongs to', K.RED, pitch=28))
     s.append(K.insight(798, 'What this page says', 'The two sides are not the same size',
                        'A large posting sample meets a smaller, technical catalogue, and the gap starts on page 5'))
@@ -366,7 +389,7 @@ def p7():
     err = pr[~pr.status.astype(str).str.contains('ok')]
     s = kpis(7, 'Trends and pipeline health', 'How the picture moves, and whether the numbers can be trusted', [
         ('Quality gates', f'{GATES_OK}/{GATES}', 'a failed gate stops the run', K.TEAL, 'passed'),
-        ('Sources reporting', str(len(pr)), 'five boards, four catalogues', K.ACCENT, 'live'),
+        ('Sources reporting', str(len(pr)), 'eight job feeds, four catalogues', K.ACCENT, 'live'),
         ('Sources in error', str(len(err)), 'reported, never hidden', K.RED, 'flagged'),
         ('Raw to clean', pct(CLEAN / RAW, 0), kfmt(RAW) + ' rows in, ' + kfmt(CLEAN) + ' kept', K.AMBER, 'ratio'),
         ('Runs recorded', str(hist.run_date.nunique()), 'trends need two before they mean anything', K.PURPLE, 'history')])

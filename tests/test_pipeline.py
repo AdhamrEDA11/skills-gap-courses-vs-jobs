@@ -115,7 +115,9 @@ def test_source_kind_and_job_mix():
     q=lambda s:w.execute(s).fetchone()[0]
     assert q("select count(*) from stg_job where source_kind not in('remote_board','company_board') or source_kind is null")==0
     assert q("select count(*) from stg_job where (source in('greenhouse','lever','ashby'))!=(source_kind='company_board')")==0
-    assert q("select sum(jobs) from mart_job_mix")==q("select count(*) from v_job_current")
+    cur=q("select count(*) from v_job_current")
+    for m in ('mart_job_mix','mart_source_region','mart_source_family'):
+        assert q(f"select sum(jobs) from {m}")==cur,m
 
 if __name__=='__main__':
     for k,v in list(globals().items()):
