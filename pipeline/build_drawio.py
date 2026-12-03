@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """Builds the Analysis and Design diagram set, in two formats from one model.
 
-  python pipeline/build_drawio.py            write every .drawio and .svg
+  python pipeline/build_drawio.py            write every .drawio, .svg and .png
   python pipeline/build_drawio.py --list     list the files it writes
   python pipeline/build_drawio.py --check    parse every .drawio and report structural problems
+
+Three files per diagram: the .drawio is the editable source (uncompressed mxGraph XML), the .svg carries the
+project palette for the documents, and the .png is the same picture drawn as a draw.io canvas would draw it
+(its palette, its grid, its arrowheads) for anyone who wants the quick look. The PNG needs a headless Chrome;
+without one the other two are still written.
 
 Every diagram is declared once, as nodes and edges in one coordinate system. Two renderers read that
 declaration: one writes an uncompressed mxGraph XML file (mxfile, editable by hand in draw.io), the other
@@ -14,7 +19,10 @@ Colours, type and shapes follow docs/assets/docs.css and docs/assets/flow.svg: n
 accent per layer, DejaVu Sans, thin rules. Each canvas is 900 units wide, so it sits in a document at the
 width of the text column, where 1 unit is about 0.2 mm.
 """
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
@@ -28,6 +36,26 @@ BG = "#eef2f8"; SOFT = "#f7f9fd"; WHITE = "#ffffff"; SKY = "#dce9fa"; MINT = "#e
 LILAC = "#eee8fa"; PEACH = "#fff2e0"; ROSE = "#fbe9e7"
 
 FONT = "DejaVu Sans"
+
+# The PNG export is drawn as a draw.io canvas would draw it: its own shape palette, a light grid, black
+# edges and its default arrowheads, with a plain canvas label for the title. The .drawio and the .svg keep
+# the project palette; only the PNG skin changes.
+SKIN = {'drawio': False}
+DRAWIO_FILL = {'proc': ('#dae8fc', '#6c8ebf'), 'entity': ('#f5f5f5', '#666666'),
+               'store': ('#d5e8d4', '#82b366'), 'table': ('#dae8fc', '#6c8ebf'),
+               'note': ('#fff2cc', '#d6b656'), 'dec': ('#ffe6cc', '#d79b00'),
+               'uc': ('#dae8fc', '#6c8ebf'), 'actor': ('#ffffff', '#000000'),
+               'start': ('#000000', '#000000'), 'end': ('#ffffff', '#000000'),
+               'life': ('#dae8fc', '#6c8ebf'), 'lane': ('#f5f5f5', '#666666'),
+               'box': ('#f5f5f5', '#666666'), 'stop': ('#f8cecc', '#b85450'),
+               'phase': ('#dae8fc', '#6c8ebf')}
+DRAWIO_INK, DRAWIO_MUTE, DRAWIO_EDGE = '#000000', '#666666', '#000000'
+
+
+def skin_colours(n):
+    if not SKIN['drawio']:
+        return (n['fill'] or WHITE), (n['stroke'] or NAVY)
+    return DRAWIO_FILL.get(n['kind'], (WHITE, NAVY))
 
 
 # ----------------------------------------------------------------- the model
@@ -141,8 +169,7 @@ def svg_ellipse(x, y, rx, ry, fill, stroke, lw=1.2):
 def svg_node_svg(n):
     """Draw one node; returns the list of SVG elements."""
     k, x, y, w, h = n['kind'], n['x'], n['y'], n['w'], n['h']
-    fill = n['fill'] or WHITE
-    stroke = n['stroke'] or NAVY
+    fill, stroke = skin_colours(n)
     out = []
     dash = ' stroke-dasharray="5 4"' if n['dashed'] else ""
     if k in ('proc', 'box', 'entity', 'note', 'lane', 'table', 'phase'):
@@ -182,7 +209,7 @@ def svg_node_svg(n):
         out.append(f'<line x1="{cx}" y1="{y+38}" x2="{cx+11}" y2="{y+52}" stroke="{stroke}" stroke-width="1.6"/>')
 
     # labels
-    colour = n['colour'] or INK
+    colour = DRAWIO_INK if SKIN['drawio'] else (n['colour'] or INK)
     size = n['size'] or (12 if k == 'proc' else 11)
     cx = x + w / 2
     if k == 'actor':
@@ -208,12 +235,14 @@ def svg_node_svg(n):
             ty += 14.5
             if badge:
                 bw = 15
-                bcol = ORANGE if badge == 'PK' else BLUE
+                bcol = (('#b85450' if badge == 'PK' else '#6c8ebf') if SKIN['drawio']
+                        else (ORANGE if badge == 'PK' else BLUE))
                 out.append(f'<rect x="{x+pad}" y="{ty-8.5}" width="{bw}" height="11" rx="2" fill="{bcol}"/>')
                 out.append(svg_text(x + pad + bw / 2, ty, badge, 7.2, WHITE, "bold", "middle"))
             out.append(svg_text(x + pad + 20, ty, text, 10, INK, "normal", "start"))
             if note:
-                out.append(svg_text(x + w - pad, ty, note, 9, MUTE, "normal", "end"))
+                out.append(svg_text(x + w - pad, ty, note, 9, DRAWIO_MUTE if SKIN['drawio'] else MUTE,
+                                    "normal", "end"))
         return out
 
     lines = wrap(n['label'], size, w - 16)
@@ -229,7 +258,8 @@ def svg_node_svg(n):
     if sublines:
         sy = ty + (len(lines) - 1) * size * 1.28 + 14
         for i, ln in enumerate(sublines):
-            out.append(svg_text(cx, sy + i * 12.4, ln, 9.6, MUTE, "normal", "middle"))
+            out.append(svg_text(cx, sy + i * 12.4, ln, 9.6, DRAWIO_MUTE if SKIN['drawio'] else MUTE,
+                                "normal", "middle"))
     return out
 
 
@@ -248,7 +278,7 @@ def end_label_points(e, pts):
 
 def svg_edge_svg(d, e):
     src, dst = d.get(e['src']), d.get(e['dst'])
-    colour = e['colour'] or MUTE
+    colour = DRAWIO_EDGE if SKIN['drawio'] else (e['colour'] or MUTE)
     p0 = edge_end(src, e.get('exit'), 'exit')
     p1 = edge_end(dst, e.get('entry'), 'entry')
     pts = [p0] + [tuple(p) for p in e['points']] + [p1]
@@ -259,7 +289,7 @@ def svg_edge_svg(d, e):
     # arrow at the destination end, aimed along the last segment
     dx, dy = p1[0] - pts[-2][0], p1[1] - pts[-2][1]
     if e['arrow'] == 'block':
-        out.append(svg_arrow_head(p1[0], p1[1], dx, dy, colour))
+        out.append(svg_arrow_head(p1[0], p1[1], dx, dy, colour, 11.0 if SKIN['drawio'] else 8.0))
     elif e['arrow'] == 'open':
         n = (dx * dx + dy * dy) ** 0.5 or 1
         ux, uy = dx / n, dy / n
@@ -314,13 +344,30 @@ def mid_point(pts):
     return pts[-1]
 
 
+def svg_grid(d):
+    """The light 10-unit grid of a draw.io canvas, drawn under everything."""
+    out = []
+    step = 10
+    for x in range(0, d.w + 1, step):
+        out.append(f'<line x1="{x}" y1="0" x2="{x}" y2="{d.h}" stroke="#eeeeee" stroke-width="1"/>')
+    for y in range(0, d.h + 1, step):
+        out.append(f'<line x1="0" y1="{y}" x2="{d.w}" y2="{y}" stroke="#eeeeee" stroke-width="1"/>')
+    return out
+
+
 def render_svg(d):
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {d.w} {d.h}" width="{d.w}" '
            f'height="{d.h}">',
            f'<rect x="0" y="0" width="{d.w}" height="{d.h}" fill="{WHITE}"/>']
-    out.append(svg_text(16, 26, d.title, 15.5, NAVY, "bold"))
-    if d.subtitle:
-        out.append(svg_text(16, 44, d.subtitle, 10.6, MUTE))
+    if SKIN['drawio']:
+        out += svg_grid(d)
+        out.append(svg_text(16, 24, d.title, 13, DRAWIO_INK, "normal"))
+        if d.subtitle:
+            out.append(svg_text(16, 40, d.subtitle, 10.2, DRAWIO_MUTE, "normal"))
+    else:
+        out.append(svg_text(16, 26, d.title, 15.5, NAVY, "bold"))
+        if d.subtitle:
+            out.append(svg_text(16, 44, d.subtitle, 10.6, MUTE))
     for n in d.nodes:
         out += svg_node_svg(n)
     for e in d.edges:
@@ -355,6 +402,14 @@ def legend_layout(d):
 
 def svg_legend(d):
     (x0, y0, bw, bh), items = legend_layout(d)
+    if SKIN['drawio']:
+        out = [f'<rect x="{x0}" y="{y0}" width="{bw}" height="{bh}" rx="4" fill="#f5f5f5" stroke="#666666" '
+               f'stroke-width="1"/>']
+        out.append(svg_text(x0 + 10, y0 + 14, "LEGEND", 7.6, DRAWIO_MUTE, "bold", ls="1.4"))
+        for kind, text, gx, gy in items:
+            out += legend_glyph(kind, gx, gy)
+            out.append(svg_text(gx + 22, gy + 3.4, text, 9.2, DRAWIO_INK))
+        return out
     out = [f'<rect x="{x0}" y="{y0}" width="{bw}" height="{bh}" rx="4" fill="{SOFT}" stroke="{LINE}" stroke-width="1"/>']
     out.append(svg_text(x0 + 10, y0 + 14, "LEGEND", 7.6, MUTE, "bold", ls="1.4"))
     for kind, text, gx, gy in items:
@@ -363,7 +418,27 @@ def svg_legend(d):
     return out
 
 
+DRAWIO_GLYPH = {'BLUE': '#000000', 'NAVY': '#000000', 'TEAL': '#82b366', 'MINT': '#d5e8d4',
+                'PURPLE': '#9673a6', 'ORANGE': '#d79b00', 'PEACH': '#fff2cc', 'RED': '#b85450',
+                'ROSE': '#f8cecc', 'LINE': '#666666', 'MUTE': '#000000', 'BG': '#f5f5f5'}
+
+
 def legend_glyph(kind, x, y):
+    """Legend glyphs in the draw.io palette when the PNG skin is on, otherwise in the project palette."""
+    if not SKIN['drawio']:
+        return _legend_glyph(kind, x, y)
+    saved = {}
+    try:
+        for name, val in DRAWIO_GLYPH.items():
+            saved[name] = globals()[name]
+            globals()[name] = val
+        return _legend_glyph(kind, x, y)
+    finally:
+        for name, val in saved.items():
+            globals()[name] = val
+
+
+def _legend_glyph(kind, x, y):
     """A 16 x 9 mini glyph at (x,y), matching the shapes the diagram itself uses."""
     if kind in ('proc', 'phase'):
         return [f'<rect x="{x}" y="{y-6}" width="16" height="10" rx="3" fill="{WHITE}" stroke="{BLUE}" stroke-width="1.1"/>']
@@ -940,6 +1015,28 @@ def deployment():
 DIAGRAMS = [context, dfd1, erd, activity, sequence, usecase, deployment]
 
 
+CHROME = next((c for c in ('google-chrome', 'chromium', 'chromium-browser') if shutil.which(c)), None)
+
+
+def write_png(d):
+    """Render the draw.io-skin SVG to PNG with headless Chrome: the file a reader opens first."""
+    if not CHROME:
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        svg = Path(tmp) / (d.key + '.svg')
+        SKIN['drawio'] = True
+        try:
+            svg.write_text(render_svg(d), encoding='utf-8')
+        finally:
+            SKIN['drawio'] = False
+        png = OUT / (d.key + '.png')
+        subprocess.run([CHROME, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+                        '--force-device-scale-factor=2', f'--window-size={d.w},{d.h}',
+                        f'--screenshot={png}', str(svg)], check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return png
+
+
 def build(only=None):
     OUT.mkdir(parents=True, exist_ok=True)
     written = []
@@ -950,7 +1047,8 @@ def build(only=None):
         dp, sp = OUT / (d.key + '.drawio'), OUT / (d.key + '.svg')
         dp.write_text(render_drawio(d), encoding='utf-8')
         sp.write_text(render_svg(d), encoding='utf-8')
-        written.append((dp, sp))
+        png = write_png(d)
+        written.append((dp, sp, png))
     return written
 
 
@@ -1027,9 +1125,13 @@ def main(argv):
             print(f'docs/analysis-design/diagrams/{fn().key}.drawio  and  .svg')
         return
     only = [a for a in argv if not a.startswith('-')]
-    for dp, sp in build(only or None):
+    for dp, sp, png in build(only or None):
         print(f'{dp.relative_to(ROOT)}  {dp.stat().st_size // 1024} KB')
         print(f'{sp.relative_to(ROOT)}  {sp.stat().st_size // 1024} KB')
+        if png:
+            print(f'{png.relative_to(ROOT)}  {png.stat().st_size // 1024} KB')
+        else:
+            print('no headless browser found: PNG not written (the .drawio and .svg are)')
 
 
 if __name__ == '__main__':
