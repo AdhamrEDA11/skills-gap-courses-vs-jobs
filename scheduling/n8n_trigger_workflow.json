@@ -1,58 +1,752 @@
 {
-  "name": "Skills gap pipeline manual run",
-  "nodes": [
-    {
-      "parameters": {},
-      "name": "Run now",
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [
-        240,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "https://api.github.com/repos/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/workflows/daily.yml/dispatches",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "{\"ref\":\"main\"}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Accept",
-              "value": "application/vnd.github+json"
-            }
-          ]
-        }
-      },
-      "name": "Run GitHub workflow",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        480,
-        300
-      ]
-    }
-  ],
-  "connections": {
-    "Run now": {
-      "main": [
-        [
-          {
-            "node": "Run GitHub workflow",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    }
+ "name": "Skills gap pipeline: run, follow, report",
+ "nodes": [
+  {
+   "parameters": {},
+   "name": "Run by hand",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    240,
+    200
+   ]
   },
-  "settings": {
-    "executionOrder": "v1"
+  {
+   "parameters": {
+    "jsCode": "return [{json:{started_at:new Date(Date.now()-60000).toISOString().replace(/\\.\\d+Z$/,'Z'), dispatched_at:new Date().toISOString()}}];"
+   },
+   "name": "Note the start time",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    500,
+    200
+   ],
+   "notes": "Remembers when the press happened, to find the run it starts.",
+   "notesInFlow": true
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.github.com/repos/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/workflows/daily.yml/dispatches",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpBearerAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Accept",
+       "value": "application/vnd.github+json"
+      },
+      {
+       "name": "X-GitHub-Api-Version",
+       "value": "2022-11-28"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "{\"ref\":\"main\"}"
+   },
+   "name": "Dispatch daily.yml",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    760,
+    200
+   ],
+   "notes": "POST workflow_dispatch. GitHub answers 204 and no run id.",
+   "notesInFlow": true
+  },
+  {
+   "parameters": {
+    "amount": 20,
+    "unit": "seconds"
+   },
+   "name": "Wait for the run to appear",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    1020,
+    200
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://api.github.com/repos/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/workflows/daily.yml/runs",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpBearerAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Accept",
+       "value": "application/vnd.github+json"
+      },
+      {
+       "name": "X-GitHub-Api-Version",
+       "value": "2022-11-28"
+      }
+     ]
+    },
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "event",
+       "value": "workflow_dispatch"
+      },
+      {
+       "name": "branch",
+       "value": "main"
+      },
+      {
+       "name": "per_page",
+       "value": "10"
+      },
+      {
+       "name": "created",
+       "value": "=>={{ $('Note the start time').first().json.started_at }}"
+      }
+     ]
+    }
+   },
+   "name": "Find the run",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1280,
+    200
+   ],
+   "notes": "Lists runs created since the press.",
+   "notesInFlow": true
+  },
+  {
+   "parameters": {
+    "jsCode": "const runs = $input.first().json.workflow_runs || [];\nif (!runs.length) throw new Error('GitHub shows no run started by this press. Check the token has Actions read and write on the repo.');\nruns.sort((a,b)=>b.id-a.id);\nconst r = runs[0];\nreturn [{json:{run_id:r.id, run_url:r.html_url, run_number:r.run_number, created_at:r.created_at}}];"
+   },
+   "name": "Pick the run id",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1540,
+    200
+   ],
+   "notes": "Takes the newest run.",
+   "notesInFlow": true
+  },
+  {
+   "parameters": {
+    "amount": 60,
+    "unit": "seconds"
+   },
+   "name": "Wait 60 s",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    240,
+    430
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "=https://api.github.com/repos/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/{{ $('Pick the run id').first().json.run_id }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpBearerAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Accept",
+       "value": "application/vnd.github+json"
+      },
+      {
+       "name": "X-GitHub-Api-Version",
+       "value": "2022-11-28"
+      }
+     ]
+    }
+   },
+   "name": "Get run status",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    500,
+    430
+   ],
+   "notes": "Polls the run.",
+   "notesInFlow": true
+  },
+  {
+   "parameters": {
+    "jsCode": "const r = $input.first().json;\nconst polls = $runIndex + 1;\nconst finished = r.status === 'completed';\nconst timedOut = !finished && polls >= 50;\nreturn [{json:{status:r.status, conclusion:r.conclusion, polls, done: (finished||timedOut) ? 'yes' : 'no', timedOut}}];"
+   },
+   "name": "Read status",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    760,
+    430
+   ],
+   "notes": "Stops polling when the run is completed, or after 50 polls.",
+   "notesInFlow": true
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "run-finished?",
+       "leftValue": "={{ $json.done }}",
+       "rightValue": "yes",
+       "operator": {
+        "type": "string",
+        "operation": "equals"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "name": "Run finished?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1020,
+    430
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "=https://api.github.com/repos/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/{{ $('Pick the run id').first().json.run_id }}/jobs",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpBearerAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Accept",
+       "value": "application/vnd.github+json"
+      },
+      {
+       "name": "X-GitHub-Api-Version",
+       "value": "2022-11-28"
+      }
+     ]
+    }
+   },
+   "name": "Get the stages",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1280,
+    430
+   ],
+   "notes": "Reads every step of the run.",
+   "notesInFlow": true
+  },
+  {
+   "parameters": {
+    "jsCode": "const jobs = $input.first().json.jobs || [];\nconst run = $('Pick the run id').first().json;\nconst st = $('Read status').first().json;\nconst steps = [];\nfor (const j of jobs) for (const s of j.steps||[]) if (!/^(Set up job|Post |Complete job|Run actions\\/)/.test(s.name)) steps.push({job:j.name, step:s.name, conclusion:s.conclusion});\nconst failed = steps.find(s => s.conclusion === 'failure');\nconst tests = steps.find(s => s.step === 'Tests');\nconst alreadyDone = st.conclusion === 'success' && tests && tests.conclusion === 'skipped';\nconst passed = steps.filter(s => s.conclusion === 'success').length;\nconst skipped = steps.filter(s => s.conclusion === 'skipped').length;\nreturn [{json:{ok: st.conclusion === 'success' ? 'yes' : 'no', conclusion: st.timedOut ? 'timed_out' : st.conclusion,\n  failed_stage: failed ? failed.step : (st.timedOut ? 'still running after 50 minutes' : (st.conclusion==='cancelled' ? 'run was cancelled' : '')),\n  already_done_today: alreadyDone, passed, skipped, run_number: run.run_number, run_url: run.run_url, stages: steps}}];"
+   },
+   "name": "Read the stages",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1540,
+    430
+   ],
+   "notes": "Which stages passed, failed or were skipped. Detects the same-day guard.",
+   "notesInFlow": true
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "run-succeeded?",
+       "leftValue": "={{ $json.ok }}",
+       "rightValue": "yes",
+       "operator": {
+        "type": "string",
+        "operation": "equals"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "name": "Run succeeded?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1800,
+    430
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://api.github.com/repos/AdhamrEDA11/skills-gap-courses-vs-jobs/contents/data/exports/mart_skill_gap.csv",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpBearerAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Accept",
+       "value": "application/vnd.github.raw+json"
+      }
+     ]
+    },
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "csv"
+      }
+     }
+    }
+   },
+   "name": "Read exported totals",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1020,
+    660
+   ],
+   "notes": "First data row of mart_skill_gap.csv holds all_jobs and all_courses.",
+   "notesInFlow": true
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://api.github.com/repos/AdhamrEDA11/skills-gap-courses-vs-jobs/contents/data/exports/model_verification.csv",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpBearerAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Accept",
+       "value": "application/vnd.github.raw+json"
+      }
+     ]
+    },
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "csv"
+      }
+     }
+    }
+   },
+   "name": "Read model checks",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1280,
+    660
+   ],
+   "notes": "model_verification.csv, one row per check.",
+   "notesInFlow": true
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://api.github.com/repos/AdhamrEDA11/skills-gap-courses-vs-jobs/contents/data/exports/pipeline_run.csv",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpBearerAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Accept",
+       "value": "application/vnd.github.raw+json"
+      }
+     ]
+    },
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "csv"
+      }
+     }
+    }
+   },
+   "name": "Read source status",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1540,
+    660
+   ],
+   "notes": "pipeline_run.csv, one row per source.",
+   "notesInFlow": true
+  },
+  {
+   "parameters": {
+    "jsCode": "const stg = $('Read the stages').first().json;\nconst first = $('Read exported totals').first().json.csv.trim().split('\\n')[1].split(',');\nconst jobs = Number(first[5]), courses = Number(first[8]);\nconst checks = $('Read model checks').first().json.csv.trim().split('\\n').slice(1);\nconst passed = checks.filter(l => /,pass,/.test(l)).length;\nconst src = $('Read source status').first().json.csv.trim().split('\\n').slice(1);\nconst status = l => l.split(',').slice(5).join(',').replace(/\"/g,'').split(',').map(x => x.trim());\nconst bad = src.filter(l => status(l).some(x => x !== 'ok')).map(l => l.split(',')[1]);\nconst fmt = n => n.toLocaleString('en-US');\nlet m = 'GREEN. ' + fmt(jobs) + ' current postings after dedup, ' + fmt(courses) + ' courses. Model checks ' + passed + '/' + checks.length + '. ';\nm += bad.length ? ('Sources not ok today: ' + bad.join(', ') + '. ') : 'All sources ok. ';\nm += stg.already_done_today ? 'Today was already refreshed, so this run stopped at the same-day guard and the numbers are from the earlier run.' : 'New data collected and published (' + stg.passed + ' steps passed).';\nm += ' Run ' + stg.run_number + ': ' + stg.run_url;\nreturn [{json:{message:m, jobs, courses, checks_passed:passed, checks_total:checks.length, sources_not_ok:bad}}];"
+   },
+   "name": "Build the green message",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1800,
+    660
+   ],
+   "notes": "Totals come from the exports of the run itself.",
+   "notesInFlow": true
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://ntfy.sh/skillsgap-c2d653dadae2",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Title",
+       "value": "Skills gap: run green"
+      },
+      {
+       "name": "Tags",
+       "value": "white_check_mark"
+      },
+      {
+       "name": "Priority",
+       "value": "3"
+      },
+      {
+       "name": "Click",
+       "value": "https://adhamreda11.github.io/skills-gap-courses-vs-jobs/"
+      }
+     ]
+    },
+    "sendBody": true,
+    "contentType": "raw",
+    "rawContentType": "text/plain",
+    "body": "={{ $json.message }}"
+   },
+   "name": "Send green message",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2060,
+    660
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const s = $('Read the stages').first().json;\nconst lines = s.stages.map(x => x.conclusion + '  ' + x.step).join('\\n');\nconst m = 'RED. Run ' + s.run_number + ' ended ' + s.conclusion + '. Failed stage: ' + (s.failed_stage || 'unknown') + '.\\n' + lines + '\\n' + s.run_url;\nreturn [{json:{message:m, failed_stage:s.failed_stage}}];"
+   },
+   "name": "Build the red message",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1020,
+    890
+   ],
+   "notes": "Names the failed stage and lists every step.",
+   "notesInFlow": true
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://ntfy.sh/skillsgap-c2d653dadae2",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Title",
+       "value": "Skills gap: run FAILED"
+      },
+      {
+       "name": "Tags",
+       "value": "rotating_light"
+      },
+      {
+       "name": "Priority",
+       "value": "5"
+      },
+      {
+       "name": "Click",
+       "value": "https://adhamreda11.github.io/skills-gap-courses-vs-jobs/"
+      }
+     ]
+    },
+    "sendBody": true,
+    "contentType": "raw",
+    "rawContentType": "text/plain",
+    "body": "={{ $json.message }}"
+   },
+   "name": "Send red message",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1280,
+    890
+   ]
+  },
+  {
+   "parameters": {
+    "errorMessage": "={{ \"Run failed at stage: \" + $(\"Build the red message\").first().json.failed_stage }}"
+   },
+   "name": "Stop: run failed",
+   "type": "n8n-nodes-base.stopAndError",
+   "typeVersion": 1,
+   "position": [
+    1540,
+    890
+   ]
   }
+ ],
+ "connections": {
+  "Run by hand": {
+   "main": [
+    [
+     {
+      "node": "Note the start time",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Note the start time": {
+   "main": [
+    [
+     {
+      "node": "Dispatch daily.yml",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Dispatch daily.yml": {
+   "main": [
+    [
+     {
+      "node": "Wait for the run to appear",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Wait for the run to appear": {
+   "main": [
+    [
+     {
+      "node": "Find the run",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Find the run": {
+   "main": [
+    [
+     {
+      "node": "Pick the run id",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Pick the run id": {
+   "main": [
+    [
+     {
+      "node": "Wait 60 s",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Wait 60 s": {
+   "main": [
+    [
+     {
+      "node": "Get run status",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Get run status": {
+   "main": [
+    [
+     {
+      "node": "Read status",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read status": {
+   "main": [
+    [
+     {
+      "node": "Run finished?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Run finished?": {
+   "main": [
+    [
+     {
+      "node": "Get the stages",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Wait 60 s",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Get the stages": {
+   "main": [
+    [
+     {
+      "node": "Read the stages",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read the stages": {
+   "main": [
+    [
+     {
+      "node": "Run succeeded?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Run succeeded?": {
+   "main": [
+    [
+     {
+      "node": "Read exported totals",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Build the red message",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read exported totals": {
+   "main": [
+    [
+     {
+      "node": "Read model checks",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read model checks": {
+   "main": [
+    [
+     {
+      "node": "Read source status",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read source status": {
+   "main": [
+    [
+     {
+      "node": "Build the green message",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Build the green message": {
+   "main": [
+    [
+     {
+      "node": "Send green message",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Build the red message": {
+   "main": [
+    [
+     {
+      "node": "Send red message",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Send red message": {
+   "main": [
+    [
+     {
+      "node": "Stop: run failed",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
 }
