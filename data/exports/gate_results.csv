@@ -15,11 +15,11 @@ run_date,gate,scope,passed,detail
 2026-12-03,G2 no null/empty title or url,freecodecamp,1,
 2026-12-03,G3 no duplicate key,freecodecamp,1,primary key enforced
 2026-12-03,G8 source_name and source_url present,freecodecamp,1,
-2026-12-03,G1 rows loaded > 0,himalayas,1,5835
+2026-12-03,G1 rows loaded > 0,himalayas,1,5863
 2026-12-03,G2 no null/empty title or url,himalayas,1,
 2026-12-03,G3 no duplicate key,himalayas,1,primary key enforced
 2026-12-03,G8 source_name and source_url present,himalayas,1,
-2026-12-03,G1 rows loaded > 0,arbeitnow,1,4022
+2026-12-03,G1 rows loaded > 0,arbeitnow,1,4942
 2026-12-03,G2 no null/empty title or url,arbeitnow,1,
 2026-12-03,G3 no duplicate key,arbeitnow,1,primary key enforced
 2026-12-03,G8 source_name and source_url present,arbeitnow,1,
@@ -37,11 +37,11 @@ run_date,gate,scope,passed,detail
 2026-12-03,G8 source_name and source_url present,remotive,1,
 2026-12-03,G4 no future posted dates,all,1,
 2026-12-03,G5 salary min<=max,all,1,
-2026-12-03,G6 skill hit rate >= 50% of current postings,himalayas,1,5441/5568
-2026-12-03,G6 skill hit rate >= 50% of current postings,jobicy,1,469/470
+2026-12-03,G6 skill hit rate >= 50% of current postings,himalayas,1,5482/5604
+2026-12-03,G6 skill hit rate >= 50% of current postings,jobicy,1,470/472
 2026-12-03,G6 skill hit rate >= 50% of current postings,remotive,1,14/14
-2026-12-03,G6 skill hit rate >= 50% of current postings,remoteok,1,87/87
-2026-12-03,G6 skill hit rate >= 50% of current postings,arbeitnow,1,3347/3657
-2026-12-03,G7 role families with 30+ postings >= 3 and unclassified < 25%,all,1,14 families; 7.2% unclassified
+2026-12-03,G6 skill hit rate >= 50% of current postings,remoteok,1,88/88
+2026-12-03,G6 skill hit rate >= 50% of current postings,arbeitnow,1,4083/4478
+2026-12-03,G7 role families with 30+ postings >= 3 and unclassified < 25%,all,1,14 families; 8.1% unclassified
 2026-12-03,G9 data dictionary matches warehouse columns,all,1,undocumented: [] unknown: []
 2026-12-03,R1 dropped rows with empty title,all,1,see notebook 02 output
