@@ -184,6 +184,11 @@ def test_model_verification_passes():
     assert not bad, bad
     assert len(res)>=60
 
+def test_column_descriptions_parse():
+    rows=list(csv.reader(open(ROOT/'reference'/'column_descriptions.csv',encoding='utf-8')))
+    bad=[(i,len(r)) for i,r in enumerate(rows,1) if len(r)!=3]
+    assert not bad,bad
+
 if __name__=='__main__':
     for k,v in list(globals().items()):
         if k.startswith('test_'):v();print('ok',k)

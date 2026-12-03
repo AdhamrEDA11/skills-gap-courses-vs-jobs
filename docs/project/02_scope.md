@@ -25,7 +25,7 @@
 | Learning paths | Up to 12 courses per family, ranked by new skills added | `fact_family_path` |
 | Quality control | Gate checks and model checks that stop a run before publication | `notebooks/04_quality_gates.ipynb`, `gate_results` |
 | Publication | 8 site pages (the eighth is the country page) plus a sources page, the PDFs, the poster, the Power BI exports | `site/`, `docs/pdf/`, `data/exports/` |
-| Automation | Daily collection, tests, PDF build, commit, deploy | `.github/workflows/daily.yml`, `docs.yml`, `pages.yml` |
+| Automation | Daily collection, tests, PDF build, commit, deploy, one notification message | `.github/workflows/daily.yml`, `docs.yml`, `pages.yml` |
 
 ## 2. Out of scope
 

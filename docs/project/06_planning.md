@@ -29,7 +29,7 @@ The project is ten work packages, each with a deliverable that exists in the rep
 | WP7 | Quality gates | Checks that stop the run | Gate groups, `gate_results` |
 | WP8 | Presentation | Eight dashboard pages, sources page, Power BI exports, data dictionary, poster | Site pages, exports, described columns |
 | WP9 | Documentation | Markdown source and generated PDFs | Generated documents, `pipeline/build_docs.py` |
-| WP10 | Automation | Daily run, tests, PDF build, deploy | 3 workflows, 23 tests, `pipeline/run.py` |
+| WP10 | Automation | Daily run, tests, PDF build, deploy, notification | 3 workflows, 23 tests, `pipeline/run.py` |
 
 ## 2. Milestones and their evidence
 
@@ -42,13 +42,13 @@ There are no calendar dates, because the work was not scheduled against one. Eac
 | M3 First end to end run | Collect to site in one command | `pipeline/run.py`, `pipeline_run` rows for all 12 sources (8 job, 4 course) |
 | M4 Trustworthy run | Every gate passes, and a failure stops the run | `gate_results` |
 | M5 Published | Site, PDFs and exports generated from the same run | `site/`, `docs/pdf/`, `data/exports/` |
-| M6 Unattended | Daily run with tests, PDF build and deploy, no keyboard | `.github/workflows/daily.yml`, `docs.yml`, `pages.yml` |
+| M6 Unattended | Daily run with tests, PDF build, deploy and a message to the phone, no keyboard | `.github/workflows/daily.yml`, `docs.yml`, `pages.yml` |
 
 ## 3. Schedule as it now runs
 
 | Time (UTC) | What runs | Why at that time |
 |---|---|---|
-| 01:17 daily | `daily.yml`: notebooks 1 to 6, tests, PDFs, commit, deploy | Primary run, early enough that the site is current before the working day in Europe |
+| 01:17 daily | `daily.yml`: notebooks 1 to 6, tests, PDFs, commit, deploy, notify n8n | Primary run, early enough that the site is current before the working day in Europe |
 | 05:47 daily | The same workflow | Fallback if the primary run was dropped; exits immediately when today is already in the history |
 | 13:07 daily | The same workflow | Second fallback, covering a GitHub outage in the early hours |
 | On every push to the docs | `docs.yml`: build every PDF, check each has pages | Catches a broken document before it is published |

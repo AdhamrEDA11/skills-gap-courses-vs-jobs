@@ -41,6 +41,6 @@
 | Role | Who | What they own |
 |---|---|---|
 | Author and owner | Adham Reda | The question, the dictionary, the family rules, the documents |
-| Automation | GitHub Actions, `daily.yml` | Collection, tests, PDF build, commit, deploy, three times a day as fallbacks |
+| Automation | GitHub Actions, `daily.yml`, n8n | Collection, tests, PDF build, commit, deploy, a notification, three times a day as fallbacks |
 | Gate | `notebooks/04_quality_gates.ipynb` | The right to publish: a failed gate stops the run before the site is written |
 | Reviewer | Anyone reading the site or the PDFs | The judgement of whether the answer is useful, which the project does not make for them |

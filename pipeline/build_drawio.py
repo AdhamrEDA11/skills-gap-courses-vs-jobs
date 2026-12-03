@@ -901,8 +901,8 @@ def erd():
 
 def activity():
     d = Diagram('04-activity', 'Activity diagram: one daily run',
-                'What happens from the trigger to the published site, including the same-day guard, the gate '
-                'decision and the stop path.', 900, 1010)
+                'What happens from the trigger to the published site and the message that says how it went, '
+                'including the same-day guard, the gate decision and the stop path.', 900, 1080)
     d.node('start', 'start', 440, 70, 20, 20)
     d.node('a1', 'proc', 300, 115, 300, 44, 'Trigger: the schedule, a fallback schedule, a manual run or n8n',
            fill=BG, stroke=BLUE, size=11)
@@ -927,7 +927,9 @@ def activity():
     d.node('a8', 'proc', 300, 792, 300, 44, 'Push to main', fill=BG, stroke=BLUE, size=11)
     d.node('a9', 'proc', 300, 862, 300, 44, 'pages.yml builds site/ and deploys it to Pages', fill=MINT,
            stroke=TEAL, size=11)
-    d.node('end2', 'end', 440, 932, 20, 20)
+    d.node('a10', 'proc', 300, 916, 300, 62, 'Notify n8n: one message to the phone',
+           'the notify job, whatever the result', fill=BG, stroke=BLUE, size=11.2)
+    d.node('end2', 'end', 440, 986, 20, 20)
     d.node('note', 'note', 640, 690, 240, 86, 'FORCE_REFRESH overrides the guard for a deliberate second run on the same day.', size=9.6, fill=PEACH, stroke=ORANGE, dashed=True)
     d.edge('t1', 'start', 'a1', exit=(0.5, 1), entry=(0.5, 0))
     d.edge('t2', 'a1', 'd1', exit=(0.5, 1), entry=(0.5, 0))
@@ -942,7 +944,8 @@ def activity():
     d.edge('t11', 'd2', 'a7', 'yes', exit=(0.5, 1), entry=(0.5, 0), colour=TEAL, label_at=(462, 692))
     d.edge('t12', 'a7', 'a8', exit=(0.5, 1), entry=(0.5, 0))
     d.edge('t13', 'a8', 'a9', exit=(0.5, 1), entry=(0.5, 0))
-    d.edge('t14', 'a9', 'end2', exit=(0.5, 1), entry=(0.5, 0))
+    d.edge('t14', 'a9', 'a10', exit=(0.5, 1), entry=(0.5, 0))
+    d.edge('t15', 'a10', 'end2', exit=(0.5, 1), entry=(0.5, 0))
     d.legend(('start', 'start'), ('proc', 'step'), ('dec', 'decision'), ('stop', 'stop path'),
              ('end', 'end'), ('flow', 'control flow'))
     return d
@@ -951,11 +954,11 @@ def activity():
 def sequence():
     d = Diagram('05-sequence', 'Sequence diagram: one automated run, end to end',
                 'The scheduler, GitHub Actions, the runner, the warehouse and the deploy, in order. A solid arrow '
-                'is a call, a dashed arrow is a reply.', 900, 650)
+                'is a call, a dashed arrow is a reply.', 900, 690)
     names = [('sch', 90, 'Scheduler', 'cron or n8n'), ('act', 270, 'GitHub Actions', 'daily.yml'),
              ('run', 450, 'Runner', 'run.py, notebooks'), ('wh', 630, 'Warehouse', 'SQL Server, history'),
              ('gh', 810, 'Repository', 'main, then Pages')]
-    TOP, BOT = 110, 520
+    TOP, BOT = 110, 560
     for nid, cx, label, sub in names:
         d.node(nid, 'life', cx - 70, TOP, 140, BOT - TOP, label, sub, fill=BG, stroke=NAVY, size=10.8, colour=NAVY)
     def fy(y):
@@ -968,6 +971,7 @@ def sequence():
         ('m5', 'act', 'gh', 412, 'commit and push to main', False, 540, 405),
         ('m6', 'act', 'gh', 458, 'call pages.yml: build and deploy', False, 540, 451),
         ('m7', 'gh', 'act', 505, 'page_url', True, 540, 498),
+        ('m8', 'act', 'sch', 545, 'the run result, to n8n\'s webhook', False, 180, 538),
     ]
     for mid, a, b, y, label, dashed, lx, ly in msgs:
         d.edge(mid, a, b, label, exit=(0.5, fy(y)), entry=(0.5, fy(y)), colour=BLUE if not dashed else MUTE,
@@ -1018,7 +1022,8 @@ def deployment():
     d.node('api', 'box', 20, 80, 250, 96, 'Public sources',
            'job APIs and course catalogs over HTTPS; some probed and blocked', fill=BG, stroke=BLUE,
            size=11.4, bold=True, colour=NAVY)
-    d.node('n8n', 'box', 630, 80, 250, 96, 'n8n Cloud', 'a workflow sends repository_dispatch',
+    d.node('n8n', 'box', 630, 80, 250, 96, 'n8n Cloud',
+           'the manual run button, and the webhook that receives the run result',
            fill=BG, stroke=BLUE, size=11.4, bold=True, colour=NAVY)
     d.node('gh', 'lane', 20, 210, 540, 310, 'GitHub', fill=SOFT, stroke=LINE, size=9.4, colour=MUTE,
            align='left', valign='top', dashed=True, rx=4)
@@ -1039,6 +1044,9 @@ def deployment():
     d.edge('d3', 'runner', 'repo', 'checkout, then commit and push', exit=(0.38, 0), entry=(0.79, 1),
            label_at=(165, 380))
     d.edge('d4', 'runner', 'pages', 'upload the site artifact', exit=(0.8, 0), entry=(0.55, 1), label_at=(440, 380))
+    d.edge('d6', 'runner', 'n8n', 'the run result, by webhook',
+           points=[(540, 470), (575, 470), (575, 140), (628, 140)],
+           exit=(1, 0.7), entry=(0, 0.62), colour=TEAL, label_at=(430, 148))
     d.edge('d5', 'pages', 'reader', 'HTTPS', points=[(540, 330), (590, 330), (590, 470)],
            exit=(1, 0.72), entry=(0, 0.5), colour=BLUE, label_at=(604, 323))
     d.legend(('box', 'a machine or a service'), ('lane', 'the account that holds it'),

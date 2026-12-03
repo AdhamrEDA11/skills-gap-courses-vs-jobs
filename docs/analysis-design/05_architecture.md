@@ -18,7 +18,7 @@
 
 The raw, clean and warehouse pattern, applied to the whole job market. Each stage is one numbered notebook that owns its logic. A thin entry point, `pipeline/run.py`, runs the notebooks in order; the daily automation calls only that entry point.
 
-<img src="analysis-design/diagrams/07-deployment.png" alt="Deployment diagram: the runner, the SQLite raw store and the SQL Server warehouse, the repository, GitHub Pages and the scheduler, and what runs where">
+<img src="analysis-design/diagrams/07-deployment.png" alt="Deployment diagram: the public sources, n8n Cloud, the GitHub repository and Actions runner, GitHub Pages and the reader, and the run result going back to n8n by webhook">
 
 <p class="cap">Where it runs. One runner holds the code and the raw SQLite file and a SQL Server service container for the length of a run; the repository keeps the code, the site, the documents and the history; Pages serves the site. Nothing runs on a server the project owns.</p>
 
@@ -33,7 +33,7 @@ The raw, clean and warehouse pattern, applied to the whole job market. Each stag
 
 <img src="analysis-design/diagrams/05-sequence.png" alt="Sequence diagram: one automated run end to end, the scheduler, GitHub Actions, the runner, the warehouse and the repository, in order">
 
-<p class="cap">One automated run over time. The schedule or a dispatch starts GitHub Actions, which checks out the repository and calls the runner; the runner writes raw, staging, facts, gates and marts into the warehouse; tests and the document PDFs follow; then a commit, a deploy to Pages, and the page URL comes back. A failed gate raises before any of it is committed.</p>
+<p class="cap">One automated run over time. The schedule or a dispatch starts GitHub Actions, which checks out the repository and calls the runner; the runner writes raw, staging, facts, gates and marts into the warehouse; tests and the document PDFs follow; then a commit, a deploy to Pages, and the page URL comes back. After the job, whatever its result, one call goes to the n8n webhook, which sends the outcome to the phone. A failed gate raises before any of it is committed.</p>
 
 <div style="break-before:page"></div>
 

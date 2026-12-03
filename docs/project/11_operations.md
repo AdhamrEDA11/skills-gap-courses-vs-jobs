@@ -44,7 +44,7 @@ The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint al
 
 ## 3. One run, from trigger to published page
 
-<img src="analysis-design/diagrams/04-activity.png" alt="Activity diagram: trigger, same-day guard, notebooks, tests, PDFs, the gate decision, the commit and the deploy, with the two stop paths">
+<img src="analysis-design/diagrams/04-activity.png" alt="Activity diagram: trigger, same-day guard, notebooks, tests, PDFs, the gate decision, the commit, the deploy and the notification, with the two stop paths">
 
 <p class="cap">One run end to end. The guard decides whether the run happens at all; the gate decision is the only path to a commit; the stop paths leave the published site as it was, still dated from its last successful run.</p>
 
