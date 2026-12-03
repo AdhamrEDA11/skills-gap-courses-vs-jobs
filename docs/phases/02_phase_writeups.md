@@ -50,7 +50,7 @@ Live requests to every candidate and its terms page. The result is in the source
 
 **Notebook:** `notebooks/04_quality_gates.ipynb`.
 
-Gates G1 to G10 and R1 write to `gate_results`. Any failure raises, so the daily run stops before the site is rebuilt or committed. The list is in document 5; what each gate covers is in document 9.
+Gates G1 to G11 and R1 write to `gate_results`. Any failure raises, so the daily run stops before the site is rebuilt or committed. The list is in document 5; what each gate covers is in document 9.
 
 ## 6. Phase 6: marts
 

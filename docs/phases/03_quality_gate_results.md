@@ -30,6 +30,8 @@ Gates are defined in `notebooks/04_quality_gates.ipynb`. Every gate passes on ev
 | G9 data dictionary matches warehouse columns | Data dictionary matches the warehouse columns | all |
 | G10 country fields consistent with the lookup | Country fields agree with the lookup, and most postings of each larger source resolve to one country | all |
 | G10 country resolved for >= 50% of current postings (sources with 30+ postings) | Country fields agree with the lookup, and most postings of each larger source resolve to one country | each source |
+| G11 employment type and work mode are in their closed sets | Employment type and work mode are in their closed sets, and the sources that publish an employment field state it | all |
+| G11 employment type stated for >= 20% of current postings (sources with 30+ postings) | Employment type and work mode are in their closed sets, and the sources that publish an employment field state it | each source |
 | R1 dropped rows with empty title | Rows with an empty title are dropped and recorded | all |
 
 ## 3. Sources in the run log

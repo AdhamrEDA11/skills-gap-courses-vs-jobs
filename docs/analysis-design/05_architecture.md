@@ -82,6 +82,7 @@ Any failed gate raises an error, so the daily run stops before the site is rebui
 | G8 | Every posting and course has a source name and link. |
 | G9 | The data dictionary matches the warehouse columns: no undocumented and no unknown column. |
 | G10 | Country fields agree with the lookup files, and each source with enough postings resolves most of them to one country (catches a broken or emptied lookup). |
+| G11 | Employment type and work mode are always one of their closed values, and each source that publishes an employment field states it for most postings. |
 | R1 | Rows dropped for an empty title are counted and logged. |
 
 

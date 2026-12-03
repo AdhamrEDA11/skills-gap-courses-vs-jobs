@@ -1,0 +1,8 @@
+order,pattern,employment_type_std
+1,intern|praktik|werkstudent|working student|stagiair|convention de stage|student college|trainee|apprentice|ausbildung,internship
+2,freelanc|freiberuf|selbstst|independent contractor|self-employed|zzp,freelance
+3,part[ -]?time|teilzeit|minijob|deeltijd|temps partiel,part_time
+4,indefinite|open-ended|unbefristet|permanent|\bcdi\b|vast dienstverband|onbepaalde,full_time
+5,contract|werkvertrag,contract
+6,temporary|\btemp\b|seasonal|befristet|fixed[ -]?term|\bcdd\b|tijdelijk,temporary
+7,full[ -]?time|vollzeit|voltijd|regular,full_time

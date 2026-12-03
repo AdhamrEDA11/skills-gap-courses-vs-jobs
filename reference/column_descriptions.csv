@@ -84,7 +84,7 @@ fact_family_path,covered_after,Number of required skills covered after this step
 fact_family_path,required,Number of required skills for the family.
 fact_family_path,source_url,Link to the course.
 gate_results,run_date,Run day.
-gate_results,gate,"Gate id and name (G1 to G10, R1)."
+gate_results,gate,"Gate id and name (G1 to G11, R1)."
 gate_results,scope,Source id or all.
 gate_results,passed,"1 passed, 0 failed."
 gate_results,detail,Counts or reason.
@@ -146,3 +146,11 @@ mart_country_coverage,source,Source id.
 mart_country_coverage,country_method,"named, place or unresolved."
 mart_country_coverage,unresolved_reason,Reason a posting stayed unresolved; empty when a country was set.
 mart_country_coverage,jobs,"Current postings with this source, method and reason."
+dim_employment_type,employment_type_std,"Closed-set employment type (full_time, part_time, contract, temporary, internship, freelance, other, unknown)."
+dim_employment_type,label,Label shown on pages.
+dim_employment_type,sort_order,Display order.
+dim_work_mode,work_mode,"Work mode: remote, hybrid, onsite or unknown, as stated by the source."
+dim_work_mode,label,Label shown on pages.
+dim_work_mode,sort_order,Display order.
+stg_job,employment_type_std,Normalised employment type from employment_type by reference/employment_type_rules.csv; unknown when the source gives none.
+stg_job,work_mode,"Work mode stated by the source (remote, hybrid, onsite) or unknown; never inferred from the description."

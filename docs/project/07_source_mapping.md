@@ -215,6 +215,8 @@ Raw records are what the source returned, counted before cleaning. Rows loaded a
 | `region_group` | `stg_job` | Europe, North America, Europe + North America, Worldwide or Other / mixed, from the source's location values |
 | `collected_at` | both staging tables | The run date |
 | `country_iso2`, `country` | `stg_job` | The one country the location text means, found by `pipeline/geo.py` with the lookups in `reference/`; null when no single country can be named. See the method below |
+| `employment_type_std` | `stg_job` | One closed value (full_time, part_time, contract, temporary, internship, freelance, other, unknown) from the source's own string by the ordered rules in `reference/employment_type_rules.csv`; the source string stays in `employment_type` |
+| `work_mode` | `stg_job` | remote, hybrid, onsite or unknown, taken only from what the source states: a remote-only board is remote by scope, Arbeitnow's own remote flag, or a hybrid word in the title |
 | `country_method` | `stg_job` | `named` when the text names the country, `place` when a city or region in the lookup belongs to exactly one country, `unresolved` otherwise |
 | `country_unresolved_reason` | `stg_job` | Set only when unresolved: `no_text`, `remote_only`, `region_only`, `region_and_country`, `multiple_countries` or `unrecognised` |
 | `run_date` | `pipeline_run`, `fact_daily_snapshot`, `gate_results` | The run date, so every figure is dated |

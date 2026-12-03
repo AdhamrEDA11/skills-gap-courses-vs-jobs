@@ -386,7 +386,7 @@ def p7():
     s.append(K.vbar(28, 574, 760, 216, rows, 'Rows kept per source, this run',
                     'before gates, after cleaning', fs=9))
     s.append(K.donut(802, 574, 770, 216, [('Passed', GATES_OK, K.TEAL), ('Failed', GATES - GATES_OK, K.RED)],
-                     'Quality gates, this run', 'G1 to G10 and R1, every source',
+                     'Quality gates, this run', 'G1 to G11 and R1, every source',
                      center_top=f'{GATES_OK}', center_bottom='of ' + str(GATES)))
     s.append(K.t(820, 776, '46 checks: rows loaded · empty titles and URLs · duplicate keys · future dates · salary '
                  'range · skill hit rate · families · source fields · dictionary · dropped rows', 9, K.FAINT))

@@ -56,6 +56,10 @@ Two choices inside those definitions matter and are deliberate. The gap index fl
 | Family rules as CSV | Rules in Python | A reviewer can read and change a rule without touching code, and the run picks it up |
 | Gates that stop the run | Warnings in a log | A published number that failed a check is worse than a missing one |
 
+### Employment type, work mode and pay
+
+Employment type and work mode are normalised once, in `pipeline/normalise.py`, from committed rules, and the source's own string is kept beside the result. Salary stays in the currency the source states, with its sample size; the project does not convert currencies or estimate pay, because a conversion rate would be a second source of error that the postings do not state.
+
 ### Geography
 
 A posting is placed in a country only when its location text means exactly one. The method, the lookup files and the reasons a posting stays unplaced are described in `07_source_mapping.md` section 5. Country views use only placed postings and always show how many postings are left out, so a map is read as a map of the placed postings, not of the whole market.

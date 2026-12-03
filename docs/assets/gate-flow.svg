@@ -56,12 +56,17 @@
 <line x1="401" y1="143" x2="395" y2="143" stroke="#5b6b82" stroke-width="1.4"/>
 <polygon points="399,139.5 399,146.5 395,143" fill="#5b6b82"/>
 <rect x="286" y="118" width="108" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
-<text x="296" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">R1</text>
-<text x="296" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">dropped rows</text>
-<line x1="340" y1="168" x2="340" y2="190" stroke="#0f2a4a" stroke-width="1.7"/>
+<text x="296" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">G11</text>
+<text x="296" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">employment</text>
+<line x1="285" y1="143" x2="279" y2="143" stroke="#5b6b82" stroke-width="1.4"/>
+<polygon points="283,139.5 283,146.5 279,143" fill="#5b6b82"/>
+<rect x="170" y="118" width="108" height="50" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
+<text x="180" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start">R1</text>
+<text x="180" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#17263c" font-weight="normal" text-anchor="start">dropped rows</text>
+<line x1="224" y1="168" x2="224" y2="190" stroke="#0f2a4a" stroke-width="1.7"/>
 <rect x="14" y="190" width="350" height="46" rx="5" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.6"/>
 <text x="189" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#0f2a4a" font-weight="bold" text-anchor="middle">every check must pass</text>
-<text x="189" y="226" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="middle">gate groups G1 to G10 and R1</text>
+<text x="189" y="226" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#5b6b82" font-weight="normal" text-anchor="middle">gate groups G1 to G11 and R1</text>
 <line x1="80" y1="236" x2="80" y2="286" stroke="#2e9e5b" stroke-width="1.8"/>
 <polygon points="75.5,286 84.5,286 80,292" fill="#2e9e5b"/>
 <text x="86" y="262" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.4" fill="#2e9e5b" font-weight="bold" text-anchor="start">pass</text>
@@ -77,5 +82,5 @@
 <text x="416" y="314" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#8e2b20" font-weight="bold" text-anchor="start">the run stops</text>
 <text x="416" y="332" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#a4443a" font-weight="normal" text-anchor="start">no mart, no page, no commit, no deploy</text>
 <text x="14" y="372" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.2" fill="#5b6b82" font-weight="normal" text-anchor="start">A run that reaches publish has passed every check.</text>
-<text x="14" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.2" fill="#5b6b82" font-weight="normal" text-anchor="start">G1, G2, G3 and G8 run once per source and G6 once per job source; G10 once per source for its coverage; the rest run once for the whole warehouse.</text>
+<text x="14" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.2" fill="#5b6b82" font-weight="normal" text-anchor="start">G1, G2, G3 and G8 run once per source and G6 once per job source; G10 and G11 once per source for their coverage; the rest run once for the whole warehouse.</text>
 </svg>

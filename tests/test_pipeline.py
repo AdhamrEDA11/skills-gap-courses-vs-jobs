@@ -97,6 +97,19 @@ def test_country_marts_add_up():
     assert q("select sum(jobs) from mart_country_summary")==res
     assert q("select sum(jobs) from mart_country_coverage")==cur
     assert q("select count(*) from mart_country_skill_gap where demand_share<0 or demand_share>1")==0
+def test_employment_type_rules_and_closed_set():
+    import sys; sys.path.insert(0,str(ROOT/'pipeline')); import normalise as n
+    for raw,exp in [('Full Time','full_time'),('Part Time','part_time'),('Contract','contract'),('Intern','internship'),
+                    ('Werkstudent','internship'),('Unbefristeter arbeitsvertrag','full_time'),('Befristeter arbeitsvertrag','temporary'),
+                    ('Minijob','part_time'),('Freelance','freelance'),('berufserfahren','other'),('',"unknown"),(None,'unknown')]:
+        assert n.employment_type_std(raw)==exp,(raw,n.employment_type_std(raw),exp)
+    assert n.work_mode('himalayas')=='remote' and n.work_mode('arbeitnow',False)=='unknown' and n.work_mode('arbeitnow',True)=='remote'
+    assert n.work_mode('arbeitnow',False,None,'Data Analyst (hybrid)')=='hybrid'
+def test_employment_type_columns_in_warehouse():
+    q=lambda s:w.execute(s).fetchone()[0]
+    assert q("select count(*) from stg_job where employment_type_std not in (select employment_type_std from dim_employment_type) or employment_type_std is null")==0
+    assert q("select count(*) from stg_job where work_mode not in (select work_mode from dim_work_mode) or work_mode is null")==0
+    assert q("select count(*) from stg_job where employment_type is null and employment_type_std!='unknown'")==0
 
 if __name__=='__main__':
     for k,v in list(globals().items()):

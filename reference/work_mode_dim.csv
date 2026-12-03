@@ -1,0 +1,5 @@
+work_mode,label,sort_order
+remote,Remote,1
+hybrid,Hybrid,2
+onsite,On-site,3
+unknown,Not stated,4

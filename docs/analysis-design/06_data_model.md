@@ -22,7 +22,7 @@ The warehouse is `data/warehouse.db`. It is built by the SQL files in `sql/` and
 | Layer | SQL file | Objects |
 |---|---|---|
 | Raw | `sql/schema/00_raw.sql` | `raw`, `pull_log` in `data/raw.db`: verbatim API responses |
-| Dimensions | `sql/schema/10_dimensions.sql` | `dim_skill` (from `reference/skill_dictionary.csv`), `dim_source` |
+| Dimensions | `sql/schema/10_dimensions.sql` | `dim_skill` (from `reference/skill_dictionary.csv`), `dim_source`, `dim_employment_type`, `dim_work_mode` (from `reference/employment_type_dim.csv` and `work_mode_dim.csv`) |
 | Staging | `sql/schema/11_staging.sql` | `stg_course`, `stg_job`: one row per course or posting |
 | Facts | `sql/schema/12_facts.sql` | `fact_job_skill`, `fact_course_skill` (bridges), `fact_daily_snapshot`, `fact_family_path` |
 | Operations | `sql/schema/13_operations.sql` | `gate_results`, `pipeline_run` |
