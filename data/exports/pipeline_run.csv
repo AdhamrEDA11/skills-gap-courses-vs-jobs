@@ -1,10 +1,13 @@
 run_date,source,requests,records_raw,records_clean,status
 2026-12-03,mit_ocw,127,12629,2771,ok
 2026-12-03,mitx_online,5,482,482,ok
-2026-12-03,ms_learn,1,4642,4642,ok
-2026-12-03,freecodecamp,0,0,99,error
+2026-12-03,ms_learn,1,4643,4643,ok
+2026-12-03,freecodecamp,103,783,101,ok
 2026-12-03,himalayas,390,7731,5843,"ok,ok"
-2026-12-03,arbeitnow,0,0,5359,error
+2026-12-03,arbeitnow,0,0,6044,error
 2026-12-03,jobicy,10,500,499,ok
 2026-12-03,remoteok,1,100,99,ok
 2026-12-03,remotive,1,15,15,ok
+2026-12-03,greenhouse,67,11054,11020,ok
+2026-12-03,lever,2,215,213,ok
+2026-12-03,ashby,23,2576,2565,ok
