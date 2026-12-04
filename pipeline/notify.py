@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Send the result of a refresh run to the n8n webhook, which turns it into one ntfy message.
+"""Send the result of a refresh run straight to the ntfy topic as one message.
 
 Run as the last job of daily.yml, after the refresh job, whatever its result:
   REFRESH_RESULT=success|failure|skipped  (the refresh job's result)
   SKIPPED=true|false                      (the same-day guard's output)
-  N8N_WEBHOOK_URL=https://.../webhook/...  (repository secret; the job is skipped when it is unset)
+  NTFY_TOPIC=...                          (repository secret; nothing is sent when it is unset)
 
 The numbers come from the exports committed by the run itself. On a failure they are left out, because the checkout
-may still hold the previous day's files. Nothing here can change the data: it reads three CSVs and posts one JSON body.
+may still hold the previous day's files. Nothing here can change the data: it reads three CSVs and posts one JSON body. A network failure is
+printed as a warning and never fails the job.
 """
 import csv, json, os, sys, urllib.request
 from pathlib import Path
@@ -43,31 +44,49 @@ def numbers():
     }
 
 
+def build(body):
+    """Title, text, tags, priority and link, the same wording the n8n workflow produced before it was removed."""
+    ok = body['status'] == 'success'
+    skipped = body['skipped']
+    n = lambda v: '?' if v in (None, '') else v
+    if ok and skipped:
+        msg = (f"Run {n(body.get('run_id'))}: today is already refreshed, nothing was collected. The warehouse still holds "
+               f"{n(body.get('postings'))} postings and {n(body.get('courses'))} courses.")
+    elif ok:
+        msg = (f"Postings {n(body.get('postings'))}, courses {n(body.get('courses'))}, model checks "
+               f"{n(body.get('checks_passed'))}/{n(body.get('checks_total'))}, sources not ok: {body.get('sources_not_ok') or 'none'}.")
+    else:
+        msg = 'The run failed. Open the run for the log.'
+    return {'title': ('Skills gap: already refreshed' if skipped else 'Skills gap: run green') if ok else 'Skills gap: run FAILED',
+            'message': msg,
+            'tags': ['white_check_mark'] if ok else ['rotating_light'],
+            'priority': 3 if ok else 5,
+            'click': body.get('run_url') or 'https://adhamreda11.github.io/skills-gap-courses-vs-jobs/'}
+
+
 def main():
-    url = os.environ.get('N8N_WEBHOOK_URL', '').strip()
+    topic = os.environ.get('NTFY_TOPIC', '').strip()
     result = (os.environ.get('REFRESH_RESULT') or 'unknown').strip()
     skipped = (os.environ.get('SKIPPED') or 'false').strip().lower() == 'true'
-    if not url:
-        print('N8N_WEBHOOK_URL is not set, so no notification is sent.')
+    if not topic:
+        print('NTFY_TOPIC is not set, so no notification is sent.')
         return 0
-    body = {'status': 'success' if result == 'success' else 'failure',
-            'skipped': skipped,
-            'run_id': os.environ.get('GITHUB_RUN_ID', ''),
-            'run_url': RUN_URL,
-            'result': result}
-    if result == 'success':
-        body.update(numbers())
-    data = json.dumps(body).encode()
-    req = urllib.request.Request(url, data=data, headers={'Content-Type': 'application/json', 'User-Agent': 'skills-gap-notify/1.0'})
     try:
+        body = {'status': 'success' if result == 'success' else 'failure', 'skipped': skipped,
+                'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result}
+        if result == 'success':
+            body.update(numbers())
+        out = build(body)
+        out['topic'] = topic
+        req = urllib.request.Request('https://ntfy.sh', data=json.dumps(out).encode(),
+                                     headers={'Content-Type': 'application/json', 'User-Agent': 'skills-gap-notify/2.0'})
         with urllib.request.urlopen(req, timeout=30) as r:
-            print(f'n8n answered HTTP {r.status}: {r.read()[:200].decode("utf-8", "replace")}')
-        print('sent:', json.dumps(body))
-        return 0
-    except Exception as e:
-        print(f'notification failed: {e!r}', flush=True)
-        print('::warning::the run result could not be sent to n8n')
-        return 0
+            print(f'ntfy answered HTTP {r.status}')
+        print('sent:', json.dumps({k: v for k, v in out.items() if k != 'topic'}))
+    except Exception as e:   # any failure here, including a bad CSV, must not fail the run
+        print(f'notification failed: {type(e).__name__}', flush=True)
+        print('::warning::the run result could not be sent to ntfy')
+    return 0
 
 
 if __name__ == '__main__':

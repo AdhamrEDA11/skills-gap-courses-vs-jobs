@@ -103,10 +103,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Send the run result to n8n, which turns it into one ntfy message
+      - name: Send the run result to the ntfy topic
         continue-on-error: true
         env:
-          N8N_WEBHOOK_URL: ${{ secrets.N8N_WEBHOOK_URL }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           REFRESH_RESULT: ${{ needs.refresh.result }}
           SKIPPED: ${{ needs.refresh.outputs.skipped }}
         run: python pipeline/notify.py
