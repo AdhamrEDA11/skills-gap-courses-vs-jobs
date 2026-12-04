@@ -86,7 +86,7 @@ fact_family_path,covered_after,Number of required skills covered after this step
 fact_family_path,required,Number of required skills for the family.
 fact_family_path,source_url,Link to the course.
 gate_results,run_date,Run day.
-gate_results,gate,"Gate id and name (G1 to G11, R1)."
+gate_results,gate,"Gate id and name (G1 to G14, R1)."
 gate_results,scope,Source id or all.
 gate_results,passed,"1 passed, 0 failed."
 gate_results,detail,Counts or reason.

@@ -29,13 +29,13 @@
 | Verify the model | `python pipeline/verify_model.py` | Every key, reference, bridge and total check, one line each; exits 1 on any failure and writes `data/exports/model_verification.csv` |
 | Rebuild the poster | `python pipeline/build_poster.py` | `poster/poster.html`, `.png` and `.pdf` from the exports. The daily run rebuilds it after the tests, so it always shows the current run |
 
-The run needs Python 3 and the six packages in `requirements.txt`. WeasyPrint also needs the pango libraries, which the workflows install.
+The run needs Python 3 and the seven packages in `requirements.txt`. WeasyPrint also needs the pango libraries, which the workflows install.
 
 ## 2. What a run does, in order
 
 | Step | Effect | If it fails |
 |---|---|---|
-| 1 Collect | Writes raw responses to `data/raw.db`, one `pull_log` row per source | The source is recorded as an error and the run continues with the others |
+| 1 Collect | Writes raw responses to `data/raw.db`, one `pull_log` row per source | A source that answers 403 or 429 is recorded as `partial` with the pages it did return, or as an error when it returned none; the run continues with the other sources |
 | 2 Clean and load | Rebuilds the SQL Server warehouse from scratch | The run stops: there is no warehouse to check |
 | 3 Skills | Writes `fact_job_skill` and `fact_course_skill` | The run stops |
 | 4 Gates | Writes one `gate_results` row per check, then raises if any failed | The run stops before anything is published |

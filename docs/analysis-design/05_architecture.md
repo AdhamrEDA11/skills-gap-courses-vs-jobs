@@ -92,6 +92,8 @@ Any failed gate raises an error, so the daily run stops before the site is rebui
 | G10 | Country fields agree with the lookup files, and each source with enough postings resolves most of them to one country (catches a broken or emptied lookup). |
 | G11 | Employment type and work mode are always one of their closed values, and each source that publishes an employment field states it for most postings. |
 | G12 | `dim_country` is complete, the `job_country` bridge keeps single-country postings once and lists only countries a posting names, and `dedup_key` is set, unique among current postings and matched by every duplicate. |
+| G13 | Every pull status of the day is `ok` or `partial:NNN`, and a source that serves rows shows the requests and raw records that produced them. |
+| G14 | Every served row was collected in this run. |
 | R1 | Rows dropped for an empty title are counted and logged. |
 
 
