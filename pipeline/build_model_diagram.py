@@ -3,10 +3,12 @@
 
   python pipeline/build_model_diagram.py      write docs/assets/powerbi/model-diagram.svg and .png
 
-The table list, the columns and the relationships here are the same ones docs/DAX-Measures.md
-documents in section 2, so the picture and the document cannot disagree about the model.
+The columns come from reference/model_contract.json, the same file pipeline/model_guard.py checks the published exports
+against, so a column cannot drift from the model. The relationships follow pipeline/model_rels.py. The picture draws the
+core tables; docs/DAX-Measures.md section 2 holds the full 24-table list.
 """
 import html
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,64 +59,62 @@ def path(d, fill='none', stroke=None, sw=1.2):
     return f'<path d="{d}" fill="{fill}"{st}/>'
 
 
-TABLES = {
-    'Date': ('dim', 'calculated table, marked', [
-        ('Date', 'PK'), ('Year', ''), ('Quarter', ''), ('Month', ''),
-        ('Month Name', ''), ('Month Year', ''), ('Day Name', ''), ('Day of Week', ''),
-        ('Is Weekend', '')], {'Date'}),
-    'dim_source': ('dim', 'one row per source',
-                   [('source', 'PK'), ('kind', ''), ('source_name', ''), ('source_url', ''),
-                    ('license_terms', ''), ('access', '')], {'source'}),
-    'dim_skill': ('dim', 'one row per skill',
-                  [('skill_id', 'PK'), ('skill', ''), ('family', ''), ('is_soft_skill', ''), ('origin', '')],
-                  {'skill_id'}),
-    'stg_job': ('fact', 'one row per posting',
-                [('job_key', 'PK'), ('source', 'FK'), ('source_id', ''), ('title', ''), ('company', ''),
-                 ('posted_at', 'FK'), ('expires_at', ''), ('seniority', ''), ('employment_type', ''),
-                 ('location', ''), ('region_group', ''), ('salary_min', ''), ('salary_max', ''),
-                 ('currency', ''), ('salary_period', ''), ('category', ''), ('tags', ''), ('description', ''),
-                 ('role_family', ''), ('family_rule', ''), ('data_role', ''), ('is_data_job', ''),
-                 ('in_unfiltered_feed', ''), ('is_duplicate', ''), ('is_active', ''), ('source_name', ''),
-                 ('source_url', ''), ('collected_at', '')], {'source', 'posted_at', 'job_key'}),
-    'stg_course': ('fact', 'one row per catalogue item',
-                   [('course_key', 'PK'), ('source', 'FK'), ('source_id', ''), ('title', ''), ('description', ''),
-                    ('provider', ''), ('level', ''), ('duration_hours', ''), ('language', ''),
-                    ('certificate', ''), ('price_usd', ''), ('is_free', ''), ('rating', ''),
-                    ('popularity', ''), ('last_modified', ''), ('year_taught', ''), ('instructors', ''),
-                    ('has_prerequisites', ''), ('topics', ''), ('source_name', ''), ('source_url', ''),
-                    ('collected_at', '')], {'source', 'course_key'}),
-    'fact_job_skill': ('fact', 'posting x skill',
-                       [('job_key', 'FK'), ('skill_id', 'FK')], {'job_key', 'skill_id'}),
-    'fact_course_skill': ('fact', 'course x skill',
-                          [('course_key', 'FK'), ('skill_id', 'FK')], {'course_key', 'skill_id'}),
-    'skill_daily': ('fact', 'one row per skill per run',
-                    [('run_date', 'FK'), ('skill', ''), ('jobs', ''), ('denominator_jobs', ''), ('demand_share', ''),
-                     ('courses', ''), ('denominator_courses', ''), ('supply_share', '')], {'run_date'}),
-    'mart_skill_gap': ('mart', 'aggregated, standalone',
-                       [('skill_id', 'PK'), ('skill', ''), ('family', ''), ('is_soft_skill', ''), ('jobs', ''),
-                        ('denominator_jobs', ''), ('demand_share', ''), ('courses', ''), ('denominator_courses', ''),
-                        ('supply_share', ''), ('gap_index', '')], set()),
-    'mart_family_skill_gap': ('mart', 'aggregated, standalone',
-                              [('role_family', ''), ('skill', ''), ('skill_family', ''), ('is_soft_skill', ''),
-                               ('jobs', ''), ('family_jobs', ''), ('demand_share', ''), ('courses', ''),
-                               ('supply_share', ''), ('gap_index', ''), ('thin_coverage', '')], set()),
-    'mart_family_summary': ('mart', 'aggregated, standalone',
-                            [('role_family', ''), ('all_jobs', ''), ('jobs_unfiltered_feed', ''), ('share_of_unfiltered_feed', ''),
-                             ('jobs_himalayas_feed', ''), ('share_of_himalayas_feed', ''), ('usd_salary_jobs', '')],
-                            set()),
-    'fact_family_path': ('fact', 'one row per step',
-                         [('role_family', ''), ('step', ''), ('course_key', ''), ('title', ''), ('provider', ''),
-                          ('level', ''), ('hours', ''), ('new_skills', ''), ('covered_after', ''),
-                          ('required', ''), ('source_url', '')], set()),
-    'gate_results': ('ops', 'one row per gate per run',
-                     [('run_date', ''), ('gate', ''), ('scope', ''), ('passed', ''), ('detail', '')], set()),
-    'pipeline_run': ('ops', 'one row per source per run',
-                     [('run_date', ''), ('source', ''), ('requests', ''), ('records_raw', ''),
-                      ('records_clean', ''), ('status', '')], set()),
+CONTRACT = json.loads((ROOT / 'reference' / 'model_contract.json').read_text())
+
+# Column lists come from reference/model_contract.json, the same file pipeline/model_guard.py checks the exports
+# against, so the picture cannot drift from the model. The Date table is built in DAX and the two job-level tables are
+# not published, so those three keep their list here.
+HAND_COLS = {
+    'Date': ['Date', 'Year', 'Quarter', 'Month', 'Month Name', 'Month Year', 'Day Name', 'Day of Week', 'Is Weekend'],
+    'stg_job': ['job_key', 'source', 'source_id', 'title', 'company', 'posted_at', 'expires_at', 'seniority',
+                'employment_type', 'location', 'region_group', 'salary_min', 'salary_max', 'currency',
+                'salary_period', 'category', 'tags', 'description', 'role_family', 'family_rule', 'data_role',
+                'is_data_job', 'in_unfiltered_feed', 'is_duplicate', 'is_active', 'source_name', 'source_url',
+                'collected_at'],
+    'fact_job_skill': ['job_key', 'skill_id'],
+    'skill_daily': ['run_date', 'skill', 'jobs', 'denominator_jobs', 'demand_share', 'courses', 'denominator_courses',
+                    'supply_share'],
+}
+MARK = {  # PK and FK badges, the only per-column facts the contract does not hold
+    'Date': {'Date': 'PK'},
+    'dim_source': {'source': 'PK'},
+    'dim_catalog': {'source': 'PK'},
+    'dim_skill': {'skill_id': 'PK'},
+    'stg_job': {'job_key': 'PK', 'source': 'FK', 'posted_at': 'FK'},
+    'stg_course': {'course_key': 'PK', 'source': 'FK'},
+    'fact_job_skill': {'job_key': 'FK', 'skill_id': 'FK'},
+    'fact_course_skill': {'course_key': 'FK', 'skill_id': 'FK'},
+    'skill_daily': {'run_date': 'FK'},
+    'mart_skill_gap': {'skill_id': 'PK'},
+}
+META = {
+    'Date': ('dim', 'calculated table, marked', {'Date'}),
+    'dim_source': ('dim', 'one row per source', {'source'}),
+    'dim_catalog': ('dim', 'course sources only', {'source'}),
+    'dim_skill': ('dim', 'one row per skill', {'skill_id'}),
+    'stg_job': ('fact', 'one row per posting', {'source', 'posted_at', 'job_key'}),
+    'stg_course': ('fact', 'one row per catalogue item', {'source', 'course_key'}),
+    'fact_job_skill': ('fact', 'posting x skill', {'job_key', 'skill_id'}),
+    'fact_course_skill': ('fact', 'course x skill', {'course_key', 'skill_id'}),
+    'skill_daily': ('fact', 'one row per skill per run', {'run_date'}),
+    'mart_skill_gap': ('mart', 'aggregated, standalone', set()),
+    'mart_family_skill_gap': ('mart', 'aggregated, standalone', set()),
+    'mart_family_summary': ('mart', 'aggregated, standalone', set()),
+    'fact_family_path': ('fact', 'one row per step', set()),
+    'gate_results': ('ops', 'one row per gate per run', set()),
+    'pipeline_run': ('ops', 'one row per source per run', set()),
 }
 
+
+def columns(t):
+    names = list(CONTRACT['tables'][t]['columns']) if t in CONTRACT['tables'] else HAND_COLS[t]
+    return [(c, MARK.get(t, {}).get(c, '')) for c in names]
+
+
+TABLES = {t: (role, grain, columns(t), keys) for t, (role, grain, keys) in META.items()}
+
 POS = {
-    'Date': (90, 210), 'dim_source': (90, 500), 'skill_daily': (90, 740),
+    'Date': (90, 210), 'dim_source': (90, 500), 'skill_daily': (90, 740), 'dim_catalog': (90, 1010),
     'stg_job': (560, 210), 'stg_course': (560, 900),
     'fact_job_skill': (1030, 430), 'fact_course_skill': (1030, 1120),
     'dim_skill': (1500, 760),
@@ -123,7 +123,7 @@ PANEL = [('mart_skill_gap', 1950, 350), ('mart_family_skill_gap', 1950, 680),
          ('mart_family_summary', 1950, 1010),
          ('fact_family_path', 2320, 350), ('gate_results', 2320, 680),
          ('pipeline_run', 2320, 880)]
-W, H = 2760, 1520
+W, H = 2760, 1600
 PX, PY, PW, PH = 1900, 240, 810, 1020
 
 # (kind, from, from-col, to, to-col, lane)
@@ -131,7 +131,7 @@ PX, PY, PW, PH = 1900, 240, 810, 1020
 # ll: both left edges, routed in the page margin
 RELS = [
     ('lr', 'dim_source', 'source', 'stg_job', 'source', 60),
-    ('lr', 'dim_source', 'source', 'stg_course', 'source', 30),
+    ('lr', 'dim_catalog', 'source', 'stg_course', 'source', 40),
     ('lr', 'Date', 'Date', 'stg_job', 'posted_at', 88),
     ('ll', 'Date', 'Date', 'skill_daily', 'run_date', 0),
     ('lr', 'stg_job', 'job_key', 'fact_job_skill', 'job_key', 62),
@@ -251,8 +251,8 @@ def build():
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
          rect(0, 0, W, H, fill=WHITE)]
     s.append(text(90, 80, 'Skills Gap: courses vs jobs', size=34, fill=NAVY, weight='bold'))
-    s.append(text(90, 114, 'Power BI data model  ·  14 tables  ·  8 relationships  ·  three dimensions '
-                           'around the posting, course and skill facts',
+    s.append(text(90, 114, f'Power BI data model  ·  {len(TABLES)} tables  ·  {len(RELS)} relationships  ·  the core '
+                           'tables; the full 24-table list is in docs/DAX-Measures.md',
                   size=14.5, fill=MUTE))
     s.append(line(90, 136, W - 90, 136, stroke=LINE, sw=1.4))
     s.append(legend(90, 160))
@@ -277,7 +277,7 @@ def build():
     s.append(text(90, fy, 'stg_job and fact_job_skill carry posting text and stay out of the repository: '
                           'without a local run of pipeline/run.py they load empty, and every measure that '
                           'reads them comes back blank.', size=11.5, fill=MUTE))
-    s.append(text(90, fy + 22, 'Columns and keys taken from sql/schema and the headers in data/exports. '
+    s.append(text(90, fy + 22, 'Columns and keys taken from reference/model_contract.json and the export headers; the course side hangs off dim_catalog, not dim_source. '
                                'Date is built in DAX, marked as the date table, and filters posted_at and '
                                'run_date. Month Name sorts by Month, Day Name by Day of Week; Month Year is a date and sorts itself.',
                   size=11.5, fill=MUTE))
