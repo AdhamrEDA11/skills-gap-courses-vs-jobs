@@ -24,6 +24,9 @@ _RUNG = {'beginner': 0, 'high school': 0, 'intermediate': 1, 'undergraduate': 1,
 INT_COLS = {'skill_id', 'year_taught', 'next_run_year', 'is_free', 'has_prerequisites', 'is_soft_skill', 'is_active', 'is_duplicate'}
 DATE_COLS = {'run_date', 'collected_at', 'last_modified', 'posted_at'}
 NUM_COLS = {'duration_hours', 'rating', 'price_usd', 'popularity', 'popularity_count', 'popularity_score'}
+# Columns this module adds to a table at export time: they are in the file Power BI loads but not in the warehouse, so a
+# description for one of them in reference/column_descriptions.csv is real and not drift.
+EXPORT_ONLY = {'level_raw', 'popularity_count', 'popularity_score', 'next_run_year'}
 
 
 def level_std(raw):

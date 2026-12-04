@@ -52,7 +52,7 @@ stg_job,salary_period,"Pay period as published (annual, hourly, ...)."
 stg_job,category,"Source category label (Himalayas parent categories, Jobicy industry, Remotive category)."
 stg_job,tags,"Source tags, semicolon separated."
 stg_job,description,"Posting text, HTML removed."
-stg_job,role_family,One of the 15 role families in reference/role_families.csv.
+stg_job,role_family,"One of the 14 named role families in reference/role_families.csv, or Other / unclassified when no rule matches."
 stg_job,family_rule,"Rule that set role_family: title:data_role, source_label, title_pattern, tag_pattern or none."
 stg_job,data_role,"Data role (Data Analyst, Data Scientist, Data Engineer, ML / AI Engineer, BI Analyst) from the title, else null."
 stg_job,is_data_job,1 when data_role is set.
@@ -101,18 +101,18 @@ mart_skill_gap,skill,Skill name.
 mart_skill_gap,family,Skill family.
 mart_skill_gap,is_soft_skill,1 for soft skills.
 mart_skill_gap,jobs,Current postings mentioning the skill.
-mart_skill_gap,all_jobs,All current postings.
-mart_skill_gap,demand_share,jobs / all_jobs.
+mart_skill_gap,denominator_jobs,"All current postings, one value repeated on every row: the denominator of demand_share. Never sum it."
+mart_skill_gap,demand_share,jobs / denominator_jobs.
 mart_skill_gap,courses,Courses mentioning the skill.
-mart_skill_gap,all_courses,All courses collected.
-mart_skill_gap,supply_share,courses / all_courses.
+mart_skill_gap,denominator_courses,"All courses collected, one value repeated on every row: the denominator of supply_share. Never sum it."
+mart_skill_gap,supply_share,courses / denominator_courses.
 mart_skill_gap,gap_index,"demand_share / max(supply_share, 0.005)."
 mart_family_summary,role_family,Role family.
-mart_family_summary,all_jobs,"Current postings in the family, all samples."
-mart_family_summary,feed_jobs,Current postings from unfiltered sources.
-mart_family_summary,feed_share,feed_jobs / feed_jobs of all families.
-mart_family_summary,himalayas_feed_jobs,Postings from the Himalayas unfiltered feed.
-mart_family_summary,himalayas_feed_share,Share of the Himalayas unfiltered feed.
+mart_family_summary,jobs_all_sources,"Current postings in the family, all samples. The canonical total: its sum is every current posting."
+mart_family_summary,jobs_unfiltered_feed,"Current postings in the family from sources collected without a keyword filter. A subset of jobs_all_sources, not the hiring-volume total on its own."
+mart_family_summary,share_of_unfiltered_feed,"jobs_unfiltered_feed / the unfiltered-feed total across all families, so it sums to 1."
+mart_family_summary,jobs_himalayas_feed,Postings in the family from the Himalayas unfiltered feed.
+mart_family_summary,share_of_himalayas_feed,"jobs_himalayas_feed / the Himalayas feed total across all families, so it sums to 1."
 mart_family_summary,usd_salary_jobs,Postings with an annual USD salary.
 mart_family_skill_gap,role_family,Role family.
 mart_family_skill_gap,skill,Skill name.
@@ -130,8 +130,8 @@ mart_country_summary,country,Country name.
 mart_country_summary,jobs,Current postings that resolve to this country.
 mart_country_summary,named_jobs,"Of those, postings whose text names the country."
 mart_country_summary,place_jobs,"Of those, postings placed through a city or region lookup."
-mart_country_summary,share_of_resolved,jobs / current postings that resolve to any country.
-mart_country_summary,share_of_current,jobs / all current postings; the gap to 1 across the table is the excluded share.
+mart_country_summary,share_of_placed_jobs,"jobs / postings placed in a single country, so it sums to 1. Never compare with share_of_all_jobs."
+mart_country_summary,share_of_all_jobs,"jobs / all current postings, so the gap to 1 is the share with no single country. Never compare with share_of_placed_jobs."
 mart_country_skill_gap,country_iso2,ISO 3166-1 alpha-2 country code.
 mart_country_skill_gap,country,Country name.
 mart_country_skill_gap,skill,Skill name.
@@ -205,3 +205,6 @@ mart_source_family_skill,jobs,Postings of that source and family that name the s
 mart_source_country,source,Job source id.
 mart_source_country,country_iso2,Country the posting resolves to (exactly one).
 mart_source_country,jobs,Placed postings of that source in the country.
+stg_course,popularity,"Source popularity measure (views for mit_ocw, a 0 to 1 score for ms_learn). Split into popularity_count and popularity_score at export; the two scales are never compared."
+stg_course,level_raw,"Level exactly as the source wrote it, added at export next to the normalised level so the mapping is auditable."
+fact_family_path,level_raw,"Level exactly as the source wrote it, added at export next to the normalised level."
