@@ -100,7 +100,12 @@ Get Data > Text/CSV, one query per file, then Close & Apply. Name each query aft
 | File, and the query name to give it | Grain | Note |
 |---|---|---|
 | `dim_skill.csv` as `dim_skill` | One row per skill | Family and the soft-skill flag |
-| `dim_source.csv` as `dim_source` | One row per source (jobs and courses) | Source name, URL and licence terms |
+| `dim_source.csv` as `dim_source` | One row per source (jobs and courses) (jobs and courses) | Source name, URL and licence terms |
+| `dim_catalog.csv` as `dim_catalog` | One row per course source | The 4 catalogs; filters `stg_course` only |
+| `dim_role_family.csv` as `dim_role_family` | One row per role family | Includes the unassigned bucket, flagged `is_unclassified` |
+| `dim_country_region.csv` as `dim_country_region` | One row per region group of countries (3) | Filters `dim_country` only |
+| `dim_source_region.csv` as `dim_source_region` | One row per region group of postings (5, incl. Worldwide) | Filters `mart_source_region` only |
+| `dim_employment_type.csv`, `dim_work_mode.csv` | One row per value | Filter `mart_job_mix` |
 | `dim_catalog.csv` as `dim_catalog` | One row per course source | The 4 catalogs; filters `stg_course` only |
 | `dim_role_family.csv` as `dim_role_family` | One row per role family | Includes the unassigned bucket, flagged `is_unclassified` |
 | `dim_country_region.csv` as `dim_country_region` | One row per region group of countries (3) | Filters `dim_country` only |

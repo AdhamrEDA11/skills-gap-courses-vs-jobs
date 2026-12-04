@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; EX = ROOT / 'data' / 'exports'
 sys.path.insert(0, str(ROOT / 'pipeline'))
 from model_rels import RELS, UNRELATED
+import measures_lib as K
 FORCE_TEXT = {'source_id', 'detail', 'title', 'course_key', 'topics', 'source_url', 'instructors', 'description', 'country_iso2', 'source', 'skill_id_text'}
 DATES = {'run_date', 'collected_at', 'last_modified'}
 ORDER = ['dim_source', 'dim_catalog', 'dim_skill', 'dim_role_family', 'dim_country_region', 'dim_source_region', 'dim_country', 'dim_employment_type', 'dim_work_mode',
@@ -46,7 +47,7 @@ That is {len(RELS)} relationships over {N} tables, all one to many, single direc
 
 The model has {N} tables and {len(RELS)} relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all {N} from the published CSV exports in `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns and types; the types and relationships below are identical for either source.
 
-**Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored) and `skill_daily`. The {149} core measures need only the {N} tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
+**Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored) and `skill_daily`. The {len(K.CORE)} core measures need only the {N} tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
 
 ## Steps
 
