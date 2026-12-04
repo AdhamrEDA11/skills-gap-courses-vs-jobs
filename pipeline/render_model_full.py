@@ -1,4 +1,4 @@
-"""Renders the full data model diagram (22 tables, 23 relationships) to docs/assets/powerbi/new/model-full.png. python pipeline/render_model_full.py"""
+"""Renders the full data model diagram (23 tables, 23 relationships; mart_source_family_skill and mart_source_country follow on the next warehouse run) to docs/assets/powerbi/new/model-full.png. python pipeline/render_model_full.py"""
 import subprocess
 from pathlib import Path
 OUT = Path(__file__).resolve().parents[1] / 'docs' / 'assets' / 'powerbi' / 'new'; OUT.mkdir(parents=True, exist_ok=True)
@@ -11,6 +11,7 @@ def card(name, side, kind, n, rows):
 PK, FK = 'PK', 'FK'
 # centre: dimensions and the course table
 card('dim_source', 'c', 'dim', '12 rows · dimension', [('source', PK), ('source_name', ''), ('kind', ''), ('+ 3 more columns', '')])
+card('dim_catalog', 'c', 'dim', '4 rows · dimension', [('source', PK), ('source_name', ''), ('+ 3 more columns', '')])
 card('stg_course', 'c', 'course', '8,007 rows · course table', [('course_key', PK), ('source', FK), ('title', ''), ('+ 18 more columns', '')])
 card('dim_skill', 'c', 'dim', '181 rows · dimension', [('skill_id', PK), ('skill', ''), ('family', ''), ('is_soft_skill', ''), ('origin', '')])
 card('dim_role_family', 'c', 'dim', '15 rows · dimension', [('role_family', PK), ('is_unclassified', '')])
@@ -63,7 +64,7 @@ def html_card(n):
     return (f'<div class="t" style="left:{c["x"]}px;top:{c["y"]}px;width:{c["w"]}px;height:{c["h"]}px;border-color:{col}">'
             f'<div class="th" style="background:{col}"><b>{n}</b><i>{c["n"]}</i></div>{rows}</div>')
 PAL = {'dim_skill': '#0B57D0', 'dim_role_family': '#C77D0A', 'dim_source': '#12A38F', 'dim_country': '#D1495B', 'dim_region': '#7A4FD0',
-       'dim_employment_type': '#2D8F3E', 'dim_work_mode': '#1B7F9E', 'stg_course': '#5B3FB5'}
+       'dim_employment_type': '#2D8F3E', 'dim_work_mode': '#1B7F9E', 'stg_course': '#5B3FB5', 'dim_catalog': '#0B57D0'}
 svg = ''
 for a, ak, b, bk, card_ in rels:
     ca, cb = cards[a], cards[b]; col = PAL[a]; y1, y2 = rowy(a, ak), rowy(b, bk)
@@ -99,7 +100,7 @@ body{{background-color:#EFF4FB;background-image:linear-gradient(rgba(11,87,208,.
 .g{{position:absolute;top:104px;font-size:12px;letter-spacing:1.6px;font-weight:800;color:#51658A}}
 .foot{{position:absolute;left:60px;right:60px;bottom:16px;font-size:13px;line-height:1.55;color:#34496F}}.foot b{{color:#0F2447}}
 .sw{{display:inline-block;width:14px;height:10px;border-radius:2px;margin:0 6px 0 0;vertical-align:middle}}
-</style></head><body><div class="bar"><h1>Data model · all 22 tables</h1><span>23 relationships · every one is one-to-many or one-to-one on a unique key · run of 4 Dec 2026</span></div>
+</style></head><body><div class="bar"><h1>Data model · all 23 tables</h1><span>23 relationships · every one is one-to-many or one-to-one on a unique key · run of 4 Dec 2026</span></div>
 <div class="g" style="left:{XL}px">MARTS AND LOGS</div><div class="g" style="left:{XC}px">DIMENSIONS (THE ONE SIDE)</div><div class="g" style="left:{XR}px">MARTS, BRIDGE AND PATHS</div>
 <svg style="position:absolute;left:0;top:0" width="1920" height="{H}">{svg}</svg>
 {''.join(html_card(n) for n in cards)}

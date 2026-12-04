@@ -489,7 +489,7 @@ def build_doc(src_name, out_name, label, color, keyword, force=False, css_extra=
 
 
 # ---------------------------------------------------------------- the measure library
-TABLES = [('dim_skill', 'the skill dictionary'), ('dim_source', 'the source register'),
+TABLES = [('dim_skill', 'the skill dictionary'), ('dim_source', 'the job and course source register'), ('dim_catalog', 'the course sources only, for stg_course'),
           ('stg_course', 'catalogue items'), ('stg_job', 'postings, not published'),
           ('fact_job_skill', 'posting to skill, not published'), ('fact_course_skill', 'course to skill'),
           ('mart_skill_gap', 'demand and supply per skill'), ('mart_family_summary', 'postings per family'),

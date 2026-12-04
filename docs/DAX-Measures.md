@@ -36,7 +36,8 @@ The library reads these tables. Load them first, with the query name in the midd
 |---|---|---|
 | `Date` | the calendar, built in DAX below | built in the model (local run only) |
 | `dim_skill` | the skill dictionary | yes, in `data/exports` |
-| `dim_source` | the source register | yes, in `data/exports` |
+| `dim_source` | the job and course source register | yes, in `data/exports` |
+| `dim_catalog` | the course sources only, for stg_course | yes, in `data/exports` |
 | `stg_course` | catalogue items | yes, in `data/exports` |
 | `stg_job` | postings, not published | no, run the pipeline locally |
 | `fact_job_skill` | posting to skill, not published | no, run the pipeline locally |
@@ -77,7 +78,7 @@ The model of the private sheet has 22 tables and 23 relationships. Every relatio
 | `dim_role_family[role_family]` | `mart_source_family[role_family]` | One to many | Single |
 | `dim_role_family[role_family]` | `fact_family_path[role_family]` | One to many | Single |
 | `stg_course[course_key]` | `fact_family_path[course_key]` | One to many | Single |
-| `dim_source[source]` | `stg_course[source]` | One to many | Single |
+| `dim_catalog[source]` | `stg_course[source]` | One to many | Single |
 | `dim_source[source]` | `mart_source_family[source]` | One to many | Single |
 | `dim_source[source]` | `mart_source_region[source]` | One to many | Single |
 | `dim_source[source]` | `mart_country_coverage[source]` | One to many | Single |

@@ -37,7 +37,7 @@ def run(w, root=ROOT):
     n = q1("select count(*) from fact_daily_snapshot where (entity='job' and entity_key not in (select job_key from stg_job)) or (entity='course' and entity_key not in (select course_key from stg_course)) or entity not in ('job','course')")
     chk('Referential integrity', 'fact_daily_snapshot.entity_key resolves to its job or course', n == 0, f'{n} orphans of {q1("select count(*) from fact_daily_snapshot"):,} rows')
     ri('stg_job.source resolves to dim_source', 'stg_job', 'source', 'dim_source', 'source')
-    ri('stg_course.source resolves to dim_source', 'stg_course', 'source', 'dim_source', 'source')
+    ri('stg_course.source resolves to dim_catalog', 'stg_course', 'source', 'dim_catalog', 'source')
     ri('stg_job.employment_type_std resolves to dim_employment_type', 'stg_job', 'employment_type_std', 'dim_employment_type', 'employment_type_std')
     ri('stg_job.work_mode resolves to dim_work_mode', 'stg_job', 'work_mode', 'dim_work_mode', 'work_mode')
     ri('stg_job.country_iso2 resolves to dim_country', 'stg_job', 'country_iso2', 'dim_country', 'country_iso2')

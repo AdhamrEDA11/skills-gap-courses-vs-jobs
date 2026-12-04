@@ -16,14 +16,14 @@ Checked against the 23 relationships in `pipeline/model_rels.py` and the 4 Dec 2
 
 | Slicer | Visual | Why |
 |---|---|---|
-| Job source | Skill counts, demand share, gap index | No source x skill table is published. Needs `fact_job_skill`, which is unpublished (posting-level). Fix: add `mart_source_family_skill` (source, role_family, skill_id, jobs) to notebook 05 and re-run. It is a plain group by, but I cannot run the warehouse here, so I did not write unverified SQL into the pipeline. |
-| Job source | Country numbers | No source x country table. Same fix: `mart_source_country` (source, country_iso2, jobs) from `v_job_current`. The published `mart_country_coverage` has source but no country. |
+| Job source | Skill counts, demand share, gap index | No source x skill table is published. Needs `fact_job_skill`, which is unpublished (posting-level). The SQL is written (`sql/marts/50_mart_source_family_skill.sql`) and wired into notebook 05, but the posting-level data is not in the repo (git-ignored), so the CSV does not exist until the warehouse is re-run. The measures still read the published tables only. |
+| Job source | Country numbers | No source x country table. Same: `sql/marts/51_mart_source_country.sql` is written and wired in, data pending the warehouse run. The published `mart_country_coverage` has source but no country. |
 | Role family | Country numbers | No family x country table. A family x country x skill table would be large and thin (many cells under 30 postings). Not planned. |
 | Role family and country together | Skill numbers | Same: blank, with Scope Note. |
 | Role family | Salary, feed counts by source | `usd_salary_jobs` and the feed counts exist per family only, not per source. |
 | Role family | Course counts, supply share | A course belongs to a skill, not to a family. Supply is market-wide by design (the same 8,007 courses in the denominator). |
 | Employment type, work mode | Everything except `mart_job_mix` | Only that mart carries them (source_kind x type x mode). The posting-level table is unpublished. |
-| Job source | Course measures | **Defect, open.** `dim_source` holds job and course sources. Selecting a job source filters `stg_course` to zero rows, so course counts drop to 0 and the gap index jumps to its floor. Selecting a course catalog does the same to the job side. Fix needs your decision: split off a `dim_catalog` (4 course sources) for `stg_course`, and keep `dim_source` for jobs, pipeline_run and gate_results. Until then the source slicer must offer job sources only on job pages, and catalogs only on the course page. |
+| Job source | Course measures | **Fixed.** `stg_course[source]` now relates to `dim_catalog` (the 4 course sources, `sql/marts/35_dim_catalog.sql`), so a job source never filters courses and a catalog never filters jobs. `dim_source` stays for the job marts, `pipeline_run` and `gate_results`. Use `dim_source` as the job source slicer and `dim_catalog` as the catalog slicer. |
 
 ## Notes
 * Skill 7 (Julia) is in `dim_skill` and `mart_skill_gap` with jobs = 0 and 2 courses. The family and country marts are built from postings that name a skill, so a skill with no postings has no rows there. That is correct. It is also why the 1:* relationships show 180 of 181 skills used.
