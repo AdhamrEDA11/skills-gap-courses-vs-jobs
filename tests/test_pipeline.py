@@ -199,26 +199,30 @@ def test_no_orphan_duplicates():
 def test_repeated_source_id_cannot_orphan_a_duplicate():
     import dedupe
     def load(rows):
-        jsight={};alias={};seen={};out=[]
+        jsight={};alias={};seen={};out=[];bridge=[]
         for job_key,dedup_key in rows:
-            k,_=dedupe.sighting(jsight,alias,job_key,dedup_key)
+            k,rep=dedupe.sighting(jsight,alias,job_key,dedup_key)
+            if rep:continue                                  # the loader drops the repeat, as notebook 02 does
+            bridge.append((job_key,k))
             if k in seen:out.append((job_key,k,1))
             else:seen[k]=1;out.append((job_key,k,0))
         table={}
         for job_key,k,dup in out:table.setdefault(job_key,(job_key,k,dup))   # the staging primary key, ignore_dup_key = on
         kept={k for _,k,dup in table.values() if dup==0}
-        return table,kept
+        stored={r[0] for r in table.values()}
+        return table,kept,[b for b in bridge if b[0] not in stored]
     # one source returns the same id twice with a changed title, and a second source cross-posts the changed title
-    table,kept=load([('himalayas:1','acme|dataanalyst|US'),('himalayas:1','acme|dataanalystii|US'),('jobicy:9','acme|dataanalystii|US')])
+    table,kept,bridge=load([('himalayas:1','acme|dataanalyst|US'),('himalayas:1','acme|dataanalystii|US'),('jobicy:9','acme|dataanalystii|US')])
     assert kept=={'acme|dataanalyst|US'},kept
     assert [r for r in table.values() if r[2]==1 and r[1] not in kept]==[],table
     assert table['jobicy:9'][2]==1                  # the cross-post stays a duplicate, so no count moves
+    assert bridge==[]                               # nothing is written to the bridge for a row that is not stored
     # an id the source repeats with nothing changed is still one posting
-    table,kept=load([('jobicy:1','acme|dataanalyst|US'),('jobicy:1','acme|dataanalyst|US')])
-    assert kept=={'acme|dataanalyst|US'} and table['jobicy:1'][2]==0,table
+    table,kept,bridge=load([('jobicy:1','acme|dataanalyst|US'),('jobicy:1','acme|dataanalyst|US')])
+    assert kept=={'acme|dataanalyst|US'} and table['jobicy:1'][2]==0 and bridge==[],(table,bridge)
     # two different ids with the same company, title and country still deduplicate as before
-    table,kept=load([('himalayas:1','acme|dataanalyst|US'),('jobicy:9','acme|dataanalyst|US')])
-    assert kept=={'acme|dataanalyst|US'} and table['jobicy:9'][2]==1,table
+    table,kept,bridge=load([('himalayas:1','acme|dataanalyst|US'),('jobicy:9','acme|dataanalyst|US')])
+    assert kept=={'acme|dataanalyst|US'} and table['jobicy:9'][2]==1 and bridge==[],(table,bridge)
 
 if __name__=='__main__':
     for k,v in list(globals().items()):

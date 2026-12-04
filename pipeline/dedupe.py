@@ -6,9 +6,10 @@ or company. That second row used to start a second dedup_key, and the staging ta
 ignore_dup_key = on) dropped its insert without an error, so the key had no kept row and every later row with that key
 became a duplicate pointing at nothing.
 
-sighting() removes that class: a repeated id is the same posting, so it keeps the key of its first sighting, and a key
-that only ever appeared on such a repeat belongs to that first sighting as well. The set of kept keys is unchanged, so
-no published count moves; the repeated rows stay in the table and stay marked as duplicates.
+sighting() removes that class: a repeated id is the same posting, so the loader keeps the first sighting and drops the
+repeat, and a key that only ever appeared on such a repeat belongs to that first sighting as well. Dropping the repeat
+before the row is stored also keeps the job_country bridge in step with the rows that exist, which the second run of
+4 December caught as 36 bridge rows with no posting. The set of kept keys is unchanged, so no published count moves.
 """
 
 
