@@ -80,6 +80,7 @@ MARK = {  # PK and FK badges, the only per-column facts the contract does not ho
     'dim_source': {'source': 'PK'},
     'dim_catalog': {'source': 'PK'},
     'dim_skill': {'skill_id': 'PK'},
+    'dim_role_family': {'role_family': 'PK'},
     'stg_job': {'job_key': 'PK', 'source': 'FK', 'posted_at': 'FK'},
     'stg_course': {'course_key': 'PK', 'source': 'FK'},
     'fact_job_skill': {'job_key': 'FK', 'skill_id': 'FK'},
@@ -92,17 +93,18 @@ META = {
     'dim_source': ('dim', 'one row per source', {'source'}),
     'dim_catalog': ('dim', 'course sources only', {'source'}),
     'dim_skill': ('dim', 'one row per skill', {'skill_id'}),
+    'dim_role_family': ('dim', 'one row per family', {'role_family'}),
     'stg_job': ('fact', 'one row per posting', {'source', 'posted_at', 'job_key'}),
     'stg_course': ('fact', 'one row per catalogue item', {'source', 'course_key'}),
     'fact_job_skill': ('fact', 'posting x skill', {'job_key', 'skill_id'}),
     'fact_course_skill': ('fact', 'course x skill', {'course_key', 'skill_id'}),
     'skill_daily': ('fact', 'one row per skill per run', {'run_date'}),
-    'mart_skill_gap': ('mart', 'aggregated, standalone', set()),
-    'mart_family_skill_gap': ('mart', 'aggregated, standalone', set()),
-    'mart_family_summary': ('mart', 'aggregated, standalone', set()),
+    'mart_skill_gap': ('mart', 'aggregated mart, one row per skill', set()),
+    'mart_family_skill_gap': ('mart', 'aggregated mart, one row per family x skill', set()),
+    'mart_family_summary': ('mart', 'aggregated mart, one row per family', set()),
     'fact_family_path': ('fact', 'one row per step', set()),
     'gate_results': ('ops', 'one row per gate per run', set()),
-    'pipeline_run': ('ops', 'one row per source per run', set()),
+    'pipeline_run': ('ops', 'one row per source per run, no relationships', set()),
 }
 
 
@@ -114,30 +116,34 @@ def columns(t):
 TABLES = {t: (role, grain, columns(t), keys) for t, (role, grain, keys) in META.items()}
 
 POS = {
-    'Date': (90, 210), 'dim_source': (90, 500), 'skill_daily': (90, 740), 'dim_catalog': (90, 1010),
+    'Date': (90, 210), 'dim_source': (90, 500), 'dim_catalog': (90, 740), 'skill_daily': (90, 950),
+    'gate_results': (90, 1210), 'pipeline_run': (90, 1430),
     'stg_job': (560, 210), 'stg_course': (560, 900),
-    'fact_job_skill': (1030, 430), 'fact_course_skill': (1030, 1120),
-    'dim_skill': (1500, 760),
+    'fact_job_skill': (1030, 430), 'fact_course_skill': (1030, 1150), 'fact_family_path': (1030, 1350),
+    'dim_skill': (1500, 560), 'dim_role_family': (1500, 1150),
+    'mart_skill_gap': (1950, 300), 'mart_family_skill_gap': (1950, 620), 'mart_family_summary': (1950, 960),
 }
-PANEL = [('mart_skill_gap', 1950, 350), ('mart_family_skill_gap', 1950, 680),
-         ('mart_family_summary', 1950, 1010),
-         ('fact_family_path', 2320, 350), ('gate_results', 2320, 680),
-         ('pipeline_run', 2320, 880)]
-W, H = 2760, 1600
-PX, PY, PW, PH = 1900, 240, 810, 1020
+W, H = 2380, 1800
 
 # (kind, from, from-col, to, to-col, lane)
-# lr: source right edge -> target left edge    rl: source left edge -> target right edge
-# ll: both left edges, routed in the page margin
+# lr: source right edge -> target left edge   rl: source left edge -> target right edge
+# ll: both left edges, routed in the page margin, `lane` px to the left of the boxes
 RELS = [
-    ('lr', 'dim_source', 'source', 'stg_job', 'source', 60),
-    ('lr', 'dim_catalog', 'source', 'stg_course', 'source', 40),
     ('lr', 'Date', 'Date', 'stg_job', 'posted_at', 88),
-    ('ll', 'Date', 'Date', 'skill_daily', 'run_date', 0),
+    ('ll', 'Date', 'Date', 'skill_daily', 'run_date', 46),
+    ('lr', 'dim_source', 'source', 'stg_job', 'source', 60),
+    ('ll', 'dim_source', 'source', 'gate_results', 'source', 28),
+    ('lr', 'dim_catalog', 'source', 'stg_course', 'source', 40),
     ('lr', 'stg_job', 'job_key', 'fact_job_skill', 'job_key', 62),
     ('lr', 'stg_course', 'course_key', 'fact_course_skill', 'course_key', 62),
+    ('lr', 'stg_course', 'course_key', 'fact_family_path', 'course_key', 26),
     ('rl', 'dim_skill', 'skill_id', 'fact_job_skill', 'skill_id', 60),
     ('rl', 'dim_skill', 'skill_id', 'fact_course_skill', 'skill_id', 110),
+    ('lr', 'dim_skill', 'skill_id', 'mart_skill_gap', 'skill_id', 40),
+    ('lr', 'dim_skill', 'skill_id', 'mart_family_skill_gap', 'skill_id', 15),
+    ('lr', 'dim_role_family', 'role_family', 'mart_family_skill_gap', 'role_family', 30),
+    ('lr', 'dim_role_family', 'role_family', 'mart_family_summary', 'role_family', 55),
+    ('rl', 'dim_role_family', 'role_family', 'fact_family_path', 'role_family', 60),
 ]
 
 
@@ -196,38 +202,42 @@ def arrow(x, y, outside):
     return path(f'M{bx:.1f},{y - 5:.1f} L{tipx:.1f},{y:.1f} L{bx:.1f},{y + 5:.1f}', stroke=AMBER, sw=1.6)
 
 
-def draw_rel(kind, src, scol, dst, dcol, lane):
-    x_s, y_s = POS[src]
-    x_t, y_t = POS[dst]
+def route(kind, src, scol, dst, dcol, lane):
+    """The polyline of one relationship: a list of points, orthogonal. Read by draw_rel and by the test."""
+    x_s, _y_s = POS[src]
+    x_t, _y_t = POS[dst]
     y1, y2 = row_y(src, scol), row_y(dst, dcol)
-    out = []
     if kind == 'lr':
-        a = x_s + BOXW
-        b = x_t
+        a, b = x_s + BOXW, x_t
         mx = a + lane
-        out.append(poly([(a, y1), (mx, y1), (mx, y2), (b, y2)]))
-        out.append(tick(a + 9, y1))
-        out.append(arrow(b - 16, y2, +1))
-        out.append(crow(b, y2, -1))
-        out.append(text(b - 22, y2 - 9, '1 : *', size=10.5, fill=AMBER, weight='bold', anchor='end'))
     elif kind == 'rl':
-        a = x_s
-        b = x_t + BOXW
+        a, b = x_s, x_t + BOXW
         mx = a - lane
-        out.append(poly([(a, y1), (mx, y1), (mx, y2), (b, y2)]))
-        out.append(tick(a - 9, y1))
-        out.append(arrow(b + 16, y2, -1))
-        out.append(crow(b, y2, +1))
-        out.append(text(b + 22, y2 - 9, '1 : *', size=10.5, fill=AMBER, weight='bold'))
-    else:  # ll
-        a = x_s
-        b = x_t
-        mx = 46
-        out.append(poly([(a, y1), (mx, y1), (mx, y2), (b, y2)]))
-        out.append(tick(a - 9, y1))
-        out.append(arrow(b - 16, y2, +1))
-        out.append(crow(b, y2, -1))
-        out.append(text(b - 22, y2 - 9, '1 : *', size=10.5, fill=AMBER, weight='bold', anchor='end'))
+    else:                                    # ll: both left edges, out through the page margin
+        a, b = x_s, x_t
+        mx = a - lane
+    return [(a, y1), (mx, y1), (mx, y2), (b, y2)]
+
+
+def draw_rel(kind, src, scol, dst, dcol, lane):
+    pts = route(kind, src, scol, dst, dcol, lane)
+    (x1, y1), _m1, _m2, (x2, y2) = pts
+    out = [poly(pts)]
+    if kind == 'lr':
+        out.append(tick(x1 + 9, y1))
+        out.append(arrow(x2 - 16, y2, +1))
+        out.append(crow(x2, y2, -1))
+        out.append(text(x2 - 22, y2 - 9, '1 : *', size=10.5, fill=AMBER, weight='bold', anchor='end'))
+    elif kind == 'rl':
+        out.append(tick(x1 - 9, y1))
+        out.append(arrow(x2 + 16, y2, -1))
+        out.append(crow(x2, y2, +1))
+        out.append(text(x2 + 22, y2 - 9, '1 : *', size=10.5, fill=AMBER, weight='bold'))
+    else:
+        out.append(tick(x1 - 9, y1))
+        out.append(arrow(x2 - 16, y2, +1))
+        out.append(crow(x2, y2, -1))
+        out.append(text(x2 - 22, y2 - 9, '1 : *', size=10.5, fill=AMBER, weight='bold', anchor='end'))
     return ''.join(out)
 
 
@@ -251,22 +261,12 @@ def build():
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
          rect(0, 0, W, H, fill=WHITE)]
     s.append(text(90, 80, 'Skills Gap: courses vs jobs', size=34, fill=NAVY, weight='bold'))
-    s.append(text(90, 114, f'Power BI data model  ·  {len(TABLES)} tables  ·  {len(RELS)} relationships  ·  the core '
-                           'tables; the full 24-table list is in docs/DAX-Measures.md',
+    s.append(text(90, 114, f'Power BI data model  ·  {len(TABLES)} tables  ·  {len(RELS)} relationships  ·  the fact '
+                           'core and the marts it feeds; the full 24-table list is in docs/DAX-Measures.md',
                   size=14.5, fill=MUTE))
     s.append(line(90, 136, W - 90, 136, stroke=LINE, sw=1.4))
     s.append(legend(90, 160))
 
-    s.append(rect(PX, PY, PW, PH, fill='#fbfcfe', stroke=TEAL, rx=8, sw=1.4, dash='7 5'))
-    s.append(text(PX + 20, PY + 30, 'STANDALONE  ·  NO RELATIONSHIPS', size=11, fill=TEAL, weight='bold',
-                  spacing=1.2))
-    s.append(text(PX + 20, PY + 54, 'Already aggregated, so a relationship would double every',
-                  size=11.5, fill=MUTE))
-    s.append(text(PX + 20, PY + 72, 'number that reads them. Read by measure, not filtered.',
-                  size=11.5, fill=MUTE))
-
-    for t, x, y in PANEL:
-        s.append(draw_table(t, x, y))
     for kind, a, ac, b, bc, lane in RELS:
         s.append(draw_rel(kind, a, ac, b, bc, lane))
     for t, (x, y) in POS.items():
@@ -278,8 +278,8 @@ def build():
                           'without a local run of pipeline/run.py they load empty, and every measure that '
                           'reads them comes back blank.', size=11.5, fill=MUTE))
     s.append(text(90, fy + 22, 'Columns and keys taken from reference/model_contract.json and the export headers; the course side hangs off dim_catalog, not dim_source. '
-                               'Date is built in DAX, marked as the date table, and filters posted_at and '
-                               'run_date. Month Name sorts by Month, Day Name by Day of Week; Month Year is a date and sorts itself.',
+                               'Every mart here is filtered by its dimensions, single direction. pipeline_run is the one table with no relationship. '
+                               'Date is built in DAX, marked as the date table, and filters posted_at and run_date.',
                   size=11.5, fill=MUTE))
     s.append('</svg>')
     return ''.join(s)
