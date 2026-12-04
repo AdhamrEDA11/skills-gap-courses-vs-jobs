@@ -1,4 +1,4 @@
--- Builds: dimension tables (T-SQL, SQL Server). dim_source, dim_skill, dim_employment_type, dim_work_mode, dim_country, and the empty dim_role_family, dim_region (filled by sql/marts/33 and 34).
+-- Builds: dimension tables (T-SQL, SQL Server). dim_source, dim_skill, dim_employment_type, dim_work_mode, dim_country, and the empty dim_role_family, dim_country_region, dim_source_region (filled by sql/marts/33 and 34).
 -- Depends on: nothing. Run by: notebooks/02_clean_load.ipynb (all dimensions are filled there or in 03_skills.ipynb for dim_skill).
 -- Conventions for every table in this folder: keys are nvarchar(450) (the longest a key can be), free text is nvarchar(max), numbers
 -- with decimals are float, flags are int. Primary keys are NONCLUSTERED so rows keep their load order, and tables that were loaded
