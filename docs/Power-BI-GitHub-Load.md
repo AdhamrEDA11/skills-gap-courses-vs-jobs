@@ -1,59 +1,66 @@
-# Load page 1 data straight from GitHub
+# Load the model straight from GitHub
 
-Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs
-Branch `main`, folder `data/exports` (https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/tree/main/data/exports). Public repo: no token, nothing saved on your machine.
+Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs, branch `main`, folder `data/exports` (public repo: no token, nothing saved on your machine). Loads all 24 tables of the model.
 
 ## Route and why
 
-Power BI reads each CSV from `raw.githubusercontent.com` with the Web connector, anonymous. One function (`fnGet`) holds the URL and the CSV parsing, and eleven short queries call it. The file `powerbi-github-load.txt` has all twelve blocks.
-
-I did not use Get data > GitHub. It reads repository statistics (issues, commits), not file contents, and the sample connector on Microsoft's site is an OAuth tutorial, not a built-in file reader. I did not use the contents API either: it is unauthenticated, limited to 60 requests per hour, and the file URLs it returns are built at run time, which Power BI refuses to refresh in the service. The raw URLs have no limit that matters here and refresh cleanly.
-
-Power BI cannot create several queries from one paste, so this takes twelve pastes of a few lines each, not eleven full manual loads.
+Power BI reads each CSV from `raw.githubusercontent.com` with the Web connector, anonymous. One function (`fnGet`) holds the URL and the CSV parsing, and 24 short queries call it. `dashboard/powerbi-github-load.txt` has all 25 blocks, generated from the exports so the column types match the files. I did not use Get data > GitHub (it reads repository statistics, not file contents) or the contents API (60 requests an hour unauthenticated, and its run-time URLs cannot refresh in the service).
 
 ## Steps
 
-**1.** Open Power BI Desktop, blank report. Open `powerbi-github-load.txt` in Notepad.
+**1.** Power BI Desktop, blank report. Open `dashboard/powerbi-github-load.txt` in a text editor.
 
-**2.** Home > **Get data** > **Blank query** (under Other in the legacy dialog; search "Blank" in the new one). The Power Query Editor opens.
+**2.** Home > **Get data** > **Blank query**. In the editor: View > **Advanced Editor**, select all, delete, paste BLOCK 0 (`fnGet`), Done. Rename the query `fnGet`.
 
-**3.** In the editor: **View** > **Advanced Editor**. Select all, delete, paste BLOCK 0 (the `fnGet` function), select **Done**. In Query Settings (right side) set the name to `fnGet`.
+**3.** If a yellow bar asks for credentials: **Edit Credentials** > **Anonymous**, level `https://raw.githubusercontent.com/`, Connect (once).
 
-**4.** A yellow bar may say credentials are needed. Select **Edit Credentials**, choose **Anonymous**, keep the level at `https://raw.githubusercontent.com/`, **Connect**. This is needed once.
+**4.** Home > New Source > Blank Query, Advanced Editor, paste BLOCK 1, Done, rename to the name in the block header. Repeat for blocks 2 to 24. Names must match exactly: `dim_source`, `dim_catalog`, `dim_skill`, `dim_role_family`, `dim_country_region`, `dim_source_region`, `dim_country`, `dim_employment_type`, `dim_work_mode`, `stg_course`, `fact_course_skill`, `fact_family_path`, `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_source_family`, `mart_source_region`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, `mart_job_mix`, `gate_results`, `pipeline_run`.
 
-**5.** Home > New Source > Blank Query (in the editor), Advanced Editor, paste BLOCK 1 (`dim_source`), Done, rename to `dim_source`. Repeat for blocks 2 to 11, using the name in each block's header. The names must match exactly: `dim_source`, `dim_country`, `dim_skill`, `stg_course`, `mart_country_summary`, `mart_country_coverage`, `mart_skill_gap`, `mart_family_summary`, `mart_source_region`, `gate_results`, `pipeline_run`.
+**5.** Types are set in each block by column name (keys such as `country_iso2`, `skill_id`-free text keys and `source` stay Text, so Namibia, NA, is not read as empty). If you edit a block, keep referencing columns by name, never by position: columns are added between runs.
 
-**6.** Each block already sets the column types (keys such as `country_iso2`, `skill_id` and `source` stay Text, so Namibia, NA, is not read as empty). Nothing else to set.
+**6.** Right-click `fnGet` and turn **Enable load** off. Home > **Close & Apply** (`stg_course` is the slow one).
 
-**7.** Right-click `fnGet` in the Queries pane and make sure **Enable load** is off. Home > **Close & Apply**. stg_course is the slow one (about 6 MB).
+**7.** Check the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,007, `fact_course_skill` 7,642, `fact_family_path` 36, `mart_skill_gap` 181, `mart_family_summary` 15, `mart_family_skill_gap` 2,263, `mart_source_family` 103, `mart_source_region` 26, `mart_country_summary` 92, `mart_country_skill_gap` 4,172, `mart_country_coverage` 42, `mart_country_reach` 233, `mart_job_mix` 34, `gate_results` 80, `pipeline_run` 12.
 
-**8.** Check row counts in Data view: `dim_source` 12, `dim_country` 235, `dim_skill` 181, `stg_course` 8,007, `mart_country_summary` 92, `mart_country_coverage` 42, `mart_skill_gap` 181, `mart_family_summary` 15, `mart_source_region` 26, `gate_results` 80, `pipeline_run` 12.
+**8.** Create the `Measures` table (Home > Enter data, name `Measures`). Then Model view > Manage relationships, delete every automatic one, and create:
 
-**9.** Create the `Measures` table (Home > Enter data, name it `Measures`), then the relationships in Model view, Home > Manage relationships > New:
+| From (one side) | To (many side) | Cardinality | Cross filter | State |
+|---|---|---|---|---|
+| `dim_skill[skill_id]` | `mart_skill_gap[skill_id]` | One to many | Single | Active |
+| `dim_skill[skill_id]` | `fact_course_skill[skill_id]` | One to many | Single | Active |
+| `stg_course[course_key]` | `fact_course_skill[course_key]` | One to many | Single | Active |
+| `dim_skill[skill_id]` | `mart_family_skill_gap[skill_id]` | One to many | Single | Active |
+| `dim_skill[skill_id]` | `mart_country_skill_gap[skill_id]` | One to many | Single | Active |
+| `dim_role_family[role_family]` | `mart_family_skill_gap[role_family]` | One to many | Single | Active |
+| `dim_role_family[role_family]` | `mart_family_summary[role_family]` | One to many | Single | Active |
+| `dim_role_family[role_family]` | `mart_source_family[role_family]` | One to many | Single | Active |
+| `dim_role_family[role_family]` | `fact_family_path[role_family]` | One to many | Single | Active |
+| `stg_course[course_key]` | `fact_family_path[course_key]` | One to many | Single | Active |
+| `dim_catalog[source]` | `stg_course[source]` | One to many | Single | Active |
+| `dim_source[source]` | `mart_source_family[source]` | One to many | Single | Active |
+| `dim_source[source]` | `mart_source_region[source]` | One to many | Single | Active |
+| `dim_source[source]` | `mart_country_coverage[source]` | One to many | Single | Active |
+| `dim_source[source]` | `gate_results[source]` | One to many | Single | Active |
+| `dim_country_region[region_group]` | `dim_country[region_group]` | One to many | Single | Active |
+| `dim_source_region[region_group]` | `mart_source_region[region_group]` | One to many | Single | Active |
+| `dim_country[country_iso2]` | `mart_country_summary[country_iso2]` | One to many | Single | Active |
+| `dim_country[country_iso2]` | `mart_country_reach[country_iso2]` | One to many | Single | Active |
+| `dim_country[country_iso2]` | `mart_country_skill_gap[country_iso2]` | One to many | Single | Active |
+| `dim_employment_type[employment_type_std]` | `mart_job_mix[employment_type_std]` | One to many | Single | Active |
+| `dim_work_mode[work_mode]` | `mart_job_mix[work_mode]` | One to many | Single | Active |
 
-| From (one side) | To (many side) | Cardinality | Cross filter |
-|---|---|---|---|
-| `dim_country[country_iso2]` | `mart_country_summary[country_iso2]` | One to many | Single |
-| `dim_source[source]` | `stg_course[source]` | One to many | Single |
-| `dim_source[source]` | `mart_source_region[source]` | One to many | Single |
-| `dim_source[source]` | `mart_country_coverage[source]` | One to many | Single |
+That is 22 relationships over 24 tables, all one to many, single direction, all active. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
 
-Delete any other relationship Power BI created automatically. Do not relate the other tables.
+**Related on purpose:** region is two dimensions. `dim_country_region` (3 values) filters `dim_country` only; `dim_source_region` (5 values, including Worldwide) filters `mart_source_region` only. `dim_catalog` (the 4 course sources) filters `stg_course`; `dim_source` (job and course sources) filters the job marts and `gate_results`.
 
-**10.** DAX query view: paste `page1-measures.dax`, Run, check the values, Update model with changes. The build steps are in `Page1-Build-Steps.md`.
+**Not related on purpose:** `pipeline_run` is a stand-alone run log with its own `source` column. A slicer on it cannot filter `dim_source` or anything else. Delete any relationship Power BI created that is not in the table above (it auto-detects by column name, and `source`, `region_group` and `role_family` appear in many tables).
+
+**Rules for Power Query:** reference columns by name, never by position (columns are added between runs; `level_raw` was added to `stg_course`). Keep `country_iso2` as Text: the code NA is Namibia. Do not add null-replacement steps to key columns.
+
+**9.** DAX query view: run `dashboard/measures.dax`, check against `docs/Page1-Numbers.md`, Update model with changes. The build steps are in `Page1-Build-Steps.md`.
 
 To refresh later: Home > Refresh. The data tracks `main`; the files were last committed from the 4 Dec 2026 run.
 
-## Fallback: one Web query per file
+## Not verified
 
-Get data > **Web** > Basic, paste one URL, OK, Anonymous, Connect, Transform Data, rename to the file name. Eleven times. Base `https://raw.githubusercontent.com/AdhamrEDA11/skills-gap-courses-vs-jobs/main/data/exports/` plus:
-
-`dim_source.csv`, `dim_country.csv`, `dim_skill.csv`, `stg_course.csv`, `mart_country_summary.csv`, `mart_country_coverage.csv`, `mart_skill_gap.csv`, `mart_family_summary.csv`, `mart_source_region.csv`, `gate_results.csv`, `pipeline_run.csv`
-
-Then set the types as in `Power-BI-Load-Guide.md` step 6.
-
-## What I verified and what I did not
-
-Verified from my machine: the contents API answers without a token and lists 19 files (60 requests per hour, anonymous); all eleven raw URLs download, match the committed files byte for byte, and parse as CSV with the expected row counts and headers (including the multi-line quoted text in `stg_course`); every typed column in the blocks holds only values of that type. Verified from Microsoft Learn: Text/CSV and Web connector behaviour, anonymous authentication level, View > Advanced Editor. Verified from sources: Power BI cannot paste several text queries at once (Stack Overflow, Chris Webb's blog).
-
-Not verified: the M code has not been run in Power BI Desktop (no Power Query engine here). The exact wording "Blank query" in Desktop, "Enable load" and Manage relationships come from memory. If a block shows an error, send me the message text.
+The M code has not been run in Power BI Desktop (no Power Query engine here), and "Blank query", "Enable load" and Manage relationships follow the ribbon from memory. If a block shows an error, send the message text.

@@ -1,4 +1,4 @@
-// Model: import data/exports/*.csv from the private sheet (22 tables). stg_job, fact_job_skill and job_country are job-level and not published.
+// Model: import data/exports/*.csv from the private sheet (24 tables). stg_job, fact_job_skill and job_country are job-level and not published.
 // Relationships (one side first; every one-side key is unique, checked by verify_model.py):
 //   dim_skill[skill_id] 1-* mart_skill_gap[skill_id]
 //   dim_skill[skill_id] 1-* fact_course_skill[skill_id]

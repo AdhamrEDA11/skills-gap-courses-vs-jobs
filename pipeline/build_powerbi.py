@@ -952,7 +952,7 @@ def dax_markdown():
 def write_measure_files():
     (DOCS_DIR / 'DAX-Measures.md').write_text(dax_markdown(), encoding='utf-8')
     from model_rels import RELS
-    lines = ['// Model: import data/exports/*.csv from the private sheet (22 tables). stg_job, fact_job_skill and job_country are job-level and not published.',
+    lines = ['// Model: import data/exports/*.csv from the private sheet (24 tables). stg_job, fact_job_skill and job_country are job-level and not published.',
              '// Relationships (one side first; every one-side key is unique, checked by verify_model.py):']
     lines += [f'//   {a}[{ak}] {"1-1" if c == "1" else "1-*"} {b_}[{bk}]' for a, ak, b_, bk, c in RELS]
     lines += ['// pipeline_run[run_date] has no date table: no other fact has a date.',
