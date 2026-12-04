@@ -37,6 +37,7 @@ First load for page 1 (Overview). About 20 minutes.
 | `dim_source` | `source_url` | Text (set its data category to Web URL later) |
 
 Check each file's columns against the header row. If a column is missing from this list, leave the type Power Query chose.
+
 **7.** Home > **Close & Apply**. Power BI loads all 11 queries. Open **Data view** (the table icon at the left edge) and compare the row counts in the status bar with the table: `dim_source` 12, `dim_country` 235, `dim_skill` 181, `stg_course` 8,007, `mart_country_summary` 92, `mart_country_coverage` 42, `mart_skill_gap` 181, `mart_family_summary` 15, `mart_source_region` 26, `gate_results` 80, `pipeline_run` 12.
 
 **8.** Create the empty `Measures` table: Home > **Enter data**, rename the column to `x`, name the table `Measures`, Load. All measures go there.
@@ -51,6 +52,7 @@ Check each file's columns against the header row. If a column is missing from th
 | `dim_source[source]` | `mart_country_coverage[source]` | One to many (1:*) | Single |
 
 Make sure all four read Active. Do not relate `mart_skill_gap`, `mart_family_summary`, `gate_results` or `pipeline_run` to anything: they are already aggregated and relating them doubles the numbers. Later pages add `dim_country` to `mart_country_skill_gap` and `mart_country_reach`, and the job tables relate to `dim_source` and `dim_country`; not needed now.
+
 **10.** Add the measures: **DAX query view** (the fourth icon at the left edge). Open `page1-measures.dax`, paste it, select **Run**. The result row must show 21,626, 8,007, 11.2% unassigned, 173 ranked skills, 34 with no course, 3 over-represented, 18,786, 679, 2,161, 878, 44.7%, "Quality gates passed (80/80)". Then select **Update model with changes** to keep the measures. Then create the `Blocked Catalogs`, `Top N` and `Metric` tables from section 1 of `Page1-Build-Steps.md`.
 
 **11.** Build the page with `Page1-Build-Steps.md`.
