@@ -1,12 +1,18 @@
 """Renders the full data model diagram (24 tables, 22 relationships; mart_source_family_skill and mart_source_country follow on the next warehouse run) to docs/assets/powerbi/new/model-full.png. python pipeline/render_model_full.py"""
-import subprocess
+import json, subprocess
 from pathlib import Path
 OUT = Path(__file__).resolve().parents[1] / 'docs' / 'assets' / 'powerbi' / 'new'; OUT.mkdir(parents=True, exist_ok=True)
 RH, HH = 26, 40
 BLUE, NAVY, TEAL, GREY, AMB = '#0B57D0', '#0A2A55', '#12A38F', '#6A7C9C', '#C77D0A'
 KIND = {'dim': BLUE, 'mart': NAVY, 'bridge': TEAL, 'course': '#5B3FB5', 'log': GREY}
+CONTRACT = json.loads((Path(__file__).resolve().parents[1] / 'reference' / 'model_contract.json').read_text())['tables']
 cards = {}
 def card(name, side, kind, n, rows):
+    more = [i for i, (c, _b) in enumerate(rows) if c.startswith('+ ')]
+    if more and name in CONTRACT:                      # count from the contract, never by hand
+        real = sum(1 for c, _b in rows if not c.startswith('+ '))
+        rows = list(rows)
+        rows[more[0]] = (f'+ {len(CONTRACT[name]["columns"]) - real} more columns', '')
     cards[name] = dict(side=side, kind=kind, n=n, rows=rows, w=330 if side != 'c' else 320, h=HH + RH * len(rows))
 PK, FK = 'PK', 'FK'
 # centre: dimensions and the course table
