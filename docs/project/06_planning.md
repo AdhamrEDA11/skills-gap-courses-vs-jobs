@@ -48,7 +48,7 @@ There are no calendar dates, because the work was not scheduled against one. Eac
 
 | Time (UTC) | What runs | Why at that time |
 |---|---|---|
-| 01:17 daily | `daily.yml`: notebooks 1 to 6, tests, PDFs, commit, deploy, notify n8n | Primary run, early enough that the site is current before the working day in Europe |
+| 01:17 daily | `daily.yml`: notebooks 1 to 6, tests, PDFs, commit, deploy, notify | Primary run, early enough that the site is current before the working day in Europe |
 | 05:47 daily | The same workflow | Fallback if the primary run was dropped; exits immediately when today is already in the history |
 | 13:07 daily | The same workflow | Second fallback, covering a GitHub outage in the early hours |
 | On every push to the docs | `docs.yml`: build every PDF, check each has pages | Catches a broken document before it is published |

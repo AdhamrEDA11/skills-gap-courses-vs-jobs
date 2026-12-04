@@ -53,8 +53,9 @@ The logic lives in the notebooks, one per stage, with markdown before each step 
 the day is already in the history, so an extra start costs seconds and changes nothing. A run can also be started by
 hand from the Actions tab, with `force` set to refresh even when today is already loaded, or by any service that posts a
 `daily-refresh` repository dispatch with a token; that is the path an outside scheduler would use, and it is proven.
-After every run, whatever its result, the `notify` job posts the outcome to the n8n webhook held in the
-`N8N_WEBHOOK_URL` secret, and n8n sends one message to the phone.
+After every run, whatever its result, the `notify` job posts the outcome straight to the ntfy topic held in the
+`NTFY_TOPIC` secret, and ntfy sends one message to the phone. Until 4 December this went through an n8n webhook; it was
+removed because the n8n Cloud trial expires about 16 December and would have taken the alerts with it.
 
 Honest status: GitHub has not fired a single cron in this repository since the workflow was added, so the scheduled path
 has never started a run by itself; the manual and dispatch paths have. The audit record in

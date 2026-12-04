@@ -30,7 +30,7 @@ machine.
 | Ordering | whatever the file returned | explicit `ORDER BY` tie-breakers on every ranked query | With no ties left open, the same data gives the same order on any engine |
 | Text comparison | byte comparison in the file | `Latin1_General_100_BIN2` collation | Case sensitive comparison, as before, so identifiers do not silently fold |
 | Status of a short pull | recorded as `ok` | `partial:403` or `partial:429`, and a notice on every site page | A source that stops partway is now stated instead of looking fine |
-| Notification | manual, from the n8n run button | a `notify` job calls an n8n webhook after every run | A run reports itself without anyone pressing anything |
+| Notification | manual, from the n8n run button | a `notify` job posts to ntfy after every run | A run reports itself without anyone pressing anything |
 
 The raw store (`data/raw.db`), the warehouse file and the job level exports stay git-ignored. Only aggregates are
 published. Nothing about that changed.
@@ -116,7 +116,7 @@ never written to the repo. Only the aggregates the site and the documents read a
 |---|---|---|
 | `refresh` | the container, the notebooks, the tests, the PDFs, the poster, the commit | schedule, dispatch, repository dispatch |
 | `deploy` | calls `pages.yml`, which uploads `site/` and deploys it | after a refresh that was not skipped |
-| `notify` | posts the result to the n8n webhook | after the refresh, whatever its result |
+| `notify` | posts the result to the ntfy topic | after the refresh, whatever its result |
 
 The `refresh` job, in order:
 
@@ -156,18 +156,21 @@ Nothing in the daily path. The only manual items are housekeeping, listed in sec
 ## 5. The notification chain
 
 ```
-daily.yml  --(notify job, POST JSON)-->  n8n webhook  -->  Code node  -->  HTTP POST  -->  ntfy.sh topic  -->  phone
+daily.yml  --(notify job, notify.py, POST JSON)-->  ntfy.sh topic  -->  phone
 ```
 
-- The URL is the production webhook of the n8n workflow `Skills gap: notify on run end`, and it is kept in the
-  repository secret `N8N_WEBHOOK_URL`. When the secret is unset the job prints one line and stops, so a fork does not
-  fail.
-- `pipeline/notify.py` builds the body: `status`, `skipped`, `run_id`, `run_url` and, for a successful run,
+Until 4 December the chain went through an n8n webhook, a Code node and an HTTP node. n8n was taken out of it that
+morning, because the n8n Cloud trial ends about 16 December and deleting the instance would have ended the alerts.
+The `N8N_WEBHOOK_URL` secret and the n8n workflows still exist and are unused by the notify path.
+
+- The topic is kept in the repository secret `NTFY_TOPIC` and is masked in the log. When the secret is unset the job
+  prints one line and stops, so a fork does not fail. Any network or parsing error prints a warning and exits 0, so a
+  notice can never fail a refresh.
+- `pipeline/notify.py` builds the facts: `status`, `skipped`, `run_id`, `run_url` and, for a successful run,
   `postings`, `courses`, `checks_passed`, `checks_total`, `sources_not_ok`, all read from the exports the run
   committed. On a failure the numbers are left out, because the checkout may still hold the previous day's files.
-- In n8n, three nodes: a Webhook that answers 200 immediately, a Code node that turns the body into a title, message,
-  tag and priority, and one HTTP Request to `https://ntfy.sh` that carries the `ntfy topic` credential (Custom Auth,
-  whose JSON supplies `{"body":{"topic":"..."}}`). The topic itself is never in the repo.
+- The same script turns them into a title, message, tags and priority and posts one JSON body to `https://ntfy.sh`.
+  The titles and text are the ones the n8n Code node produced, so nothing changed for the reader.
 - Messages: `Skills gap: run green` with postings, courses, model checks and sources not ok; `Skills gap: already
   refreshed` for a same-day guard run; `Skills gap: run FAILED` at priority 5 with the run link.
 
@@ -287,8 +290,8 @@ day on which the wake does not fire.
 - The poster step runs with `continue-on-error: true`, so a broken poster passes the run and the old poster stays.
 - `ubuntu-latest` and `mcr.microsoft.com/mssql/server:2022-latest` are moving tags. The second resolved to 16.0.4325.4
   on 3 December.
-- The notification path depends on the n8n Cloud trial, which has 13 days left. If it lapses, the webhook stops
-  answering and the notify job prints a warning without failing the refresh.
+- The notification path no longer depends on the n8n Cloud trial. It depends on ntfy.sh being reachable; if it is not,
+  the notify job prints a warning without failing the refresh.
 - A source that answers 403 or 429 is stated, not worked around. Nothing is retried the same day.
 
 ---
@@ -302,7 +305,7 @@ day on which the wake does not fire.
 | `.github/workflows/docs.yml` | builds every PDF on a clean machine, without committing |
 | `pipeline/wh.py` | the SQL Server connection and the readiness gate |
 | `pipeline/run.py` | runs the notebooks in order, with the same-day guard |
-| `pipeline/notify.py` | posts the run result to the n8n webhook |
+| `pipeline/notify.py` | posts the run result to the ntfy topic |
 | `pipeline/notices.py` | the notice text for a failed or partial pull |
 | `sql/schema/*.sql` | the T-SQL schema, applied on every run |
 | `scheduling/n8n_trigger_workflow.json` | the manual run button, importable |
@@ -318,6 +321,6 @@ day on which the wake does not fire.
 | Temporary probe cron `17 14 * * *` | proves GitHub fires schedules at all | remove it once the 01:17 UTC run has proved the schedule |
 | The schedule path | zero scheduled runs so far | watch the 4 December 01:17 UTC run |
 | Power BI file | the guide and the design pages exist, the file does not | build it, then check the measures against the marts |
-| n8n trial | 13 days left | decide on a plan, or move the sending to another route before it ends |
+| n8n trial | about 12 days left, no longer in the notify path | only the manual run button and the unused `N8N_WEBHOOK_URL` secret depend on it |
 | Poster step | `continue-on-error: true` | decide whether a broken poster should fail the run |
 | Image tags | `ubuntu-latest`, `2022-latest` | pin both if runs must be reproducible byte for byte |
