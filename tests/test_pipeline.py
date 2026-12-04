@@ -19,6 +19,15 @@ def test_family_counts_add_up():
     assert a==b,(a,b)
 def test_every_job_has_one_family():
     assert w.execute("select count(*) from stg_job where role_family is null or role_family=''").fetchone()[0]==0
+def test_served_sources_have_a_real_pull():
+    """A source that serves rows must have an ok or partial pull with real counts, and every row must be from today's run."""
+    run=w.execute("select max(run_date) from pipeline_run").fetchone()[0]
+    for src,req,rec,st,n in w.execute("select source,requests,records_raw,status,records_clean from pipeline_run where run_date=?",(run,)).fetchall():
+        sts=[x.strip() for x in (st or '').split(',') if x.strip()]
+        assert sts and all(x=='ok' or x.startswith('partial:') for x in sts),(src,st,n)
+        if n: assert (req or 0)>0 and (rec or 0)>0,(src,req,rec,n)
+    for t in ('stg_job','stg_course'):
+        assert w.execute(f"select count(*) from {t} where collected_at<>?",(run,)).fetchone()[0]==0,t
 def _compile(skill):
     for r in csv.DictReader(open(ROOT/'reference'/'skill_dictionary.csv')):
         if r['skill']==skill:
