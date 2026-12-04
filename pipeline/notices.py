@@ -2,8 +2,8 @@
 
 A source is never quietly short. Two states are stated on the pages:
 
-- failed (status contains 'error'): the source answered with an error, so the latest run took no rows from it and the
-  counts shown for it come from an earlier pull.
+- failed (status contains 'error'): the source answered with an error before the run kept anything from it. Rows are
+  never carried over from an earlier day (gate G14), and a source with an error that still serves rows fails gate G13.
 - partial (status 'partial:429' or 'partial:403'): the source stopped answering partway through the run. The rows kept
   are real, but the sample is shorter than a complete pull, so every count that includes it is lower than a full run.
 
@@ -14,8 +14,8 @@ import html
 E = html.escape
 
 ERR_TEXT = ('<b>Pull failed in the latest run:</b> {names}. The source answered with an error (for example HTTP 429, '
-            'too many requests), so the latest run got no new rows from it. The postings shown for it come from its '
-            'most recent earlier pull kept in raw.db, and its row count is not today\'s. Other sources are not affected.')
+            'too many requests), so the latest run got no new rows from it. Nothing from it '
+            'is shown for this run, and nothing from an earlier day is used in its place. Other sources are not affected.')
 
 PART_TEXT = ('<b>Partial pull in the latest run:</b> {names} stopped answering partway through ({codes}), so this run '
              'holds fewer of its postings than a complete pull and every count that includes it is lower than a full '
