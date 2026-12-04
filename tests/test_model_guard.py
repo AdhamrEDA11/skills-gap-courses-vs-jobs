@@ -1,0 +1,135 @@
+"""Tests for pipeline/model_guard.py on scratch copies of the exports in model form. Run: python tests/test_model_guard.py
+No warehouse needed. Each test breaks one thing in a copy and expects the guard to fail exactly that check."""
+import sys, json, shutil, tempfile, csv
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'pipeline'))
+import model_guard
+
+
+import os
+import export_types
+RENAME = {'mart_family_summary': {'all_jobs': 'jobs_all_sources', 'feed_jobs': 'jobs_unfiltered_feed', 'feed_share': 'share_of_unfiltered_feed',
+                                  'himalayas_feed_jobs': 'jobs_himalayas_feed', 'himalayas_feed_share': 'share_of_himalayas_feed'},
+          'mart_skill_gap': {'all_jobs': 'denominator_jobs', 'all_courses': 'denominator_courses'},
+          'mart_country_summary': {'share_of_resolved': 'share_of_placed_jobs', 'share_of_current': 'share_of_all_jobs'},
+          'mart_country_reach': {'listed_jobs': 'listed_country_mentions'}}
+
+
+def model_form(dst):
+    """The repo's published exports in the form Power BI loads (what the export step writes): export_types applied, description
+    dropped, gate_results.source added, gap marts carry skill_id, columns renamed. Set MODEL_GUARD_ROOT to use a ready-made root."""
+    src = ROOT / 'data' / 'exports'
+    (dst / 'data' / 'exports').mkdir(parents=True)
+    shutil.copytree(ROOT / 'reference', dst / 'reference')
+    rd = lambda t: list(csv.reader(open(src / f'{t}.csv', newline='', encoding='utf-8')))
+    srcs = {r[0] for r in rd('dim_source')[1:]}
+    ids = {r[1]: r[0] for r in rd('dim_skill')[1:]}
+    for f in sorted(src.glob('*.csv')):
+        t = f.stem
+        if t in ('model_verification', 'model_guard_report', 'fact_daily_snapshot', 'stg_job', 'fact_job_skill'):
+            continue
+        cols, rows = rd(t)[0], rd(t)[1:]
+        if t == 'stg_course':
+            i = cols.index('description'); cols = cols[:i] + cols[i + 1:]; rows = [r[:i] + r[i + 1:] for r in rows]
+        if t == 'gate_results':
+            k = cols.index('scope'); cols = cols + ['source']; rows = [r + [r[k] if r[k] in srcs else ''] for r in rows]
+        cols, rows = export_types.normalise(t, cols, rows)
+        if t in ('mart_family_skill_gap', 'mart_country_skill_gap'):
+            k = cols.index('skill'); cols = cols[:k] + ['skill_id'] + cols[k:]; rows = [r[:k] + [ids[r[k]]] + r[k:] for r in rows]
+            cols = [c for c in cols]
+        cols = [RENAME.get(t, {}).get(c, c) for c in cols]
+        w = csv.writer(open(dst / 'data' / 'exports' / f'{t}.csv', 'w', newline='', encoding='utf-8')); w.writerow(cols); w.writerows(rows)
+    (dst / 'data' / 'exports' / 'stg_job.csv').unlink(missing_ok=True)
+
+
+_BASE = []
+
+
+def base():
+    if not _BASE:
+        _BASE.append(Path(os.environ['MODEL_GUARD_ROOT']) if os.environ.get('MODEL_GUARD_ROOT') else None)
+        if _BASE[0] is None:
+            d = Path(tempfile.mkdtemp()); model_form(d); _BASE[0] = d
+    return _BASE[0]
+
+
+def scratch():
+    d = Path(tempfile.mkdtemp())
+    shutil.copytree(base() / 'data', d / 'data')
+    shutil.copytree(ROOT / 'reference', d / 'reference')
+    return d
+
+
+def edit(path, fn):
+    rows = list(csv.reader(open(path, newline='', encoding='utf-8')))
+    rows = fn(rows)
+    csv.writer(open(path, 'w', newline='', encoding='utf-8')).writerows(rows)
+
+
+def failed(d):
+    return [r for r in model_guard.run(d) if r[2] == 'FAIL']
+
+
+def test_clean_exports_pass():
+    assert not failed(base()), failed(base())
+
+
+def test_duplicate_one_side_key_fails():
+    d = scratch()
+    edit(d / 'data/exports/dim_skill.csv', lambda r: r + [r[1][:]])      # a second row with an existing skill_id
+    f = failed(d)
+    assert any('dim_skill.skill_id -> mart_skill_gap.skill_id' in x[1] and 'unique' in x[1] for x in f), f
+
+
+def test_orphan_and_blank_key_fail():
+    d = scratch()
+    def f(r):
+        r[1][0] = ''                                                       # blank course_key
+        r[2][0] = 'no-such-course'                                         # orphan course_key
+        return r
+    edit(d / 'data/exports/fact_course_skill.csv', f)
+    got = failed(d)
+    assert any('fact_course_skill.course_key' in x[1] for x in got), got
+
+
+def test_total_off_by_one_fails():
+    d = scratch()
+    def f(r):
+        r[1][-1] = str(int(r[1][-1]) + 1)
+        return r
+    edit(d / 'data/exports/mart_source_region.csv', f)
+    assert any(x[0] == 'Job totals' for x in failed(d))
+
+
+def test_gap_index_tampering_fails():
+    d = scratch()
+    def f(r):
+        r[1][-1] = '99.99'
+        return r
+    edit(d / 'data/exports/mart_skill_gap.csv', f)
+    assert any(x[0] == 'Gap index' for x in failed(d))
+
+
+def test_slicer_with_no_relationship_fails():
+    d = scratch()
+    p = d / 'reference/model_contract.json'
+    c = json.loads(p.read_text())
+    c['declared_partial_reach']['dim_work_mode']['not_reached'].pop()      # a declared exception that is no longer true must fail
+    p.write_text(json.dumps(c))
+    assert any(x[0] == 'Slicers' and 'dim_work_mode' in x[1] for x in failed(d))
+
+
+def test_type_drift_fails():
+    d = scratch()
+    def f(r):
+        r[1][-1] = 'many'
+        return r
+    edit(d / 'data/exports/mart_skill_gap.csv', f)
+    assert any(x[0] == 'Data types' for x in failed(d))
+
+
+if __name__ == '__main__':
+    for n, fn in list(globals().items()):
+        if n.startswith('test_'):
+            fn(); print('ok', n)

@@ -1,0 +1,456 @@
+{
+ "comment": "Declared contract for pipeline/model_guard.py. The relationships and the unrelated tables come from pipeline/model_rels.py (the single source of truth); the types of columns that export_types.py names come from export_types.py. This file holds only what neither declares: file locations, column lists and types of the other columns, and the declared exceptions.",
+ "expected_tables": 24,
+ "expected_relationships": 22,
+ "tables": {
+  "dim_catalog": {
+   "file": "data/exports/dim_catalog.csv",
+   "columns": {
+    "source": "text",
+    "source_name": "text",
+    "source_url": "text",
+    "license_terms": "text",
+    "access": "text"
+   }
+  },
+  "dim_country": {
+   "file": "data/exports/dim_country.csv",
+   "columns": {
+    "country_iso2": "text",
+    "country": "text",
+    "continent": "text",
+    "un_region": "text",
+    "un_subregion": "text",
+    "region_group": "text"
+   }
+  },
+  "dim_country_region": {
+   "file": "data/exports/dim_country_region.csv",
+   "columns": {
+    "region_group": "text"
+   }
+  },
+  "dim_employment_type": {
+   "file": "data/exports/dim_employment_type.csv",
+   "columns": {
+    "employment_type_std": "text",
+    "label": "text",
+    "sort_order": "int"
+   }
+  },
+  "dim_role_family": {
+   "file": "data/exports/dim_role_family.csv",
+   "columns": {
+    "role_family": "text",
+    "is_unclassified": "int"
+   }
+  },
+  "dim_skill": {
+   "file": "data/exports/dim_skill.csv",
+   "columns": {
+    "skill_id": "int",
+    "skill": "text",
+    "family": "text",
+    "is_soft_skill": "int",
+    "origin": "text"
+   }
+  },
+  "dim_source": {
+   "file": "data/exports/dim_source.csv",
+   "columns": {
+    "source": "text",
+    "kind": "text",
+    "source_name": "text",
+    "source_url": "text",
+    "license_terms": "text",
+    "access": "text"
+   }
+  },
+  "dim_source_region": {
+   "file": "data/exports/dim_source_region.csv",
+   "columns": {
+    "region_group": "text"
+   }
+  },
+  "dim_work_mode": {
+   "file": "data/exports/dim_work_mode.csv",
+   "columns": {
+    "work_mode": "text",
+    "label": "text",
+    "sort_order": "int"
+   }
+  },
+  "fact_course_skill": {
+   "file": "data/exports/fact_course_skill.csv",
+   "columns": {
+    "course_key": "text",
+    "skill_id": "int"
+   }
+  },
+  "fact_family_path": {
+   "file": "data/exports/fact_family_path.csv",
+   "columns": {
+    "role_family": "text",
+    "step": "int",
+    "course_key": "text",
+    "title": "text",
+    "provider": "text",
+    "level": "text",
+    "level_raw": "text",
+    "hours": "float",
+    "new_skills": "text",
+    "covered_after": "int",
+    "required": "int",
+    "source_url": "text"
+   }
+  },
+  "gate_results": {
+   "file": "data/exports/gate_results.csv",
+   "columns": {
+    "run_date": "date",
+    "gate": "text",
+    "scope": "text",
+    "passed": "int",
+    "detail": "text",
+    "source": "text"
+   }
+  },
+  "mart_country_coverage": {
+   "file": "data/exports/mart_country_coverage.csv",
+   "columns": {
+    "source": "text",
+    "country_method": "text",
+    "unresolved_reason": "text",
+    "jobs": "int"
+   }
+  },
+  "mart_country_reach": {
+   "file": "data/exports/mart_country_reach.csv",
+   "columns": {
+    "country_iso2": "text",
+    "country": "text",
+    "continent": "text",
+    "region_group": "text",
+    "single_jobs": "int",
+    "listed_country_mentions": "int"
+   }
+  },
+  "mart_country_skill_gap": {
+   "file": "data/exports/mart_country_skill_gap.csv",
+   "columns": {
+    "country_iso2": "text",
+    "country": "text",
+    "skill_id": "int",
+    "skill": "text",
+    "skill_family": "text",
+    "is_soft_skill": "int",
+    "jobs": "int",
+    "country_jobs": "int",
+    "demand_share": "float",
+    "courses": "int",
+    "supply_share": "float",
+    "gap_index": "float",
+    "thin_coverage": "int"
+   }
+  },
+  "mart_country_summary": {
+   "file": "data/exports/mart_country_summary.csv",
+   "columns": {
+    "country_iso2": "text",
+    "country": "text",
+    "jobs": "int",
+    "named_jobs": "int",
+    "place_jobs": "int",
+    "share_of_placed_jobs": "float",
+    "share_of_all_jobs": "float"
+   }
+  },
+  "mart_family_skill_gap": {
+   "file": "data/exports/mart_family_skill_gap.csv",
+   "columns": {
+    "role_family": "text",
+    "skill_id": "int",
+    "skill": "text",
+    "skill_family": "text",
+    "is_soft_skill": "int",
+    "jobs": "int",
+    "family_jobs": "int",
+    "demand_share": "float",
+    "courses": "int",
+    "supply_share": "float",
+    "gap_index": "float",
+    "thin_coverage": "int"
+   }
+  },
+  "mart_family_summary": {
+   "file": "data/exports/mart_family_summary.csv",
+   "columns": {
+    "role_family": "text",
+    "jobs_all_sources": "int",
+    "jobs_unfiltered_feed": "int",
+    "share_of_unfiltered_feed": "float",
+    "jobs_himalayas_feed": "int",
+    "share_of_himalayas_feed": "float",
+    "usd_salary_jobs": "int"
+   }
+  },
+  "mart_job_mix": {
+   "file": "data/exports/mart_job_mix.csv",
+   "columns": {
+    "source_kind": "text",
+    "employment_type_std": "text",
+    "work_mode": "text",
+    "jobs": "int"
+   }
+  },
+  "mart_skill_gap": {
+   "file": "data/exports/mart_skill_gap.csv",
+   "columns": {
+    "skill_id": "int",
+    "skill": "text",
+    "family": "text",
+    "is_soft_skill": "int",
+    "jobs": "int",
+    "denominator_jobs": "int",
+    "demand_share": "float",
+    "courses": "int",
+    "denominator_courses": "int",
+    "supply_share": "float",
+    "gap_index": "float"
+   }
+  },
+  "mart_source_family": {
+   "file": "data/exports/mart_source_family.csv",
+   "columns": {
+    "source": "text",
+    "source_kind": "text",
+    "role_family": "text",
+    "jobs": "int"
+   }
+  },
+  "mart_source_region": {
+   "file": "data/exports/mart_source_region.csv",
+   "columns": {
+    "source": "text",
+    "source_kind": "text",
+    "region_group": "text",
+    "jobs": "int"
+   }
+  },
+  "pipeline_run": {
+   "file": "data/exports/pipeline_run.csv",
+   "columns": {
+    "run_date": "date",
+    "source": "text",
+    "requests": "int",
+    "records_raw": "int",
+    "records_clean": "int",
+    "status": "text"
+   }
+  },
+  "stg_course": {
+   "file": "data/exports/stg_course.csv",
+   "columns": {
+    "course_key": "text",
+    "source": "text",
+    "source_id": "text",
+    "title": "text",
+    "provider": "text",
+    "level": "text",
+    "level_raw": "text",
+    "duration_hours": "float",
+    "language": "text",
+    "certificate": "text",
+    "price_usd": "float",
+    "is_free": "int",
+    "rating": "float",
+    "popularity_count": "float",
+    "popularity_score": "float",
+    "last_modified": "date",
+    "year_taught": "int",
+    "instructors": "text",
+    "has_prerequisites": "int",
+    "topics": "text",
+    "source_name": "text",
+    "source_url": "text",
+    "collected_at": "date",
+    "next_run_year": "int"
+   }
+  }
+ },
+ "derived_tables": {
+  "dim_role_family": "distinct role_family of mart_family_summary",
+  "dim_catalog": "rows of dim_source with kind = course",
+  "dim_country_region": "distinct region_group of dim_country",
+  "dim_source_region": "distinct region_group of mart_source_region",
+  "dim_employment_type": "reference/employment_type_dim.csv",
+  "dim_work_mode": "reference/work_mode_dim.csv"
+ },
+ "lookup": {
+  "dim_skill.skill_id -> fact_course_skill.skill_id": "37 skills are asked for by employers but no collected course teaches them (the skill gap itself)",
+  "stg_course.course_key -> fact_course_skill.course_key": "courses with no matched skill have no row in the bridge (42% of the catalogue)",
+  "dim_skill.skill_id -> mart_family_skill_gap.skill_id": "a skill no family posting mentions has no row",
+  "dim_skill.skill_id -> mart_country_skill_gap.skill_id": "a skill no posting in the 30 covered countries mentions has no row",
+  "dim_role_family.role_family -> fact_family_path.role_family": "Other / unclassified has no learning path by design",
+  "stg_course.course_key -> fact_family_path.course_key": "a path holds a few courses per family, not the catalogue",
+  "dim_source.source -> mart_source_family.source": "dim_source also lists the 4 course catalogues, which post no jobs",
+  "dim_source.source -> mart_source_region.source": "dim_source also lists the 4 course catalogues, which post no jobs",
+  "dim_source.source -> mart_country_coverage.source": "dim_source also lists the 4 course catalogues, which post no jobs",
+  "dim_country.country_iso2 -> mart_country_summary.country_iso2": "dim_country is the full country lookup; only countries with postings have a summary row",
+  "dim_country.country_iso2 -> mart_country_reach.country_iso2": "two lookup countries are neither named nor listed by any posting",
+  "dim_country.country_iso2 -> mart_country_skill_gap.country_iso2": "the skill gap covers only countries with 30+ postings"
+ },
+ "allow_blank_many": {
+  "gate_results.source": "gates with scope all belong to no source, so their source is blank; Power BI maps blank to the blank member"
+ },
+ "declared_partial_reach": {
+  "dim_catalog": {
+   "not_reached": [
+    "gate_results",
+    "mart_country_coverage",
+    "mart_country_reach",
+    "mart_country_skill_gap",
+    "mart_country_summary",
+    "mart_family_skill_gap",
+    "mart_family_summary",
+    "mart_job_mix",
+    "mart_skill_gap",
+    "mart_source_family",
+    "mart_source_region"
+   ],
+   "reason": "the catalogue slicer filters courses only; job marts have no course catalogue"
+  },
+  "dim_country": {
+   "not_reached": [
+    "fact_course_skill",
+    "fact_family_path",
+    "gate_results",
+    "mart_country_coverage",
+    "mart_family_skill_gap",
+    "mart_family_summary",
+    "mart_job_mix",
+    "mart_skill_gap",
+    "mart_source_family",
+    "mart_source_region",
+    "stg_course"
+   ],
+   "reason": "the country slicer reaches the three country marts only; family, source and mix marts carry no country"
+  },
+  "dim_country_region": {
+   "not_reached": [
+    "fact_course_skill",
+    "fact_family_path",
+    "gate_results",
+    "mart_country_coverage",
+    "mart_family_skill_gap",
+    "mart_family_summary",
+    "mart_job_mix",
+    "mart_skill_gap",
+    "mart_source_family",
+    "mart_source_region",
+    "stg_course"
+   ],
+   "reason": "country region reaches the country marts only; source marts use the separate source region"
+  },
+  "dim_employment_type": {
+   "not_reached": [
+    "fact_course_skill",
+    "fact_family_path",
+    "gate_results",
+    "mart_country_coverage",
+    "mart_country_reach",
+    "mart_country_skill_gap",
+    "mart_country_summary",
+    "mart_family_skill_gap",
+    "mart_family_summary",
+    "mart_skill_gap",
+    "mart_source_family",
+    "mart_source_region",
+    "stg_course"
+   ],
+   "reason": "employment type exists only in mart_job_mix"
+  },
+  "dim_role_family": {
+   "not_reached": [
+    "fact_course_skill",
+    "gate_results",
+    "mart_country_coverage",
+    "mart_country_reach",
+    "mart_country_skill_gap",
+    "mart_country_summary",
+    "mart_job_mix",
+    "mart_skill_gap",
+    "mart_source_region",
+    "stg_course"
+   ],
+   "reason": "role family does not reach the skill mart, the country marts, the source region mart or job_mix (no family column there)"
+  },
+  "dim_skill": {
+   "not_reached": [
+    "fact_family_path",
+    "gate_results",
+    "mart_country_coverage",
+    "mart_country_reach",
+    "mart_country_summary",
+    "mart_family_summary",
+    "mart_job_mix",
+    "mart_source_family",
+    "mart_source_region",
+    "stg_course"
+   ],
+   "reason": "skill reaches the skill marts and the course bridge, not the summary, source or mix marts"
+  },
+  "dim_source": {
+   "not_reached": [
+    "fact_course_skill",
+    "fact_family_path",
+    "mart_country_reach",
+    "mart_country_skill_gap",
+    "mart_country_summary",
+    "mart_family_skill_gap",
+    "mart_family_summary",
+    "mart_job_mix",
+    "mart_skill_gap",
+    "stg_course"
+   ],
+   "reason": "source reaches the source and coverage marts and gate_results; the course side is filtered by dim_catalog and job_mix has no source column"
+  },
+  "dim_source_region": {
+   "not_reached": [
+    "fact_course_skill",
+    "fact_family_path",
+    "gate_results",
+    "mart_country_coverage",
+    "mart_country_reach",
+    "mart_country_skill_gap",
+    "mart_country_summary",
+    "mart_family_skill_gap",
+    "mart_family_summary",
+    "mart_job_mix",
+    "mart_skill_gap",
+    "mart_source_family",
+    "stg_course"
+   ],
+   "reason": "source region exists only in mart_source_region"
+  },
+  "dim_work_mode": {
+   "not_reached": [
+    "fact_course_skill",
+    "fact_family_path",
+    "gate_results",
+    "mart_country_coverage",
+    "mart_country_reach",
+    "mart_country_skill_gap",
+    "mart_country_summary",
+    "mart_family_skill_gap",
+    "mart_family_summary",
+    "mart_skill_gap",
+    "mart_source_family",
+    "mart_source_region",
+    "stg_course"
+   ],
+   "reason": "work mode exists only in mart_job_mix"
+  }
+ },
+ "derived_tables_comment": "Used only when the exports hold no file for that table."
+}
