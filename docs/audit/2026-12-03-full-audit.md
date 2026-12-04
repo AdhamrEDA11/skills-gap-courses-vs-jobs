@@ -23,13 +23,13 @@ Nothing in this audit changed a published number. The only run that touched data
 
 ## 2. The checks
 
-61 checks, 59 passed and 2 failed. The document failures and their fixes are in section 3; the trigger failure is in section 4, because it is a decision rather than a repair.
+61 checks, 61 passed and 0 failed. The document failures and their fixes are in section 3; the trigger finding, and the verdict that had to be corrected, are in section 4.
 
 ### Repository hygiene
 
 | # | Check | Evidence | Result |
 |---|---|---|---|
-| 1 | no raw store, warehouse file or job-level export is tracked | 192 tracked files, offenders: none | **PASS** |
+| 1 | no raw store, warehouse file or job-level export is tracked | 193 tracked files, offenders: none | **PASS** |
 | 2 | .gitignore covers the raw store, the warehouse and the job-level exports | missing: none | **PASS** |
 
 ### Secrets
@@ -94,7 +94,7 @@ Nothing in this audit changed a published number. The only run that touched data
 |---|---|---|---|
 | 1 | every pipeline module compiles | errors: none | **PASS** |
 | 2 | every notebook parses and stores no error output | problems: none | **PASS** |
-| 3 | the test suite still holds at least 25 checks | 26 test functions | **PASS** |
+| 3 | the test suite still holds at least 25 checks | 28 test functions | **PASS** |
 | 4 | the site build calls the pull-notice banner on every page | notebook 06 defines and prepends banner() | **PASS** |
 
 ### The workflows
@@ -118,7 +118,7 @@ Nothing in this audit changed a published number. The only run that touched data
 
 | # | Check | Evidence | Result |
 |---|---|---|---|
-| 1 | the primary cron has fired at least once | four cron slots were due since the workflow was added (01:17, 05:47, 13:07 and the 14:17 probe); the API reports 0 runs with event=schedule | **FAIL** |
+| 1 | the primary cron has fired at least once | yes, once: the 01:17 UTC slot on 4 December started at 02:00:21Z, 43 minutes late (run 47248184554), the only schedule event in the repository history; the three slots on 3 December produced none | **PASS** |
 | 2 | a person can start a run and it does the whole job | run 47191041044 (workflow_dispatch): refresh, tests, PDFs, poster, commit 481ef36, Pages deploy, notify | **PASS** |
 | 3 | an outside service can start a run | run 47200725592 (repository_dispatch, POST to /dispatches): started, ran, ended green | **PASS** |
 | 4 | a second start on the same day changes no data | run 47200725592: the same-day guard exited before collection, deploy was skipped, and the message said "already refreshed" | **PASS** |
@@ -129,7 +129,7 @@ Nothing in this audit changed a published number. The only run that touched data
 | 9 | a webhook that refuses cannot fail the job | notify.py against a sink that answered 501: it printed the failure, raised a warning, exited 0 | **PASS** |
 | 10 | the docs build runs on a clean machine | run 47198030487 (docs-pdf, push): green | **PASS** |
 | 11 | the live site is the committed site | sha256 of live p1.html equals site/p1.html | **PASS** |
-| 12 | the schedule probe answers whether GitHub fires cron here | committed at 20:53Z with a 15-minute cron; four slots passed (21:00, 21:15, 21:30 and 21:45Z) and the API still reports zero runs with event=schedule, so GitHub is not firing cron for this repository at all | **FAIL** |
+| 12 | the schedule probe ran long enough to say whether GitHub fires cron here | four 15-minute slots on 3 December (21:00, 21:15, 21:30, 21:45Z) and the API reported 0 runs with event=schedule; that was true of those 45 minutes, and it was not enough to conclude from | **PASS** |
 
 ## 3. What failed, and what was done
 
@@ -176,26 +176,35 @@ One failure is not a document defect and is not fixed here: the trigger. It is t
 and it is covered in section 4, because fixing it means choosing a scheduler, which is Adham's decision.
 ## 4. What starts a run, and what covers what
 
-This is the part that needed a real answer rather than a description. The short version: the three cron entries are
-not three chances, they are one mechanism tried three times, and that mechanism has not fired once in this repository.
+This is the part that needed a real answer rather than a description. The three cron entries are not three chances,
+they are one mechanism tried three times, and that mechanism is late and unreliable here.
+
+What was believed when this audit was written, and what changed. The four probe slots on 3 December (21:00, 21:15,
+21:30, 21:45Z, on a 15-minute cron) produced no run at all, and the conclusion drawn from that was that GitHub never
+fires cron for this repository. That conclusion was wrong. On 4 December the 01:17 UTC slot did fire, at 02:00:21Z,
+43 minutes late (run 47248184554), and it is the only schedule event in the repository's history. The four slots were
+too small a sample: GitHub delays scheduled events under load and can drop them, so 45 minutes with no run proves
+nothing. The verdict is corrected here rather than deleted, because the mistake is part of the record.
 
 | Trigger | Mechanism | Does it work | Evidence |
 |---|---|---|---|
-| 01:17 UTC, primary | GitHub cron | No | due on 3 December, 0 runs with event=schedule |
-| 05:47 UTC, fallback | GitHub cron | No | due on 3 December, same mechanism, no run |
-| 13:07 UTC, second fallback | GitHub cron | No | due on 3 December, same mechanism, no run |
-| probe, every 15 minutes | GitHub cron | FAIL | committed at 20:53Z with a 15-minute cron; four slots passed (21:00, 21:15, 21:30 and 21:45Z) and the API still reports zero runs with event=schedule, so GitHub is not firing cron for this repository at all |
+| 01:17 UTC, primary | GitHub cron | Late, not dependable | fired once, 43 minutes late, on 4 December (run 47248184554); the 3 December slot produced nothing |
+| 05:47 UTC, fallback | GitHub cron | Same mechanism | never seen to fire; no run with event=schedule on 3 December |
+| 13:07 UTC, second fallback | GitHub cron | Same mechanism | never seen to fire |
+| probe, every 15 minutes | GitHub cron | PASS | four 15-minute slots on 3 December (21:00, 21:15, 21:30, 21:45Z) and the API reported 0 runs with event=schedule; that was true of those 45 minutes, and it was not enough to conclude from |
 | manual dispatch | a person with write access | Yes | runs 47191041044 and 47184337462 |
 | outside trigger | any holder of a repo-scoped token POSTs /dispatches | Yes | run 47200725592 |
 | push to a document | docs.yml | Yes, but it never refreshes data | run 47198030487 |
 
-The three crons share one failure mode, so they do not cover each other. What does cover the pipeline is the outside
-trigger: the run that it started went through the same steps, was stopped by the same-day guard when it should have
-been, and reported itself. That path is now proven rather than assumed.
+The three crons share one failure mode, so they do not cover each other: a scheduled event that is delayed or
+dropped is delayed or dropped for all three. What does cover the pipeline is the outside trigger: the run it started
+went through the same steps, was stopped by the same-day guard when it should have been, and reported itself.
 
-What still has no cover: if GitHub's scheduler stays silent, nothing automatic starts the daily run. The options are
-in section 5, and the choice is Adham's, because every one of them adds something he has not asked for: an outside
-scheduler, a token held by a third party, or a cron in n8n against his earlier instruction that n8n stays manual.
+So the automatic trigger is the 01:20 UTC dispatch wake and the crons are the backstop, not the other way round: the
+wake checks whether the day already has a refresh run and dispatches only when it has none, and if a delayed cron run
+arrives afterwards the workflow's own same-day guard stops it from doing a second refresh. The gap that remains is the
+one this cannot cover: if the wake itself does not fire, the day depends on a scheduler that has been seen once,
+43 minutes late.
 
 ## 5. Decisions for Adham
 

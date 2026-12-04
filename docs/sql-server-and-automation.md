@@ -269,12 +269,18 @@ What this means for the numbers: the 1,200 posting feed, which the family shares
 in both runs. The posting total moves with the query sample. Since 3 December the run says so on every page, and the
 status is `partial:429` rather than `ok`.
 
-### 7.2 The schedule has never fired
+### 7.2 The schedule fires late
 
-Every run in the repository's history was started by a dispatch or a push: 22 `workflow_dispatch`, 36 `push`, 8
-`repository_dispatch`, and zero `schedule` events. The cron triggers are configured (01:17 UTC primary, 05:47 and
-13:07 UTC fallbacks, plus a temporary probe at 14:17 UTC) but GitHub has not fired one yet, so the automatic path is
-configured, not proved. The 01:17 UTC run on 4 December is the test, and the fallbacks cover it if it is dropped.
+Every run before 4 December was started by a dispatch or a push, and a four-slot probe on 3 December saw no
+`scheduled` event at all, which at the time looked like a scheduler that never fires. It was a sample that was too
+small. On 4 December the 01:17 UTC slot did fire, at 02:00:21Z, 43 minutes late (run 47248184554), and it is the only
+`schedule` event in the repository's history. A scheduled event can also be dropped under load, so a slot cannot be
+relied on for a particular time.
+
+The automatic trigger is therefore the 01:20 UTC dispatch wake: it checks whether the day already has a refresh run and
+dispatches only when it has none, and if a late cron run arrives afterwards the same-day guard in `run.py` stops it from
+doing a second refresh. The three cron entries stay in `daily.yml` as the backstop, since they cost nothing and cover a
+day on which the wake does not fire.
 
 ### 7.3 Smaller limits
 
