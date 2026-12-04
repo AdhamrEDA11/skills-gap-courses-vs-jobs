@@ -29,7 +29,7 @@ Each requirement has an identifier, a statement that can be tested, the place in
 | FR-03 | Keep every raw response with the URL it came from and the run date | `raw` table in `data/raw.db`. Checked by Every staging row traces to a raw row through its source and source id |
 | FR-04 | Turn HTML descriptions into plain text | `txt()` in `02_clean_load.ipynb`. Checked by Descriptions in `stg_course` and `stg_job` carry no markup |
 | FR-05 | Keep the source name and source URL on every staging row | `stg_job`, `stg_course`. Checked by Gate G8, `test_every_row_has_source` |
-| FR-06 | Assign one role family to every posting, from fifteen families | `classify()` in `02_clean_load.ipynb`. Checked by Gate G7, `test_every_job_has_one_family` |
+| FR-06 | Assign one role family to every posting: one of fourteen named families, or Other / unclassified when no rule matches | `classify()` in `02_clean_load.ipynb`. Checked by Gate G7, `test_every_job_has_one_family` |
 | FR-07 | Mark postings that are data roles by title | `role()` in `02_clean_load.ipynb`, `stg_job.data_role`. Checked by `is_data_job` counts appear in the family summary |
 | FR-08 | Detect the same posting on two sources by company, title and country (`dedup_key`) | Duplicate block in `02_clean_load.ipynb`, `stg_job.is_duplicate`. Checked by Gate G12 (`dedup_key` set, unique among current postings, every duplicate points at a kept posting), `test_dim_country_bridge_and_dedup_key`, `test_family_counts_add_up` |
 | FR-09 | Exclude duplicates and expired postings from current figures, keep them in staging | `v_job_current`, `stg_job.is_active`. Checked by Gate G4 on future dates; the current count is reproducible from the view |

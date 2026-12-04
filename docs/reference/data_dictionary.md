@@ -121,6 +121,8 @@ Table, defined in `sql/schema/11_staging.sql`.
 | `source_url` | nvarchar(max) | Link to the course page. |
 | `collected_at` | nvarchar(450) | Collection date of the run that loaded the row. |
 
+**In the export.** `data/exports/stg_course.csv`, the file Power BI loads, is not this table column for column: it has 24 columns. `description` is left out (the catalogue text stays in the warehouse and on the site), `level_raw` is added next to the normalised `level`, `popularity` is split into `popularity_count` (views, mit_ocw) and `popularity_score` (0 to 1, ms_learn) so the two scales are never compared, and `next_run_year` is added. `year_taught` holds a real teaching year up to the export year: ms_learn's value is its catalogue update year, so it is blank there, and a year after the export year is a scheduled run, moved to `next_run_year`.
+
 ## 8. stg_job
 Table, defined in `sql/schema/11_staging.sql`.
 
@@ -144,7 +146,7 @@ Table, defined in `sql/schema/11_staging.sql`.
 | `category` | nvarchar(max) | Source category label (Himalayas parent categories, Jobicy industry, Remotive category). |
 | `tags` | nvarchar(max) | Source tags, semicolon separated. |
 | `description` | nvarchar(max) | Posting text, HTML removed. |
-| `role_family` | nvarchar(450) | One of the 15 role families in reference/role_families.csv. |
+| `role_family` | nvarchar(450) | One of the 14 named role families in reference/role_families.csv, or Other / unclassified when no rule matches. |
 | `family_rule` | nvarchar(450) | Rule that set role_family: title:data_role, source_label, title_pattern, tag_pattern or none. |
 | `data_role` | nvarchar(450) | Data role (Data Analyst, Data Scientist, Data Engineer, ML / AI Engineer, BI Analyst) from the title, else null. |
 | `is_data_job` | int | 1 when data_role is set. |
@@ -197,6 +199,8 @@ Table, defined in `sql/schema/12_facts.sql`.
 | `covered_after` | int | Number of required skills covered after this step. |
 | `required` | int | Number of required skills for the family. |
 | `source_url` | nvarchar(max) | Link to the course. |
+
+**In the export.** `level_raw`, the source's own label, is added next to the normalised `level`.
 
 ## 12. fact_job_skill
 Table, defined in `sql/schema/12_facts.sql`.

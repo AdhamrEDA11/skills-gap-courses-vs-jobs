@@ -17,7 +17,7 @@
 
 **What do jobs across the market ask for, how well do free online courses cover it, and where is the gap for each role family?**
 
-The data is one slice of the market, not all of it. Every posting is put into one of fifteen role families (software, data and AI, sales, marketing, finance, operations, design, people and HR, support, healthcare, education, legal, hardware and engineering, product, other), so the pages compare families instead of describing one field.
+The data is one slice of the market, not all of it. Every posting is put into one of fourteen named role families (software, data and AI, sales, marketing, finance, operations, design, people and HR, support, healthcare, education, legal, hardware and engineering, product), or into Other / unclassified when no rule matches, so the pages compare families instead of describing one field.
 
 <img src="assets/target-question.svg" alt="The question splits into demand from job APIs and employer career boards and supply from four course catalogs, joined on one 181-skill dictionary, reduced to a gap index, and shown on pages 2 to 8">
 
