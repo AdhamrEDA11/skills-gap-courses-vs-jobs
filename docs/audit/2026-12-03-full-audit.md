@@ -29,7 +29,7 @@ Nothing in this audit changed a published number. The only run that touched data
 
 | # | Check | Evidence | Result |
 |---|---|---|---|
-| 1 | no raw store, warehouse file or job-level export is tracked | 193 tracked files, offenders: none | **PASS** |
+| 1 | no raw store, warehouse file or job-level export is tracked | 192 tracked files, offenders: none | **PASS** |
 | 2 | .gitignore covers the raw store, the warehouse and the job-level exports | missing: none | **PASS** |
 
 ### Secrets
@@ -101,8 +101,8 @@ Nothing in this audit changed a published number. The only run that touched data
 
 | # | Check | Evidence | Result |
 |---|---|---|---|
-| 1 | every workflow file is valid YAML | 4: ['daily.yml', 'docs.yml', 'pages.yml', 'schedule-probe.yml']; errors: none | **PASS** |
-| 2 | the daily workflow has its cron entries | crons: ['17 1 * * *', '47 5 * * *', '7 13 * * *', '17 14 * * *'] | **PASS** |
+| 1 | every workflow file is valid YAML | 3: ['daily.yml', 'docs.yml', 'pages.yml']; errors: none | **PASS** |
+| 2 | the daily workflow has its cron entries | crons: ['17 1 * * *', '47 5 * * *', '7 13 * * *'] | **PASS** |
 | 3 | a person can start a run by hand | workflow_dispatch present | **PASS** |
 | 4 | an outside service can start a run | types: ['daily-refresh'] | **PASS** |
 
@@ -203,12 +203,35 @@ scheduler, a token held by a third party, or a cron in n8n against his earlier i
    already exists, one execution a day, and the trigger is visible in one screen; but it contradicts his instruction
    that n8n runs only when he presses it. (b) A free external cron service holding a repository-scoped token: no
    dependence on his accounts, but a third party then holds a credential that can start runs. (c) Leave it manual and
-   accept that a silent scheduler means no refresh. Nothing is switched on now.
+   accept that a silent scheduler means no refresh. (d) A wake owned by Instinct at 01:20 UTC that checks whether today
+   already has rows and, if not, starts the workflow through the REST dispatch: the refresh itself stays in Actions, so
+   the output is the workflow's output by construction, and this path is already proven (run 47200725592). It makes
+   Instinct the trigger, which is his call. Nothing is switched on now.
 2. **The temporary probe.** `schedule-probe.yml` and the `17 14` cron in `daily.yml` were added only to answer the
-   question above. Both are removed once the answer is in, unless he wants the probe kept as a monitor.
+   question above, and both are removed in the commit that carries this record.
 3. **The status column carries two formats.** `pipeline_run.status` holds `ok` for most sources and `ok,ok` for
    Himalayas, a leftover of an earlier two-part field. Every reader handles both, so nothing is broken, but it is
    inconsistent. Normalising it means touching the collector's reporting, so it is recorded, not changed.
 4. **The two record documents have no PDF.** The SQL Server record and this audit are markdown in the repository,
    deliberately outside the bundle, because adding them would change the master's page structure. Say if he wants them
    as standalone PDFs.
+
+## 6. Can Instinct run the refresh itself?
+
+Asked as a fallback for the dead scheduler. The answer is no, and the obstacle is the warehouse rather than the clock.
+
+- **No SQL Server.** Stages 2 to 6 write into a SQL Server database. This box has no server, no `pyodbc` and no ODBC
+  driver, and no Docker to start one: `import pyodbc` fails, `odbcinst` is absent, `/opt/microsoft` does not exist.
+  Notebooks 02 to 06 would stop at their first query.
+- **No time.** The refresh job took 33 minutes 9 seconds on 3 December (19:59:36Z to 20:32:45Z). One session here is
+  capped at 35 minutes, and background processes do not survive between sessions, so a run could not finish and could
+  not be resumed.
+- **A different environment.** The runner is a clean image with the pinned requirements; this box carries its own
+  package versions. The rows would still match, because the engine's tie-breakers decide the order, but the documents
+  and the poster would be rendered by different library versions than the published ones.
+
+What is viable, and already proven, is **starting** the workflow from here: the token that commits also carries
+`actions: write`, so a POST to `/repos/.../dispatches` starts a run, and run 47200725592 was created exactly that way
+before running the real pipeline on the runner. The shape that works is a wake at 01:20 UTC that checks whether today
+has rows and, if not, dispatches; the refresh itself stays in Actions, with SQL Server, the tests and the deploy.
+

@@ -4,7 +4,6 @@ on:
     - cron: "17 1 * * *"   # primary
     - cron: "47 5 * * *"   # fallback if the primary was dropped (exits early if today is already refreshed)
     - cron: "7 13 * * *"   # second fallback
-    - cron: "17 14 * * *"  # TEMPORARY probe: proves GitHub fires schedules at all; to be removed
   workflow_dispatch:
     inputs:
       force:
