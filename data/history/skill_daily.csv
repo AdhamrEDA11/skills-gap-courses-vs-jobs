@@ -1,4 +1,4 @@
-run_date,skill,jobs,all_jobs,demand_share,courses,all_courses,supply_share
+run_date,skill,jobs,denominator_jobs,demand_share,courses,denominator_courses,supply_share
 2026-12-02,SQL,1076,10659,0.1009,213,8001,0.0266
 2026-12-02,Python,1433,10659,0.1344,96,8001,0.012
 2026-12-02,R,65,10659,0.0061,2,8001,0.0002

@@ -1,4 +1,4 @@
-skill_id,skill,family,is_soft_skill,jobs,all_jobs,demand_share,courses,all_courses,supply_share,gap_index
+skill_id,skill,family,is_soft_skill,jobs,denominator_jobs,demand_share,courses,denominator_courses,supply_share,gap_index
 1,SQL,database,0,3309,21626,0.153,213,8007,0.0266,5.75
 10,Tableau,bi_tool,0,459,21626,0.0212,0,8007,0.0,4.24
 100,Information Security,security,0,1123,21626,0.0519,71,8007,0.0089,5.86

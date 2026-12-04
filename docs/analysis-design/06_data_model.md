@@ -70,7 +70,7 @@ These counts count one posting more than once, so they must never be added to a 
 | `job_country` row count | One row per posting and country, so a multi-country posting has several rows. Only rows with relation `named` or `place` are one per posting. |
 | `fact_job_skill` row count | One row per posting and skill, so a posting counts once for each skill it mentions. |
 | `mart_skill_gap.jobs` and the other `jobs` columns by skill | A posting appears under every skill it mentions; divide by the matching total, never sum. |
-| `feed_jobs` in `mart_family_summary` | A subset (unfiltered feeds only) of `all_jobs`; the two are different samples. |
+| `jobs_unfiltered_feed` in `mart_family_summary` | A subset (unfiltered feeds only) of `jobs_all_sources`; the two are different samples. |
 
 `pipeline/verify_model.py` checks all of this after the marts are built (keys, references, the bridge, joins on keys and totals), writes the result to `data/exports/model_verification.csv`, and stops the run if any check fails.
 

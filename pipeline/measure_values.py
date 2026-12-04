@@ -1,0 +1,86 @@
+"""Evaluates the page 1 measures on the exported tables, in pandas, one function per measure.
+
+Power BI Desktop is not available where the pipeline runs, so the DAX in dashboard/measures.dax cannot be executed here.
+Each function below is the same definition written in pandas, named like the measure, so the page is drawn from the measure
+definitions and not from separate arithmetic. docs/Page1-Numbers.md lists every figure on the page with its measure.
+Run `python pipeline/measure_values.py` to print every value and the cross-checks.
+"""
+from pathlib import Path
+import pandas as pd
+
+EX = Path(__file__).resolve().parents[1] / 'data' / 'exports'
+_t = {n: pd.read_csv(EX / f'{n}.csv') for n in ['mart_family_summary', 'mart_skill_gap', 'mart_family_skill_gap', 'stg_course',
+      'fact_course_skill', 'mart_source_region', 'mart_country_coverage', 'mart_country_summary', 'mart_country_skill_gap',
+      'dim_skill', 'dim_source', 'pipeline_run', 'gate_results']}
+fs, sg, sc, fcs = _t['mart_family_summary'], _t['mart_skill_gap'], _t['stg_course'], _t['fact_course_skill']
+sreg, cov, csum, pr, gr = _t['mart_source_region'], _t['mart_country_coverage'], _t['mart_country_summary'], _t['pipeline_run'], _t['gate_results']
+FLOOR = 0.005                                                                   # [Gap Floor]
+
+# ---- model
+def total_jobs(): return int(fs.jobs_all_sources.sum())                         # SUM(mart_family_summary[jobs_all_sources])
+def market_jobs(): return total_jobs()                                          # same, role family filter removed
+def courses(): return int(sc.course_key.nunique())                              # DISTINCTCOUNT(stg_course[course_key])
+def free_share(): return float((sc.is_free == 1).sum() / courses())             # [Free Courses] / [Courses]
+def skills_tracked(): return int(_t['dim_skill'].skill.nunique())               # DISTINCTCOUNT(dim_skill[skill])
+def role_families(): return int((fs.jobs_all_sources > 0).sum())                # COUNTROWS(FILTER(.., jobs_all_sources > 0))
+def last_run_date(): return str(pr.run_date.max())                              # MAX(pipeline_run[run_date])
+def catalogs_collected(): return int(sc.source.nunique())                       # DISTINCTCOUNT(stg_course[source])
+def unassigned_share(): return float(fs.loc[fs.role_family == 'Other / unclassified', 'jobs_all_sources'].sum() / market_jobs())
+def unassigned_jobs(): return int(fs.loc[fs.role_family == 'Other / unclassified', 'jobs_all_sources'].sum())
+def salary_stated_jobs(): return int(fs.usd_salary_jobs.sum())                  # SUM(mart_family_summary[usd_salary_jobs])
+def salary_coverage(): return salary_stated_jobs() / total_jobs()               # [Salary Stated Jobs] / [Total Jobs]
+
+# ---- skills (one skill in context)
+def skill_job_count(skill): return int(sg.loc[sg.skill == skill, 'jobs'].iloc[0])        # IF(HASONEVALUE(skill_id), SUM(jobs))
+def skill_course_count(skill_id):                                               # DISTINCTCOUNT(fact_course_skill[course_key])
+    return int(fcs.loc[fcs.skill_id == skill_id, 'course_key'].nunique())
+def _skill_rows():
+    d = sg[['skill_id', 'skill', 'is_soft_skill']].copy()
+    d['jobs'] = d.skill.map(lambda s: skill_job_count(s)); d['courses'] = d.skill_id.map(skill_course_count)
+    d['demand_share'] = d.jobs / market_jobs(); d['supply_share'] = d.courses / courses()
+    d['gap_index'] = d.demand_share / d.supply_share.clip(lower=FLOOR)           # DIVIDE([Demand Share], MAX([Supply Share], [Gap Floor]))
+    return d
+SK = _skill_rows()
+def skills_ranked(): return int((SK.jobs >= 30).sum())
+def uncovered(): return SK[(SK.jobs >= 30) & (SK.courses == 0)]
+def over_represented(): return SK[(SK.jobs >= 30) & (SK.supply_share > SK.demand_share)]
+def gap_signal(r):
+    return 'No mentions' if r.courses == 0 else 'High' if r.gap_index > 15 else 'Medium' if r.gap_index > 8 else 'Low'
+
+# ---- sources and countries
+def source_jobs(): return sreg.groupby('source').jobs.sum().sort_values(ascending=False)   # [Source Region Jobs] by source
+def placed_jobs(): return int(cov.loc[cov.country_method != 'unresolved', 'jobs'].sum())
+def unplaced_jobs(): return int(cov.loc[cov.country_method == 'unresolved', 'jobs'].sum())
+def several_countries_jobs(): return int(cov.loc[cov.unresolved_reason == 'multiple_countries', 'jobs'].sum())
+def not_placeable_jobs(): return unplaced_jobs() - several_countries_jobs()
+def unrecognised_jobs(): return int(cov.loc[cov.unresolved_reason == 'unrecognised', 'jobs'].sum())
+def countries_placed(): return len(csum)
+def country_jobs(iso2): return int(csum.loc[csum.country_iso2 == iso2, 'jobs'].sum())
+def gates(): return int(gr.passed.sum()), len(gr)
+def sources_in_error(): return list(pr.loc[pr.status.str.contains('error'), 'source'])
+def sources_partial(): return list(pr.loc[pr.status.str.contains('partial'), 'source'])
+
+
+def checks():
+    """Cross-checks that must hold: each total reached by two routes agrees."""
+    out = []
+    ok = lambda name, a, b: out.append((name, a, b, a == b))
+    ok('Total Jobs = Coverage Jobs (mart_country_coverage)', total_jobs(), int(cov.jobs.sum()))
+    ok('Total Jobs = Source Region Jobs (mart_source_region)', total_jobs(), int(sreg.jobs.sum()))
+    ok('Total Jobs = denominator_jobs in mart_skill_gap', total_jobs(), int(sg.denominator_jobs.iloc[0]))
+    ok('Total Jobs = sum of family_jobs, one value per family (mart_family_skill_gap)', total_jobs(), int(_t['mart_family_skill_gap'].drop_duplicates('role_family').family_jobs.sum()))
+    ok('Placed Jobs = mart_country_summary jobs', placed_jobs(), int(csum.jobs.sum()))
+    ok('Courses = denominator_courses in mart_skill_gap', courses(), int(sg.denominator_courses.iloc[0]))
+    ok('Courses = stg_course rows', courses(), len(sc))
+    ok('skill job counts equal mart_skill_gap[jobs] (measure mirror vs column)', int(SK.jobs.sum()), int(sg.jobs.sum()))
+    ok('skill course counts equal mart_skill_gap[courses]', int(SK.courses.sum()), int(sg.courses.sum()))
+    ok('Gap Index equals mart_skill_gap[gap_index] to 2 decimals on every skill', int(((SK.gap_index.round(2) - sg.gap_index).abs() < 0.011).sum()), len(sg))
+    mfs = _t['mart_family_skill_gap']; fsx = mfs.merge(fs[['role_family', 'jobs_all_sources']], on='role_family')
+    ok('family_jobs = jobs_all_sources for every family row', int((fsx.family_jobs == fsx.jobs_all_sources).sum()), len(fsx))
+    return out
+
+
+if __name__ == '__main__':
+    print('Total Jobs', total_jobs(), '| Courses', courses(), '| Skills', skills_tracked(), '| Families', role_families(),
+          '| Unassigned', f'{unassigned_share():.4f}', '| Placed', placed_jobs(), '| Gates', gates())
+    for n, a, b, k in checks(): print('PASS' if k else 'FAIL', n, a, b)

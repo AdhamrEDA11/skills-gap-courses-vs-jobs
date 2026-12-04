@@ -73,7 +73,7 @@ def _from_warehouse():
     q=lambda sql,*a:c.execute(sql,*a).fetchall()
     run=max(r[0] for r in q('select run_date from gate_results'))
     gates=q('select passed from gate_results where run_date=?',(run,))
-    fam=sorted(q('select role_family, all_jobs from mart_family_summary order by all_jobs desc, role_family'),key=lambda t:-t[1])
+    fam=sorted(q('select role_family, jobs_all_sources from mart_family_summary order by jobs_all_sources desc, role_family'),key=lambda t:-t[1])
     comm=q("select jobs, courses from mart_skill_gap where skill='Communication'")[0]
     soft=q('select is_soft_skill, count(*) from dim_skill group by is_soft_skill')
     soft=dict(soft)
@@ -93,7 +93,7 @@ def _from_exports():
         with open(ex/name,newline='',encoding='utf-8') as f: return list(csv.DictReader(f))
     gates=rows('gate_results.csv')
     run=max(g['run_date'] for g in gates); gates=[g for g in gates if g['run_date']==run]
-    fam=sorted(((r['role_family'],int(r['all_jobs'])) for r in rows('mart_family_summary.csv')),key=lambda t:-t[1])
+    fam=sorted(((r['role_family'],int(r['jobs_all_sources'])) for r in rows('mart_family_summary.csv')),key=lambda t:-t[1])
     comm=[r for r in rows('mart_skill_gap.csv') if r['skill']=='Communication'][0]
     skills=rows('dim_skill.csv')
     with open(ex/'stg_course.csv',encoding='utf-8') as f: courses=sum(1 for _ in f)-1

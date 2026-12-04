@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_docs as B
 from weasyprint import HTML
 import powerbi_kit as K
-from measures_lib import MEASURES
+from measures_lib import MEASURES, CORE, LOCAL, LOCAL_MEASURES
 
 ROOT = B.ROOT
 DOCS_DIR = B.DOCS_DIR
@@ -39,8 +39,8 @@ hist = pd.read_csv(ROOT / 'data' / 'history' / 'skill_daily.csv')
 cs = pd.read_csv(EX / 'fact_course_skill.csv').merge(
     pd.read_csv(EX / 'dim_skill.csv')[['skill_id', 'family']], on='skill_id', how='left')
 
-JOBS = int(fs.all_jobs.sum())
-FEED = int(fs.feed_jobs.sum())
+JOBS = int(fs.jobs_all_sources.sum())
+FEED = int(fs.jobs_unfiltered_feed.sum())
 COURSES = len(co)
 SKILLS = len(ms)
 FAMILIES = len(fs)
@@ -54,7 +54,7 @@ GATES_OK = int(gr.passed.sum())
 CLEAN = int(pr.records_clean.sum())
 RAW = int(pr.records_raw.sum())
 SALARY_USD = int(fs.usd_salary_jobs.sum())
-UNCLASS = float(fs.loc[fs.role_family == 'Other / unclassified', 'feed_share'].iloc[0])
+UNCLASS = float(fs.loc[fs.role_family == 'Other / unclassified', 'share_of_unfiltered_feed'].iloc[0])
 WITH_SKILL = int(cs.course_key.nunique())
 
 
@@ -187,21 +187,21 @@ def p1():
 
 # ---------------------------------------------------------------- page 2
 def p2():
-    top = fs.sort_values('feed_jobs', ascending=False).iloc[0]
+    top = fs.sort_values('jobs_unfiltered_feed', ascending=False).iloc[0]
     s = kpis(2, 'Role families', 'Who hires most, and how far one job board moves the ranking', [
         ('Families with 30+ postings', '14', 'of 15 in the sample', K.ACCENT, 'ranked'),
-        ('Largest family', 'Software', pct(top.feed_share) + ' of the unfiltered feed', K.TEAL, 'dev'),
-        ('Fits no family', pct(UNCLASS), kfmt(int(fs.loc[fs.role_family == 'Other / unclassified', 'feed_jobs'].iloc[0])) + ' postings, kept visible', K.AMBER, 'unclassified'),
+        ('Largest family', 'Software', pct(top.share_of_unfiltered_feed) + ' of the unfiltered feed', K.TEAL, 'dev'),
+        ('Fits no family', pct(UNCLASS), kfmt(int(fs.loc[fs.role_family == 'Other / unclassified', 'jobs_unfiltered_feed'].iloc[0])) + ' postings, kept visible', K.AMBER, 'unclassified'),
         ('Targeted-query inflation', '+' + pct(JOBS / FEED - 1, 0), kfmt(JOBS) + ' in sample, ' + kfmt(FEED) + ' unfiltered', K.PURPLE, 'bias'),
         ('Widest source gap', '9.2 pts', 'Hardware: feed 12.6% vs Himalayas 3.4%', K.RED, 'bias')])
 
-    rows = [(short(r.role_family), int(r.feed_jobs), r.feed_share * 100)
-            for r in fs.sort_values('feed_jobs', ascending=False).itertuples()]
+    rows = [(short(r.role_family), int(r.jobs_unfiltered_feed), r.share_of_unfiltered_feed * 100)
+            for r in fs.sort_values('jobs_unfiltered_feed', ascending=False).itertuples()]
     s.append(K.hbar(28, 252, 900, 340, rows, 'Postings per role family',
                     'unfiltered feed only; a family-targeted query would return what it asked for',
                     sub_fmt='{v:.1f}%', bar_max=1000, label_w=250, gap=6, fs=10))
-    dd = [(short(r.role_family), r.feed_share * 100, r.himalayas_feed_share * 100)
-          for r in fs.sort_values('feed_jobs', ascending=False).head(8).itertuples()]
+    dd = [(short(r.role_family), r.share_of_unfiltered_feed * 100, r.share_of_himalayas_feed * 100)
+          for r in fs.sort_values('jobs_unfiltered_feed', ascending=False).head(8).itertuples()]
     s.append(K.dumbbell(942, 252, 630, 340, dd, 'One board, two pictures',
                         'the same family, measured on two feeds', fmt='{v:+.1f} pts'))
     s.append(K.stacked100(28, 604, 900, 186, [r[0] for r in FAMILY_MIX], MIX_LEGEND,
@@ -503,7 +503,9 @@ TABLES = [('dim_skill', 'the skill dictionary'), ('dim_source', 'the source regi
           ('mart_country_reach', 'placed and listed postings per country'),
           ('mart_job_mix', 'source kind by employment type and work mode'),
           ('mart_source_region', 'postings by source and region group'),
-          ('mart_source_family', 'postings by source and role family')]
+          ('mart_source_family', 'postings by source and role family'),
+          ('dim_role_family', 'the role family list'), ('dim_region', 'the region groups'),
+          ('dim_employment_type', 'employment type list'), ('dim_work_mode', 'work mode list')]
 
 FOLDERS = ['0 Model', '1 Market', '2 Families', '3 Demand', '4 Supply', '5 Gap', '6 Paths', '7 Health',
            '8 Countries', '9 Time']
@@ -529,12 +531,12 @@ ADDCOLUMNS (
 def dax_query():
     """The one query: every measure defined on the Measures table, then evaluated in one row."""
     lines = ['DEFINE']
-    for name, folder, purpose, fmt, dax in MEASURES:
+    for name, folder, purpose, fmt, dax in CORE:
         lines.append(f'    // {folder} · {purpose}')
         lines.append(f'    MEASURE \'Measures\'[{name}] =')
         lines.append(f'        {dax}')
     lines.append('EVALUATE')
-    pairs = ', '.join(f'"{n}", [{n}]' for n, *_ in MEASURES)
+    pairs = ', '.join(f'"{n}", [{n}]' for n, *_ in CORE)
     lines.append('ROW(')
     chunk = []
     cur = '    '
@@ -552,7 +554,7 @@ def dax_query():
 
 def catalogue_query():
     rows = []
-    for name, folder, purpose, fmt, dax in MEASURES:
+    for name, folder, purpose, fmt, dax in CORE:
         rows.append(f'            {{ "{name}", "{folder}", "{fmt}", "{purpose}" }}')
     return ('EVALUATE\n'
             'DATATABLE(\n'
@@ -564,8 +566,110 @@ def catalogue_query():
             ')\n')
 
 
+def rules_markdown():
+    """Section 3: the rules that keep totals honest. Every figure is read from the exports, none is typed."""
+    cs = pd.read_csv(EX / 'mart_country_summary.csv'); cg = pd.read_csv(EX / 'mart_country_skill_gap.csv')
+    cr = pd.read_csv(EX / 'mart_country_reach.csv'); sc = pd.read_csv(EX / 'stg_course.csv')
+    fcs = pd.read_csv(EX / 'fact_course_skill.csv')
+    total = int(fs.jobs_all_sources.sum()); placed = int(cs.jobs.sum()); feed = int(fs.jobs_unfiltered_feed.sum())
+    him = int(fs.jobs_himalayas_feed.sum()); ncourse = sc.course_key.nunique()
+    f = lambda x: f'{int(x):,}'
+    o = []; a = o.append
+    a('## 3. Rules that keep totals honest')
+    a('')
+    a('### 3.1 One total')
+    a('')
+    a(f'`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, '
+      f'**{f(total)}** on the 4 Dec 2026 run. Every other total either is this measure or is checked against it: '
+      f'`[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every '
+      f'market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, '
+      f'local runs only) must equal it, and `pipeline/verify_model.py` fails the run when they do not. A card that '
+      f'shows a posting total must use `[Total Jobs]`; no visual sums a column of a skill table to get one.')
+    a('')
+    a('### 3.2 Columns that must never be summed')
+    a('')
+    a('A posting names several skills, so it sits in several skill rows. The skill tables count each skill '
+      'separately, which makes the column right on a row and wrong as a total. The measures that read these columns '
+      '(`[Skill Job Count]`, `[Family Skill Jobs]`, `[Country Skill Jobs]`) return blank unless exactly one skill is '
+      'in context, so a total row shows nothing instead of a wrong number. `[Skill Mentions]` is the one place a sum is '
+      'allowed, and it is named as mentions (skill and posting pairs), never as postings.')
+    a('')
+    a('| Column | Sum of its rows | The true total | Why it is wrong to add |')
+    a('|---|---|---|---|')
+    a(f'| `mart_skill_gap[jobs]` | {f(ms.jobs.sum())} | {f(total)} postings | one posting counts once for every skill it names ({ms.jobs.sum() / total:.1f} on average) |')
+    a(f'| `mart_family_skill_gap[jobs]` | {f(fg.jobs.sum())} | {f(total)} postings | same reason, inside each role family |')
+    a(f'| `mart_country_skill_gap[jobs]` | {f(cg.jobs.sum())} | {f(placed)} placed postings | same reason, inside each country |')
+    a(f'| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | {f(ms.courses.sum())} (market table) | {f(ncourse)} courses | one course teaches several skills; the table counts it once per skill ({f(len(fcs))} course and skill pairs) |')
+    a(f'| `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | {f(ms.denominator_jobs.sum())} | {f(total)} | a constant repeated on every row ({len(ms)} rows) |')
+    a('| `family_jobs`, `country_jobs` | repeated per skill | the family or country total | a constant repeated on every skill row of that family or country |')
+    a(f'| `mart_country_reach[listed_jobs]` | {f(cr.listed_jobs.sum())} | n/a | a posting that lists several countries is counted in each |')
+    a('| every `*_share`, `demand_share`, `supply_share`, `gap_index` | n/a | n/a | rates: neither the sum nor the average of rows is a rate of the whole |')
+    a('')
+    a(f'The courses total has one more trap: count `course_key` in `stg_course` (one row per course, '
+      f'{f(ncourse)}). `fact_course_skill` has {f(len(fcs))} rows because it repeats a course once per skill it teaches; '
+      f'its distinct `course_key` count is {f(fcs.course_key.nunique())}, the courses that teach at least one tracked skill '
+      f'(`[Courses Teaching a Skill]`).')
+    a('')
+    a('### 3.3 Denominators are in the names')
+    a('')
+    a('| Column or measure | Denominator | Value |')
+    a('|---|---|---|')
+    a(f'| `mart_skill_gap[demand_share]`, `[Demand Share]` | all current postings | {f(total)} |')
+    a(f'| `mart_country_summary[share_of_all_jobs]`, `[Country Share of All Jobs]` | all current postings | {f(total)} |')
+    a(f'| `mart_country_summary[share_of_placed_jobs]`, `[Country Share of Placed Jobs]` | postings placed in one country | {f(placed)} |')
+    a(f'| `mart_family_summary[share_of_unfiltered_feed]`, `[Family Share of Feed]` | postings from unfiltered feeds | {f(feed)} |')
+    a(f'| `mart_family_summary[share_of_himalayas_feed]`, `[Family Share of Himalayas Feed]` | the Himalayas unfiltered feed | {f(him)} |')
+    a(f'| `mart_family_skill_gap[demand_share]`, `[Family Demand Share]` | the family\'s postings | `[Total Jobs]` in that family |')
+    a(f'| `mart_skill_gap[supply_share]`, `[Supply Share]` | all courses | {f(ncourse)} |')
+    a('')
+    a(f'`jobs_all_sources` is the only family column that sums to the total ({f(total)}). `jobs_unfiltered_feed` ({f(feed)}) '
+      f'is a subset, kept apart because the keyword sources would otherwise decide which family looks biggest. '
+      f'`[Total Jobs]` is the one canonical total; the other denominators are named and never mixed in one visual.')
+    a('')
+    a('### 3.4 The gap index and its 0.005 floor')
+    a('')
+    floor = int((ms.supply_share < 0.005).sum()); zero = int((ms.courses == 0).sum())
+    a(f'`gap_index = demand_share / max(supply_share, 0.005)`. The floor, `[Gap Floor]`, is 0.5% of the catalogue '
+      f'({f(ncourse * 0.005)} courses). It does two things: a skill with no course would divide by zero, and a skill with '
+      f'one or two courses would otherwise score an enormous index from a tiny supply. Below the floor, every skill is '
+      f'treated as if {f(ncourse * 0.005)} courses taught it. On this run {floor} of {len(ms)} skills sit under the floor '
+      f'({zero} have no course at all), so their index is demand share times {1 / 0.005:.0f} and the ranking among them follows demand alone. '
+      f'The index is a ratio of shares, not a count of anything: it has no unit and cannot be added.')
+    a('')
+    a('Where the index is shown:')
+    a('')
+    a('| Page | Column | Measure |')
+    a('|---|---|---|')
+    a('| Market, gap analysis | `mart_skill_gap[gap_index]` | `[Gap Index]` |')
+    a('| Role family pages | `mart_family_skill_gap[gap_index]` (the family\'s own demand share) | `[Family Gap Index]` |')
+    a('| Country pages | `mart_country_skill_gap[gap_index]` (the country\'s own demand share) | `[Country Gap Index]` |')
+    a('')
+    a('A family or country page never averages the skill-level index. The three tables use different demand shares, so '
+      'an average would mix denominators; each measure reads one mart row and returns blank when more than one skill or '
+      'group is in context.')
+    a('')
+    a('### 3.5 Column types in the exports')
+    a('')
+    a('Typed once at export (`pipeline/export_types.py`) and checked on the files: `skill_id` is a whole number everywhere; '
+      '`run_date`, `collected_at` and `last_modified` are dates (`YYYY-MM-DD`; `last_modified` is the UTC calendar day); '
+      '`duration_hours`, `rating`, `price_usd` and `popularity` are plain decimals with an empty cell for unknown; '
+      '`language` is the two-letter code (`en-us` and `en` are both `en`). `stg_course[level]` is one scale and '
+      '`level_raw` keeps the source label:')
+    a('')
+    a('| `level` | Source labels |')
+    a('|---|---|')
+    a('| Beginner | beginner, High School |')
+    a('| Intermediate | intermediate, Undergraduate |')
+    a('| Advanced | advanced, Graduate |')
+    a('| Not stated | blank, Non-Credit |')
+    a('')
+    a('A label that lists several rungs ("beginner, intermediate") takes the lowest, where the course starts.')
+    a('')
+    return o
+
+
 def dax_markdown():
-    n = len(MEASURES)
+    n = len(CORE)
     out = []
     a = out.append
     a('# DAX measures')
@@ -578,26 +682,31 @@ def dax_markdown():
     a('')
     a('- [1. What this file is](#1-what-this-file-is)')
     a('- [2. Before you run it](#2-before-you-run-it)')
-    a('- [3. The query that builds every measure](#3-the-query-that-builds-every-measure)')
-    a('- [4. The table named Measures](#4-the-table-named-measures)')
-    a('- [5. Measure reference](#5-measure-reference)')
-    a('- [6. Spot checks](#6-spot-checks)')
-    a('- [7. If a measure comes back blank](#7-if-a-measure-comes-back-blank)')
+    a('- [3. Rules that keep totals honest](#3-rules-that-keep-totals-honest)')
+    a('- [4. The query that builds every measure](#4-the-query-that-builds-every-measure)')
+    a('- [5. The table named Measures](#5-the-table-named-measures)')
+    a('- [6. Measure reference](#6-measure-reference)')
+    a('- [7. Spot checks](#7-spot-checks)')
+    a('- [8. If a measure comes back blank](#8-if-a-measure-comes-back-blank)')
     a('')
     a('<!-- /toc -->')
     a('')
     a('## 1. What this file is')
     a('')
     a('One list of measures, written once and used three times: this document, the paste-ready '
-      '`dashboard/measures.dax`, and the query in section 3. The list lives in `pipeline/measures_lib.py` '
+      '`dashboard/measures.dax`, and the query in section 4. The list lives in `pipeline/measures_lib.py` '
       'and the document is generated from it, so a measure cannot drift between the file you read and the '
       'model you build.')
     a('')
-    a(f'There are {n} measures, in {len(FOLDERS)} display folders that follow the eight pages, plus one '
+    a(f'The main query holds the {n} measures that need only the 22 published tables; {len(LOCAL_MEASURES)} more read job-level tables '
+      'that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. '
+      'Putting them in the main query would make it fail on the missing tables, so they are kept out.')
+    a('')
+    a(f'There are {n} measures in the main query, in {len(FOLDERS)} display folders that follow the eight pages, plus one '
       'for the model and one for time. Every one of them is defined on a single home table, `Measures`, and '
       'every one carries a format string, so a card never has to guess.')
     a('')
-    a('No measure contains a literal figure. Every number a measure returns comes from a column, from a '
+    a('No measure contains a literal figure except `[Gap Floor]`, the one stated parameter. Every other number comes from a column, from a '
       'threshold that the page states, or from another measure. That is what keeps the report honest when the '
       'pipeline reruns: nothing in the model is a number someone typed once.')
     a('')
@@ -609,38 +718,27 @@ def dax_markdown():
     a('')
     a('| Table | What it holds | Published |')
     a('|---|---|---|')
-    a('| `Date` | the calendar, built in DAX below | built in the model |')
+    a('| `Date` | the calendar, built in DAX below | built in the model (local run only) |')
     for name, what in TABLES:
         pub = 'no, run the pipeline locally' if name in ('stg_job', 'fact_job_skill') else 'yes, in `data/exports`'
         a(f'| `{name}` | {what} | {pub} |')
     a('')
     a('### 2.2 Relationships')
     a('')
-    a('| From | To | Cardinality | Cross filter |')
-    a('|---|---|---|---|')
-    a('| `dim_skill[skill_id]` | `fact_job_skill[skill_id]` | One to many | Single |')
-    a('| `dim_skill[skill_id]` | `fact_course_skill[skill_id]` | One to many | Single |')
-    a('| `stg_job[job_key]` | `fact_job_skill[job_key]` | One to many | Single |')
-    a('| `stg_course[course_key]` | `fact_course_skill[course_key]` | One to many | Single |')
-    a('| `dim_source[source]` | `stg_job[source]` | One to many | Single |')
-    a('| `dim_source[source]` | `stg_course[source]` | One to many | Single |')
-    a('| `Date[Date]` | `stg_job[posted_at]` | One to many | Single |')
-    a('| `Date[Date]` | `skill_daily[run_date]` | One to many | Single |')
-    a('| `dim_country[country_iso2]` | `stg_job[country_iso2]` | One to many | Single |')
-    a('| `dim_country[country_iso2]` | `mart_country_summary[country_iso2]` | One to many | Single |')
-    a('| `dim_country[country_iso2]` | `mart_country_skill_gap[country_iso2]` | One to many | Single |')
-    a('| `dim_country[country_iso2]` | `mart_country_reach[country_iso2]` | One to many | Single |')
-    a('| `dim_source[source]` | `mart_country_coverage[source]` | One to many | Single |')
-    a('| `dim_source[source]` | `mart_source_region[source]` | One to many | Single |')
-    a('| `dim_source[source]` | `mart_source_family[source]` | One to many | Single |')
+    a('The model of the private sheet has 22 tables and 23 relationships. Every relationship joins a table whose key is unique '
+      '(the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. '
+      'The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").')
     a('')
-    a('The older marts and the operations tables stay stand-alone. They are already aggregated, and a '
-      'relationship would double every number that reads them. The new marts are the exception, and safely: '
-      'each row of a country mart belongs to one country and each row of a source mart to one source, so a '
-      'relationship on that key filters them and cannot multiply anything. `mart_job_mix` has no key to relate '
-      'on and stays stand-alone. `job_country`, the bridge behind the reach table, is job level and not '
-      'published: do not load it, and do not relate it, because two paths from `dim_country` to a posting '
-      'would make Power BI switch one off. `mart_country_reach` already holds its counts.')
+    a('| From (unique key) | To | Cardinality | Cross filter |')
+    a('|---|---|---|---|')
+    from model_rels import RELS
+    for pa, pk, cb, ck, card in RELS:
+        a(f'| `{pa}[{pk}]` | `{cb}[{ck}]` | {"One to one" if card == "1" else "One to many"} | {"Both" if card == "1" else "Single"} |')
+    a('')
+    a('`gate_results` and `pipeline_run` both relate to `dim_source`. `pipeline_run[run_date]` is not related to a date table: no other '
+      'fact has a date, so a date dimension would filter nothing. `mart_job_mix` relates to its two dimensions. `stg_job`, `fact_job_skill` '
+      'and `job_country` are job level, not in the private sheet, and not part of this model; the measures that read them are in the '
+      'folders marked as local-run measures and return blank without them.')
     a('')
     a('### 2.3 The date table')
     a('')
@@ -692,11 +790,12 @@ def dax_markdown():
     a('')
     a('`stg_job` and `fact_job_skill` carry posting text and are excluded from the repository by the job APIs\' '
       'terms. Without a local run of `pipeline/run.py`, every measure that reads them returns blank. That is a '
-      'missing table, not a broken measure: the checks in section 6 tell the two apart.')
+      'missing table, not a broken measure: the checks in section 7 tell the two apart.')
     a('')
-    a('## 3. The query that builds every measure')
+    o2 = rules_markdown(); out.extend(o2)
+    a('## 4. The query that builds every measure')
     a('')
-    a('### 3.1 Run it once')
+    a('### 4.1 Run it once')
     a('')
     a('1. Open the report in Power BI Desktop and switch to **DAX query view** (View ribbon, or the DAX query '
       'view button next to the model view).')
@@ -710,20 +809,20 @@ def dax_markdown():
     a('`DEFINE MEASURE` is what makes this a build step rather than a copy and paste: the query is both the '
       'definition and the evaluation, so what you see on screen is exactly what the model receives.')
     a('')
-    a('### 3.2 The query')
+    a('### 4.2 The query')
     a('')
     a('```dax')
     for line in dax_query().split('\n'):
         a(line)
     a('```')
     a('')
-    a('### 3.3 What you should see')
+    a('### 4.3 What you should see')
     a('')
-    a('One row, one column per measure, in the order of section 5. A value or a blank in every cell. A blank '
+    a('One row, one column per measure, in the order of section 6. A value or a blank in every cell. A blank '
       'means the current filter context has no rows for that measure, not that the measure is wrong: check it '
       'against the table it reads before you change anything.')
     a('')
-    a('### 3.4 Without DAX query view')
+    a('### 4.4 Without DAX query view')
     a('')
     a('If your build of Power BI Desktop has no DAX query view, you have two other routes to the same model:')
     a('')
@@ -733,9 +832,9 @@ def dax_markdown():
       'Paste one into the formula bar with the `Measures` table selected, press Enter, and repeat. Slower, '
       'and the only route that works in every version.')
     a('')
-    a('## 4. The table named Measures')
+    a('## 5. The table named Measures')
     a('')
-    a('### 4.1 Why a table, not just measures')
+    a('### 5.1 Why a table, not just measures')
     a('')
     a('Measures have to live on a table, and putting all of them on one named table buys three things: one '
       'place to look in the model, a table a reader can filter and search by what a measure answers, and a '
@@ -744,17 +843,17 @@ def dax_markdown():
     a('The catalogue below is that table. It holds the name, the page it belongs to, its format and the '
       'question it answers. The expression itself lives in the model, where Power BI keeps it.')
     a('')
-    a('### 4.2 The query')
+    a('### 5.2 The query')
     a('')
     a('Run it in DAX query view, then **Update model**. Rename the resulting table `Measures` if Power BI '
-      'names it `Table`; the measures from section 3 attach to it either way.')
+      'names it `Table`; the measures from section 4 attach to it either way.')
     a('')
     a('```dax')
     for line in catalogue_query().split('\n'):
         a(line)
     a('```')
     a('')
-    a('### 4.3 After it loads')
+    a('### 5.3 After it loads')
     a('')
     a('1. Rename the table to `Measures` and set the column widths so the four columns are readable.')
     a('2. Sort `Page` by a small sort table, or by a numeric prefix column, so the folders read in page order.')
@@ -762,7 +861,7 @@ def dax_markdown():
     a('4. Add a table visual of the catalogue on a hidden help page: a reader who asks "what does this number '
       'mean" gets the answer from the model itself.')
     a('')
-    a('## 5. Measure reference')
+    a('## 6. Measure reference')
     a('')
     a('Every measure, by folder. The purpose column is the same line the model carries, so the document and '
       'the model answer the same question in the same words.')
@@ -776,18 +875,18 @@ def dax_markdown():
         a('| Measure | Format | What it answers |')
         a('|---|---|---|')
         for name, _f, purpose, fmt, _dax in rows:
-            a(f'| `{name}` | `{fmt or "text"}` | {purpose} |')
+            a(f'| `{name}`{" (local run)" if name in LOCAL else ""} | `{fmt or "text"}` | {purpose} |')
         a('')
-    a('## 6. Spot checks')
+    a('## 7. Spot checks')
     a('')
-    a('Three short queries. Run them after section 3 and compare against the page the measure belongs to.')
+    a('Three short queries. Run them after section 4 and compare against the page the measure belongs to.')
     a('')
-    a('### 6.1 The sample')
+    a('### 7.1 The sample')
     a('')
     a('```dax')
     a('EVALUATE')
     a('ROW(')
-    a('    "Postings", [Jobs],')
+    a('    "Postings", [Total Jobs],')
     a('    "Courses", [Courses],')
     a('    "Skills", [Skills Tracked],')
     a('    "Families", [Role Families],')
@@ -798,7 +897,7 @@ def dax_markdown():
     a('These are the five cards on page 1. If postings come back blank, `stg_job` is missing; if courses come '
       'back blank, `stg_course` is.')
     a('')
-    a('### 6.2 The gap')
+    a('### 7.2 The gap')
     a('')
     a('```dax')
     a('EVALUATE')
@@ -812,7 +911,7 @@ def dax_markdown():
     a('This is the ranked bar on page 5. It reads both bridge tables, so a blank here means a relationship is '
       'missing rather than a table.')
     a('')
-    a('### 6.3 The pipeline')
+    a('### 7.3 The pipeline')
     a('')
     a('```dax')
     a('EVALUATE')
@@ -828,7 +927,7 @@ def dax_markdown():
     a('These are the five cards on page 7. They read only `gate_results` and `pipeline_run`, so they should '
       'return values even without the job tables: if they do not, the problem is the model, not the data.')
     a('')
-    a('## 7. If a measure comes back blank')
+    a('## 8. If a measure comes back blank')
     a('')
     a('| What you see | What it usually is | What to do |')
     a('|---|---|---|')
@@ -839,8 +938,8 @@ def dax_markdown():
     a('| The time measures blank | The date table is not marked, or `posted_at` is text rather than a date | Mark the table, then set the column type |')
     a('| Country measures blank, the rest fine | A country mart is missing or `dim_country` is not related to it | Load the mart files and check the `country_iso2` relationships in 2.2 |')
     a('| `Dedup Check` is not zero | A duplicate key survived into the current postings | Read gate G12 in `gate_results`; the fault is in the load, not the measure |')
-    a('| `Measures In Model` errors | The `Measures` table does not exist yet | Run the query in section 4 |')
-    a('| A card shows a number with no format | The measure was created by hand and lost its format string | Re-apply the format from section 5 |')
+    a('| `Measures In Model` errors | The `Measures` table does not exist yet | Run the query in section 5 |')
+    a('| A card shows a number with no format | The measure was created by hand and lost its format string | Re-apply the format from section 6 |')
     a('')
     a('---')
     a('')
@@ -852,28 +951,30 @@ def dax_markdown():
 
 def write_measure_files():
     (DOCS_DIR / 'DAX-Measures.md').write_text(dax_markdown(), encoding='utf-8')
-    lines = ['// Model: import data/exports/*.csv (stg_job and fact_job_skill are job-level and not published; '
-             'run the pipeline locally to get them).',
-             '// Relationships (single direction, dim -> fact):',
-             '// dim_skill[skill_id] 1-* fact_job_skill[skill_id];  dim_skill[skill_id] 1-* fact_course_skill[skill_id]',
-             '// stg_job[job_key] 1-* fact_job_skill[job_key];      stg_course[course_key] 1-* fact_course_skill[course_key]',
-             '// dim_source[source] 1-* stg_job[source] and 1-* stg_course[source]',
-             '// dim_country[country_iso2] 1-* stg_job[country_iso2], mart_country_summary, mart_country_skill_gap, mart_country_reach',
-             '// dim_source[source] 1-* mart_country_coverage, mart_source_region, mart_source_family',
-             '// Date[Date] 1-* stg_job[posted_at] and 1-* skill_daily[run_date]; Date is marked as the date table',
-             '// the other mart_* tables, mart_job_mix and fact_family_path are stand-alone (no relationships needed).',
+    from model_rels import RELS
+    lines = ['// Model: import data/exports/*.csv from the private sheet (22 tables). stg_job, fact_job_skill and job_country are job-level and not published.',
+             '// Relationships (one side first; every one-side key is unique, checked by verify_model.py):']
+    lines += [f'//   {a}[{ak}] {"1-1" if c == "1" else "1-*"} {b_}[{bk}]' for a, ak, b_, bk, c in RELS]
+    lines += ['// pipeline_run[run_date] has no date table: no other fact has a date.',
+             '// NEVER SUM: mart_skill_gap[jobs, courses], mart_family_skill_gap[jobs, courses], mart_country_skill_gap[jobs, courses],',
+             '//   denominator_jobs, denominator_courses, family_jobs, country_jobs, any *_share or gap_index. Use [Total Jobs] and [Courses].',
+             '// This file holds the measures that need only the 22 published tables. The job-level ones are in measures-local.dax.',
              '// Every measure lives on the table Measures. Generated from pipeline/measures_lib.py.',
              '']
-    folder = None
-    for name, f, purpose, fmt, dax in MEASURES:
-        if f != folder:
-            lines.append(f'// ---- {f}')
-            folder = f
-        lines.append(f'// {purpose}')
-        lines.append(f'{name} = {dax}')
-    (ROOT / 'dashboard' / 'measures.dax').write_text('\n'.join(lines) + '\n', encoding='utf-8')
-    return len(MEASURES)
-
+    def body(ms):
+        out = []; folder = None
+        for name, f, purpose, fmt, dax in sorted(ms, key=lambda m: FOLDERS.index(m[1])):
+            if f != folder:
+                out.append(f'// ---- {f}'); folder = f
+            out.append(f'// {purpose}'); out.append(f'{name} = {dax}')
+        return out
+    lines[2:2] = []
+    (ROOT / 'dashboard' / 'measures.dax').write_text('\n'.join(lines + body(CORE)) + '\n', encoding='utf-8')
+    local = ['// LOCAL-RUN MEASURES. These read stg_job, fact_job_skill, skill_daily or the Date table, none of which is in the private sheet.',
+             '// Add them only after loading those tables from a local run of pipeline/run.py. Run measures.dax first: these use [Total Jobs] and the core measures.',
+             '// Job Rows must equal Total Jobs; the difference is the check that the two sources agree.', ''] + body(LOCAL_MEASURES)
+    (ROOT / 'dashboard' / 'measures-local.dax').write_text('\n'.join(local) + '\n', encoding='utf-8')
+    return len(CORE), len(LOCAL_MEASURES)
 
 if __name__ == '__main__':
     print('pages:', ', '.join(build_pages()))

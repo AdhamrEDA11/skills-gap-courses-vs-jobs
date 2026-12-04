@@ -15,7 +15,7 @@ def test_shares_in_range():
     assert w.execute("select count(*) from mart_family_skill_gap where demand_share<0 or demand_share>1").fetchone()[0]==0
 def test_family_counts_add_up():
     a=w.execute("select count(*) from stg_job where is_duplicate=0").fetchone()[0]
-    b=w.execute("select sum(all_jobs) from mart_family_summary").fetchone()[0]
+    b=w.execute("select sum(jobs_all_sources) from mart_family_summary").fetchone()[0]
     assert a==b,(a,b)
 def test_every_job_has_one_family():
     assert w.execute("select count(*) from stg_job where role_family is null or role_family=''").fetchone()[0]==0

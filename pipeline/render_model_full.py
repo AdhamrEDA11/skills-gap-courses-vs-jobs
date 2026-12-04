@@ -31,21 +31,10 @@ card('mart_source_family', 'r', 'mart', '103 rows · mart', [('source', FK), ('r
 card('fact_course_skill', 'r', 'bridge', '7,642 rows · bridge', [('course_key', FK), ('skill_id', FK)])
 card('mart_skill_gap', 'r', 'mart', '181 rows · mart (1 to 1 with dim_skill)', [('skill_id', FK), ('skill', ''), ('jobs', ''), ('courses', ''), ('gap_index', ''), ('+ 6 more columns', '')])
 card('mart_family_skill_gap', 'r', 'mart', '2,263 rows · mart', [('role_family', FK), ('skill_id', FK), ('skill', ''), ('jobs', ''), ('gap_index', ''), ('+ 7 more columns', '')])
-card('mart_family_summary', 'r', 'mart', '15 rows · mart (1 to 1 with dim_role_family)', [('role_family', FK), ('all_jobs', ''), ('feed_jobs', ''), ('+ 4 more columns', '')])
+card('mart_family_summary', 'r', 'mart', '15 rows · mart (1 to 1 with dim_role_family)', [('role_family', FK), ('jobs_all_sources', ''), ('jobs_unfiltered_feed', ''), ('+ 4 more columns', '')])
 card('fact_family_path', 'r', 'mart', '36 rows · learning path', [('role_family', FK), ('course_key', FK), ('step', ''), ('title', ''), ('+ 7 more columns', '')])
 card('mart_country_skill_gap', 'r', 'mart', '4,172 rows · mart', [('country_iso2', FK), ('skill_id', FK), ('skill', ''), ('jobs', ''), ('gap_index', ''), ('+ 8 more columns', '')])
-rels = [('dim_skill','skill_id','mart_skill_gap','skill_id','1'),('dim_skill','skill_id','fact_course_skill','skill_id','*'),
-('stg_course','course_key','fact_course_skill','course_key','*'),('dim_skill','skill_id','mart_family_skill_gap','skill_id','*'),
-('dim_skill','skill_id','mart_country_skill_gap','skill_id','*'),('dim_role_family','role_family','mart_family_skill_gap','role_family','*'),
-('dim_role_family','role_family','mart_family_summary','role_family','1'),('dim_role_family','role_family','mart_source_family','role_family','*'),
-('dim_role_family','role_family','fact_family_path','role_family','*'),('stg_course','course_key','fact_family_path','course_key','*'),
-('dim_source','source','stg_course','source','*'),('dim_source','source','mart_source_family','source','*'),
-('dim_source','source','mart_source_region','source','*'),('dim_source','source','mart_country_coverage','source','*'),
-('dim_source','source','pipeline_run','source','1'),('dim_source','source','gate_results','source','*'),
-('dim_region','region_group','dim_country','region_group','*'),('dim_region','region_group','mart_source_region','region_group','*'),
-('dim_country','country_iso2','mart_country_summary','country_iso2','1'),('dim_country','country_iso2','mart_country_reach','country_iso2','1'),
-('dim_country','country_iso2','mart_country_skill_gap','country_iso2','*'),('dim_employment_type','employment_type_std','mart_job_mix','employment_type_std','*'),
-('dim_work_mode','work_mode','mart_job_mix','work_mode','*')]
+from model_rels import RELS as rels
 assert len(rels) == 23
 XC, XL, XR, TOP, GAP = 800, 60, 1530, 130, 30
 y = TOP

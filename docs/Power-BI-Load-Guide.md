@@ -28,9 +28,9 @@ First load for page 1 (Overview). About 20 minutes.
 | `dim_skill` | `is_soft_skill` | Whole number |
 | `stg_course` | `is_free` | Whole number |
 | `gate_results` | `passed` | Whole number |
-| `mart_skill_gap` | `jobs`, `courses`, `all_jobs`, `all_courses` | Whole number |
+| `mart_skill_gap` | `jobs`, `courses`, `denominator_jobs`, `denominator_courses` | Whole number |
 | `mart_skill_gap` | `demand_share`, `supply_share`, `gap_index` | Decimal number |
-| `mart_family_summary` | `all_jobs`, `feed_jobs`, `usd_salary_jobs` | Whole number |
+| `mart_family_summary` | `jobs_all_sources`, `jobs_unfiltered_feed`, `usd_salary_jobs` | Whole number |
 | `mart_country_summary` | `jobs`, `named_jobs`, `place_jobs` | Whole number |
 | `mart_country_coverage`, `mart_source_region` | `jobs` | Whole number |
 | `pipeline_run` | `run_date` | Date |

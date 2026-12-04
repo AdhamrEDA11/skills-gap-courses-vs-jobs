@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 # totals that count the same posting more than once; the data model document must say they are never added
-NEVER_ADD = ['listed_jobs', 'job_country', 'fact_job_skill', 'mart_skill_gap.jobs', 'feed_jobs']
+NEVER_ADD = ['listed_jobs', 'job_country', 'fact_job_skill', 'mart_skill_gap.jobs', 'jobs_unfiltered_feed']
 
 
 def run(w, root=ROOT):
@@ -147,23 +147,23 @@ def run(w, root=ROOT):
     # totals
     G = 'Totals'
     tots = {
-        'mart_family_summary.all_jobs': q1("select sum(all_jobs) from mart_family_summary"),
+        'mart_family_summary.jobs_all_sources': q1("select sum(jobs_all_sources) from mart_family_summary"),
         'mart_source_region.jobs': q1("select sum(jobs) from mart_source_region"),
         'mart_source_family.jobs': q1("select sum(jobs) from mart_source_family"),
         'mart_job_mix.jobs': q1("select sum(jobs) from mart_job_mix"),
         'mart_country_coverage.jobs': q1("select sum(jobs) from mart_country_coverage"),
-        'mart_skill_gap.all_jobs': q1("select max(all_jobs) from mart_skill_gap"),
+        'mart_skill_gap.denominator_jobs': q1("select max(denominator_jobs) from mart_skill_gap"),
         'fact_daily_snapshot jobs (latest run)': q1("select count(*) from fact_daily_snapshot where entity='job' and run_date=(select max(run_date) from fact_daily_snapshot)"),
     }
     bad = {k: v for k, v in tots.items() if v != cur}
     chk(G, 'every mart that totals current postings agrees with v_job_current', not bad,
         f'v_job_current {cur:,}; ' + '; '.join(f'{k} {v:,}' for k, v in tots.items()) + (f'; DIFFERENT: {list(bad)}' if bad else ''))
     nc = q1("select count(*) from stg_course")
-    cv = {'mart_skill_gap.all_courses': q1("select max(all_courses) from mart_skill_gap"),
+    cv = {'mart_skill_gap.denominator_courses': q1("select max(denominator_courses) from mart_skill_gap"),
           'fact_daily_snapshot courses (latest run)': q1("select count(*) from fact_daily_snapshot where entity='course' and run_date=(select max(run_date) from fact_daily_snapshot)")}
     chk(G, 'course totals agree with stg_course', all(v == nc for v in cv.values()), f'stg_course {nc:,}; ' + '; '.join(f'{k} {v:,}' for k, v in cv.items()))
-    a = q1("select sum(feed_jobs) from mart_family_summary"); b = q1("select count(*) from v_job_current where in_unfiltered_feed=1")
-    chk(G, 'feed_jobs by family sums to the unfiltered-feed postings', a == b, f'{a:,} vs {b:,}')
+    a = q1("select sum(jobs_unfiltered_feed) from mart_family_summary"); b = q1("select count(*) from v_job_current where in_unfiltered_feed=1")
+    chk(G, 'jobs_unfiltered_feed by family sums to the unfiltered-feed postings', a == b, f'{a:,} vs {b:,}')
     a = q1("select sum(jobs) from mart_country_summary where jobs>=0"); n2 = q1("select sum(named_jobs+place_jobs) from mart_country_summary")
     chk(G, 'mart_country_summary: named + place = jobs', a == n2, f'{a:,} vs {n2:,}')
     a = q1("select count(*) from v_job_current"); b = q1("select count(*) from stg_job where is_duplicate=0")

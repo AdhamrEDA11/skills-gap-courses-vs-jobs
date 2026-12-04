@@ -323,8 +323,8 @@ Table, defined in `sql/marts/43_mart_country_summary.sql`.
 | `jobs` | int | Current postings that resolve to this country. |
 | `named_jobs` | int | Of those, postings whose text names the country. |
 | `place_jobs` | int | Of those, postings placed through a city or region lookup. |
-| `share_of_resolved` | float | jobs / current postings that resolve to any country. |
-| `share_of_current` | float | jobs / all current postings; the gap to 1 across the table is the excluded share. |
+| `share_of_placed_jobs` | float | jobs / current postings that resolve to any country. |
+| `share_of_all_jobs` | float | jobs / all current postings; the gap to 1 across the table is the excluded share. |
 
 ## 20. mart_family_skill_gap
 Table, defined in `sql/marts/42_mart_family_skill_gap.sql`.
@@ -349,11 +349,11 @@ Table, defined in `sql/marts/41_mart_family_summary.sql`.
 | Column | Type | Description |
 |---|---|---|
 | `role_family` | nvarchar(450) | Role family. |
-| `all_jobs` | int | Current postings in the family, all samples. |
-| `feed_jobs` | int | Current postings from unfiltered sources. |
-| `feed_share` | float | feed_jobs / feed_jobs of all families. |
-| `himalayas_feed_jobs` | int | Postings from the Himalayas unfiltered feed. |
-| `himalayas_feed_share` | float | Share of the Himalayas unfiltered feed. |
+| `jobs_all_sources` | int | Current postings in the family, all samples. |
+| `jobs_unfiltered_feed` | int | Current postings from unfiltered sources. |
+| `share_of_unfiltered_feed` | float | jobs_unfiltered_feed / jobs_unfiltered_feed of all families. |
+| `jobs_himalayas_feed` | int | Postings from the Himalayas unfiltered feed. |
+| `share_of_himalayas_feed` | float | Share of the Himalayas unfiltered feed. |
 | `usd_salary_jobs` | int | Postings with an annual USD salary. |
 
 ## 22. mart_job_mix
@@ -376,11 +376,11 @@ Table, defined in `sql/marts/40_mart_skill_gap.sql`.
 | `family` | nvarchar(450) | Skill family. |
 | `is_soft_skill` | int | 1 for soft skills. |
 | `jobs` | int | Current postings mentioning the skill. |
-| `all_jobs` | int | All current postings. |
-| `demand_share` | float | jobs / all_jobs. |
+| `denominator_jobs` | int | All current postings. |
+| `demand_share` | float | jobs / denominator_jobs. |
 | `courses` | int | Courses mentioning the skill. |
-| `all_courses` | int | All courses collected. |
-| `supply_share` | float | courses / all_courses. |
+| `denominator_courses` | int | All courses collected. |
+| `supply_share` | float | courses / denominator_courses. |
 | `gap_index` | float | demand_share / max(supply_share, 0.005). |
 
 ## 24. mart_source_family

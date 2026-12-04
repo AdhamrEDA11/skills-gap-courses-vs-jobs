@@ -14,7 +14,7 @@ fs = pd.read_csv(EX / 'mart_family_summary.csv')
 ds = pd.read_csv(EX / 'dim_source.csv')
 vals = {
     'COURSES': f"{len(pd.read_csv(EX / 'stg_course.csv')):,}",
-    'JOBS': f"{int(fs.all_jobs.sum()):,}",
+    'JOBS': f"{int(fs.jobs_all_sources.sum()):,}",
     'NSK': str(len(pd.read_csv(ROOT / 'reference' / 'skill_dictionary.csv'))),
     'FAM': str(len(fs)),
     'GATES': str(len(pd.read_csv(EX / 'gate_results.csv'))),

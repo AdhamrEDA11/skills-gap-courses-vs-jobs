@@ -1,0 +1,135 @@
+"""Column types for the CSV exports that Power BI reads.
+
+A CSV has no types, so Power BI guesses them from the first rows. A column that mixes forms ("1", "1.0", "Z" and "+00:00"
+dates, blanks written as text) comes out as text or as decimals. This module fixes the form of every typed column once, at
+export time, and `check_dir` proves the form on the files themselves.
+
+Rules (the same ones are listed in docs/DAX-Measures.md, section "Column types"):
+  * every column named skill_id (or ending in _id that holds a number) is a whole number: no decimal point, no blank
+  * dates are YYYY-MM-DD (a date, not a date and time); last_modified is the UTC calendar date
+  * duration_hours, rating, price_usd, popularity are plain decimals; no value is written as text; unknown is an empty cell (null)
+  * level is one scale: Beginner, Intermediate, Advanced, Not stated. level_raw keeps the source label, so the mapping is auditable
+  * language is the two-letter language code: en-us, en_GB and en all become en; unknown is an empty cell
+"""
+import csv, re, sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+LEVELS = ('Beginner', 'Intermediate', 'Advanced', 'Not stated')
+# source label (lower case) -> rung of the scale. 'Undergraduate' sits at Intermediate and 'Graduate' at Advanced.
+# A label that lists several rungs ("beginner, intermediate") takes the lowest one: it is where the course starts.
+_RUNG = {'beginner': 0, 'high school': 0, 'intermediate': 1, 'undergraduate': 1, 'advanced': 2, 'graduate': 2}
+INT_COLS = {'skill_id', 'year_taught', 'is_free', 'has_prerequisites', 'is_soft_skill', 'is_active', 'is_duplicate'}
+DATE_COLS = {'run_date', 'collected_at', 'last_modified', 'posted_at'}
+NUM_COLS = {'duration_hours', 'rating', 'price_usd', 'popularity'}
+
+
+def level_std(raw):
+    rungs = [_RUNG[p.strip().lower()] for p in str(raw or '').split(',') if p.strip().lower() in _RUNG]
+    return LEVELS[min(rungs)] if rungs else 'Not stated'
+
+
+def language_std(raw):
+    s = str(raw or '').strip().lower().replace('_', '-')
+    return s.split('-')[0] if s else ''
+
+
+def date_std(raw):
+    s = str(raw or '').strip()
+    if not s:
+        return ''
+    if re.fullmatch(r'\d{4}-\d\d-\d\d', s):
+        return s
+    d = datetime.fromisoformat(s.replace('Z', '+00:00'))
+    if d.tzinfo:
+        d = d.astimezone(timezone.utc)
+    return d.date().isoformat()
+
+
+def int_std(raw):
+    s = str(raw if raw is not None else '').strip()
+    if s == '':
+        return ''
+    f = float(s)
+    if f != int(f):
+        raise ValueError(f'not a whole number: {s}')
+    return str(int(f))
+
+
+def num_std(raw):
+    s = str(raw if raw is not None else '').strip()
+    if s == '' or s.lower() in ('nan', 'none', 'null'):
+        return ''
+    return repr(round(float(s), 4)).rstrip('0').rstrip('.') if '.' in repr(float(s)) else str(float(s))
+
+
+def normalise(table, cols, rows):
+    """cols: list of names; rows: iterable of sequences. Returns (cols, rows) with typed values as strings."""
+    cols = list(cols)
+    out_cols = list(cols)
+    lv = cols.index('level') if 'level' in cols and table in ('stg_course', 'fact_family_path') else None
+    if lv is not None:
+        out_cols.insert(lv + 1, 'level_raw')
+    out = []
+    for r in rows:
+        r = ['' if v is None else v for v in r]
+        row = []
+        for i, (c, v) in enumerate(zip(cols, r)):
+            if c in INT_COLS or (c.endswith('_id') and c != 'source_id' and str(v).replace('.0', '').isdigit()):
+                v = int_std(v)
+            elif c in DATE_COLS:
+                v = date_std(v)
+            elif c in NUM_COLS:
+                v = num_std(v)
+            elif c == 'language':
+                v = language_std(v)
+            elif i == lv:
+                row.append(level_std(v)); row.append(str(v)); continue
+            row.append(v)
+        out.append(row)
+    return out_cols, out
+
+
+def check_dir(d):
+    """Returns a list of (file, column, problem) for every typed column that is not in its stated form."""
+    bad = []
+    for f in sorted(Path(d).glob('*.csv')):
+        with open(f, newline='', encoding='utf-8') as fh:
+            rd = csv.DictReader(fh)
+            for n, r in enumerate(rd, 2):
+                for c, v in r.items():
+                    if c is None or v is None:
+                        continue
+                    try:
+                        if c in INT_COLS or (c == 'skill_id'):
+                            if v != '' and not re.fullmatch(r'-?\d+', v): raise ValueError('not a whole number')
+                        elif c in DATE_COLS:
+                            if v != '' and not re.fullmatch(r'\d{4}-\d\d-\d\d', v): raise ValueError('not YYYY-MM-DD')
+                        elif c in NUM_COLS:
+                            if v != '': float(v)
+                        elif c == 'language' and f.stem == 'stg_course':
+                            if v != '' and not re.fullmatch(r'[a-z]{2,3}', v): raise ValueError('not a language code')
+                        elif c == 'level' and f.stem in ('stg_course', 'fact_family_path'):
+                            if v not in LEVELS and not (f.stem == 'fact_family_path' and v == ''): raise ValueError('not on the level scale')
+                    except ValueError as e:
+                        bad.append((f.name, c, f'row {n}: {e}: {v!r}'))
+                        break
+    return bad
+
+
+if __name__ == '__main__':
+    d = Path(sys.argv[1] if len(sys.argv) > 1 else 'data/exports')
+    if '--fix' in sys.argv:
+        for f in sorted(d.glob('*.csv')):
+            with open(f, newline='', encoding='utf-8') as fh:
+                rd = csv.reader(fh); cols = next(rd); rows = list(rd)
+            if 'level_raw' in cols: continue
+            nc, nr = normalise(f.stem, cols, rows)
+            if nc != cols or nr != rows:
+                with open(f, 'w', newline='', encoding='utf-8') as fh:
+                    w = csv.writer(fh); w.writerow(nc); w.writerows(nr)
+                print('typed', f.name)
+    b = check_dir(d)
+    print('problems:', len(b))
+    for x in b[:20]: print(x)
+    sys.exit(1 if b else 0)

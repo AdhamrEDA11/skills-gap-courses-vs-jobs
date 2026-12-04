@@ -29,7 +29,7 @@ def rows(name):
 
 def numbers():
     fam = rows('mart_family_summary.csv')
-    jobs = sum(int(r['all_jobs']) for r in fam) if fam else 0
+    jobs = sum(int(r['jobs_all_sources']) for r in fam) if fam else 0
     courses = len(rows('stg_course.csv'))
     checks = rows('model_verification.csv')
     passed = sum(1 for r in checks if (r.get('result') or '').strip().lower() in ('pass', 'ok', 'true', '1'))

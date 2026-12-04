@@ -40,7 +40,7 @@ The reads and writes of each stage, with the tables it touches, are in `05_archi
 | Gap index | Demand share divided by the larger of supply share and 0.005 | `mart_skill_gap.gap_index` |
 | Family demand share | Postings in the family naming the skill, divided by postings in the family | `mart_family_skill_gap.demand_share` |
 | Thin coverage | 1 when fewer than 5 courses in all catalogs mention the skill | `mart_family_skill_gap.thin_coverage` |
-| Hiring volume | Postings per family in the unfiltered feeds only | `mart_family_summary.feed_jobs` |
+| Hiring volume | Postings per family in the unfiltered feeds only | `mart_family_summary.jobs_unfiltered_feed` |
 | New skills added | Skills a course teaches that the earlier courses in the path do not | `fact_family_path.new_skills` |
 
 Two choices inside those definitions matter and are deliberate. The gap index floors supply at 0.005 so a skill with no course at all does not divide by zero; the effect is that a zero-supply skill ranks at the top with a finite number rather than infinity. And hiring volume is read only from unfiltered feeds, because the family-targeted queries are stratified by construction.

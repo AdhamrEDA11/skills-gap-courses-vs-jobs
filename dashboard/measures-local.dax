@@ -1,0 +1,56 @@
+// LOCAL-RUN MEASURES. These read stg_job, fact_job_skill, skill_daily or the Date table, none of which is in the private sheet.
+// Add them only after loading those tables from a local run of pipeline/run.py. Run measures.dax first: these use [Total Jobs] and the core measures.
+// Job Rows must equal Total Jobs; the difference is the check that the two sources agree.
+
+// ---- 0 Model
+// Rows of stg_job that are current. Needs stg_job, which is not in the private sheet; it must equal Total Jobs
+Job Rows = CALCULATE(COUNTROWS(stg_job), stg_job[is_duplicate] = 0, stg_job[is_active] = 1)
+// Rows that repeat a posting already counted
+Duplicate Postings = CALCULATE(COUNTROWS(stg_job), stg_job[is_duplicate] = 1)
+// How much of the loaded postings repeat one already kept
+Duplicate Share = DIVIDE([Duplicate Postings], COUNTROWS(stg_job))
+// Distinct company, title and country keys among current postings
+Dedup Keys = CALCULATE(DISTINCTCOUNT(stg_job[dedup_key]), stg_job[is_duplicate] = 0, stg_job[is_active] = 1)
+// Current postings minus distinct keys, zero when gate G12 holds
+Dedup Check = [Job Rows] - [Dedup Keys]
+// ---- 3 Demand
+// Postings with an annual USD figure to average
+Salary Sample USD = CALCULATE(COUNTROWS(stg_job), stg_job[is_duplicate] = 0, stg_job[currency] = "USD", stg_job[salary_min] > 0)
+// Average bottom of the stated band, suppressed under ten postings
+Avg Min Salary USD = IF([Salary Sample USD] >= 10, CALCULATE(AVERAGE(stg_job[salary_min]), stg_job[currency] = "USD", stg_job[salary_min] > 0, stg_job[salary_period] IN {"annual", "yearly"}))
+// Average top of the stated band, suppressed under ten postings
+Avg Max Salary USD = IF([Salary Sample USD] >= 10, CALCULATE(AVERAGE(stg_job[salary_max]), stg_job[currency] = "USD", stg_job[salary_max] > 0, stg_job[salary_period] IN {"annual", "yearly"}))
+// Midpoint of the stated band
+Salary Mid USD = DIVIDE([Avg Min Salary USD] + [Avg Max Salary USD], 2)
+// The same midpoint with every filter cleared
+Salary Mid All USD = CALCULATE([Salary Mid USD], ALL(dim_skill), ALL(mart_family_summary))
+// What the skill pays above the sample average
+Skill Pay Premium = [Salary Mid USD] - [Salary Mid All USD]
+// How far senior pay sits above entry pay
+Senior to Entry = DIVIDE(CALCULATE([Salary Mid USD], stg_job[seniority] = "Senior"), CALCULATE([Salary Mid USD], stg_job[seniority] = "Entry-level"))
+// ---- 7 Health
+// Postings on the date axis, for trends
+Postings by Date = [Job Rows]
+// Daily snapshots behind the trend lines
+Runs Recorded = DISTINCTCOUNT(skill_daily[run_date])
+// Day over day move in the selected skill
+Skill Share Change = AVERAGE(skill_daily[demand_share]) - CALCULATE(AVERAGE(skill_daily[demand_share]), DATEADD('Date'[Date], -1, DAY))
+// Average postings on a day with any
+Postings per Day = DIVIDE([Job Rows], DISTINCTCOUNT(stg_job[posted_at]))
+// ---- 9 Time
+// Postings since the first of the selected month
+Postings This Month = CALCULATE([Job Rows], DATESMTD('Date'[Date]))
+// Postings in the month before the selected one
+Postings Last Month = CALCULATE([Job Rows], DATEADD('Date'[Date], -1, MONTH))
+// Whether this month is ahead of the month before
+Postings Month on Month = DIVIDE([Postings This Month] - [Postings Last Month], [Postings Last Month])
+// Postings since the first of the year
+Postings Year to Date = CALCULATE([Job Rows], DATESYTD('Date'[Date]))
+// Postings in the same month a year earlier
+Postings Same Month Last Year = CALCULATE([Job Rows], SAMEPERIODLASTYEAR('Date'[Date]))
+// Whether this month is ahead of the same month last year
+Postings Year on Year = DIVIDE([Postings This Month] - [Postings Same Month Last Year], [Postings Same Month Last Year])
+// How much of the flow lands on a Saturday or a Sunday
+Weekend Share = DIVIDE(CALCULATE([Job Rows], 'Date'[Is Weekend] = TRUE()), [Job Rows])
+// Age of the newest posting in the sample
+Days Since Last Posting = DATEDIFF(MAX(stg_job[posted_at]), TODAY(), DAY)

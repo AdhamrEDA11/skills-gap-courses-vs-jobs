@@ -110,7 +110,7 @@ return [{json:{ok: st.conclusion === 'success' ? 'yes' : 'no', conclusion: st.ti
      note='Which stages passed, failed or were skipped. Detects the same-day guard.')
 iff('Run succeeded?', '={{ $json.ok }}', 'yes', X+12*DX, 300)
 CSV = f"{API}/contents/data/exports"
-gh_get('Read exported totals', f"{CSV}/mart_skill_gap.csv", X+13*DX, 160, raw=True, note='First data row of mart_skill_gap.csv holds all_jobs and all_courses.')
+gh_get('Read exported totals', f"{CSV}/mart_skill_gap.csv", X+13*DX, 160, raw=True, note='First data row of mart_skill_gap.csv holds denominator_jobs and denominator_courses.')
 gh_get('Read model checks', f"{CSV}/model_verification.csv", X+14*DX, 160, raw=True, note='model_verification.csv, one row per check.')
 gh_get('Read source status', f"{CSV}/pipeline_run.csv", X+15*DX, 160, raw=True, note='pipeline_run.csv, one row per source.')
 code('Build the green message', """const stg = $('Read the stages').first().json;

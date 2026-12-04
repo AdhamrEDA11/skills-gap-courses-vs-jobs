@@ -7,21 +7,24 @@
 
 - [1. What this file is](#1-what-this-file-is)
 - [2. Before you run it](#2-before-you-run-it)
-- [3. The query that builds every measure](#3-the-query-that-builds-every-measure)
-- [4. The table named Measures](#4-the-table-named-measures)
-- [5. Measure reference](#5-measure-reference)
-- [6. Spot checks](#6-spot-checks)
-- [7. If a measure comes back blank](#7-if-a-measure-comes-back-blank)
+- [3. Rules that keep totals honest](#3-rules-that-keep-totals-honest)
+- [4. The query that builds every measure](#4-the-query-that-builds-every-measure)
+- [5. The table named Measures](#5-the-table-named-measures)
+- [6. Measure reference](#6-measure-reference)
+- [7. Spot checks](#7-spot-checks)
+- [8. If a measure comes back blank](#8-if-a-measure-comes-back-blank)
 
 <!-- /toc -->
 
 ## 1. What this file is
 
-One list of measures, written once and used three times: this document, the paste-ready `dashboard/measures.dax`, and the query in section 3. The list lives in `pipeline/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
+One list of measures, written once and used three times: this document, the paste-ready `dashboard/measures.dax`, and the query in section 4. The list lives in `pipeline/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
 
-There are 143 measures, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
+The main query holds the 149 measures that need only the 22 published tables; 24 more read job-level tables that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
 
-No measure contains a literal figure. Every number a measure returns comes from a column, from a threshold that the page states, or from another measure. That is what keeps the report honest when the pipeline reruns: nothing in the model is a number someone typed once.
+There are 149 measures in the main query, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
+
+No measure contains a literal figure except `[Gap Floor]`, the one stated parameter. Every other number comes from a column, from a threshold that the page states, or from another measure. That is what keeps the report honest when the pipeline reruns: nothing in the model is a number someone typed once.
 
 ## 2. Before you run it
 
@@ -31,7 +34,7 @@ The library reads these tables. Load them first, with the query name in the midd
 
 | Table | What it holds | Published |
 |---|---|---|
-| `Date` | the calendar, built in DAX below | built in the model |
+| `Date` | the calendar, built in DAX below | built in the model (local run only) |
 | `dim_skill` | the skill dictionary | yes, in `data/exports` |
 | `dim_source` | the source register | yes, in `data/exports` |
 | `stg_course` | catalogue items | yes, in `data/exports` |
@@ -53,28 +56,42 @@ The library reads these tables. Load them first, with the query name in the midd
 | `mart_job_mix` | source kind by employment type and work mode | yes, in `data/exports` |
 | `mart_source_region` | postings by source and region group | yes, in `data/exports` |
 | `mart_source_family` | postings by source and role family | yes, in `data/exports` |
+| `dim_role_family` | the role family list | yes, in `data/exports` |
+| `dim_region` | the region groups | yes, in `data/exports` |
+| `dim_employment_type` | employment type list | yes, in `data/exports` |
+| `dim_work_mode` | work mode list | yes, in `data/exports` |
 
 ### 2.2 Relationships
 
-| From | To | Cardinality | Cross filter |
-|---|---|---|---|
-| `dim_skill[skill_id]` | `fact_job_skill[skill_id]` | One to many | Single |
-| `dim_skill[skill_id]` | `fact_course_skill[skill_id]` | One to many | Single |
-| `stg_job[job_key]` | `fact_job_skill[job_key]` | One to many | Single |
-| `stg_course[course_key]` | `fact_course_skill[course_key]` | One to many | Single |
-| `dim_source[source]` | `stg_job[source]` | One to many | Single |
-| `dim_source[source]` | `stg_course[source]` | One to many | Single |
-| `Date[Date]` | `stg_job[posted_at]` | One to many | Single |
-| `Date[Date]` | `skill_daily[run_date]` | One to many | Single |
-| `dim_country[country_iso2]` | `stg_job[country_iso2]` | One to many | Single |
-| `dim_country[country_iso2]` | `mart_country_summary[country_iso2]` | One to many | Single |
-| `dim_country[country_iso2]` | `mart_country_skill_gap[country_iso2]` | One to many | Single |
-| `dim_country[country_iso2]` | `mart_country_reach[country_iso2]` | One to many | Single |
-| `dim_source[source]` | `mart_country_coverage[source]` | One to many | Single |
-| `dim_source[source]` | `mart_source_region[source]` | One to many | Single |
-| `dim_source[source]` | `mart_source_family[source]` | One to many | Single |
+The model of the private sheet has 22 tables and 23 relationships. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
 
-The older marts and the operations tables stay stand-alone. They are already aggregated, and a relationship would double every number that reads them. The new marts are the exception, and safely: each row of a country mart belongs to one country and each row of a source mart to one source, so a relationship on that key filters them and cannot multiply anything. `mart_job_mix` has no key to relate on and stays stand-alone. `job_country`, the bridge behind the reach table, is job level and not published: do not load it, and do not relate it, because two paths from `dim_country` to a posting would make Power BI switch one off. `mart_country_reach` already holds its counts.
+| From (unique key) | To | Cardinality | Cross filter |
+|---|---|---|---|
+| `dim_skill[skill_id]` | `mart_skill_gap[skill_id]` | One to one | Both |
+| `dim_skill[skill_id]` | `fact_course_skill[skill_id]` | One to many | Single |
+| `stg_course[course_key]` | `fact_course_skill[course_key]` | One to many | Single |
+| `dim_skill[skill_id]` | `mart_family_skill_gap[skill_id]` | One to many | Single |
+| `dim_skill[skill_id]` | `mart_country_skill_gap[skill_id]` | One to many | Single |
+| `dim_role_family[role_family]` | `mart_family_skill_gap[role_family]` | One to many | Single |
+| `dim_role_family[role_family]` | `mart_family_summary[role_family]` | One to one | Both |
+| `dim_role_family[role_family]` | `mart_source_family[role_family]` | One to many | Single |
+| `dim_role_family[role_family]` | `fact_family_path[role_family]` | One to many | Single |
+| `stg_course[course_key]` | `fact_family_path[course_key]` | One to many | Single |
+| `dim_source[source]` | `stg_course[source]` | One to many | Single |
+| `dim_source[source]` | `mart_source_family[source]` | One to many | Single |
+| `dim_source[source]` | `mart_source_region[source]` | One to many | Single |
+| `dim_source[source]` | `mart_country_coverage[source]` | One to many | Single |
+| `dim_source[source]` | `pipeline_run[source]` | One to one | Both |
+| `dim_source[source]` | `gate_results[source]` | One to many | Single |
+| `dim_region[region_group]` | `dim_country[region_group]` | One to many | Single |
+| `dim_region[region_group]` | `mart_source_region[region_group]` | One to many | Single |
+| `dim_country[country_iso2]` | `mart_country_summary[country_iso2]` | One to one | Both |
+| `dim_country[country_iso2]` | `mart_country_reach[country_iso2]` | One to one | Both |
+| `dim_country[country_iso2]` | `mart_country_skill_gap[country_iso2]` | One to many | Single |
+| `dim_employment_type[employment_type_std]` | `mart_job_mix[employment_type_std]` | One to many | Single |
+| `dim_work_mode[work_mode]` | `mart_job_mix[work_mode]` | One to many | Single |
+
+`gate_results` and `pipeline_run` both relate to `dim_source`. `pipeline_run[run_date]` is not related to a date table: no other fact has a date, so a date dimension would filter nothing. `mart_job_mix` relates to its two dimensions. `stg_job`, `fact_job_skill` and `job_country` are job level, not in the private sheet, and not part of this model; the measures that read them are in the folders marked as local-run measures and return blank without them.
 
 ### 2.3 The date table
 
@@ -124,11 +141,75 @@ Nine columns, and each one is used by a page:
 
 ### 2.4 What is not published
 
-`stg_job` and `fact_job_skill` carry posting text and are excluded from the repository by the job APIs' terms. Without a local run of `pipeline/run.py`, every measure that reads them returns blank. That is a missing table, not a broken measure: the checks in section 6 tell the two apart.
+`stg_job` and `fact_job_skill` carry posting text and are excluded from the repository by the job APIs' terms. Without a local run of `pipeline/run.py`, every measure that reads them returns blank. That is a missing table, not a broken measure: the checks in section 7 tell the two apart.
 
-## 3. The query that builds every measure
+## 3. Rules that keep totals honest
 
-### 3.1 Run it once
+### 3.1 One total
+
+`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, **21,626** on the 4 Dec 2026 run. Every other total either is this measure or is checked against it: `[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, local runs only) must equal it, and `pipeline/verify_model.py` fails the run when they do not. A card that shows a posting total must use `[Total Jobs]`; no visual sums a column of a skill table to get one.
+
+### 3.2 Columns that must never be summed
+
+A posting names several skills, so it sits in several skill rows. The skill tables count each skill separately, which makes the column right on a row and wrong as a total. The measures that read these columns (`[Skill Job Count]`, `[Family Skill Jobs]`, `[Country Skill Jobs]`) return blank unless exactly one skill is in context, so a total row shows nothing instead of a wrong number. `[Skill Mentions]` is the one place a sum is allowed, and it is named as mentions (skill and posting pairs), never as postings.
+
+| Column | Sum of its rows | The true total | Why it is wrong to add |
+|---|---|---|---|
+| `mart_skill_gap[jobs]` | 206,295 | 21,626 postings | one posting counts once for every skill it names (9.5 on average) |
+| `mart_family_skill_gap[jobs]` | 206,295 | 21,626 postings | same reason, inside each role family |
+| `mart_country_skill_gap[jobs]` | 175,397 | 18,786 placed postings | same reason, inside each country |
+| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,642 (market table) | 8,007 courses | one course teaches several skills; the table counts it once per skill (7,642 course and skill pairs) |
+| `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 3,914,306 | 21,626 | a constant repeated on every row (181 rows) |
+| `family_jobs`, `country_jobs` | repeated per skill | the family or country total | a constant repeated on every skill row of that family or country |
+| `mart_country_reach[listed_jobs]` | 12,640 | n/a | a posting that lists several countries is counted in each |
+| every `*_share`, `demand_share`, `supply_share`, `gap_index` | n/a | n/a | rates: neither the sum nor the average of rows is a rate of the whole |
+
+The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,007). `fact_course_skill` has 7,642 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,623, the courses that teach at least one tracked skill (`[Courses Teaching a Skill]`).
+
+### 3.3 Denominators are in the names
+
+| Column or measure | Denominator | Value |
+|---|---|---|
+| `mart_skill_gap[demand_share]`, `[Demand Share]` | all current postings | 21,626 |
+| `mart_country_summary[share_of_all_jobs]`, `[Country Share of All Jobs]` | all current postings | 21,626 |
+| `mart_country_summary[share_of_placed_jobs]`, `[Country Share of Placed Jobs]` | postings placed in one country | 18,786 |
+| `mart_family_summary[share_of_unfiltered_feed]`, `[Family Share of Feed]` | postings from unfiltered feeds | 19,675 |
+| `mart_family_summary[share_of_himalayas_feed]`, `[Family Share of Himalayas Feed]` | the Himalayas unfiltered feed | 1,168 |
+| `mart_family_skill_gap[demand_share]`, `[Family Demand Share]` | the family's postings | `[Total Jobs]` in that family |
+| `mart_skill_gap[supply_share]`, `[Supply Share]` | all courses | 8,007 |
+
+`jobs_all_sources` is the only family column that sums to the total (21,626). `jobs_unfiltered_feed` (19,675) is a subset, kept apart because the keyword sources would otherwise decide which family looks biggest. `[Total Jobs]` is the one canonical total; the other denominators are named and never mixed in one visual.
+
+### 3.4 The gap index and its 0.005 floor
+
+`gap_index = demand_share / max(supply_share, 0.005)`. The floor, `[Gap Floor]`, is 0.5% of the catalogue (40 courses). It does two things: a skill with no course would divide by zero, and a skill with one or two courses would otherwise score an enormous index from a tiny supply. Below the floor, every skill is treated as if 40 courses taught it. On this run 140 of 181 skills sit under the floor (37 have no course at all), so their index is demand share times 200 and the ranking among them follows demand alone. The index is a ratio of shares, not a count of anything: it has no unit and cannot be added.
+
+Where the index is shown:
+
+| Page | Column | Measure |
+|---|---|---|
+| Market, gap analysis | `mart_skill_gap[gap_index]` | `[Gap Index]` |
+| Role family pages | `mart_family_skill_gap[gap_index]` (the family's own demand share) | `[Family Gap Index]` |
+| Country pages | `mart_country_skill_gap[gap_index]` (the country's own demand share) | `[Country Gap Index]` |
+
+A family or country page never averages the skill-level index. The three tables use different demand shares, so an average would mix denominators; each measure reads one mart row and returns blank when more than one skill or group is in context.
+
+### 3.5 Column types in the exports
+
+Typed once at export (`pipeline/export_types.py`) and checked on the files: `skill_id` is a whole number everywhere; `run_date`, `collected_at` and `last_modified` are dates (`YYYY-MM-DD`; `last_modified` is the UTC calendar day); `duration_hours`, `rating`, `price_usd` and `popularity` are plain decimals with an empty cell for unknown; `language` is the two-letter code (`en-us` and `en` are both `en`). `stg_course[level]` is one scale and `level_raw` keeps the source label:
+
+| `level` | Source labels |
+|---|---|
+| Beginner | beginner, High School |
+| Intermediate | intermediate, Undergraduate |
+| Advanced | advanced, Graduate |
+| Not stated | blank, Non-Credit |
+
+A label that lists several rungs ("beginner, intermediate") takes the lowest, where the course starts.
+
+## 4. The query that builds every measure
+
+### 4.1 Run it once
 
 1. Open the report in Power BI Desktop and switch to **DAX query view** (View ribbon, or the DAX query view button next to the model view).
 2. Paste the query from 3.2 into a new query and press **Run**. It returns one row: every measure, every value, in the current filter context.
@@ -137,19 +218,22 @@ Nine columns, and each one is used by a page:
 
 `DEFINE MEASURE` is what makes this a build step rather than a copy and paste: the query is both the definition and the evaluation, so what you see on screen is exactly what the model receives.
 
-### 3.2 The query
+### 4.2 The query
 
 ```dax
 DEFINE
-    // 0 Model · Postings in the sample, duplicates removed
-    MEASURE 'Measures'[Jobs] =
-        CALCULATE(COUNTROWS(stg_job), stg_job[is_duplicate] = 0, stg_job[is_active] = 1)
-    // 0 Model · Rows that repeat a posting already counted
-    MEASURE 'Measures'[Duplicate Postings] =
-        CALCULATE(COUNTROWS(stg_job), stg_job[is_duplicate] = 1)
-    // 0 Model · Catalogue items loaded
+    // 0 Model · Current postings, duplicates removed: the one authoritative total. Follows the role family filter
+    MEASURE 'Measures'[Total Jobs] =
+        SUM(mart_family_summary[jobs_all_sources])
+    // 0 Model · Total Jobs with the role family filter removed: the denominator of every market-wide share
+    MEASURE 'Measures'[Market Jobs] =
+        CALCULATE([Total Jobs], REMOVEFILTERS(mart_family_summary), REMOVEFILTERS(dim_role_family))
+    // 0 Model · Lowest supply share the gap index divides by, so a skill with no course still gets a finite index
+    MEASURE 'Measures'[Gap Floor] =
+        0.005
+    // 0 Model · Distinct courses: count course_key in stg_course (one row per course). Never count fact_course_skill rows, which repeat a course once per skill
     MEASURE 'Measures'[Courses] =
-        COUNTROWS(stg_course)
+        DISTINCTCOUNT(stg_course[course_key])
     // 0 Model · Catalogue items with no price
     MEASURE 'Measures'[Free Courses] =
         CALCULATE(COUNTROWS(stg_course), stg_course[is_free] = 1)
@@ -167,10 +251,10 @@ DEFINE
         CALCULATE(DISTINCTCOUNT(dim_skill[skill]), dim_skill[is_soft_skill] = 1)
     // 0 Model · Role families with any posting
     MEASURE 'Measures'[Role Families] =
-        COUNTROWS(FILTER(mart_family_summary, mart_family_summary[all_jobs] > 0))
+        COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_all_sources] > 0))
     // 0 Model · Families with enough postings to compare
     MEASURE 'Measures'[Role Families Ranked] =
-        COUNTROWS(FILTER(mart_family_summary, mart_family_summary[feed_jobs] >= 30))
+        COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_unfiltered_feed] >= 30))
     // 0 Model · Sources in the register
     MEASURE 'Measures'[Sources] =
         DISTINCTCOUNT(dim_source[source])
@@ -180,120 +264,135 @@ DEFINE
     // 0 Model · Sources that supply catalogue items
     MEASURE 'Measures'[Course Sources] =
         CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = "course")
-    // 0 Model · How much of the loaded postings repeat one already kept
-    MEASURE 'Measures'[Duplicate Share] =
-        DIVIDE([Duplicate Postings], COUNTROWS(stg_job))
-    // 0 Model · Distinct company, title and country keys among current postings
-    MEASURE 'Measures'[Dedup Keys] =
-        CALCULATE(DISTINCTCOUNT(stg_job[dedup_key]), stg_job[is_duplicate] = 0, stg_job[is_active] = 1)
-    // 0 Model · Current postings minus distinct keys, zero when gate G12 holds
-    MEASURE 'Measures'[Dedup Check] =
-        [Jobs] - [Dedup Keys]
     // 0 Model · Rows in this library, a check that it loaded whole
     MEASURE 'Measures'[Measures In Model] =
         COUNTROWS(Measures)
     // 1 Market · Postings that arrived through the unfiltered feed
     MEASURE 'Measures'[Feed Jobs] =
-        SUM(mart_family_summary[feed_jobs])
-    // 1 Market · Postings no family claimed, as a share
-    MEASURE 'Measures'[Unclassified Share] =
-        DIVIDE(CALCULATE(SUM(mart_family_summary[feed_jobs]), mart_family_summary[role_family] = "Other / unclassified"), [Feed Jobs])
+        SUM(mart_family_summary[jobs_unfiltered_feed])
+    // 1 Market · Unclassified postings as a share of the unfiltered feed only (denominator: Feed Jobs)
+    MEASURE 'Measures'[Unclassified Share of Feed] =
+        DIVIDE(CALCULATE(SUM(mart_family_summary[jobs_unfiltered_feed]), mart_family_summary[role_family] = "Other / unclassified"), [Feed Jobs])
+    // 1 Market · Postings no role family claimed, as a share of all current postings (denominator: Market Jobs)
+    MEASURE 'Measures'[Unassigned Share] =
+        DIVIDE(CALCULATE([Total Jobs], mart_family_summary[role_family] = "Other / unclassified"), [Market Jobs])
     // 1 Market · Postings that state annual pay in USD
     MEASURE 'Measures'[Salary Stated Jobs] =
         SUM(mart_family_summary[usd_salary_jobs])
     // 1 Market · How much of the sample can speak about pay
     MEASURE 'Measures'[Salary Coverage %] =
-        DIVIDE([Salary Stated Jobs], [Jobs])
-    // 1 Market · Average skills named by one posting
+        DIVIDE([Salary Stated Jobs], [Total Jobs])
+    // 1 Market · Skill mentions per posting (a mention is one skill named by one posting)
     MEASURE 'Measures'[Skills per Posting] =
-        DIVIDE(CALCULATE(COUNTROWS(fact_job_skill), stg_job[is_duplicate] = 0), [Jobs])
+        DIVIDE([Skill Mentions], [Total Jobs])
     // 1 Market · Course and skill pairs the catalogue records
     MEASURE 'Measures'[Course-Skill Links] =
         COUNTROWS(fact_course_skill)
     // 1 Market · Average skills one course teaches
     MEASURE 'Measures'[Catalogue Depth] =
         DIVIDE([Course-Skill Links], [Courses])
-    // 1 Market · Postings behind the average tracked skill
+    // 1 Market · Skill mentions behind the average tracked skill
     MEASURE 'Measures'[Postings per Skill] =
-        DIVIDE([Jobs], [Skills Tracked])
+        DIVIDE([Skill Mentions], [Skills Tracked])
+    // 1 Market · Date of the latest pipeline run
+    MEASURE 'Measures'[Last Run Date] =
+        MAX(pipeline_run[run_date])
+    // 7 Health · Header chip text for the quality gates
+    MEASURE 'Measures'[Gates Passed Text] =
+        "Quality gates passed (" & [Gates Passed] & "/" & [Gates Run] & ")"
+    // 7 Health · Header chip text for the run date
+    MEASURE 'Measures'[Run Label] =
+        "RUN · " & UPPER(FORMAT([Last Run Date], "DD MMM YYYY"))
+    // 1 Market · Course catalogs that supplied items
+    MEASURE 'Measures'[Catalogs Collected] =
+        DISTINCTCOUNT(stg_course[source])
+    // 1 Market · Share of all courses one catalog holds (denominator: Courses)
+    MEASURE 'Measures'[Catalog Share] =
+        DIVIDE([Courses], CALCULATE([Courses], REMOVEFILTERS(stg_course[source]), REMOVEFILTERS(dim_source)))
+    // 1 Market · Share of all current postings one source supplies (denominator: Market Jobs)
+    MEASURE 'Measures'[Source Share of Jobs] =
+        DIVIDE([Source Region Jobs], [Market Jobs])
+    // 1 Market · Share of all current postings the two largest sources supply together
+    MEASURE 'Measures'[Top Two Sources Share] =
+        SUMX(TOPN(2, VALUES(dim_source[source]), [Source Region Jobs], DESC), [Source Share of Jobs])
+    // 1 Market · Share of all current postings the largest source supplies (denominator: Market Jobs)
+    MEASURE 'Measures'[Top Source Share] =
+        DIVIDE(MAXX(VALUES(dim_source[source]), [Source Region Jobs]), [Market Jobs])
+    // 1 Market · Share of all courses the largest catalog holds (denominator: Courses)
+    MEASURE 'Measures'[Top Catalog Share] =
+        DIVIDE(MAXX(VALUES(stg_course[source]), [Courses]), CALCULATE([Courses], REMOVEFILTERS(stg_course[source]), REMOVEFILTERS(dim_source)))
+    // 1 Market · Postings with no annual USD pay stated
+    MEASURE 'Measures'[Salary Not Stated Jobs] =
+        [Total Jobs] - [Salary Stated Jobs]
+    // 1 Market · Postings with no annual USD pay stated, as a share of all current postings
+    MEASURE 'Measures'[Salary Not Stated Share] =
+        1 - [Salary Coverage %]
     // 2 Families · Postings in the selected family, unfiltered feed
-    MEASURE 'Measures'[Family Jobs] =
-        SUM(mart_family_summary[feed_jobs])
+    MEASURE 'Measures'[Family Feed Jobs] =
+        SUM(mart_family_summary[jobs_unfiltered_feed])
     // 2 Families · Postings in the family including targeted queries
-    MEASURE 'Measures'[Family All Jobs] =
-        SUM(mart_family_summary[all_jobs])
+    MEASURE 'Measures'[Family Jobs] =
+        SUM(mart_family_summary[jobs_all_sources])
     // 2 Families · Share of the unfiltered feed the family holds
-    MEASURE 'Measures'[Family Share] =
-        DIVIDE([Family Jobs], CALCULATE([Family Jobs], ALL(mart_family_summary[role_family])))
+    MEASURE 'Measures'[Family Share of Feed] =
+        DIVIDE([Family Feed Jobs], CALCULATE([Family Feed Jobs], ALL(mart_family_summary[role_family])))
     // 2 Families · How much targeted queries add to a family
     MEASURE 'Measures'[Targeted Inflation %] =
-        DIVIDE([Family All Jobs] - [Family Jobs], [Family All Jobs])
+        DIVIDE([Family Jobs] - [Family Feed Jobs], [Family Jobs])
     // 2 Families · The family as one board sees it
-    MEASURE 'Measures'[Himalayas Jobs] =
-        SUM(mart_family_summary[himalayas_feed_jobs])
+    MEASURE 'Measures'[Family Himalayas Feed Jobs] =
+        SUM(mart_family_summary[jobs_himalayas_feed])
     // 2 Families · The family as a share of that one board
-    MEASURE 'Measures'[Himalayas Share] =
-        DIVIDE([Himalayas Jobs], CALCULATE([Himalayas Jobs], ALL(mart_family_summary[role_family])))
+    MEASURE 'Measures'[Family Share of Himalayas Feed] =
+        DIVIDE([Family Himalayas Feed Jobs], CALCULATE([Family Himalayas Feed Jobs], ALL(mart_family_summary[role_family])))
     // 2 Families · Points between the two feeds for the same family
     MEASURE 'Measures'[Family Share Gap] =
-        ([Family Share] - [Himalayas Share]) * 100
+        ([Family Share of Feed] - [Family Share of Himalayas Feed]) * 100
     // 2 Families · Where the family sits by postings
     MEASURE 'Measures'[Family Rank] =
-        RANKX(ALL(mart_family_summary[role_family]), [Family Jobs], , DESC, DENSE)
+        RANKX(ALL(mart_family_summary[role_family]), [Family Feed Jobs], , DESC, DENSE)
     // 2 Families · Skills the family asks for
     MEASURE 'Measures'[Family Skills] =
         DISTINCTCOUNT(mart_family_skill_gap[skill])
-    // 2 Families · Average share a skill holds inside the family
+    // 2 Families · Family postings that name the skill. Blank unless one skill is in context (counts across skills cannot be added)
+    MEASURE 'Measures'[Family Skill Jobs] =
+        IF(HASONEVALUE(mart_family_skill_gap[skill_id]), SUM(mart_family_skill_gap[jobs]))
+    // 2 Families · Share of the family's postings that name the skill (denominator is the family's Total Jobs)
     MEASURE 'Measures'[Family Demand Share] =
-        AVERAGE(mart_family_skill_gap[demand_share])
+        DIVIDE([Family Skill Jobs], [Total Jobs])
+    // 2 Families · Gap index of one skill inside one family, read from mart_family_skill_gap. Never an average of the skill-level index
+    MEASURE 'Measures'[Family Gap Index] =
+        IF(HASONEVALUE(mart_family_skill_gap[skill_id]) && HASONEVALUE(mart_family_skill_gap[role_family]), MAX(mart_family_skill_gap[gap_index]))
     // 2 Families · The skill the family asks for most
     MEASURE 'Measures'[Family Top Skill] =
         CONCATENATEX(TOPN(1, VALUES(mart_family_skill_gap[skill]), [Family Demand Share], DESC), mart_family_skill_gap[skill], ", ")
     // 2 Families · The family with the most unfiltered postings
     MEASURE 'Measures'[Largest Family] =
-        CONCATENATEX(TOPN(1, VALUES(mart_family_summary[role_family]), [Family Jobs], DESC), mart_family_summary[role_family], ", ")
-    // 3 Demand · Postings that name the skill
+        CONCATENATEX(TOPN(1, VALUES(mart_family_summary[role_family]), [Family Feed Jobs], DESC), mart_family_summary[role_family], ", ")
+    // 3 Demand · Postings that name the skill. Blank unless exactly one skill is in context, because a posting names many skills and the counts cannot be added
     MEASURE 'Measures'[Skill Job Count] =
-        CALCULATE(DISTINCTCOUNT(fact_job_skill[job_key]), stg_job[is_duplicate] = 0)
-    // 3 Demand · Share of postings that name the skill
+        IF(HASONEVALUE(mart_skill_gap[skill_id]), SUM(mart_skill_gap[jobs]))
+    // 3 Demand · Skill and posting pairs. This is a count of mentions, never of postings
+    MEASURE 'Measures'[Skill Mentions] =
+        SUMX(VALUES(dim_skill[skill_id]), [Skill Job Count])
+    // 3 Demand · Share of all postings that name the skill (denominator is Market Jobs)
     MEASURE 'Measures'[Demand Share] =
-        DIVIDE([Skill Job Count], [Jobs])
+        DIVIDE([Skill Job Count], [Market Jobs])
     // 3 Demand · Where the skill sits by postings
     MEASURE 'Measures'[Demand Rank] =
         RANKX(ALL(dim_skill[skill]), [Skill Job Count], , DESC, DENSE)
     // 3 Demand · Skills with enough postings to rank
     MEASURE 'Measures'[Skills Ranked] =
         COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30))
-    // 3 Demand · Postings that name a soft skill
+    // 3 Demand · Mentions of soft skills (pairs, not postings)
     MEASURE 'Measures'[Soft Skill Mentions] =
-        CALCULATE([Skill Job Count], dim_skill[is_soft_skill] = 1)
+        SUMX(VALUES(dim_skill[skill_id]), CALCULATE([Skill Job Count], dim_skill[is_soft_skill] = 1))
     // 3 Demand · Soft skills as a share of every skill mention
     MEASURE 'Measures'[Soft Skill Share] =
-        DIVIDE([Soft Skill Mentions], CALCULATE([Skill Job Count], ALL(dim_skill)))
+        DIVIDE([Soft Skill Mentions], CALCULATE([Skill Mentions], ALL(dim_skill)))
     // 3 Demand · The most asked skill in the current filter
     MEASURE 'Measures'[Top Skill] =
         CONCATENATEX(TOPN(1, VALUES(dim_skill[skill]), [Skill Job Count], DESC), dim_skill[skill], ", ")
-    // 3 Demand · Postings with an annual USD figure to average
-    MEASURE 'Measures'[Salary Sample USD] =
-        CALCULATE(COUNTROWS(stg_job), stg_job[is_duplicate] = 0, stg_job[currency] = "USD", stg_job[salary_min] > 0)
-    // 3 Demand · Average bottom of the stated band, suppressed under ten postings
-    MEASURE 'Measures'[Avg Min Salary USD] =
-        IF([Salary Sample USD] >= 10, CALCULATE(AVERAGE(stg_job[salary_min]), stg_job[currency] = "USD", stg_job[salary_min] > 0, stg_job[salary_period] IN {"annual", "yearly"}))
-    // 3 Demand · Average top of the stated band, suppressed under ten postings
-    MEASURE 'Measures'[Avg Max Salary USD] =
-        IF([Salary Sample USD] >= 10, CALCULATE(AVERAGE(stg_job[salary_max]), stg_job[currency] = "USD", stg_job[salary_max] > 0, stg_job[salary_period] IN {"annual", "yearly"}))
-    // 3 Demand · Midpoint of the stated band
-    MEASURE 'Measures'[Salary Mid USD] =
-        DIVIDE([Avg Min Salary USD] + [Avg Max Salary USD], 2)
-    // 3 Demand · The same midpoint with every filter cleared
-    MEASURE 'Measures'[Salary Mid All USD] =
-        CALCULATE([Salary Mid USD], ALL(dim_skill), ALL(mart_family_summary))
-    // 3 Demand · What the skill pays above the sample average
-    MEASURE 'Measures'[Skill Pay Premium] =
-        [Salary Mid USD] - [Salary Mid All USD]
-    // 3 Demand · How far senior pay sits above entry pay
-    MEASURE 'Measures'[Senior to Entry] =
-        DIVIDE(CALCULATE([Salary Mid USD], stg_job[seniority] = "Senior"), CALCULATE([Salary Mid USD], stg_job[seniority] = "Entry-level"))
     // 4 Supply · Courses that teach the skill
     MEASURE 'Measures'[Skill Course Count] =
         DISTINCTCOUNT(fact_course_skill[course_key])
@@ -315,9 +414,9 @@ DEFINE
     // 4 Supply · How much of the catalogue ends in a certificate
     MEASURE 'Measures'[Certificate Share] =
         DIVIDE(CALCULATE(COUNTROWS(stg_course), stg_course[certificate] = "Certificate of Completion"), [Courses])
-    // 4 Supply · Items that state a beginner level
+    // 4 Supply · Courses on the Beginner rung of the level scale
     MEASURE 'Measures'[Beginner Share] =
-        DIVIDE(CALCULATE(COUNTROWS(stg_course), CONTAINSSTRING(stg_course[level], "beginner")), [Courses])
+        DIVIDE(CALCULATE(COUNTROWS(stg_course), stg_course[level] = "Beginner"), [Courses])
     // 4 Supply · How much of the catalogue one provider holds
     MEASURE 'Measures'[Provider Share] =
         DIVIDE([Courses], CALCULATE([Courses], ALL(stg_course[provider])))
@@ -333,9 +432,9 @@ DEFINE
     // 4 Supply · Items touched in the last year
     MEASURE 'Measures'[Courses Updated Recently] =
         CALCULATE(COUNTROWS(stg_course), stg_course[last_modified] >= TODAY() - 365)
-    // 5 Gap · Demand against supply for one skill, floored so zero supply still ranks
+    // 5 Gap · Market-wide gap for one skill: demand share over supply share, with supply floored at Gap Floor. Matches mart_skill_gap[gap_index]
     MEASURE 'Measures'[Gap Index] =
-        DIVIDE([Demand Share], MAX([Supply Share], 0.005))
+        DIVIDE([Demand Share], MAX([Supply Share], [Gap Floor]))
     // 5 Gap · Which corner of the scatter the skill sits in
     MEASURE 'Measures'[Gap Quadrant] =
         SWITCH(TRUE(), [Demand Share] >= 0.05 && [Supply Share] < 0.01, "High demand, low supply", [Demand Share] >= 0.05, "High demand, well supplied", [Supply Share] >= 0.05, "Low demand, oversupplied", "Low demand, low supply")
@@ -345,6 +444,21 @@ DEFINE
     // 5 Gap · Skills asked for often and taught by nothing
     MEASURE 'Measures'[Uncovered Skills] =
         COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Skill Course Count] = 0))
+    // 5 Gap · The ranked skill with the most postings and no course
+    MEASURE 'Measures'[Top Uncovered Skill] =
+        CONCATENATEX(TOPN(1, FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Skill Course Count] = 0), [Skill Job Count], DESC), dim_skill[skill], ", ")
+    // 5 Gap · Ranked skills whose share of courses is bigger than their share of postings
+    MEASURE 'Measures'[Over-Represented Skills] =
+        COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Supply Share] > [Demand Share]))
+    // 5 Gap · Plain word for the gap index: No mentions, High above 15, Medium above 8, else Low
+    MEASURE 'Measures'[Gap Signal] =
+        SWITCH(TRUE(), [Skill Course Count] = 0, "No mentions", [Gap Index] > 15, "High", [Gap Index] > 8, "Medium", "Low")
+    // 5 Gap · Fill colour for the gap signal cell
+    MEASURE 'Measures'[Gap Signal Colour] =
+        SWITCH([Gap Signal], "High", "#E6EFFD", "Medium", "#FFF4DC", "Low", "#EDF2FA", "#FFFFFF")
+    // 5 Gap · 1 when the skill has a bigger share of courses than of postings
+    MEASURE 'Measures'[Over-Represented Flag] =
+        IF([Supply Share] > [Demand Share], 1, 0)
     // 5 Gap · How much of the sample the uncovered skills touch
     MEASURE 'Measures'[Uncovered Demand Share] =
         SUMX(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Skill Course Count] = 0), [Demand Share])
@@ -396,9 +510,6 @@ DEFINE
     // 6 Paths · How long one course in the path runs
     MEASURE 'Measures'[Hours per Step] =
         DIVIDE([Path Hours], [Path Steps])
-    // 7 Health · Postings on the date axis, for trends
-    MEASURE 'Measures'[Postings by Date] =
-        [Jobs]
     // 7 Health · Share of quality checks that passed
     MEASURE 'Measures'[Gate Pass Rate] =
         DIVIDE([Gates Passed], [Gates Run])
@@ -411,9 +522,12 @@ DEFINE
     // 7 Health · Sources that returned rows this run
     MEASURE 'Measures'[Sources Reporting] =
         COUNTROWS(pipeline_run)
-    // 7 Health · Sources that failed and said so
+    // 7 Health · Sources whose pull status is error
     MEASURE 'Measures'[Sources In Error] =
-        COUNTROWS(FILTER(pipeline_run, NOT CONTAINSSTRING(pipeline_run[status], "ok")))
+        COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], "error")))
+    // 7 Health · Sources cut off part way (status partial:NNN); their rows are real but fewer
+    MEASURE 'Measures'[Sources Partial] =
+        COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], "partial")))
     // 7 Health · Rows kept after cleaning
     MEASURE 'Measures'[Records Clean] =
         SUM(pipeline_run[records_clean])
@@ -429,16 +543,7 @@ DEFINE
     // 7 Health · One word on whether to trust the numbers
     MEASURE 'Measures'[Freshness Flag] =
         SWITCH(TRUE(), [Hours Since Last Pull] > 72, "Stale", [Hours Since Last Pull] > 36, "Check", "Fresh")
-    // 7 Health · Daily snapshots behind the trend lines
-    MEASURE 'Measures'[Runs Recorded] =
-        DISTINCTCOUNT(skill_daily[run_date])
-    // 7 Health · Day over day move in the selected skill
-    MEASURE 'Measures'[Skill Share Change] =
-        AVERAGE(skill_daily[demand_share]) - CALCULATE(AVERAGE(skill_daily[demand_share]), DATEADD('Date'[Date], -1, DAY))
-    // 7 Health · Average postings on a day with any
-    MEASURE 'Measures'[Postings per Day] =
-        DIVIDE([Jobs], DISTINCTCOUNT(stg_job[posted_at]))
-    // 8 Countries · Every current posting, placed or not
+    // 8 Countries · Every current posting, placed or not, from the coverage table. Equals Market Jobs (gate and model check)
     MEASURE 'Measures'[Coverage Jobs] =
         SUM(mart_country_coverage[jobs])
     // 8 Countries · Postings that resolve to exactly one country
@@ -447,12 +552,27 @@ DEFINE
     // 8 Countries · Postings no single country could be read from
     MEASURE 'Measures'[Unplaced Jobs] =
         CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[country_method] = "unresolved")
+    // 8 Countries · Postings that list several countries (cannot be placed in one)
+    MEASURE 'Measures'[Several Countries Jobs] =
+        CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[unresolved_reason] = "multiple_countries")
+    // 8 Countries · Unplaced postings that do not list several countries: a city, a region or no text
+    MEASURE 'Measures'[Not Placeable Jobs] =
+        [Unplaced Jobs] - [Several Countries Jobs]
+    // 8 Countries · Postings that list several countries, as a share of all current postings (denominator: Market Jobs)
+    MEASURE 'Measures'[Several Countries Share] =
+        DIVIDE([Several Countries Jobs], [Market Jobs])
+    // 8 Countries · Postings that cannot be placed and do not list several countries, as a share of all current postings
+    MEASURE 'Measures'[Not Placeable Share] =
+        DIVIDE([Not Placeable Jobs], [Market Jobs])
+    // 8 Countries · Postings whose location text the lookup does not recognise
+    MEASURE 'Measures'[Unrecognised Location Jobs] =
+        CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[unresolved_reason] = "unrecognised")
     // 8 Countries · How much of the sample the country map covers
     MEASURE 'Measures'[Placed Share] =
-        DIVIDE([Placed Jobs], [Coverage Jobs])
+        DIVIDE([Placed Jobs], [Market Jobs])
     // 8 Countries · How much of the sample the country map leaves out
     MEASURE 'Measures'[Unplaced Share] =
-        DIVIDE([Unplaced Jobs], [Coverage Jobs])
+        DIVIDE([Unplaced Jobs], [Market Jobs])
     // 8 Countries · Countries with at least one posting placed in them
     MEASURE 'Measures'[Countries Placed] =
         COUNTROWS(mart_country_summary)
@@ -460,11 +580,11 @@ DEFINE
     MEASURE 'Measures'[Country Jobs] =
         SUM(mart_country_summary[jobs])
     // 8 Countries · Share of placed postings the country holds
-    MEASURE 'Measures'[Country Share of Placed] =
+    MEASURE 'Measures'[Country Share of Placed Jobs] =
         DIVIDE([Country Jobs], CALCULATE([Country Jobs], ALL(mart_country_summary)))
     // 8 Countries · Share of all current postings the country holds
-    MEASURE 'Measures'[Country Share of Current] =
-        DIVIDE([Country Jobs], [Coverage Jobs])
+    MEASURE 'Measures'[Country Share of All Jobs] =
+        DIVIDE([Country Jobs], [Market Jobs])
     // 8 Countries · Placed postings whose text names the country
     MEASURE 'Measures'[Named Country Jobs] =
         SUM(mart_country_summary[named_jobs])
@@ -501,12 +621,15 @@ DEFINE
     // 8 Countries · Countries with enough postings for a skill comparison
     MEASURE 'Measures'[Countries Ranked] =
         DISTINCTCOUNT(mart_country_skill_gap[country])
-    // 8 Countries · Share of the country's postings that name the skill
+    // 8 Countries · Postings in the country that name the skill. Blank unless one skill is in context
+    MEASURE 'Measures'[Country Skill Jobs] =
+        IF(HASONEVALUE(mart_country_skill_gap[skill_id]), SUM(mart_country_skill_gap[jobs]))
+    // 8 Countries · Share of the country's placed postings that name the skill
     MEASURE 'Measures'[Country Skill Demand] =
-        DIVIDE(SUM(mart_country_skill_gap[jobs]), SUMX(VALUES(mart_country_skill_gap[country]), CALCULATE(MAX(mart_country_skill_gap[country_jobs]))))
-    // 8 Countries · Demand against global course supply for one skill in one country
+        DIVIDE([Country Skill Jobs], MAX(mart_country_skill_gap[country_jobs]))
+    // 8 Countries · Gap index of one skill in one country, read from mart_country_skill_gap. Never an average of the skill-level index
     MEASURE 'Measures'[Country Gap Index] =
-        AVERAGE(mart_country_skill_gap[gap_index])
+        IF(HASONEVALUE(mart_country_skill_gap[skill_id]) && HASONEVALUE(mart_country_skill_gap[country_iso2]), MAX(mart_country_skill_gap[gap_index]))
     // 8 Countries · Country gap weighted by how often the skill is asked for there
     MEASURE 'Measures'[Country Priority Score] =
         [Country Skill Demand] * [Country Gap Index]
@@ -546,90 +669,75 @@ DEFINE
     // 8 Countries · Share of a source's postings in the role family
     MEASURE 'Measures'[Source Family Share] =
         DIVIDE([Source Family Jobs], CALCULATE([Source Family Jobs], ALL(mart_source_family[role_family])))
-    // 9 Time · Postings since the first of the selected month
-    MEASURE 'Measures'[Postings This Month] =
-        CALCULATE([Jobs], DATESMTD('Date'[Date]))
-    // 9 Time · Postings in the month before the selected one
-    MEASURE 'Measures'[Postings Last Month] =
-        CALCULATE([Jobs], DATEADD('Date'[Date], -1, MONTH))
-    // 9 Time · Whether this month is ahead of the month before
-    MEASURE 'Measures'[Postings Month on Month] =
-        DIVIDE([Postings This Month] - [Postings Last Month], [Postings Last Month])
-    // 9 Time · Postings since the first of the year
-    MEASURE 'Measures'[Postings Year to Date] =
-        CALCULATE([Jobs], DATESYTD('Date'[Date]))
-    // 9 Time · Postings in the same month a year earlier
-    MEASURE 'Measures'[Postings Same Month Last Year] =
-        CALCULATE([Jobs], SAMEPERIODLASTYEAR('Date'[Date]))
-    // 9 Time · Whether this month is ahead of the same month last year
-    MEASURE 'Measures'[Postings Year on Year] =
-        DIVIDE([Postings This Month] - [Postings Same Month Last Year], [Postings Same Month Last Year])
-    // 9 Time · How much of the flow lands on a Saturday or a Sunday
-    MEASURE 'Measures'[Weekend Share] =
-        DIVIDE(CALCULATE([Jobs], 'Date'[Is Weekend] = TRUE()), [Jobs])
-    // 9 Time · Age of the newest posting in the sample
-    MEASURE 'Measures'[Days Since Last Posting] =
-        DATEDIFF(MAX(stg_job[posted_at]), TODAY(), DAY)
 EVALUATE
 ROW(
-    "Jobs", [Jobs], "Duplicate Postings", [Duplicate Postings], "Courses", [Courses],
-    "Free Courses", [Free Courses], "Free Share", [Free Share], "Skills Tracked",
-    [Skills Tracked], "Skill Families", [Skill Families], "Soft Skills", [Soft Skills],
-    "Role Families", [Role Families], "Role Families Ranked", [Role Families Ranked],
-    "Sources", [Sources], "Job Sources", [Job Sources], "Course Sources", [Course Sources],
-    "Duplicate Share", [Duplicate Share], "Dedup Keys", [Dedup Keys], "Dedup Check",
-    [Dedup Check], "Measures In Model", [Measures In Model], "Feed Jobs", [Feed Jobs],
-    "Unclassified Share", [Unclassified Share], "Salary Stated Jobs", [Salary Stated Jobs],
+    "Total Jobs", [Total Jobs], "Market Jobs", [Market Jobs], "Gap Floor", [Gap Floor],
+    "Courses", [Courses], "Free Courses", [Free Courses], "Free Share", [Free Share],
+    "Skills Tracked", [Skills Tracked], "Skill Families", [Skill Families], "Soft Skills",
+    [Soft Skills], "Role Families", [Role Families], "Role Families Ranked",
+    [Role Families Ranked], "Sources", [Sources], "Job Sources", [Job Sources],
+    "Course Sources", [Course Sources], "Measures In Model", [Measures In Model], "Feed Jobs",
+    [Feed Jobs], "Unclassified Share of Feed", [Unclassified Share of Feed],
+    "Unassigned Share", [Unassigned Share], "Salary Stated Jobs", [Salary Stated Jobs],
     "Salary Coverage %", [Salary Coverage %], "Skills per Posting", [Skills per Posting],
     "Course-Skill Links", [Course-Skill Links], "Catalogue Depth", [Catalogue Depth],
-    "Postings per Skill", [Postings per Skill], "Family Jobs", [Family Jobs],
-    "Family All Jobs", [Family All Jobs], "Family Share", [Family Share],
-    "Targeted Inflation %", [Targeted Inflation %], "Himalayas Jobs", [Himalayas Jobs],
-    "Himalayas Share", [Himalayas Share], "Family Share Gap", [Family Share Gap],
-    "Family Rank", [Family Rank], "Family Skills", [Family Skills], "Family Demand Share",
-    [Family Demand Share], "Family Top Skill", [Family Top Skill], "Largest Family",
-    [Largest Family], "Skill Job Count", [Skill Job Count], "Demand Share", [Demand Share],
-    "Demand Rank", [Demand Rank], "Skills Ranked", [Skills Ranked], "Soft Skill Mentions",
-    [Soft Skill Mentions], "Soft Skill Share", [Soft Skill Share], "Top Skill", [Top Skill],
-    "Salary Sample USD", [Salary Sample USD], "Avg Min Salary USD", [Avg Min Salary USD],
-    "Avg Max Salary USD", [Avg Max Salary USD], "Salary Mid USD", [Salary Mid USD],
-    "Salary Mid All USD", [Salary Mid All USD], "Skill Pay Premium", [Skill Pay Premium],
-    "Senior to Entry", [Senior to Entry], "Skill Course Count", [Skill Course Count],
-    "Supply Share", [Supply Share], "Courses With Hours", [Courses With Hours],
-    "Hours Known %", [Hours Known %], "Avg Hours", [Avg Hours], "Median Hours", [Median Hours],
-    "Certificate Share", [Certificate Share], "Beginner Share", [Beginner Share],
-    "Provider Share", [Provider Share], "Top Provider", [Top Provider],
+    "Postings per Skill", [Postings per Skill], "Last Run Date", [Last Run Date],
+    "Gates Passed Text", [Gates Passed Text], "Run Label", [Run Label], "Catalogs Collected",
+    [Catalogs Collected], "Catalog Share", [Catalog Share], "Source Share of Jobs",
+    [Source Share of Jobs], "Top Two Sources Share", [Top Two Sources Share],
+    "Top Source Share", [Top Source Share], "Top Catalog Share", [Top Catalog Share],
+    "Salary Not Stated Jobs", [Salary Not Stated Jobs], "Salary Not Stated Share",
+    [Salary Not Stated Share], "Family Feed Jobs", [Family Feed Jobs], "Family Jobs",
+    [Family Jobs], "Family Share of Feed", [Family Share of Feed], "Targeted Inflation %",
+    [Targeted Inflation %], "Family Himalayas Feed Jobs", [Family Himalayas Feed Jobs],
+    "Family Share of Himalayas Feed", [Family Share of Himalayas Feed], "Family Share Gap",
+    [Family Share Gap], "Family Rank", [Family Rank], "Family Skills", [Family Skills],
+    "Family Skill Jobs", [Family Skill Jobs], "Family Demand Share", [Family Demand Share],
+    "Family Gap Index", [Family Gap Index], "Family Top Skill", [Family Top Skill],
+    "Largest Family", [Largest Family], "Skill Job Count", [Skill Job Count], "Skill Mentions",
+    [Skill Mentions], "Demand Share", [Demand Share], "Demand Rank", [Demand Rank],
+    "Skills Ranked", [Skills Ranked], "Soft Skill Mentions", [Soft Skill Mentions],
+    "Soft Skill Share", [Soft Skill Share], "Top Skill", [Top Skill], "Skill Course Count",
+    [Skill Course Count], "Supply Share", [Supply Share], "Courses With Hours",
+    [Courses With Hours], "Hours Known %", [Hours Known %], "Avg Hours", [Avg Hours],
+    "Median Hours", [Median Hours], "Certificate Share", [Certificate Share], "Beginner Share",
+    [Beginner Share], "Provider Share", [Provider Share], "Top Provider", [Top Provider],
     "Courses Teaching a Skill", [Courses Teaching a Skill], "Courses Teaching Nothing",
     [Courses Teaching Nothing], "Courses Updated Recently", [Courses Updated Recently],
     "Gap Index", [Gap Index], "Gap Quadrant", [Gap Quadrant], "High Demand Low Supply",
-    [High Demand Low Supply], "Uncovered Skills", [Uncovered Skills], "Uncovered Demand Share",
-    [Uncovered Demand Share], "Oversupplied Skills", [Oversupplied Skills],
-    "Thin Coverage Skills", [Thin Coverage Skills], "Thin Coverage %", [Thin Coverage %],
-    "Taught But Not Asked", [Taught But Not Asked], "Median Gap Index", [Median Gap Index],
-    "Priority Score", [Priority Score], "Path Steps", [Path Steps], "Path Coverage %",
-    [Path Coverage %], "Path Hours", [Path Hours], "Path Missing Skills",
-    [Path Missing Skills], "Families With a Path", [Families With a Path], "Average Coverage",
-    [Average Coverage], "Average Path Hours", [Average Path Hours], "Best Covered Family",
-    [Best Covered Family], "Coverage Rank", [Coverage Rank], "Hours per Step",
-    [Hours per Step], "Postings by Date", [Postings by Date], "Gate Pass Rate",
+    [High Demand Low Supply], "Uncovered Skills", [Uncovered Skills], "Top Uncovered Skill",
+    [Top Uncovered Skill], "Over-Represented Skills", [Over-Represented Skills], "Gap Signal",
+    [Gap Signal], "Gap Signal Colour", [Gap Signal Colour], "Over-Represented Flag",
+    [Over-Represented Flag], "Uncovered Demand Share", [Uncovered Demand Share],
+    "Oversupplied Skills", [Oversupplied Skills], "Thin Coverage Skills",
+    [Thin Coverage Skills], "Thin Coverage %", [Thin Coverage %], "Taught But Not Asked",
+    [Taught But Not Asked], "Median Gap Index", [Median Gap Index], "Priority Score",
+    [Priority Score], "Path Steps", [Path Steps], "Path Coverage %", [Path Coverage %],
+    "Path Hours", [Path Hours], "Path Missing Skills", [Path Missing Skills],
+    "Families With a Path", [Families With a Path], "Average Coverage", [Average Coverage],
+    "Average Path Hours", [Average Path Hours], "Best Covered Family", [Best Covered Family],
+    "Coverage Rank", [Coverage Rank], "Hours per Step", [Hours per Step], "Gate Pass Rate",
     [Gate Pass Rate], "Gates Passed", [Gates Passed], "Gates Run", [Gates Run],
     "Sources Reporting", [Sources Reporting], "Sources In Error", [Sources In Error],
-    "Records Clean", [Records Clean], "Records Raw", [Records Raw], "Raw to Clean",
-    [Raw to Clean], "Hours Since Last Pull", [Hours Since Last Pull], "Freshness Flag",
-    [Freshness Flag], "Runs Recorded", [Runs Recorded], "Skill Share Change",
-    [Skill Share Change], "Postings per Day", [Postings per Day], "Coverage Jobs",
+    "Sources Partial", [Sources Partial], "Records Clean", [Records Clean], "Records Raw",
+    [Records Raw], "Raw to Clean", [Raw to Clean], "Hours Since Last Pull",
+    [Hours Since Last Pull], "Freshness Flag", [Freshness Flag], "Coverage Jobs",
     [Coverage Jobs], "Placed Jobs", [Placed Jobs], "Unplaced Jobs", [Unplaced Jobs],
-    "Placed Share", [Placed Share], "Unplaced Share", [Unplaced Share], "Countries Placed",
-    [Countries Placed], "Country Jobs", [Country Jobs], "Country Share of Placed",
-    [Country Share of Placed], "Country Share of Current", [Country Share of Current],
-    "Named Country Jobs", [Named Country Jobs], "Place Country Jobs", [Place Country Jobs],
-    "Named Country Share", [Named Country Share], "Top Country", [Top Country],
-    "Top Country Share", [Top Country Share], "Top Five Countries Share",
-    [Top Five Countries Share], "Single Country Jobs", [Single Country Jobs],
-    "Listed Country Jobs", [Listed Country Jobs], "Countries Reached", [Countries Reached],
-    "Countries Listed Only", [Countries Listed Only], "Listed Reach Ratio",
-    [Listed Reach Ratio], "Countries Ranked", [Countries Ranked], "Country Skill Demand",
-    [Country Skill Demand], "Country Gap Index", [Country Gap Index], "Country Priority Score",
+    "Several Countries Jobs", [Several Countries Jobs], "Not Placeable Jobs",
+    [Not Placeable Jobs], "Several Countries Share", [Several Countries Share],
+    "Not Placeable Share", [Not Placeable Share], "Unrecognised Location Jobs",
+    [Unrecognised Location Jobs], "Placed Share", [Placed Share], "Unplaced Share",
+    [Unplaced Share], "Countries Placed", [Countries Placed], "Country Jobs", [Country Jobs],
+    "Country Share of Placed Jobs", [Country Share of Placed Jobs],
+    "Country Share of All Jobs", [Country Share of All Jobs], "Named Country Jobs",
+    [Named Country Jobs], "Place Country Jobs", [Place Country Jobs], "Named Country Share",
+    [Named Country Share], "Top Country", [Top Country], "Top Country Share",
+    [Top Country Share], "Top Five Countries Share", [Top Five Countries Share],
+    "Single Country Jobs", [Single Country Jobs], "Listed Country Jobs", [Listed Country Jobs],
+    "Countries Reached", [Countries Reached], "Countries Listed Only", [Countries Listed Only],
+    "Listed Reach Ratio", [Listed Reach Ratio], "Countries Ranked", [Countries Ranked],
+    "Country Skill Jobs", [Country Skill Jobs], "Country Skill Demand", [Country Skill Demand],
+    "Country Gap Index", [Country Gap Index], "Country Priority Score",
     [Country Priority Score], "Country Top Gap Skill", [Country Top Gap Skill],
     "Country Thin Skills", [Country Thin Skills], "Board Jobs Remote", [Board Jobs Remote],
     "Board Jobs Company", [Board Jobs Company], "Work Mode Stated Share",
@@ -637,37 +745,32 @@ ROW(
     "Employment Stated Share", [Employment Stated Share], "Full Time Share of Stated",
     [Full Time Share of Stated], "Source Region Jobs", [Source Region Jobs],
     "Source Region Share", [Source Region Share], "Source Family Jobs", [Source Family Jobs],
-    "Source Family Share", [Source Family Share], "Postings This Month", [Postings This Month],
-    "Postings Last Month", [Postings Last Month], "Postings Month on Month",
-    [Postings Month on Month], "Postings Year to Date", [Postings Year to Date],
-    "Postings Same Month Last Year", [Postings Same Month Last Year], "Postings Year on Year",
-    [Postings Year on Year], "Weekend Share", [Weekend Share], "Days Since Last Posting",
-    [Days Since Last Posting]
+    "Source Family Share", [Source Family Share]
 )
 ```
 
-### 3.3 What you should see
+### 4.3 What you should see
 
-One row, one column per measure, in the order of section 5. A value or a blank in every cell. A blank means the current filter context has no rows for that measure, not that the measure is wrong: check it against the table it reads before you change anything.
+One row, one column per measure, in the order of section 6. A value or a blank in every cell. A blank means the current filter context has no rows for that measure, not that the measure is wrong: check it against the table it reads before you change anything.
 
-### 3.4 Without DAX query view
+### 4.4 Without DAX query view
 
 If your build of Power BI Desktop has no DAX query view, you have two other routes to the same model:
 
 - **DAX Studio**: connect to the file, open *Advanced > Define Measures*, paste the `DEFINE MEASURE` lines without the `EVALUATE` block, and execute. DAX Studio writes them to the model.
 - **By hand**: every line of `dashboard/measures.dax` is one complete measure, `Name = expression`. Paste one into the formula bar with the `Measures` table selected, press Enter, and repeat. Slower, and the only route that works in every version.
 
-## 4. The table named Measures
+## 5. The table named Measures
 
-### 4.1 Why a table, not just measures
+### 5.1 Why a table, not just measures
 
 Measures have to live on a table, and putting all of them on one named table buys three things: one place to look in the model, a table a reader can filter and search by what a measure answers, and a stable home that survives a refresh and a rename.
 
 The catalogue below is that table. It holds the name, the page it belongs to, its format and the question it answers. The expression itself lives in the model, where Power BI keeps it.
 
-### 4.2 The query
+### 5.2 The query
 
-Run it in DAX query view, then **Update model**. Rename the resulting table `Measures` if Power BI names it `Table`; the measures from section 3 attach to it either way.
+Run it in DAX query view, then **Update model**. Rename the resulting table `Measures` if Power BI names it `Table`; the measures from section 4 attach to it either way.
 
 ```dax
 EVALUATE
@@ -677,9 +780,10 @@ DATATABLE(
     "Format", STRING,
     "What it answers", STRING,
     {
-            { "Jobs", "0 Model", "#,##0", "Postings in the sample, duplicates removed" },
-            { "Duplicate Postings", "0 Model", "#,##0", "Rows that repeat a posting already counted" },
-            { "Courses", "0 Model", "#,##0", "Catalogue items loaded" },
+            { "Total Jobs", "0 Model", "#,##0", "Current postings, duplicates removed: the one authoritative total. Follows the role family filter" },
+            { "Market Jobs", "0 Model", "#,##0", "Total Jobs with the role family filter removed: the denominator of every market-wide share" },
+            { "Gap Floor", "0 Model", "0.0%", "Lowest supply share the gap index divides by, so a skill with no course still gets a finite index" },
+            { "Courses", "0 Model", "#,##0", "Distinct courses: count course_key in stg_course (one row per course). Never count fact_course_skill rows, which repeat a course once per skill" },
             { "Free Courses", "0 Model", "#,##0", "Catalogue items with no price" },
             { "Free Share", "0 Model", "0.0%", "How much of the catalogue is free" },
             { "Skills Tracked", "0 Model", "#,##0", "Distinct skills the dictionary holds" },
@@ -690,44 +794,49 @@ DATATABLE(
             { "Sources", "0 Model", "#,##0", "Sources in the register" },
             { "Job Sources", "0 Model", "#,##0", "Sources that supply postings" },
             { "Course Sources", "0 Model", "#,##0", "Sources that supply catalogue items" },
-            { "Duplicate Share", "0 Model", "0.0%", "How much of the loaded postings repeat one already kept" },
-            { "Dedup Keys", "0 Model", "#,##0", "Distinct company, title and country keys among current postings" },
-            { "Dedup Check", "0 Model", "#,##0", "Current postings minus distinct keys, zero when gate G12 holds" },
             { "Measures In Model", "0 Model", "#,##0", "Rows in this library, a check that it loaded whole" },
             { "Feed Jobs", "1 Market", "#,##0", "Postings that arrived through the unfiltered feed" },
-            { "Unclassified Share", "1 Market", "0.0%", "Postings no family claimed, as a share" },
+            { "Unclassified Share of Feed", "1 Market", "0.0%", "Unclassified postings as a share of the unfiltered feed only (denominator: Feed Jobs)" },
+            { "Unassigned Share", "1 Market", "0.0%", "Postings no role family claimed, as a share of all current postings (denominator: Market Jobs)" },
             { "Salary Stated Jobs", "1 Market", "#,##0", "Postings that state annual pay in USD" },
             { "Salary Coverage %", "1 Market", "0.0%", "How much of the sample can speak about pay" },
-            { "Skills per Posting", "1 Market", "0.0", "Average skills named by one posting" },
+            { "Skills per Posting", "1 Market", "0.0", "Skill mentions per posting (a mention is one skill named by one posting)" },
             { "Course-Skill Links", "1 Market", "#,##0", "Course and skill pairs the catalogue records" },
             { "Catalogue Depth", "1 Market", "0.0", "Average skills one course teaches" },
-            { "Postings per Skill", "1 Market", "#,##0", "Postings behind the average tracked skill" },
-            { "Family Jobs", "2 Families", "#,##0", "Postings in the selected family, unfiltered feed" },
-            { "Family All Jobs", "2 Families", "#,##0", "Postings in the family including targeted queries" },
-            { "Family Share", "2 Families", "0.0%", "Share of the unfiltered feed the family holds" },
+            { "Postings per Skill", "1 Market", "#,##0", "Skill mentions behind the average tracked skill" },
+            { "Last Run Date", "1 Market", "dd mmm yyyy", "Date of the latest pipeline run" },
+            { "Gates Passed Text", "7 Health", "", "Header chip text for the quality gates" },
+            { "Run Label", "7 Health", "", "Header chip text for the run date" },
+            { "Catalogs Collected", "1 Market", "#,##0", "Course catalogs that supplied items" },
+            { "Catalog Share", "1 Market", "0.0%", "Share of all courses one catalog holds (denominator: Courses)" },
+            { "Source Share of Jobs", "1 Market", "0.0%", "Share of all current postings one source supplies (denominator: Market Jobs)" },
+            { "Top Two Sources Share", "1 Market", "0.0%", "Share of all current postings the two largest sources supply together" },
+            { "Top Source Share", "1 Market", "0.0%", "Share of all current postings the largest source supplies (denominator: Market Jobs)" },
+            { "Top Catalog Share", "1 Market", "0.0%", "Share of all courses the largest catalog holds (denominator: Courses)" },
+            { "Salary Not Stated Jobs", "1 Market", "#,##0", "Postings with no annual USD pay stated" },
+            { "Salary Not Stated Share", "1 Market", "0.0%", "Postings with no annual USD pay stated, as a share of all current postings" },
+            { "Family Feed Jobs", "2 Families", "#,##0", "Postings in the selected family, unfiltered feed" },
+            { "Family Jobs", "2 Families", "#,##0", "Postings in the family including targeted queries" },
+            { "Family Share of Feed", "2 Families", "0.0%", "Share of the unfiltered feed the family holds" },
             { "Targeted Inflation %", "2 Families", "0.0%", "How much targeted queries add to a family" },
-            { "Himalayas Jobs", "2 Families", "#,##0", "The family as one board sees it" },
-            { "Himalayas Share", "2 Families", "0.0%", "The family as a share of that one board" },
+            { "Family Himalayas Feed Jobs", "2 Families", "#,##0", "The family as one board sees it" },
+            { "Family Share of Himalayas Feed", "2 Families", "0.0%", "The family as a share of that one board" },
             { "Family Share Gap", "2 Families", "+0.0;-0.0;0.0", "Points between the two feeds for the same family" },
             { "Family Rank", "2 Families", "#,##0", "Where the family sits by postings" },
             { "Family Skills", "2 Families", "#,##0", "Skills the family asks for" },
-            { "Family Demand Share", "2 Families", "0.0%", "Average share a skill holds inside the family" },
+            { "Family Skill Jobs", "2 Families", "#,##0", "Family postings that name the skill. Blank unless one skill is in context (counts across skills cannot be added)" },
+            { "Family Demand Share", "2 Families", "0.0%", "Share of the family's postings that name the skill (denominator is the family's Total Jobs)" },
+            { "Family Gap Index", "2 Families", "0.00", "Gap index of one skill inside one family, read from mart_family_skill_gap. Never an average of the skill-level index" },
             { "Family Top Skill", "2 Families", "", "The skill the family asks for most" },
             { "Largest Family", "2 Families", "", "The family with the most unfiltered postings" },
-            { "Skill Job Count", "3 Demand", "#,##0", "Postings that name the skill" },
-            { "Demand Share", "3 Demand", "0.0%", "Share of postings that name the skill" },
+            { "Skill Job Count", "3 Demand", "#,##0", "Postings that name the skill. Blank unless exactly one skill is in context, because a posting names many skills and the counts cannot be added" },
+            { "Skill Mentions", "3 Demand", "#,##0", "Skill and posting pairs. This is a count of mentions, never of postings" },
+            { "Demand Share", "3 Demand", "0.0%", "Share of all postings that name the skill (denominator is Market Jobs)" },
             { "Demand Rank", "3 Demand", "#,##0", "Where the skill sits by postings" },
             { "Skills Ranked", "3 Demand", "#,##0", "Skills with enough postings to rank" },
-            { "Soft Skill Mentions", "3 Demand", "#,##0", "Postings that name a soft skill" },
+            { "Soft Skill Mentions", "3 Demand", "#,##0", "Mentions of soft skills (pairs, not postings)" },
             { "Soft Skill Share", "3 Demand", "0.0%", "Soft skills as a share of every skill mention" },
             { "Top Skill", "3 Demand", "", "The most asked skill in the current filter" },
-            { "Salary Sample USD", "3 Demand", "#,##0", "Postings with an annual USD figure to average" },
-            { "Avg Min Salary USD", "3 Demand", "$#,##0", "Average bottom of the stated band, suppressed under ten postings" },
-            { "Avg Max Salary USD", "3 Demand", "$#,##0", "Average top of the stated band, suppressed under ten postings" },
-            { "Salary Mid USD", "3 Demand", "$#,##0", "Midpoint of the stated band" },
-            { "Salary Mid All USD", "3 Demand", "$#,##0", "The same midpoint with every filter cleared" },
-            { "Skill Pay Premium", "3 Demand", "$#,##0;-$#,##0", "What the skill pays above the sample average" },
-            { "Senior to Entry", "3 Demand", "0.0"x"", "How far senior pay sits above entry pay" },
             { "Skill Course Count", "4 Supply", "#,##0", "Courses that teach the skill" },
             { "Supply Share", "4 Supply", "0.0%", "Share of the catalogue that teaches the skill" },
             { "Courses With Hours", "4 Supply", "#,##0", "Catalogue items that state a length" },
@@ -735,16 +844,21 @@ DATATABLE(
             { "Avg Hours", "4 Supply", "0.0 "h"", "Average stated length" },
             { "Median Hours", "4 Supply", "0.0 "h"", "Typical stated length, resistant to long courses" },
             { "Certificate Share", "4 Supply", "0.0%", "How much of the catalogue ends in a certificate" },
-            { "Beginner Share", "4 Supply", "0.0%", "Items that state a beginner level" },
+            { "Beginner Share", "4 Supply", "0.0%", "Courses on the Beginner rung of the level scale" },
             { "Provider Share", "4 Supply", "0.0%", "How much of the catalogue one provider holds" },
             { "Top Provider", "4 Supply", "", "The provider holding the most items" },
             { "Courses Teaching a Skill", "4 Supply", "#,##0", "Items that name at least one tracked skill" },
             { "Courses Teaching Nothing", "4 Supply", "#,##0", "Items that name none of the tracked skills" },
             { "Courses Updated Recently", "4 Supply", "#,##0", "Items touched in the last year" },
-            { "Gap Index", "5 Gap", "0.00", "Demand against supply for one skill, floored so zero supply still ranks" },
+            { "Gap Index", "5 Gap", "0.00", "Market-wide gap for one skill: demand share over supply share, with supply floored at Gap Floor. Matches mart_skill_gap[gap_index]" },
             { "Gap Quadrant", "5 Gap", "", "Which corner of the scatter the skill sits in" },
             { "High Demand Low Supply", "5 Gap", "#,##0", "Skills in the quadrant that needs action" },
             { "Uncovered Skills", "5 Gap", "#,##0", "Skills asked for often and taught by nothing" },
+            { "Top Uncovered Skill", "5 Gap", "", "The ranked skill with the most postings and no course" },
+            { "Over-Represented Skills", "5 Gap", "#,##0", "Ranked skills whose share of courses is bigger than their share of postings" },
+            { "Gap Signal", "5 Gap", "", "Plain word for the gap index: No mentions, High above 15, Medium above 8, else Low" },
+            { "Gap Signal Colour", "5 Gap", "", "Fill colour for the gap signal cell" },
+            { "Over-Represented Flag", "5 Gap", "0", "1 when the skill has a bigger share of courses than of postings" },
             { "Uncovered Demand Share", "5 Gap", "0.0%", "How much of the sample the uncovered skills touch" },
             { "Oversupplied Skills", "5 Gap", "#,##0", "Skills taught far more than they are asked for" },
             { "Thin Coverage Skills", "5 Gap", "#,##0", "Family and skill pairs with almost no course" },
@@ -762,29 +876,31 @@ DATATABLE(
             { "Best Covered Family", "6 Paths", "", "The family the catalogue serves best" },
             { "Coverage Rank", "6 Paths", "#,##0", "Where the family sits by coverage" },
             { "Hours per Step", "6 Paths", "#,##0.0 "h"", "How long one course in the path runs" },
-            { "Postings by Date", "7 Health", "#,##0", "Postings on the date axis, for trends" },
             { "Gate Pass Rate", "7 Health", "0.0%", "Share of quality checks that passed" },
             { "Gates Passed", "7 Health", "#,##0", "Checks that passed in the latest run" },
             { "Gates Run", "7 Health", "#,##0", "Checks recorded in the latest run" },
             { "Sources Reporting", "7 Health", "#,##0", "Sources that returned rows this run" },
-            { "Sources In Error", "7 Health", "#,##0", "Sources that failed and said so" },
+            { "Sources In Error", "7 Health", "#,##0", "Sources whose pull status is error" },
+            { "Sources Partial", "7 Health", "#,##0", "Sources cut off part way (status partial:NNN); their rows are real but fewer" },
             { "Records Clean", "7 Health", "#,##0", "Rows kept after cleaning" },
             { "Records Raw", "7 Health", "#,##0", "Rows returned before cleaning" },
             { "Raw to Clean", "7 Health", "0.0%", "How much of what arrived survived cleaning" },
             { "Hours Since Last Pull", "7 Health", "#,##0 "h"", "Age of the newest pull" },
             { "Freshness Flag", "7 Health", "", "One word on whether to trust the numbers" },
-            { "Runs Recorded", "7 Health", "#,##0", "Daily snapshots behind the trend lines" },
-            { "Skill Share Change", "7 Health", "+0.0%;-0.0%;0.0%", "Day over day move in the selected skill" },
-            { "Postings per Day", "7 Health", "#,##0", "Average postings on a day with any" },
-            { "Coverage Jobs", "8 Countries", "#,##0", "Every current posting, placed or not" },
+            { "Coverage Jobs", "8 Countries", "#,##0", "Every current posting, placed or not, from the coverage table. Equals Market Jobs (gate and model check)" },
             { "Placed Jobs", "8 Countries", "#,##0", "Postings that resolve to exactly one country" },
             { "Unplaced Jobs", "8 Countries", "#,##0", "Postings no single country could be read from" },
+            { "Several Countries Jobs", "8 Countries", "#,##0", "Postings that list several countries (cannot be placed in one)" },
+            { "Not Placeable Jobs", "8 Countries", "#,##0", "Unplaced postings that do not list several countries: a city, a region or no text" },
+            { "Several Countries Share", "8 Countries", "0.0%", "Postings that list several countries, as a share of all current postings (denominator: Market Jobs)" },
+            { "Not Placeable Share", "8 Countries", "0.0%", "Postings that cannot be placed and do not list several countries, as a share of all current postings" },
+            { "Unrecognised Location Jobs", "8 Countries", "#,##0", "Postings whose location text the lookup does not recognise" },
             { "Placed Share", "8 Countries", "0.0%", "How much of the sample the country map covers" },
             { "Unplaced Share", "8 Countries", "0.0%", "How much of the sample the country map leaves out" },
             { "Countries Placed", "8 Countries", "#,##0", "Countries with at least one posting placed in them" },
             { "Country Jobs", "8 Countries", "#,##0", "Postings placed in the selected country" },
-            { "Country Share of Placed", "8 Countries", "0.0%", "Share of placed postings the country holds" },
-            { "Country Share of Current", "8 Countries", "0.0%", "Share of all current postings the country holds" },
+            { "Country Share of Placed Jobs", "8 Countries", "0.0%", "Share of placed postings the country holds" },
+            { "Country Share of All Jobs", "8 Countries", "0.0%", "Share of all current postings the country holds" },
             { "Named Country Jobs", "8 Countries", "#,##0", "Placed postings whose text names the country" },
             { "Place Country Jobs", "8 Countries", "#,##0", "Placed postings read from a known city or place" },
             { "Named Country Share", "8 Countries", "0.0%", "How much of the placement rests on a named country" },
@@ -797,8 +913,9 @@ DATATABLE(
             { "Countries Listed Only", "8 Countries", "#,##0", "Countries that appear only inside multi-country postings" },
             { "Listed Reach Ratio", "8 Countries", "0.0%", "How much of a country's reach comes from lists of countries" },
             { "Countries Ranked", "8 Countries", "#,##0", "Countries with enough postings for a skill comparison" },
-            { "Country Skill Demand", "8 Countries", "0.0%", "Share of the country's postings that name the skill" },
-            { "Country Gap Index", "8 Countries", "0.00", "Demand against global course supply for one skill in one country" },
+            { "Country Skill Jobs", "8 Countries", "#,##0", "Postings in the country that name the skill. Blank unless one skill is in context" },
+            { "Country Skill Demand", "8 Countries", "0.0%", "Share of the country's placed postings that name the skill" },
+            { "Country Gap Index", "8 Countries", "0.00", "Gap index of one skill in one country, read from mart_country_skill_gap. Never an average of the skill-level index" },
             { "Country Priority Score", "8 Countries", "0.00", "Country gap weighted by how often the skill is asked for there" },
             { "Country Top Gap Skill", "8 Countries", "", "The skill with the highest priority score in the selected country" },
             { "Country Thin Skills", "8 Countries", "#,##0", "Country and skill pairs that almost no course teaches" },
@@ -811,28 +928,20 @@ DATATABLE(
             { "Source Region Jobs", "8 Countries", "#,##0", "Postings by source and region group" },
             { "Source Region Share", "8 Countries", "0.0%", "Share of a source's postings in the region group" },
             { "Source Family Jobs", "8 Countries", "#,##0", "Postings by source and role family" },
-            { "Source Family Share", "8 Countries", "0.0%", "Share of a source's postings in the role family" },
-            { "Postings This Month", "9 Time", "#,##0", "Postings since the first of the selected month" },
-            { "Postings Last Month", "9 Time", "#,##0", "Postings in the month before the selected one" },
-            { "Postings Month on Month", "9 Time", "+0.0%;-0.0%;0.0%", "Whether this month is ahead of the month before" },
-            { "Postings Year to Date", "9 Time", "#,##0", "Postings since the first of the year" },
-            { "Postings Same Month Last Year", "9 Time", "#,##0", "Postings in the same month a year earlier" },
-            { "Postings Year on Year", "9 Time", "+0.0%;-0.0%;0.0%", "Whether this month is ahead of the same month last year" },
-            { "Weekend Share", "9 Time", "0.0%", "How much of the flow lands on a Saturday or a Sunday" },
-            { "Days Since Last Posting", "9 Time", "#,##0 "d"", "Age of the newest posting in the sample" }
+            { "Source Family Share", "8 Countries", "0.0%", "Share of a source's postings in the role family" }
     }
 )
 
 ```
 
-### 4.3 After it loads
+### 5.3 After it loads
 
 1. Rename the table to `Measures` and set the column widths so the four columns are readable.
 2. Sort `Page` by a small sort table, or by a numeric prefix column, so the folders read in page order.
 3. Hide the key column and set `Page` as the table's default group, so the model view groups by page.
 4. Add a table visual of the catalogue on a hidden help page: a reader who asks "what does this number mean" gets the answer from the model itself.
 
-## 5. Measure reference
+## 6. Measure reference
 
 Every measure, by folder. The purpose column is the same line the model carries, so the document and the model answer the same question in the same words.
 
@@ -840,9 +949,12 @@ Every measure, by folder. The purpose column is the same line the model carries,
 
 | Measure | Format | What it answers |
 |---|---|---|
-| `Jobs` | `#,##0` | Postings in the sample, duplicates removed |
-| `Duplicate Postings` | `#,##0` | Rows that repeat a posting already counted |
-| `Courses` | `#,##0` | Catalogue items loaded |
+| `Total Jobs` | `#,##0` | Current postings, duplicates removed: the one authoritative total. Follows the role family filter |
+| `Market Jobs` | `#,##0` | Total Jobs with the role family filter removed: the denominator of every market-wide share |
+| `Gap Floor` | `0.0%` | Lowest supply share the gap index divides by, so a skill with no course still gets a finite index |
+| `Job Rows` (local run) | `#,##0` | Rows of stg_job that are current. Needs stg_job, which is not in the private sheet; it must equal Total Jobs |
+| `Duplicate Postings` (local run) | `#,##0` | Rows that repeat a posting already counted |
+| `Courses` | `#,##0` | Distinct courses: count course_key in stg_course (one row per course). Never count fact_course_skill rows, which repeat a course once per skill |
 | `Free Courses` | `#,##0` | Catalogue items with no price |
 | `Free Share` | `0.0%` | How much of the catalogue is free |
 | `Skills Tracked` | `#,##0` | Distinct skills the dictionary holds |
@@ -853,9 +965,9 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Sources` | `#,##0` | Sources in the register |
 | `Job Sources` | `#,##0` | Sources that supply postings |
 | `Course Sources` | `#,##0` | Sources that supply catalogue items |
-| `Duplicate Share` | `0.0%` | How much of the loaded postings repeat one already kept |
-| `Dedup Keys` | `#,##0` | Distinct company, title and country keys among current postings |
-| `Dedup Check` | `#,##0` | Current postings minus distinct keys, zero when gate G12 holds |
+| `Duplicate Share` (local run) | `0.0%` | How much of the loaded postings repeat one already kept |
+| `Dedup Keys` (local run) | `#,##0` | Distinct company, title and country keys among current postings |
+| `Dedup Check` (local run) | `#,##0` | Current postings minus distinct keys, zero when gate G12 holds |
 | `Measures In Model` | `#,##0` | Rows in this library, a check that it loaded whole |
 
 ### 1 Market
@@ -863,28 +975,40 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | Measure | Format | What it answers |
 |---|---|---|
 | `Feed Jobs` | `#,##0` | Postings that arrived through the unfiltered feed |
-| `Unclassified Share` | `0.0%` | Postings no family claimed, as a share |
+| `Unclassified Share of Feed` | `0.0%` | Unclassified postings as a share of the unfiltered feed only (denominator: Feed Jobs) |
+| `Unassigned Share` | `0.0%` | Postings no role family claimed, as a share of all current postings (denominator: Market Jobs) |
 | `Salary Stated Jobs` | `#,##0` | Postings that state annual pay in USD |
 | `Salary Coverage %` | `0.0%` | How much of the sample can speak about pay |
-| `Skills per Posting` | `0.0` | Average skills named by one posting |
+| `Skills per Posting` | `0.0` | Skill mentions per posting (a mention is one skill named by one posting) |
 | `Course-Skill Links` | `#,##0` | Course and skill pairs the catalogue records |
 | `Catalogue Depth` | `0.0` | Average skills one course teaches |
-| `Postings per Skill` | `#,##0` | Postings behind the average tracked skill |
+| `Postings per Skill` | `#,##0` | Skill mentions behind the average tracked skill |
+| `Last Run Date` | `dd mmm yyyy` | Date of the latest pipeline run |
+| `Catalogs Collected` | `#,##0` | Course catalogs that supplied items |
+| `Catalog Share` | `0.0%` | Share of all courses one catalog holds (denominator: Courses) |
+| `Source Share of Jobs` | `0.0%` | Share of all current postings one source supplies (denominator: Market Jobs) |
+| `Top Two Sources Share` | `0.0%` | Share of all current postings the two largest sources supply together |
+| `Top Source Share` | `0.0%` | Share of all current postings the largest source supplies (denominator: Market Jobs) |
+| `Top Catalog Share` | `0.0%` | Share of all courses the largest catalog holds (denominator: Courses) |
+| `Salary Not Stated Jobs` | `#,##0` | Postings with no annual USD pay stated |
+| `Salary Not Stated Share` | `0.0%` | Postings with no annual USD pay stated, as a share of all current postings |
 
 ### 2 Families
 
 | Measure | Format | What it answers |
 |---|---|---|
-| `Family Jobs` | `#,##0` | Postings in the selected family, unfiltered feed |
-| `Family All Jobs` | `#,##0` | Postings in the family including targeted queries |
-| `Family Share` | `0.0%` | Share of the unfiltered feed the family holds |
+| `Family Feed Jobs` | `#,##0` | Postings in the selected family, unfiltered feed |
+| `Family Jobs` | `#,##0` | Postings in the family including targeted queries |
+| `Family Share of Feed` | `0.0%` | Share of the unfiltered feed the family holds |
 | `Targeted Inflation %` | `0.0%` | How much targeted queries add to a family |
-| `Himalayas Jobs` | `#,##0` | The family as one board sees it |
-| `Himalayas Share` | `0.0%` | The family as a share of that one board |
+| `Family Himalayas Feed Jobs` | `#,##0` | The family as one board sees it |
+| `Family Share of Himalayas Feed` | `0.0%` | The family as a share of that one board |
 | `Family Share Gap` | `+0.0;-0.0;0.0` | Points between the two feeds for the same family |
 | `Family Rank` | `#,##0` | Where the family sits by postings |
 | `Family Skills` | `#,##0` | Skills the family asks for |
-| `Family Demand Share` | `0.0%` | Average share a skill holds inside the family |
+| `Family Skill Jobs` | `#,##0` | Family postings that name the skill. Blank unless one skill is in context (counts across skills cannot be added) |
+| `Family Demand Share` | `0.0%` | Share of the family's postings that name the skill (denominator is the family's Total Jobs) |
+| `Family Gap Index` | `0.00` | Gap index of one skill inside one family, read from mart_family_skill_gap. Never an average of the skill-level index |
 | `Family Top Skill` | `text` | The skill the family asks for most |
 | `Largest Family` | `text` | The family with the most unfiltered postings |
 
@@ -892,20 +1016,21 @@ Every measure, by folder. The purpose column is the same line the model carries,
 
 | Measure | Format | What it answers |
 |---|---|---|
-| `Skill Job Count` | `#,##0` | Postings that name the skill |
-| `Demand Share` | `0.0%` | Share of postings that name the skill |
+| `Skill Job Count` | `#,##0` | Postings that name the skill. Blank unless exactly one skill is in context, because a posting names many skills and the counts cannot be added |
+| `Skill Mentions` | `#,##0` | Skill and posting pairs. This is a count of mentions, never of postings |
+| `Demand Share` | `0.0%` | Share of all postings that name the skill (denominator is Market Jobs) |
 | `Demand Rank` | `#,##0` | Where the skill sits by postings |
 | `Skills Ranked` | `#,##0` | Skills with enough postings to rank |
-| `Soft Skill Mentions` | `#,##0` | Postings that name a soft skill |
+| `Soft Skill Mentions` | `#,##0` | Mentions of soft skills (pairs, not postings) |
 | `Soft Skill Share` | `0.0%` | Soft skills as a share of every skill mention |
 | `Top Skill` | `text` | The most asked skill in the current filter |
-| `Salary Sample USD` | `#,##0` | Postings with an annual USD figure to average |
-| `Avg Min Salary USD` | `$#,##0` | Average bottom of the stated band, suppressed under ten postings |
-| `Avg Max Salary USD` | `$#,##0` | Average top of the stated band, suppressed under ten postings |
-| `Salary Mid USD` | `$#,##0` | Midpoint of the stated band |
-| `Salary Mid All USD` | `$#,##0` | The same midpoint with every filter cleared |
-| `Skill Pay Premium` | `$#,##0;-$#,##0` | What the skill pays above the sample average |
-| `Senior to Entry` | `0.0"x"` | How far senior pay sits above entry pay |
+| `Salary Sample USD` (local run) | `#,##0` | Postings with an annual USD figure to average |
+| `Avg Min Salary USD` (local run) | `$#,##0` | Average bottom of the stated band, suppressed under ten postings |
+| `Avg Max Salary USD` (local run) | `$#,##0` | Average top of the stated band, suppressed under ten postings |
+| `Salary Mid USD` (local run) | `$#,##0` | Midpoint of the stated band |
+| `Salary Mid All USD` (local run) | `$#,##0` | The same midpoint with every filter cleared |
+| `Skill Pay Premium` (local run) | `$#,##0;-$#,##0` | What the skill pays above the sample average |
+| `Senior to Entry` (local run) | `0.0"x"` | How far senior pay sits above entry pay |
 
 ### 4 Supply
 
@@ -918,7 +1043,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Avg Hours` | `0.0 "h"` | Average stated length |
 | `Median Hours` | `0.0 "h"` | Typical stated length, resistant to long courses |
 | `Certificate Share` | `0.0%` | How much of the catalogue ends in a certificate |
-| `Beginner Share` | `0.0%` | Items that state a beginner level |
+| `Beginner Share` | `0.0%` | Courses on the Beginner rung of the level scale |
 | `Provider Share` | `0.0%` | How much of the catalogue one provider holds |
 | `Top Provider` | `text` | The provider holding the most items |
 | `Courses Teaching a Skill` | `#,##0` | Items that name at least one tracked skill |
@@ -929,10 +1054,15 @@ Every measure, by folder. The purpose column is the same line the model carries,
 
 | Measure | Format | What it answers |
 |---|---|---|
-| `Gap Index` | `0.00` | Demand against supply for one skill, floored so zero supply still ranks |
+| `Gap Index` | `0.00` | Market-wide gap for one skill: demand share over supply share, with supply floored at Gap Floor. Matches mart_skill_gap[gap_index] |
 | `Gap Quadrant` | `text` | Which corner of the scatter the skill sits in |
 | `High Demand Low Supply` | `#,##0` | Skills in the quadrant that needs action |
 | `Uncovered Skills` | `#,##0` | Skills asked for often and taught by nothing |
+| `Top Uncovered Skill` | `text` | The ranked skill with the most postings and no course |
+| `Over-Represented Skills` | `#,##0` | Ranked skills whose share of courses is bigger than their share of postings |
+| `Gap Signal` | `text` | Plain word for the gap index: No mentions, High above 15, Medium above 8, else Low |
+| `Gap Signal Colour` | `text` | Fill colour for the gap signal cell |
+| `Over-Represented Flag` | `0` | 1 when the skill has a bigger share of courses than of postings |
 | `Uncovered Demand Share` | `0.0%` | How much of the sample the uncovered skills touch |
 | `Oversupplied Skills` | `#,##0` | Skills taught far more than they are asked for |
 | `Thin Coverage Skills` | `#,##0` | Family and skill pairs with almost no course |
@@ -960,34 +1090,42 @@ Every measure, by folder. The purpose column is the same line the model carries,
 
 | Measure | Format | What it answers |
 |---|---|---|
-| `Postings by Date` | `#,##0` | Postings on the date axis, for trends |
+| `Gates Passed Text` | `text` | Header chip text for the quality gates |
+| `Run Label` | `text` | Header chip text for the run date |
+| `Postings by Date` (local run) | `#,##0` | Postings on the date axis, for trends |
 | `Gate Pass Rate` | `0.0%` | Share of quality checks that passed |
 | `Gates Passed` | `#,##0` | Checks that passed in the latest run |
 | `Gates Run` | `#,##0` | Checks recorded in the latest run |
 | `Sources Reporting` | `#,##0` | Sources that returned rows this run |
-| `Sources In Error` | `#,##0` | Sources that failed and said so |
+| `Sources In Error` | `#,##0` | Sources whose pull status is error |
+| `Sources Partial` | `#,##0` | Sources cut off part way (status partial:NNN); their rows are real but fewer |
 | `Records Clean` | `#,##0` | Rows kept after cleaning |
 | `Records Raw` | `#,##0` | Rows returned before cleaning |
 | `Raw to Clean` | `0.0%` | How much of what arrived survived cleaning |
 | `Hours Since Last Pull` | `#,##0 "h"` | Age of the newest pull |
 | `Freshness Flag` | `text` | One word on whether to trust the numbers |
-| `Runs Recorded` | `#,##0` | Daily snapshots behind the trend lines |
-| `Skill Share Change` | `+0.0%;-0.0%;0.0%` | Day over day move in the selected skill |
-| `Postings per Day` | `#,##0` | Average postings on a day with any |
+| `Runs Recorded` (local run) | `#,##0` | Daily snapshots behind the trend lines |
+| `Skill Share Change` (local run) | `+0.0%;-0.0%;0.0%` | Day over day move in the selected skill |
+| `Postings per Day` (local run) | `#,##0` | Average postings on a day with any |
 
 ### 8 Countries
 
 | Measure | Format | What it answers |
 |---|---|---|
-| `Coverage Jobs` | `#,##0` | Every current posting, placed or not |
+| `Coverage Jobs` | `#,##0` | Every current posting, placed or not, from the coverage table. Equals Market Jobs (gate and model check) |
 | `Placed Jobs` | `#,##0` | Postings that resolve to exactly one country |
 | `Unplaced Jobs` | `#,##0` | Postings no single country could be read from |
+| `Several Countries Jobs` | `#,##0` | Postings that list several countries (cannot be placed in one) |
+| `Not Placeable Jobs` | `#,##0` | Unplaced postings that do not list several countries: a city, a region or no text |
+| `Several Countries Share` | `0.0%` | Postings that list several countries, as a share of all current postings (denominator: Market Jobs) |
+| `Not Placeable Share` | `0.0%` | Postings that cannot be placed and do not list several countries, as a share of all current postings |
+| `Unrecognised Location Jobs` | `#,##0` | Postings whose location text the lookup does not recognise |
 | `Placed Share` | `0.0%` | How much of the sample the country map covers |
 | `Unplaced Share` | `0.0%` | How much of the sample the country map leaves out |
 | `Countries Placed` | `#,##0` | Countries with at least one posting placed in them |
 | `Country Jobs` | `#,##0` | Postings placed in the selected country |
-| `Country Share of Placed` | `0.0%` | Share of placed postings the country holds |
-| `Country Share of Current` | `0.0%` | Share of all current postings the country holds |
+| `Country Share of Placed Jobs` | `0.0%` | Share of placed postings the country holds |
+| `Country Share of All Jobs` | `0.0%` | Share of all current postings the country holds |
 | `Named Country Jobs` | `#,##0` | Placed postings whose text names the country |
 | `Place Country Jobs` | `#,##0` | Placed postings read from a known city or place |
 | `Named Country Share` | `0.0%` | How much of the placement rests on a named country |
@@ -1000,8 +1138,9 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Countries Listed Only` | `#,##0` | Countries that appear only inside multi-country postings |
 | `Listed Reach Ratio` | `0.0%` | How much of a country's reach comes from lists of countries |
 | `Countries Ranked` | `#,##0` | Countries with enough postings for a skill comparison |
-| `Country Skill Demand` | `0.0%` | Share of the country's postings that name the skill |
-| `Country Gap Index` | `0.00` | Demand against global course supply for one skill in one country |
+| `Country Skill Jobs` | `#,##0` | Postings in the country that name the skill. Blank unless one skill is in context |
+| `Country Skill Demand` | `0.0%` | Share of the country's placed postings that name the skill |
+| `Country Gap Index` | `0.00` | Gap index of one skill in one country, read from mart_country_skill_gap. Never an average of the skill-level index |
 | `Country Priority Score` | `0.00` | Country gap weighted by how often the skill is asked for there |
 | `Country Top Gap Skill` | `text` | The skill with the highest priority score in the selected country |
 | `Country Thin Skills` | `#,##0` | Country and skill pairs that almost no course teaches |
@@ -1020,25 +1159,25 @@ Every measure, by folder. The purpose column is the same line the model carries,
 
 | Measure | Format | What it answers |
 |---|---|---|
-| `Postings This Month` | `#,##0` | Postings since the first of the selected month |
-| `Postings Last Month` | `#,##0` | Postings in the month before the selected one |
-| `Postings Month on Month` | `+0.0%;-0.0%;0.0%` | Whether this month is ahead of the month before |
-| `Postings Year to Date` | `#,##0` | Postings since the first of the year |
-| `Postings Same Month Last Year` | `#,##0` | Postings in the same month a year earlier |
-| `Postings Year on Year` | `+0.0%;-0.0%;0.0%` | Whether this month is ahead of the same month last year |
-| `Weekend Share` | `0.0%` | How much of the flow lands on a Saturday or a Sunday |
-| `Days Since Last Posting` | `#,##0 "d"` | Age of the newest posting in the sample |
+| `Postings This Month` (local run) | `#,##0` | Postings since the first of the selected month |
+| `Postings Last Month` (local run) | `#,##0` | Postings in the month before the selected one |
+| `Postings Month on Month` (local run) | `+0.0%;-0.0%;0.0%` | Whether this month is ahead of the month before |
+| `Postings Year to Date` (local run) | `#,##0` | Postings since the first of the year |
+| `Postings Same Month Last Year` (local run) | `#,##0` | Postings in the same month a year earlier |
+| `Postings Year on Year` (local run) | `+0.0%;-0.0%;0.0%` | Whether this month is ahead of the same month last year |
+| `Weekend Share` (local run) | `0.0%` | How much of the flow lands on a Saturday or a Sunday |
+| `Days Since Last Posting` (local run) | `#,##0 "d"` | Age of the newest posting in the sample |
 
-## 6. Spot checks
+## 7. Spot checks
 
-Three short queries. Run them after section 3 and compare against the page the measure belongs to.
+Three short queries. Run them after section 4 and compare against the page the measure belongs to.
 
-### 6.1 The sample
+### 7.1 The sample
 
 ```dax
 EVALUATE
 ROW(
-    "Postings", [Jobs],
+    "Postings", [Total Jobs],
     "Courses", [Courses],
     "Skills", [Skills Tracked],
     "Families", [Role Families],
@@ -1048,7 +1187,7 @@ ROW(
 
 These are the five cards on page 1. If postings come back blank, `stg_job` is missing; if courses come back blank, `stg_course` is.
 
-### 6.2 The gap
+### 7.2 The gap
 
 ```dax
 EVALUATE
@@ -1061,7 +1200,7 @@ TOPN(
 
 This is the ranked bar on page 5. It reads both bridge tables, so a blank here means a relationship is missing rather than a table.
 
-### 6.3 The pipeline
+### 7.3 The pipeline
 
 ```dax
 EVALUATE
@@ -1076,7 +1215,7 @@ ROW(
 
 These are the five cards on page 7. They read only `gate_results` and `pipeline_run`, so they should return values even without the job tables: if they do not, the problem is the model, not the data.
 
-## 7. If a measure comes back blank
+## 8. If a measure comes back blank
 
 | What you see | What it usually is | What to do |
 |---|---|---|
@@ -1087,8 +1226,8 @@ These are the five cards on page 7. They read only `gate_results` and `pipeline_
 | The time measures blank | The date table is not marked, or `posted_at` is text rather than a date | Mark the table, then set the column type |
 | Country measures blank, the rest fine | A country mart is missing or `dim_country` is not related to it | Load the mart files and check the `country_iso2` relationships in 2.2 |
 | `Dedup Check` is not zero | A duplicate key survived into the current postings | Read gate G12 in `gate_results`; the fault is in the load, not the measure |
-| `Measures In Model` errors | The `Measures` table does not exist yet | Run the query in section 4 |
-| A card shows a number with no format | The measure was created by hand and lost its format string | Re-apply the format from section 5 |
+| `Measures In Model` errors | The `Measures` table does not exist yet | Run the query in section 5 |
+| A card shows a number with no format | The measure was created by hand and lost its format string | Re-apply the format from section 6 |
 
 ---
 

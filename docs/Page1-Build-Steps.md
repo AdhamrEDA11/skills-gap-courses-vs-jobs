@@ -21,8 +21,8 @@ DATATABLE ( "catalog", STRING, "reason", STRING, "status", STRING,
       { "Saylor Academy", "robots.txt returns 403", "BLOCKED" } } )
 
 Top N = GENERATESERIES ( 3, 15, 1 )          -- creates the table and the measure [Top N Value]
-Metric = { ( "Mentions", NAMEOF ( Measures[Skill Job Mentions] ), 0 ),
-           ( "Share of postings", NAMEOF ( Measures[Skill Demand Share] ), 1 ) }   -- field parameter
+Metric = { ( "Mentions", NAMEOF ( Measures[Skill Job Count] ), 0 ),
+           ( "Share of postings", NAMEOF ( Measures[Demand Share] ), 1 ) }   -- field parameter
 ```
 
 Relationships: none for these three.
@@ -36,116 +36,55 @@ Theme: navy `#0A2A55` rail and bar, blue `#0B57D0` accent, page background `#EFF
 | Rail | Rectangle plus 8 page-navigator buttons | Rectangle 262 px wide, navy. Insert, Buttons, Navigator, Page navigator. Order and labels: MARKET Overview (01), Role families (02); SKILLS Demand & pay (03), Course supply (04), Gap analysis (05); GEOGRAPHY Where the jobs are (08); ACTION & QUALITY Learning paths (06), Trends & health (07). Rename each page to its label. |
 | Top bar | Rectangle, text boxes, card | Navy bar 94 px high with the wave image. Title text box "Market overview". Status chip: card, Values `[Gates Passed Text]`. Run chip: card, Values `[Run Label]`. |
 | Slicers | 3 dropdown slicers | Role family: field `mart_family_summary[role_family]`. Skill: `dim_skill[skill]` (hide if the job tables are not loaded). Job source: `dim_source[source_name]`, visual filter `dim_source[kind]` is `job`. |
-| KPI 1 Current postings | Card (new) | Fields: `[Jobs]`. Subtitle text box "Deduplicated · job side". Without `stg_job` use `[Coverage Jobs]`, it gives the same 21,626. |
+| KPI 1 Current postings | Card (new) | Fields: `[Total Jobs]`. Subtitle text box "Deduplicated · job side". `[Total Jobs]` reads `mart_family_summary`, so it needs no job table; `[Coverage Jobs]` gives the same count by another route. |
 | KPI 2 Course items | Card (new) | Fields: `[Courses]`. Subtitle "Collected free catalogs". |
-| KPI 3 Role families | Card (new) | Fields: `[Role Families]`. Subtitle "30+ postings each". |
+| KPI 3 Role families | Card (new) | Fields: `[Role Families]`. Subtitle "Incl. unassigned bucket". |
 | KPI 4 Skills mapped | Card (new) | Fields: `[Skills Tracked]`. Subtitle "Dictionary matches". |
-| KPI 5 Unassigned postings | Card (new) | Fields: `[Unassigned Postings Share]`, format 0.0%. Subtitle "Family not assigned". |
+| KPI 5 Unassigned postings | Card (new) | Fields: `[Unassigned Share]`, format 0.0%. Subtitle "Family not assigned". |
 | Map, FIG 1.2 | Map (bubble) | Location: `dim_country[country]`. Bubble size: `[Country Jobs]`. Tooltips: `[Country Share of Placed]`, `[Named Country Share]`. Legend: none. Format bubbles blue 80% opacity. Caption text box: bubble area = postings placed in one country. |
-| Country split strip, FIG 1.3 | 3 cards | One country: `[Placed Jobs]` with `[Placed Share]`. Several countries: `[Several Country Jobs]` with `[Several Country Share]`. Not placeable: `[Not Placeable Jobs]` with `[Not Placeable Share]`. Sub labels are text boxes. |
-| Top demanded skills, FIG 1.2 | Table | Columns: `mart_skill_gap[skill]`, `[Skill Job Mentions]`, `[Skill Course Mentions]`, `[Gap Signal]`. Visual filters: `mart_skill_gap[is_soft_skill]` is 0; `[Skill Job Mentions]` is at least 30; Top N: Top `[Top N Value]` by `[Skill Job Mentions]`. Sort by `[Skill Job Mentions]` descending. Conditional formatting on `[Gap Signal]`: field value from `[Gap Signal Colour]`. |
+| Country split strip, FIG 1.3 | 3 cards | One country: `[Placed Jobs]` with `[Placed Share]`. Several countries: `[Several Countries Jobs]` with `[Several Countries Share]`. Not placeable: `[Not Placeable Jobs]` with `[Not Placeable Share]`. Sub labels are text boxes. |
+| Top demanded skills, FIG 1.2 | Table | Columns: `mart_skill_gap[skill]`, `[Skill Job Count]`, `[Skill Course Count]`, `[Gap Signal]`. Visual filters: `mart_skill_gap[is_soft_skill]` is 0; `[Skill Job Count]` is at least 30; Top N: Top `[Top N Value]` by `[Skill Job Count]`. Sort by `[Skill Job Count]` descending. Conditional formatting on `[Gap Signal]`: field value from `[Gap Signal Colour]`. |
 | Metric and Top N controls | Two slicers | Slicer on `Metric[Metric]` (dropdown). Slicer on `Top N[Top N]` (dropdown). Turn off Edit interactions from the map to the table: the table is global for now. |
-| Insight under the table | Card (new) with text | Fields: `[Insight Gap Text]`, `[Insight Coverage Text]`. |
-| Job source mix, FIG 1.1 | Clustered bar | Y-axis: `dim_source[source_name]`. X-axis: `[Source Region Jobs]`. Visual filter `dim_source[kind]` is `job`. Tooltips: `[Source Share of Postings]`. Sort descending. Data labels on, no X axis. Insight: card on `[Insight Source Text]`. |
-| Free course supply, FIG 1.4 | Clustered bar | Y-axis: `stg_course[source_name]`. X-axis: `[Courses]`. Tooltips: `[Free Share]`. Sort descending. Footer text: `[Courses]` total. Insight: `[Insight Course Text]`. |
-| Higher course representation, FIG 1.7 | Table | Columns: `mart_skill_gap[skill]`, `[Skill Job Mentions]`, `[Skill Course Mentions]`. Visual filters: `[Skill Job Mentions]` at least 30; `[Over-represented Flag]` is 1; Top 3 by `[Skill Course Mentions]`. Insight: `[Over-represented Skills]` in a card. |
-| Salary coverage, FIG 1.5 | Card, stacked bar, 3 text boxes | Big number: `[Salary Stated Jobs]` with subtitle "of" `[Jobs]` postings. 100% stacked bar: Values `[Salary Stated Jobs]` and `[Salary Not Stated Jobs]` (two measures, no axis). Labels: `[Salary Coverage %]`. Text boxes: USD / Annual salary basis; 10+ / Minimum group size; 30+ / Skill ranking threshold. Insight: `[Insight Salary Text]`. |
+| Insight under the table | Card (new) with text | Fields: text boxes bound to `[Uncovered Skills]`, `[Skills Ranked]`, `[Demand Share]`, `[Unplaced Share]`. |
+| Job source mix, FIG 1.1 | Clustered bar | Y-axis: `dim_source[source_name]`. X-axis: `[Source Region Jobs]`. Visual filter `dim_source[kind]` is `job`. Tooltips: `[Source Share of Jobs]`. Sort descending. Data labels on, no X axis. Insight: card on `text box bound to `[Top Source Share]` and `[Top Two Sources Share]``. |
+| Free course supply, FIG 1.4 | Clustered bar | Y-axis: `stg_course[source_name]`. X-axis: `[Courses]`. Tooltips: `[Free Share]`. Sort descending. Footer text: `[Courses]` total. Insight: `text box bound to `[Top Catalog Share]` and `[Free Share]``. |
+| Higher course representation, FIG 1.7 | Table | Columns: `mart_skill_gap[skill]`, `[Skill Job Count]`, `[Skill Course Count]`. Visual filters: `[Skill Job Count]` at least 30; `[Over-Represented Flag]` is 1; Top 3 by `[Skill Course Count]`. Insight: `[Over-Represented Skills]` in a card. |
+| Salary coverage, FIG 1.5 | Card, stacked bar, 3 text boxes | Big number: `[Salary Stated Jobs]` with subtitle "of" `[Total Jobs]` postings. 100% stacked bar: Values `[Salary Stated Jobs]` and `[Salary Not Stated Jobs]` (two measures, no axis). Labels: `[Salary Coverage %]`. Text boxes: USD / Annual salary basis; 10+ / Minimum group size; 30+ / Skill ranking threshold. Insight: `text box bound to `[Salary Coverage %]``. |
 | Catalog coverage limits, FIG 1.6 | Table | Columns: `Blocked Catalogs[catalog]`, `Blocked Catalogs[reason]`, `Blocked Catalogs[status]`. Hide the header row, status column font grey, letter spacing 1. |
 | FIG captions | Text boxes | One 11 px grey line under each panel with the figure number and the tables used. |
 | Footer | 3 text boxes | Left: "Coverage: remote-first and employer boards · word-match skills only". Centre: "Map counts and panels: current run · not additive across sources". Right: "Mentions ≠ proficiency · thin coverage: fewer than 5 courses". |
 
-Page-level filters: none. Do not filter `stg_job[is_duplicate]` here, `[Jobs]` already holds it.
+Page-level filters: none. `[Total Jobs]` already holds the duplicate rule.
 
-## 3. Measures, as a DAX query
+## 3. Measures
 
-Open DAX query view, paste, run. The output row must show the values in the comment. Then select Update model with changes to keep the measures.
+Page 1 uses the measure library in `dashboard/measures.dax` and nothing else. There is no second set of page measures: the names in section 2 are the library names, and `docs/Page1-Numbers.md` lists every figure on this page with its measure and its value. Paste `dashboard/measures.dax` once (DAX query view, then Update model with changes) before you build the cards.
+
+Check query. Run it after the library and compare with the values in the comments. They come from `pipeline/measure_values.py`, which defines each measure again in pandas and is checked against the mart columns on every build.
 
 ```
-DEFINE
-  MEASURE Measures[Skill Job Mentions]    = SUM ( mart_skill_gap[jobs] )
-  MEASURE Measures[Skill Course Mentions] = SUM ( mart_skill_gap[courses] )
-  MEASURE Measures[Skill Demand Share]    = SUM ( mart_skill_gap[demand_share] )
-  MEASURE Measures[Skill Gap Index]       = MAX ( mart_skill_gap[gap_index] )
-  MEASURE Measures[Gap Signal] =
-      SWITCH ( TRUE (),
-          [Skill Course Mentions] = 0, "No mentions",
-          [Skill Gap Index] > 15, "High",
-          [Skill Gap Index] > 8, "Medium",
-          "Low" )
-  MEASURE Measures[Gap Signal Colour] =
-      SWITCH ( [Gap Signal], "High", "#E6EFFD", "Medium", "#FFF4DC", "Low", "#EDF2FA", "#FFFFFF" )
-  MEASURE Measures[Top N Value] = SELECTEDVALUE ( 'Top N'[Top N], 7 )
-  MEASURE Measures[Ranked Skills] =
-      COUNTROWS ( FILTER ( mart_skill_gap, mart_skill_gap[jobs] >= 30 ) )
-  MEASURE Measures[Ranked Skills No Course] =
-      COUNTROWS ( FILTER ( mart_skill_gap, mart_skill_gap[jobs] >= 30 && mart_skill_gap[courses] = 0 ) )
-  MEASURE Measures[Over-represented Flag] =
-      IF ( MAX ( mart_skill_gap[supply_share] ) > MAX ( mart_skill_gap[demand_share] ), 1, 0 )
-  MEASURE Measures[Over-represented Skills] =
-      COUNTROWS ( FILTER ( mart_skill_gap,
-          mart_skill_gap[jobs] >= 30 && mart_skill_gap[supply_share] > mart_skill_gap[demand_share] ) )
-  MEASURE Measures[Unassigned Postings Share] =
-      DIVIDE (
-          CALCULATE ( SUM ( mart_family_summary[all_jobs] ), mart_family_summary[role_family] = "Other / unclassified" ),
-          SUM ( mart_family_summary[all_jobs] ) )
-  MEASURE Measures[Several Country Jobs] =
-      CALCULATE ( SUM ( mart_country_coverage[jobs] ), mart_country_coverage[unresolved_reason] = "multiple_countries" )
-  MEASURE Measures[Not Placeable Jobs] = [Unplaced Jobs] - [Several Country Jobs]
-  MEASURE Measures[Several Country Share] = DIVIDE ( [Several Country Jobs], [Coverage Jobs] )
-  MEASURE Measures[Not Placeable Share]   = DIVIDE ( [Not Placeable Jobs], [Coverage Jobs] )
-  MEASURE Measures[Unrecognised Text Jobs] =
-      CALCULATE ( SUM ( mart_country_coverage[jobs] ), mart_country_coverage[unresolved_reason] = "unrecognised" )
-  MEASURE Measures[Source Share of Postings] =
-      DIVIDE ( [Source Region Jobs], CALCULATE ( [Source Region Jobs], ALL ( dim_source ) ) )
-  MEASURE Measures[Top Source Share] =
-      DIVIDE ( MAXX ( VALUES ( dim_source[source_name] ), [Source Region Jobs] ),
-               CALCULATE ( [Source Region Jobs], ALL ( dim_source ) ) )
-  MEASURE Measures[Top Two Sources Share] =
-      DIVIDE ( SUMX ( TOPN ( 2, VALUES ( dim_source[source_name] ), [Source Region Jobs], DESC ), [Source Region Jobs] ),
-               CALCULATE ( [Source Region Jobs], ALL ( dim_source ) ) )
-  MEASURE Measures[Top Course Source Share] =
-      DIVIDE ( MAXX ( VALUES ( stg_course[source_name] ), [Courses] ), CALCULATE ( [Courses], ALL ( stg_course ) ) )
-  MEASURE Measures[Salary Not Stated Jobs] = [Jobs] - [Salary Stated Jobs]
-  MEASURE Measures[Gates Passed Text] =
-      "Quality gates passed (" & SUM ( gate_results[passed] ) & "/" & COUNTROWS ( gate_results ) & ")"
-  MEASURE Measures[Run Label] = "RUN · " & UPPER ( FORMAT ( MAX ( pipeline_run[run_date] ), "DD MMM YYYY" ) )
-  MEASURE Measures[Insight Gap Text] =
-      [Ranked Skills No Course] & " of " & [Ranked Skills] & " ranked skills have no course. "
-      & FORMAT ( [Placed Share] , "0%" ) & " of postings sit in one country."
-  MEASURE Measures[Insight Coverage Text] =
-      FORMAT ( [Unplaced Share], "0.0%" ) & " of postings (" & FORMAT ( [Unplaced Jobs], "#,0" )
-      & ") fit no single country, " & FORMAT ( [Unrecognised Text Jobs], "#,0" ) & " with unrecognised text."
-  MEASURE Measures[Insight Source Text] =
-      FORMAT ( [Top Source Share], "0.0%" ) & " of postings come from one board; two boards supply "
-      & FORMAT ( [Top Two Sources Share], "0.0%" ) & "."
-  MEASURE Measures[Insight Course Text] =
-      FORMAT ( [Top Course Source Share], "0.0%" ) & " of items come from one catalog; "
-      & FORMAT ( [Free Share], "0.0%" ) & " of all items are free."
-  MEASURE Measures[Insight Salary Text] =
-      "Only " & FORMAT ( [Salary Coverage %], "0.0%" ) & " of postings state annual USD pay."
-
 EVALUATE
 ROW (
-    "Jobs",                     [Coverage Jobs],               -- 21,626
-    "Courses",                  [Courses],                     -- 8,007
-    "Unassigned share",         [Unassigned Postings Share],   -- 0.1118
-    "Ranked skills",            [Ranked Skills],               -- 173
-    "Ranked, no course",        [Ranked Skills No Course],     -- 34
-    "Over-represented skills",  [Over-represented Skills],     -- 3
-    "One country",              [Placed Jobs],                 -- 18,786
-    "Several countries",        [Several Country Jobs],        -- 679
-    "Not placeable",            [Not Placeable Jobs],          -- 2,161
-    "Salary stated",            [Salary Stated Jobs],          -- 878
-    "Top source share",         [Top Source Share],            -- 0.4466 (Greenhouse)
-    "Gate text",                [Gates Passed Text]            -- Quality gates passed (80/80)
+    "Total Jobs",            [Total Jobs],            -- 21,626
+    "Courses",               [Courses],               -- 8,007
+    "Unassigned Share",      [Unassigned Share],      -- 0.1118
+    "Skills Ranked",         [Skills Ranked],         -- 173
+    "Uncovered Skills",      [Uncovered Skills],      -- 34
+    "Over-Represented",      [Over-Represented Skills], -- 3
+    "Placed Jobs",           [Placed Jobs],           -- 18,786
+    "Several Countries",     [Several Countries Jobs], -- 679
+    "Not Placeable",         [Not Placeable Jobs],    -- 2,161
+    "Salary Stated",         [Salary Stated Jobs],    -- 878
+    "Top Source Share",      [Top Source Share],      -- 0.4466
+    "Gates",                 [Gates Passed Text]      -- Quality gates passed (80/80)
 )
 ```
 
-Notes on the query. `[Top Source Share]`, `[Top Course Source Share]` and the insight texts depend on visual or slicer context, so in the query they read the whole model; in the visuals they follow the page filters. `[Jobs]` needs `stg_job`; the check uses `[Coverage Jobs]` for that reason. `[Unplaced Jobs]`, `[Placed Jobs]`, `[Placed Share]`, `[Unplaced Share]`, `[Coverage Jobs]`, `[Country Jobs]`, `[Country Share of Placed]`, `[Named Country Share]`, `[Source Region Jobs]`, `[Courses]`, `[Free Share]`, `[Role Families]`, `[Skills Tracked]`, `[Salary Stated Jobs]` and `[Salary Coverage %]` already exist in `dashboard/measures.dax`.
+Two things the page needs that are not measures: the `Top N` and `Metric` tables from section 1 (a field parameter and a number series, which Power BI creates as tables), and the insight sentences, which are text boxes whose numbers are bound to the measures named in the table in `docs/Page1-Numbers.md`. `[Skill Job Count]`, `[Family Skill Jobs]` and `[Country Skill Jobs]` are blank when more than one skill is in context, by design: a posting names several skills, so those counts cannot be added (`docs/DAX-Measures.md`, section 3).
 
 ## 4. Known limits
 
-- The existing library measure `[Oversupplied Skills]` uses a stricter rule (5% of courses and under 5% of postings) and returns 0 on this run. The page uses `[Over-represented Skills]`: ranked skills whose share of courses is larger than their share of postings (Azure, Windows / Active Directory, Teaching).
+- The existing library measure `[Oversupplied Skills]` uses a stricter rule (5% of courses and under 5% of postings) and returns 0 on this run. The page uses `[Over-Represented Skills]`: ranked skills whose share of courses is larger than their share of postings (Azure, Windows / Active Directory, Teaching).
 - The skills table is global. Clicking a country does not filter it, because `mart_skill_gap` has no country column. `mart_country_skill_gap` holds the per-country rows and belongs on page 8.
 - Gap signal thresholds follow section 4.6: High above 15, Medium above 8, otherwise Low; no courses shows No mentions.
-- Arbeitnow errored and Himalayas was partial on the 4 Dec run. The footer says so.
+- Arbeitnow has status error in the 4 Dec pipeline log and Himalayas was partial. The footer says so. The Arbeitnow rows in the marts are real and from the same day: 25 pages were fetched before the source answered HTTP 429, and the log recorded 0 requests because the collector lost its counters (fixed in `notebooks/01_collect.ipynb`; the next run records the real counts). The counts are a short sample, not a full pull.

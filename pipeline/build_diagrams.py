@@ -498,9 +498,9 @@ def er():
     boxes['fact_job_skill']=(B['x'],176,B['w'],[("job_key  FK","stg_job"),("skill_id  FK","dim_skill")],BLUE,"")
     boxes['stg_course']=(A['x'],304,A['w'],[("course_key  PK","TEXT"),("source  FK","dim_source"),("title","TEXT"),("provider","TEXT"),("level","TEXT")],BLUE,"")
     boxes['fact_course_skill']=(B['x'],304,B['w'],[("course_key  FK","stg_course"),("skill_id  FK","dim_skill")],BLUE,"")
-    marts=[("mart_skill_gap",[("skill, family","demand_share, gap_index"),("jobs, all_jobs","counts")]),
+    marts=[("mart_skill_gap",[("skill, family","demand_share, gap_index"),("jobs, denominator_jobs","counts")]),
            ("mart_family_skill_gap",[("role_family, skill","demand_share"),("thin_coverage","1 under 5 courses")]),
-           ("mart_family_summary",[("role_family","feed_share"),("feed_jobs, usd_salary_jobs","unfiltered feeds")]),
+           ("mart_family_summary",[("role_family","share_of_unfiltered_feed"),("jobs_unfiltered_feed, usd_salary_jobs","unfiltered feeds")]),
            ("fact_family_path",[("role_family, step","course_key"),("skills added, hours","greedy path")]),
            ("mart_country_*",[("country_iso2","jobs, named_jobs, place_jobs"),("source, country_method","excluded share")]),
            ("mart_job_mix, mart_source_*",[("source_kind","employment_type_std, work_mode"),("source","region_group, role_family")])]

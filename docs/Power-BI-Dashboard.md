@@ -131,7 +131,7 @@ Table sizes move with every daily refresh, so this guide gives the grain of each
 | `stg_job[country_iso2]`, `dim_country[country_iso2]`, and the same column in the three country marts | Text | The join key. Load it as text: the code for Namibia is NA, and a type guess that reads it as missing would silently drop the country |
 | `stg_job[dedup_key]` | Text | Company, title and resolved country joined with a bar. Never shown on a page; only `Dedup Keys` and `Dedup Check` read it |
 | `stg_job[employment_type_std]`, `stg_job[work_mode]`, `stg_job[source_kind]`, `stg_job[country_method]` | Text | Closed sets: the job mix visuals and the coverage visual read them |
-| `mart_country_summary[share_of_resolved]`, `[share_of_current]`, `mart_country_skill_gap[demand_share]`, `[supply_share]` | Decimal | Shares, shown as percentages by the measures, not by the column format |
+| `mart_country_summary[share_of_placed_jobs]`, `[share_of_all_jobs]`, `mart_country_skill_gap[demand_share]`, `[supply_share]` | Decimal | Shares, shown as percentages by the measures, not by the column format |
 | `stg_job[is_duplicate]`, `stg_job[is_active]`, `stg_job[in_unfiltered_feed]`, `dim_skill[is_soft_skill]`, `mart_family_skill_gap[thin_coverage]`, `gate_results[passed]` | Whole number | Used as 0/1 filters |
 | `stg_job[salary_min]`, `stg_job[salary_max]` | Decimal | Pay, never converted |
 | `dim_source[source_url]`, `stg_job[source_url]`, `stg_course[source_url]`, `fact_family_path[source_url]` | Web URL | Makes the link clickable in a table |
@@ -303,7 +303,7 @@ Which role families hire the most, and how far does one job board's own bias mov
 | 2 | One board, two pictures | Dumbbell | `mart_family_summary[role_family]` | `[Family Share]` and `[Himalayas Share]` | Two points per family on one axis, gap in points at the end |
 | 3 | Family mix inside each source | 100% stacked bar | `dim_source[source_name]` | `[Jobs]` | Legend `stg_job[role_family]`, top six families plus the rest |
 | 4 | Top skills of the selected family | Table | `mart_family_skill_gap[skill]` | `jobs`, `demand_share` | Filtered by the family slicer, sorted by demand |
-| 5 | Family share table | Table | `role_family`, `feed_jobs`, `feed_share`, `himalayas_feed_share` | | Optional: the numbers behind visual 2, for a reader who wants them |
+| 5 | Family share table | Table | `role_family`, `jobs_unfiltered_feed`, `share_of_unfiltered_feed`, `share_of_himalayas_feed` | | Optional: the numbers behind visual 2, for a reader who wants them |
 
 The dumbbell is not a native Power BI visual. Build it as a line chart with two series and the line turned off, or as a scatter with two points per family and a custom visual from AppSource. If neither fits, a clustered bar with two series does the same job with less elegance.
 
@@ -319,7 +319,7 @@ The dumbbell is not a native Power BI visual. Build it as a line chart with two 
 
 The family bars take the left two thirds of the second band and the dumbbell the right third. Fifteen rows need a small font and a row height you set by hand: if the labels collide, drop to the top ten families and keep the rest in the tooltip. The mix strip and the top-skills table share the third band.
 
-`Family Jobs` reads `feed_jobs`, not `all_jobs`: the two differ by design, and the KPI on page 1 uses the whole sample. Say so in the card note, because a reader will compare the two pages.
+`Family Feed Jobs` reads `jobs_unfiltered_feed`, not `jobs_all_sources`: the two differ by design, and the KPI on page 1 uses the whole sample. Say so in the card note, because a reader will compare the two pages.
 
 <div class="pg"><img src="assets/powerbi/p2.svg" alt="Page 2 design: postings per role family, the same families on two feeds, family mix inside each source, and the top skills of one family"></div>
 
