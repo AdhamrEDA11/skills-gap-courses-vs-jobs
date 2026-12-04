@@ -24,7 +24,7 @@ Each requirement has an identifier, a statement that can be tested, the place in
 
 | ID | The system must | Where it is satisfied, and what checks it |
 |---|---|---|
-| FR-01 | Collect postings from eight sources (five public job-board APIs and the Greenhouse, Lever and Ashby career-board feeds), paged, with a delay between requests and a stop on HTTP 403 or 429 | `notebooks/01_collect.ipynb`. Checked by `pipeline_run` has a row per source with a status; gate G1 requires rows loaded above zero |
+| FR-01 | Collect postings from eight sources (five public job-board APIs and the Greenhouse, Lever and Ashby career-board feeds), paged, with a delay between requests, a stop on HTTP 403, and a capped retry with backoff before a 429 ends the pull | `notebooks/01_collect.ipynb`. Checked by `pipeline_run` has a row per source with a status; gate G1 requires rows loaded above zero |
 | FR-02 | Collect free course metadata from four public catalogs | `01_collect.ipynb`, `02_clean_load.ipynb`. Checked by Gate G1 per course source |
 | FR-03 | Keep every raw response with the URL it came from and the run date | `raw` table in `data/raw.db`. Checked by Every staging row traces to a raw row through its source and source id |
 | FR-04 | Turn HTML descriptions into plain text | `txt()` in `02_clean_load.ipynb`. Checked by Descriptions in `stg_course` and `stg_job` carry no markup |
@@ -55,7 +55,7 @@ Each requirement has an identifier, a statement that can be tested, the place in
 | NFR-01 | Rebuild the warehouse from raw data in one command | Any machine with Python 3 and the listed packages in `requirements.txt` | `pipeline/run.py`, SQL files under `sql/`. Checked by The daily workflow does it from a clean checkout |
 | NFR-02 | Carry provenance on every published row | Every staging row | `stg_job`, `stg_course`. Checked by Gate G8: no row without source name or URL |
 | NFR-03 | Keep classification rules as data, not code | Dictionary entries and family rules in CSV | `reference/`. Checked by The files are the only place a rule lives; a change there changes the run |
-| NFR-04 | Collect politely | 1.5 to 2 s between requests, capped pages per source, named user agent, stop on 403 or 429 | `01_collect.ipynb`. Checked by `pipeline_run.requests` per source in the latest run |
+| NFR-04 | Collect politely | 1.5 to 2 s between requests, capped pages per source, named user agent, stop on 403, and a capped retry on 429 (four tries per request, at most 4 minutes added per source and 15 minutes per run) before the pull stops | `01_collect.ipynb`. Checked by `pipeline_run.requests` per source in the latest run |
 | NFR-05 | Never publish a partial or failing result | A failed gate raises and the run stops | `04_quality_gates.ipynb`. Checked by Every check passes; a forced failure stops before the site is written |
 | NFR-06 | Be idempotent within a day | A second run on the same day changes nothing | `already_refreshed()`. Checked by `test_same_day_guard`; `FORCE_REFRESH=1` overrides |
 | NFR-07 | Hold no personal data | Postings and catalog metadata only | The whole pipeline. Checked by No table has a candidate, applicant or contact field |

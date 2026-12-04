@@ -48,7 +48,7 @@ Checked from live requests and the sources' own terms. **Allowed** means a publi
 |---|---|---|---|
 | Himalayas, `himalayas.app/jobs/api` | Public JSON, no key; categories, seniority, salary | Use the application link, show a source link, own sites only, do not pass to other job boards, remove expired jobs | **Allowed** |
 | Remotive, `remotive.com/api/remote-jobs` | Public JSON; the free feed is small and delayed | Attribute and link back, no re-posting, capped calls per day | **Allowed** at one call a day |
-| Arbeitnow, `arbeitnow.com/api/job-board-api` | Public JSON, 300 per page | Free, credit appreciated, "do not abuse" | **Allowed** (Germany and Europe bias). It answers HTTP 429 (too many requests) when called repeatedly on one day; the run then keeps the earlier rows and the site shows the failed pull |
+| Arbeitnow, `arbeitnow.com/api/job-board-api` | Public JSON, 300 per page | Free, credit appreciated, "do not abuse" | **Allowed** (Germany and Europe bias). It answers HTTP 429 (too many requests) when called repeatedly on one day; the collector retries a few times with a capped backoff, then keeps the earlier rows and the site states the short pull |
 | Jobicy, `jobicy.com/api/v2/remote-jobs` | Public JSON, cursor pagination | Credit Jobicy with a direct link | **Allowed** |
 | Remote OK, `remoteok.com/api` | Public JSON, a small feed | Link back, mention Remote OK, no logo use | **Allowed** (small, daily) |
 | Greenhouse Job Board API, `boards-api.greenhouse.io` | Public JSON, no key, one feed per employer from a curated list | Public by design for career pages; only aggregates are published and every posting keeps its employer link | **Allowed**, one request per employer per day |
@@ -60,7 +60,7 @@ Checked from live requests and the sources' own terms. **Allowed** means a publi
 
 ## 4. Rules the collectors follow
 
-- One identifying User-Agent, at least 1.5 s between requests to the same host, stop on 403 or 429 and record the stop as `partial` with its code, which the site states in a notice on every page.
+- One identifying User-Agent, at least 1.5 s between requests to the same host, stop on 403 at once, retry a 429 with a capped backoff before stopping, and record the stop as `partial` with its code, which the site states in a notice on every page.
 - Remotive at most once a day. Himalayas well under its limits. Raw responses are stored verbatim.
 - Every row keeps `source`, `source_url` and `collected_at`. The site credits each job source with its link.
 - Postings not seen in a run are marked inactive (the Himalayas terms ask for this).

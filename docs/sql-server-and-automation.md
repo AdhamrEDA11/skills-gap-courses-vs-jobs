@@ -249,7 +249,9 @@ section 7.1.
 
 Himalayas is one source of eight. The collector takes a 1,200 posting unfiltered feed (60 pages of 20, at 2.0 seconds
 between requests) and a role-family sample (55 terms, up to 6 pages each, 330 requests maximum). Both stop on HTTP 403
-or 429, keep everything already fetched, and now record the stop as `partial:429`.
+at once, and both retry a 429 with a capped backoff before stopping: four tries per request, 10 s doubling to a 60 s
+cap per wait, at most 4 minutes added per source and 15 minutes for the run. Whatever was fetched before the stop is
+kept, and the stop is recorded as `partial:429`.
 
 The same behaviour predates the migration, so it is the source, not the load path:
 
@@ -270,7 +272,9 @@ that shares its address with other tenants.
 
 What this means for the numbers: the 1,200 posting feed, which the family shares and page 2 are built on, is identical
 in both runs. The posting total moves with the query sample. Since 3 December the run says so on every page, and the
-status is `partial:429` rather than `ok`.
+status is `partial:429` rather than `ok`. Since 4 December the collector retries a 429 with the capped backoff above
+before it records the stop, so a block that lifts inside those caps no longer shortens the day; a block that outlasts
+them still ends as `partial:429`, stated on every page.
 
 ### 7.2 The schedule fires late
 
@@ -292,7 +296,10 @@ day on which the wake does not fire.
   on 3 December.
 - The notification path no longer depends on the n8n Cloud trial. It depends on ntfy.sh being reachable; if it is not,
   the notify job prints a warning without failing the refresh.
-- A source that answers 403 or 429 is stated, not worked around. Nothing is retried the same day.
+- A source that answers 403 stops at once and is stated. A 429 is retried with a capped backoff (four tries per
+  request, at most 4 minutes added per source and 15 minutes for the run) and is then stated as `partial:429` if it
+  still refuses. Nothing promises a complete pull, and a day that ends short is not re-pulled; the next scheduled run
+  starts a fresh sample.
 
 ---
 
