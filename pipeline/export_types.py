@@ -19,9 +19,9 @@ LEVELS = ('Beginner', 'Intermediate', 'Advanced', 'Not stated')
 # source label (lower case) -> rung of the scale. 'Undergraduate' sits at Intermediate and 'Graduate' at Advanced.
 # A label that lists several rungs ("beginner, intermediate") takes the lowest one: it is where the course starts.
 _RUNG = {'beginner': 0, 'high school': 0, 'intermediate': 1, 'undergraduate': 1, 'advanced': 2, 'graduate': 2}
-INT_COLS = {'skill_id', 'year_taught', 'is_free', 'has_prerequisites', 'is_soft_skill', 'is_active', 'is_duplicate'}
+INT_COLS = {'skill_id', 'year_taught', 'next_run_year', 'is_free', 'has_prerequisites', 'is_soft_skill', 'is_active', 'is_duplicate'}
 DATE_COLS = {'run_date', 'collected_at', 'last_modified', 'posted_at'}
-NUM_COLS = {'duration_hours', 'rating', 'price_usd', 'popularity'}
+NUM_COLS = {'duration_hours', 'rating', 'price_usd', 'popularity', 'popularity_count', 'popularity_score'}
 
 
 def level_std(raw):
@@ -63,6 +63,41 @@ def num_std(raw):
     return repr(round(float(s), 4)).rstrip('0').rstrip('.') if '.' in repr(float(s)) else str(float(s))
 
 
+COUNT_SOURCES = {'mit_ocw'}      # popularity is a view count here
+SCORE_SOURCES = {'ms_learn'}     # popularity is a 0 to 1 score here
+CATALOG_UPDATE_YEAR_SOURCES = {'ms_learn'}   # year_taught there is the year of the last catalog update, not a teaching year
+EXPORT_YEAR = 2026
+
+
+def split_stg_course(cols, rows):
+    """popularity mixed two scales (a view count for mit_ocw, a 0 to 1 score for ms_learn): it becomes popularity_count and
+    popularity_score, each filled only for the source that uses that scale, and popularity is dropped. year_taught keeps only real
+    teaching years up to the export year: ms_learn's value is its catalog update year (it equals last_modified's year, so it is
+    blank here), and a year after the export year is a scheduled run, moved to next_run_year."""
+    cols = list(cols)
+    if 'popularity' not in cols:
+        return cols, rows
+    ip, iy, isrc = cols.index('popularity'), cols.index('year_taught'), cols.index('source')
+    out = []
+    for r in rows:
+        r = list(r); src = r[isrc]; pop = r[ip]; yr = r[iy]
+        cnt = pop if src in COUNT_SOURCES else ''
+        sc = pop if src in SCORE_SOURCES else ''
+        if pop != '' and src not in COUNT_SOURCES | SCORE_SOURCES:
+            raise ValueError(f'popularity has a value for {src}, which has no declared scale')
+        nxt = ''
+        if yr != '':
+            if src in CATALOG_UPDATE_YEAR_SOURCES: yr = ''
+            elif int(yr) > EXPORT_YEAR: nxt, yr = yr, ''
+        r[iy] = yr
+        r[ip] = cnt
+        r.insert(ip + 1, sc)
+        r.append(nxt)
+        out.append(r)
+    cols[ip] = 'popularity_count'; cols.insert(ip + 1, 'popularity_score'); cols.append('next_run_year')
+    return cols, out
+
+
 def normalise(table, cols, rows):
     """cols: list of names; rows: iterable of sequences. Returns (cols, rows) with typed values as strings."""
     cols = list(cols)
@@ -87,6 +122,8 @@ def normalise(table, cols, rows):
                 row.append(level_std(v)); row.append(str(v)); continue
             row.append(v)
         out.append(row)
+    if table == 'stg_course':
+        return split_stg_course(out_cols, out)
     return out_cols, out
 
 

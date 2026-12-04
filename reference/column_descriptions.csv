@@ -23,9 +23,11 @@ stg_course,certificate,Certificate type if stated.
 stg_course,price_usd,Listed price in USD (0 for free).
 stg_course,is_free,"1 if free to take, 0 if not."
 stg_course,rating,Source rating if given.
-stg_course,popularity,Source popularity measure (views) if given.
+stg_course,popularity_count,View count. Filled only for mit_ocw (the only source with a count). Never compare with popularity_score.
+stg_course,popularity_score,Score from 0 to 1. Filled only for ms_learn. Never compare with popularity_count.
 stg_course,last_modified,Last-modified date from the source.
-stg_course,year_taught,"Latest year a course run took place, or year of last update."
+stg_course,year_taught,"Latest year a course run took place (mit_ocw, mitx_online), up to the export year. Blank for ms_learn: its year is the catalog update year, see last_modified."
+stg_course,next_run_year,Year of a scheduled run later than the export year (mitx_online). Not a teaching year.
 stg_course,instructors,"Instructor names, up to 8."
 stg_course,has_prerequisites,1 if the source lists prerequisites.
 stg_course,topics,"Source topic labels, semicolon separated."

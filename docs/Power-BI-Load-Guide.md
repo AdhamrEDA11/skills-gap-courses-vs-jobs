@@ -20,7 +20,7 @@ The model has 24 tables and 22 relationships (diagram: `docs/assets/powerbi/new/
 | `dim_role_family` | `is_unclassified` |
 | `dim_employment_type` | `sort_order` |
 | `dim_work_mode` | `sort_order` |
-| `stg_course` | `duration_hours`, `price_usd`, `is_free`, `rating`, `popularity`, `last_modified`, `year_taught`, `has_prerequisites`, `collected_at` |
+| `stg_course` | `duration_hours`, `price_usd`, `is_free`, `rating`, `popularity_count`, `popularity_score`, `last_modified`, `year_taught`, `has_prerequisites`, `collected_at`, `next_run_year` |
 | `fact_course_skill` | `skill_id` |
 | `fact_family_path` | `step`, `hours`, `covered_after`, `required` |
 | `mart_skill_gap` | `skill_id`, `is_soft_skill`, `jobs`, `denominator_jobs`, `demand_share`, `courses`, `denominator_courses`, `supply_share`, `gap_index` |
