@@ -205,8 +205,10 @@ scheduler, a token held by a third party, or a cron in n8n against his earlier i
    dependence on his accounts, but a third party then holds a credential that can start runs. (c) Leave it manual and
    accept that a silent scheduler means no refresh. (d) A wake owned by Instinct at 01:20 UTC that checks whether today
    already has rows and, if not, starts the workflow through the REST dispatch: the refresh itself stays in Actions, so
-   the output is the workflow's output by construction, and this path is already proven (run 47200725592). It makes
-   Instinct the trigger, which is his call. Nothing is switched on now.
+   the output is the workflow's output by construction, and this path is already proven (run 47200725592).
+   **It is in place since 4 December:** an Instinct-owned wake fires at 01:20 UTC, lists the day's runs, and
+   dispatches only when the day has no refresh run, so a run that cron or a person already started is never doubled;
+   the refresh itself still runs in Actions.
 2. **The temporary probe.** `schedule-probe.yml` and the `17 14` cron in `daily.yml` were added only to answer the
    question above, and both are removed in the commit that carries this record.
 3. **The status column carries two formats.** `pipeline_run.status` holds `ok` for most sources and `ok,ok` for
