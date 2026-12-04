@@ -12,10 +12,12 @@ Rules this list follows:
 
 MEASURES = [
     # ---------------------------------------------------------------- model
-    ('Total Jobs', '0 Model', 'Current postings, duplicates removed: the one authoritative total. Follows the role family filter', '#,##0',
-     'SUM(mart_family_summary[jobs_all_sources])'),
-    ('Market Jobs', '0 Model', 'Total Jobs with the role family filter removed: the denominator of every market-wide share', '#,##0',
-     'CALCULATE([Total Jobs], REMOVEFILTERS(mart_family_summary), REMOVEFILTERS(dim_role_family))'),
+    ('Total Jobs', '0 Model', 'Current postings, duplicates removed: the one authoritative total. Follows the role family and job source slicers (mart_source_family). With a country selected it is that country\'s placed postings, and blank if a family or source is also selected, because no table holds those combinations. Equals mart_family_summary[jobs_all_sources] in every family (checked)', '#,##0',
+     'IF(ISCROSSFILTERED(dim_country), IF(ISCROSSFILTERED(dim_role_family) || ISCROSSFILTERED(dim_source), BLANK(), SUM(mart_country_summary[jobs])), SUM(mart_source_family[jobs]))'),
+    ('Market Jobs', '0 Model', 'Total Jobs with every slicer removed (family, source, country, region): the denominator of every market-wide share', '#,##0',
+     'CALCULATE(SUM(mart_source_family[jobs]), REMOVEFILTERS(mart_source_family), REMOVEFILTERS(mart_family_summary), REMOVEFILTERS(dim_role_family), REMOVEFILTERS(dim_source), REMOVEFILTERS(dim_country), REMOVEFILTERS(dim_region), REMOVEFILTERS(mart_country_summary))'),
+    ('Scope Note', '0 Model', 'Says why a skill or total measure is blank: the slicer combination has no table behind it', '',
+     'SWITCH(TRUE(), ISCROSSFILTERED(dim_source) && ISCROSSFILTERED(dim_country), "No source by country table is published", ISCROSSFILTERED(dim_source), "Skill counts do not follow the job source slicer: no source by skill table is published", ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family), "No role family by country table is published", ISCROSSFILTERED(dim_country), "Country skill counts cover only the countries with 30 or more placed postings", BLANK())'),
     ('Gap Floor', '0 Model', 'Lowest supply share the gap index divides by, so a skill with no course still gets a finite index', '0.0%',
      '0.005'),
     ('Job Rows', '0 Model', 'Rows of stg_job that are current. Needs stg_job, which is not in the private sheet; it must equal Total Jobs', '#,##0',
@@ -59,7 +61,7 @@ MEASURES = [
     ('Unclassified Share of Feed', '1 Market', 'Unclassified postings as a share of the unfiltered feed only (denominator: Feed Jobs)', '0.0%',
      'DIVIDE(CALCULATE(SUM(mart_family_summary[jobs_unfiltered_feed]), mart_family_summary[role_family] = "Other / unclassified"), [Feed Jobs])'),
     ('Unassigned Share', '1 Market', 'Postings no role family claimed, as a share of all current postings (denominator: Market Jobs)', '0.0%',
-     'DIVIDE(CALCULATE([Total Jobs], mart_family_summary[role_family] = "Other / unclassified"), [Market Jobs])'),
+     'DIVIDE(CALCULATE([Total Jobs], dim_role_family[is_unclassified] = 1), [Market Jobs])'),
     ('Salary Stated Jobs', '1 Market', 'Postings that state annual pay in USD', '#,##0',
      'SUM(mart_family_summary[usd_salary_jobs])'),
     ('Salary Coverage %', '1 Market', 'How much of the sample can speak about pay', '0.0%',
@@ -126,12 +128,12 @@ MEASURES = [
      'CONCATENATEX(TOPN(1, VALUES(mart_family_summary[role_family]), [Family Feed Jobs], DESC), mart_family_summary[role_family], ", ")'),
 
     # ---------------------------------------------------------------- page 3
-    ('Skill Job Count', '3 Demand', 'Postings that name the skill. Blank unless exactly one skill is in context, because a posting names many skills and the counts cannot be added', '#,##0',
-     'IF(HASONEVALUE(mart_skill_gap[skill_id]), SUM(mart_skill_gap[jobs]))'),
+    ('Skill Job Count', '3 Demand', 'Postings that name the skill, inside the slicers. Reads mart_family_skill_gap (follows the role family slicer; summed over all families it equals mart_skill_gap[jobs] for 181 of 181 skills) or mart_country_skill_gap when a country is selected. Blank unless exactly one skill is in context, because a posting names many skills and the counts cannot be added. Blank by design when a job source is selected, or a family and a country together: no table holds those combinations (see Scope Note)', '#,##0',
+     'IF(HASONEVALUE(dim_skill[skill_id]) && NOT ISCROSSFILTERED(dim_source) && NOT (ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family)), IF(ISCROSSFILTERED(dim_country), SUM(mart_country_skill_gap[jobs]), SUM(mart_family_skill_gap[jobs])))'),
     ('Skill Mentions', '3 Demand', 'Skill and posting pairs. This is a count of mentions, never of postings', '#,##0',
      'SUMX(VALUES(dim_skill[skill_id]), [Skill Job Count])'),
-    ('Demand Share', '3 Demand', 'Share of all postings that name the skill (denominator is Market Jobs)', '0.0%',
-     'DIVIDE([Skill Job Count], [Market Jobs])'),
+    ('Demand Share', '3 Demand', 'Share of the postings in scope that name the skill (denominator is Total Jobs, so it is the family or country demand share when one is selected, and the market share when none is)', '0.0%',
+     'DIVIDE([Skill Job Count], [Total Jobs])'),
     ('Demand Rank', '3 Demand', 'Where the skill sits by postings', '#,##0',
      'RANKX(ALL(dim_skill[skill]), [Skill Job Count], , DESC, DENSE)'),
     ('Skills Ranked', '3 Demand', 'Skills with enough postings to rank', '#,##0',

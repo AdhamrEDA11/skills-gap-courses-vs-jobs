@@ -568,8 +568,8 @@ def catalogue_query():
 
 def rules_markdown():
     """Section 3: the rules that keep totals honest. Every figure is read from the exports, none is typed."""
-    cs = pd.read_csv(EX / 'mart_country_summary.csv'); cg = pd.read_csv(EX / 'mart_country_skill_gap.csv')
-    cr = pd.read_csv(EX / 'mart_country_reach.csv'); sc = pd.read_csv(EX / 'stg_course.csv')
+    cs = pd.read_csv(EX / 'mart_country_summary.csv', keep_default_na=False); cg = pd.read_csv(EX / 'mart_country_skill_gap.csv', keep_default_na=False)
+    cr = pd.read_csv(EX / 'mart_country_reach.csv', keep_default_na=False); sc = pd.read_csv(EX / 'stg_course.csv')
     fcs = pd.read_csv(EX / 'fact_course_skill.csv')
     total = int(fs.jobs_all_sources.sum()); placed = int(cs.jobs.sum()); feed = int(fs.jobs_unfiltered_feed.sum())
     him = int(fs.jobs_himalayas_feed.sum()); ncourse = sc.course_key.nunique()
