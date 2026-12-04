@@ -30,7 +30,7 @@ def model_form(dst):
         if t in ('model_verification', 'model_guard_report', 'fact_daily_snapshot', 'stg_job', 'fact_job_skill'):
             continue
         cols, rows = rd(t)[0], rd(t)[1:]
-        if t == 'stg_course':
+        if t == 'stg_course' and 'description' in cols:      # the export step drops it now; kept here so an older export still loads
             i = cols.index('description'); cols = cols[:i] + cols[i + 1:]; rows = [r[:i] + r[i + 1:] for r in rows]
         if t == 'gate_results':
             k = cols.index('scope'); cols = cols + ['source']; rows = [r + [r[k] if r[k] in srcs else ''] for r in rows]
@@ -73,6 +73,22 @@ def failed(d):
 
 def test_clean_exports_pass():
     assert not failed(base()), failed(base())
+
+
+def test_course_export_carries_exactly_the_declared_columns():
+    """description is catalogue text for the site, not a model column: the export form leaves it out, so the type check matches
+    the contract instead of flagging an undeclared column (which is what the first run of the guard on real exports did)."""
+    h = next(csv.reader(open(base() / 'data/exports/stg_course.csv', newline='', encoding='utf-8')))
+    declared = json.loads((ROOT / 'reference/model_contract.json').read_text(encoding='utf-8'))['tables']['stg_course']['columns']
+    assert 'description' not in h, h
+    assert set(h) == set(declared), sorted(set(h) ^ set(declared))
+
+
+def test_normalise_drops_the_course_description():
+    cols, rows = export_types.normalise('stg_course', ['course_key', 'title', 'description', 'is_free'],
+                                       [['c1', 'T', 'long text', '1']])
+    assert cols == ['course_key', 'title', 'is_free'], cols
+    assert rows == [['c1', 'T', '1']], rows
 
 
 def test_duplicate_one_side_key_fails():

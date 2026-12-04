@@ -10,6 +10,8 @@ Rules (the same ones are listed in docs/DAX-Measures.md, section "Column types")
   * duration_hours, rating, price_usd, popularity are plain decimals; no value is written as text; unknown is an empty cell (null)
   * level is one scale: Beginner, Intermediate, Advanced, Not stated. level_raw keeps the source label, so the mapping is auditable
   * language is the two-letter language code: en-us, en_GB and en all become en; unknown is an empty cell
+  * the stg_course export leaves out description: it is catalogue text for the site, not a model column, and the export
+    carries exactly the 24 columns reference/model_contract.json declares for the model
 """
 import csv, re, sys
 from datetime import datetime, timezone
@@ -98,6 +100,15 @@ def split_stg_course(cols, rows):
     return cols, out
 
 
+def drop_course_description(cols, rows):
+    """description is catalogue text for the site, not a model column: the stg_course export leaves it out, so the file carries
+    exactly the columns the model declares. The warehouse and the site keep it; only the export drops it."""
+    if 'description' not in cols:
+        return cols, rows
+    i = cols.index('description')
+    return cols[:i] + cols[i + 1:], [r[:i] + r[i + 1:] for r in rows]
+
+
 def normalise(table, cols, rows):
     """cols: list of names; rows: iterable of sequences. Returns (cols, rows) with typed values as strings."""
     cols = list(cols)
@@ -123,7 +134,7 @@ def normalise(table, cols, rows):
             row.append(v)
         out.append(row)
     if table == 'stg_course':
-        return split_stg_course(out_cols, out)
+        return drop_course_description(*split_stg_course(out_cols, out))
     return out_cols, out
 
 
