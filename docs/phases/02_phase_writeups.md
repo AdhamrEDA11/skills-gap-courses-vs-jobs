@@ -57,8 +57,8 @@ Gates G1 to G14 and R1 write to `gate_results`. Any failure raises, so the daily
 
 **Notebook:** `notebooks/05_marts.ipynb`. **SQL:** `sql/views/`, `sql/marts/`.
 
-- The skill, family and country marts, the job-mix and source marts, and the country reach mart (ten marts in `sql/marts/`).
-- After the marts and the exports, `pipeline/verify_model.py` runs the model checks and stops the run on any failure.
+- The skill, family and country marts, the job-mix and source marts, and the country reach mart (twelve marts in `sql/marts/`).
+- After the marts and the exports, `pipeline/verify_model.py` checks the warehouse and `pipeline/model_guard.py` checks the exported files, the last step of the notebook; either one stops the run on a failure.
 - `fact_family_path` is a greedy course path per family: the course that adds the most still-uncovered required skills comes first.
 - A daily block of skill shares is appended to `data/history/skill_daily.csv`.
 
