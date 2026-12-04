@@ -8,10 +8,10 @@ with fj as (select role_family, count(*) n from v_job_current group by role_fami
      jd as (select role_family, skill_id, count(*) jobs from v_job_skill group by role_family, skill_id),
      tc as (select count(*) n from stg_course),
      cd as (select skill_id, count(*) courses from v_course_skill group by skill_id),
-     b as (select jd.role_family, s.skill, s.family as skill_family, s.is_soft_skill, jd.jobs, fj.n family_jobs,
+     b as (select jd.role_family, s.skill_id, s.skill, s.family as skill_family, s.is_soft_skill, jd.jobs, fj.n family_jobs,
                   coalesce(cd.courses,0) courses, (select n from tc) all_courses
            from jd join fj on fj.role_family=jd.role_family join dim_skill s on s.skill_id=jd.skill_id left join cd on cd.skill_id=jd.skill_id)
-select role_family, skill, skill_family, is_soft_skill,
+select role_family, skill_id, skill, skill_family, is_soft_skill,
        jobs, family_jobs, round(1e0*jobs/family_jobs,4) demand_share,
        courses, round(1e0*courses/nullif(all_courses,0),4) supply_share,
        round((1e0*jobs/family_jobs)/case when 1e0*courses/nullif(all_courses,0)>0.005 then 1e0*courses/nullif(all_courses,0) else 0.005 end,2) gap_index,

@@ -42,6 +42,28 @@ def run(w, root=ROOT):
     ri('stg_job.work_mode resolves to dim_work_mode', 'stg_job', 'work_mode', 'dim_work_mode', 'work_mode')
     ri('stg_job.country_iso2 resolves to dim_country', 'stg_job', 'country_iso2', 'dim_country', 'country_iso2')
     ri('pipeline_run.source resolves to dim_source', 'pipeline_run', 'source', 'dim_source', 'source')
+    # relationships the Power BI model draws between the exported tables
+    for child, col, parent, pcol in [
+            ('mart_skill_gap', 'skill_id', 'dim_skill', 'skill_id'),
+            ('mart_family_skill_gap', 'skill_id', 'dim_skill', 'skill_id'),
+            ('mart_country_skill_gap', 'skill_id', 'dim_skill', 'skill_id'),
+            ('mart_family_skill_gap', 'role_family', 'dim_role_family', 'role_family'),
+            ('mart_family_summary', 'role_family', 'dim_role_family', 'role_family'),
+            ('mart_source_family', 'role_family', 'dim_role_family', 'role_family'),
+            ('fact_family_path', 'role_family', 'dim_role_family', 'role_family'),
+            ('mart_source_family', 'source', 'dim_source', 'source'),
+            ('mart_source_region', 'source', 'dim_source', 'source'),
+            ('mart_country_coverage', 'source', 'dim_source', 'source'),
+            ('gate_results', 'source', 'dim_source', 'source'),
+            ('dim_country', 'region_group', 'dim_region', 'region_group'),
+            ('mart_source_region', 'region_group', 'dim_region', 'region_group'),
+            ('mart_country_summary', 'country_iso2', 'dim_country', 'country_iso2'),
+            ('mart_country_reach', 'country_iso2', 'dim_country', 'country_iso2'),
+            ('mart_country_skill_gap', 'country_iso2', 'dim_country', 'country_iso2'),
+            ('mart_job_mix', 'employment_type_std', 'dim_employment_type', 'employment_type_std'),
+            ('mart_job_mix', 'work_mode', 'dim_work_mode', 'work_mode'),
+            ]:
+        ri(f'{child}.{col} resolves to {parent}', child, col, parent, pcol)
     # the other direction
     n = q1("select count(*) from dim_source where source not in (select source from stg_job union select source from stg_course)")
     chk('Referential integrity', 'every dim_source row has postings or courses', n == 0, f'{n} unused of {q1("select count(*) from dim_source")} sources')

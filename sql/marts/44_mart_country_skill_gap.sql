@@ -11,10 +11,10 @@ with cj as (select country_iso2, country, count(*) n from v_job_current where co
             where j.country_iso2 is not null group by j.country_iso2, f.skill_id),
      tc as (select count(*) n from stg_course),
      cd as (select skill_id, count(*) courses from v_course_skill group by skill_id),
-     b as (select cj.country_iso2, cj.country, s.skill, s.family as skill_family, s.is_soft_skill,
+     b as (select cj.country_iso2, cj.country, s.skill_id, s.skill, s.family as skill_family, s.is_soft_skill,
                   jd.jobs, cj.n country_jobs, coalesce(cd.courses,0) courses, (select n from tc) all_courses
            from jd join cj on cj.country_iso2=jd.country_iso2 join dim_skill s on s.skill_id=jd.skill_id left join cd on cd.skill_id=jd.skill_id)
-select country_iso2, country, skill, skill_family, is_soft_skill,
+select country_iso2, country, skill_id, skill, skill_family, is_soft_skill,
        jobs, country_jobs, round(1e0*jobs/country_jobs,4) demand_share,
        courses, round(1e0*courses/nullif(all_courses,0),4) supply_share,
        round((1e0*jobs/country_jobs)/case when 1e0*courses/nullif(all_courses,0)>0.005 then 1e0*courses/nullif(all_courses,0) else 0.005 end,2) gap_index,
