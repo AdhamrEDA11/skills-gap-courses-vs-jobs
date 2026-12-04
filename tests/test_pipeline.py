@@ -192,6 +192,34 @@ def test_column_descriptions_parse():
     bad=[(i,len(r)) for i,r in enumerate(rows,1) if len(r)!=3]
     assert not bad,bad
 
+def test_no_orphan_duplicates():
+    q=lambda s:w.execute(s).fetchone()[0]
+    assert q("select count(*) from stg_job d where d.is_duplicate=1 and not exists (select 1 from stg_job k where k.dedup_key=d.dedup_key and k.is_duplicate=0)")==0
+
+def test_repeated_source_id_cannot_orphan_a_duplicate():
+    import dedupe
+    def load(rows):
+        jsight={};alias={};seen={};out=[]
+        for job_key,dedup_key in rows:
+            k,_=dedupe.sighting(jsight,alias,job_key,dedup_key)
+            if k in seen:out.append((job_key,k,1))
+            else:seen[k]=1;out.append((job_key,k,0))
+        table={}
+        for job_key,k,dup in out:table.setdefault(job_key,(job_key,k,dup))   # the staging primary key, ignore_dup_key = on
+        kept={k for _,k,dup in table.values() if dup==0}
+        return table,kept
+    # one source returns the same id twice with a changed title, and a second source cross-posts the changed title
+    table,kept=load([('himalayas:1','acme|dataanalyst|US'),('himalayas:1','acme|dataanalystii|US'),('jobicy:9','acme|dataanalystii|US')])
+    assert kept=={'acme|dataanalyst|US'},kept
+    assert [r for r in table.values() if r[2]==1 and r[1] not in kept]==[],table
+    assert table['jobicy:9'][2]==1                  # the cross-post stays a duplicate, so no count moves
+    # an id the source repeats with nothing changed is still one posting
+    table,kept=load([('jobicy:1','acme|dataanalyst|US'),('jobicy:1','acme|dataanalyst|US')])
+    assert kept=={'acme|dataanalyst|US'} and table['jobicy:1'][2]==0,table
+    # two different ids with the same company, title and country still deduplicate as before
+    table,kept=load([('himalayas:1','acme|dataanalyst|US'),('jobicy:9','acme|dataanalyst|US')])
+    assert kept=={'acme|dataanalyst|US'} and table['jobicy:9'][2]==1,table
+
 if __name__=='__main__':
     for k,v in list(globals().items()):
         if k.startswith('test_'):v();print('ok',k)
