@@ -10,42 +10,50 @@ The data is one slice of the market (remote-first and European job APIs plus a c
 ## Folder map
 ```
 README.md
-requirements.txt            6 packages: pandas, nbformat, nbclient, ipykernel, markdown, weasyprint
+requirements.txt            7 packages: pandas, nbformat, nbclient, ipykernel, markdown, weasyprint, pyodbc
 notebooks/                  the pipeline logic, numbered, with outputs
   01_collect  02_clean_load  03_skills  04_quality_gates  05_marts  06_site_and_docs
 sql/
   schema/                   tables (raw, dimensions, staging, facts, operations)
   views/                    v_job_current, v_job_skill, v_course_skill
-  marts/                    ten marts: skill, family and country gaps and summaries, country reach and coverage, job mix, source mixes
+  marts/                    twelve marts (skill, family and country gaps and summaries, country reach and coverage, job mix,
+                            source mixes) plus the role-family, region and catalog dimension loads
 reference/                  skill_dictionary.csv, role_families.csv, mined_skill_review.csv, column_descriptions.csv (dictionary and rules);
                             country_lookup.csv, place_lookup.csv, location_phrases.csv, country_continent.csv, world_countries.json (countries);
-                            employment_type_dim.csv, employment_type_rules.csv, work_mode_dim.csv (employment fields); employers.csv (curated employer list)
+                            employment_type_dim.csv, employment_type_rules.csv, work_mode_dim.csv (employment fields); employers.csv (curated employer list);
+                            model_contract.json (the model the published exports must match)
 data/
   exports/                  CSVs for Power BI (job-level files are not published)
   history/                  skill_daily.csv, one set of rows per run
 site/                       the one static site (GitHub Pages deploys this folder)
 dashboard/                  measures.dax, build-guide.md (Power BI, not run in Desktop)
-pipeline/                   run.py, geo.py and normalise.py (country and field rules), verify_model.py (model checks),
-                            build_docs.py, build_master.py, build_diagrams.py, build_drawio.py, build_model_diagram.py,
-                            build_pipeline_canvas.py, build_poster.py, build_powerbi.py
+pipeline/                   run.py (runs the notebooks in order), wh.py (the SQL Server warehouse), geo.py, normalise.py and
+                            dedupe.py (country, field and duplicate rules), export_types.py and model_rels.py (the export contract
+                            and the model's relationships), verify_model.py and model_guard.py (the two model checks), notices.py
+                            and notify.py (the pull notice and the run alert), build_docs.py, build_master.py, build_load_docs.py,
+                            build_page1_numbers.py, build_diagrams.py, build_drawio.py, build_model_diagram.py,
+                            build_pipeline_canvas.py, build_poster.py, build_powerbi.py, render_model1.py, render_model_full.py,
+                            measures_lib.py, measure_values.py, powerbi_kit.py (documents, diagrams and Power BI)
 docs/
   README.md                 index of the documents, one line each
   project/                   00 summary to 11 operations (definition, requirements, KPIs, glossary)
   analysis-design/          01 system concept, 02 target question, 03 source register, 04 dashboard pages,
                             05 architecture, 06 data model
   phases/                   01 phase plan, 02 phase write-ups, 03 quality gate results (generated)
+  audit/                    the full audit of 3 December 2026 and the evidence behind it
+  *.md                      the Power BI and SQL Server documents, and the page 1 numbers (generated)
   reference/                data_dictionary.md, generated from the real columns
   assets/                   docs.css (the design shared by every PDF), flow.svg, the figures, and the pipeline canvas
   pdf/                      every document as a PDF, plus the combined bundle (generated)
 poster/                     poster.html, .png, .pdf (rebuilt by the daily run with pipeline/build_poster.py)
 scheduling/                 automation notes, optional n8n trigger
-tests/                      test_pipeline.py
+tests/                      test_pipeline.py, test_model_guard.py
 .github/workflows/          daily.yml (refresh), pages.yml (deploy), docs.yml (PDF build check)
 ```
 `data/raw.db` is rebuilt by every run and git-ignored, and the SQL Server warehouse lives only inside the run, because the job APIs do not allow republishing postings.
 
 ## Notebooks and automation
-The logic lives in the notebooks, one per stage, with markdown before each step and real outputs saved. `pipeline/run.py` executes them in order with nbclient (`python pipeline/run.py` for all, `python pipeline/run.py 3 5` for a range). The GitHub Actions workflow `daily.yml` runs that entry point every day at 01:17 UTC with no one at the keyboard, then the tests, then the document PDFs, then commits the refreshed notebooks, site, docs, exports and history, then `pages.yml` publishes `site/`. A failed quality gate raises inside notebook 04, and a failed model check (`pipeline/verify_model.py`, called at the end of notebook 05) raises there, so the run stops before anything is published.
+The logic lives in the notebooks, one per stage, with markdown before each step and real outputs saved. `pipeline/run.py` executes them in order with nbclient (`python pipeline/run.py` for all, `python pipeline/run.py 3 5` for a range). The GitHub Actions workflow `daily.yml` runs that entry point every day at 01:17 UTC with no one at the keyboard, then the tests, then the document PDFs, then commits the refreshed notebooks, site, docs, exports and history, then `pages.yml` publishes `site/`. A failed quality gate raises inside notebook 04, and a failed model check raises inside notebook 05: `pipeline/verify_model.py` checks the warehouse, then `pipeline/model_guard.py` checks the exported files as the last step, so the run stops before anything is published.
 
 ### How a run starts, and what covers it
 
@@ -57,8 +65,10 @@ After every run, whatever its result, the `notify` job posts the outcome straigh
 `NTFY_TOPIC` secret, and ntfy sends one message to the phone. Until 4 December this went through an n8n webhook; it was
 removed because the n8n Cloud trial expires about 16 December and would have taken the alerts with it.
 
-Honest status: GitHub has not fired a single cron in this repository since the workflow was added, so the scheduled path
-has never started a run by itself; the manual and dispatch paths have. The audit record in
+Honest status: GitHub's scheduler does fire this workflow, but late and not at the minute asked for. On 4 December the
+01:17 and 05:47 UTC slots produced three scheduled runs, at 02:00, 06:23 and 08:17 UTC, and no scheduled run arrived at
+all before that day. A cron fire therefore cannot be relied on for a particular minute, which is why the slots are a
+backstop and not the only trigger. The audit record in
 [`docs/audit/2026-12-03-full-audit.md`](docs/audit/2026-12-03-full-audit.md) holds the evidence and the options for a
 fallback scheduler.
 
@@ -67,6 +77,7 @@ fallback scheduler.
 pip install -r requirements.txt
 python pipeline/run.py       # about 15 to 30 min: collection is rate-limited; ends with the model checks
 python tests/test_pipeline.py
+python tests/test_model_guard.py   # the exports against reference/model_contract.json
 python pipeline/build_docs.py   # PDFs for every document (needs markdown and weasyprint)
 ```
 Job data comes from Himalayas, Arbeitnow, Jobicy, Remote OK and Remotive, and from the Greenhouse, Lever and Ashby career boards of a curated employer list; follow each one's attribution terms (see site/sources.html).
