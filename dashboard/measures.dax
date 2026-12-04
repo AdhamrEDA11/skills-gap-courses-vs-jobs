@@ -3,8 +3,10 @@
 // dim_skill[skill_id] 1-* fact_job_skill[skill_id];  dim_skill[skill_id] 1-* fact_course_skill[skill_id]
 // stg_job[job_key] 1-* fact_job_skill[job_key];      stg_course[course_key] 1-* fact_course_skill[course_key]
 // dim_source[source] 1-* stg_job[source] and 1-* stg_course[source]
+// dim_country[country_iso2] 1-* stg_job[country_iso2], mart_country_summary, mart_country_skill_gap, mart_country_reach
+// dim_source[source] 1-* mart_country_coverage, mart_source_region, mart_source_family
 // Date[Date] 1-* stg_job[posted_at] and 1-* skill_daily[run_date]; Date is marked as the date table
-// mart_* and fact_family_path are stand-alone tables (no relationships needed).
+// the other mart_* tables, mart_job_mix and fact_family_path are stand-alone (no relationships needed).
 // Every measure lives on the table Measures. Generated from pipeline/measures_lib.py.
 
 // ---- 0 Model
@@ -34,6 +36,12 @@ Sources = DISTINCTCOUNT(dim_source[source])
 Job Sources = CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = "job")
 // Sources that supply catalogue items
 Course Sources = CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = "course")
+// How much of the loaded postings repeat one already kept
+Duplicate Share = DIVIDE([Duplicate Postings], COUNTROWS(stg_job))
+// Distinct company, title and country keys among current postings
+Dedup Keys = CALCULATE(DISTINCTCOUNT(stg_job[dedup_key]), stg_job[is_duplicate] = 0, stg_job[is_active] = 1)
+// Current postings minus distinct keys, zero when gate G12 holds
+Dedup Check = [Jobs] - [Dedup Keys]
 // Rows in this library, a check that it loaded whole
 Measures In Model = COUNTROWS(Measures)
 // ---- 1 Market
@@ -207,7 +215,80 @@ Runs Recorded = DISTINCTCOUNT(skill_daily[run_date])
 Skill Share Change = AVERAGE(skill_daily[demand_share]) - CALCULATE(AVERAGE(skill_daily[demand_share]), DATEADD('Date'[Date], -1, DAY))
 // Average postings on a day with any
 Postings per Day = DIVIDE([Jobs], DISTINCTCOUNT(stg_job[posted_at]))
-// ---- 8 Time
+// ---- 8 Countries
+// Every current posting, placed or not
+Coverage Jobs = SUM(mart_country_coverage[jobs])
+// Postings that resolve to exactly one country
+Placed Jobs = CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[country_method] <> "unresolved")
+// Postings no single country could be read from
+Unplaced Jobs = CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[country_method] = "unresolved")
+// How much of the sample the country map covers
+Placed Share = DIVIDE([Placed Jobs], [Coverage Jobs])
+// How much of the sample the country map leaves out
+Unplaced Share = DIVIDE([Unplaced Jobs], [Coverage Jobs])
+// Countries with at least one posting placed in them
+Countries Placed = COUNTROWS(mart_country_summary)
+// Postings placed in the selected country
+Country Jobs = SUM(mart_country_summary[jobs])
+// Share of placed postings the country holds
+Country Share of Placed = DIVIDE([Country Jobs], CALCULATE([Country Jobs], ALL(mart_country_summary)))
+// Share of all current postings the country holds
+Country Share of Current = DIVIDE([Country Jobs], [Coverage Jobs])
+// Placed postings whose text names the country
+Named Country Jobs = SUM(mart_country_summary[named_jobs])
+// Placed postings read from a known city or place
+Place Country Jobs = SUM(mart_country_summary[place_jobs])
+// How much of the placement rests on a named country
+Named Country Share = DIVIDE([Named Country Jobs], [Country Jobs])
+// The country with the most placed postings
+Top Country = CONCATENATEX(TOPN(1, VALUES(mart_country_summary[country]), [Country Jobs], DESC), mart_country_summary[country], ", ")
+// Share of placed postings the top country holds
+Top Country Share = DIVIDE(MAXX(VALUES(mart_country_summary[country]), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary)))
+// Share of placed postings the five largest countries hold
+Top Five Countries Share = DIVIDE(SUMX(TOPN(5, VALUES(mart_country_summary[country]), [Country Jobs], DESC), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary)))
+// Postings placed in the country, from the reach table
+Single Country Jobs = SUM(mart_country_reach[single_jobs])
+// Postings that list the country among several; never add these up
+Listed Country Jobs = SUM(mart_country_reach[listed_jobs])
+// Countries named by any posting, alone or in a list
+Countries Reached = COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_jobs] > 0))
+// Countries that appear only inside multi-country postings
+Countries Listed Only = COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] = 0 && mart_country_reach[listed_jobs] > 0))
+// How much of a country's reach comes from lists of countries
+Listed Reach Ratio = DIVIDE([Listed Country Jobs], [Single Country Jobs] + [Listed Country Jobs])
+// Countries with enough postings for a skill comparison
+Countries Ranked = DISTINCTCOUNT(mart_country_skill_gap[country])
+// Share of the country's postings that name the skill
+Country Skill Demand = DIVIDE(SUM(mart_country_skill_gap[jobs]), SUMX(VALUES(mart_country_skill_gap[country]), CALCULATE(MAX(mart_country_skill_gap[country_jobs]))))
+// Demand against global course supply for one skill in one country
+Country Gap Index = AVERAGE(mart_country_skill_gap[gap_index])
+// Country gap weighted by how often the skill is asked for there
+Country Priority Score = [Country Skill Demand] * [Country Gap Index]
+// The skill with the highest priority score in the selected country
+Country Top Gap Skill = CONCATENATEX(TOPN(1, VALUES(mart_country_skill_gap[skill]), [Country Priority Score], DESC), mart_country_skill_gap[skill], ", ")
+// Country and skill pairs that almost no course teaches
+Country Thin Skills = CALCULATE(COUNTROWS(mart_country_skill_gap), mart_country_skill_gap[thin_coverage] = 1)
+// Current postings from the remote-first boards
+Board Jobs Remote = CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[source_kind] = "remote_board")
+// Current postings from employer career boards
+Board Jobs Company = CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[source_kind] = "company_board")
+// How much of the sample states remote, hybrid or onsite
+Work Mode Stated Share = DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] <> "unknown"), SUM(mart_job_mix[jobs]))
+// Remote postings among those that state a work mode
+Remote Share of Stated = DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] = "remote"), CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] <> "unknown"))
+// How much of the sample states an employment type
+Employment Stated Share = DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] <> "unknown"), SUM(mart_job_mix[jobs]))
+// Full time postings among those that state a type
+Full Time Share of Stated = DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] = "full_time"), CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] <> "unknown"))
+// Postings by source and region group
+Source Region Jobs = SUM(mart_source_region[jobs])
+// Share of a source's postings in the region group
+Source Region Share = DIVIDE([Source Region Jobs], CALCULATE([Source Region Jobs], ALL(mart_source_region[region_group])))
+// Postings by source and role family
+Source Family Jobs = SUM(mart_source_family[jobs])
+// Share of a source's postings in the role family
+Source Family Share = DIVIDE([Source Family Jobs], CALCULATE([Source Family Jobs], ALL(mart_source_family[role_family])))
+// ---- 9 Time
 // Postings since the first of the selected month
 Postings This Month = CALCULATE([Jobs], DATESMTD('Date'[Date]))
 // Postings in the month before the selected one

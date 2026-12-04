@@ -19,7 +19,7 @@
 
 One list of measures, written once and used three times: this document, the paste-ready `dashboard/measures.dax`, and the query in section 3. The list lives in `pipeline/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
 
-There are 104 measures, in 9 display folders that follow the seven pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
+There are 143 measures, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
 
 No measure contains a literal figure. Every number a measure returns comes from a column, from a threshold that the page states, or from another measure. That is what keeps the report honest when the pipeline reruns: nothing in the model is a number someone typed once.
 
@@ -45,6 +45,14 @@ The library reads these tables. Load them first, with the query name in the midd
 | `gate_results` | quality gates | yes, in `data/exports` |
 | `pipeline_run` | one row per source per run | yes, in `data/exports` |
 | `skill_daily` | one row per skill per run | yes, in `data/exports` |
+| `dim_country` | one row per country, with continent and region group | yes, in `data/exports` |
+| `mart_country_summary` | postings placed in one country | yes, in `data/exports` |
+| `mart_country_skill_gap` | demand and supply per country and skill | yes, in `data/exports` |
+| `mart_country_coverage` | how each posting's location was handled, per source | yes, in `data/exports` |
+| `mart_country_reach` | placed and listed postings per country | yes, in `data/exports` |
+| `mart_job_mix` | source kind by employment type and work mode | yes, in `data/exports` |
+| `mart_source_region` | postings by source and region group | yes, in `data/exports` |
+| `mart_source_family` | postings by source and role family | yes, in `data/exports` |
 
 ### 2.2 Relationships
 
@@ -58,8 +66,15 @@ The library reads these tables. Load them first, with the query name in the midd
 | `dim_source[source]` | `stg_course[source]` | One to many | Single |
 | `Date[Date]` | `stg_job[posted_at]` | One to many | Single |
 | `Date[Date]` | `skill_daily[run_date]` | One to many | Single |
+| `dim_country[country_iso2]` | `stg_job[country_iso2]` | One to many | Single |
+| `dim_country[country_iso2]` | `mart_country_summary[country_iso2]` | One to many | Single |
+| `dim_country[country_iso2]` | `mart_country_skill_gap[country_iso2]` | One to many | Single |
+| `dim_country[country_iso2]` | `mart_country_reach[country_iso2]` | One to many | Single |
+| `dim_source[source]` | `mart_country_coverage[source]` | One to many | Single |
+| `dim_source[source]` | `mart_source_region[source]` | One to many | Single |
+| `dim_source[source]` | `mart_source_family[source]` | One to many | Single |
 
-The marts and the operations tables stay stand-alone. They are already aggregated, and a relationship would double every number that reads them.
+The older marts and the operations tables stay stand-alone. They are already aggregated, and a relationship would double every number that reads them. The new marts are the exception, and safely: each row of a country mart belongs to one country and each row of a source mart to one source, so a relationship on that key filters them and cannot multiply anything. `mart_job_mix` has no key to relate on and stays stand-alone. `job_country`, the bridge behind the reach table, is job level and not published: do not load it, and do not relate it, because two paths from `dim_country` to a posting would make Power BI switch one off. `mart_country_reach` already holds its counts.
 
 ### 2.3 The date table
 
@@ -165,6 +180,15 @@ DEFINE
     // 0 Model · Sources that supply catalogue items
     MEASURE 'Measures'[Course Sources] =
         CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = "course")
+    // 0 Model · How much of the loaded postings repeat one already kept
+    MEASURE 'Measures'[Duplicate Share] =
+        DIVIDE([Duplicate Postings], COUNTROWS(stg_job))
+    // 0 Model · Distinct company, title and country keys among current postings
+    MEASURE 'Measures'[Dedup Keys] =
+        CALCULATE(DISTINCTCOUNT(stg_job[dedup_key]), stg_job[is_duplicate] = 0, stg_job[is_active] = 1)
+    // 0 Model · Current postings minus distinct keys, zero when gate G12 holds
+    MEASURE 'Measures'[Dedup Check] =
+        [Jobs] - [Dedup Keys]
     // 0 Model · Rows in this library, a check that it loaded whole
     MEASURE 'Measures'[Measures In Model] =
         COUNTROWS(Measures)
@@ -414,28 +438,136 @@ DEFINE
     // 7 Health · Average postings on a day with any
     MEASURE 'Measures'[Postings per Day] =
         DIVIDE([Jobs], DISTINCTCOUNT(stg_job[posted_at]))
-    // 8 Time · Postings since the first of the selected month
+    // 8 Countries · Every current posting, placed or not
+    MEASURE 'Measures'[Coverage Jobs] =
+        SUM(mart_country_coverage[jobs])
+    // 8 Countries · Postings that resolve to exactly one country
+    MEASURE 'Measures'[Placed Jobs] =
+        CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[country_method] <> "unresolved")
+    // 8 Countries · Postings no single country could be read from
+    MEASURE 'Measures'[Unplaced Jobs] =
+        CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[country_method] = "unresolved")
+    // 8 Countries · How much of the sample the country map covers
+    MEASURE 'Measures'[Placed Share] =
+        DIVIDE([Placed Jobs], [Coverage Jobs])
+    // 8 Countries · How much of the sample the country map leaves out
+    MEASURE 'Measures'[Unplaced Share] =
+        DIVIDE([Unplaced Jobs], [Coverage Jobs])
+    // 8 Countries · Countries with at least one posting placed in them
+    MEASURE 'Measures'[Countries Placed] =
+        COUNTROWS(mart_country_summary)
+    // 8 Countries · Postings placed in the selected country
+    MEASURE 'Measures'[Country Jobs] =
+        SUM(mart_country_summary[jobs])
+    // 8 Countries · Share of placed postings the country holds
+    MEASURE 'Measures'[Country Share of Placed] =
+        DIVIDE([Country Jobs], CALCULATE([Country Jobs], ALL(mart_country_summary)))
+    // 8 Countries · Share of all current postings the country holds
+    MEASURE 'Measures'[Country Share of Current] =
+        DIVIDE([Country Jobs], [Coverage Jobs])
+    // 8 Countries · Placed postings whose text names the country
+    MEASURE 'Measures'[Named Country Jobs] =
+        SUM(mart_country_summary[named_jobs])
+    // 8 Countries · Placed postings read from a known city or place
+    MEASURE 'Measures'[Place Country Jobs] =
+        SUM(mart_country_summary[place_jobs])
+    // 8 Countries · How much of the placement rests on a named country
+    MEASURE 'Measures'[Named Country Share] =
+        DIVIDE([Named Country Jobs], [Country Jobs])
+    // 8 Countries · The country with the most placed postings
+    MEASURE 'Measures'[Top Country] =
+        CONCATENATEX(TOPN(1, VALUES(mart_country_summary[country]), [Country Jobs], DESC), mart_country_summary[country], ", ")
+    // 8 Countries · Share of placed postings the top country holds
+    MEASURE 'Measures'[Top Country Share] =
+        DIVIDE(MAXX(VALUES(mart_country_summary[country]), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary)))
+    // 8 Countries · Share of placed postings the five largest countries hold
+    MEASURE 'Measures'[Top Five Countries Share] =
+        DIVIDE(SUMX(TOPN(5, VALUES(mart_country_summary[country]), [Country Jobs], DESC), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary)))
+    // 8 Countries · Postings placed in the country, from the reach table
+    MEASURE 'Measures'[Single Country Jobs] =
+        SUM(mart_country_reach[single_jobs])
+    // 8 Countries · Postings that list the country among several; never add these up
+    MEASURE 'Measures'[Listed Country Jobs] =
+        SUM(mart_country_reach[listed_jobs])
+    // 8 Countries · Countries named by any posting, alone or in a list
+    MEASURE 'Measures'[Countries Reached] =
+        COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_jobs] > 0))
+    // 8 Countries · Countries that appear only inside multi-country postings
+    MEASURE 'Measures'[Countries Listed Only] =
+        COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] = 0 && mart_country_reach[listed_jobs] > 0))
+    // 8 Countries · How much of a country's reach comes from lists of countries
+    MEASURE 'Measures'[Listed Reach Ratio] =
+        DIVIDE([Listed Country Jobs], [Single Country Jobs] + [Listed Country Jobs])
+    // 8 Countries · Countries with enough postings for a skill comparison
+    MEASURE 'Measures'[Countries Ranked] =
+        DISTINCTCOUNT(mart_country_skill_gap[country])
+    // 8 Countries · Share of the country's postings that name the skill
+    MEASURE 'Measures'[Country Skill Demand] =
+        DIVIDE(SUM(mart_country_skill_gap[jobs]), SUMX(VALUES(mart_country_skill_gap[country]), CALCULATE(MAX(mart_country_skill_gap[country_jobs]))))
+    // 8 Countries · Demand against global course supply for one skill in one country
+    MEASURE 'Measures'[Country Gap Index] =
+        AVERAGE(mart_country_skill_gap[gap_index])
+    // 8 Countries · Country gap weighted by how often the skill is asked for there
+    MEASURE 'Measures'[Country Priority Score] =
+        [Country Skill Demand] * [Country Gap Index]
+    // 8 Countries · The skill with the highest priority score in the selected country
+    MEASURE 'Measures'[Country Top Gap Skill] =
+        CONCATENATEX(TOPN(1, VALUES(mart_country_skill_gap[skill]), [Country Priority Score], DESC), mart_country_skill_gap[skill], ", ")
+    // 8 Countries · Country and skill pairs that almost no course teaches
+    MEASURE 'Measures'[Country Thin Skills] =
+        CALCULATE(COUNTROWS(mart_country_skill_gap), mart_country_skill_gap[thin_coverage] = 1)
+    // 8 Countries · Current postings from the remote-first boards
+    MEASURE 'Measures'[Board Jobs Remote] =
+        CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[source_kind] = "remote_board")
+    // 8 Countries · Current postings from employer career boards
+    MEASURE 'Measures'[Board Jobs Company] =
+        CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[source_kind] = "company_board")
+    // 8 Countries · How much of the sample states remote, hybrid or onsite
+    MEASURE 'Measures'[Work Mode Stated Share] =
+        DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] <> "unknown"), SUM(mart_job_mix[jobs]))
+    // 8 Countries · Remote postings among those that state a work mode
+    MEASURE 'Measures'[Remote Share of Stated] =
+        DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] = "remote"), CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] <> "unknown"))
+    // 8 Countries · How much of the sample states an employment type
+    MEASURE 'Measures'[Employment Stated Share] =
+        DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] <> "unknown"), SUM(mart_job_mix[jobs]))
+    // 8 Countries · Full time postings among those that state a type
+    MEASURE 'Measures'[Full Time Share of Stated] =
+        DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] = "full_time"), CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] <> "unknown"))
+    // 8 Countries · Postings by source and region group
+    MEASURE 'Measures'[Source Region Jobs] =
+        SUM(mart_source_region[jobs])
+    // 8 Countries · Share of a source's postings in the region group
+    MEASURE 'Measures'[Source Region Share] =
+        DIVIDE([Source Region Jobs], CALCULATE([Source Region Jobs], ALL(mart_source_region[region_group])))
+    // 8 Countries · Postings by source and role family
+    MEASURE 'Measures'[Source Family Jobs] =
+        SUM(mart_source_family[jobs])
+    // 8 Countries · Share of a source's postings in the role family
+    MEASURE 'Measures'[Source Family Share] =
+        DIVIDE([Source Family Jobs], CALCULATE([Source Family Jobs], ALL(mart_source_family[role_family])))
+    // 9 Time · Postings since the first of the selected month
     MEASURE 'Measures'[Postings This Month] =
         CALCULATE([Jobs], DATESMTD('Date'[Date]))
-    // 8 Time · Postings in the month before the selected one
+    // 9 Time · Postings in the month before the selected one
     MEASURE 'Measures'[Postings Last Month] =
         CALCULATE([Jobs], DATEADD('Date'[Date], -1, MONTH))
-    // 8 Time · Whether this month is ahead of the month before
+    // 9 Time · Whether this month is ahead of the month before
     MEASURE 'Measures'[Postings Month on Month] =
         DIVIDE([Postings This Month] - [Postings Last Month], [Postings Last Month])
-    // 8 Time · Postings since the first of the year
+    // 9 Time · Postings since the first of the year
     MEASURE 'Measures'[Postings Year to Date] =
         CALCULATE([Jobs], DATESYTD('Date'[Date]))
-    // 8 Time · Postings in the same month a year earlier
+    // 9 Time · Postings in the same month a year earlier
     MEASURE 'Measures'[Postings Same Month Last Year] =
         CALCULATE([Jobs], SAMEPERIODLASTYEAR('Date'[Date]))
-    // 8 Time · Whether this month is ahead of the same month last year
+    // 9 Time · Whether this month is ahead of the same month last year
     MEASURE 'Measures'[Postings Year on Year] =
         DIVIDE([Postings This Month] - [Postings Same Month Last Year], [Postings Same Month Last Year])
-    // 8 Time · How much of the flow lands on a Saturday or a Sunday
+    // 9 Time · How much of the flow lands on a Saturday or a Sunday
     MEASURE 'Measures'[Weekend Share] =
         DIVIDE(CALCULATE([Jobs], 'Date'[Is Weekend] = TRUE()), [Jobs])
-    // 8 Time · Age of the newest posting in the sample
+    // 9 Time · Age of the newest posting in the sample
     MEASURE 'Measures'[Days Since Last Posting] =
         DATEDIFF(MAX(stg_job[posted_at]), TODAY(), DAY)
 EVALUATE
@@ -445,25 +577,26 @@ ROW(
     [Skills Tracked], "Skill Families", [Skill Families], "Soft Skills", [Soft Skills],
     "Role Families", [Role Families], "Role Families Ranked", [Role Families Ranked],
     "Sources", [Sources], "Job Sources", [Job Sources], "Course Sources", [Course Sources],
-    "Measures In Model", [Measures In Model], "Feed Jobs", [Feed Jobs], "Unclassified Share",
-    [Unclassified Share], "Salary Stated Jobs", [Salary Stated Jobs], "Salary Coverage %",
-    [Salary Coverage %], "Skills per Posting", [Skills per Posting], "Course-Skill Links",
-    [Course-Skill Links], "Catalogue Depth", [Catalogue Depth], "Postings per Skill",
-    [Postings per Skill], "Family Jobs", [Family Jobs], "Family All Jobs", [Family All Jobs],
-    "Family Share", [Family Share], "Targeted Inflation %", [Targeted Inflation %],
-    "Himalayas Jobs", [Himalayas Jobs], "Himalayas Share", [Himalayas Share],
-    "Family Share Gap", [Family Share Gap], "Family Rank", [Family Rank], "Family Skills",
-    [Family Skills], "Family Demand Share", [Family Demand Share], "Family Top Skill",
-    [Family Top Skill], "Largest Family", [Largest Family], "Skill Job Count",
-    [Skill Job Count], "Demand Share", [Demand Share], "Demand Rank", [Demand Rank],
-    "Skills Ranked", [Skills Ranked], "Soft Skill Mentions", [Soft Skill Mentions],
-    "Soft Skill Share", [Soft Skill Share], "Top Skill", [Top Skill], "Salary Sample USD",
-    [Salary Sample USD], "Avg Min Salary USD", [Avg Min Salary USD], "Avg Max Salary USD",
-    [Avg Max Salary USD], "Salary Mid USD", [Salary Mid USD], "Salary Mid All USD",
-    [Salary Mid All USD], "Skill Pay Premium", [Skill Pay Premium], "Senior to Entry",
-    [Senior to Entry], "Skill Course Count", [Skill Course Count], "Supply Share",
-    [Supply Share], "Courses With Hours", [Courses With Hours], "Hours Known %",
-    [Hours Known %], "Avg Hours", [Avg Hours], "Median Hours", [Median Hours],
+    "Duplicate Share", [Duplicate Share], "Dedup Keys", [Dedup Keys], "Dedup Check",
+    [Dedup Check], "Measures In Model", [Measures In Model], "Feed Jobs", [Feed Jobs],
+    "Unclassified Share", [Unclassified Share], "Salary Stated Jobs", [Salary Stated Jobs],
+    "Salary Coverage %", [Salary Coverage %], "Skills per Posting", [Skills per Posting],
+    "Course-Skill Links", [Course-Skill Links], "Catalogue Depth", [Catalogue Depth],
+    "Postings per Skill", [Postings per Skill], "Family Jobs", [Family Jobs],
+    "Family All Jobs", [Family All Jobs], "Family Share", [Family Share],
+    "Targeted Inflation %", [Targeted Inflation %], "Himalayas Jobs", [Himalayas Jobs],
+    "Himalayas Share", [Himalayas Share], "Family Share Gap", [Family Share Gap],
+    "Family Rank", [Family Rank], "Family Skills", [Family Skills], "Family Demand Share",
+    [Family Demand Share], "Family Top Skill", [Family Top Skill], "Largest Family",
+    [Largest Family], "Skill Job Count", [Skill Job Count], "Demand Share", [Demand Share],
+    "Demand Rank", [Demand Rank], "Skills Ranked", [Skills Ranked], "Soft Skill Mentions",
+    [Soft Skill Mentions], "Soft Skill Share", [Soft Skill Share], "Top Skill", [Top Skill],
+    "Salary Sample USD", [Salary Sample USD], "Avg Min Salary USD", [Avg Min Salary USD],
+    "Avg Max Salary USD", [Avg Max Salary USD], "Salary Mid USD", [Salary Mid USD],
+    "Salary Mid All USD", [Salary Mid All USD], "Skill Pay Premium", [Skill Pay Premium],
+    "Senior to Entry", [Senior to Entry], "Skill Course Count", [Skill Course Count],
+    "Supply Share", [Supply Share], "Courses With Hours", [Courses With Hours],
+    "Hours Known %", [Hours Known %], "Avg Hours", [Avg Hours], "Median Hours", [Median Hours],
     "Certificate Share", [Certificate Share], "Beginner Share", [Beginner Share],
     "Provider Share", [Provider Share], "Top Provider", [Top Provider],
     "Courses Teaching a Skill", [Courses Teaching a Skill], "Courses Teaching Nothing",
@@ -484,12 +617,32 @@ ROW(
     "Records Clean", [Records Clean], "Records Raw", [Records Raw], "Raw to Clean",
     [Raw to Clean], "Hours Since Last Pull", [Hours Since Last Pull], "Freshness Flag",
     [Freshness Flag], "Runs Recorded", [Runs Recorded], "Skill Share Change",
-    [Skill Share Change], "Postings per Day", [Postings per Day], "Postings This Month",
-    [Postings This Month], "Postings Last Month", [Postings Last Month],
-    "Postings Month on Month", [Postings Month on Month], "Postings Year to Date",
-    [Postings Year to Date], "Postings Same Month Last Year", [Postings Same Month Last Year],
-    "Postings Year on Year", [Postings Year on Year], "Weekend Share", [Weekend Share],
-    "Days Since Last Posting", [Days Since Last Posting]
+    [Skill Share Change], "Postings per Day", [Postings per Day], "Coverage Jobs",
+    [Coverage Jobs], "Placed Jobs", [Placed Jobs], "Unplaced Jobs", [Unplaced Jobs],
+    "Placed Share", [Placed Share], "Unplaced Share", [Unplaced Share], "Countries Placed",
+    [Countries Placed], "Country Jobs", [Country Jobs], "Country Share of Placed",
+    [Country Share of Placed], "Country Share of Current", [Country Share of Current],
+    "Named Country Jobs", [Named Country Jobs], "Place Country Jobs", [Place Country Jobs],
+    "Named Country Share", [Named Country Share], "Top Country", [Top Country],
+    "Top Country Share", [Top Country Share], "Top Five Countries Share",
+    [Top Five Countries Share], "Single Country Jobs", [Single Country Jobs],
+    "Listed Country Jobs", [Listed Country Jobs], "Countries Reached", [Countries Reached],
+    "Countries Listed Only", [Countries Listed Only], "Listed Reach Ratio",
+    [Listed Reach Ratio], "Countries Ranked", [Countries Ranked], "Country Skill Demand",
+    [Country Skill Demand], "Country Gap Index", [Country Gap Index], "Country Priority Score",
+    [Country Priority Score], "Country Top Gap Skill", [Country Top Gap Skill],
+    "Country Thin Skills", [Country Thin Skills], "Board Jobs Remote", [Board Jobs Remote],
+    "Board Jobs Company", [Board Jobs Company], "Work Mode Stated Share",
+    [Work Mode Stated Share], "Remote Share of Stated", [Remote Share of Stated],
+    "Employment Stated Share", [Employment Stated Share], "Full Time Share of Stated",
+    [Full Time Share of Stated], "Source Region Jobs", [Source Region Jobs],
+    "Source Region Share", [Source Region Share], "Source Family Jobs", [Source Family Jobs],
+    "Source Family Share", [Source Family Share], "Postings This Month", [Postings This Month],
+    "Postings Last Month", [Postings Last Month], "Postings Month on Month",
+    [Postings Month on Month], "Postings Year to Date", [Postings Year to Date],
+    "Postings Same Month Last Year", [Postings Same Month Last Year], "Postings Year on Year",
+    [Postings Year on Year], "Weekend Share", [Weekend Share], "Days Since Last Posting",
+    [Days Since Last Posting]
 )
 ```
 
@@ -537,6 +690,9 @@ DATATABLE(
             { "Sources", "0 Model", "#,##0", "Sources in the register" },
             { "Job Sources", "0 Model", "#,##0", "Sources that supply postings" },
             { "Course Sources", "0 Model", "#,##0", "Sources that supply catalogue items" },
+            { "Duplicate Share", "0 Model", "0.0%", "How much of the loaded postings repeat one already kept" },
+            { "Dedup Keys", "0 Model", "#,##0", "Distinct company, title and country keys among current postings" },
+            { "Dedup Check", "0 Model", "#,##0", "Current postings minus distinct keys, zero when gate G12 holds" },
             { "Measures In Model", "0 Model", "#,##0", "Rows in this library, a check that it loaded whole" },
             { "Feed Jobs", "1 Market", "#,##0", "Postings that arrived through the unfiltered feed" },
             { "Unclassified Share", "1 Market", "0.0%", "Postings no family claimed, as a share" },
@@ -620,14 +776,50 @@ DATATABLE(
             { "Runs Recorded", "7 Health", "#,##0", "Daily snapshots behind the trend lines" },
             { "Skill Share Change", "7 Health", "+0.0%;-0.0%;0.0%", "Day over day move in the selected skill" },
             { "Postings per Day", "7 Health", "#,##0", "Average postings on a day with any" },
-            { "Postings This Month", "8 Time", "#,##0", "Postings since the first of the selected month" },
-            { "Postings Last Month", "8 Time", "#,##0", "Postings in the month before the selected one" },
-            { "Postings Month on Month", "8 Time", "+0.0%;-0.0%;0.0%", "Whether this month is ahead of the month before" },
-            { "Postings Year to Date", "8 Time", "#,##0", "Postings since the first of the year" },
-            { "Postings Same Month Last Year", "8 Time", "#,##0", "Postings in the same month a year earlier" },
-            { "Postings Year on Year", "8 Time", "+0.0%;-0.0%;0.0%", "Whether this month is ahead of the same month last year" },
-            { "Weekend Share", "8 Time", "0.0%", "How much of the flow lands on a Saturday or a Sunday" },
-            { "Days Since Last Posting", "8 Time", "#,##0 "d"", "Age of the newest posting in the sample" }
+            { "Coverage Jobs", "8 Countries", "#,##0", "Every current posting, placed or not" },
+            { "Placed Jobs", "8 Countries", "#,##0", "Postings that resolve to exactly one country" },
+            { "Unplaced Jobs", "8 Countries", "#,##0", "Postings no single country could be read from" },
+            { "Placed Share", "8 Countries", "0.0%", "How much of the sample the country map covers" },
+            { "Unplaced Share", "8 Countries", "0.0%", "How much of the sample the country map leaves out" },
+            { "Countries Placed", "8 Countries", "#,##0", "Countries with at least one posting placed in them" },
+            { "Country Jobs", "8 Countries", "#,##0", "Postings placed in the selected country" },
+            { "Country Share of Placed", "8 Countries", "0.0%", "Share of placed postings the country holds" },
+            { "Country Share of Current", "8 Countries", "0.0%", "Share of all current postings the country holds" },
+            { "Named Country Jobs", "8 Countries", "#,##0", "Placed postings whose text names the country" },
+            { "Place Country Jobs", "8 Countries", "#,##0", "Placed postings read from a known city or place" },
+            { "Named Country Share", "8 Countries", "0.0%", "How much of the placement rests on a named country" },
+            { "Top Country", "8 Countries", "", "The country with the most placed postings" },
+            { "Top Country Share", "8 Countries", "0.0%", "Share of placed postings the top country holds" },
+            { "Top Five Countries Share", "8 Countries", "0.0%", "Share of placed postings the five largest countries hold" },
+            { "Single Country Jobs", "8 Countries", "#,##0", "Postings placed in the country, from the reach table" },
+            { "Listed Country Jobs", "8 Countries", "#,##0", "Postings that list the country among several; never add these up" },
+            { "Countries Reached", "8 Countries", "#,##0", "Countries named by any posting, alone or in a list" },
+            { "Countries Listed Only", "8 Countries", "#,##0", "Countries that appear only inside multi-country postings" },
+            { "Listed Reach Ratio", "8 Countries", "0.0%", "How much of a country's reach comes from lists of countries" },
+            { "Countries Ranked", "8 Countries", "#,##0", "Countries with enough postings for a skill comparison" },
+            { "Country Skill Demand", "8 Countries", "0.0%", "Share of the country's postings that name the skill" },
+            { "Country Gap Index", "8 Countries", "0.00", "Demand against global course supply for one skill in one country" },
+            { "Country Priority Score", "8 Countries", "0.00", "Country gap weighted by how often the skill is asked for there" },
+            { "Country Top Gap Skill", "8 Countries", "", "The skill with the highest priority score in the selected country" },
+            { "Country Thin Skills", "8 Countries", "#,##0", "Country and skill pairs that almost no course teaches" },
+            { "Board Jobs Remote", "8 Countries", "#,##0", "Current postings from the remote-first boards" },
+            { "Board Jobs Company", "8 Countries", "#,##0", "Current postings from employer career boards" },
+            { "Work Mode Stated Share", "8 Countries", "0.0%", "How much of the sample states remote, hybrid or onsite" },
+            { "Remote Share of Stated", "8 Countries", "0.0%", "Remote postings among those that state a work mode" },
+            { "Employment Stated Share", "8 Countries", "0.0%", "How much of the sample states an employment type" },
+            { "Full Time Share of Stated", "8 Countries", "0.0%", "Full time postings among those that state a type" },
+            { "Source Region Jobs", "8 Countries", "#,##0", "Postings by source and region group" },
+            { "Source Region Share", "8 Countries", "0.0%", "Share of a source's postings in the region group" },
+            { "Source Family Jobs", "8 Countries", "#,##0", "Postings by source and role family" },
+            { "Source Family Share", "8 Countries", "0.0%", "Share of a source's postings in the role family" },
+            { "Postings This Month", "9 Time", "#,##0", "Postings since the first of the selected month" },
+            { "Postings Last Month", "9 Time", "#,##0", "Postings in the month before the selected one" },
+            { "Postings Month on Month", "9 Time", "+0.0%;-0.0%;0.0%", "Whether this month is ahead of the month before" },
+            { "Postings Year to Date", "9 Time", "#,##0", "Postings since the first of the year" },
+            { "Postings Same Month Last Year", "9 Time", "#,##0", "Postings in the same month a year earlier" },
+            { "Postings Year on Year", "9 Time", "+0.0%;-0.0%;0.0%", "Whether this month is ahead of the same month last year" },
+            { "Weekend Share", "9 Time", "0.0%", "How much of the flow lands on a Saturday or a Sunday" },
+            { "Days Since Last Posting", "9 Time", "#,##0 "d"", "Age of the newest posting in the sample" }
     }
 )
 
@@ -661,6 +853,9 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Sources` | `#,##0` | Sources in the register |
 | `Job Sources` | `#,##0` | Sources that supply postings |
 | `Course Sources` | `#,##0` | Sources that supply catalogue items |
+| `Duplicate Share` | `0.0%` | How much of the loaded postings repeat one already kept |
+| `Dedup Keys` | `#,##0` | Distinct company, title and country keys among current postings |
+| `Dedup Check` | `#,##0` | Current postings minus distinct keys, zero when gate G12 holds |
 | `Measures In Model` | `#,##0` | Rows in this library, a check that it loaded whole |
 
 ### 1 Market
@@ -780,7 +975,48 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Skill Share Change` | `+0.0%;-0.0%;0.0%` | Day over day move in the selected skill |
 | `Postings per Day` | `#,##0` | Average postings on a day with any |
 
-### 8 Time
+### 8 Countries
+
+| Measure | Format | What it answers |
+|---|---|---|
+| `Coverage Jobs` | `#,##0` | Every current posting, placed or not |
+| `Placed Jobs` | `#,##0` | Postings that resolve to exactly one country |
+| `Unplaced Jobs` | `#,##0` | Postings no single country could be read from |
+| `Placed Share` | `0.0%` | How much of the sample the country map covers |
+| `Unplaced Share` | `0.0%` | How much of the sample the country map leaves out |
+| `Countries Placed` | `#,##0` | Countries with at least one posting placed in them |
+| `Country Jobs` | `#,##0` | Postings placed in the selected country |
+| `Country Share of Placed` | `0.0%` | Share of placed postings the country holds |
+| `Country Share of Current` | `0.0%` | Share of all current postings the country holds |
+| `Named Country Jobs` | `#,##0` | Placed postings whose text names the country |
+| `Place Country Jobs` | `#,##0` | Placed postings read from a known city or place |
+| `Named Country Share` | `0.0%` | How much of the placement rests on a named country |
+| `Top Country` | `text` | The country with the most placed postings |
+| `Top Country Share` | `0.0%` | Share of placed postings the top country holds |
+| `Top Five Countries Share` | `0.0%` | Share of placed postings the five largest countries hold |
+| `Single Country Jobs` | `#,##0` | Postings placed in the country, from the reach table |
+| `Listed Country Jobs` | `#,##0` | Postings that list the country among several; never add these up |
+| `Countries Reached` | `#,##0` | Countries named by any posting, alone or in a list |
+| `Countries Listed Only` | `#,##0` | Countries that appear only inside multi-country postings |
+| `Listed Reach Ratio` | `0.0%` | How much of a country's reach comes from lists of countries |
+| `Countries Ranked` | `#,##0` | Countries with enough postings for a skill comparison |
+| `Country Skill Demand` | `0.0%` | Share of the country's postings that name the skill |
+| `Country Gap Index` | `0.00` | Demand against global course supply for one skill in one country |
+| `Country Priority Score` | `0.00` | Country gap weighted by how often the skill is asked for there |
+| `Country Top Gap Skill` | `text` | The skill with the highest priority score in the selected country |
+| `Country Thin Skills` | `#,##0` | Country and skill pairs that almost no course teaches |
+| `Board Jobs Remote` | `#,##0` | Current postings from the remote-first boards |
+| `Board Jobs Company` | `#,##0` | Current postings from employer career boards |
+| `Work Mode Stated Share` | `0.0%` | How much of the sample states remote, hybrid or onsite |
+| `Remote Share of Stated` | `0.0%` | Remote postings among those that state a work mode |
+| `Employment Stated Share` | `0.0%` | How much of the sample states an employment type |
+| `Full Time Share of Stated` | `0.0%` | Full time postings among those that state a type |
+| `Source Region Jobs` | `#,##0` | Postings by source and region group |
+| `Source Region Share` | `0.0%` | Share of a source's postings in the region group |
+| `Source Family Jobs` | `#,##0` | Postings by source and role family |
+| `Source Family Share` | `0.0%` | Share of a source's postings in the role family |
+
+### 9 Time
 
 | Measure | Format | What it answers |
 |---|---|---|
@@ -845,10 +1081,12 @@ These are the five cards on page 7. They read only `gate_results` and `pipeline_
 | What you see | What it usually is | What to do |
 |---|---|---|
 | Posting measures blank, catalogue measures fine | `stg_job` or `fact_job_skill` not loaded | Run `pipeline/run.py` locally and load the two files |
-| One skill measure blank, its neighbours fine | A relationship missing on `fact_job_skill` or `fact_course_skill` | Check the six relationships in 2.2 |
+| One skill measure blank, its neighbours fine | A relationship missing on `fact_job_skill` or `fact_course_skill` | Check the relationships in 2.2 |
 | Salary blank for one family | The sample is under the suppression threshold | Read the count column: blank is the rule working |
 | `Skill Share Change` blank | No marked date table, or `skill_daily` not related to it | Build the date table in 2.3 |
 | The time measures blank | The date table is not marked, or `posted_at` is text rather than a date | Mark the table, then set the column type |
+| Country measures blank, the rest fine | A country mart is missing or `dim_country` is not related to it | Load the mart files and check the `country_iso2` relationships in 2.2 |
+| `Dedup Check` is not zero | A duplicate key survived into the current postings | Read gate G12 in `gate_results`; the fault is in the load, not the measure |
 | `Measures In Model` errors | The `Measures` table does not exist yet | Run the query in section 4 |
 | A card shows a number with no format | The measure was created by hand and lost its format string | Re-apply the format from section 5 |
 

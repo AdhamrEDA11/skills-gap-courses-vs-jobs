@@ -1,6 +1,6 @@
 # Power BI dashboard
 
-> Seven pages, designed and specified: the question each page answers, the visual with the exact field in each well, the measure behind it, the filters, the layout, and the order to build it in.
+> Eight pages, designed and specified: the question each page answers, the visual with the exact field in each well, the measure behind it, the filters, the layout, and the order to build it in.
 
 <!-- toc -->
 **Contents**
@@ -16,8 +16,9 @@
 - [9. Page 5: Gap analysis](#9-page-5-gap-analysis)
 - [10. Page 6: Learning paths per family](#10-page-6-learning-paths-per-family)
 - [11. Page 7: Trends and pipeline health](#11-page-7-trends-and-pipeline-health)
-- [12. Build order](#12-build-order)
-- [13. Checklist before you publish](#13-checklist-before-you-publish)
+- [12. Page 8: Countries](#12-page-8-countries)
+- [13. Build order](#13-build-order)
+- [14. Checklist before you publish](#14-checklist-before-you-publish)
 
 <!-- /toc -->
 
@@ -31,7 +32,7 @@ Power BI Desktop was not available while this was written, so none of it has bee
 
 ## 2. The design system
 
-The report is a working document before it is a pretty one, but it should still look like one product. These are the decisions that make the seven pages feel like seven pages of the same report.
+The report is a working document before it is a pretty one, but it should still look like one product. These are the decisions that make the eight pages feel like eight pages of the same report.
 
 ### 2.1 Palette
 
@@ -47,7 +48,7 @@ The report is a working document before it is a pretty one, but it should still 
 | Line | `#d7e1ee` | Card borders and gridlines |
 | Soft | `#f3f7fc` | Table zebra, chart tracks |
 
-One colour means one thing on all seven pages: blue is always the posting side or the primary series, teal always the course side or a pass, amber always the second feed or a caution, red always a gap. A reader who learns the palette on page 1 reads the other six faster.
+One colour means one thing on all eight pages: blue is always the posting side or the primary series, teal always the course side or a pass, amber always the second feed or a caution, red always a gap. A reader who learns the palette on page 1 reads the other seven faster.
 
 ### 2.2 Type
 
@@ -67,7 +68,7 @@ Use one family throughout, DejaVu Sans or Segoe UI. Never bold a whole table cel
 
 Every page carries the same five bands, top to bottom:
 
-1. **Header band**, navy, full width: the project name in small caps, the page title, one line saying what the page answers, and the seven page tabs with the current one filled. The tab strip is also the navigation: each tab is a button with a bookmark action.
+1. **Header band**, navy, full width: the project name in small caps, the page title, one line saying what the page answers, and the eight page tabs with the current one filled. The tab strip is also the navigation: each tab is a button with a bookmark action.
 2. **Slicer strip**, white, under the header: the shared slicers, then a reset-filters button on the right.
 3. **The grid**: a row of KPI cards, then the argument visual and its supporting visual, then the detail strip. Never more than three bands of content.
 4. **Insight band**, navy, full width: one sentence that says what the page means, written as a claim, not a label. This is the part a reader remembers.
@@ -106,6 +107,14 @@ Get Data > Text/CSV, one query per file, then Close & Apply. Name each query aft
 | `mart_family_skill_gap.csv` as `mart_family_skill_gap` | One row per family and skill pair | The thin-coverage flag |
 | `fact_family_path.csv` as `fact_family_path` | One row per path step | Ordered steps per family |
 | `fact_course_skill.csv` as `fact_course_skill` | One row per course and skill link | Course to skill bridge |
+| `dim_country.csv` as `dim_country` | One row per country | ISO code, continent, UN region and the region group |
+| `mart_country_summary.csv` as `mart_country_summary` | One row per country | Postings that resolve to exactly one country, split into named and place |
+| `mart_country_skill_gap.csv` as `mart_country_skill_gap` | One row per country and skill | Only countries with 30 or more placed postings |
+| `mart_country_coverage.csv` as `mart_country_coverage` | One row per source, method and reason | How every posting's location was handled |
+| `mart_country_reach.csv` as `mart_country_reach` | One row per country | Placed postings and postings that list the country among several |
+| `mart_job_mix.csv` as `mart_job_mix` | One row per source kind, employment type and work mode | Current postings |
+| `mart_source_region.csv` as `mart_source_region` | One row per source and region group | Current postings |
+| `mart_source_family.csv` as `mart_source_family` | One row per source and role family | Current postings |
 | `gate_results.csv` as `gate_results` | One row per quality gate | Latest run |
 | `pipeline_run.csv` as `pipeline_run` | One row per source per run | Requests and rows per source per run |
 | `data/history/skill_daily.csv` as `skill_daily` | One row per skill per run date | The history the trend page reads |
@@ -119,6 +128,10 @@ Table sizes move with every daily refresh, so this guide gives the grain of each
 |---|---|---|
 | `stg_job[posted_at]`, `stg_course[last_modified]` | Date | Needed on time axes; both arrive as ISO text, so convert in Power Query, not with a DAX column |
 | `stg_job[job_key]`, `stg_course[course_key]`, `dim_skill[skill_id]` | Text | Keys join as text, not numbers |
+| `stg_job[country_iso2]`, `dim_country[country_iso2]`, and the same column in the three country marts | Text | The join key. Load it as text: the code for Namibia is NA, and a type guess that reads it as missing would silently drop the country |
+| `stg_job[dedup_key]` | Text | Company, title and resolved country joined with a bar. Never shown on a page; only `Dedup Keys` and `Dedup Check` read it |
+| `stg_job[employment_type_std]`, `stg_job[work_mode]`, `stg_job[source_kind]`, `stg_job[country_method]` | Text | Closed sets: the job mix visuals and the coverage visual read them |
+| `mart_country_summary[share_of_resolved]`, `[share_of_current]`, `mart_country_skill_gap[demand_share]`, `[supply_share]` | Decimal | Shares, shown as percentages by the measures, not by the column format |
 | `stg_job[is_duplicate]`, `stg_job[is_active]`, `stg_job[in_unfiltered_feed]`, `dim_skill[is_soft_skill]`, `mart_family_skill_gap[thin_coverage]`, `gate_results[passed]` | Whole number | Used as 0/1 filters |
 | `stg_job[salary_min]`, `stg_job[salary_max]` | Decimal | Pay, never converted |
 | `dim_source[source_url]`, `stg_job[source_url]`, `stg_course[source_url]`, `fact_family_path[source_url]` | Web URL | Makes the link clickable in a table |
@@ -135,8 +148,17 @@ All single direction, dimension to fact, so filters flow from the dimension into
 | `stg_course[course_key]` | `fact_course_skill[course_key]` | One to many | Single |
 | `dim_source[source]` | `stg_job[source]` | One to many | Single |
 | `dim_source[source]` | `stg_course[source]` | One to many | Single |
+| `dim_country[country_iso2]` | `stg_job[country_iso2]` | One to many | Single |
+| `dim_country[country_iso2]` | `mart_country_summary[country_iso2]` | One to many | Single |
+| `dim_country[country_iso2]` | `mart_country_skill_gap[country_iso2]` | One to many | Single |
+| `dim_country[country_iso2]` | `mart_country_reach[country_iso2]` | One to many | Single |
+| `dim_source[source]` | `mart_country_coverage[source]` | One to many | Single |
+| `dim_source[source]` | `mart_source_region[source]` | One to many | Single |
+| `dim_source[source]` | `mart_source_family[source]` | One to many | Single |
 
-`mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `fact_family_path`, `gate_results`, `pipeline_run` and `skill_daily` are stand-alone: they are already aggregated per skill, family or run and are filtered by slicers on their own columns. Do not relate them to the detail tables, or the numbers double.
+The three country marts and the three source marts relate safely: each row belongs to one country or one source, so the relationship filters it and cannot multiply anything. `stg_job[country_iso2]` is the posting's single placed country; a posting with no single country has it blank and sits under no country. `job_country`, the bridge behind `mart_country_reach`, is job level and not published: do not load it and do not relate it, because a second path from `dim_country` to a posting would make Power BI switch one relationship off. `mart_country_reach` already holds its counts.
+
+`mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_job_mix`, `fact_family_path`, `gate_results`, `pipeline_run` and `skill_daily` are stand-alone: they are already aggregated per skill, family or run and are filtered by slicers on their own columns. Do not relate them to the detail tables, or the numbers double.
 
 ### 3.4 The date table
 
@@ -163,7 +185,7 @@ The page sections say which visuals need the job tables. When you are building w
 
 ### 4.1 The five shared slicers
 
-Put them on a hidden sync page, then use Sync slicers to show them on all seven pages. Each one is a dropdown, not a list, so the strip stays one line high.
+Put them on a hidden sync page, then use Sync slicers to show them on all eight pages. Each one is a dropdown, not a list, so the strip stays one line high.
 
 | Slicer | Field | Default | Note |
 |---|---|---|---|
@@ -205,7 +227,7 @@ Build one report-page tooltip, a card-sized canvas with the count behind every r
 ### 4.5 Bookmarks and navigation
 
 - A **reset filters** button on the slicer strip: bookmark with all slicers cleared, action = bookmark.
-- The **seven tabs** in the header: one button each, action = page navigation. Set the selected state by hand with two shapes per tab, because Power BI will not style the active tab for you.
+- The **eight tabs** in the header: one button each, action = page navigation. Set the selected state by hand with two shapes per tab, because Power BI will not style the active tab for you.
 - A **show the data** bookmark on page 4 that swaps the charts for the course table, so the page answers "which course exactly" without a second page.
 
 ### 4.6 Conditional formatting
@@ -528,17 +550,82 @@ The weekly line reads one board on purpose. Feeds list current openings sorted b
 
 `Hours Since Last Pull` and `Freshness Flag` are the two measures to put on the hidden tooltip of every page: a reader should be able to ask "how old is this" anywhere.
 
-## 12. Build order
+## 12. Page 8: Countries
 
-1. Load the twelve tables, set the types, and add the relationships. Nothing else until a `COUNTROWS` on each table returns what the file holds.
+### The question
+
+Where are the postings, and does the skills gap look the same in each place? The page answers two things a global average hides: how much of the sample can be placed in a country at all, and which skills the courses leave uncovered in the countries with enough postings to say.
+
+### What the page says
+
+The figures below come from the 4 December run. The page recomputes all of them, so read them as the shape to expect.
+
+- The map is a map of the placed postings only. 18,786 of 21,626 current postings (86.9%) resolve to exactly one country; 2,840 (13.1%) do not, and the page states that share instead of hiding it. The largest reasons are text no country could be read from (888), remote-only locations (592) and a region phrase with no country (447).
+- Placement is concentrated. The United States holds 39.8% of the placed postings, Germany 12.7% and the United Kingdom 9.3%; the five largest countries hold 72.0%. A country comparison is a comparison of the top ten, not of 92 equals.
+- Most placements rest on the text itself: 63.5% of placed postings name the country, and the rest are read from a known city or place. The split is on the page because the second kind is a lookup, not a statement by the employer.
+- Reach is wider than placement. 141 countries appear only inside postings that list several countries, and 12,640 posting-country mentions come from such lists. A listed posting appears once in each country it names, so the listed figure is shown beside the placed figure and never added to it.
+- The skill gap is not the same everywhere. Only 30 countries have the 30 placed postings the skill comparison needs, and in each of them the same technical skills sit uncovered against a catalogue that is global. The country view says where the demand is; the catalogue side does not vary by country, and the card note says so.
+- The sample also differs by where it was collected: the remote-first boards and the employer boards place postings in different regions, and work mode and employment type are stated for a minority of postings. The page gives the stated share next to every share of a stated value.
+
+### Visuals
+
+| # | Visual | Type | Axis or category | Values | Note |
+|---|---|---|---|---|---|
+| 1 | Placed postings | Card | | `[Placed Jobs]` | Note: `[Placed Share]` of current postings |
+| 2 | Not placed | Card | | `[Unplaced Jobs]` | Amber. Note: `[Unplaced Share]`; this is the cost of the map |
+| 3 | Countries placed | Card | | `[Countries Placed]` | Note: `[Countries Ranked]` have enough postings to compare |
+| 4 | Top country | Card | | `[Top Country]` | Tag: `[Top Country Share]` of placed postings |
+| 5 | Top five together | Card | | `[Top Five Countries Share]` | The concentration in one number |
+| 6 | Postings by country | Filled map | `mart_country_summary[country]` | `[Country Jobs]` | Colour saturation, the unplaced share stated in the title note |
+| 7 | Largest countries | Bar | `mart_country_summary[country]` | `[Country Jobs]` | Top 12, data labels on, share in the tooltip |
+| 8 | Named or read from a place | 100% stacked bar | `mart_country_summary[country]` | `[Named Country Jobs]`, `[Place Country Jobs]` | Top 12 by postings; shows where placement rests on a lookup |
+| 9 | Why postings were not placed | Bar | `mart_country_coverage[unresolved_reason]` | `[Unplaced Jobs]` | Filter `country_method` = unresolved; sorted descending |
+| 10 | Placement by source | 100% stacked bar | `dim_source[source_name]` | `[Coverage Jobs]` | Legend `mart_country_coverage[country_method]`: named, place, unresolved |
+| 11 | Placed against listed | Clustered bar | `mart_country_reach[country]` | `[Single Country Jobs]`, `[Listed Country Jobs]` | Top 10 by reach. Note: listed postings repeat across countries |
+| 12 | Countries reached only through lists | Card | | `[Countries Listed Only]` | Note: `[Countries Reached]` in all |
+| 13 | Skills the courses leave uncovered, by country | Matrix | Rows `mart_country_skill_gap[skill]`, columns `[country]` | `[Country Gap Index]` | Top 12 skills by `[Country Priority Score]`; countries by postings; soft skills off; conditional colour as in 4.6 |
+| 14 | Demand for the skill, by country | Clustered bar | `mart_country_skill_gap[country]` | `[Country Skill Demand]` | Follows the skill chosen in the matrix |
+| 15 | Top gap skill, per country | Table | `country`, `[Country Top Gap Skill]`, `[Country Skill Demand]`, `[Country Gap Index]`, `[Country Thin Skills]` | | Countries with 30 or more placed postings only |
+| 16 | Region of each source | 100% stacked bar | `mart_source_region[source]` | `[Source Region Share]` | Legend `region_group`; the geography each board brings |
+| 17 | Role family mix by source | 100% stacked bar | `mart_source_family[source]` | `[Source Family Share]` | Legend `role_family`, top 6 and the rest. Note: some sources are collected by family query, so this is mix, not hiring volume |
+| 18 | Work mode, stated only | Donut | `mart_job_mix[work_mode]` | `SUM(mart_job_mix[jobs])` | Filter work_mode not unknown. Note: `[Work Mode Stated Share]` state it |
+| 19 | Employment type, stated only | Bar | `mart_job_mix[employment_type_std]` | `SUM(mart_job_mix[jobs])` | Filter not unknown. Note: `[Employment Stated Share]` |
+| 20 | Two kinds of board | Clustered column | `mart_job_mix[source_kind]` | `SUM(mart_job_mix[jobs])` | Legend `work_mode`; keeps the remote boards and the employer boards from being read as one sample |
+| 21 | Read this page with its limits | Text box | | | Four limits, each one a measured fact from the cards above |
+
+### Filters
+
+| Filter | Field | Value | Scope |
+|---|---|---|---|
+| Single country only | `mart_country_summary[country_iso2]` | Not blank | Visuals 6, 7, 8 |
+| Unresolved only | `mart_country_coverage[country_method]` | unresolved | Visual 9 |
+| Enough postings | `mart_country_skill_gap[country_jobs]` | 30 or more | Visuals 13, 14, 15 |
+| Soft skills off | `dim_skill[is_soft_skill]` equivalent, `mart_country_skill_gap[is_soft_skill]` | 0 | Visual 13, by default |
+| Stated values only | `mart_job_mix[work_mode]`, `[employment_type_std]` | Not unknown | Visuals 18, 19 |
+
+### Build notes
+
+Use a page-level country slicer (a dropdown on `dim_country[country]`) in place of the shared five; it does not sync. A click on a country in the map or the bar then cuts the matrix, the table and the reach bar, because `dim_country` relates to all three country marts.
+
+The listed figure is the trap on this page. `[Listed Country Jobs]` counts a posting once for every country it names, so it never goes in a card, a total or a share of postings. It sits only in visual 11 and visual 12, labelled as mentions. `[Single Country Jobs]` is the one that adds up to `[Placed Jobs]`: check that sum before building anything else on the page.
+
+The gap index here divides country demand by global course supply, because the catalogues are not country-specific. A high index in one country says that demand is concentrated there, not that its courses are worse. Say so in the note of visuals 13 and 14.
+
+Without the job tables, visuals 1 to 15 and 21 still work: they read marts only. `[Dedup Check]` is the one measure on this page's neighbours that needs `stg_job`.
+
+Design: the page 8 render is drawn in the new look once page 1 is approved; the white-card images above belong to the old look and are not used for this page.
+
+## 13. Build order
+
+1. Load the twenty tables, set the types, and add the relationships. Nothing else until a `COUNTROWS` on each table returns what the file holds.
 2. Build the date table and mark it. A wrong date table breaks page 7 quietly.
 3. Run the query in [DAX-Measures.md](DAX-Measures.md) once. If `[Jobs]` and `[Courses]` return numbers, the model is sound; if not, fix the model before touching a visual.
 4. Build page 1 and stop. Five cards and two bars that agree with the file mean the model is right, and every later page is repetition.
-5. Build pages 2 to 7 in order. Each one introduces one new pattern: two feeds, a matrix, a range, a scatter, a path, a health block.
+5. Build pages 2 to 8 in order. Each one introduces one new pattern: two feeds, a matrix, a range, a scatter, a path, a health block, a map.
 6. Add the interactions last: sync the slicers, wire the tabs, build the tooltip page and the drill-throughs.
 7. Publish, then check one number per page against the site, which is built from the same warehouse.
 
-## 13. Checklist before you publish
+## 14. Checklist before you publish
 
 1. The five KPI cards on page 1 match `[Jobs]`, `[Courses]`, `[Skills Tracked]`, `[Role Families]` and `[Uncovered Skills]` computed by hand in the model.
 2. Every page shows the same five slicers, and clearing one on page 3 changes page 5.
@@ -549,7 +636,9 @@ The weekly line reads one board on purpose. Feeds list current openings sorted b
 7. The path page is single-select and the path table is sorted by step.
 8. The freshness card reads the latest run, and the gate card reads the same run as the gate table.
 9. The source footer is on every page and its links open.
-10. The seven tabs navigate, the active tab is styled, and reset filters clears every slicer.
+10. The eight tabs navigate, the active tab is styled, and reset filters clears every slicer.
+11. On page 8, `[Placed Share]` and `[Unplaced Share]` add to 100%, and the map note states the unplaced share in the same words as the card.
+12. `[Dedup Check]` is zero, and no page adds `[Listed Country Jobs]` into a total.
 
 <div class="pg"><img src="assets/powerbi/p7.svg" alt="Page 7 design: weekly family share, posting dates per source, rows kept per source, and the quality gates"></div>
 

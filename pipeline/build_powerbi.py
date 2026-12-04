@@ -495,10 +495,18 @@ TABLES = [('dim_skill', 'the skill dictionary'), ('dim_source', 'the source regi
           ('mart_skill_gap', 'demand and supply per skill'), ('mart_family_summary', 'postings per family'),
           ('mart_family_skill_gap', 'family by skill pairs'), ('fact_family_path', 'learning paths'),
           ('gate_results', 'quality gates'), ('pipeline_run', 'one row per source per run'),
-          ('skill_daily', 'one row per skill per run')]
+          ('skill_daily', 'one row per skill per run'),
+          ('dim_country', 'one row per country, with continent and region group'),
+          ('mart_country_summary', 'postings placed in one country'),
+          ('mart_country_skill_gap', 'demand and supply per country and skill'),
+          ('mart_country_coverage', 'how each posting\'s location was handled, per source'),
+          ('mart_country_reach', 'placed and listed postings per country'),
+          ('mart_job_mix', 'source kind by employment type and work mode'),
+          ('mart_source_region', 'postings by source and region group'),
+          ('mart_source_family', 'postings by source and role family')]
 
 FOLDERS = ['0 Model', '1 Market', '2 Families', '3 Demand', '4 Supply', '5 Gap', '6 Paths', '7 Health',
-           '8 Time']
+           '8 Countries', '9 Time']
 
 
 DATE_TABLE_DAX = '''Date =
@@ -585,7 +593,7 @@ def dax_markdown():
       'and the document is generated from it, so a measure cannot drift between the file you read and the '
       'model you build.')
     a('')
-    a(f'There are {n} measures, in {len(FOLDERS)} display folders that follow the seven pages, plus one '
+    a(f'There are {n} measures, in {len(FOLDERS)} display folders that follow the eight pages, plus one '
       'for the model and one for time. Every one of them is defined on a single home table, `Measures`, and '
       'every one carries a format string, so a card never has to guess.')
     a('')
@@ -618,9 +626,21 @@ def dax_markdown():
     a('| `dim_source[source]` | `stg_course[source]` | One to many | Single |')
     a('| `Date[Date]` | `stg_job[posted_at]` | One to many | Single |')
     a('| `Date[Date]` | `skill_daily[run_date]` | One to many | Single |')
+    a('| `dim_country[country_iso2]` | `stg_job[country_iso2]` | One to many | Single |')
+    a('| `dim_country[country_iso2]` | `mart_country_summary[country_iso2]` | One to many | Single |')
+    a('| `dim_country[country_iso2]` | `mart_country_skill_gap[country_iso2]` | One to many | Single |')
+    a('| `dim_country[country_iso2]` | `mart_country_reach[country_iso2]` | One to many | Single |')
+    a('| `dim_source[source]` | `mart_country_coverage[source]` | One to many | Single |')
+    a('| `dim_source[source]` | `mart_source_region[source]` | One to many | Single |')
+    a('| `dim_source[source]` | `mart_source_family[source]` | One to many | Single |')
     a('')
-    a('The marts and the operations tables stay stand-alone. They are already aggregated, and a relationship '
-      'would double every number that reads them.')
+    a('The older marts and the operations tables stay stand-alone. They are already aggregated, and a '
+      'relationship would double every number that reads them. The new marts are the exception, and safely: '
+      'each row of a country mart belongs to one country and each row of a source mart to one source, so a '
+      'relationship on that key filters them and cannot multiply anything. `mart_job_mix` has no key to relate '
+      'on and stays stand-alone. `job_country`, the bridge behind the reach table, is job level and not '
+      'published: do not load it, and do not relate it, because two paths from `dim_country` to a posting '
+      'would make Power BI switch one off. `mart_country_reach` already holds its counts.')
     a('')
     a('### 2.3 The date table')
     a('')
@@ -813,10 +833,12 @@ def dax_markdown():
     a('| What you see | What it usually is | What to do |')
     a('|---|---|---|')
     a('| Posting measures blank, catalogue measures fine | `stg_job` or `fact_job_skill` not loaded | Run `pipeline/run.py` locally and load the two files |')
-    a('| One skill measure blank, its neighbours fine | A relationship missing on `fact_job_skill` or `fact_course_skill` | Check the six relationships in 2.2 |')
+    a('| One skill measure blank, its neighbours fine | A relationship missing on `fact_job_skill` or `fact_course_skill` | Check the relationships in 2.2 |')
     a('| Salary blank for one family | The sample is under the suppression threshold | Read the count column: blank is the rule working |')
     a('| `Skill Share Change` blank | No marked date table, or `skill_daily` not related to it | Build the date table in 2.3 |')
     a('| The time measures blank | The date table is not marked, or `posted_at` is text rather than a date | Mark the table, then set the column type |')
+    a('| Country measures blank, the rest fine | A country mart is missing or `dim_country` is not related to it | Load the mart files and check the `country_iso2` relationships in 2.2 |')
+    a('| `Dedup Check` is not zero | A duplicate key survived into the current postings | Read gate G12 in `gate_results`; the fault is in the load, not the measure |')
     a('| `Measures In Model` errors | The `Measures` table does not exist yet | Run the query in section 4 |')
     a('| A card shows a number with no format | The measure was created by hand and lost its format string | Re-apply the format from section 5 |')
     a('')
@@ -836,8 +858,10 @@ def write_measure_files():
              '// dim_skill[skill_id] 1-* fact_job_skill[skill_id];  dim_skill[skill_id] 1-* fact_course_skill[skill_id]',
              '// stg_job[job_key] 1-* fact_job_skill[job_key];      stg_course[course_key] 1-* fact_course_skill[course_key]',
              '// dim_source[source] 1-* stg_job[source] and 1-* stg_course[source]',
+             '// dim_country[country_iso2] 1-* stg_job[country_iso2], mart_country_summary, mart_country_skill_gap, mart_country_reach',
+             '// dim_source[source] 1-* mart_country_coverage, mart_source_region, mart_source_family',
              '// Date[Date] 1-* stg_job[posted_at] and 1-* skill_daily[run_date]; Date is marked as the date table',
-             '// mart_* and fact_family_path are stand-alone tables (no relationships needed).',
+             '// the other mart_* tables, mart_job_mix and fact_family_path are stand-alone (no relationships needed).',
              '// Every measure lives on the table Measures. Generated from pipeline/measures_lib.py.',
              '']
     folder = None

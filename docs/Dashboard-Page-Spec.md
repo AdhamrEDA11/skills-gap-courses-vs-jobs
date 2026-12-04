@@ -1,0 +1,183 @@
+# Dashboard page spec
+
+> Eight pages. For each: the question, the visuals with the field or measure in each well, and three insights with numbers from the 4 December 2026 run.
+
+## Page 1: Overview
+
+**Question:** How big are the job sample and the course catalogue, and what are their limits?
+
+| # | Visual | Type | Fields |
+|---|---|---|---|
+| 1 | Postings | Card | `[Jobs]` |
+| 2 | Courses | Card | `[Courses]` |
+| 3 | Skills tracked | Card | `[Skills Tracked]` |
+| 4 | Role families | Card | `[Role Families]` |
+| 5 | Skills no course teaches | Card | `[Uncovered Skills]` |
+| 6 | Postings by source | Bar | `dim_source[source_name]` x `[Jobs]` |
+| 7 | Courses by provider | Bar | `stg_course[provider]` x `[Courses]` |
+| 8 | Region of each source | 100% stacked bar | `mart_source_region[source]` x `[Source Region Share]`, legend `region_group` |
+| 9 | Limits | Text box | Four limits from the cards |
+
+**Insights**
+
+1. The sample is 21,626 current postings against 8,007 courses; 173 of the 181 tracked skills have 30 or more postings.
+2. 97.0% of the catalogue is free, and Microsoft Learn supplies 4,355 items (3,514 modules plus 841 learning paths), 54.4% of it.
+3. The postings are not one market: Arbeitnow's 5,597 postings are all in Europe, while Greenhouse splits 1,885 Europe against 2,670 other or mixed.
+
+## Page 2: Roles
+
+**Question:** Which role families hold the postings, and does one board see the same market as the whole feed?
+
+| # | Visual | Type | Fields |
+|---|---|---|---|
+| 1 | Postings per family | Bar | `mart_family_summary[role_family]` x `[Family Jobs]` |
+| 2 | One board, two pictures | Dumbbell | `role_family` x `[Family Share]` and `[Himalayas Share]` |
+| 3 | Family mix by source | 100% stacked bar | `mart_source_family[source]` x `[Source Family Share]`, legend `role_family` |
+| 4 | Top skills of the family | Table | `mart_family_skill_gap[skill]`, `jobs`, `demand_share` |
+| 5 | Share gap | Table | `[Family Share Gap]`, `[Targeted Inflation %]`, `[Family Rank]` |
+| 6 | Largest family | Card | `[Largest Family]` |
+
+**Insights**
+
+1. Sales and business development holds 18.6% of the unfiltered feed (3,651 postings) and software development 17.4% (3,421).
+2. Hardware, research and engineering is 12.6% of the feed (2,478) but only 4.3% on Himalayas (50): the two pictures disagree by 8.3 points.
+3. 12.2% of the feed (2,399 postings) fits no family, so the unclassified group is the third largest and is shown, not hidden.
+
+## Page 3: Skills & Pay
+
+**Question:** Which skills do postings ask for, and what does stated pay look like?
+
+| # | Visual | Type | Fields |
+|---|---|---|---|
+| 1 | Most asked skill | Card | `[Top Skill]` |
+| 2 | Soft skill share | Card | `[Soft Skill Share]` |
+| 3 | Skills ranked | Card | `[Skills Ranked]` |
+| 4 | Pay coverage | Card | `[Salary Coverage %]`, note `[Salary Stated Jobs]` |
+| 5 | Senior against entry | Card | `[Senior to Entry]` |
+| 6 | Demand against supply | Bullet | `dim_skill[skill]` x `[Demand Share]`, `[Supply Share]` |
+| 7 | Family by skill family | Matrix | `mart_family_skill_gap[role_family]` x `dim_skill[family]`, `[Family Demand Share]` |
+| 8 | Pay by family | Range bar | `role_family` x `[Salary Mid USD]` |
+| 9 | Pay by seniority | Column | `stg_job[seniority]` x `[Salary Mid USD]` |
+
+**Insights**
+
+1. Python (4,081 postings, 18.9%), Generative AI (4,027, 18.6%) and APIs (3,893, 18.0%) lead the technical skills; SQL is at 15.3% (3,309).
+2. Soft skills are 21.3% of all skill mentions (44,029 of 206,295), which is why the page hides them by default.
+3. Only 878 postings state annual USD pay (4.1% of the sample), so pay is a sample of a sample. Site figures for the run put the senior midpoint at $141,550 against $69,727 for entry, 2.0 times.
+
+## Page 4: Courses
+
+**Question:** What does the catalogue actually teach?
+
+| # | Visual | Type | Fields |
+|---|---|---|---|
+| 1 | Catalogue items | Card | `[Courses]` |
+| 2 | Free | Card | `[Free Share]` |
+| 3 | Median length | Card | `[Median Hours]`, note `[Hours Known %]` |
+| 4 | Teaching a tracked skill | Card | `[Courses Teaching a Skill]` |
+| 5 | With certificate | Card | `[Certificate Share]` |
+| 6 | Links by skill family | Bar | `dim_skill[family]` x `[Course-Skill Links]` |
+| 7 | Level | Column | `stg_course[level]` x `[Courses]` |
+| 8 | Length band | Column | length band of `duration_hours` x `[Courses]` |
+| 9 | Taught by nothing | Table | `mart_skill_gap[skill]`, `jobs`, `courses` where courses = 0 |
+| 10 | Course links | Table | `title`, `provider`, `level`, `duration_hours`, `source_url` |
+
+**Insights**
+
+1. Stated length is known for 56.1% of courses, and the median is 0.9 hours: the catalogue is mostly short modules.
+2. Only 567 items (7.1%) end in a certificate of completion; 4,744 do not state one.
+3. Levels are the source's own words: 2,393 intermediate and 1,707 beginner, plus 1,352 undergraduate and 1,140 graduate.
+
+## Page 5: Gap
+
+**Question:** Where does demand outrun supply?
+
+| # | Visual | Type | Fields |
+|---|---|---|---|
+| 1 | Skills with no course | Card | `[Uncovered Skills]` |
+| 2 | High demand, low supply | Card | `[High Demand Low Supply]` |
+| 3 | Thin coverage | Card | `[Thin Coverage Skills]`, note `[Thin Coverage %]` |
+| 4 | Over-supplied | Card | `[Oversupplied Skills]` |
+| 5 | Supply against demand | Scatter | x `[Supply Share]`, y `[Demand Share]`, size `[Skill Job Count]`, colour `[Gap Quadrant]` |
+| 6 | Ranked gap | Bar | `dim_skill[skill]` x `[Gap Index]`, top 12 |
+| 7 | Uncovered skills | Table | `skill`, `jobs`, `courses` |
+| 8 | Thin by family | Bar | `mart_family_skill_gap[role_family]` x thin rows |
+
+**Insights**
+
+1. 34 skills with 30 or more postings have no course in the catalogue; the largest is Recruiting with 4,210 postings (19.5%).
+2. AWS appears in 2,942 postings (13.6%) and one course: a gap index of 27.2, against 5.8 for SQL, which has 213 courses.
+3. 757 of 2,263 family and skill pairs (33.5%) are thinly covered; Data & AI has the most, 69.
+
+## Page 6: Paths
+
+**Question:** For one family, how much of its required skills can free courses cover, and in what order?
+
+| # | Visual | Type | Fields |
+|---|---|---|---|
+| 1 | Families with a path | Card | `[Families With a Path]` |
+| 2 | Average coverage | Card | `[Average Coverage]` |
+| 3 | Best and worst | Cards | `MAX` and `MIN` of `[Path Coverage %]` |
+| 4 | Longest path | Card | `[Path Hours]` |
+| 5 | Coverage by family | Bar | `fact_family_path[role_family]` x `[Path Coverage %]` |
+| 6 | The path | Table | `step`, `title`, `provider`, `hours`, `new_skills`, `covered_after`, `source_url` |
+| 7 | Where it stops | Table | `role_family` and the required skills with no course |
+
+**Insights**
+
+1. Data & AI and Operations & Logistics are the best covered: 10 of 12 required skills, 83.3%.
+2. Design & Creative and People & HR are the worst: 4 of 12, 33.3%.
+3. Software Development's path covers 8 of 12 skills (66.7%) in 120 listed hours over two steps.
+
+## Page 7: Trends
+
+**Question:** How does the picture move, and can the numbers be trusted?
+
+| # | Visual | Type | Fields |
+|---|---|---|---|
+| 1 | Gates | Card | `[Gate Pass Rate]`, note `[Gates Passed]` of `[Gates Run]` |
+| 2 | Sources reporting | Card | `[Sources Reporting]` |
+| 3 | Sources in error | Card | `[Sources In Error]` |
+| 4 | Raw to clean | Card | `[Raw to Clean]` |
+| 5 | Runs recorded | Card | `[Runs Recorded]` |
+| 6 | Freshness | Card | `[Freshness Flag]` |
+| 7 | Family share by week | Line | `Date[Week]` x `[Demand Share]`, legend `role_family` |
+| 8 | Posting dates per source | Table | `source_name`, `MIN(posted_at)`, `MAX(posted_at)`, `[Jobs]` |
+| 9 | Rows kept per source | Column | `pipeline_run[source]` x `[Records Clean]` |
+| 10 | Gates this run | Donut | `gate_results[passed]` x `[Gates Run]` |
+
+**Insights**
+
+1. All 80 quality gates passed in the 4 December run.
+2. 12 sources reported: 10 ok, Himalayas partial (HTTP 429) and Arbeitnow in error with 0 requests and 0 raw rows; 31,471 of 37,778 raw rows (83.3%) survived cleaning.
+3. The history holds three run dates (2 to 4 December), so the trend lines show a shape forming, not a trend.
+
+## Page 8: Countries
+
+**Question:** Where are the postings, and does the gap look the same in each country?
+
+| # | Visual | Type | Fields |
+|---|---|---|---|
+| 1 | Placed | Card | `[Placed Jobs]`, note `[Placed Share]` |
+| 2 | Not placed | Card | `[Unplaced Jobs]`, note `[Unplaced Share]` |
+| 3 | Countries | Card | `[Countries Placed]`, note `[Countries Ranked]` |
+| 4 | Top country | Card | `[Top Country]`, `[Top Country Share]` |
+| 5 | Postings by country | Filled map and bar | `mart_country_summary[country]` x `[Country Jobs]` |
+| 6 | Named or from a place | 100% bar | `[Named Country Jobs]`, `[Place Country Jobs]` by country |
+| 7 | Why not placed | Bar | `mart_country_coverage[unresolved_reason]` x `[Unplaced Jobs]` |
+| 8 | Placed against listed | Clustered bar | `mart_country_reach[country]` x `[Single Country Jobs]`, `[Listed Country Jobs]` |
+| 9 | Country gap | Matrix | `mart_country_skill_gap[skill]` x `country`, `[Country Gap Index]` |
+| 10 | Top gap skill | Table | `country`, `[Country Top Gap Skill]`, `[Country Skill Demand]` |
+| 11 | Job mix | Donut and bar | `mart_job_mix[work_mode]`, `[employment_type_std]`, stated only |
+| 12 | Source region and family | 100% bars | `mart_source_region`, `mart_source_family` |
+
+**Insights**
+
+1. 18,786 of 21,626 postings (86.9%) are placed in one country; 2,840 (13.1%) are not, mostly unrecognised text (888) and remote-only (592).
+2. The United States holds 39.8% of placed postings, Germany 12.7%, the United Kingdom 9.3%; the top five hold 72.0%.
+3. 141 countries appear only inside postings that list several countries; work mode is stated for 38.0% of postings and employment type for 49.7%.
+
+## Open guesses
+
+- Salary midpoints on page 3 (senior $141,550, entry $69,727) are site figures for the run, typed into `pipeline/build_powerbi.py`, not recomputed from the marts.
+- Page 5 and page 8 gap figures use global course supply.
