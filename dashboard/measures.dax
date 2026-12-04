@@ -1,12 +1,12 @@
 // Model: import data/exports/*.csv from the private sheet (22 tables). stg_job, fact_job_skill and job_country are job-level and not published.
 // Relationships (one side first; every one-side key is unique, checked by verify_model.py):
-//   dim_skill[skill_id] 1-1 mart_skill_gap[skill_id]
+//   dim_skill[skill_id] 1-* mart_skill_gap[skill_id]
 //   dim_skill[skill_id] 1-* fact_course_skill[skill_id]
 //   stg_course[course_key] 1-* fact_course_skill[course_key]
 //   dim_skill[skill_id] 1-* mart_family_skill_gap[skill_id]
 //   dim_skill[skill_id] 1-* mart_country_skill_gap[skill_id]
 //   dim_role_family[role_family] 1-* mart_family_skill_gap[role_family]
-//   dim_role_family[role_family] 1-1 mart_family_summary[role_family]
+//   dim_role_family[role_family] 1-* mart_family_summary[role_family]
 //   dim_role_family[role_family] 1-* mart_source_family[role_family]
 //   dim_role_family[role_family] 1-* fact_family_path[role_family]
 //   stg_course[course_key] 1-* fact_family_path[course_key]
@@ -14,12 +14,11 @@
 //   dim_source[source] 1-* mart_source_family[source]
 //   dim_source[source] 1-* mart_source_region[source]
 //   dim_source[source] 1-* mart_country_coverage[source]
-//   dim_source[source] 1-1 pipeline_run[source]
 //   dim_source[source] 1-* gate_results[source]
-//   dim_region[region_group] 1-* dim_country[region_group]
-//   dim_region[region_group] 1-* mart_source_region[region_group]
-//   dim_country[country_iso2] 1-1 mart_country_summary[country_iso2]
-//   dim_country[country_iso2] 1-1 mart_country_reach[country_iso2]
+//   dim_country_region[region_group] 1-* dim_country[region_group]
+//   dim_source_region[region_group] 1-* mart_source_region[region_group]
+//   dim_country[country_iso2] 1-* mart_country_summary[country_iso2]
+//   dim_country[country_iso2] 1-* mart_country_reach[country_iso2]
 //   dim_country[country_iso2] 1-* mart_country_skill_gap[country_iso2]
 //   dim_employment_type[employment_type_std] 1-* mart_job_mix[employment_type_std]
 //   dim_work_mode[work_mode] 1-* mart_job_mix[work_mode]
@@ -33,7 +32,7 @@
 // Current postings, duplicates removed: the one authoritative total. Follows the role family and job source slicers (mart_source_family). With a country selected it is that country's placed postings, and blank if a family or source is also selected, because no table holds those combinations. Equals mart_family_summary[jobs_all_sources] in every family (checked)
 Total Jobs = IF(ISCROSSFILTERED(dim_country), IF(ISCROSSFILTERED(dim_role_family) || ISCROSSFILTERED(dim_source), BLANK(), SUM(mart_country_summary[jobs])), SUM(mart_source_family[jobs]))
 // Total Jobs with every slicer removed (family, source, country, region): the denominator of every market-wide share
-Market Jobs = CALCULATE(SUM(mart_source_family[jobs]), REMOVEFILTERS(mart_source_family), REMOVEFILTERS(mart_family_summary), REMOVEFILTERS(dim_role_family), REMOVEFILTERS(dim_source), REMOVEFILTERS(dim_country), REMOVEFILTERS(dim_region), REMOVEFILTERS(mart_country_summary))
+Market Jobs = CALCULATE(SUM(mart_source_family[jobs]), REMOVEFILTERS(mart_source_family), REMOVEFILTERS(mart_family_summary), REMOVEFILTERS(dim_role_family), REMOVEFILTERS(dim_source), REMOVEFILTERS(dim_country), REMOVEFILTERS(dim_country_region), REMOVEFILTERS(dim_source_region), REMOVEFILTERS(mart_country_summary))
 // Says why a skill or total measure is blank: the slicer combination has no table behind it
 Scope Note = SWITCH(TRUE(), ISCROSSFILTERED(dim_source) && ISCROSSFILTERED(dim_country), "No source by country table is published", ISCROSSFILTERED(dim_source), "Skill counts do not follow the job source slicer: no source by skill table is published", ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family), "No role family by country table is published", ISCROSSFILTERED(dim_country), "Country skill counts cover only the countries with 30 or more placed postings", BLANK())
 // Lowest supply share the gap index divides by, so a skill with no course still gets a finite index
@@ -148,6 +147,10 @@ Top Skill = CONCATENATEX(TOPN(1, VALUES(dim_skill[skill]), [Skill Job Count], DE
 // ---- 4 Supply
 // Courses that teach the skill
 Skill Course Count = DISTINCTCOUNT(fact_course_skill[course_key])
+// Skill and course pairs in the current selection. Put it in a course list as a visual filter (is not blank) so that a skill slicer narrows the list: the skill filters fact_course_skill, the course row filters it too, and only courses that teach the skill keep a pair. Uses the normal one-to-many direction, no reverse filtering
+Course Skill Matches = COUNTROWS(fact_course_skill)
+// Distinct courses that teach the selected skills (or any tracked skill when none is selected). It is the one place a skill filter is carried onto stg_course: TREATAS copies the course keys that survive the skill filter onto stg_course[course_key]. No relationship is made bidirectional. Catalog and level filters on stg_course still apply
+Courses In Skill Scope = CALCULATE(DISTINCTCOUNT(stg_course[course_key]), TREATAS(VALUES(fact_course_skill[course_key]), stg_course[course_key]))
 // Share of the catalogue that teaches the skill
 Supply Share = DIVIDE([Skill Course Count], [Courses])
 // Catalogue items that state a length

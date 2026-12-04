@@ -1,6 +1,6 @@
 # Slicer map: which slicer reaches which numbers
 
-Checked against the 23 relationships in `pipeline/model_rels.py` and the 4 Dec 2026 exports. The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
+Checked against the 22 relationships in `pipeline/model_rels.py` and the 4 Dec 2026 exports. The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
 
 ## Fixed
 
@@ -10,7 +10,7 @@ Checked against the 23 relationships in `pipeline/model_rels.py` and the 4 Dec 2
 | Role family | Skill-level numbers | Skill Job Count reads `mart_family_skill_gap`, which carries role_family and skill_id | Summed over all families it equals `mart_skill_gap[jobs]` for 181 of 181 skills, so the unfiltered figure does not change |
 | Role family | Skill demand share and gap index | Demand Share divides by Total Jobs, so it is the family demand share when a family is selected | Matches the mart's own family gap_index by construction (same demand and supply formula) |
 | Job source | Total Jobs, source mix, region, coverage | `dim_source` filters `mart_source_family`, `mart_source_region`, `mart_country_coverage` | All three sum to 21,626 |
-| Country, region group | Country totals, reach, country skill numbers | `dim_region` to `dim_country` to the country marts | Country skill numbers cover the 30 countries with 30 or more placed postings (175,397 skill mentions) |
+| Country, region group | Country totals, reach, country skill numbers | `dim_country_region` to `dim_country` to the country marts | Country skill numbers cover the 30 countries with 30 or more placed postings (175,397 skill mentions) |
 
 ## Not filterable, with the reason (the visual goes blank and Scope Note says why, it never stays silently unchanged)
 
@@ -28,3 +28,9 @@ Checked against the 23 relationships in `pipeline/model_rels.py` and the 4 Dec 2
 ## Notes
 * Skill 7 (Julia) is in `dim_skill` and `mart_skill_gap` with jobs = 0 and 2 courses. The family and country marts are built from postings that name a skill, so a skill with no postings has no rows there. That is correct. It is also why the 1:* relationships show 180 of 181 skills used.
 * Country code `NA` (Namibia) is a real code in `dim_country`. It is text in the exports and in the private Sheet (read back: one row, "NA"). Pandas reads "NA" as null by default, so the country reads in `pipeline/build_powerbi.py` now pass `keep_default_na=False`. In Power Query keep the column as Text and do not use a null-replacement step. It has no placed postings in this run, so no number is affected.
+
+## Region, run log and one-to-one tables
+* **Region is two dimensions.** `dim_country_region` (3 values) filters `dim_country` only. `dim_source_region` (5 values, including Worldwide and Europe + North America) filters `mart_source_region` only. Picking Worldwide no longer touches any country page.
+* **pipeline_run has no relationship.** It is a run log with its own `source` column. A slicer on it cannot filter `dim_source`.
+* **No relationship is one-to-one.** mart_skill_gap, mart_family_summary, mart_country_summary and mart_country_reach are unique per key but are declared one-to-many, single direction, so Power BI never filters both ways. Open question: I could not run Power BI here to confirm it accepts one-to-many when the many side is unique. If it forces one-to-one, the fallback is to drop those four relationships and filter the marts by their own key column.
+* **Course list by skill.** See `Course Skill Matches` and `Courses In Skill Scope`; no bidirectional relationship is used.

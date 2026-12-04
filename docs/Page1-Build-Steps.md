@@ -6,7 +6,7 @@ Not tested in Power BI yet: the DAX below is written against the published table
 
 ## 1. Model before you start
 
-Load the published tables from `data/exports` and create the relationships in section 3.3 of the dashboard document. This page needs these tables only: `dim_source`, `dim_country`, `stg_course`, `mart_country_summary`, `mart_country_coverage`, `mart_skill_gap`, `mart_source_region`, `mart_family_summary`, `pipeline_run`, `gate_results`.
+Load the published tables from `data/exports` and create the 22 relationships listed in the model section of `DAX-Measures` (the same list as `pipeline/model_rels.py` and the model diagram). Every one is one-to-many, single direction. `pipeline_run` is a stand-alone run log with no relationship. This page needs these tables only: `dim_source`, `dim_country`, `stg_course`, `mart_country_summary`, `mart_country_coverage`, `mart_skill_gap`, `mart_source_region`, `mart_family_summary`, `pipeline_run`, `gate_results`, plus the dimensions they relate to: `dim_catalog` (course sources, for `stg_course`), `dim_country_region` (3 values, for `dim_country`) and `dim_source_region` (5 values, for `mart_source_region`).
 
 Add three small tables (Modeling, New table):
 
@@ -26,6 +26,17 @@ Metric = { ( "Mentions", NAMEOF ( Measures[Skill Job Count] ), 0 ),
 ```
 
 Relationships: none for these three.
+
+### Power Query rules
+
+* **Reference columns by name, never by position.** Columns get added to the exports between runs (`level_raw` was added to `stg_course`; more will follow). A step such as `Table.SelectColumns(Source, {"skill_id", "jobs"})` or `Table.TransformColumnTypes(Source, {{"skill_id", Int64.Type}})` keeps working. Anything that reads `Table.ColumnNames(...){3}`, `Table.RemoveColumns` by index, or a "Changed Type" step generated for a fixed column list that includes columns you did not choose, breaks or silently shifts. Do not promote or reorder columns by position either.
+* Set types by name for the typed columns in `docs/Power-BI-Load-Guide.md` and leave every other column to the default.
+* Keep `country_iso2` as Text. The code NA (Namibia) must not become null.
+* Do not add a null-replacement step to key columns.
+
+### Skill filter on the course list
+
+A skill slicer filters `fact_course_skill`, which sits below `stg_course`, so the filter does not climb to the course rows by itself. No relationship is made bidirectional. Instead: in a course table put `Course Skill Matches` on the visual as a filter (is not blank): each course row filters `fact_course_skill` too, so only courses that teach the selected skill keep a pair. For a count of those courses use `Courses In Skill Scope`, which copies the surviving course keys onto `stg_course[course_key]` with TREATAS. Those two measures are the only place this direction is used.
 
 ## 2. Canvas, in order
 

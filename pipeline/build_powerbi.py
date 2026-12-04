@@ -504,7 +504,7 @@ TABLES = [('dim_skill', 'the skill dictionary'), ('dim_source', 'the job and cou
           ('mart_job_mix', 'source kind by employment type and work mode'),
           ('mart_source_region', 'postings by source and region group'),
           ('mart_source_family', 'postings by source and role family'),
-          ('dim_role_family', 'the role family list'), ('dim_region', 'the region groups'),
+          ('dim_role_family', 'the role family list'), ('dim_country_region', 'the 3 region groups of countries'), ('dim_source_region', 'the 5 region groups of postings'),
           ('dim_employment_type', 'employment type list'), ('dim_work_mode', 'work mode list')]
 
 FOLDERS = ['0 Model', '1 Market', '2 Families', '3 Demand', '4 Supply', '5 Gap', '6 Paths', '7 Health',
@@ -725,7 +725,7 @@ def dax_markdown():
     a('')
     a('### 2.2 Relationships')
     a('')
-    a('The model of the private sheet has 22 tables and 23 relationships. Every relationship joins a table whose key is unique '
+    a('The model of the private sheet has 24 tables and 22 relationships. Every relationship joins a table whose key is unique '
       '(the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. '
       'The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").')
     a('')

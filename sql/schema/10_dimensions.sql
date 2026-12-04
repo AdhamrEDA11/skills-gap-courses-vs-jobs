@@ -13,7 +13,9 @@ create table dim_work_mode(
   work_mode nvarchar(450) not null primary key nonclustered, label nvarchar(450), sort_order int);
 create table dim_role_family(
   role_family nvarchar(450) not null primary key nonclustered, is_unclassified int);
-create table dim_region(
+create table dim_source_region(
+  region_group nvarchar(450) not null primary key nonclustered);
+create table dim_country_region(
   region_group nvarchar(450) not null primary key nonclustered);
 create table dim_country(
   country_iso2 nvarchar(450) not null primary key nonclustered, country nvarchar(450), continent nvarchar(450), un_region nvarchar(450), un_subregion nvarchar(450), region_group nvarchar(450));

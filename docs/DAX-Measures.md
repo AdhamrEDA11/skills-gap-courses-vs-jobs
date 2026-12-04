@@ -20,9 +20,9 @@
 
 One list of measures, written once and used three times: this document, the paste-ready `dashboard/measures.dax`, and the query in section 4. The list lives in `pipeline/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
 
-The main query holds the 150 measures that need only the 22 published tables; 24 more read job-level tables that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
+The main query holds the 152 measures that need only the 22 published tables; 24 more read job-level tables that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
 
-There are 150 measures in the main query, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
+There are 152 measures in the main query, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
 
 No measure contains a literal figure except `[Gap Floor]`, the one stated parameter. Every other number comes from a column, from a threshold that the page states, or from another measure. That is what keeps the report honest when the pipeline reruns: nothing in the model is a number someone typed once.
 
@@ -58,23 +58,24 @@ The library reads these tables. Load them first, with the query name in the midd
 | `mart_source_region` | postings by source and region group | yes, in `data/exports` |
 | `mart_source_family` | postings by source and role family | yes, in `data/exports` |
 | `dim_role_family` | the role family list | yes, in `data/exports` |
-| `dim_region` | the region groups | yes, in `data/exports` |
+| `dim_country_region` | the 3 region groups of countries | yes, in `data/exports` |
+| `dim_source_region` | the 5 region groups of postings | yes, in `data/exports` |
 | `dim_employment_type` | employment type list | yes, in `data/exports` |
 | `dim_work_mode` | work mode list | yes, in `data/exports` |
 
 ### 2.2 Relationships
 
-The model of the private sheet has 22 tables and 23 relationships. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
+The model of the private sheet has 24 tables and 22 relationships. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
 
 | From (unique key) | To | Cardinality | Cross filter |
 |---|---|---|---|
-| `dim_skill[skill_id]` | `mart_skill_gap[skill_id]` | One to one | Both |
+| `dim_skill[skill_id]` | `mart_skill_gap[skill_id]` | One to many | Single |
 | `dim_skill[skill_id]` | `fact_course_skill[skill_id]` | One to many | Single |
 | `stg_course[course_key]` | `fact_course_skill[course_key]` | One to many | Single |
 | `dim_skill[skill_id]` | `mart_family_skill_gap[skill_id]` | One to many | Single |
 | `dim_skill[skill_id]` | `mart_country_skill_gap[skill_id]` | One to many | Single |
 | `dim_role_family[role_family]` | `mart_family_skill_gap[role_family]` | One to many | Single |
-| `dim_role_family[role_family]` | `mart_family_summary[role_family]` | One to one | Both |
+| `dim_role_family[role_family]` | `mart_family_summary[role_family]` | One to many | Single |
 | `dim_role_family[role_family]` | `mart_source_family[role_family]` | One to many | Single |
 | `dim_role_family[role_family]` | `fact_family_path[role_family]` | One to many | Single |
 | `stg_course[course_key]` | `fact_family_path[course_key]` | One to many | Single |
@@ -82,12 +83,11 @@ The model of the private sheet has 22 tables and 23 relationships. Every relatio
 | `dim_source[source]` | `mart_source_family[source]` | One to many | Single |
 | `dim_source[source]` | `mart_source_region[source]` | One to many | Single |
 | `dim_source[source]` | `mart_country_coverage[source]` | One to many | Single |
-| `dim_source[source]` | `pipeline_run[source]` | One to one | Both |
 | `dim_source[source]` | `gate_results[source]` | One to many | Single |
-| `dim_region[region_group]` | `dim_country[region_group]` | One to many | Single |
-| `dim_region[region_group]` | `mart_source_region[region_group]` | One to many | Single |
-| `dim_country[country_iso2]` | `mart_country_summary[country_iso2]` | One to one | Both |
-| `dim_country[country_iso2]` | `mart_country_reach[country_iso2]` | One to one | Both |
+| `dim_country_region[region_group]` | `dim_country[region_group]` | One to many | Single |
+| `dim_source_region[region_group]` | `mart_source_region[region_group]` | One to many | Single |
+| `dim_country[country_iso2]` | `mart_country_summary[country_iso2]` | One to many | Single |
+| `dim_country[country_iso2]` | `mart_country_reach[country_iso2]` | One to many | Single |
 | `dim_country[country_iso2]` | `mart_country_skill_gap[country_iso2]` | One to many | Single |
 | `dim_employment_type[employment_type_std]` | `mart_job_mix[employment_type_std]` | One to many | Single |
 | `dim_work_mode[work_mode]` | `mart_job_mix[work_mode]` | One to many | Single |
@@ -228,7 +228,7 @@ DEFINE
         IF(ISCROSSFILTERED(dim_country), IF(ISCROSSFILTERED(dim_role_family) || ISCROSSFILTERED(dim_source), BLANK(), SUM(mart_country_summary[jobs])), SUM(mart_source_family[jobs]))
     // 0 Model · Total Jobs with every slicer removed (family, source, country, region): the denominator of every market-wide share
     MEASURE 'Measures'[Market Jobs] =
-        CALCULATE(SUM(mart_source_family[jobs]), REMOVEFILTERS(mart_source_family), REMOVEFILTERS(mart_family_summary), REMOVEFILTERS(dim_role_family), REMOVEFILTERS(dim_source), REMOVEFILTERS(dim_country), REMOVEFILTERS(dim_region), REMOVEFILTERS(mart_country_summary))
+        CALCULATE(SUM(mart_source_family[jobs]), REMOVEFILTERS(mart_source_family), REMOVEFILTERS(mart_family_summary), REMOVEFILTERS(dim_role_family), REMOVEFILTERS(dim_source), REMOVEFILTERS(dim_country), REMOVEFILTERS(dim_country_region), REMOVEFILTERS(dim_source_region), REMOVEFILTERS(mart_country_summary))
     // 0 Model · Says why a skill or total measure is blank: the slicer combination has no table behind it
     MEASURE 'Measures'[Scope Note] =
         SWITCH(TRUE(), ISCROSSFILTERED(dim_source) && ISCROSSFILTERED(dim_country), "No source by country table is published", ISCROSSFILTERED(dim_source), "Skill counts do not follow the job source slicer: no source by skill table is published", ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family), "No role family by country table is published", ISCROSSFILTERED(dim_country), "Country skill counts cover only the countries with 30 or more placed postings", BLANK())
@@ -400,6 +400,12 @@ DEFINE
     // 4 Supply · Courses that teach the skill
     MEASURE 'Measures'[Skill Course Count] =
         DISTINCTCOUNT(fact_course_skill[course_key])
+    // 4 Supply · Skill and course pairs in the current selection. Put it in a course list as a visual filter (is not blank) so that a skill slicer narrows the list: the skill filters fact_course_skill, the course row filters it too, and only courses that teach the skill keep a pair. Uses the normal one-to-many direction, no reverse filtering
+    MEASURE 'Measures'[Course Skill Matches] =
+        COUNTROWS(fact_course_skill)
+    // 4 Supply · Distinct courses that teach the selected skills (or any tracked skill when none is selected). It is the one place a skill filter is carried onto stg_course: TREATAS copies the course keys that survive the skill filter onto stg_course[course_key]. No relationship is made bidirectional. Catalog and level filters on stg_course still apply
+    MEASURE 'Measures'[Courses In Skill Scope] =
+        CALCULATE(DISTINCTCOUNT(stg_course[course_key]), TREATAS(VALUES(fact_course_skill[course_key]), stg_course[course_key]))
     // 4 Supply · Share of the catalogue that teaches the skill
     MEASURE 'Measures'[Supply Share] =
         DIVIDE([Skill Course Count], [Courses])
@@ -703,29 +709,30 @@ ROW(
     [Skill Mentions], "Demand Share", [Demand Share], "Demand Rank", [Demand Rank],
     "Skills Ranked", [Skills Ranked], "Soft Skill Mentions", [Soft Skill Mentions],
     "Soft Skill Share", [Soft Skill Share], "Top Skill", [Top Skill], "Skill Course Count",
-    [Skill Course Count], "Supply Share", [Supply Share], "Courses With Hours",
-    [Courses With Hours], "Hours Known %", [Hours Known %], "Avg Hours", [Avg Hours],
-    "Median Hours", [Median Hours], "Certificate Share", [Certificate Share], "Beginner Share",
-    [Beginner Share], "Provider Share", [Provider Share], "Top Provider", [Top Provider],
-    "Courses Teaching a Skill", [Courses Teaching a Skill], "Courses Teaching Nothing",
-    [Courses Teaching Nothing], "Courses Updated Recently", [Courses Updated Recently],
-    "Gap Index", [Gap Index], "Gap Quadrant", [Gap Quadrant], "High Demand Low Supply",
-    [High Demand Low Supply], "Uncovered Skills", [Uncovered Skills], "Top Uncovered Skill",
-    [Top Uncovered Skill], "Over-Represented Skills", [Over-Represented Skills], "Gap Signal",
-    [Gap Signal], "Gap Signal Colour", [Gap Signal Colour], "Over-Represented Flag",
-    [Over-Represented Flag], "Uncovered Demand Share", [Uncovered Demand Share],
-    "Oversupplied Skills", [Oversupplied Skills], "Thin Coverage Skills",
-    [Thin Coverage Skills], "Thin Coverage %", [Thin Coverage %], "Taught But Not Asked",
-    [Taught But Not Asked], "Median Gap Index", [Median Gap Index], "Priority Score",
-    [Priority Score], "Path Steps", [Path Steps], "Path Coverage %", [Path Coverage %],
-    "Path Hours", [Path Hours], "Path Missing Skills", [Path Missing Skills],
-    "Families With a Path", [Families With a Path], "Average Coverage", [Average Coverage],
-    "Average Path Hours", [Average Path Hours], "Best Covered Family", [Best Covered Family],
-    "Coverage Rank", [Coverage Rank], "Hours per Step", [Hours per Step], "Gate Pass Rate",
-    [Gate Pass Rate], "Gates Passed", [Gates Passed], "Gates Run", [Gates Run],
-    "Sources Reporting", [Sources Reporting], "Sources In Error", [Sources In Error],
-    "Sources Partial", [Sources Partial], "Records Clean", [Records Clean], "Records Raw",
-    [Records Raw], "Raw to Clean", [Raw to Clean], "Hours Since Last Pull",
+    [Skill Course Count], "Course Skill Matches", [Course Skill Matches],
+    "Courses In Skill Scope", [Courses In Skill Scope], "Supply Share", [Supply Share],
+    "Courses With Hours", [Courses With Hours], "Hours Known %", [Hours Known %], "Avg Hours",
+    [Avg Hours], "Median Hours", [Median Hours], "Certificate Share", [Certificate Share],
+    "Beginner Share", [Beginner Share], "Provider Share", [Provider Share], "Top Provider",
+    [Top Provider], "Courses Teaching a Skill", [Courses Teaching a Skill],
+    "Courses Teaching Nothing", [Courses Teaching Nothing], "Courses Updated Recently",
+    [Courses Updated Recently], "Gap Index", [Gap Index], "Gap Quadrant", [Gap Quadrant],
+    "High Demand Low Supply", [High Demand Low Supply], "Uncovered Skills", [Uncovered Skills],
+    "Top Uncovered Skill", [Top Uncovered Skill], "Over-Represented Skills",
+    [Over-Represented Skills], "Gap Signal", [Gap Signal], "Gap Signal Colour",
+    [Gap Signal Colour], "Over-Represented Flag", [Over-Represented Flag],
+    "Uncovered Demand Share", [Uncovered Demand Share], "Oversupplied Skills",
+    [Oversupplied Skills], "Thin Coverage Skills", [Thin Coverage Skills], "Thin Coverage %",
+    [Thin Coverage %], "Taught But Not Asked", [Taught But Not Asked], "Median Gap Index",
+    [Median Gap Index], "Priority Score", [Priority Score], "Path Steps", [Path Steps],
+    "Path Coverage %", [Path Coverage %], "Path Hours", [Path Hours], "Path Missing Skills",
+    [Path Missing Skills], "Families With a Path", [Families With a Path], "Average Coverage",
+    [Average Coverage], "Average Path Hours", [Average Path Hours], "Best Covered Family",
+    [Best Covered Family], "Coverage Rank", [Coverage Rank], "Hours per Step",
+    [Hours per Step], "Gate Pass Rate", [Gate Pass Rate], "Gates Passed", [Gates Passed],
+    "Gates Run", [Gates Run], "Sources Reporting", [Sources Reporting], "Sources In Error",
+    [Sources In Error], "Sources Partial", [Sources Partial], "Records Clean", [Records Clean],
+    "Records Raw", [Records Raw], "Raw to Clean", [Raw to Clean], "Hours Since Last Pull",
     [Hours Since Last Pull], "Freshness Flag", [Freshness Flag], "Coverage Jobs",
     [Coverage Jobs], "Placed Jobs", [Placed Jobs], "Unplaced Jobs", [Unplaced Jobs],
     "Several Countries Jobs", [Several Countries Jobs], "Not Placeable Jobs",
@@ -844,6 +851,8 @@ DATATABLE(
             { "Soft Skill Share", "3 Demand", "0.0%", "Soft skills as a share of every skill mention" },
             { "Top Skill", "3 Demand", "", "The most asked skill in the current filter" },
             { "Skill Course Count", "4 Supply", "#,##0", "Courses that teach the skill" },
+            { "Course Skill Matches", "4 Supply", "#,##0", "Skill and course pairs in the current selection. Put it in a course list as a visual filter (is not blank) so that a skill slicer narrows the list: the skill filters fact_course_skill, the course row filters it too, and only courses that teach the skill keep a pair. Uses the normal one-to-many direction, no reverse filtering" },
+            { "Courses In Skill Scope", "4 Supply", "#,##0", "Distinct courses that teach the selected skills (or any tracked skill when none is selected). It is the one place a skill filter is carried onto stg_course: TREATAS copies the course keys that survive the skill filter onto stg_course[course_key]. No relationship is made bidirectional. Catalog and level filters on stg_course still apply" },
             { "Supply Share", "4 Supply", "0.0%", "Share of the catalogue that teaches the skill" },
             { "Courses With Hours", "4 Supply", "#,##0", "Catalogue items that state a length" },
             { "Hours Known %", "4 Supply", "0.0%", "How much of the catalogue states its length" },
@@ -1044,6 +1053,8 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | Measure | Format | What it answers |
 |---|---|---|
 | `Skill Course Count` | `#,##0` | Courses that teach the skill |
+| `Course Skill Matches` | `#,##0` | Skill and course pairs in the current selection. Put it in a course list as a visual filter (is not blank) so that a skill slicer narrows the list: the skill filters fact_course_skill, the course row filters it too, and only courses that teach the skill keep a pair. Uses the normal one-to-many direction, no reverse filtering |
+| `Courses In Skill Scope` | `#,##0` | Distinct courses that teach the selected skills (or any tracked skill when none is selected). It is the one place a skill filter is carried onto stg_course: TREATAS copies the course keys that survive the skill filter onto stg_course[course_key]. No relationship is made bidirectional. Catalog and level filters on stg_course still apply |
 | `Supply Share` | `0.0%` | Share of the catalogue that teaches the skill |
 | `Courses With Hours` | `#,##0` | Catalogue items that state a length |
 | `Hours Known %` | `0.0%` | How much of the catalogue states its length |
