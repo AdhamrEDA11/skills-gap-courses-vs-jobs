@@ -66,7 +66,7 @@ These counts count one posting more than once, so they must never be added to a 
 
 | Count | Why it repeats a posting |
 |---|---|
-| `listed_jobs` in `mart_country_reach` | A posting that lists several countries is counted once for every country it names. |
+| `listed_country_mentions` in `mart_country_reach` | A posting that lists several countries is counted once for every country it names. |
 | `job_country` row count | One row per posting and country, so a multi-country posting has several rows. Only rows with relation `named` or `place` are one per posting. |
 | `fact_job_skill` row count | One row per posting and skill, so a posting counts once for each skill it mentions. |
 | `mart_skill_gap.jobs` and the other `jobs` columns by skill | A posting appears under every skill it mentions; divide by the matching total, never sum. |

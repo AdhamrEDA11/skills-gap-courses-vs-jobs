@@ -2,7 +2,7 @@
 
 The model has 24 tables and 22 relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all 24 from the published CSV exports in `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns and types; the types and relationships below are identical for either source.
 
-**Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored) and `skill_daily`. The 152 core measures need only the 24 tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
+**Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored) and `skill_daily`. The 156 core measures need only the 24 tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
 
 ## Steps
 
@@ -31,7 +31,7 @@ The model has 24 tables and 22 relationships (diagram: `docs/assets/powerbi/new/
 | `mart_country_summary` | `jobs`, `named_jobs`, `place_jobs`, `share_of_placed_jobs`, `share_of_all_jobs` |
 | `mart_country_skill_gap` | `skill_id`, `is_soft_skill`, `jobs`, `country_jobs`, `demand_share`, `courses`, `supply_share`, `gap_index`, `thin_coverage` |
 | `mart_country_coverage` | `jobs` |
-| `mart_country_reach` | `single_jobs`, `listed_jobs` |
+| `mart_country_reach` | `single_jobs`, `listed_country_mentions` |
 | `mart_job_mix` | `jobs` |
 | `gate_results` | `run_date`, `passed` |
 | `pipeline_run` | `run_date`, `requests`, `records_raw`, `records_clean` |

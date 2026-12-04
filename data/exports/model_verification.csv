@@ -22,7 +22,7 @@ Job-country bridge,"a posting is either placed (one named or place row) or liste
 Job-country bridge,"a listed posting has as many rows as its n_countries, and at least 2",pass,0 inconsistent lists
 Job-country bridge,single-country bridge rows = placed postings = mart_country_reach.single_jobs = mart_country_summary.jobs,pass,"placed 18,786, bridge 18,786, reach 18,786, summary 18,786"
 Job-country bridge,placed + not placed = current postings after dedup,pass,"18,786 + 2,840 = 21,626; current 21,626"
-Job-country bridge,"listed_jobs sums to the listed bridge rows of current postings (a row count, not a posting count)",pass,"listed_jobs 12,640, listed bridge rows 12,640"
+Job-country bridge,"listed_country_mentions sums to the listed bridge rows of current postings (a row count, not a posting count)",pass,"listed_country_mentions 12,640, listed bridge rows 12,640"
 Unique keys,stg_job is unique on (job_key),pass,"0 repeated keys in 23,464 rows"
 Unique keys,"stg_job is unique on (source, source_id)",pass,"0 repeated keys in 23,464 rows"
 Unique keys,stg_course is unique on (course_key),pass,"0 repeated keys in 8,007 rows"

@@ -35,6 +35,8 @@ Total Jobs = IF(ISCROSSFILTERED(dim_country), IF(ISCROSSFILTERED(dim_role_family
 Market Jobs = CALCULATE(SUM(mart_source_family[jobs]), REMOVEFILTERS(mart_source_family), REMOVEFILTERS(mart_family_summary), REMOVEFILTERS(dim_role_family), REMOVEFILTERS(dim_source), REMOVEFILTERS(dim_country), REMOVEFILTERS(dim_country_region), REMOVEFILTERS(dim_source_region), REMOVEFILTERS(mart_country_summary))
 // Says why a skill or total measure is blank: the slicer combination has no table behind it
 Scope Note = SWITCH(TRUE(), ISCROSSFILTERED(dim_source) && ISCROSSFILTERED(dim_country), "No source by country table is published", ISCROSSFILTERED(dim_source), "Skill counts do not follow the job source slicer: no source by skill table is published", ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family), "No role family by country table is published", ISCROSSFILTERED(dim_country), "Country skill counts cover only the countries with 30 or more placed postings", BLANK())
+// Says which gap index is in context. The market index divides market demand by market supply. A family or country index divides LOCAL demand (that family or country) by the SAME market-wide supply, so a family or country index is not comparable with the market one. Supply is floored at Gap Floor (0.5% of courses) in all of them
+Gap Index Basis = SWITCH(TRUE(), ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family), "Not available: no family by country table", ISCROSSFILTERED(dim_country), "Country demand over market supply, floor " & FORMAT([Gap Floor], "0.0%"), ISCROSSFILTERED(dim_role_family), "Family demand over market supply, floor " & FORMAT([Gap Floor], "0.0%"), "Market demand over market supply, floor " & FORMAT([Gap Floor], "0.0%"))
 // Lowest supply share the gap index divides by, so a skill with no course still gets a finite index
 Gap Floor = 0.005
 // Distinct courses: count course_key in stg_course (one row per course). Never count fact_course_skill rows, which repeat a course once per skill
@@ -257,6 +259,8 @@ Hours Since Last Pull = DATEDIFF(MAX(pipeline_run[run_date]), NOW(), HOUR)
 // One word on whether to trust the numbers
 Freshness Flag = SWITCH(TRUE(), [Hours Since Last Pull] > 72, "Stale", [Hours Since Last Pull] > 36, "Check", "Fresh")
 // ---- 8 Countries
+// Label for job mix visuals: mart_job_mix holds source kind, employment type and work mode only, so family, country, region and single-source slicers do not change it. Shows a warning when one is applied
+Job Mix Scope = IF(ISCROSSFILTERED(dim_role_family) || ISCROSSFILTERED(dim_country) || ISCROSSFILTERED(dim_source), "Job mix is market-wide: it has no source, country or family column, so those slicers do not apply", BLANK())
 // Every current posting, placed or not, from the coverage table. Equals Market Jobs (gate and model check)
 Coverage Jobs = SUM(mart_country_coverage[jobs])
 // Postings that resolve to exactly one country
@@ -299,14 +303,18 @@ Top Country Share = DIVIDE(MAXX(VALUES(mart_country_summary[country]), [Country 
 Top Five Countries Share = DIVIDE(SUMX(TOPN(5, VALUES(mart_country_summary[country]), [Country Jobs], DESC), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary)))
 // Postings placed in the country, from the reach table
 Single Country Jobs = SUM(mart_country_reach[single_jobs])
-// Postings that list the country among several; never add these up
-Listed Country Jobs = SUM(mart_country_reach[listed_jobs])
+// Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (18,786 of 21,626). Single plus listed (31,426) is NOT a posting count and no total may add them
+Listed Country Mentions = SUM(mart_country_reach[listed_country_mentions])
 // Countries named by any posting, alone or in a list
-Countries Reached = COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_jobs] > 0))
+Countries Reached = COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_country_mentions] > 0))
 // Countries that appear only inside multi-country postings
-Countries Listed Only = COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] = 0 && mart_country_reach[listed_jobs] > 0))
-// How much of a country's reach comes from lists of countries
-Listed Reach Ratio = DIVIDE([Listed Country Jobs], [Single Country Jobs] + [Listed Country Jobs])
+Countries Listed Only = COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] = 0 && mart_country_reach[listed_country_mentions] > 0))
+// Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two)
+Listed to Single Ratio = DIVIDE([Listed Country Mentions], [Single Country Jobs])
+// Placed postings a country needs before it gets a skill comparison (mart_country_skill_gap covers only countries at or above it)
+Country Skill Threshold = 30
+// Says whether the selected country is inside the skill-comparison threshold. Egypt has 9 placed postings, so it reads below
+Country Skill Coverage = IF(ISCROSSFILTERED(dim_country), IF(COUNTROWS(mart_country_skill_gap) > 0, "Inside: " & [Country Skill Threshold] & " or more placed postings, skill comparison available", "Below the " & [Country Skill Threshold] & " posting threshold: no skill comparison for this selection"))
 // Countries with enough postings for a skill comparison
 Countries Ranked = DISTINCTCOUNT(mart_country_skill_gap[country])
 // Postings in the country that name the skill. Blank unless one skill is in context

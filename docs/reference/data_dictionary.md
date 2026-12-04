@@ -293,7 +293,7 @@ Table, defined in `sql/marts/49_mart_country_reach.sql`.
 | `continent` | nvarchar(450) | Continent of the country. |
 | `region_group` | nvarchar(450) | Coarse region group. |
 | `single_jobs` | int | Current postings that name exactly this one country, or a place in it. |
-| `listed_jobs` | int | Current postings that list this country among several; one posting counts in every country it lists. |
+| `listed_country_mentions` | int | Current postings that list this country among several; one posting counts in every country it lists. |
 
 ## 18. mart_country_skill_gap
 Table, defined in `sql/marts/44_mart_country_skill_gap.sql`.

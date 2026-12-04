@@ -100,7 +100,17 @@ Get Data > Text/CSV, one query per file, then Close & Apply. Name each query aft
 | File, and the query name to give it | Grain | Note |
 |---|---|---|
 | `dim_skill.csv` as `dim_skill` | One row per skill | Family and the soft-skill flag |
-| `dim_source.csv` as `dim_source` | One row per source (jobs and courses) (jobs and courses) (jobs and courses) | Source name, URL and licence terms |
+| `dim_source.csv` as `dim_source` | One row per source (jobs and courses) (jobs and courses) (jobs and courses) (jobs and courses) (jobs and courses) | Source name, URL and licence terms |
+| `dim_catalog.csv` as `dim_catalog` | One row per course source | The 4 catalogs; filters `stg_course` only |
+| `dim_role_family.csv` as `dim_role_family` | One row per role family | Includes the unassigned bucket, flagged `is_unclassified` |
+| `dim_country_region.csv` as `dim_country_region` | One row per region group of countries (3) | Filters `dim_country` only |
+| `dim_source_region.csv` as `dim_source_region` | One row per region group of postings (5, incl. Worldwide) | Filters `mart_source_region` only |
+| `dim_employment_type.csv`, `dim_work_mode.csv` | One row per value | Filter `mart_job_mix` |
+| `dim_catalog.csv` as `dim_catalog` | One row per course source | The 4 catalogs; filters `stg_course` only |
+| `dim_role_family.csv` as `dim_role_family` | One row per role family | Includes the unassigned bucket, flagged `is_unclassified` |
+| `dim_country_region.csv` as `dim_country_region` | One row per region group of countries (3) | Filters `dim_country` only |
+| `dim_source_region.csv` as `dim_source_region` | One row per region group of postings (5, incl. Worldwide) | Filters `mart_source_region` only |
+| `dim_employment_type.csv`, `dim_work_mode.csv` | One row per value | Filter `mart_job_mix` |
 | `dim_catalog.csv` as `dim_catalog` | One row per course source | The 4 catalogs; filters `stg_course` only |
 | `dim_role_family.csv` as `dim_role_family` | One row per role family | Includes the unassigned bucket, flagged `is_unclassified` |
 | `dim_country_region.csv` as `dim_country_region` | One row per region group of countries (3) | Filters `dim_country` only |
@@ -611,7 +621,7 @@ The figures below come from the 4 December run. The page recomputes all of them,
 | 8 | Named or read from a place | 100% stacked bar | `mart_country_summary[country]` | `[Named Country Jobs]`, `[Place Country Jobs]` | Top 12 by postings; shows where placement rests on a lookup |
 | 9 | Why postings were not placed | Bar | `mart_country_coverage[unresolved_reason]` | `[Unplaced Jobs]` | Filter `country_method` = unresolved; sorted descending |
 | 10 | Placement by source | 100% stacked bar | `dim_source[source_name]` | `[Coverage Jobs]` | Legend `mart_country_coverage[country_method]`: named, place, unresolved |
-| 11 | Placed against listed | Clustered bar | `mart_country_reach[country]` | `[Single Country Jobs]`, `[Listed Country Jobs]` | Top 10 by reach. Note: listed postings repeat across countries |
+| 11 | Placed against listed | Clustered bar | `mart_country_reach[country]` | `[Single Country Jobs]`, `[Listed Country Mentions]` | Top 10 by reach. Note: listed postings repeat across countries |
 | 12 | Countries reached only through lists | Card | | `[Countries Listed Only]` | Note: `[Countries Reached]` in all |
 | 13 | Skills the courses leave uncovered, by country | Matrix | Rows `mart_country_skill_gap[skill]`, columns `[country]` | `[Country Gap Index]` | Top 12 skills by `[Country Priority Score]`; countries by postings; soft skills off; conditional colour as in 4.6 |
 | 14 | Demand for the skill, by country | Clustered bar | `mart_country_skill_gap[country]` | `[Country Skill Demand]` | Follows the skill chosen in the matrix |
@@ -637,7 +647,7 @@ The figures below come from the 4 December run. The page recomputes all of them,
 
 Use a page-level country slicer (a dropdown on `dim_country[country]`) in place of the shared five; it does not sync. A click on a country in the map or the bar then cuts the matrix, the table and the reach bar, because `dim_country` relates to all three country marts.
 
-The listed figure is the trap on this page. `[Listed Country Jobs]` counts a posting once for every country it names, so it never goes in a card, a total or a share of postings. It sits only in visual 11 and visual 12, labelled as mentions. `[Single Country Jobs]` is the one that adds up to `[Placed Jobs]`: check that sum before building anything else on the page.
+The listed figure is the trap on this page. `[Listed Country Mentions]` counts a posting once for every country it names, so it never goes in a card, a total or a share of postings. It sits only in visual 11 and visual 12, labelled as mentions. `[Single Country Jobs]` is the one that adds up to `[Placed Jobs]`: check that sum before building anything else on the page.
 
 The gap index here divides country demand by global course supply, because the catalogues are not country-specific. A high index in one country says that demand is concentrated there, not that its courses are worse. Say so in the note of visuals 13 and 14.
 
@@ -668,7 +678,7 @@ Design: the page 8 render is drawn in the new look once page 1 is approved; the 
 9. The source footer is on every page and its links open.
 10. The eight tabs navigate, the active tab is styled, and reset filters clears every slicer.
 11. On page 8, `[Placed Share]` and `[Unplaced Share]` add to 100%, and the map note states the unplaced share in the same words as the card.
-12. `[Dedup Check]` is zero, and no page adds `[Listed Country Jobs]` into a total.
+12. `[Dedup Check]` is zero, and no page adds `[Listed Country Mentions]` into a total.
 
 <div class="pg"><img src="assets/powerbi/p7.svg" alt="Page 7 design: weekly family share, posting dates per source, rows kept per source, and the quality gates"></div>
 

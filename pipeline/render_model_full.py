@@ -26,7 +26,7 @@ card('gate_results', 'l', 'log', '80 rows · quality gates', [('run_date', ''), 
 card('mart_country_coverage', 'l', 'mart', '42 rows · mart', [('source', FK), ('country_method', ''), ('unresolved_reason', ''), ('jobs', '')])
 card('mart_source_region', 'l', 'mart', '26 rows · mart', [('source', FK), ('region_group', FK), ('source_kind', ''), ('jobs', '')])
 card('mart_country_summary', 'l', 'mart', '92 rows · mart', [('country_iso2', FK), ('country', ''), ('jobs', ''), ('+ 4 more columns', '')])
-card('mart_country_reach', 'l', 'mart', '233 rows · mart', [('country_iso2', FK), ('country', ''), ('single_jobs', ''), ('listed_jobs', ''), ('+ 2 more columns', '')])
+card('mart_country_reach', 'l', 'mart', '233 rows · mart', [('country_iso2', FK), ('country', ''), ('single_jobs', ''), ('listed_country_mentions', ''), ('+ 2 more columns', '')])
 card('mart_job_mix', 'l', 'mart', '34 rows · mart', [('employment_type_std', FK), ('work_mode', FK), ('source_kind', ''), ('jobs', '')])
 # right
 card('mart_source_family', 'r', 'mart', '103 rows · mart', [('source', FK), ('role_family', FK), ('source_kind', ''), ('jobs', '')])

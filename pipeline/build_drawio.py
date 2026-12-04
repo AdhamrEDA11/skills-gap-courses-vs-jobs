@@ -858,7 +858,7 @@ def erd():
                                                                ('', 'demand_share, supply_share', ''),
                                                                ('', 'gap_index, thin_coverage', '')]),
         ('c', 603, 'mart_country_*', 'summary, skill gap, coverage, reach', [('', 'country_iso2, continent', ''),
-                                                           ('', 'single_jobs, listed_jobs', 'reach'),
+                                                           ('', 'single_jobs, listed_country_mentions', 'reach'),
                                                            ('', 'excluded share, method', 'coverage')]),
         ('c', 698, 'mart_job_mix, mart_source_*', 'sample composition', [('', 'source, source_kind', ''),
                                                            ('', 'employment_type_std, work_mode', ''),

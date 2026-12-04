@@ -165,7 +165,7 @@
 | 5 | Postings by country | Filled map and bar | `mart_country_summary[country]` x `[Country Jobs]` |
 | 6 | Named or from a place | 100% bar | `[Named Country Jobs]`, `[Place Country Jobs]` by country |
 | 7 | Why not placed | Bar | `mart_country_coverage[unresolved_reason]` x `[Unplaced Jobs]` |
-| 8 | Placed against listed | Clustered bar | `mart_country_reach[country]` x `[Single Country Jobs]`, `[Listed Country Jobs]` |
+| 8 | Placed against listed | Clustered bar | `mart_country_reach[country]` x `[Single Country Jobs]`, `[Listed Country Mentions]` |
 | 9 | Country gap | Matrix | `mart_country_skill_gap[skill]` x `country`, `[Country Gap Index]` |
 | 10 | Top gap skill | Table | `country`, `[Country Top Gap Skill]`, `[Country Skill Demand]` |
 | 11 | Job mix | Donut and bar | `mart_job_mix[work_mode]`, `[employment_type_std]`, stated only |

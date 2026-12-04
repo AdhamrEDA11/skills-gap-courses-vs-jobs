@@ -34,3 +34,9 @@ Checked against the 22 relationships in `pipeline/model_rels.py` and the 4 Dec 2
 * **pipeline_run has no relationship.** It is a run log with its own `source` column. A slicer on it cannot filter `dim_source`.
 * **No relationship is one-to-one.** mart_skill_gap, mart_family_summary, mart_country_summary and mart_country_reach are unique per key but are declared one-to-many, single direction, so Power BI never filters both ways. Open question: I could not run Power BI here to confirm it accepts one-to-many when the many side is unique. If it forces one-to-one, the fallback is to drop those four relationships and filter the marts by their own key column.
 * **Course list by skill.** See `Course Skill Matches` and `Courses In Skill Scope`; no bidirectional relationship is used.
+
+## Second audit notes
+* **Job mix is market-wide.** `mart_job_mix` is source kind x employment type x work mode. It has no source, country or family column, and a single source cannot be derived from source kind (remote_board and company_board each hold several sources), so those slicers cannot apply. `[Job Mix Scope]` shows a warning label when one is applied. Adding source needs `v_job_current`, so it waits for the warehouse run.
+* **Unknown is explicit.** Employment type and work mode already have an explicit member (`unknown`, labelled "Not stated") in `dim_employment_type` and `dim_work_mode`, with no blanks: 50.3% and 62.0% are the shares of that member and the columns sum to 100%.
+* **Posting-country mentions.** `listed_jobs` is renamed `listed_country_mentions`; only `single_jobs` sums to postings (18,786 of 21,626; single + listed = 31,426 is not a posting count).
+* **Gap index comparability, country threshold, catalog slicer vs mart columns:** see the measure library, section 3.4.

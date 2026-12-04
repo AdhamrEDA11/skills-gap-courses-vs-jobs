@@ -219,7 +219,7 @@
 <text x="629.0" y="634.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">summary, skill gap, coverage, reach</text>
 <line x1="620" y1="641.07" x2="886" y2="641.07" stroke="#0f2a4a" stroke-width="1"/>
 <text x="649.0" y="655.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">country_iso2, continent</text>
-<text x="649.0" y="670.1" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">single_jobs, listed_jobs</text>
+<text x="649.0" y="670.1" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">single_jobs, listed_country_mentions</text>
 <text x="877.0" y="670.1" font-family="DejaVu Sans" font-size="9" fill="#5b6b82" font-weight="normal" text-anchor="end">reach</text>
 <text x="649.0" y="684.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">excluded share, method</text>
 <text x="877.0" y="684.6" font-family="DejaVu Sans" font-size="9" fill="#5b6b82" font-weight="normal" text-anchor="end">coverage</text>

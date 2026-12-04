@@ -185,7 +185,7 @@ mart_country_reach,country,Country name.
 mart_country_reach,continent,Continent of the country.
 mart_country_reach,region_group,Coarse region group.
 mart_country_reach,single_jobs,"Current postings that name exactly this one country, or a place in it."
-mart_country_reach,listed_jobs,Current postings that list this country among several; one posting counts in every country it lists.
+mart_country_reach,listed_country_mentions,Current postings that list this country among several; one posting counts in every country it lists.
 dim_role_family,role_family,Role family label. Key for every family table.
 dim_role_family,is_unclassified,1 for the Other / unclassified family.
 dim_country_region,region_group,Region group of a country (3 values). Key for dim_country only.

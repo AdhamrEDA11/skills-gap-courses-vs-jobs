@@ -61,7 +61,7 @@
 | Country method | How a country was found: `named`, `place` or `unresolved` |
 | Not placed | A current posting with no single country: it names several, only a region, only remote, nothing recognised, or has no text. It is counted in the total and shown beside the placed postings |
 | Listed posting | A posting that names two or more countries; it has one `job_country` row per country and is never placed in one of them |
-| Listed count | The number of listed rows for a country (`listed_jobs`). It counts a posting once per country it names, so it is not a posting count and is never added to a total |
+| Listed count | The number of listed rows for a country (`listed_country_mentions`). It counts a posting once per country it names, so it is not a posting count and is never added to a total |
 
 ## 4. Process terms
 

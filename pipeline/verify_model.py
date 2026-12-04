@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 # totals that count the same posting more than once; the data model document must say they are never added
-NEVER_ADD = ['listed_jobs', 'job_country', 'fact_job_skill', 'mart_skill_gap.jobs', 'jobs_unfiltered_feed']
+NEVER_ADD = ['listed_country_mentions', 'job_country', 'fact_job_skill', 'mart_skill_gap.jobs', 'jobs_unfiltered_feed']
 
 
 def run(w, root=ROOT):
@@ -94,9 +94,9 @@ def run(w, root=ROOT):
     cur = q1("select count(*) from v_job_current")
     unres = q1("select sum(jobs) from mart_country_coverage where country_method='unresolved'")
     chk('Job-country bridge', 'placed + not placed = current postings after dedup', placed + unres == cur, f'{placed:,} + {unres:,} = {placed+unres:,}; current {cur:,}')
-    lst = q1("select sum(listed_jobs) from mart_country_reach")
+    lst = q1("select sum(listed_country_mentions) from mart_country_reach")
     lrows = q1("select count(*) from job_country b join v_job_current j on j.job_key=b.job_key where b.relation='listed'")
-    chk('Job-country bridge', 'listed_jobs sums to the listed bridge rows of current postings (a row count, not a posting count)', lst == lrows, f'listed_jobs {lst:,}, listed bridge rows {lrows:,}')
+    chk('Job-country bridge', 'listed_country_mentions sums to the listed bridge rows of current postings (a row count, not a posting count)', lst == lrows, f'listed_country_mentions {lst:,}, listed bridge rows {lrows:,}')
 
     # unique keys
     def uniq(group, tbl, cols, where=''):

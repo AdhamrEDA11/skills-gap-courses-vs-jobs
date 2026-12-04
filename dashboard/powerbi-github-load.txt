@@ -237,7 +237,7 @@ let
     Raw = fnGet("mart_country_reach"),
     Typed = Table.TransformColumnTypes(Raw, {
         {"single_jobs", Int64.Type},
-        {"listed_jobs", Int64.Type}
+        {"listed_country_mentions", Int64.Type}
     }, "en-US")
 in
     Typed

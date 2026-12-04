@@ -602,7 +602,7 @@ def rules_markdown():
     a(f'| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | {f(ms.courses.sum())} (market table) | {f(ncourse)} courses | one course teaches several skills; the table counts it once per skill ({f(len(fcs))} course and skill pairs) |')
     a(f'| `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | {f(ms.denominator_jobs.sum())} | {f(total)} | a constant repeated on every row ({len(ms)} rows) |')
     a('| `family_jobs`, `country_jobs` | repeated per skill | the family or country total | a constant repeated on every skill row of that family or country |')
-    a(f'| `mart_country_reach[listed_jobs]` | {f(cr.listed_jobs.sum())} | n/a | a posting that lists several countries is counted in each |')
+    a(f'| `mart_country_reach[listed_country_mentions]` | {f(cr.listed_country_mentions.sum())} | n/a | a posting that lists several countries is counted in each |')
     a('| every `*_share`, `demand_share`, `supply_share`, `gap_index` | n/a | n/a | rates: neither the sum nor the average of rows is a rate of the whole |')
     a('')
     a(f'The courses total has one more trap: count `course_key` in `stg_course` (one row per course, '
@@ -647,6 +647,14 @@ def rules_markdown():
     a('A family or country page never averages the skill-level index. The three tables use different demand shares, so '
       'an average would mix denominators; each measure reads one mart row and returns blank when more than one skill or '
       'group is in context.')
+    a('')
+    a('**The three indexes are not comparable with each other.** The market index divides market demand by market supply. A family or country index divides that family\'s or country\'s OWN demand share by the SAME market-wide supply share (courses are not family or country specific). So a family index of 3.0 and a market index of 3.0 do not mean the same thing; compare skills inside one view, never across views. The floor (0.5% of courses, 40 courses on this run) applies in all three. `[Gap Index Basis]` returns a text that says which one is in context.')
+    a('')
+    a('**Country coverage.** `mart_country_skill_gap` holds only the 30 countries with 30 or more placed postings. Other countries (Egypt has 9) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the 30 and `[Country Skill Coverage]` says whether the selected country is inside it.')
+    a('')
+    a('**Course supply and the catalog slicer.** The `courses` and `supply_share` columns in the skill marts count all catalogs and ignore the `dim_catalog` slicer, because a mart is a fixed snapshot. The measures (`[Skill Course Count]`, `[Supply Share]`, `[Courses In Skill Scope]`) respond to it. On a page with a catalog slicer use the measures and never the mart columns. The mart `gap_index` column is also all-catalog, so with a catalog selected use the `[Gap Index]` measure.')
+    a('')
+    a('**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (18,786 of 21,626). `single_jobs + listed_country_mentions` (31,426) is not a posting count and no total may add them.')
     a('')
     a('### 3.5 Column types in the exports')
     a('')

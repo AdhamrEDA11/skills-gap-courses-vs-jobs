@@ -20,9 +20,9 @@
 
 One list of measures, written once and used three times: this document, the paste-ready `dashboard/measures.dax`, and the query in section 4. The list lives in `pipeline/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
 
-The main query holds the 152 measures that need only the 22 published tables; 24 more read job-level tables that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
+The main query holds the 156 measures that need only the 22 published tables; 24 more read job-level tables that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
 
-There are 152 measures in the main query, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
+There are 156 measures in the main query, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
 
 No measure contains a literal figure except `[Gap Floor]`, the one stated parameter. Every other number comes from a column, from a threshold that the page states, or from another measure. That is what keeps the report honest when the pipeline reruns: nothing in the model is a number someone typed once.
 
@@ -162,7 +162,7 @@ A posting names several skills, so it sits in several skill rows. The skill tabl
 | `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,642 (market table) | 8,007 courses | one course teaches several skills; the table counts it once per skill (7,642 course and skill pairs) |
 | `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 3,914,306 | 21,626 | a constant repeated on every row (181 rows) |
 | `family_jobs`, `country_jobs` | repeated per skill | the family or country total | a constant repeated on every skill row of that family or country |
-| `mart_country_reach[listed_jobs]` | 12,640 | n/a | a posting that lists several countries is counted in each |
+| `mart_country_reach[listed_country_mentions]` | 12,640 | n/a | a posting that lists several countries is counted in each |
 | every `*_share`, `demand_share`, `supply_share`, `gap_index` | n/a | n/a | rates: neither the sum nor the average of rows is a rate of the whole |
 
 The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,007). `fact_course_skill` has 7,642 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,623, the courses that teach at least one tracked skill (`[Courses Teaching a Skill]`).
@@ -194,6 +194,14 @@ Where the index is shown:
 | Country pages | `mart_country_skill_gap[gap_index]` (the country's own demand share) | `[Country Gap Index]` |
 
 A family or country page never averages the skill-level index. The three tables use different demand shares, so an average would mix denominators; each measure reads one mart row and returns blank when more than one skill or group is in context.
+
+**The three indexes are not comparable with each other.** The market index divides market demand by market supply. A family or country index divides that family's or country's OWN demand share by the SAME market-wide supply share (courses are not family or country specific). So a family index of 3.0 and a market index of 3.0 do not mean the same thing; compare skills inside one view, never across views. The floor (0.5% of courses, 40 courses on this run) applies in all three. `[Gap Index Basis]` returns a text that says which one is in context.
+
+**Country coverage.** `mart_country_skill_gap` holds only the 30 countries with 30 or more placed postings. Other countries (Egypt has 9) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the 30 and `[Country Skill Coverage]` says whether the selected country is inside it.
+
+**Course supply and the catalog slicer.** The `courses` and `supply_share` columns in the skill marts count all catalogs and ignore the `dim_catalog` slicer, because a mart is a fixed snapshot. The measures (`[Skill Course Count]`, `[Supply Share]`, `[Courses In Skill Scope]`) respond to it. On a page with a catalog slicer use the measures and never the mart columns. The mart `gap_index` column is also all-catalog, so with a catalog selected use the `[Gap Index]` measure.
+
+**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (18,786 of 21,626). `single_jobs + listed_country_mentions` (31,426) is not a posting count and no total may add them.
 
 ### 3.5 Column types in the exports
 
@@ -232,6 +240,12 @@ DEFINE
     // 0 Model · Says why a skill or total measure is blank: the slicer combination has no table behind it
     MEASURE 'Measures'[Scope Note] =
         SWITCH(TRUE(), ISCROSSFILTERED(dim_source) && ISCROSSFILTERED(dim_country), "No source by country table is published", ISCROSSFILTERED(dim_source), "Skill counts do not follow the job source slicer: no source by skill table is published", ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family), "No role family by country table is published", ISCROSSFILTERED(dim_country), "Country skill counts cover only the countries with 30 or more placed postings", BLANK())
+    // 0 Model · Says which gap index is in context. The market index divides market demand by market supply. A family or country index divides LOCAL demand (that family or country) by the SAME market-wide supply, so a family or country index is not comparable with the market one. Supply is floored at Gap Floor (0.5% of courses) in all of them
+    MEASURE 'Measures'[Gap Index Basis] =
+        SWITCH(TRUE(), ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family), "Not available: no family by country table", ISCROSSFILTERED(dim_country), "Country demand over market supply, floor " & FORMAT([Gap Floor], "0.0%"), ISCROSSFILTERED(dim_role_family), "Family demand over market supply, floor " & FORMAT([Gap Floor], "0.0%"), "Market demand over market supply, floor " & FORMAT([Gap Floor], "0.0%"))
+    // 8 Countries · Label for job mix visuals: mart_job_mix holds source kind, employment type and work mode only, so family, country, region and single-source slicers do not change it. Shows a warning when one is applied
+    MEASURE 'Measures'[Job Mix Scope] =
+        IF(ISCROSSFILTERED(dim_role_family) || ISCROSSFILTERED(dim_country) || ISCROSSFILTERED(dim_source), "Job mix is market-wide: it has no source, country or family column, so those slicers do not apply", BLANK())
     // 0 Model · Lowest supply share the gap index divides by, so a skill with no course still gets a finite index
     MEASURE 'Measures'[Gap Floor] =
         0.005
@@ -616,18 +630,24 @@ DEFINE
     // 8 Countries · Postings placed in the country, from the reach table
     MEASURE 'Measures'[Single Country Jobs] =
         SUM(mart_country_reach[single_jobs])
-    // 8 Countries · Postings that list the country among several; never add these up
-    MEASURE 'Measures'[Listed Country Jobs] =
-        SUM(mart_country_reach[listed_jobs])
+    // 8 Countries · Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (18,786 of 21,626). Single plus listed (31,426) is NOT a posting count and no total may add them
+    MEASURE 'Measures'[Listed Country Mentions] =
+        SUM(mart_country_reach[listed_country_mentions])
     // 8 Countries · Countries named by any posting, alone or in a list
     MEASURE 'Measures'[Countries Reached] =
-        COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_jobs] > 0))
+        COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_country_mentions] > 0))
     // 8 Countries · Countries that appear only inside multi-country postings
     MEASURE 'Measures'[Countries Listed Only] =
-        COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] = 0 && mart_country_reach[listed_jobs] > 0))
-    // 8 Countries · How much of a country's reach comes from lists of countries
-    MEASURE 'Measures'[Listed Reach Ratio] =
-        DIVIDE([Listed Country Jobs], [Single Country Jobs] + [Listed Country Jobs])
+        COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] = 0 && mart_country_reach[listed_country_mentions] > 0))
+    // 8 Countries · Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two)
+    MEASURE 'Measures'[Listed to Single Ratio] =
+        DIVIDE([Listed Country Mentions], [Single Country Jobs])
+    // 8 Countries · Placed postings a country needs before it gets a skill comparison (mart_country_skill_gap covers only countries at or above it)
+    MEASURE 'Measures'[Country Skill Threshold] =
+        30
+    // 8 Countries · Says whether the selected country is inside the skill-comparison threshold. Egypt has 9 placed postings, so it reads below
+    MEASURE 'Measures'[Country Skill Coverage] =
+        IF(ISCROSSFILTERED(dim_country), IF(COUNTROWS(mart_country_skill_gap) > 0, "Inside: " & [Country Skill Threshold] & " or more placed postings, skill comparison available", "Below the " & [Country Skill Threshold] & " posting threshold: no skill comparison for this selection"))
     // 8 Countries · Countries with enough postings for a skill comparison
     MEASURE 'Measures'[Countries Ranked] =
         DISTINCTCOUNT(mart_country_skill_gap[country])
@@ -682,25 +702,25 @@ DEFINE
 EVALUATE
 ROW(
     "Total Jobs", [Total Jobs], "Market Jobs", [Market Jobs], "Scope Note", [Scope Note],
-    "Gap Floor", [Gap Floor], "Courses", [Courses], "Free Courses", [Free Courses],
-    "Free Share", [Free Share], "Skills Tracked", [Skills Tracked], "Skill Families",
-    [Skill Families], "Soft Skills", [Soft Skills], "Role Families", [Role Families],
-    "Role Families Ranked", [Role Families Ranked], "Sources", [Sources], "Job Sources",
-    [Job Sources], "Course Sources", [Course Sources], "Measures In Model",
-    [Measures In Model], "Feed Jobs", [Feed Jobs], "Unclassified Share of Feed",
-    [Unclassified Share of Feed], "Unassigned Share", [Unassigned Share], "Salary Stated Jobs",
-    [Salary Stated Jobs], "Salary Coverage %", [Salary Coverage %], "Skills per Posting",
-    [Skills per Posting], "Course-Skill Links", [Course-Skill Links], "Catalogue Depth",
-    [Catalogue Depth], "Postings per Skill", [Postings per Skill], "Last Run Date",
-    [Last Run Date], "Gates Passed Text", [Gates Passed Text], "Run Label", [Run Label],
-    "Catalogs Collected", [Catalogs Collected], "Catalog Share", [Catalog Share],
-    "Source Share of Jobs", [Source Share of Jobs], "Top Two Sources Share",
-    [Top Two Sources Share], "Top Source Share", [Top Source Share], "Top Catalog Share",
-    [Top Catalog Share], "Salary Not Stated Jobs", [Salary Not Stated Jobs],
-    "Salary Not Stated Share", [Salary Not Stated Share], "Family Feed Jobs",
-    [Family Feed Jobs], "Family Jobs", [Family Jobs], "Family Share of Feed",
-    [Family Share of Feed], "Targeted Inflation %", [Targeted Inflation %],
-    "Family Himalayas Feed Jobs", [Family Himalayas Feed Jobs],
+    "Gap Index Basis", [Gap Index Basis], "Job Mix Scope", [Job Mix Scope], "Gap Floor",
+    [Gap Floor], "Courses", [Courses], "Free Courses", [Free Courses], "Free Share",
+    [Free Share], "Skills Tracked", [Skills Tracked], "Skill Families", [Skill Families],
+    "Soft Skills", [Soft Skills], "Role Families", [Role Families], "Role Families Ranked",
+    [Role Families Ranked], "Sources", [Sources], "Job Sources", [Job Sources],
+    "Course Sources", [Course Sources], "Measures In Model", [Measures In Model], "Feed Jobs",
+    [Feed Jobs], "Unclassified Share of Feed", [Unclassified Share of Feed],
+    "Unassigned Share", [Unassigned Share], "Salary Stated Jobs", [Salary Stated Jobs],
+    "Salary Coverage %", [Salary Coverage %], "Skills per Posting", [Skills per Posting],
+    "Course-Skill Links", [Course-Skill Links], "Catalogue Depth", [Catalogue Depth],
+    "Postings per Skill", [Postings per Skill], "Last Run Date", [Last Run Date],
+    "Gates Passed Text", [Gates Passed Text], "Run Label", [Run Label], "Catalogs Collected",
+    [Catalogs Collected], "Catalog Share", [Catalog Share], "Source Share of Jobs",
+    [Source Share of Jobs], "Top Two Sources Share", [Top Two Sources Share],
+    "Top Source Share", [Top Source Share], "Top Catalog Share", [Top Catalog Share],
+    "Salary Not Stated Jobs", [Salary Not Stated Jobs], "Salary Not Stated Share",
+    [Salary Not Stated Share], "Family Feed Jobs", [Family Feed Jobs], "Family Jobs",
+    [Family Jobs], "Family Share of Feed", [Family Share of Feed], "Targeted Inflation %",
+    [Targeted Inflation %], "Family Himalayas Feed Jobs", [Family Himalayas Feed Jobs],
     "Family Share of Himalayas Feed", [Family Share of Himalayas Feed], "Family Share Gap",
     [Family Share Gap], "Family Rank", [Family Rank], "Family Skills", [Family Skills],
     "Family Skill Jobs", [Family Skill Jobs], "Family Demand Share", [Family Demand Share],
@@ -745,9 +765,11 @@ ROW(
     [Named Country Jobs], "Place Country Jobs", [Place Country Jobs], "Named Country Share",
     [Named Country Share], "Top Country", [Top Country], "Top Country Share",
     [Top Country Share], "Top Five Countries Share", [Top Five Countries Share],
-    "Single Country Jobs", [Single Country Jobs], "Listed Country Jobs", [Listed Country Jobs],
-    "Countries Reached", [Countries Reached], "Countries Listed Only", [Countries Listed Only],
-    "Listed Reach Ratio", [Listed Reach Ratio], "Countries Ranked", [Countries Ranked],
+    "Single Country Jobs", [Single Country Jobs], "Listed Country Mentions",
+    [Listed Country Mentions], "Countries Reached", [Countries Reached],
+    "Countries Listed Only", [Countries Listed Only], "Listed to Single Ratio",
+    [Listed to Single Ratio], "Country Skill Threshold", [Country Skill Threshold],
+    "Country Skill Coverage", [Country Skill Coverage], "Countries Ranked", [Countries Ranked],
     "Country Skill Jobs", [Country Skill Jobs], "Country Skill Demand", [Country Skill Demand],
     "Country Gap Index", [Country Gap Index], "Country Priority Score",
     [Country Priority Score], "Country Top Gap Skill", [Country Top Gap Skill],
@@ -795,6 +817,8 @@ DATATABLE(
             { "Total Jobs", "0 Model", "#,##0", "Current postings, duplicates removed: the one authoritative total. Follows the role family and job source slicers (mart_source_family). With a country selected it is that country's placed postings, and blank if a family or source is also selected, because no table holds those combinations. Equals mart_family_summary[jobs_all_sources] in every family (checked)" },
             { "Market Jobs", "0 Model", "#,##0", "Total Jobs with every slicer removed (family, source, country, region): the denominator of every market-wide share" },
             { "Scope Note", "0 Model", "", "Says why a skill or total measure is blank: the slicer combination has no table behind it" },
+            { "Gap Index Basis", "0 Model", "", "Says which gap index is in context. The market index divides market demand by market supply. A family or country index divides LOCAL demand (that family or country) by the SAME market-wide supply, so a family or country index is not comparable with the market one. Supply is floored at Gap Floor (0.5% of courses) in all of them" },
+            { "Job Mix Scope", "8 Countries", "", "Label for job mix visuals: mart_job_mix holds source kind, employment type and work mode only, so family, country, region and single-source slicers do not change it. Shows a warning when one is applied" },
             { "Gap Floor", "0 Model", "0.0%", "Lowest supply share the gap index divides by, so a skill with no course still gets a finite index" },
             { "Courses", "0 Model", "#,##0", "Distinct courses: count course_key in stg_course (one row per course). Never count fact_course_skill rows, which repeat a course once per skill" },
             { "Free Courses", "0 Model", "#,##0", "Catalogue items with no price" },
@@ -923,10 +947,12 @@ DATATABLE(
             { "Top Country Share", "8 Countries", "0.0%", "Share of placed postings the top country holds" },
             { "Top Five Countries Share", "8 Countries", "0.0%", "Share of placed postings the five largest countries hold" },
             { "Single Country Jobs", "8 Countries", "#,##0", "Postings placed in the country, from the reach table" },
-            { "Listed Country Jobs", "8 Countries", "#,##0", "Postings that list the country among several; never add these up" },
+            { "Listed Country Mentions", "8 Countries", "#,##0", "Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (18,786 of 21,626). Single plus listed (31,426) is NOT a posting count and no total may add them" },
             { "Countries Reached", "8 Countries", "#,##0", "Countries named by any posting, alone or in a list" },
             { "Countries Listed Only", "8 Countries", "#,##0", "Countries that appear only inside multi-country postings" },
-            { "Listed Reach Ratio", "8 Countries", "0.0%", "How much of a country's reach comes from lists of countries" },
+            { "Listed to Single Ratio", "8 Countries", "0.00", "Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two)" },
+            { "Country Skill Threshold", "8 Countries", "#,##0", "Placed postings a country needs before it gets a skill comparison (mart_country_skill_gap covers only countries at or above it)" },
+            { "Country Skill Coverage", "8 Countries", "", "Says whether the selected country is inside the skill-comparison threshold. Egypt has 9 placed postings, so it reads below" },
             { "Countries Ranked", "8 Countries", "#,##0", "Countries with enough postings for a skill comparison" },
             { "Country Skill Jobs", "8 Countries", "#,##0", "Postings in the country that name the skill. Blank unless one skill is in context" },
             { "Country Skill Demand", "8 Countries", "0.0%", "Share of the country's placed postings that name the skill" },
@@ -967,6 +993,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Total Jobs` | `#,##0` | Current postings, duplicates removed: the one authoritative total. Follows the role family and job source slicers (mart_source_family). With a country selected it is that country's placed postings, and blank if a family or source is also selected, because no table holds those combinations. Equals mart_family_summary[jobs_all_sources] in every family (checked) |
 | `Market Jobs` | `#,##0` | Total Jobs with every slicer removed (family, source, country, region): the denominator of every market-wide share |
 | `Scope Note` | `text` | Says why a skill or total measure is blank: the slicer combination has no table behind it |
+| `Gap Index Basis` | `text` | Says which gap index is in context. The market index divides market demand by market supply. A family or country index divides LOCAL demand (that family or country) by the SAME market-wide supply, so a family or country index is not comparable with the market one. Supply is floored at Gap Floor (0.5% of courses) in all of them |
 | `Gap Floor` | `0.0%` | Lowest supply share the gap index divides by, so a skill with no course still gets a finite index |
 | `Job Rows` (local run) | `#,##0` | Rows of stg_job that are current. Needs stg_job, which is not in the private sheet; it must equal Total Jobs |
 | `Duplicate Postings` (local run) | `#,##0` | Rows that repeat a posting already counted |
@@ -1130,6 +1157,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 
 | Measure | Format | What it answers |
 |---|---|---|
+| `Job Mix Scope` | `text` | Label for job mix visuals: mart_job_mix holds source kind, employment type and work mode only, so family, country, region and single-source slicers do not change it. Shows a warning when one is applied |
 | `Coverage Jobs` | `#,##0` | Every current posting, placed or not, from the coverage table. Equals Market Jobs (gate and model check) |
 | `Placed Jobs` | `#,##0` | Postings that resolve to exactly one country |
 | `Unplaced Jobs` | `#,##0` | Postings no single country could be read from |
@@ -1151,10 +1179,12 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Top Country Share` | `0.0%` | Share of placed postings the top country holds |
 | `Top Five Countries Share` | `0.0%` | Share of placed postings the five largest countries hold |
 | `Single Country Jobs` | `#,##0` | Postings placed in the country, from the reach table |
-| `Listed Country Jobs` | `#,##0` | Postings that list the country among several; never add these up |
+| `Listed Country Mentions` | `#,##0` | Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (18,786 of 21,626). Single plus listed (31,426) is NOT a posting count and no total may add them |
 | `Countries Reached` | `#,##0` | Countries named by any posting, alone or in a list |
 | `Countries Listed Only` | `#,##0` | Countries that appear only inside multi-country postings |
-| `Listed Reach Ratio` | `0.0%` | How much of a country's reach comes from lists of countries |
+| `Listed to Single Ratio` | `0.00` | Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two) |
+| `Country Skill Threshold` | `#,##0` | Placed postings a country needs before it gets a skill comparison (mart_country_skill_gap covers only countries at or above it) |
+| `Country Skill Coverage` | `text` | Says whether the selected country is inside the skill-comparison threshold. Egypt has 9 placed postings, so it reads below |
 | `Countries Ranked` | `#,##0` | Countries with enough postings for a skill comparison |
 | `Country Skill Jobs` | `#,##0` | Postings in the country that name the skill. Blank unless one skill is in context |
 | `Country Skill Demand` | `0.0%` | Share of the country's placed postings that name the skill |
