@@ -1,0 +1,293 @@
+"""Retry with capped backoff for throttled (HTTP 429) sources: checks on the code in notebooks/01_collect.ipynb.
+
+Run: python tests/test_collect_retry.py   (no warehouse, no network: urllib.request.urlopen and time.sleep are faked)
+
+The notebook's own setup and helper cells are executed in a scratch directory against a fake source, so the retry logic
+tested here is the code the daily run executes.
+"""
+import json, os, sys, shutil, tempfile, time, urllib.error
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+NB = ROOT / 'notebooks' / '01_collect.ipynb'
+
+_waits = []
+_real_sleep = time.sleep
+
+
+class _Resp:
+    def __init__(self, payload):
+        self._b = json.dumps(payload).encode()
+
+    def read(self):
+        return self._b
+
+
+class Fake:
+    """urlopen stand-in. plan: {url: [('429', retry_after or None) | ('403', None) | ('200', payload), ...]}
+
+    A key ending in '*' matches every URL with that prefix, for collectors that build their own URLs.
+    """
+    def __init__(self, plan):
+        self.plan = {k: list(v) for k, v in plan.items()}
+        self.calls = []
+
+    def __call__(self, req, timeout=None):
+        url = req.full_url
+        self.calls.append(url)
+        steps = self.plan.get(url)
+        if steps is None:
+            for k in self.plan:
+                if k.endswith('*') and url.startswith(k[:-1]):
+                    steps = self.plan[k]
+                    break
+        assert steps, 'unexpected request: %s' % url
+        kind, val = steps.pop(0)
+        if kind in ('429', '403'):
+            hdrs = {'Retry-After': str(val)} if val is not None else {}
+            raise urllib.error.HTTPError(url, int(kind), 'throttled' if kind == '429' else 'forbidden', hdrs, None)
+        return _Resp(val)
+
+
+def load_collect(tmp, fake, extra=()):
+    """Executes the setup and helper cells of 01_collect.ipynb in tmp with the network faked. Returns the namespace.
+
+    extra: markers of further notebook cells to execute, e.g. 'def arb(' for the job-board collectors.
+    """
+    import nbformat
+    nb = nbformat.read(NB, as_version=4)
+    code = [''.join(c['source']) for c in nb.cells if c['cell_type'] == 'code']
+    setup = next(s for s in code if 'import sqlite3' in s)
+    helpers = next(s for s in code if 'def polite_get' in s)
+    (tmp / 'data').mkdir(exist_ok=True)
+    (tmp / 'sql' / 'schema').mkdir(parents=True, exist_ok=True)
+    shutil.copy(ROOT / 'sql' / 'schema' / '00_raw.sql', tmp / 'sql' / 'schema' / '00_raw.sql')
+    cwd = os.getcwd()
+    ns = {}
+    os.chdir(tmp)
+    try:
+        exec(setup, ns)
+        exec(helpers, ns)
+        for marker in extra:
+            exec(next(s for s in code if marker in s), ns)
+    finally:
+        os.chdir(cwd)
+    ns['urllib'].request.urlopen = fake
+    return ns
+
+
+def fresh(fake, extra=()):
+    """A clean notebook namespace in a scratch root, with the run-wide retry budget reset."""
+    _waits.clear()
+    time.sleep = lambda s: _waits.append(s)
+    tmp = Path(tempfile.mkdtemp(prefix='collect-retry-'))
+    ns = load_collect(tmp, fake, extra)
+    ns['SPENT']['run'] = 0.0
+    return ns, tmp
+
+
+def status_of(ns, src):
+    return ns['db'].execute('select status, requests, records, note from pull_log where source=? order by id desc', (src,)).fetchone()
+
+
+def added(ns):
+    return ns['SPENT']['source']
+
+
+# ---- a short throttle no longer ends the pull ----
+def test_429_then_200_finishes_the_pull():
+    url = 'https://fake.test/feed?page=1'
+    fake = Fake({url: [('429', None), ('200', {'jobs': [{'id': 1}, {'id': 2}]})]})
+    ns, _ = fresh(fake)
+
+    def pull():
+        d = ns['get'](url)
+        ns['save']('fake', 'p1', url, d)
+        return 1, len(d['jobs']), 'one page'
+
+    ns['run']('fake_source', pull)
+    st, req, rec, note = status_of(ns, 'fake_source')
+    assert st == 'ok', st                                  # the pull completed: no partial status
+    assert req == 1 and rec == 2, (req, rec)
+    assert len(fake.calls) == 2, fake.calls                # the throttled try and the retry
+    assert _waits[-1] == ns['RETRY_BASE'], _waits           # first backoff is the base wait
+    assert added(ns) == ns['RETRY_BASE'], added(ns)
+    assert 'stopped' not in note and '1 retries after HTTP 429 added 10s' in note, note
+
+
+def test_retry_after_header_is_honoured_and_capped():
+    u1, u2 = 'https://fake.test/ra', 'https://fake.test/ra-big'
+    fake = Fake({u1: [('429', 7), ('200', {'jobs': []})], u2: [('429', 999), ('200', {'jobs': []})]})
+    ns, _ = fresh(fake)
+    ns['run']('ra', lambda: (1, 0, '') if ns['get'](u1) is not None else (0, 0, ''))
+    assert _waits[-1] == 7, _waits                          # the source's own Retry-After wins
+    ns['run']('ra2', lambda: (1, 0, '') if ns['get'](u2) is not None else (0, 0, ''))
+    assert _waits[-1] == ns['RETRY_WAIT_CAP'], _waits        # a long Retry-After is capped
+
+
+# ---- an always-throttled source still stops, with the same status and notice ----
+def test_always_429_stops_partial_429():
+    url = 'https://fake.test/blocked?page=1'
+    fake = Fake({url: [('429', None)] * 10})
+    ns, _ = fresh(fake)
+
+    def pull():
+        for p in range(1, 60):
+            try:
+                ns['get']('https://fake.test/blocked?page=%d' % p)
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    return 0, 0, 'stopped on HTTP %d' % e.code
+                raise
+        return 59, 0, 'all pages'
+
+    ns['run']('blocked_source', pull)
+    st, req, rec, note = status_of(ns, 'blocked_source')
+    assert st == 'partial:429', st                          # exactly the status the notice reads
+    assert note.startswith('stopped on HTTP 429'), note      # the pull notice still applies
+    assert len(fake.calls) == ns['RETRY_ATTEMPTS'], fake.calls   # attempts are capped
+    assert ns['SPENT']['retries'] == ns['RETRY_ATTEMPTS'] - 1, ns['SPENT']
+    assert added(ns) <= ns['RETRY_SOURCE_CAP'], added(ns)
+    assert added(ns) == 10 + 20 + 40, added(ns)              # 10, then 20, then 40: doubling, no further try
+
+
+def test_attempt_cap_is_the_number_of_tries():
+    url = 'https://fake.test/cap'
+    fake = Fake({url: [('429', None)] * 10})
+    ns, _ = fresh(fake)
+    try:
+        ns['get'](url)
+    except urllib.error.HTTPError as e:
+        assert e.code == 429
+    else:
+        raise AssertionError('a throttled request must raise once the attempts are used')
+    assert len(fake.calls) == ns['RETRY_ATTEMPTS'] == 4, (len(fake.calls), ns['RETRY_ATTEMPTS'])
+
+
+# ---- the time cap, not the attempt cap, ends a long throttled pull ----
+def test_source_time_cap_bounds_the_added_wait():
+    pages = ['https://fake.test/slow?page=%d' % p for p in range(1, 41)]
+    plan = {u: [('429', None), ('200', {'jobs': []})] for u in pages}
+    fake = Fake(plan)
+    ns, _ = fresh(fake)
+
+    def pull():
+        done = 0
+        for u in pages:
+            try:
+                ns['save']('slow_source', 'p%d' % done, u, ns['get'](u))
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    return done, 0, 'stopped on HTTP %d' % e.code
+                raise
+            done += 1
+        return done, 0, 'all pages'
+
+    ns['run']('slow_source', pull)
+    st, req, rec, note = status_of(ns, 'slow_source')
+    assert added(ns) <= ns['RETRY_SOURCE_CAP'], added(ns)          # never more than the source allowance
+    assert st == 'partial:429' and note.startswith('stopped on HTTP 429'), (st, note)
+    assert 0 < req < len(pages), req                                 # it stopped partway, as a capped pull does
+    assert ns['db'].execute('select count(*) from raw where source=?', ('slow_source',)).fetchone()[0] == req
+
+
+def test_run_time_cap_bounds_the_whole_run():
+    ns, _ = fresh(Fake({}))
+    spent = []
+    for i in range(6):                                              # more sources than the run allowance can cover
+        pages = ['https://fake.test/r%d?page=%d' % (i, p) for p in range(1, 41)]
+        ns['urllib'].request.urlopen = Fake({u: [('429', None), ('200', {'jobs': []})] for u in pages})
+
+        def pull(pages=pages):
+            for u in pages:
+                try:
+                    ns['get'](u)
+                except urllib.error.HTTPError as e:
+                    if e.code in (403, 429):
+                        return 0, 0, 'stopped on HTTP %d' % e.code
+                    raise
+            return len(pages), 0, 'all pages'
+
+        ns['run']('run_cap_%d' % i, pull)
+        spent.append(ns['SPENT']['run'])
+    assert max(spent) <= ns['RETRY_RUN_CAP'], spent                  # the run as a whole never exceeds its allowance
+    assert spent[0] <= ns['RETRY_SOURCE_CAP'] and spent[-1] > spent[0], spent
+    st = ns['db'].execute('select status from pull_log where source=?', ('run_cap_5',)).fetchone()[0]
+    assert st == 'partial:429', st
+
+
+# ---- a refusal is not a throttle ----
+def test_403_is_not_retried():
+    url = 'https://fake.test/forbidden'
+    fake = Fake({url: [('403', None), ('200', {'jobs': []})]})
+    ns, _ = fresh(fake)
+
+    def pull():
+        try:
+            ns['get'](url)
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 429):
+                return 0, 0, 'stopped on HTTP %d' % e.code
+            raise
+        return 1, 0, 'ok'
+
+    ns['run']('refused_source', pull)
+    st, req, rec, note = status_of(ns, 'refused_source')
+    assert st == 'partial:403', st
+    assert len(fake.calls) == 1 and ns['SPENT']['retries'] == 0, (fake.calls, ns['SPENT'])
+    assert added(ns) == 0
+
+
+# ---- the real collectors keep their behaviour: a short throttle is survived, a long one still stops ----
+def test_arbeitnow_collector_carries_on_after_a_short_throttle():
+    base = 'https://www.arbeitnow.com/api/job-board-api?page='
+    plan = {base + '1': [('200', {'data': [{'slug': 'a'}]})],
+            base + '2': [('429', None), ('200', {'data': [{'slug': 'b'}]})],
+            base + '3': [('200', {'data': [{'slug': 'c'}]})],
+            base + '4': [('200', {'data': []})]}
+    fake = Fake(plan)
+    ns, _ = fresh(fake, extra=('def arb(',))
+    ns['run']('arbeitnow', ns['arb'])
+    st, req, rec, note = status_of(ns, 'arbeitnow')
+    assert st == 'ok', (st, note)                        # the throttle cleared: the day is whole, not partial
+    assert (req, rec) == (4, 3), (req, rec)              # every page after the throttle was fetched
+    assert '1 retries after HTTP 429 added 10s' in note, note
+
+
+def test_himalayas_collector_still_stops_when_the_throttle_persists():
+    fake = Fake({'https://himalayas.app/jobs/api/search?*': [('429', None)] * 50})
+    ns, _ = fresh(fake, extra=('def himm(',))
+    ns['run']('himalayas_queries', ns['himm'])
+    st, req, rec, note = status_of(ns, 'himalayas_queries')
+    assert st == 'partial:429', (st, note)                # the same status the notice reads
+    assert note.startswith('stopped on HTTP 429'), note
+    assert len(fake.calls) == ns['RETRY_ATTEMPTS'], fake.calls
+    assert added(ns) <= ns['RETRY_SOURCE_CAP'], added(ns)
+
+
+# ---- the notice the site shows still reads the status the retry path produces ----
+def test_pull_notice_still_applies():
+    sys.path.insert(0, str(ROOT / 'pipeline'))
+    import notices
+    html = notices.pull_notice([('himalayas', 'partial:429')], {'himalayas': 'Himalayas'})
+    assert 'Partial pull in the latest run' in html and 'Himalayas' in html and '429' in html
+    assert notices.pull_notice([('himalayas', 'ok')], {'himalayas': 'Himalayas'}) == ''
+
+
+# ---- the caps are the ones the run can afford ----
+def test_caps_fit_inside_the_job_timeout():
+    ns, _ = fresh(Fake({}))
+    assert ns['RETRY_ATTEMPTS'] >= 2 and ns['RETRY_BASE'] > 0
+    assert ns['RETRY_WAIT_CAP'] <= ns['RETRY_SOURCE_CAP']
+    assert ns['RETRY_SOURCE_CAP'] * 13 >= ns['RETRY_RUN_CAP']       # the run cap is the binding one across sources
+    assert ns['RETRY_RUN_CAP'] <= 900                               # 15 minutes, well inside the 150-minute job
+
+
+if __name__ == '__main__':
+    try:
+        for k, v in list(globals().items()):
+            if k.startswith('test_'):
+                v()
+                print('ok', k)
+    finally:
+        time.sleep = _real_sleep
