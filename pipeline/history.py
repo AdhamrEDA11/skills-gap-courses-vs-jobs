@@ -64,19 +64,26 @@ def append_skill_day(run, new, quality, ok, total, path=HISTORY, ids=None):
     return len({r['run_date'] for r in old}), len(add)
 
 
-def floor_flags(rows, run, path=RUN_HISTORY, ratio=FLOOR, days=FLOOR_DAYS, min_days=FLOOR_MIN_DAYS):
-    """Sources whose records_clean today is under `ratio` of the median of their last `days` earlier runs that had rows.
-    rows: (source, kind, status, requests, records_raw, records_clean). Needs `min_days` earlier days, else nothing is flagged."""
-    import statistics
+def previous_clean(run, path=RUN_HISTORY, days=FLOOR_DAYS):
+    """{source: [records_clean of its last `days` runs before `run` that returned rows]} - the series the floor compares against.
+    Runs that returned nothing are left out so one bad day cannot drag the median down with it."""
     prev = {}
     if Path(path).exists():
         with open(path, newline='', encoding='utf-8') as f:
             for r in csv.DictReader(f):
                 if r['run_date'] < run and int(r['records_clean'] or 0) > 0:
                     prev.setdefault(r['source'], {})[r['run_date']] = int(r['records_clean'])
+    return {s: [v[d] for d in sorted(v)[-days:]] for s, v in prev.items()}
+
+
+def floor_flags(rows, run, path=RUN_HISTORY, ratio=FLOOR, days=FLOOR_DAYS, min_days=FLOOR_MIN_DAYS):
+    """Sources whose records_clean today is under `ratio` of the median of their last `days` earlier runs that had rows.
+    rows: (source, kind, status, requests, records_raw, records_clean). Needs `min_days` earlier days, else nothing is flagged."""
+    import statistics
+    prev = previous_clean(run, path, days)
     out = []
     for r in rows:
-        hist = [prev[r[0]][d] for d in sorted(prev.get(r[0], {}))[-days:]]
+        hist = prev.get(r[0], [])
         if len(hist) >= min_days and (r[5] or 0) < ratio * statistics.median(hist):
             out.append(r[0])
     return out

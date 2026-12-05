@@ -94,6 +94,7 @@ Any failed gate raises an error, so the daily run stops before the site is rebui
 | G12 | `dim_country` is complete, the `job_country` bridge keeps single-country postings once and lists only countries a posting names, and `dedup_key` is set, unique among current postings and matched by every duplicate. |
 | G13 | Every pull status of the day is `ok` or `partial:NNN`, and a source that serves rows shows the requests and raw records that produced them. |
 | G14 | Every served row was collected in this run. |
+| G15 | A source's clean rows are at least 60% of the median of its last 7 runs that returned rows. It needs 3 earlier runs before it judges anything, so a new project passes with that stated. |
 | R1 | Rows dropped for an empty title are counted and logged. |
 
 
@@ -102,6 +103,6 @@ Any failed gate raises an error, so the daily run stops before the site is rebui
 | Part | Behaviour |
 |---|---|
 | `daily.yml` | Runs once a day with two fallback times, on manual dispatch and on a `repository_dispatch` event. Installs requirements, runs `pipeline/run.py`, runs the tests, builds the document PDFs, commits and calls `pages.yml`. |
-| Same-day guard | `pipeline/run.py` exits successfully before collecting when `data/history/skill_daily.csv` already has rows for today, so extra triggers do not refresh twice. `FORCE_REFRESH=1` overrides it. |
+| Same-day guard | `pipeline/run.py` exits successfully before collecting when `data/history/skill_daily.csv` already has rows for today **and** `site/index.html` already shows today's date, so extra triggers do not refresh twice. When the rows exist but the site is behind (a run that stopped before publishing), it carries on and republishes. `FORCE_REFRESH=1` overrides it. |
 | `pages.yml` | Builds and deploys `site/` to GitHub Pages. |
 | n8n (optional) | A visible external trigger that sends the dispatch event. GitHub's own schedule is the permanent driver. |

@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.12.3"
           cache: pip
       - name: Install notebook tools
         run: pip install -r requirements.txt
@@ -55,7 +55,7 @@ jobs:
           ls /opt/microsoft/msodbcsql18/lib64 | head -2
       - name: Wait until SQL Server accepts logins
         run: python pipeline/wh.py wait
-      - name: Run notebooks 01 to 06 (collect, clean, skills, gates, marts, site); exits early if today is already refreshed
+      - name: Run notebooks 01 to 06 (collect, clean, skills, gates, marts, site); skips only when today is refreshed and the site shows it
         id: pipeline
         env:
           FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '' }}
@@ -64,7 +64,8 @@ jobs:
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
           python tests/test_pipeline.py
-          for t in test_history test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog; do python tests/$t.py; done
+          python pipeline/check_pdfs.py
+          for t in test_history test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_check_pdfs; do python tests/$t.py; done
       - name: Keep a second copy of the day's data (workflow artifact, 90 days)
         if: steps.pipeline.outputs.skipped != 'true'
         uses: actions/upload-artifact@v4
@@ -141,7 +142,7 @@ jobs:
           ref: main
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.12.3"
       - name: Send the run result to the ntfy topic
         continue-on-error: true
         env:

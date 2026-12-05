@@ -126,7 +126,8 @@ The `refresh` job, in order:
 4. `python pipeline/wh.py wait`, the readiness gate.
 5. `python pipeline/run.py 1 6`: the six notebooks in order, collect, clean and load, skills, gates, marts, site and
    documents. The same-day guard exits here with `skipped=true` when `data/history/skill_daily.csv` already has rows
-   for today.
+   for today and `site/index.html` already shows today's date; when the rows exist but the site is behind, it carries on
+   and republishes instead of leaving the site stale for the rest of the day.
 6. `python tests/test_pipeline.py`: 25 checks against the warehouse that was just built.
 7. `build_docs.py`, `build_master.py`, `build_powerbi.py`: every document PDF, the 72 page master, the Power BI guide.
 8. `build_poster.py`: the poster, with the figures read from this run's exports.
