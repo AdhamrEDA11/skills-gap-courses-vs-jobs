@@ -10,7 +10,8 @@ The data is one slice of the market (remote-first and European job APIs plus a c
 ## Folder map
 ```
 README.md
-requirements.txt            7 packages: pandas, nbformat, nbclient, ipykernel, markdown, weasyprint, pyodbc
+requirements.txt            8 packages: pandas, nbformat, nbclient, ipykernel, markdown, weasyprint, cairosvg, pyodbc
+SOURCES-AND-TERMS.md        the terms of every source read, and what may be republished
 notebooks/                  the pipeline logic, numbered, with outputs
   01_collect  02_clean_load  03_skills  04_quality_gates  05_marts  06_site_and_docs
 sql/
