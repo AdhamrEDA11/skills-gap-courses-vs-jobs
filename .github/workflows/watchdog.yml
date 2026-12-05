@@ -1,0 +1,32 @@
+name: daily-watchdog
+# Backstop for GitHub's scheduler. daily.yml asks for 01:17, 05:47 and 13:07 UTC, and the scheduler drops
+# and delays those fires: nine slots were expected between 3 and 5 December 2026 and four fires arrived, and
+# on 5 December the 01:17Z slot never fired at all. This workflow checks shortly after the first two slots
+# and, when the day has no run that succeeded or is still going, dispatches daily.yml and posts one ntfy
+# note. It never touches data; the same-day guard in pipeline/run.py makes any extra run a no-op.
+on:
+  schedule:
+    - cron: "40 2 * * *"   # 83 minutes after the 01:17Z slot
+    - cron: "40 6 * * *"   # 53 minutes after the 05:47Z slot
+  workflow_dispatch:
+permissions:
+  actions: write   # dispatch daily.yml
+  contents: read   # check out pipeline/watchdog.py
+concurrency:
+  group: daily-watchdog
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dispatch the daily refresh when today has no run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python pipeline/watchdog.py

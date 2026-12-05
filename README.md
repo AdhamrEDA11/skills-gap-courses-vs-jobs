@@ -31,7 +31,7 @@ dashboard/                  measures.dax, build-guide.md (Power BI, not run in D
 pipeline/                   run.py (runs the notebooks in order), wh.py (the SQL Server warehouse), geo.py, normalise.py and
                             dedupe.py (country, field and duplicate rules), export_types.py and model_rels.py (the export contract
                             and the model's relationships), verify_model.py and model_guard.py (the two model checks), notices.py
-                            and notify.py (the pull notice and the run alert), build_docs.py, build_master.py, build_load_docs.py,
+                            and notify.py (the pull notice and the run alert), watchdog.py (the scheduler backstop), build_docs.py, build_master.py, build_load_docs.py,
                             build_page1_numbers.py, build_diagrams.py, build_drawio.py, build_model_diagram.py,
                             build_pipeline_canvas.py, build_poster.py, build_powerbi.py, render_model1.py, render_model_full.py,
                             measures_lib.py, measure_values.py, powerbi_kit.py (documents, diagrams and Power BI)
@@ -48,9 +48,9 @@ docs/
   pdf/                      every document as a PDF, plus the combined bundle (generated)
 poster/                     poster.html, .png, .pdf (rebuilt by the daily run with pipeline/build_poster.py)
 scheduling/                 automation notes, optional n8n trigger
-tests/                      eight plain-script tests: test_pipeline, test_model_guard, test_history, test_schema_contract,
-                            test_pins, test_headline, test_collect_retry, test_model_diagram. The daily workflow runs
-                            test_pipeline and five of the others; test_collect_retry and test_model_diagram run by hand.
+tests/                      ten plain-script tests: test_pipeline, test_model_guard, test_history, test_schema_contract,
+                            test_pins, test_headline, test_collect_retry, test_model_diagram, test_notify, test_watchdog.
+                            The daily workflow runs all ten: test_pipeline on its own line, the other nine in a loop.
 .github/workflows/          daily.yml (refresh), pages.yml (deploy), docs.yml (PDF build check)
 ```
 `data/raw.db` is rebuilt by every run and git-ignored, and the SQL Server warehouse lives only inside the run, because the job APIs do not allow republishing postings.
@@ -60,7 +60,7 @@ The logic lives in the notebooks, one per stage, with markdown before each step 
 
 ### How a run starts, and what covers it
 
-`daily.yml` asks for a run at 01:17 UTC, with two later attempts at 05:47 and 13:07 UTC. Each attempt exits early when
+`daily.yml` asks for a run at 01:17 UTC, with two later attempts at 05:47 and 13:07 UTC. A second workflow, `watchdog.yml`, wakes shortly after the first two slots and dispatches `daily.yml` itself when the day has no run that succeeded or is still going, then posts one note to the same ntfy topic; it exists because GitHub's scheduler drops and delays cron fires. Each attempt exits early when
 the day is already in the history, so an extra start costs seconds and changes nothing. A run can also be started by
 hand from the Actions tab, with `force` set to refresh even when today is already loaded, or by any service that posts a
 `daily-refresh` repository dispatch with a token; that is the path an outside scheduler would use, and it is proven.

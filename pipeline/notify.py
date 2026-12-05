@@ -35,12 +35,14 @@ def numbers():
     passed = sum(1 for r in checks if (r.get('result') or '').strip().lower() in ('pass', 'ok', 'true', '1'))
     statuses = rows('pipeline_run.csv')
     bad = sorted({r['source'] for r in statuses if (r.get('status') or '').strip() not in ('ok', 'ok,ok')})
+    empty = sorted({r['source'] for r in statuses if (r.get('records_clean') or '').strip() in ('', '0')})
     return {
         'postings': jobs,
         'courses': courses,
         'checks_passed': passed,
         'checks_total': len(checks),
         'sources_not_ok': ', '.join(bad) if bad else 'none',
+        'sources_empty': ', '.join(empty) if empty else 'none',
     }
 
 
@@ -55,6 +57,8 @@ def build(body):
     elif ok:
         msg = (f"Postings {n(body.get('postings'))}, courses {n(body.get('courses'))}, model checks "
                f"{n(body.get('checks_passed'))}/{n(body.get('checks_total'))}, sources not ok: {body.get('sources_not_ok') or 'none'}.")
+        if (body.get('sources_empty') or 'none') != 'none':
+            msg += f" Empty sources: {body['sources_empty']}."
     else:
         msg = 'The run failed. Open the run for the log.'
     return {'title': ('Skills gap: already refreshed' if skipped else 'Skills gap: run green') if ok else 'Skills gap: run FAILED',
@@ -69,8 +73,9 @@ def main():
     result = (os.environ.get('REFRESH_RESULT') or 'unknown').strip()
     skipped = (os.environ.get('SKIPPED') or 'false').strip().lower() == 'true'
     if not topic:
-        print('NTFY_TOPIC is not set, so no notification is sent.')
-        return 0
+        print('NTFY_TOPIC is not set, so no notification is sent.', flush=True)
+        print('::error::NTFY_TOPIC is not set, so the run result was not sent to ntfy')
+        return 1
     try:
         body = {'status': 'success' if result == 'success' else 'failure', 'skipped': skipped,
                 'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result}
