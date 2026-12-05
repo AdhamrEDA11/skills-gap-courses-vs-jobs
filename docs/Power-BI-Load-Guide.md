@@ -6,7 +6,7 @@ The model has 27 tables and 28 relationships (diagram: `docs/assets/powerbi/new/
 
 ## The private Google Sheet, tab by tab
 
-Adham loads from one spreadsheet: **Skills Gap exports (private, Power BI source) - snapshot 2026-12-05 - repo main ee67cf7, data run 2026-12-05**, id `1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0`.
+Adham loads from one spreadsheet: **Skills Gap exports (private, Power BI source)**, id `1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0`.
 
 **Sharing, checked on 5 December 2026: owner only.** The file carries exactly one permission, his own Google account (`adhashmax@gmail.com`) as owner. No other person has access and link sharing is off, so the id above opens nothing on its own: only a browser already signed in as that account can read a tab. The id is in this public repository because that is what makes the links below work for him, and it grants nobody anything.
 

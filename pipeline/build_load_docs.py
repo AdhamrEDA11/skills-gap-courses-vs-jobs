@@ -42,7 +42,7 @@ names = ', '.join(f'`{t}`' for t in ORDER)
 # The private Sheet Adham loads from. The id, the tab gids and the sharing were read live from the file on 5 Dec 2026
 # (tools google-sheets get-spreadsheet and tools google-drive list-permissions); a tab that is deleted and recreated gets a new gid.
 SHEET_ID = '1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0'
-SHEET_TITLE = 'Skills Gap exports (private, Power BI source) - snapshot 2026-12-05 - repo main ee67cf7, data run 2026-12-05'
+SHEET_TITLE = 'Skills Gap exports (private, Power BI source)'   # stable name: the title also carries the date of the last sync, which changes every run
 SHEET_CHECKED, SHEET_OWNER = '5 December 2026', 'adhashmax@gmail.com'
 GID = {'dim_source': 1845167303, 'dim_country': 1061588660, 'dim_skill': 1265469782, 'stg_course': 963933383,
        'mart_country_summary': 748983436, 'mart_country_coverage': 129981209, 'mart_skill_gap': 1832838761,
