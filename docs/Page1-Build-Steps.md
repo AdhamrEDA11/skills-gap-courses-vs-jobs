@@ -76,18 +76,18 @@ Check query. Run it after the library and compare with the values in the comment
 ```
 EVALUATE
 ROW (
-    "Total Jobs",            [Total Jobs],            -- 21,626
-    "Courses",               [Courses],               -- 8,007
-    "Unassigned Share",      [Unassigned Share],      -- 0.1118
+    "Total Jobs",            [Total Jobs],            -- 21,830
+    "Courses",               [Courses],               -- 8,012
+    "Unassigned Share",      [Unassigned Share],      -- 0.1111
     "Skills Ranked",         [Skills Ranked],         -- 173
     "Uncovered Skills",      [Uncovered Skills],      -- 34
-    "Over-Represented",      [Over-Represented Skills], -- 3
-    "Placed Jobs",           [Placed Jobs],           -- 18,786
-    "Several Countries",     [Several Countries Jobs], -- 679
-    "Not Placeable",         [Not Placeable Jobs],    -- 2,161
-    "Salary Stated",         [Salary Stated Jobs],    -- 878
-    "Top Source Share",      [Top Source Share],      -- 0.4466
-    "Gates",                 [Gates Passed Text]      -- Quality gates passed (80/80)
+    "Over-Represented",      [Over-Represented Skills], -- 4
+    "Placed Jobs",           [Placed Jobs],           -- 18,885
+    "Several Countries",     [Several Countries Jobs], -- 697
+    "Not Placeable",         [Not Placeable Jobs],    -- 2,248
+    "Salary Stated",         [Salary Stated Jobs],    -- 987
+    "Top Source Share",      [Top Source Share],      -- 0.4433
+    "Gates",                 [Gates Passed Text]      -- Quality gates passed (104/104)
 )
 ```
 
@@ -98,4 +98,4 @@ Two things the page needs that are not measures: the `Top N` and `Metric` tables
 - The existing library measure `[Oversupplied Skills]` uses a stricter rule (5% of courses and under 5% of postings) and returns 0 on this run. The page uses `[Over-Represented Skills]`: ranked skills whose share of courses is larger than their share of postings (Azure, Windows / Active Directory, Teaching).
 - The skills table is global. Clicking a country does not filter it, because `mart_skill_gap` has no country column. `mart_country_skill_gap` holds the per-country rows and belongs on page 8.
 - Gap signal thresholds follow section 4.6: High above 15, Medium above 8, otherwise Low; no courses shows No mentions.
-- Arbeitnow has status error in the 4 Dec pipeline log and Himalayas was partial. The footer says so. The Arbeitnow rows in the marts are real and from the same day: 25 pages were fetched before the source answered HTTP 429, and the log recorded 0 requests because the collector lost its counters (fixed in `notebooks/01_collect.ipynb`; the next run records the real counts). The counts are a short sample, not a full pull.
+- Arbeitnow has status error in the 4 Dec pipeline log and Himalayas was partial. The footer says so. The Arbeitnow rows in the marts are real and from the same day: 25 pages were fetched before the source answered HTTP 429, and the log recorded 0 requests because the collector lost its counters (fixed in `notebooks/01_collect.ipynb`; the next run records the real counts). The counts are a short sample, not a full pull. On the 5 Dec run (`pipeline_run.csv`) Arbeitnow was `ok` with 29 requests and Himalayas was `partial:429,ok`.

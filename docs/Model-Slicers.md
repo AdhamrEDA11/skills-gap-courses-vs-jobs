@@ -1,25 +1,25 @@
 # Slicer map: which slicer reaches which numbers
 
-Checked against the 28 relationships (and the Date table's one) in `pipeline/model_rels.py` and the 4 Dec 2026 exports (the two Job source rows for `mart_source_family_skill` and `mart_source_country` use the 5 Dec 2026 exports, the first run that published them). The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
+Checked against the 28 relationships (and the Date table's one) in `pipeline/model_rels.py` and the 5 Dec 2026 exports. The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
 
 ## Fixed
 
 | Slicer | Reaches | How | Evidence |
 |---|---|---|---|
-| Role family | Total Jobs, family summary, source mix | Total Jobs reads `mart_source_family` (source x family), filtered by `dim_role_family` | Per family it equals `mart_family_summary[jobs_all_sources]` in 15 of 15 families, 21,626 in total |
+| Role family | Total Jobs, family summary, source mix | Total Jobs reads `mart_source_family` (source x family), filtered by `dim_role_family` | Per family it equals `mart_family_summary[jobs_all_sources]` in 15 of 15 families, 21,830 in total |
 | Role family | Skill-level numbers | Skill Job Count reads `mart_family_skill_gap`, which carries role_family and skill_id | Summed over all families it equals `mart_skill_gap[jobs]` for 181 of 181 skills, so the unfiltered figure does not change |
 | Role family | Skill demand share and gap index | Demand Share divides by Total Jobs, so it is the family demand share when a family is selected | Matches the mart's own family gap_index by construction (same demand and supply formula) |
-| Job source | Total Jobs, source mix, region, coverage | `dim_source` filters `mart_source_family`, `mart_source_region`, `mart_country_coverage` | All three sum to 21,626 |
-| Country, region group | Country totals, reach, country skill numbers | `dim_country_region` to `dim_country` to the country marts | Country skill numbers cover the 30 countries with 30 or more placed postings (175,397 skill mentions) |
+| Job source | Total Jobs, source mix, region, coverage | `dim_source` filters `mart_source_family`, `mart_source_region`, `mart_country_coverage` | All three sum to 21,830 |
+| Country, region group | Country totals, reach, country skill numbers | `dim_country_region` to `dim_country` to the country marts | Country skill numbers cover the 30 countries with 30 or more placed postings (177,122 skill mentions) |
 
-## History (the 25th table)
+## History (skill_daily, the only table kept across runs)
 
 | Slicer | Reaches | How | Evidence |
 |---|---|---|---|
-| Skill | `skill_daily` (the trend by run date) | `dim_skill[skill_id]` to `skill_daily[skill_id]` | 543 rows = 3 run dates x 181 skills; skill_id and skill name agree with `dim_skill` on every row (guard, group "Daily history") |
+| Skill | `skill_daily` (the trend by run date) | `dim_skill[skill_id]` to `skill_daily[skill_id]` | 724 rows = 4 run dates x 181 skills; skill_id and skill name agree with `dim_skill` on every row (guard, group "Daily history") |
 | Date | `skill_daily` | calculated `Date[Date]` to `skill_daily[run_date]` | not run in Power BI; the guard checks that every run_date is a real date and that no day is missing in the range |
 
-Trend measures use only days whose `run_quality` is `full` (every job source pulled ok): a day with a failed source has a different job denominator, so its shares are not comparable. `Runs Recorded` counts the full days, `Runs Not Comparable` the rest, and `Skill Share Change` is blank unless both the day and the day before are full. Today the three run dates are all `unknown` (they predate the flag), so the trend measures are blank until a full day is recorded. `skill_daily` is the only table that keeps more than the latest run. The other 24 tabs are overwritten each day. No other slicer reaches it (declared in `reference/model_contract.json`).
+Trend measures use only days whose `run_quality` is `full` (every job source pulled ok): a day with a failed source has a different job denominator, so its shares are not comparable. `Runs Recorded` counts the full days, `Runs Not Comparable` the rest, and `Skill Share Change` is blank unless both the day and the day before are full. Today the four run dates are all `unknown` (they predate the flag), so the trend measures are blank until a full day is recorded. `skill_daily` is the only table that keeps more than the latest run. Every other table in the model holds the latest run only. No other slicer reaches it (declared in `reference/model_contract.json`).
 
 ## Not filterable, with the reason (the visual goes blank and Scope Note says why, it never stays silently unchanged)
 
@@ -30,7 +30,7 @@ Trend measures use only days whose `run_quality` is `full` (every job source pul
 | Role family | Country numbers | No family x country table. A family x country x skill table would be large and thin (many cells under 30 postings). Not planned. |
 | Role family and country together | Skill numbers | Same: blank, with Scope Note. |
 | Role family | Salary, feed counts by source | `usd_salary_jobs` and the feed counts exist per family only, not per source. |
-| Role family | Course counts, supply share | A course belongs to a skill, not to a family. Supply is market-wide by design (the same 8,007 courses in the denominator). |
+| Role family | Course counts, supply share | A course belongs to a skill, not to a family. Supply is market-wide by design (the same 8,012 courses in the denominator). |
 | Employment type, work mode | Everything except `mart_job_mix` | Only that mart carries them (source_kind x type x mode). The posting-level table is unpublished. |
 | Job source | Course measures | **Fixed.** `stg_course[source]` now relates to `dim_catalog` (the 4 course sources, `sql/marts/35_dim_catalog.sql`), so a job source never filters courses and a catalog never filters jobs. `dim_source` stays for the job marts, `pipeline_run` and `gate_results`. Use `dim_source` as the job source slicer and `dim_catalog` as the catalog slicer. |
 
@@ -46,6 +46,6 @@ Trend measures use only days whose `run_quality` is `full` (every job source pul
 
 ## Second audit notes
 * **Job mix is market-wide.** `mart_job_mix` is source kind x employment type x work mode. It has no source, country or family column, and a single source cannot be derived from source kind (remote_board and company_board each hold several sources), so those slicers cannot apply. `[Job Mix Scope]` shows a warning label when one is applied. Adding source needs `v_job_current`, so it waits for the warehouse run.
-* **Unknown is explicit.** Employment type and work mode already have an explicit member (`unknown`, labelled "Not stated") in `dim_employment_type` and `dim_work_mode`, with no blanks: 50.3% and 62.0% are the shares of that member and the columns sum to 100%.
-* **Posting-country mentions.** `listed_jobs` is renamed `listed_country_mentions`; only `single_jobs` sums to postings (18,786 of 21,626; single + listed = 31,426 is not a posting count).
+* **Unknown is explicit.** Employment type and work mode already have an explicit member (`unknown`, labelled "Not stated") in `dim_employment_type` and `dim_work_mode`, with no blanks: 49.9% and 61.5% are the shares of that member and the columns sum to 100%.
+* **Posting-country mentions.** `listed_jobs` is renamed `listed_country_mentions`, and `mart_country_reach` keeps the two apart: only `single_jobs` sums to postings (18,885 of 21,830). Adding the listed mentions gives 31,695, which is not a posting count.
 * **Gap index comparability, country threshold, catalog slicer vs mart columns:** see the measure library, section 3.4.

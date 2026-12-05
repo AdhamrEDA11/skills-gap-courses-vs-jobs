@@ -1,6 +1,7 @@
-"""Writes docs/Page1-Numbers.md: every figure on page 1 with the measure that produces it and the value on the 4 Dec run.
-Each value is checked against the text of the rendered page (docs/assets/powerbi/new/overview.html), so a number in this list
-that is not on the page, or on the page but not here, stops the build.
+"""Writes docs/Page1-Numbers.md: every figure on page 1 with the measure that produces it and the value on the latest run.
+When the rendered page (docs/assets/powerbi/new/overview.html) exists, each value is checked against its text, so a number in
+this list that is not on the page, or on the page but not here, stops the build. That page is not built any more, so on a
+normal run the values are checked only by the cross-checks in section 3 and the doc says so.
    python pipeline/build_page1_numbers.py
 """
 import re, sys, html
@@ -73,14 +74,20 @@ A('Salary coverage', 'of postings (denominator)', f(J), '[Market Jobs]')
 A('Salary coverage', 'reported share', P(MV.salary_coverage()), '[Salary Coverage %]')
 A('Salary coverage', 'not reported share', P(1 - MV.salary_coverage()), '[Salary Not Stated Share]')
 
-page = (ROOT / 'docs' / 'assets' / 'powerbi' / 'new' / 'overview.html').read_text()
-text = html.unescape(re.sub(r'<[^>]+>', ' ', page.split('<body>')[1]))
-text = re.sub(r'\s+', ' ', text)
-missing = [r for r in rows if r[2] not in text]
-assert not missing, f'values not on the page: {missing[:5]}'
+PAGE = ROOT / 'docs' / 'assets' / 'powerbi' / 'new' / 'overview.html'
+if PAGE.exists():
+    text = html.unescape(re.sub(r'<[^>]+>', ' ', PAGE.read_text().split('<body>')[1]))
+    text = re.sub(r'\s+', ' ', text)
+    missing = [r for r in rows if r[2] not in text]
+    assert not missing, f'values not on the page: {missing[:5]}'
+    ONPAGE = 'The check that every value below appears on the rendered page is part of the build (pipeline/build_page1_numbers.py).'
+    FOUND = f'{len(rows)} figures, all found on the rendered page.'
+else:
+    ONPAGE = 'The page this list was first checked against (docs/assets/powerbi/new/overview.html) is no longer built, so these values are NOT checked against a rendered page; they are checked by the cross-checks in section 3.'
+    FOUND = f'{len(rows)} figures, computed from the exports. Not checked against a rendered page.'
+RUN = pd.Timestamp(MV.last_run_date()).strftime('%-d %b %Y')
 out = ['# Page 1: every number and the measure behind it', '',
-       '> Run of 4 Dec 2026. Each figure on the Overview page, the measure that produces it (definitions in dashboard/measures.dax), and the value. '
-       'The check that every value below appears on the rendered page is part of the build (pipeline/build_page1_numbers.py).', '',
+       f'> Run of {RUN}. Each figure on the Overview page, the measure that produces it (definitions in dashboard/measures.dax), and the value. ' + ONPAGE, '',
        '## 1. How the numbers are produced', '',
        'Power BI Desktop is not available where the pipeline runs, so the DAX could not be executed here. '
        '`pipeline/measure_values.py` writes each measure again in pandas, one function per measure with the same name, and the page is drawn from those functions. '
@@ -90,7 +97,7 @@ out = ['# Page 1: every number and the measure behind it', '',
        '| Area | Shown as | Value | Measure |', '|---|---|---:|---|']
 for a, s, v, m in rows:
     out.append(f'| {a} | {s} | {v} | `{m}` |')
-out += ['', f'{len(rows)} figures, all found on the rendered page.', '',
+out += ['', FOUND, '',
         'Three values on the page are parameters, not measures: the minimum group size (10), the skill ranking threshold (30) and the gap signal bands (High above 15, Medium above 8). '
         'The blocked catalog list is text from the source register and has no numbers.', '',
         '## 3. Cross-checks', '', '| Check | Route A | Route B | Result |', '|---|---:|---:|---|']
@@ -98,4 +105,4 @@ for n, a, b, k in MV.checks():
     out.append(f'| {n} | {a:,} | {b:,} | {"pass" if k else "FAIL"} |')
 assert all(k for *_, k in MV.checks())
 (ROOT / 'docs' / 'Page1-Numbers.md').write_text('\n'.join(out) + '\n')
-print(len(rows), 'figures, all on the page; docs/Page1-Numbers.md written')
+print(len(rows), 'figures; docs/Page1-Numbers.md written')
