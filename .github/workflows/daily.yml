@@ -80,7 +80,8 @@ jobs:
         run: |
           git config user.name "daily-refresh"
           git config user.email "actions@users.noreply.github.com"
-          git add site notebooks docs poster data/exports data/history
+          git add site notebooks docs poster dashboard data/exports data/history
+          git add -u   # every tracked file the run rewrote, so the rebase below cannot fail on unstaged changes
           # job-level files must never be committed (job API terms)
           if git diff --cached --name-only | grep -E 'data/exports/(stg_job|fact_job_skill|fact_daily_snapshot)\.csv|data/(raw|warehouse)\.db'; then echo "job-level file staged, refusing to commit"; exit 1; fi
           if git diff --cached --quiet; then echo "no changes"; else git commit -m "Daily refresh $(date -u +%F)"; git pull --rebase origin main; git push; fi
