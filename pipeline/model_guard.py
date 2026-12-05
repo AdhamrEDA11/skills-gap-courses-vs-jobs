@@ -139,6 +139,8 @@ def run(root=ROOT, expect_jobs=None):
     # ---- A. relationships (read from model_rels.py)
     G = 'Relationships'
     lookup, blank_ok = set(contract['lookup']), contract['allow_blank_many']
+    def _sample(s):   # a few actual keys, so a failure can be diagnosed from the log without the exports
+        return ', '.join(repr(v) for v in sorted(s)[:3]) if s else 'none'
     for ot, oc, mt, mc, _ in RELS:
         label = f'{ot}.{oc} -> {mt}.{mc}'
         ones, manys = col(ot, oc), col(mt, mc)
@@ -153,7 +155,9 @@ def run(root=ROOT, expect_jobs=None):
             f'one side {len(ones):,} rows, {dup} repeated keys, {blank1} blank; many side {len(manys):,} rows, {blankm} blank'
             + (' (declared exception: ' + blank_ok[f'{mt}.{mc}'] + ')' if blankm and allow_blank else '') + f', {orph_m} unknown keys ({orph_rows} rows)')
         chk(G, f'{label}: every one-side key is used by the many side' + (' (declared lookup: unused members allowed, counted)' if label in lookup else ''),
-            label in lookup or orph_o == 0, f'{orph_o} of {len(s1)} one-side keys unused')
+            label in lookup or orph_o == 0,
+            f'{orph_o} of {len(s1)} one-side keys unused; one side {len(s1)} keys ({_sample(s1)}); '
+            f'many side {len(manys):,} rows, {len(sm)} distinct keys ({_sample(sm)}), {blankm} blank')
 
     # ---- B. totals
     G = 'Job totals'
