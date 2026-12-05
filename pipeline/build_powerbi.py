@@ -19,7 +19,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_docs as B
 from weasyprint import HTML
 import powerbi_kit as K
-from measures_lib import MEASURES, CORE, LOCAL, LOCAL_MEASURES
+from measures_lib import MEASURES, CORE, LOCAL, LOCAL_MEASURES, PINNED, UNPINNED, HISTORY_TABLES
+from model_rels import CALC_RELS
+DATE_REL_COUNT = len(CALC_RELS)   # one Date relationship per history table, plus skill_daily
 
 ROOT = B.ROOT
 DOCS_DIR = B.DOCS_DIR
@@ -526,6 +528,8 @@ ADDCOLUMNS (
     "Month Year", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
     "Day Name", FORMAT ( [Date], "dddd" ),
     "Day of Week", WEEKDAY ( [Date], 2 ),
+    "Week", WEEKNUM ( [Date], 21 ),
+    "Week Start", [Date] - WEEKDAY ( [Date], 2 ) + 1,
     "Is Weekend", WEEKDAY ( [Date], 2 ) > 5
 )'''
 
@@ -536,7 +540,7 @@ def dax_query():
     for name, folder, purpose, fmt, dax in CORE:
         lines.append(f'    // {folder} · {purpose}')
         lines.append(f'    MEASURE \'Measures\'[{name}] =')
-        lines.append(f'        {dax}')
+        lines.append(f'        {PINNED.get(name, dax)}')
     lines.append('EVALUATE')
     pairs = ', '.join(f'"{n}", [{n}]' for n, *_ in CORE)
     lines.append('ROW(')
@@ -579,7 +583,18 @@ def rules_markdown():
     o = []; a = o.append
     a('## 3. Rules that keep totals honest')
     a('')
-    a('### 3.1 One total')
+    a('### 3.1 One day at a time')
+    a('')
+    a(f'The model keeps every stored day, not one snapshot: {len(HISTORY_TABLES)} tables are read from `data/history`, one block of '
+      'rows per run date with `run_date` as the first column, and each is related to `Date[Date]`. A date filter therefore reaches '
+      'the rows of that day. With no date selected the tables would hold every stored day at once, so every measure that reads one of '
+      f'them is pinned to the day in context: {len(UNPINNED)} of the {len(CORE)} measures in this query are written to `dashboard/measures.dax` as '
+      '`VAR _asof = [Run Date] RETURN CALCULATE(<the expression below>, \'Date\'[Date] = _asof)`. '
+      '`[Run Date]` is the selected date, or the newest stored run when nothing is selected, so a page with no date filter shows the '
+      'latest day and never the sum of every day. Three measures keep their plain form because they mean to span days: `[Runs Recorded]`, '
+      '`[Runs Not Comparable]` and `[Skill Share Change]`. The text below is the authored expression, without the wrapper.')
+    a('')
+    a('### 3.2 One total')
     a('')
     a(f'`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, '
       f'**{f(total)}** on the ' + headline.run_label() + ' run. Every other total either is this measure or is checked against it: '
@@ -708,7 +723,7 @@ def dax_markdown():
       'and the document is generated from it, so a measure cannot drift between the file you read and the '
       'model you build.')
     a('')
-    a(f'The main query holds the {n} measures that need only the 25 published tables; {len(LOCAL_MEASURES)} more read job-level tables '
+    a(f'The main query holds the {n} measures that need only the 27 published tables; {len(LOCAL_MEASURES)} more read job-level tables '
       'that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. '
       'Putting them in the main query would make it fail on the missing tables, so they are kept out.')
     a('')
@@ -735,7 +750,7 @@ def dax_markdown():
     a('')
     a('### 2.2 Relationships')
     a('')
-    a('The model of the private sheet has 27 tables and 28 relationships, plus the calculated `Date` table and its one relationship. Every relationship joins a table whose key is unique '
+    a(f'The model of the private sheet has 27 tables and 28 relationships, plus the calculated `Date` table and its {DATE_REL_COUNT} relationships, one per history table. Every relationship joins a table whose key is unique '
       '(the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. '
       'The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").')
     a('')
@@ -963,16 +978,17 @@ def dax_markdown():
 def write_measure_files():
     (DOCS_DIR / 'DAX-Measures.md').write_text(dax_markdown(), encoding='utf-8')
     from model_rels import RELS
-    lines = ['// Model: import the 27 tabs of the private sheet (26 from data/exports, skill_daily from data/history). stg_job, fact_job_skill and job_country are job-level and not published.',
+    lines = [f'// Model: import the 27 tabs of the private sheet ({27 - 1 - len(HISTORY_TABLES)} from data/exports; skill_daily and {len(HISTORY_TABLES)} marts and facts from data/history, one block of rows per run date). stg_job, fact_job_skill and job_country are job-level and not published.',
              '// Relationships (one side first; every one-side key is unique, checked by verify_model.py):']
     from model_rels import CALC_RELS
     lines += [f'//   {a}[{ak}] {"1-1" if c == "1" else "1-*"} {b_}[{bk}]' for a, ak, b_, bk, c in RELS + CALC_RELS]
-    lines += ['// The Date table is a calculated table: dashboard/date-table.dax. Mark it as the date table, then relate Date[Date] to skill_daily[run_date].']
+    lines += ['// The Date table is a calculated table: dashboard/date-table.dax. Mark it as the date table, then relate Date[Date] to the run_date column of every history table (skill_daily and the ones listed above).']
     (ROOT / 'dashboard' / 'date-table.dax').write_text('// Calculated table. New table, paste, then Table tools > Mark as date table > Date.\n' + DATE_TABLE_DAX + '\n', encoding='utf-8')
     lines += ['// pipeline_run[run_date] is not related to the date table: one run date, nothing to slice.',
              '// NEVER SUM: mart_skill_gap[jobs, courses], mart_family_skill_gap[jobs, courses], mart_country_skill_gap[jobs, courses],',
              '//   denominator_jobs, denominator_courses, family_jobs, country_jobs, any *_share or gap_index. Use [Total Jobs] and [Courses].',
-             '// This file holds the measures that need only the 25 published tables. The job-level ones are in measures-local.dax.',
+             '// This file holds the measures that need only the 27 published tables. The job-level ones are in measures-local.dax.',
+             '// A measure that reads a history table is pinned to [Run Date] (the selected date, or the newest stored run), so a page with no date filter shows one day, not every stored day.',
              '// Every measure lives on the table Measures. Generated from pipeline/measures_lib.py.',
              '']
     def body(ms):
@@ -980,7 +996,7 @@ def write_measure_files():
         for name, f, purpose, fmt, dax in sorted(ms, key=lambda m: FOLDERS.index(m[1])):
             if f != folder:
                 out.append(f'// ---- {f}'); folder = f
-            out.append(f'// {purpose}'); out.append(f'{name} = {dax}')
+            out.append(f'// {purpose}'); out.append(f'{name} = {PINNED.get(name, dax)}')
         return out
     lines[2:2] = []
     (ROOT / 'dashboard' / 'measures.dax').write_text('\n'.join(lines + body(CORE)) + '\n', encoding='utf-8')

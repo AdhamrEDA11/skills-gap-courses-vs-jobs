@@ -1,0 +1,309 @@
+run_date,source,source_kind,role_family,jobs
+2026-12-03,arbeitnow,remote_board,Customer Support & Success,207
+2026-12-03,arbeitnow,remote_board,Data & AI,630
+2026-12-03,arbeitnow,remote_board,Design & Creative,96
+2026-12-03,arbeitnow,remote_board,Education,3
+2026-12-03,arbeitnow,remote_board,Finance & Accounting,265
+2026-12-03,arbeitnow,remote_board,"Hardware, Research & Engineering",928
+2026-12-03,arbeitnow,remote_board,Healthcare,83
+2026-12-03,arbeitnow,remote_board,Legal & Compliance,60
+2026-12-03,arbeitnow,remote_board,Marketing & Content,525
+2026-12-03,arbeitnow,remote_board,Operations & Logistics,352
+2026-12-03,arbeitnow,remote_board,Other / unclassified,829
+2026-12-03,arbeitnow,remote_board,People & HR,161
+2026-12-03,arbeitnow,remote_board,Product & Project Management,180
+2026-12-03,arbeitnow,remote_board,Sales & Business Development,718
+2026-12-03,arbeitnow,remote_board,Software Development,837
+2026-12-03,ashby,company_board,Customer Support & Success,102
+2026-12-03,ashby,company_board,Data & AI,326
+2026-12-03,ashby,company_board,Design & Creative,35
+2026-12-03,ashby,company_board,Education,10
+2026-12-03,ashby,company_board,Finance & Accounting,89
+2026-12-03,ashby,company_board,"Hardware, Research & Engineering",364
+2026-12-03,ashby,company_board,Healthcare,5
+2026-12-03,ashby,company_board,Legal & Compliance,31
+2026-12-03,ashby,company_board,Marketing & Content,116
+2026-12-03,ashby,company_board,Operations & Logistics,75
+2026-12-03,ashby,company_board,Other / unclassified,159
+2026-12-03,ashby,company_board,People & HR,64
+2026-12-03,ashby,company_board,Product & Project Management,114
+2026-12-03,ashby,company_board,Sales & Business Development,490
+2026-12-03,ashby,company_board,Software Development,478
+2026-12-03,greenhouse,company_board,Customer Support & Success,271
+2026-12-03,greenhouse,company_board,Data & AI,964
+2026-12-03,greenhouse,company_board,Design & Creative,154
+2026-12-03,greenhouse,company_board,Education,10
+2026-12-03,greenhouse,company_board,Finance & Accounting,348
+2026-12-03,greenhouse,company_board,"Hardware, Research & Engineering",1155
+2026-12-03,greenhouse,company_board,Healthcare,18
+2026-12-03,greenhouse,company_board,Legal & Compliance,186
+2026-12-03,greenhouse,company_board,Marketing & Content,340
+2026-12-03,greenhouse,company_board,Operations & Logistics,359
+2026-12-03,greenhouse,company_board,Other / unclassified,1302
+2026-12-03,greenhouse,company_board,People & HR,185
+2026-12-03,greenhouse,company_board,Product & Project Management,466
+2026-12-03,greenhouse,company_board,Sales & Business Development,2069
+2026-12-03,greenhouse,company_board,Software Development,1795
+2026-12-03,himalayas,remote_board,Customer Support & Success,282
+2026-12-03,himalayas,remote_board,Data & AI,551
+2026-12-03,himalayas,remote_board,Design & Creative,272
+2026-12-03,himalayas,remote_board,Education,151
+2026-12-03,himalayas,remote_board,Finance & Accounting,380
+2026-12-03,himalayas,remote_board,"Hardware, Research & Engineering",190
+2026-12-03,himalayas,remote_board,Healthcare,211
+2026-12-03,himalayas,remote_board,Legal & Compliance,155
+2026-12-03,himalayas,remote_board,Marketing & Content,731
+2026-12-03,himalayas,remote_board,Operations & Logistics,335
+2026-12-03,himalayas,remote_board,Other / unclassified,282
+2026-12-03,himalayas,remote_board,People & HR,466
+2026-12-03,himalayas,remote_board,Product & Project Management,146
+2026-12-03,himalayas,remote_board,Sales & Business Development,520
+2026-12-03,himalayas,remote_board,Software Development,1234
+2026-12-03,jobicy,remote_board,Customer Support & Success,39
+2026-12-03,jobicy,remote_board,Data & AI,65
+2026-12-03,jobicy,remote_board,Design & Creative,6
+2026-12-03,jobicy,remote_board,Education,5
+2026-12-03,jobicy,remote_board,Finance & Accounting,17
+2026-12-03,jobicy,remote_board,Healthcare,11
+2026-12-03,jobicy,remote_board,Legal & Compliance,18
+2026-12-03,jobicy,remote_board,Marketing & Content,5
+2026-12-03,jobicy,remote_board,Operations & Logistics,1
+2026-12-03,jobicy,remote_board,People & HR,14
+2026-12-03,jobicy,remote_board,Product & Project Management,58
+2026-12-03,jobicy,remote_board,Sales & Business Development,146
+2026-12-03,jobicy,remote_board,Software Development,104
+2026-12-03,lever,company_board,Customer Support & Success,4
+2026-12-03,lever,company_board,Data & AI,36
+2026-12-03,lever,company_board,Design & Creative,4
+2026-12-03,lever,company_board,Finance & Accounting,6
+2026-12-03,lever,company_board,"Hardware, Research & Engineering",13
+2026-12-03,lever,company_board,Legal & Compliance,2
+2026-12-03,lever,company_board,Marketing & Content,9
+2026-12-03,lever,company_board,Operations & Logistics,8
+2026-12-03,lever,company_board,Other / unclassified,25
+2026-12-03,lever,company_board,People & HR,1
+2026-12-03,lever,company_board,Product & Project Management,14
+2026-12-03,lever,company_board,Sales & Business Development,60
+2026-12-03,lever,company_board,Software Development,22
+2026-12-03,remoteok,remote_board,Customer Support & Success,15
+2026-12-03,remoteok,remote_board,Data & AI,8
+2026-12-03,remoteok,remote_board,Design & Creative,1
+2026-12-03,remoteok,remote_board,Finance & Accounting,6
+2026-12-03,remoteok,remote_board,"Hardware, Research & Engineering",4
+2026-12-03,remoteok,remote_board,Legal & Compliance,1
+2026-12-03,remoteok,remote_board,Marketing & Content,9
+2026-12-03,remoteok,remote_board,Operations & Logistics,3
+2026-12-03,remoteok,remote_board,Other / unclassified,6
+2026-12-03,remoteok,remote_board,People & HR,1
+2026-12-03,remoteok,remote_board,Product & Project Management,1
+2026-12-03,remoteok,remote_board,Sales & Business Development,27
+2026-12-03,remoteok,remote_board,Software Development,9
+2026-12-03,remotive,remote_board,Customer Support & Success,3
+2026-12-03,remotive,remote_board,Data & AI,2
+2026-12-03,remotive,remote_board,Marketing & Content,3
+2026-12-03,remotive,remote_board,Sales & Business Development,1
+2026-12-03,remotive,remote_board,Software Development,4
+2026-12-04,arbeitnow,remote_board,Customer Support & Success,193
+2026-12-04,arbeitnow,remote_board,Data & AI,593
+2026-12-04,arbeitnow,remote_board,Design & Creative,92
+2026-12-04,arbeitnow,remote_board,Education,3
+2026-12-04,arbeitnow,remote_board,Finance & Accounting,250
+2026-12-04,arbeitnow,remote_board,"Hardware, Research & Engineering",874
+2026-12-04,arbeitnow,remote_board,Healthcare,78
+2026-12-04,arbeitnow,remote_board,Legal & Compliance,55
+2026-12-04,arbeitnow,remote_board,Marketing & Content,477
+2026-12-04,arbeitnow,remote_board,Operations & Logistics,337
+2026-12-04,arbeitnow,remote_board,Other / unclassified,846
+2026-12-04,arbeitnow,remote_board,People & HR,159
+2026-12-04,arbeitnow,remote_board,Product & Project Management,167
+2026-12-04,arbeitnow,remote_board,Sales & Business Development,690
+2026-12-04,arbeitnow,remote_board,Software Development,783
+2026-12-04,ashby,company_board,Customer Support & Success,104
+2026-12-04,ashby,company_board,Data & AI,328
+2026-12-04,ashby,company_board,Design & Creative,35
+2026-12-04,ashby,company_board,Education,10
+2026-12-04,ashby,company_board,Finance & Accounting,90
+2026-12-04,ashby,company_board,"Hardware, Research & Engineering",363
+2026-12-04,ashby,company_board,Healthcare,5
+2026-12-04,ashby,company_board,Legal & Compliance,31
+2026-12-04,ashby,company_board,Marketing & Content,115
+2026-12-04,ashby,company_board,Operations & Logistics,76
+2026-12-04,ashby,company_board,Other / unclassified,164
+2026-12-04,ashby,company_board,People & HR,64
+2026-12-04,ashby,company_board,Product & Project Management,116
+2026-12-04,ashby,company_board,Sales & Business Development,491
+2026-12-04,ashby,company_board,Software Development,476
+2026-12-04,greenhouse,company_board,Customer Support & Success,266
+2026-12-04,greenhouse,company_board,Data & AI,971
+2026-12-04,greenhouse,company_board,Design & Creative,155
+2026-12-04,greenhouse,company_board,Education,9
+2026-12-04,greenhouse,company_board,Finance & Accounting,350
+2026-12-04,greenhouse,company_board,"Hardware, Research & Engineering",1174
+2026-12-04,greenhouse,company_board,Healthcare,18
+2026-12-04,greenhouse,company_board,Legal & Compliance,189
+2026-12-04,greenhouse,company_board,Marketing & Content,342
+2026-12-04,greenhouse,company_board,Operations & Logistics,361
+2026-12-04,greenhouse,company_board,Other / unclassified,1309
+2026-12-04,greenhouse,company_board,People & HR,185
+2026-12-04,greenhouse,company_board,Product & Project Management,465
+2026-12-04,greenhouse,company_board,Sales & Business Development,2063
+2026-12-04,greenhouse,company_board,Software Development,1801
+2026-12-04,himalayas,remote_board,Customer Support & Success,89
+2026-12-04,himalayas,remote_board,Data & AI,395
+2026-12-04,himalayas,remote_board,Design & Creative,239
+2026-12-04,himalayas,remote_board,Education,16
+2026-12-04,himalayas,remote_board,Finance & Accounting,100
+2026-12-04,himalayas,remote_board,"Hardware, Research & Engineering",133
+2026-12-04,himalayas,remote_board,Healthcare,55
+2026-12-04,himalayas,remote_board,Legal & Compliance,42
+2026-12-04,himalayas,remote_board,Marketing & Content,507
+2026-12-04,himalayas,remote_board,Operations & Logistics,153
+2026-12-04,himalayas,remote_board,Other / unclassified,64
+2026-12-04,himalayas,remote_board,People & HR,45
+2026-12-04,himalayas,remote_board,Product & Project Management,90
+2026-12-04,himalayas,remote_board,Sales & Business Development,298
+2026-12-04,himalayas,remote_board,Software Development,893
+2026-12-04,jobicy,remote_board,Customer Support & Success,41
+2026-12-04,jobicy,remote_board,Data & AI,61
+2026-12-04,jobicy,remote_board,Design & Creative,4
+2026-12-04,jobicy,remote_board,Education,5
+2026-12-04,jobicy,remote_board,Finance & Accounting,17
+2026-12-04,jobicy,remote_board,Healthcare,11
+2026-12-04,jobicy,remote_board,Legal & Compliance,20
+2026-12-04,jobicy,remote_board,Marketing & Content,4
+2026-12-04,jobicy,remote_board,Operations & Logistics,2
+2026-12-04,jobicy,remote_board,People & HR,15
+2026-12-04,jobicy,remote_board,Product & Project Management,57
+2026-12-04,jobicy,remote_board,Sales & Business Development,139
+2026-12-04,jobicy,remote_board,Software Development,104
+2026-12-04,lever,company_board,Customer Support & Success,4
+2026-12-04,lever,company_board,Data & AI,36
+2026-12-04,lever,company_board,Design & Creative,4
+2026-12-04,lever,company_board,Finance & Accounting,6
+2026-12-04,lever,company_board,"Hardware, Research & Engineering",13
+2026-12-04,lever,company_board,Legal & Compliance,2
+2026-12-04,lever,company_board,Marketing & Content,9
+2026-12-04,lever,company_board,Operations & Logistics,8
+2026-12-04,lever,company_board,Other / unclassified,25
+2026-12-04,lever,company_board,People & HR,1
+2026-12-04,lever,company_board,Product & Project Management,14
+2026-12-04,lever,company_board,Sales & Business Development,60
+2026-12-04,lever,company_board,Software Development,22
+2026-12-04,remoteok,remote_board,Customer Support & Success,15
+2026-12-04,remoteok,remote_board,Data & AI,5
+2026-12-04,remoteok,remote_board,Finance & Accounting,7
+2026-12-04,remoteok,remote_board,"Hardware, Research & Engineering",4
+2026-12-04,remoteok,remote_board,Legal & Compliance,1
+2026-12-04,remoteok,remote_board,Marketing & Content,9
+2026-12-04,remoteok,remote_board,Operations & Logistics,2
+2026-12-04,remoteok,remote_board,Other / unclassified,9
+2026-12-04,remoteok,remote_board,People & HR,1
+2026-12-04,remoteok,remote_board,Product & Project Management,2
+2026-12-04,remoteok,remote_board,Sales & Business Development,23
+2026-12-04,remoteok,remote_board,Software Development,9
+2026-12-04,remotive,remote_board,Customer Support & Success,3
+2026-12-04,remotive,remote_board,Data & AI,2
+2026-12-04,remotive,remote_board,Marketing & Content,3
+2026-12-04,remotive,remote_board,Sales & Business Development,1
+2026-12-04,remotive,remote_board,Software Development,4
+2026-12-05,arbeitnow,remote_board,Customer Support & Success,203
+2026-12-05,arbeitnow,remote_board,Data & AI,607
+2026-12-05,arbeitnow,remote_board,Design & Creative,93
+2026-12-05,arbeitnow,remote_board,Education,4
+2026-12-05,arbeitnow,remote_board,Finance & Accounting,254
+2026-12-05,arbeitnow,remote_board,"Hardware, Research & Engineering",875
+2026-12-05,arbeitnow,remote_board,Healthcare,89
+2026-12-05,arbeitnow,remote_board,Legal & Compliance,61
+2026-12-05,arbeitnow,remote_board,Marketing & Content,458
+2026-12-05,arbeitnow,remote_board,Operations & Logistics,326
+2026-12-05,arbeitnow,remote_board,Other / unclassified,835
+2026-12-05,arbeitnow,remote_board,People & HR,164
+2026-12-05,arbeitnow,remote_board,Product & Project Management,167
+2026-12-05,arbeitnow,remote_board,Sales & Business Development,687
+2026-12-05,arbeitnow,remote_board,Software Development,799
+2026-12-05,ashby,company_board,Customer Support & Success,104
+2026-12-05,ashby,company_board,Data & AI,327
+2026-12-05,ashby,company_board,Design & Creative,38
+2026-12-05,ashby,company_board,Education,10
+2026-12-05,ashby,company_board,Finance & Accounting,93
+2026-12-05,ashby,company_board,"Hardware, Research & Engineering",360
+2026-12-05,ashby,company_board,Healthcare,6
+2026-12-05,ashby,company_board,Legal & Compliance,30
+2026-12-05,ashby,company_board,Marketing & Content,116
+2026-12-05,ashby,company_board,Operations & Logistics,78
+2026-12-05,ashby,company_board,Other / unclassified,162
+2026-12-05,ashby,company_board,People & HR,65
+2026-12-05,ashby,company_board,Product & Project Management,117
+2026-12-05,ashby,company_board,Sales & Business Development,493
+2026-12-05,ashby,company_board,Software Development,475
+2026-12-05,greenhouse,company_board,Customer Support & Success,260
+2026-12-05,greenhouse,company_board,Data & AI,961
+2026-12-05,greenhouse,company_board,Design & Creative,154
+2026-12-05,greenhouse,company_board,Education,9
+2026-12-05,greenhouse,company_board,Finance & Accounting,342
+2026-12-05,greenhouse,company_board,"Hardware, Research & Engineering",1177
+2026-12-05,greenhouse,company_board,Healthcare,17
+2026-12-05,greenhouse,company_board,Legal & Compliance,193
+2026-12-05,greenhouse,company_board,Marketing & Content,353
+2026-12-05,greenhouse,company_board,Operations & Logistics,354
+2026-12-05,greenhouse,company_board,Other / unclassified,1334
+2026-12-05,greenhouse,company_board,People & HR,190
+2026-12-05,greenhouse,company_board,Product & Project Management,467
+2026-12-05,greenhouse,company_board,Sales & Business Development,2059
+2026-12-05,greenhouse,company_board,Software Development,1808
+2026-12-05,himalayas,remote_board,Customer Support & Success,112
+2026-12-05,himalayas,remote_board,Data & AI,427
+2026-12-05,himalayas,remote_board,Design & Creative,239
+2026-12-05,himalayas,remote_board,Education,15
+2026-12-05,himalayas,remote_board,Finance & Accounting,82
+2026-12-05,himalayas,remote_board,"Hardware, Research & Engineering",190
+2026-12-05,himalayas,remote_board,Healthcare,122
+2026-12-05,himalayas,remote_board,Legal & Compliance,36
+2026-12-05,himalayas,remote_board,Marketing & Content,507
+2026-12-05,himalayas,remote_board,Operations & Logistics,187
+2026-12-05,himalayas,remote_board,Other / unclassified,61
+2026-12-05,himalayas,remote_board,People & HR,59
+2026-12-05,himalayas,remote_board,Product & Project Management,101
+2026-12-05,himalayas,remote_board,Sales & Business Development,213
+2026-12-05,himalayas,remote_board,Software Development,905
+2026-12-05,jobicy,remote_board,Customer Support & Success,37
+2026-12-05,jobicy,remote_board,Data & AI,60
+2026-12-05,jobicy,remote_board,Design & Creative,11
+2026-12-05,jobicy,remote_board,Education,4
+2026-12-05,jobicy,remote_board,Finance & Accounting,21
+2026-12-05,jobicy,remote_board,Healthcare,15
+2026-12-05,jobicy,remote_board,Legal & Compliance,24
+2026-12-05,jobicy,remote_board,Marketing & Content,5
+2026-12-05,jobicy,remote_board,Operations & Logistics,1
+2026-12-05,jobicy,remote_board,People & HR,15
+2026-12-05,jobicy,remote_board,Product & Project Management,39
+2026-12-05,jobicy,remote_board,Sales & Business Development,156
+2026-12-05,jobicy,remote_board,Software Development,92
+2026-12-05,lever,company_board,Customer Support & Success,4
+2026-12-05,lever,company_board,Data & AI,40
+2026-12-05,lever,company_board,Design & Creative,4
+2026-12-05,lever,company_board,Finance & Accounting,7
+2026-12-05,lever,company_board,"Hardware, Research & Engineering",14
+2026-12-05,lever,company_board,Legal & Compliance,2
+2026-12-05,lever,company_board,Marketing & Content,9
+2026-12-05,lever,company_board,Operations & Logistics,8
+2026-12-05,lever,company_board,Other / unclassified,26
+2026-12-05,lever,company_board,People & HR,1
+2026-12-05,lever,company_board,Product & Project Management,14
+2026-12-05,lever,company_board,Sales & Business Development,60
+2026-12-05,lever,company_board,Software Development,25
+2026-12-05,remoteok,remote_board,Customer Support & Success,15
+2026-12-05,remoteok,remote_board,Data & AI,6
+2026-12-05,remoteok,remote_board,Finance & Accounting,2
+2026-12-05,remoteok,remote_board,"Hardware, Research & Engineering",6
+2026-12-05,remoteok,remote_board,Marketing & Content,9
+2026-12-05,remoteok,remote_board,Operations & Logistics,2
+2026-12-05,remoteok,remote_board,Other / unclassified,8
+2026-12-05,remoteok,remote_board,Product & Project Management,1
+2026-12-05,remoteok,remote_board,Sales & Business Development,30
+2026-12-05,remoteok,remote_board,Software Development,13
+2026-12-05,remotive,remote_board,Customer Support & Success,3
+2026-12-05,remotive,remote_board,Data & AI,2
+2026-12-05,remotive,remote_board,Marketing & Content,4
+2026-12-05,remotive,remote_board,Sales & Business Development,1
+2026-12-05,remotive,remote_board,Software Development,4

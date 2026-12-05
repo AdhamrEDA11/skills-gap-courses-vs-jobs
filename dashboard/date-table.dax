@@ -12,5 +12,7 @@ ADDCOLUMNS (
     "Month Year", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
     "Day Name", FORMAT ( [Date], "dddd" ),
     "Day of Week", WEEKDAY ( [Date], 2 ),
+    "Week", WEEKNUM ( [Date], 21 ),
+    "Week Start", [Date] - WEEKDAY ( [Date], 2 ) + 1,
     "Is Weekend", WEEKDAY ( [Date], 2 ) > 5
 )

@@ -20,7 +20,7 @@ Power BI reads each CSV from `raw.githubusercontent.com` with the Web connector,
 
 **6.** Right-click `fnGet` and turn **Enable load** off. Home > **Close & Apply** (`stg_course` is the slow one).
 
-**7.** Check the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,012, `fact_course_skill` 7,641, `fact_family_path` 40, `mart_skill_gap` 181, `mart_family_summary` 15, `mart_family_skill_gap` 2,267, `mart_source_family` 101, `mart_source_family_skill` 8,443, `mart_source_country` 252, `mart_source_region` 27, `mart_country_summary` 104, `mart_country_skill_gap` 4,149, `mart_country_coverage` 42, `mart_country_reach` 233, `mart_job_mix` 35, `gate_results` 104, `pipeline_run` 12, `skill_daily` 724.
+**7.** Check the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,012, `fact_course_skill` 30,562, `fact_family_path` 40, `mart_skill_gap` 724, `mart_family_summary` 15, `mart_family_skill_gap` 2,267, `mart_source_family` 308, `mart_source_family_skill` 8,443, `mart_source_country` 252, `mart_source_region` 79, `mart_country_summary` 104, `mart_country_skill_gap` 4,149, `mart_country_coverage` 126, `mart_country_reach` 233, `mart_job_mix` 104, `gate_results` 104, `pipeline_run` 12, `skill_daily` 724.
 
 **8.** Create the `Measures` table (Home > Enter data, name `Measures`). Then Model view > Manage relationships, delete every automatic one, and create:
 

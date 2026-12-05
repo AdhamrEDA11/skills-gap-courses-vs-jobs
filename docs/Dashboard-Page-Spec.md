@@ -1,6 +1,8 @@
 # Dashboard page spec
 
 > Eight pages. For each: the question, the visuals with the field or measure in each well, and three insights with numbers from the 4 December 2026 run.
+>
+> **A date filter answers for that day.** Every table the pages read keeps every stored day, and each is related to `Date[Date]`. Put `Date[Date]` on a slicer and pick an earlier day: the cards, bars and tables return that day's rows. With no date selected the pages show the newest stored run, never the sum of every stored day, because every measure that reads a history table is pinned to `[Run Date]`. `Date` carries `Week` and `Week Start` for a weekly axis. Days before the current schema was in force are not stored, so a date with no run returns blank rather than a guess.
 
 ## Page 1: Overview
 
@@ -8,12 +10,12 @@
 
 | # | Visual | Type | Fields |
 |---|---|---|---|
-| 1 | Postings | Card | `[Jobs]` |
+| 1 | Postings | Card | `[Total Jobs]` |
 | 2 | Courses | Card | `[Courses]` |
 | 3 | Skills tracked | Card | `[Skills Tracked]` |
 | 4 | Role families | Card | `[Role Families]` |
 | 5 | Skills no course teaches | Card | `[Uncovered Skills]` |
-| 6 | Postings by source | Bar | `dim_source[source_name]` x `[Jobs]` |
+| 6 | Postings by source | Bar | `dim_source[source_name]` x `[Total Jobs]` |
 | 7 | Courses by provider | Bar | `stg_course[provider]` x `[Courses]` |
 | 8 | Region of each source | 100% stacked bar | `mart_source_region[source]` x `[Source Region Share]`, legend `region_group` |
 | 9 | Limits | Text box | Four limits from the cards |
@@ -31,7 +33,7 @@
 | # | Visual | Type | Fields |
 |---|---|---|---|
 | 1 | Postings per family | Bar | `mart_family_summary[role_family]` x `[Family Jobs]` |
-| 2 | One board, two pictures | Dumbbell | `role_family` x `[Family Share]` and `[Himalayas Share]` |
+| 2 | One board, two pictures | Dumbbell | `role_family` x `[Family Share of Feed]` and `[Family Share of Himalayas Feed]` |
 | 3 | Family mix by source | 100% stacked bar | `mart_source_family[source]` x `[Source Family Share]`, legend `role_family` |
 | 4 | Top skills of the family | Table | `mart_family_skill_gap[skill]`, `jobs`, `demand_share` |
 | 5 | Share gap | Table | `[Family Share Gap]`, `[Targeted Inflation %]`, `[Family Rank]` |
@@ -142,7 +144,7 @@
 | 5 | Runs recorded | Card | `[Runs Recorded]` |
 | 6 | Freshness | Card | `[Freshness Flag]` |
 | 7 | Family share by week | Line | `Date[Week]` x `[Demand Share]`, legend `role_family` |
-| 8 | Posting dates per source | Table | `source_name`, `MIN(posted_at)`, `MAX(posted_at)`, `[Jobs]` |
+| 8 | Posting dates per source | Table | `source_name`, `MIN(posted_at)`, `MAX(posted_at)`, `[Total Jobs]` |
 | 9 | Rows kept per source | Column | `pipeline_run[source]` x `[Records Clean]` |
 | 10 | Gates this run | Donut | `gate_results[passed]` x `[Gates Run]` |
 

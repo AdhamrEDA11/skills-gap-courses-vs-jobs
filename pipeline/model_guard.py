@@ -268,6 +268,47 @@ def run(root=ROOT, expect_jobs=None):
     gaps = [(a, b) for a, b in zip(days, days[1:]) if (_dt.date.fromisoformat(b) - _dt.date.fromisoformat(a)).days > 1]
     chk(G, 'run dates have no missing day inside the range (a gap shows as a flat stretch on a date axis)', not gaps, 'no gap' if not gaps else f'gaps: {gaps}')
 
+    # ---- B2. the stored days: the model reads these files, so the days they hold are part of the model
+    G = 'Stored days'
+    import history_tables
+    hd = root / 'data' / 'history'
+    files, bad_col, bad_date, days_held = [], [], [], {}
+    for t in model_rels.HISTORY_TABLES:
+        f = hd / f'{t}.csv'
+        if not f.exists():
+            bad_col.append(f'{t}: no file')
+            continue
+        rows = _read(f)
+        if not rows or list(rows[0])[:1] != ['run_date']:
+            bad_col.append(f'{t}: run_date is not the first column')
+            continue
+        files.append(t)
+        bad = [r['run_date'] for r in rows if not re.fullmatch(r'\d{4}-\d\d-\d\d', r['run_date'])]
+        if bad:
+            bad_date.append(f'{t}: {len(bad)} rows')
+        days_held[t] = sorted({r['run_date'] for r in rows})
+    chk(G, f'all {len(model_rels.HISTORY_TABLES)} history tables are stored with run_date as the first column', not bad_col,
+        '; '.join(bad_col) or f'{len(files)} files, {sum(len(v) for v in days_held.values()):,} day-blocks')
+    chk(G, 'every stored run_date is a real date', not bad_date, '; '.join(bad_date) or 'every row carries yyyy-mm-dd')
+    rel = {r[2] for r in model_rels.CALC_RELS if r[0] == 'Date'}
+    chk(G, 'every history table is related to the Date table on run_date, so a Date filter reaches it',
+        set(model_rels.HISTORY_TABLES) <= rel, f'{len(rel)} Date relationships; missing {sorted(set(model_rels.HISTORY_TABLES) - rel)}')
+    stale = [t for t in files if days_held[t] and days_held[t][-1] != runs[0]]
+    chk(G, 'the newest stored day is the run date of the exports (history is not stale)', not stale,
+        f'newest run {runs[0]}; ' + (f'stale: {stale}' if stale else 'every history table holds it'))
+    late = {t: [d for d in v if d not in days] for t, v in days_held.items() if [d for d in v if d not in days]}
+    chk(G, 'no history table holds a day the Date table cannot reach (Date is built from skill_daily)', not late, f'{late}' if late else f'Date covers {len(days)} days')
+    over = {t: len(v) for t, v in days_held.items() if len(v) > history_tables.KEEP_DAYS}
+    chk(G, f'every history file holds at most KEEP_DAYS={history_tables.KEEP_DAYS} days (the retention cut)', not over, f'{over}' if over else f'largest {max((len(v) for v in days_held.values()), default=0)} days')
+    bad_day = []
+    for d in days_held.get('mart_skill_gap', []):
+        hdr, body = history_tables.read('mart_skill_gap')[0], history_tables.read_day('mart_skill_gap', d)
+        rows_d = [[r[c] for c in hdr] for r in body]
+        if not history_tables.gap_recomputes(hdr, rows_d):
+            bad_day.append(d)
+    chk(G, 'on every stored day, mart_skill_gap demand_share, supply_share and gap_index recompute from jobs and courses at the 0.5% floor',
+        not bad_day, f'{len(days_held.get("mart_skill_gap", []))} days, {len(bad_day)} do not recompute {bad_day}')
+
     # ---- C. slicers: one per dimension of the model; it filters only what a chain of relationships reaches from the dimension
     G = 'Slicers'
     down = defaultdict(list)

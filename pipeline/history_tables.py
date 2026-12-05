@@ -1,0 +1,282 @@
+"""Daily history of the published marts and facts, so a report filtered to an earlier day still answers.
+
+`data/exports/` holds the latest run only, so a model built from it can only describe today: every table is one snapshot
+and a Date filter has nothing to cut. This module keeps the same tables as history instead: `data/history/<table>.csv`,
+one block of rows per run date, with `run_date` as the first column so Power BI can relate each table to the Date table.
+
+Rules, the same ones `history.py` has always used for skill_daily:
+  * one block per run date; a rerun replaces that date and leaves every other date untouched;
+  * `run_date` is the first column of every history file;
+  * a file is cut back to the newest `KEEP_DAYS` run dates, so the repository cannot grow without a limit;
+  * only published aggregates are written here. No posting-level row (stg_job, fact_job_skill, job_country) ever is;
+  * a day whose export had different columns, or whose gap_index was built by another rule, is not appended: the model
+    would plot two different definitions on one axis. RENAMES maps the pure renames so those days are still kept.
+
+What is in `HISTORY` and what is deliberately not is decided by size; the numbers are in `SIZE_NOTE` below and in
+docs/analysis-design/06_data_model.md. The catalogue (stg_course) is the one table a run cannot afford to copy: 3.5 MB of
+the 4.7 MB total, and the course numbers the pages show are recomputed from the marts.
+
+Usage:
+  python pipeline/history_tables.py                     append today's exports (RUN_DATE, else today in UTC)
+  python pipeline/history_tables.py --report 2026-12-02 print the stored rows of one day
+  python pipeline/history_tables.py --backfill          rebuild history from the daily commits already in git
+  python pipeline/history_tables.py --days              print the run dates each table holds and the size on disk
+"""
+import csv, os, subprocess, sys, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+EXPORTS = ROOT / 'data' / 'exports'
+HISTORY_DIR = ROOT / 'data' / 'history'
+
+KEEP_DAYS = 30          # run dates kept per table: 30 days is 36 MB of working tree at the measured 1.2 MB a run
+DATE_COL = 'run_date'
+
+# Every published mart and fact the pages read, plus the two run logs. Sizes are bytes per run from the 5 Dec exports.
+HISTORY = [
+    'mart_skill_gap',            # 11.7 KB  demand and supply per skill
+    'mart_family_summary',       #  0.9 KB  postings per role family
+    'mart_family_skill_gap',     # 180 KB   skill inside a family
+    'mart_country_summary',      #  3.7 KB  postings per country
+    'mart_country_skill_gap',    # 288 KB   skill inside a country
+    'mart_country_coverage',     #  1.4 KB  why a posting was not placed
+    'mart_country_reach',        #  9.6 KB  single-country against listed
+    'mart_source_family',        #  4.8 KB  postings per source and family
+    'mart_source_region',        #  1.1 KB  postings per source and region
+    'mart_source_country',       #  3.9 KB  postings per source and country
+    'mart_job_mix',              #  1.3 KB  employment type and work mode
+    'fact_family_path',          # 12.7 KB  learning paths
+    'fact_course_skill',         # 361 KB   course to skill links (supply shares)
+    'gate_results',              # 10.1 KB  one row per gate per source per run
+    'pipeline_run',              #  0.5 KB  one row per source per run
+]
+
+# Kept as a single snapshot, with the reason, so nobody has to guess later.
+NOT_IN_HISTORY = {
+    'stg_course': 'the course catalogue: 3.5 MB a run, 72% of everything. Course numbers on the pages are read from the marts (mart_skill_gap courses, mart_family_summary), which do keep history',
+    'mart_source_family_skill': 'a drill-through table with no visual on the eight pages: 318 KB a run for rows nothing plots',
+    'dim_source, dim_skill, dim_country, dim_role_family, dim_country_region, dim_source_region, dim_employment_type, dim_work_mode, dim_catalog': 'reference data, not facts: a dim is one row per member and does not change with the run',
+    'stg_job, fact_job_skill, fact_daily_snapshot': 'posting-level, git-ignored and never published',
+}
+# Column names that changed after a day was published, old name to the name it has now. A pure rename keeps the numbers,
+# so the day is still comparable; backfill re-checks the derived columns before it accepts such a day. A column that was
+# added or dropped makes the day incomparable (a row without skill_id cannot join the skill table), so that day is skipped.
+RENAMES = {
+    'mart_skill_gap': {'all_jobs': 'denominator_jobs', 'all_courses': 'denominator_courses'},
+    'mart_family_summary': {'all_jobs': 'jobs_all_sources', 'feed_jobs': 'jobs_unfiltered_feed',
+                            'feed_share': 'share_of_unfiltered_feed', 'himalayas_feed_jobs': 'jobs_himalayas_feed',
+                            'himalayas_feed_share': 'share_of_himalayas_feed'},
+}
+FLOOR = 0.005           # the Gap Floor: supply is never divided by less than 0.5% of the catalogue
+
+SIZE_NOTE = ('one run of HISTORY is 1.21 MB as CSV (183 KB gzipped); at KEEP_DAYS=30 the history folder is 36 MB, '
+             'at 90 days 109 MB, at 365 days 441 MB. The 90-day workflow artifact holds a second copy of the same files.')
+
+
+def run_date(env=None):
+    """The run date: RUN_DATE when run.py set it, else today in UTC, the same rule as pipeline/history.py."""
+    return (env if env is not None else os.environ).get('RUN_DATE') or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+
+
+def path(table, dest=HISTORY_DIR):
+    return Path(dest) / f'{table}.csv'
+
+
+def read(table, dest=HISTORY_DIR):
+    """(header, rows) of a history file; ([run_date]+header of the export, []) when it does not exist yet."""
+    p = path(table, dest)
+    if not p.exists():
+        return None, []
+    with open(p, newline='', encoding='utf-8') as f:
+        rows = list(csv.reader(f))
+    return (rows[0], rows[1:]) if rows else (None, [])
+
+
+def days(table, dest=HISTORY_DIR):
+    """The run dates a history file holds, oldest first."""
+    header, rows = read(table, dest)
+    if not header or DATE_COL not in header:
+        return []
+    i = header.index(DATE_COL)
+    return sorted({r[i] for r in rows if len(r) > i and r[i]})
+
+
+def read_day(table, run, dest=HISTORY_DIR):
+    """The rows stored for one run date, as dicts."""
+    header, rows = read(table, dest)
+    if not header:
+        return []
+    return [dict(zip(header, r)) for r in rows if len(r) == len(header) and r[header.index(DATE_COL)] == run]
+
+
+def append_day(run, table, header, rows, dest=HISTORY_DIR, keep=KEEP_DAYS):
+    """Replace one run date's block, keep every other date, then cut the file back to `keep` newest dates.
+    Returns (dates_kept, rows_for_this_date)."""
+    old_header, old = read(table, dest)
+    if old_header and old_header != [DATE_COL] + list(header):
+        raise ValueError(f'{table}: history columns {old_header} do not match the export columns {list(header)}; '
+                         'the schema changed, so the old blocks are not comparable. Delete data/history/' + table + '.csv to restart it.')
+    old = [r for r in old if r[0] != run]
+    add = [[run] + list(r) for r in rows]
+    kept = sorted({r[0] for r in old} | {run})[-keep:]
+    Path(dest).mkdir(parents=True, exist_ok=True)
+    tmp = Path(str(path(table, dest)) + '.tmp')
+    with open(tmp, 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow([DATE_COL] + list(header))
+        w.writerows(sorted((r for r in old + add if r[0] in kept), key=lambda r: (r[0], r[1:])))
+    tmp.replace(path(table, dest))
+    return len(kept), len(add)
+
+
+def export_header(table, exports=EXPORTS):
+    """The column names today's export of one table has, or None when the export is not there."""
+    p = Path(exports) / f'{table}.csv'
+    if not p.exists():
+        return None
+    with open(p, newline='', encoding='utf-8') as f:
+        row = next(csv.reader(f), None)
+    return None if not row else [c for c in row if c != DATE_COL]
+
+
+def gap_recomputes(header, body):
+    """True when demand_share, supply_share and gap_index still recompute from jobs and courses at the 0.5% floor,
+    which is the check model_guard.py makes on today's export. A day that fails it was built by another rule."""
+    need = ('jobs', 'denominator_jobs', 'courses', 'denominator_courses', 'demand_share', 'supply_share', 'gap_index')
+    if not all(c in header for c in need):
+        return False
+    i = {c: header.index(c) for c in need}
+    for r in body:
+        d, nc = int(r[i['denominator_jobs']] or 0), int(r[i['denominator_courses']] or 0)
+        ds = int(r[i['jobs']]) / d if d else 0
+        ss = int(r[i['courses']]) / nc if nc else 0
+        gap = ds / max(ss, FLOOR)
+        if (abs(ds - float(r[i['demand_share']])) > 0.00006 or abs(ss - float(r[i['supply_share']])) > 0.00006
+                or abs(gap - float(r[i['gap_index']])) > 0.011 + 0.0002 * gap):
+            return False
+    return True
+
+
+def comparable(table, header, body, exports=EXPORTS):
+    """(today's header, rows in that column order) when the day can sit beside today's rows, else None."""
+    cur = export_header(table, exports)
+    if not cur:
+        return None
+    cols = [RENAMES.get(table, {}).get(c, c) for c in header]
+    if sorted(cols) != sorted(cur) or len(set(cols)) != len(cols):
+        return None
+    idx = [cols.index(c) for c in cur]
+    rows = [[r[j] for j in idx] for r in body]
+    if table in RENAMES and not gap_recomputes(cur, rows):
+        return None
+    return cur, rows
+
+
+def append_tables(run=None, exports=EXPORTS, dest=HISTORY_DIR, keep=KEEP_DAYS, tables=None):
+    """Append today's export of every history table. A table whose export is missing is skipped, not fatal."""
+    run = run or run_date()
+    out = {}
+    for table in (tables or HISTORY):
+        src = Path(exports) / f'{table}.csv'
+        if not src.exists():
+            out[table] = None
+            continue
+        with open(src, newline='', encoding='utf-8') as f:
+            rows = list(csv.reader(f))
+        if not rows:
+            out[table] = None
+            continue
+        header, body = rows[0], rows[1:]
+        if DATE_COL in header:            # gate_results and pipeline_run already carry it
+            i = header.index(DATE_COL)
+            header = [c for j, c in enumerate(header) if j != i]
+            body = [[c for j, c in enumerate(r) if j != i] for r in body]
+        out[table] = append_day(run, table, header, body, dest, keep)
+    return out
+
+
+def size_report(dest=HISTORY_DIR):
+    """[(table, run dates held, bytes on disk)] plus the total, for the retention decision."""
+    out = []
+    for table in HISTORY:
+        p = path(table, dest)
+        out.append((table, len(days(table, dest)), p.stat().st_size if p.exists() else 0))
+    return out
+
+
+def report(run, tables=None, dest=HISTORY_DIR):
+    """Print the stored row count of one run date per table, and the same count for the newest date, so a day that
+    differs is visible at a glance. Returns {table: (rows_for_run, rows_for_newest)}."""
+    out = {}
+    for table in (tables or HISTORY):
+        n = len(read_day(table, run, dest))
+        held = days(table, dest)
+        newest = len(read_day(table, held[-1], dest)) if held else 0
+        out[table] = (n, newest)
+        print(f'{table:28s} {run}: {n:6d} rows   newest ({held[-1] if held else "-"}): {newest:6d} rows')
+    return out
+
+
+def backfill(repo=ROOT, exports='data/exports', dest=HISTORY_DIR, tables=None, keep=3650):
+    """Rebuild history from the daily commits already in git: for every run date, the newest commit that carried it.
+    Used once, to give the model the days the repository already published before this module existed."""
+    log = subprocess.run(['git', 'log', '--format=%h', '--', f'{exports}/pipeline_run.csv'],
+                         cwd=str(repo), capture_output=True, text=True, check=True).stdout.split()
+    first_for = {}
+    for sha in log:                                   # newest commit first, so the first hit for a date is the last commit that day
+        raw = subprocess.run(['git', 'show', f'{sha}:{exports}/pipeline_run.csv'],
+                             cwd=str(repo), capture_output=True, text=True)
+        if raw.returncode:
+            continue
+        rows = list(csv.reader(raw.stdout.splitlines()))
+        if len(rows) < 2:
+            continue
+        d = rows[1][rows[0].index(DATE_COL)]
+        first_for.setdefault(d, sha)
+    done, skipped = {}, []
+    for run in sorted(first_for):
+        sha = first_for[run]
+        for table in (tables or HISTORY):
+            raw = subprocess.run(['git', 'show', f'{sha}:{exports}/{table}.csv'],
+                                 cwd=str(repo), capture_output=True, text=True)
+            if raw.returncode:
+                done.setdefault(table, 0)
+                continue
+            rows = list(csv.reader(raw.stdout.splitlines()))
+            if not rows:
+                continue
+            header, body = rows[0], rows[1:]
+            if DATE_COL in header:
+                i = header.index(DATE_COL)
+                header = [c for j, c in enumerate(header) if j != i]
+                body = [[c for j, c in enumerate(r) if j != i] for r in body]
+            got = comparable(table, header, body, ROOT / exports)
+            if got is None:
+                skipped.append((table, run))          # another set of columns or another rule that day: not comparable
+                continue
+            append_day(run, table, got[0], got[1], dest, keep)
+            done[table] = done.get(table, 0) + 1
+    return first_for, done, skipped
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if '--report' in a:
+        report(a[a.index('--report') + 1])
+    elif '--days' in a:
+        for table, n, b in size_report():
+            print(f'{table:28s} {n:3d} run dates {b:9d} bytes')
+        print(f'total {sum(b for _t, _n, b in size_report()):,} bytes; {SIZE_NOTE}')
+    elif '--backfill' in a:
+        dates, done, skipped = backfill()
+        print('run dates found in git:', ', '.join(sorted(dates)))
+        for table in HISTORY:
+            print(f'  {table:28s} {len(days(table)):3d} run dates, {done.get(table, 0)} written from git')
+        if skipped:
+            print('skipped (columns or the gap rule changed since that day, so its rows are not comparable):')
+            for table, run in skipped:
+                print(f'  {table:28s} {run}')
+    else:
+        res = append_tables()
+        for table, v in res.items():
+            print(f'{table:28s} ' + ('no export, skipped' if v is None else f'{v[1]} rows for {run_date()}, {v[0]} run dates kept'))

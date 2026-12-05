@@ -11,6 +11,7 @@
 - [4. Definitions](#4-definitions)
 - [5. Totals that agree and counts that are never added](#5-totals-that-agree-and-counts-that-are-never-added)
 - [6. Naming](#6-naming)
+- [7. Every stored day](#7-every-stored-day)
 
 <!-- /toc -->
 
@@ -85,3 +86,15 @@ These counts count one posting more than once, so they must never be added to a 
 | `mart_` | Marts |
 
 SQL files are numbered by layer, and each starts with a header comment that says what it builds and what it depends on.
+
+## 7. Every stored day
+
+The pages answer for one day. `data/exports/` holds the latest run only, so a model built from it can describe today and nothing else: every mart is one snapshot and a Date filter has nothing to cut. The marts and facts are therefore read from `data/history/`, where each table keeps one block of rows per run date with `run_date` as the first column.
+
+- **Which tables.** The 14 published marts and facts the pages plot, plus `skill_daily`. The list is `HISTORY_TABLES` in `pipeline/model_rels.py`, and the loader, the store and the guard all read it there.
+- **Relationships.** Each of those tables is related to `Date[Date]` on `run_date`, so a date filter reaches the rows of that day. `pipeline_run` stays unrelated: it is a run log read from the latest export.
+- **One day at a time.** With no date selected the tables hold every stored day at once, so a measure that reads one would add them together. Every such measure is pinned to `[Run Date]`: the selected date, or the newest stored run when nothing is selected. The pin is written into `dashboard/measures.dax`; the measure text this document prints is the authored expression.
+- **What is not stored.** `stg_course` (3.5 MB a run, 72% of the total; the course numbers on the pages come from the marts), `mart_source_family_skill` (no visual reads it), the dimensions (reference data, one row per member), and every posting-level table.
+- **Size and retention.** One run of the stored set is 1.21 MB of CSV, 183 KB gzipped. At the 30-day cut that is 36 MB in the working tree; 90 days would be 109 MB and a year 441 MB, with the 90-day workflow artifact holding a second copy. The cut is `KEEP_DAYS` in `pipeline/history_tables.py`.
+- **What a day must be to be kept.** Its columns must match today's export, or differ only by a rename listed in `RENAMES`, and its gap index must still recompute from jobs and courses at the 0.5% floor. A day built by another rule is skipped rather than mixed in: two definitions on one axis are worse than a shorter series. `python pipeline/history_tables.py --backfill` rebuilds from the daily commits already in git and reports what it skipped.
+- **Checks.** `pipeline/model_guard.py`, group "Stored days": every history table present with `run_date` first, every date real, every table related to Date, the newest stored day equal to the run date of the exports, no stored day the Date table cannot reach, the retention cut respected, and every stored day's gap index recomputed from its own inputs.

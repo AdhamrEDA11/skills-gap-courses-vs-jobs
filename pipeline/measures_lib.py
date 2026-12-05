@@ -14,7 +14,9 @@ import sys as _sys
 from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parent))
 import headline as _hl
+import model_rels as _mr
 _H = _hl.figures()   # figures quoted in purpose lines come from the exports, never typed
+HISTORY_TABLES = _mr.HISTORY_TABLES   # the tables the model reads from data/history, one block of rows per run date
 
 MEASURES = [
     # ---------------------------------------------------------------- model
@@ -84,8 +86,12 @@ MEASURES = [
      'DIVIDE([Course-Skill Links], [Courses])'),
     ('Postings per Skill', '1 Market', 'Skill mentions behind the average tracked skill', '#,##0',
      'DIVIDE([Skill Mentions], [Skills Tracked])'),
-    ('Last Run Date', '1 Market', 'Date of the latest pipeline run', 'dd mmm yyyy',
-     'MAX(pipeline_run[run_date])'),
+    ('Run Date', '0 Model', 'The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day', 'dd mmm yyyy',
+     "MAX('Date'[Date])"),
+    ('Stored Day Demand Share', '1 Market', 'Demand share of one skill on the day in context, read from the stored daily series (skill_daily) rather than from the mart snapshot. The one measure to use when the Date table is set to an earlier day or a range', '0.00%',
+     'AVERAGE(skill_daily[demand_share])'),
+    ('Last Run Date', '1 Market', 'The run date the report is answering for: the selected date, or the newest stored run (same as Run Date). Named for the header chip', 'dd mmm yyyy',
+     '[Run Date]'),
     ('Gates Passed Text', '7 Health', 'Header chip text for the quality gates', '',
      '"Quality gates passed (" & [Gates Passed] & "/" & [Gates Run] & ")"'),
     ('Run Label', '7 Health', 'Header chip text for the run date', '',
@@ -414,3 +420,57 @@ while _changed:
             LOCAL.add(_m[0]); _changed = True
 CORE = [m for m in MEASURES if m[0] not in LOCAL]
 LOCAL_MEASURES = [m for m in MEASURES if m[0] in LOCAL]
+
+
+# ---------------------------------------------------------------- the run-date pin
+# A history table holds every stored day, so a measure that reads one must say which day it means or a page with no date
+# selected adds every day together (four days of postings, four times the total). Every measure that reads a history table is
+# therefore pinned to [Run Date] when it is written to dashboard/measures.dax:
+#
+#     VAR _asof = [Run Date] RETURN CALCULATE(<the authored expression>, 'Date'[Date] = _asof)
+#
+# Filtering the Date table reaches every history table through its own relationship, so one filter argument covers them all.
+# Three kinds of measure are left as they are, because they mean to span days: a measure that reads skill_daily[run_date]
+# (Runs Recorded, Runs Not Comparable) and one that moves the Date table (Skill Share Change, DATEADD). A measure that removes
+# filters from a whole history table (REMOVEFILTERS(mart_source_family) and the like) would lift an outer Date filter, so for those
+# the Date filter goes inside their own CALCULATE instead. The authored text in MEASURES stays the readable one; the documents
+# print it, and dashboard/measures.dax carries the pinned version.
+import re as _re
+
+def _reads(dax, table):
+    return _re.search(r'(?<![A-Za-z0-9_])' + table + r'(?![A-Za-z0-9_])', dax) is not None
+
+def _removes(dax):
+    """True when the measure clears filters on a history table, which would lift an outer Date filter."""
+    return any(_re.search(r'(REMOVEFILTERS|ALLEXCEPT|ALL|ALLSELECTED)\s*\(\s*' + t + r'\s*\)', dax) for t in HISTORY_TABLES)
+
+def _spans_days(dax):
+    return 'DATEADD(' in dax or 'skill_daily[run_date]' in dax
+
+def _inject(dax, arg):
+    """Add one filter argument to the measure's own outermost CALCULATE(...)."""
+    m = _re.search(r'CALCULATE\s*\(', dax)
+    if not m:
+        raise ValueError('no CALCULATE to pin: ' + dax[:80])
+    depth, i = 0, m.end() - 1
+    while i < len(dax):
+        if dax[i] == '(':
+            depth += 1
+        elif dax[i] == ')':
+            depth -= 1
+            if depth == 0:
+                return dax[:i] + ', ' + arg + dax[i:]
+        i += 1
+    raise ValueError('unbalanced CALCULATE: ' + dax[:80])
+
+def pin(name, dax):
+    """The DAX written to dashboard/measures.dax: the authored expression, pinned to the day in context."""
+    if not any(_reads(dax, t) for t in HISTORY_TABLES) or _spans_days(dax):
+        return dax
+    arg = "'Date'[Date] = _asof"
+    if dax.strip().upper().startswith('CALCULATE(') and _removes(dax):
+        return 'VAR _asof = [Run Date] RETURN ' + _inject(dax, arg)     # the filter goes inside the measure's own CALCULATE
+    return f'VAR _asof = [Run Date] RETURN CALCULATE({dax}, {arg})'
+
+PINNED = {m[0]: pin(m[0], m[4]) for m in CORE}
+UNPINNED = [m[0] for m in CORE if PINNED[m[0]] != m[4]]

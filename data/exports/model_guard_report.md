@@ -1,6 +1,6 @@
 # Model guard report
 
-122 passed, 0 failed, 0 skipped of 122 checks.
+129 passed, 0 failed, 0 skipped of 129 checks.
 
 | Result | Group | Check | Numbers |
 |---|---|---|---|
@@ -116,6 +116,13 @@
 | pass | Daily history | run_quality is one of full, degraded, unknown, and one value per run date (trend measures use only "full") | per date: 2026-12-02 unknown, 2026-12-03 unknown, 2026-12-04 unknown, 2026-12-05 unknown |
 | pass | Daily history | the latest skill_daily run date is the run date of pipeline_run | pipeline_run ['2026-12-05'], skill_daily latest 2026-12-05 |
 | pass | Daily history | run dates have no missing day inside the range (a gap shows as a flat stretch on a date axis) | no gap |
+| pass | Stored days | all 14 history tables are stored with run_date as the first column | 14 files, 28 day-blocks |
+| pass | Stored days | every stored run_date is a real date | every row carries yyyy-mm-dd |
+| pass | Stored days | every history table is related to the Date table on run_date, so a Date filter reaches it | 15 Date relationships; missing [] |
+| pass | Stored days | the newest stored day is the run date of the exports (history is not stale) | newest run 2026-12-05; every history table holds it |
+| pass | Stored days | no history table holds a day the Date table cannot reach (Date is built from skill_daily) | Date covers 4 days |
+| pass | Stored days | every history file holds at most KEEP_DAYS=30 days (the retention cut) | largest 4 days |
+| pass | Stored days | on every stored day, mart_skill_gap demand_share, supply_share and gap_index recompute from jobs and courses at the 0.5% floor | 4 days, 0 do not recompute [] |
 | pass | Slicers | dim_catalog slicer reaches at least one table; tables it does not reach match the declared list | reaches 3 of 17 tables; does not reach 14 (declared: the catalogue slicer filters courses only; job marts have no course catalogue) |
 | pass | Slicers | dim_country slicer reaches at least one table; tables it does not reach match the declared list | reaches 4 of 17 tables; does not reach 13 (declared: the country slicer reaches the three country marts and mart_source_country only; family, source-by-family, source and mix marts carry no country) |
 | pass | Slicers | dim_country_region slicer reaches at least one table; tables it does not reach match the declared list | reaches 4 of 17 tables; does not reach 13 (declared: country region reaches the country marts and mart_source_country (through dim_country) only; the other source marts use the separate source region) |

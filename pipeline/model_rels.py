@@ -22,10 +22,22 @@ RELS = [('dim_skill','skill_id','mart_skill_gap','skill_id','*'),('dim_skill','s
 ('dim_skill','skill_id','mart_source_family_skill','skill_id','*'),('dim_source','source','mart_source_country','source','*'),
 ('dim_country','country_iso2','mart_source_country','country_iso2','*')]
 
-# The Date table is not a sheet tab: Power BI builds it in DAX (dashboard/date-table.dax) from skill_daily[run_date]. Its one relationship is listed here
-# so the diagram and the documents read it from one place; the guard checks it separately (every run_date is a real date, and the Date table covers them).
-CALC_TABLES = ['Date']
-CALC_RELS = [('Date','Date','skill_daily','run_date','*')]
+# Tables the model reads from the daily history (data/history/<table>.csv) instead of the latest export: one block of rows per
+# run date, run_date as the first column. Every one of them relates to the Date table on run_date, so filtering the Date table to
+# an earlier day returns that day's rows instead of leaving the slicer dead. build_load_docs.py, history_tables.py and
+# model_guard.py all read this list, so the model, the store and the documents cannot disagree about which tables keep history.
+HISTORY_TABLES = ['mart_skill_gap', 'mart_family_summary', 'mart_family_skill_gap', 'mart_country_summary',
+                  'mart_country_skill_gap', 'mart_country_coverage', 'mart_country_reach', 'mart_source_family',
+                  'mart_source_region', 'mart_source_country', 'mart_job_mix', 'fact_family_path', 'fact_course_skill',
+                  'gate_results']
 
-# Nothing is pending: mart_source_family_skill and mart_source_country are exported, so their relationships are in RELS.
+# The Date table is not a sheet tab: Power BI builds it in DAX (dashboard/date-table.dax) from skill_daily[run_date]. Its
+# relationships are listed here so the diagram and the documents read them from one place; the guard checks them separately
+# (every run_date is a real date, the Date table covers them, and every history table is related).
+CALC_TABLES = ['Date']
+CALC_RELS = [('Date','Date','skill_daily','run_date','*')] + [('Date','Date',t,'run_date','*') for t in HISTORY_TABLES]
+
+# pipeline_run stays out of the Date relationships: it is a run log read from the latest export, and its own run_date column is
+# what [Hours Since Last Pull] and the header chips read. Nothing is pending: mart_source_family_skill and mart_source_country
+# are exported, so their relationships are in RELS.
 PENDING_RELS = []

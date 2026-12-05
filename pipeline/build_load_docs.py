@@ -13,8 +13,9 @@ ORDER = ['dim_source', 'dim_catalog', 'dim_skill', 'dim_role_family', 'dim_count
          'stg_course', 'fact_course_skill', 'fact_family_path', 'mart_skill_gap', 'mart_family_summary', 'mart_family_skill_gap', 'mart_source_family', 'mart_source_family_skill', 'mart_source_country', 'mart_source_region',
          'mart_country_summary', 'mart_country_skill_gap', 'mart_country_coverage', 'mart_country_reach', 'mart_job_mix', 'gate_results', 'pipeline_run', 'skill_daily']
 def FOLDER(t): return 'history' if t in HIST else 'exports'
-HIST = {'skill_daily'}   # the one table that lives in data/history, not data/exports
-have = sorted([p.stem for p in EX.glob('*.csv') if p.stem not in ('model_verification', 'model_guard_report')] + sorted(HIST))
+from model_rels import HISTORY_TABLES
+HIST = set(HISTORY_TABLES) | {'skill_daily'}   # the tables the model reads from data/history: one block of rows per run date
+have = sorted(set([p.stem for p in EX.glob('*.csv') if p.stem not in ('model_verification', 'model_guard_report')] + sorted(HIST)))
 assert sorted(ORDER) == have, (set(ORDER) ^ set(have))
 def src(t): return (ROOT / 'data' / 'history' if t in HIST else EX) / f'{t}.csv'
 N = len(ORDER)
@@ -68,7 +69,7 @@ That is {len(RELS)} relationships over {N} tables, all one to many, single direc
 **Rules for Power Query:** reference columns by name, never by position (columns are added between runs; `level_raw` was added to `stg_course`). Keep `country_iso2` as Text: the code NA is Namibia. Do not add null-replacement steps to key columns."""
 (ROOT / 'docs' / 'Power-BI-Load-Guide.md').write_text(f"""# Load the data into Power BI Desktop
 
-The model has {N} tables and {len(RELS)} relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all {N} from the published CSV exports in `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns and types; the types and relationships below are identical for either source.
+The model has {N} tables and {len(RELS)} relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all {N} from the published CSV files: {len(HIST)} of them from `data/history`, one block of rows per run date with `run_date` first, and the rest from `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns and types; the types and relationships below are identical for either source.
 
 **Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored). The {len(K.CORE)} core measures need only the {N} tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
 

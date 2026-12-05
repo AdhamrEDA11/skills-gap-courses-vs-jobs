@@ -282,14 +282,14 @@ How big are the two sides of the comparison, and what are the limits of the samp
 
 | # | Visual | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
-| 1 | Postings in the sample | Card | | `[Jobs]` | Tag: deduplicated. Note: unfiltered feed count |
+| 1 | Postings in the sample | Card | | `[Total Jobs]` | Tag: deduplicated. Note: unfiltered feed count |
 | 2 | Course catalogue | Card | | `[Courses]` | Tag: free share, from `[Free Share]` |
 | 3 | Skills tracked | Card | | `[Skills Tracked]` | Note: `[Skills Ranked]`, the skills worth ranking |
 | 4 | Role families | Card | | `[Role Families]` | Tag: `[Role Families Ranked]` |
 | 5 | Skills no course teaches | Card | | `[Uncovered Skills]` | Red: this is the report's headline gap |
-| 6 | Postings by source | Clustered bar | `dim_source[source_name]` | `[Jobs]` | Data labels on, share in the tooltip, sorted descending |
+| 6 | Postings by source | Clustered bar | `dim_source[source_name]` | `[Total Jobs]` | Data labels on, share in the tooltip, sorted descending |
 | 7 | Course catalogue by provider | Clustered bar | `stg_course[provider]` | `[Courses]` | Top 4 by value, the tail folded into the tooltip |
-| 8 | Where each source posts | 100% stacked bar | `dim_source[source_name]` | `[Jobs]` | Legend `stg_job[region_group]`; the bar is the board's own geography |
+| 8 | Where each source posts | 100% stacked bar | `dim_source[source_name]` | `[Total Jobs]` | Legend `stg_job[region_group]`; the bar is the board's own geography |
 | 9 | Read this page with its limits | Text box | | | Five limits, each one a measured fact from another page |
 | 10 | Source credit | Text box or table | `dim_source[source_name]` | `dim_source[source_url]` | Sits in the footer on every page |
 
@@ -326,8 +326,8 @@ Which role families hire the most, and how far does one job board's own bias mov
 | # | Visual | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
 | 1 | Postings per role family | Clustered bar | `mart_family_summary[role_family]` | `[Family Jobs]` | All fifteen, sorted descending, unclassified shown not hidden |
-| 2 | One board, two pictures | Dumbbell | `mart_family_summary[role_family]` | `[Family Share]` and `[Himalayas Share]` | Two points per family on one axis, gap in points at the end |
-| 3 | Family mix inside each source | 100% stacked bar | `dim_source[source_name]` | `[Jobs]` | Legend `stg_job[role_family]`, top six families plus the rest |
+| 2 | One board, two pictures | Dumbbell | `mart_family_summary[role_family]` | `[Family Share of Feed]` and `[Family Share of Himalayas Feed]` | Two points per family on one axis, gap in points at the end |
+| 3 | Family mix inside each source | 100% stacked bar | `dim_source[source_name]` | `[Total Jobs]` | Legend `stg_job[role_family]`, top six families plus the rest |
 | 4 | Top skills of the selected family | Table | `mart_family_skill_gap[skill]` | `jobs`, `demand_share` | Filtered by the family slicer, sorted by demand |
 | 5 | Family share table | Table | `role_family`, `jobs_unfiltered_feed`, `share_of_unfiltered_feed`, `share_of_himalayas_feed` | | Optional: the numbers behind visual 2, for a reader who wants them |
 
@@ -557,7 +557,7 @@ How does the picture move over time, and can the numbers be trusted? Trends use 
 | 4 | Raw to clean | Card | | `[Raw to Clean]` | How much of what arrived survived cleaning |
 | 5 | Runs recorded | Card | | `[Runs Recorded]` | The depth of the history behind the trends |
 | 6 | Share of postings by family, by week | Line | `Date[Week]`, legend `stg_job[role_family]` | `[Demand Share]` | One board only; weeks under thirty postings filtered out |
-| 7 | Posting dates per source | Table | `dim_source[source_name]`, `MIN(posted_at)`, `MAX(posted_at)`, `[Jobs]` | | What the dates actually cover |
+| 7 | Posting dates per source | Table | `dim_source[source_name]`, `MIN(posted_at)`, `MAX(posted_at)`, `[Total Jobs]` | | What the dates actually cover |
 | 8 | Rows kept per source | Column | `pipeline_run[source]` | `[Records Clean]` | Latest run only |
 | 9 | Quality gates, this run | Donut | `gate_results[passed]` | `[Gates Run]` | Two slices, pass and fail, and the count in the middle |
 | 10 | Freshness | Card | | `[Freshness Flag]` | The one word to read before quoting anything |
@@ -645,7 +645,7 @@ Design: the page 8 render is drawn in the new look once page 1 is approved; the 
 
 1. Load the 27 tables, set the types, and add the 28 relationships (plus the Date table and its one relationship). Nothing else until a `COUNTROWS` on each table returns what the file holds.
 2. Build the date table and mark it. A wrong date table breaks page 7 quietly.
-3. Run the query in [DAX-Measures.md](DAX-Measures.md) once. If `[Jobs]` and `[Courses]` return numbers, the model is sound; if not, fix the model before touching a visual.
+3. Run the query in [DAX-Measures.md](DAX-Measures.md) once. If `[Total Jobs]` and `[Courses]` return numbers, the model is sound; if not, fix the model before touching a visual.
 4. Build page 1 and stop. Five cards and two bars that agree with the file mean the model is right, and every later page is repetition.
 5. Build pages 2 to 8 in order. Each one introduces one new pattern: two feeds, a matrix, a range, a scatter, a path, a health block, a map.
 6. Add the interactions last: sync the slicers, wire the tabs, build the tooltip page and the drill-throughs.
@@ -653,7 +653,7 @@ Design: the page 8 render is drawn in the new look once page 1 is approved; the 
 
 ## 14. Checklist before you publish
 
-1. The five KPI cards on page 1 match `[Jobs]`, `[Courses]`, `[Skills Tracked]`, `[Role Families]` and `[Uncovered Skills]` computed by hand in the model.
+1. The five KPI cards on page 1 match `[Total Jobs]`, `[Courses]`, `[Skills Tracked]`, `[Role Families]` and `[Uncovered Skills]` computed by hand in the model.
 2. Every page shows the same five slicers, and clearing one on page 3 changes page 5.
 3. Soft skills are off by default on pages 3 and 5, and the slicer still lets a reader turn them on.
 4. Every rate on every page has its count in the tooltip or in a column beside it.

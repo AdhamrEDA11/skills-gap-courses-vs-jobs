@@ -108,8 +108,9 @@ in
 
 ========== BLOCK 11, query name: fact_course_skill ==========
 let
-    Raw = fnGet("exports", "fact_course_skill"),
+    Raw = fnGet("history", "fact_course_skill"),
     Typed = Table.TransformColumnTypes(Raw, {
+        {"run_date", type date},
         {"skill_id", Int64.Type}
     }, "en-US")
 in
@@ -117,8 +118,9 @@ in
 
 ========== BLOCK 12, query name: fact_family_path ==========
 let
-    Raw = fnGet("exports", "fact_family_path"),
+    Raw = fnGet("history", "fact_family_path"),
     Typed = Table.TransformColumnTypes(Raw, {
+        {"run_date", type date},
         {"step", Int64.Type},
         {"hours", type number},
         {"covered_after", Int64.Type},
@@ -129,8 +131,9 @@ in
 
 ========== BLOCK 13, query name: mart_skill_gap ==========
 let
-    Raw = fnGet("exports", "mart_skill_gap"),
+    Raw = fnGet("history", "mart_skill_gap"),
     Typed = Table.TransformColumnTypes(Raw, {
+        {"run_date", type date},
         {"skill_id", Int64.Type},
         {"is_soft_skill", Int64.Type},
         {"jobs", Int64.Type},
@@ -146,8 +149,9 @@ in
 
 ========== BLOCK 14, query name: mart_family_summary ==========
 let
-    Raw = fnGet("exports", "mart_family_summary"),
+    Raw = fnGet("history", "mart_family_summary"),
     Typed = Table.TransformColumnTypes(Raw, {
+        {"run_date", type date},
         {"jobs_all_sources", Int64.Type},
         {"jobs_unfiltered_feed", Int64.Type},
         {"share_of_unfiltered_feed", type number},
@@ -160,8 +164,9 @@ in
 
 ========== BLOCK 15, query name: mart_family_skill_gap ==========
 let
-    Raw = fnGet("exports", "mart_family_skill_gap"),
+    Raw = fnGet("history", "mart_family_skill_gap"),
     Typed = Table.TransformColumnTypes(Raw, {
+        {"run_date", type date},
         {"skill_id", Int64.Type},
         {"is_soft_skill", Int64.Type},
         {"jobs", Int64.Type},
@@ -177,8 +182,9 @@ in
 
 ========== BLOCK 16, query name: mart_source_family ==========
 let
-    Raw = fnGet("exports", "mart_source_family"),
+    Raw = fnGet("history", "mart_source_family"),
     Typed = Table.TransformColumnTypes(Raw, {
+        {"run_date", type date},
         {"jobs", Int64.Type}
     }, "en-US")
 in
@@ -196,8 +202,9 @@ in
 
 ========== BLOCK 18, query name: mart_source_country ==========
 let
-    Raw = fnGet("exports", "mart_source_country"),
+    Raw = fnGet("history", "mart_source_country"),
     Typed = Table.TransformColumnTypes(Raw, {
+        {"run_date", type date},
         {"jobs", Int64.Type}
     }, "en-US")
 in
@@ -205,8 +212,9 @@ in
 
 ========== BLOCK 19, query name: mart_source_region ==========
 let
-    Raw = fnGet("exports", "mart_source_region"),
+    Raw = fnGet("history", "mart_source_region"),
     Typed = Table.TransformColumnTypes(Raw, {
+        {"run_date", type date},
         {"jobs", Int64.Type}
     }, "en-US")
 in
@@ -214,8 +222,9 @@ in
 
 ========== BLOCK 20, query name: mart_country_summary ==========
 let
-    Raw = fnGet("exports", "mart_country_summary"),
+    Raw = fnGet("history", "mart_country_summary"),
     Typed = Table.TransformColumnTypes(Raw, {
+        {"run_date", type date},
         {"jobs", Int64.Type},
         {"named_jobs", Int64.Type},
         {"place_jobs", Int64.Type},
@@ -227,8 +236,9 @@ in
 
 ========== BLOCK 21, query name: mart_country_skill_gap ==========
 let
-    Raw = fnGet("exports", "mart_country_skill_gap"),
+    Raw = fnGet("history", "mart_country_skill_gap"),
     Typed = Table.TransformColumnTypes(Raw, {
+        {"run_date", type date},
         {"skill_id", Int64.Type},
         {"is_soft_skill", Int64.Type},
         {"jobs", Int64.Type},
@@ -244,8 +254,9 @@ in
 
 ========== BLOCK 22, query name: mart_country_coverage ==========
 let
-    Raw = fnGet("exports", "mart_country_coverage"),
+    Raw = fnGet("history", "mart_country_coverage"),
     Typed = Table.TransformColumnTypes(Raw, {
+        {"run_date", type date},
         {"jobs", Int64.Type}
     }, "en-US")
 in
@@ -253,8 +264,9 @@ in
 
 ========== BLOCK 23, query name: mart_country_reach ==========
 let
-    Raw = fnGet("exports", "mart_country_reach"),
+    Raw = fnGet("history", "mart_country_reach"),
     Typed = Table.TransformColumnTypes(Raw, {
+        {"run_date", type date},
         {"single_jobs", Int64.Type},
         {"listed_country_mentions", Int64.Type}
     }, "en-US")
@@ -263,8 +275,9 @@ in
 
 ========== BLOCK 24, query name: mart_job_mix ==========
 let
-    Raw = fnGet("exports", "mart_job_mix"),
+    Raw = fnGet("history", "mart_job_mix"),
     Typed = Table.TransformColumnTypes(Raw, {
+        {"run_date", type date},
         {"jobs", Int64.Type}
     }, "en-US")
 in
@@ -272,7 +285,7 @@ in
 
 ========== BLOCK 25, query name: gate_results ==========
 let
-    Raw = fnGet("exports", "gate_results"),
+    Raw = fnGet("history", "gate_results"),
     Typed = Table.TransformColumnTypes(Raw, {
         {"run_date", type date},
         {"passed", Int64.Type}

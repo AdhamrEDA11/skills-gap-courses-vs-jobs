@@ -1,8 +1,8 @@
 # Load the data into Power BI Desktop
 
-The model has 27 tables and 28 relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all 27 from the published CSV exports in `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns and types; the types and relationships below are identical for either source.
+The model has 27 tables and 28 relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all 27 from the published CSV files: 15 of them from `data/history`, one block of rows per run date with `run_date` first, and the rest from `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns and types; the types and relationships below are identical for either source.
 
-**Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored). The 159 core measures need only the 27 tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
+**Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored). The 161 core measures need only the 27 tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
 
 ## The private Google Sheet, tab by tab
 
@@ -67,27 +67,27 @@ If the Web connector will not authenticate, open the same URL in the browser, wh
 | `dim_employment_type` | `sort_order` |
 | `dim_work_mode` | `sort_order` |
 | `stg_course` | `duration_hours`, `price_usd`, `is_free`, `rating`, `popularity_count`, `popularity_score`, `last_modified`, `year_taught`, `has_prerequisites`, `collected_at`, `next_run_year` |
-| `fact_course_skill` | `skill_id` |
-| `fact_family_path` | `step`, `hours`, `covered_after`, `required` |
-| `mart_skill_gap` | `skill_id`, `is_soft_skill`, `jobs`, `denominator_jobs`, `demand_share`, `courses`, `denominator_courses`, `supply_share`, `gap_index` |
-| `mart_family_summary` | `jobs_all_sources`, `jobs_unfiltered_feed`, `share_of_unfiltered_feed`, `jobs_himalayas_feed`, `share_of_himalayas_feed`, `usd_salary_jobs` |
-| `mart_family_skill_gap` | `skill_id`, `is_soft_skill`, `jobs`, `family_jobs`, `demand_share`, `courses`, `supply_share`, `gap_index`, `thin_coverage` |
-| `mart_source_family` | `jobs` |
+| `fact_course_skill` | `run_date`, `skill_id` |
+| `fact_family_path` | `run_date`, `step`, `hours`, `covered_after`, `required` |
+| `mart_skill_gap` | `run_date`, `skill_id`, `is_soft_skill`, `jobs`, `denominator_jobs`, `demand_share`, `courses`, `denominator_courses`, `supply_share`, `gap_index` |
+| `mart_family_summary` | `run_date`, `jobs_all_sources`, `jobs_unfiltered_feed`, `share_of_unfiltered_feed`, `jobs_himalayas_feed`, `share_of_himalayas_feed`, `usd_salary_jobs` |
+| `mart_family_skill_gap` | `run_date`, `skill_id`, `is_soft_skill`, `jobs`, `family_jobs`, `demand_share`, `courses`, `supply_share`, `gap_index`, `thin_coverage` |
+| `mart_source_family` | `run_date`, `jobs` |
 | `mart_source_family_skill` | `skill_id`, `jobs` |
-| `mart_source_country` | `jobs` |
-| `mart_source_region` | `jobs` |
-| `mart_country_summary` | `jobs`, `named_jobs`, `place_jobs`, `share_of_placed_jobs`, `share_of_all_jobs` |
-| `mart_country_skill_gap` | `skill_id`, `is_soft_skill`, `jobs`, `country_jobs`, `demand_share`, `courses`, `supply_share`, `gap_index`, `thin_coverage` |
-| `mart_country_coverage` | `jobs` |
-| `mart_country_reach` | `single_jobs`, `listed_country_mentions` |
-| `mart_job_mix` | `jobs` |
+| `mart_source_country` | `run_date`, `jobs` |
+| `mart_source_region` | `run_date`, `jobs` |
+| `mart_country_summary` | `run_date`, `jobs`, `named_jobs`, `place_jobs`, `share_of_placed_jobs`, `share_of_all_jobs` |
+| `mart_country_skill_gap` | `run_date`, `skill_id`, `is_soft_skill`, `jobs`, `country_jobs`, `demand_share`, `courses`, `supply_share`, `gap_index`, `thin_coverage` |
+| `mart_country_coverage` | `run_date`, `jobs` |
+| `mart_country_reach` | `run_date`, `single_jobs`, `listed_country_mentions` |
+| `mart_job_mix` | `run_date`, `jobs` |
 | `gate_results` | `run_date`, `passed` |
 | `pipeline_run` | `run_date`, `requests`, `records_raw`, `records_clean` |
 | `skill_daily` | `run_date`, `skill_id`, `jobs`, `denominator_jobs`, `demand_share`, `courses`, `denominator_courses`, `supply_share`, `job_sources_ok`, `job_sources_total` |
 
 `skill_id` is a Whole number in every table that has it. Dates are ISO (`YYYY-MM-DD`); set them as Date.
 
-**5.** Home > **Close & Apply**. Compare the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,012, `fact_course_skill` 7,641, `fact_family_path` 40, `mart_skill_gap` 181, `mart_family_summary` 15, `mart_family_skill_gap` 2,267, `mart_source_family` 101, `mart_source_family_skill` 8,443, `mart_source_country` 252, `mart_source_region` 27, `mart_country_summary` 104, `mart_country_skill_gap` 4,149, `mart_country_coverage` 42, `mart_country_reach` 233, `mart_job_mix` 35, `gate_results` 104, `pipeline_run` 12, `skill_daily` 724.
+**5.** Home > **Close & Apply**. Compare the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,012, `fact_course_skill` 30,562, `fact_family_path` 40, `mart_skill_gap` 724, `mart_family_summary` 15, `mart_family_skill_gap` 2,267, `mart_source_family` 308, `mart_source_family_skill` 8,443, `mart_source_country` 252, `mart_source_region` 79, `mart_country_summary` 104, `mart_country_skill_gap` 4,149, `mart_country_coverage` 126, `mart_country_reach` 233, `mart_job_mix` 104, `gate_results` 104, `pipeline_run` 12, `skill_daily` 724.
 
 **6.** Create the empty `Measures` table (Home > Enter data, column `x`, name `Measures`).
 
