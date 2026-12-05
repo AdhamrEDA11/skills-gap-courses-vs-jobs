@@ -1,27 +1,28 @@
 source,source_kind,region_group,jobs
-arbeitnow,remote_board,Europe,5597
-ashby,company_board,Europe,384
-ashby,company_board,North America,1688
-ashby,company_board,Other / mixed,396
-greenhouse,company_board,Europe,1885
-greenhouse,company_board,North America,5103
-greenhouse,company_board,Other / mixed,2670
-himalayas,remote_board,Europe,473
-himalayas,remote_board,Europe + North America,5
-himalayas,remote_board,North America,1311
-himalayas,remote_board,Other / mixed,1290
-himalayas,remote_board,Worldwide,40
-jobicy,remote_board,Europe,132
-jobicy,remote_board,Europe + North America,15
-jobicy,remote_board,North America,231
-jobicy,remote_board,Other / mixed,102
-lever,company_board,Europe,90
-lever,company_board,North America,83
+arbeitnow,remote_board,Europe,5622
+ashby,company_board,Europe,378
+ashby,company_board,North America,1690
+ashby,company_board,Other / mixed,406
+greenhouse,company_board,Europe,1866
+greenhouse,company_board,North America,5161
+greenhouse,company_board,Other / mixed,2651
+himalayas,remote_board,Europe,527
+himalayas,remote_board,Europe + North America,4
+himalayas,remote_board,North America,1393
+himalayas,remote_board,Other / mixed,1295
+himalayas,remote_board,Worldwide,37
+jobicy,remote_board,Europe,140
+jobicy,remote_board,Europe + North America,12
+jobicy,remote_board,North America,214
+jobicy,remote_board,Other / mixed,86
+jobicy,remote_board,Worldwide,28
+lever,company_board,Europe,97
+lever,company_board,North America,86
 lever,company_board,Other / mixed,31
-remoteok,remote_board,Europe,8
+remoteok,remote_board,Europe,7
 remoteok,remote_board,North America,2
-remoteok,remote_board,Other / mixed,74
-remoteok,remote_board,Worldwide,3
+remoteok,remote_board,Other / mixed,77
+remoteok,remote_board,Worldwide,6
 remotive,remote_board,North America,3
 remotive,remote_board,Other / mixed,5
-remotive,remote_board,Worldwide,5
+remotive,remote_board,Worldwide,6

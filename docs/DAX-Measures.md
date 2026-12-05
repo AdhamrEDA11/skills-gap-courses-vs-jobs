@@ -91,6 +91,11 @@ The model of the private sheet has 24 tables and 22 relationships. Every relatio
 | `dim_country[country_iso2]` | `mart_country_skill_gap[country_iso2]` | One to many | Single |
 | `dim_employment_type[employment_type_std]` | `mart_job_mix[employment_type_std]` | One to many | Single |
 | `dim_work_mode[work_mode]` | `mart_job_mix[work_mode]` | One to many | Single |
+| `dim_source[source]` | `mart_source_family_skill[source]` | One to many | Single |
+| `dim_role_family[role_family]` | `mart_source_family_skill[role_family]` | One to many | Single |
+| `dim_skill[skill_id]` | `mart_source_family_skill[skill_id]` | One to many | Single |
+| `dim_source[source]` | `mart_source_country[source]` | One to many | Single |
+| `dim_country[country_iso2]` | `mart_source_country[country_iso2]` | One to many | Single |
 
 `gate_results` and `pipeline_run` both relate to `dim_source`. `pipeline_run[run_date]` is not related to a date table: no other fact has a date, so a date dimension would filter nothing. `mart_job_mix` relates to its two dimensions. `stg_job`, `fact_job_skill` and `job_country` are job level, not in the private sheet, and not part of this model; the measures that read them are in the folders marked as local-run measures and return blank without them.
 
@@ -148,7 +153,7 @@ Nine columns, and each one is used by a page:
 
 ### 3.1 One total
 
-`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, **21,626** on the 4 Dec 2026 run. Every other total either is this measure or is checked against it: `[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, local runs only) must equal it, and `pipeline/verify_model.py` fails the run when they do not. A card that shows a posting total must use `[Total Jobs]`; no visual sums a column of a skill table to get one.
+`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, **21,830** on the 4 Dec 2026 run. Every other total either is this measure or is checked against it: `[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, local runs only) must equal it, and `pipeline/verify_model.py` fails the run when they do not. A card that shows a posting total must use `[Total Jobs]`; no visual sums a column of a skill table to get one.
 
 ### 3.2 Columns that must never be summed
 
@@ -156,30 +161,30 @@ A posting names several skills, so it sits in several skill rows. The skill tabl
 
 | Column | Sum of its rows | The true total | Why it is wrong to add |
 |---|---|---|---|
-| `mart_skill_gap[jobs]` | 206,295 | 21,626 postings | one posting counts once for every skill it names (9.5 on average) |
-| `mart_family_skill_gap[jobs]` | 206,295 | 21,626 postings | same reason, inside each role family |
-| `mart_country_skill_gap[jobs]` | 175,397 | 18,786 placed postings | same reason, inside each country |
-| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,642 (market table) | 8,007 courses | one course teaches several skills; the table counts it once per skill (7,642 course and skill pairs) |
-| `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 3,914,306 | 21,626 | a constant repeated on every row (181 rows) |
+| `mart_skill_gap[jobs]` | 209,532 | 21,830 postings | one posting counts once for every skill it names (9.6 on average) |
+| `mart_family_skill_gap[jobs]` | 209,532 | 21,830 postings | same reason, inside each role family |
+| `mart_country_skill_gap[jobs]` | 177,122 | 18,885 placed postings | same reason, inside each country |
+| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,641 (market table) | 8,012 courses | one course teaches several skills; the table counts it once per skill (7,641 course and skill pairs) |
+| `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 3,951,230 | 21,830 | a constant repeated on every row (181 rows) |
 | `family_jobs`, `country_jobs` | repeated per skill | the family or country total | a constant repeated on every skill row of that family or country |
-| `mart_country_reach[listed_country_mentions]` | 12,640 | n/a | a posting that lists several countries is counted in each |
+| `mart_country_reach[listed_country_mentions]` | 12,810 | n/a | a posting that lists several countries is counted in each |
 | every `*_share`, `demand_share`, `supply_share`, `gap_index` | n/a | n/a | rates: neither the sum nor the average of rows is a rate of the whole |
 
-The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,007). `fact_course_skill` has 7,642 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,623, the courses that teach at least one tracked skill (`[Courses Teaching a Skill]`).
+The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,012). `fact_course_skill` has 7,641 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,623, the courses that teach at least one tracked skill (`[Courses Teaching a Skill]`).
 
 ### 3.3 Denominators are in the names
 
 | Column or measure | Denominator | Value |
 |---|---|---|
-| `mart_skill_gap[demand_share]`, `[Demand Share]` | all current postings | 21,626 |
-| `mart_country_summary[share_of_all_jobs]`, `[Country Share of All Jobs]` | all current postings | 21,626 |
-| `mart_country_summary[share_of_placed_jobs]`, `[Country Share of Placed Jobs]` | postings placed in one country | 18,786 |
-| `mart_family_summary[share_of_unfiltered_feed]`, `[Family Share of Feed]` | postings from unfiltered feeds | 19,675 |
-| `mart_family_summary[share_of_himalayas_feed]`, `[Family Share of Himalayas Feed]` | the Himalayas unfiltered feed | 1,168 |
+| `mart_skill_gap[demand_share]`, `[Demand Share]` | all current postings | 21,830 |
+| `mart_country_summary[share_of_all_jobs]`, `[Country Share of All Jobs]` | all current postings | 21,830 |
+| `mart_country_summary[share_of_placed_jobs]`, `[Country Share of Placed Jobs]` | postings placed in one country | 18,885 |
+| `mart_family_summary[share_of_unfiltered_feed]`, `[Family Share of Feed]` | postings from unfiltered feeds | 19,772 |
+| `mart_family_summary[share_of_himalayas_feed]`, `[Family Share of Himalayas Feed]` | the Himalayas unfiltered feed | 1,198 |
 | `mart_family_skill_gap[demand_share]`, `[Family Demand Share]` | the family's postings | `[Total Jobs]` in that family |
-| `mart_skill_gap[supply_share]`, `[Supply Share]` | all courses | 8,007 |
+| `mart_skill_gap[supply_share]`, `[Supply Share]` | all courses | 8,012 |
 
-`jobs_all_sources` is the only family column that sums to the total (21,626). `jobs_unfiltered_feed` (19,675) is a subset, kept apart because the keyword sources would otherwise decide which family looks biggest. `[Total Jobs]` is the one canonical total; the other denominators are named and never mixed in one visual.
+`jobs_all_sources` is the only family column that sums to the total (21,830). `jobs_unfiltered_feed` (19,772) is a subset, kept apart because the keyword sources would otherwise decide which family looks biggest. `[Total Jobs]` is the one canonical total; the other denominators are named and never mixed in one visual.
 
 ### 3.4 The gap index and its 0.005 floor
 

@@ -329,7 +329,6 @@ mit_ocw:21035,173
 mit_ocw:21035,58
 mit_ocw:21035,59
 mit_ocw:21036,58
-mit_ocw:21208,172
 mit_ocw:21455,14
 mit_ocw:22370,15
 mit_ocw:22370,16
@@ -4317,6 +4316,7 @@ ms_learn:learn.devrel.azure-virtual-machine-incident-diagnosis,39
 ms_learn:learn.devrel.azure-virtual-machine-platform-maintenance,39
 ms_learn:learn.devrel.azure-virtual-machine-regional-disaster-recovery,39
 ms_learn:learn.devrel.azure-virtual-machine-scale-set-recovery,39
+ms_learn:learn.devrel.azure-virtual-machine-update-strategy,39
 ms_learn:learn.devrel.certificate-autoenrollment,132
 ms_learn:learn.devrel.certificate-autoenrollment,140
 ms_learn:learn.devrel.deploy-configure-internet-information-services,140
@@ -7509,7 +7509,6 @@ ms_learn:learn.wwl.understand-azure-databricks-architecture,27
 ms_learn:learn.wwl.understand-azure-databricks-architecture,39
 ms_learn:learn.wwl.understand-azure-databricks-integrations,27
 ms_learn:learn.wwl.understand-azure-databricks-integrations,39
-ms_learn:learn.wwl.understand-azure-databricks-integrations,9
 ms_learn:learn.wwl.understand-azure-defender-cloud-workload-protection,39
 ms_learn:learn.wwl.understand-basics-microsoft-dev-box,39
 ms_learn:learn.wwl.understand-client-server-communication-postgresql,1

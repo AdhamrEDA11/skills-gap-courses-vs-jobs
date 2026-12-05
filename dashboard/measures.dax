@@ -22,6 +22,11 @@
 //   dim_country[country_iso2] 1-* mart_country_skill_gap[country_iso2]
 //   dim_employment_type[employment_type_std] 1-* mart_job_mix[employment_type_std]
 //   dim_work_mode[work_mode] 1-* mart_job_mix[work_mode]
+//   dim_source[source] 1-* mart_source_family_skill[source]
+//   dim_role_family[role_family] 1-* mart_source_family_skill[role_family]
+//   dim_skill[skill_id] 1-* mart_source_family_skill[skill_id]
+//   dim_source[source] 1-* mart_source_country[source]
+//   dim_country[country_iso2] 1-* mart_source_country[country_iso2]
 // pipeline_run[run_date] has no date table: no other fact has a date.
 // NEVER SUM: mart_skill_gap[jobs, courses], mart_family_skill_gap[jobs, courses], mart_country_skill_gap[jobs, courses],
 //   denominator_jobs, denominator_courses, family_jobs, country_jobs, any *_share or gap_index. Use [Total Jobs] and [Courses].
