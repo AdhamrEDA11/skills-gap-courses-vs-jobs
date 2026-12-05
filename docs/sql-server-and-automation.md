@@ -172,6 +172,11 @@ The `N8N_WEBHOOK_URL` secret and the n8n workflows still exist and are unused by
   committed. On a failure the numbers are left out, because the checkout may still hold the previous day's files.
 - The same script turns them into a title, message, tags and priority and posts one JSON body to `https://ntfy.sh`.
   The titles and text are the ones the n8n Code node produced, so nothing changed for the reader.
+- The step does not take the POST as proof that the message arrived. It requires ntfy's own acknowledgement (a 2xx
+  answer carrying a message `id` and `time`), then reads the topic's cache back (`GET /<topic>/json?poll=1&since=<time-2>`)
+  and requires the same `id` there. A missing or empty `NTFY_TOPIC` fails too, because posting nowhere is the same
+  silence. Exit codes: 0 sent and verified, 1 no topic, 3 send or verification failed. The step carries no
+  `continue-on-error`, so a dead alert turns the workflow red.
 - Messages: `Skills gap: run green` with postings, courses, model checks and sources not ok; `Skills gap: already
   refreshed` for a same-day guard run; `Skills gap: run FAILED` at priority 5 with the run link.
 
@@ -295,8 +300,9 @@ day on which the wake does not fire.
 - The poster step runs with `continue-on-error: true`, so a broken poster passes the run and the old poster stays.
 - `ubuntu-latest` and `mcr.microsoft.com/mssql/server:2022-latest` are moving tags. The second resolved to 16.0.4325.4
   on 3 December.
-- The notification path no longer depends on the n8n Cloud trial. It depends on ntfy.sh being reachable; if it is not,
-  the notify job prints a warning without failing the refresh.
+- The notification path no longer depends on the n8n Cloud trial. It depends on ntfy.sh being reachable, and since 5
+  December a send that does not land fails the notify job instead of printing a warning: a run nobody hears about is the
+  failure the alert exists to prevent.
 - A source that answers 403 stops at once and is stated. A 429 is retried with a capped backoff (four tries per
   request, at most 4 minutes added per source and 15 minutes for the run) and is then stated as `partial:429` if it
   still refuses. Nothing promises a complete pull, and a day that ends short is not re-pulled; the next scheduled run

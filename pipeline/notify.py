@@ -7,10 +7,15 @@ Run as the last job of daily.yml, after the refresh job, whatever its result:
   NTFY_TOPIC=...                          (repository secret; nothing is sent when it is unset)
 
 The numbers come from the exports committed by the run itself. On a failure they are left out, because the checkout
-may still hold the previous day's files. Nothing here can change the data: it reads three CSVs and posts one JSON body. A network failure is
-printed as a warning and never fails the job.
+may still hold the previous day's files. Nothing here can change the data: it reads three CSVs and posts one JSON body.
+
+A run whose alert did not arrive is a run nobody hears about, so this step fails the job when the message does not land.
+Landing means three things, all checked: ntfy answers 2xx, it acknowledges a message with an id and a time, and that id is
+read back from the topic's own cache (GET /<topic>/json?poll=1&since=<time-2>). A missing or empty NTFY_TOPIC fails too,
+because posting nowhere is the same silence. No account, no key: the publish acknowledgement and the public cache are what
+ntfy gives an anonymous topic. Exit 0 sent and verified, 1 no topic, 3 send or verification failed.
 """
-import csv, json, os, sys, urllib.request
+import csv, json, os, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,29 +73,86 @@ def build(body):
             'click': body.get('run_url') or 'https://adhamreda11.github.io/skills-gap-courses-vs-jobs/'}
 
 
+NTFY = 'https://ntfy.sh'
+
+
+class NotifyError(RuntimeError):
+    """The message did not land: no 2xx, no acknowledgement, or not on the topic when read back."""
+
+
+def post(out, opener=None):
+    """Publish one message. Returns (id, time) exactly as ntfy acknowledged it, or raises NotifyError."""
+    opener = opener or urllib.request.urlopen
+    req = urllib.request.Request(NTFY, data=json.dumps(out).encode(),
+                                 headers={'Content-Type': 'application/json', 'User-Agent': 'skills-gap-notify/2.1'})
+    try:
+        with opener(req, timeout=30) as r:
+            status = int(getattr(r, 'status', None) or r.getcode() or 0)
+            raw = r.read().decode('utf-8', 'replace')
+    except urllib.error.HTTPError as e:      # a refusal carries ntfy's own explanation in the body
+        raise NotifyError(f'ntfy answered HTTP {e.code}: {e.read().decode("utf-8", "replace")[:200]}')
+    if not 200 <= status < 300:
+        raise NotifyError(f'ntfy answered HTTP {status}: {raw[:200]}')
+    try:
+        ack = json.loads(raw)
+    except ValueError:
+        raise NotifyError(f'ntfy answered {raw[:120]!r}, which is not the JSON acknowledgement')
+    if ack.get('event') != 'message' or not ack.get('id'):
+        raise NotifyError(f'ntfy did not acknowledge a message: {raw[:200]}')
+    return ack['id'], int(ack.get('time') or time.time())
+
+
+def landed(topic, mid, when, opener=None, tries=3):
+    """Read the topic's own cache back and require the message under the id ntfy gave it. Raises NotifyError otherwise."""
+    opener = opener or urllib.request.urlopen
+    url = f'{NTFY}/{topic}/json?poll=1&since={max(when - 2, 0)}'
+    last = ''
+    for attempt in range(tries):
+        with opener(url, timeout=30) as r:
+            body = r.read().decode('utf-8', 'replace')
+        for line in body.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                m = json.loads(line)
+            except ValueError:
+                continue
+            if m.get('id') == mid:
+                return True
+        last = body[:200]
+        if attempt + 1 < tries:
+            time.sleep(2)
+    raise NotifyError(f'message {mid} is not on the topic after {tries} reads: {last!r}')
+
+
 def main():
     topic = os.environ.get('NTFY_TOPIC', '').strip()
     result = (os.environ.get('REFRESH_RESULT') or 'unknown').strip()
     skipped = (os.environ.get('SKIPPED') or 'false').strip().lower() == 'true'
     if not topic:
-        print('NTFY_TOPIC is not set, so no notification is sent.', flush=True)
-        print('::error::NTFY_TOPIC is not set, so the run result was not sent to ntfy')
+        print('NTFY_TOPIC is empty, so there is nowhere to send the run result.', flush=True)
+        print('::error::NTFY_TOPIC is not set, so the run result was not sent to ntfy and nobody was alerted')
         return 1
-    try:
-        body = {'status': 'success' if result == 'success' else 'failure', 'skipped': skipped,
-                'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result}
-        if result == 'success':
+    body = {'status': 'success' if result == 'success' else 'failure', 'skipped': skipped,
+            'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result}
+    if result == 'success':
+        try:
             body.update(numbers())
-        out = build(body)
-        out['topic'] = topic
-        req = urllib.request.Request('https://ntfy.sh', data=json.dumps(out).encode(),
-                                     headers={'Content-Type': 'application/json', 'User-Agent': 'skills-gap-notify/2.0'})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            print(f'ntfy answered HTTP {r.status}')
+        except Exception as e:   # a malformed export must not cost us the alert: send it without the numbers
+            print(f'::warning::the numbers could not be read ({type(e).__name__}), sending the alert without them')
+    out = build(body)
+    out['topic'] = topic
+    try:
+        mid, when = post(out)
+        print(f'ntfy accepted the message (id {mid})', flush=True)
+        landed(topic, mid, when)
+        print(f'verified on the topic: {mid}')
         print('sent:', json.dumps({k: v for k, v in out.items() if k != 'topic'}))
-    except Exception as e:   # any failure here, including a bad CSV, must not fail the run
-        print(f'notification failed: {type(e).__name__}', flush=True)
-        print('::warning::the run result could not be sent to ntfy')
+    except Exception as e:
+        print(f'notification failed: {type(e).__name__}: {e}', flush=True)
+        print('::error::the run result was not delivered to ntfy, so nobody was alerted')
+        return 3
     return 0
 
 

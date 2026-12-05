@@ -145,7 +145,6 @@ jobs:
         with:
           python-version: "3.12.3"
       - name: Send the run result to the ntfy topic
-        continue-on-error: true
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           REFRESH_RESULT: ${{ needs.refresh.result }}
