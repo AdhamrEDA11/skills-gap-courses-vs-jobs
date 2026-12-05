@@ -1,4 +1,4 @@
-// Model: import data/exports/*.csv from the private sheet (24 tables). stg_job, fact_job_skill and job_country are job-level and not published.
+// Model: import the 27 tabs of the private sheet (26 from data/exports, skill_daily from data/history). stg_job, fact_job_skill and job_country are job-level and not published.
 // Relationships (one side first; every one-side key is unique, checked by verify_model.py):
 //   dim_skill[skill_id] 1-* mart_skill_gap[skill_id]
 //   dim_skill[skill_id] 1-* fact_course_skill[skill_id]
@@ -22,15 +22,18 @@
 //   dim_country[country_iso2] 1-* mart_country_skill_gap[country_iso2]
 //   dim_employment_type[employment_type_std] 1-* mart_job_mix[employment_type_std]
 //   dim_work_mode[work_mode] 1-* mart_job_mix[work_mode]
+//   dim_skill[skill_id] 1-* skill_daily[skill_id]
 //   dim_source[source] 1-* mart_source_family_skill[source]
 //   dim_role_family[role_family] 1-* mart_source_family_skill[role_family]
 //   dim_skill[skill_id] 1-* mart_source_family_skill[skill_id]
 //   dim_source[source] 1-* mart_source_country[source]
 //   dim_country[country_iso2] 1-* mart_source_country[country_iso2]
-// pipeline_run[run_date] has no date table: no other fact has a date.
+//   Date[Date] 1-* skill_daily[run_date]
+// The Date table is a calculated table: dashboard/date-table.dax. Mark it as the date table, then relate Date[Date] to skill_daily[run_date].
+// pipeline_run[run_date] is not related to the date table: one run date, nothing to slice.
 // NEVER SUM: mart_skill_gap[jobs, courses], mart_family_skill_gap[jobs, courses], mart_country_skill_gap[jobs, courses],
 //   denominator_jobs, denominator_courses, family_jobs, country_jobs, any *_share or gap_index. Use [Total Jobs] and [Courses].
-// This file holds the measures that need only the 22 published tables. The job-level ones are in measures-local.dax.
+// This file holds the measures that need only the 25 published tables. The job-level ones are in measures-local.dax.
 // Every measure lives on the table Measures. Generated from pipeline/measures_lib.py.
 
 // ---- 0 Model
@@ -263,6 +266,12 @@ Raw to Clean = DIVIDE([Records Clean], [Records Raw])
 Hours Since Last Pull = DATEDIFF(MAX(pipeline_run[run_date]), NOW(), HOUR)
 // One word on whether to trust the numbers
 Freshness Flag = SWITCH(TRUE(), [Hours Since Last Pull] > 72, "Stale", [Hours Since Last Pull] > 36, "Check", "Fresh")
+// Run dates that are comparable: every job source pulled ok (run_quality = "full")
+Runs Recorded = CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] = "full")
+// Run dates left out of the trend: a job source failed (degraded) or the day predates the quality flag (unknown)
+Runs Not Comparable = CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] <> "full")
+// Day over day move in the selected skill, between two full days only; blank otherwise
+Skill Share Change = VAR Today = CALCULATE(AVERAGE(skill_daily[demand_share]), skill_daily[run_quality] = "full") VAR Before = CALCULATE(AVERAGE(skill_daily[demand_share]), DATEADD('Date'[Date], -1, DAY), skill_daily[run_quality] = "full") RETURN IF(NOT ISBLANK(Today) && NOT ISBLANK(Before), Today - Before)
 // ---- 8 Countries
 // Label for job mix visuals: mart_job_mix holds source kind, employment type and work mode only, so family, country, region and single-source slicers do not change it. Shows a warning when one is applied
 Job Mix Scope = IF(ISCROSSFILTERED(dim_role_family) || ISCROSSFILTERED(dim_country) || ISCROSSFILTERED(dim_source), "Job mix is market-wide: it has no source, country or family column, so those slicers do not apply", BLANK())
@@ -308,7 +317,7 @@ Top Country Share = DIVIDE(MAXX(VALUES(mart_country_summary[country]), [Country 
 Top Five Countries Share = DIVIDE(SUMX(TOPN(5, VALUES(mart_country_summary[country]), [Country Jobs], DESC), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary)))
 // Postings placed in the country, from the reach table
 Single Country Jobs = SUM(mart_country_reach[single_jobs])
-// Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (18,786 of 21,626). Single plus listed (31,426) is NOT a posting count and no total may add them
+// Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (18,885 of 21,830). Single plus listed (31,695) is NOT a posting count and no total may add them
 Listed Country Mentions = SUM(mart_country_reach[listed_country_mentions])
 // Countries named by any posting, alone or in a list
 Countries Reached = COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_country_mentions] > 0))

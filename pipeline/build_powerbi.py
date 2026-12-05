@@ -36,6 +36,9 @@ pr = pd.read_csv(EX / 'pipeline_run.csv')
 gr = pd.read_csv(EX / 'gate_results.csv')
 path = pd.read_csv(EX / 'fact_family_path.csv')
 hist = pd.read_csv(ROOT / 'data' / 'history' / 'skill_daily.csv')
+RUNS_FULL = int(hist.loc[hist.run_quality == 'full', 'run_date'].nunique())   # the same rule as the Runs Recorded measure
+sys.path.insert(0, str(ROOT / 'pipeline')); import headline; HF = headline.figures()
+TOP_HARD = ms[ms.is_soft_skill == 0].sort_values('demand_share', ascending=False).iloc[0]   # the most asked hard skill today, not a name typed once
 cs = pd.read_csv(EX / 'fact_course_skill.csv').merge(
     pd.read_csv(EX / 'dim_skill.csv')[['skill_id', 'family']], on='skill_id', how='left')
 
@@ -51,6 +54,9 @@ UNCOVERED = ms[(ms.jobs >= 30) & (ms.courses == 0)]
 THIN = int(fg.thin_coverage.sum())
 GATES = len(gr)
 GATES_OK = int(gr.passed.sum())
+_codes = sorted({g.split()[0] for g in gr.gate}, key=lambda c: (c[0] != 'G', int(c[1:])))   # computed from gate_results, never typed
+GATE_CODES = f'{_codes[0]} to {[c for c in _codes if c[0] == "G"][-1]} and {", ".join(c for c in _codes if c[0] != "G")}'
+GATE_CHECKS = gr.gate.nunique()
 CLEAN = int(pr.records_clean.sum())
 RAW = int(pr.records_raw.sum())
 SALARY_USD = int(fs.usd_salary_jobs.sum())
@@ -118,12 +124,9 @@ SALARY = [('Software Development', 133625, 151750, 195250),
           ('Sales & business dev.', 90000, 136538, 182419),
           ('Marketing & Content', 88826, 115000, 148625)]
 SENIORITY = [('Entry', 69727), ('Mid', 94050), ('Senior', 141550), ('Director', 172925), ('Executive', 174838)]
-WEEK_LABELS = ['wk of 17 Nov', 'wk of 23 Nov', 'wk of 30 Nov']
-WEEKLY = [('Software', [9, 17, 22]), ('Sales', [1, 2, 13]), ('Data & AI', [1, 6, 11]),
-          ('Marketing', [33, 19, 10])]
-POST_DATES = [('Himalayas', '05 Nov', '03 Dec', 5568), ('Arbeitnow', '26 Nov', '03 Dec', 3657),
-              ('Jobicy', '01 Dec', '02 Dec', 470), ('Remote OK', '27 Nov', '02 Dec', 87),
-              ('Remotive', '02 Nov', '29 Nov', 14)]
+POST_DATES = [('Himalayas', '05 Nov', '03 Dec'), ('Arbeitnow', '26 Nov', '03 Dec'),   # dates only: from the local posting table, 3 Dec 2026
+              ('Jobicy', '01 Dec', '02 Dec'), ('Remote OK', '27 Nov', '02 Dec'),
+              ('Remotive', '02 Nov', '29 Nov')]
 def _postings_by_source():
     """Current postings per source, from mart_source_region, so the bars add up to the KPI."""
     f = EX / 'mart_source_region.csv'
@@ -208,7 +211,7 @@ def p2():
                           [r[1] for r in FAMILY_MIX], 'Family mix inside each source',
                           'every board leans somewhere'))
     s.append(K.table(942, 604, 630, 186, ['Skill', 'Share of family postings'],
-                     [('Python', '46%'), ('SQL', '33%'), ('NLP', '28%'), ('Machine Learning', '23%')],
+                     [(r.skill, pct(r.demand_share, 0)) for r in fg[(fg.role_family == 'Data & AI') & (fg.is_soft_skill == 0)].sort_values('demand_share', ascending=False).head(4).itertuples()],
                      'Data & AI: top skills asked', 'the family the reader selected',
                      widths=[2, 1.1], aligns=['start', 'end'], row_h=22, fs=10.5))
     s.append(K.insight(798, 'What this page says', 'The ranking is real, the board is not neutral',
@@ -220,16 +223,16 @@ def p2():
 # ---------------------------------------------------------------- page 3
 def p3():
     s = kpis(3, 'Skill demand and pay', 'What postings ask for, and what they say they pay', [
-        ('Most asked hard skill', 'Python', pct(ms.loc[ms.skill == 'Python', 'demand_share'].iloc[0]) + ' of postings', K.ACCENT, 'language'),
-        ('Soft skills, share of mentions', '47%', 'Collaboration alone: 4,614 postings', K.PURPLE, 'hidden'),
+        ('Most asked hard skill', TOP_HARD.skill, pct(TOP_HARD.demand_share) + ' of postings', K.ACCENT, 'hard skill'),
+        ('Soft skills, share of mentions', pct(headline.soft_share_of_mentions()), 'Collaboration alone: ' + f"{headline.skill('Collaboration')[0]:,}" + ' postings', K.PURPLE, 'hidden'),
         ('Skills worth ranking', str(RANKED), 'below 30 postings the index is noise', K.TEAL, 'n>=30'),
         ('Postings stating USD pay', pct(SALARY_USD / JOBS), kfmt(SALARY_USD) + ' of ' + kfmt(JOBS), K.AMBER, 'sample'),
-        ('Senior pay against entry', '2.0x', 'median of stated annual USD pay', K.RED, 'spread')])
+        ("Senior pay against entry", f"{dict(SENIORITY)['Senior'] / dict(SENIORITY)['Entry']:.1f}x", 'median stated USD pay · local posting table', K.RED, 'spread')])
 
     hard = HARD[ms.jobs >= 30].nlargest(12, 'demand_share')
     rows = [(r.skill, r.demand_share * 100, r.supply_share * 100) for r in hard.itertuples()]
     s.append(K.bullet(28, 252, 780, 330, rows, 'Demand against supply, top hard skills',
-                      'bar = share of postings, dot = share of courses', maxv=14, lab_w=190))
+                      'bar = share of postings, dot = share of courses', lab_w=190))   # scale from the data: a typed maximum let bars run out of the card
     fams = ['Software Development', 'Sales & Business Development', 'Hardware, Research & Engineering',
             'Data & AI', 'Marketing & Content', 'Operations & Logistics',
             'Customer Support & Success', 'Finance & Accounting']
@@ -242,9 +245,9 @@ def p3():
     s.append(K.heatmap(822, 252, 750, 330, [short(f) for f in fams], SKLAB, mat,
                        'Where each family asks for what', 'mentions per 100 postings in the family'))
     s.append(K.rangebar(28, 594, 780, 196, SALARY, 'Stated pay by role family',
-                        'annual USD, where stated; small groups suppressed'))
+                        'annual USD, where stated · local posting table, 3 Dec 2026, not in the exports'))
     s.append(K.vbar(822, 594, 750, 196, SENIORITY, 'Pay rises with seniority, not with volume',
-                    'median stated annual USD'))
+                    'median stated annual USD · local posting table, 3 Dec 2026, not in the exports'))
     s.append(K.insight(798, 'What this page says', 'The quiet skills are the expensive ones to ignore',
                        'Soft skills lead every demand count while the catalogue teaches them in a handful of courses'))
     s.append(K.footer(SOURCES))
@@ -401,14 +404,14 @@ def p7():
         ('Sources reporting', str(len(pr)), 'eight job feeds, four catalogues', K.ACCENT, 'live'),
         ('Sources in error', str(len(err)), 'reported, never hidden', K.RED, 'flagged'),
         ('Raw to clean', pct(CLEAN / RAW, 0), kfmt(RAW) + ' rows in, ' + kfmt(CLEAN) + ' kept', K.AMBER, 'ratio'),
-        ('Runs recorded', str(hist.run_date.nunique()), 'trends need two before they mean anything', K.PURPLE, 'history')])
-    s.append(K.linechart(28, 252, 900, 310, WEEK_LABELS, WEEKLY,
-                         'Share of Himalayas postings, by family, by week',
-                         'three weeks only: too short to call a trend, long enough to see one forming',
-                         pct=True, ymax=36, right_note='n = 338 · 1,236 · 3,980'))
-    s.append(K.table(942, 252, 630, 310, ['Source', 'Earliest', 'Newest', 'Postings'],
-                     [(n, a, b, kfmt(c)) for n, a, b, c in POST_DATES], 'Posting dates per source',
-                     'feeds list current openings, so older weeks thin out',
+        ('Comparable days', str(RUNS_FULL), f'of {hist.run_date.nunique()} run dates are full days', K.PURPLE, 'run_quality')])
+    days = hist.groupby('run_date').agg(den=('denominator_jobs', 'max'), q=('run_quality', 'first')).reset_index()
+    s.append(K.vbar(28, 252, 900, 310, [(pd.to_datetime(r.run_date).strftime('%d %b') + ' · ' + r.q, int(r.den)) for r in days.itertuples()],
+                    'Postings behind each recorded day, with the day\'s run quality',
+                    'from skill_daily; the denominator moves with the sources that pulled, so only "full" days compare', fs=10.5))
+    s.append(K.table(942, 252, 630, 310, ['Source', 'Earliest', 'Newest', 'Postings, ' + headline.run_label().rsplit(' ',1)[0] + ' run'],
+                     [(n, a, b, f'{ {x[0]: x[1] for x in POSTINGS_BY_SOURCE}.get(n, 0):,}') for n, a, b in POST_DATES], 'Posting dates per source',
+                     'dates: local posting table, 3 Dec 2026, not in exports',
                      widths=[1.6, 1, 1, 1], aligns=['start', 'start', 'start', 'end'], row_h=42, fs=10.5))
     SLAB = {'mit_ocw': 'MIT OCW', 'mitx_online': 'MITx', 'ms_learn': 'MS Learn',
             'freecodecamp': 'freeCodeCamp', 'himalayas': 'Himalayas', 'arbeitnow': 'Arbeitnow',
@@ -419,12 +422,11 @@ def p7():
     s.append(K.vbar(28, 574, 760, 216, rows, 'Rows kept per source, this run',
                     'before gates, after cleaning', fs=9))
     s.append(K.donut(802, 574, 770, 216, [('Passed', GATES_OK, K.TEAL), ('Failed', GATES - GATES_OK, K.RED)],
-                     'Quality gates, this run', 'G1 to G14 and R1, every source',
+                     'Quality gates, this run', GATE_CODES + ', every source',
                      center_top=f'{GATES_OK}', center_bottom='of ' + str(GATES)))
-    s.append(K.t(820, 776, '46 checks: rows loaded · empty titles and URLs · duplicate keys · future dates · salary '
-                 'range · skill hit rate · families · source fields · dictionary · dropped rows', 9, K.FAINT))
+    s.append(K.t(820, 776, f'{GATES} results over {GATE_CHECKS} checks ({GATE_CODES}), one row per check and source or scope, from gate_results', 9, K.FAINT))
     s.append(K.insight(798, 'What this page says', 'Trust the page, then trust the number',
-                       'One source is down and the history is two runs deep, so the trends are a shape, not a forecast'))
+                       f'{hist.run_date.nunique()} run dates are recorded and {RUNS_FULL} are comparable, so no trend is readable yet'))
     s.append(K.footer(SOURCES))
     return frame(s)
 
@@ -512,8 +514,8 @@ FOLDERS = ['0 Model', '1 Market', '2 Families', '3 Demand', '4 Supply', '5 Gap',
 
 
 DATE_TABLE_DAX = '''Date =
-VAR FirstDate = DATE ( YEAR ( MIN ( stg_job[posted_at] ) ), 1, 1 )
-VAR LastDate = DATE ( YEAR ( MAX ( stg_job[posted_at] ) ), 12, 31 )
+VAR FirstDate = DATE ( YEAR ( MIN ( skill_daily[run_date] ) ), 1, 1 )
+VAR LastDate = DATE ( YEAR ( MAX ( skill_daily[run_date] ) ), 12, 31 )
 RETURN
 ADDCOLUMNS (
     CALENDAR ( FirstDate, LastDate ),
@@ -580,7 +582,7 @@ def rules_markdown():
     a('### 3.1 One total')
     a('')
     a(f'`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, '
-      f'**{f(total)}** on the 4 Dec 2026 run. Every other total either is this measure or is checked against it: '
+      f'**{f(total)}** on the ' + headline.run_label() + ' run. Every other total either is this measure or is checked against it: '
       f'`[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every '
       f'market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, '
       f'local runs only) must equal it, and `pipeline/verify_model.py` fails the run when they do not. A card that '
@@ -654,7 +656,7 @@ def rules_markdown():
     a('')
     a('**Course supply and the catalog slicer.** The `courses` and `supply_share` columns in the skill marts count all catalogs and ignore the `dim_catalog` slicer, because a mart is a fixed snapshot. The measures (`[Skill Course Count]`, `[Supply Share]`, `[Courses In Skill Scope]`) respond to it. On a page with a catalog slicer use the measures and never the mart columns. The mart `gap_index` column is also all-catalog, so with a catalog selected use the `[Gap Index]` measure.')
     a('')
-    a('**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (18,786 of 21,626). `single_jobs + listed_country_mentions` (31,426) is not a posting count and no total may add them.')
+    a('**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (' + f"{HF['SINGLE']:,} of {HF['JOBS']:,}" + '). `single_jobs + listed_country_mentions` (' + f"{HF['SINGLE_PLUS_MENTIONS']:,}" + ') is not a posting count and no total may add them.')
     a('')
     a('### 3.5 Column types in the exports')
     a('')
@@ -706,7 +708,7 @@ def dax_markdown():
       'and the document is generated from it, so a measure cannot drift between the file you read and the '
       'model you build.')
     a('')
-    a(f'The main query holds the {n} measures that need only the 22 published tables; {len(LOCAL_MEASURES)} more read job-level tables '
+    a(f'The main query holds the {n} measures that need only the 25 published tables; {len(LOCAL_MEASURES)} more read job-level tables '
       'that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. '
       'Putting them in the main query would make it fail on the missing tables, so they are kept out.')
     a('')
@@ -733,14 +735,15 @@ def dax_markdown():
     a('')
     a('### 2.2 Relationships')
     a('')
-    a('The model of the private sheet has 24 tables and 22 relationships. Every relationship joins a table whose key is unique '
+    a('The model of the private sheet has 27 tables and 28 relationships, plus the calculated `Date` table and its one relationship. Every relationship joins a table whose key is unique '
       '(the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. '
       'The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").')
     a('')
     a('| From (unique key) | To | Cardinality | Cross filter |')
     a('|---|---|---|---|')
     from model_rels import RELS
-    for pa, pk, cb, ck, card in RELS:
+    from model_rels import CALC_RELS
+    for pa, pk, cb, ck, card in RELS + CALC_RELS:
         a(f'| `{pa}[{pk}]` | `{cb}[{ck}]` | {"One to one" if card == "1" else "One to many"} | {"Both" if card == "1" else "Single"} |')
     a('')
     a('`gate_results` and `pipeline_run` both relate to `dim_source`. `pipeline_run[run_date]` is not related to a date table: no other '
@@ -752,7 +755,7 @@ def dax_markdown():
     a('')
     a('One date table serves the whole report. It is a calculated table, so it is rebuilt with the model and '
       'cannot drift from the facts, and it spans whole years: every date from the first of January of the '
-      'earliest posting year to the last of December of the latest. Whole years, no gaps and one row per date '
+      'earliest run year in `skill_daily` to the last of December of the latest. In a local run that loads `stg_job`, take the minimum and maximum over `stg_job[posted_at]` as well. Whole years, no gaps and one row per date '
       'are the conditions Power BI checks before it will treat a table as a date table.')
     a('')
     a('```dax')
@@ -786,9 +789,9 @@ def dax_markdown():
       'marked, the time intelligence functions do not resolve against it and quietly fall back to the hidden '
       'auto date tables that Power BI adds per column.')
     a('')
-    a('**Relate it.** `Date[Date]` one-to-many to `stg_job[posted_at]` and to `skill_daily[run_date]`, single '
-      'direction. Both columns arrive from the warehouse as text, so set their type to Date when you import '
-      'them; a text date cannot be the many side of a date relationship.')
+    a('**Relate it.** `Date[Date]` one-to-many to `skill_daily[run_date]`, single direction (and, in a local run that loads `stg_job`, to '
+      '`stg_job[posted_at]` as well). The column must be typed Date: a text date cannot be the many side of a date relationship. '
+      'The sheet tab holds real dates, so no conversion is needed.')
     a('')
     a('**Sort the names.** Two settings, both in Column tools, Sort by column: `Month Name` sorts by `Month`, '
       'and `Day Name` sorts by `Day of Week`. Without them a chart puts April first and Friday first. '
@@ -960,13 +963,16 @@ def dax_markdown():
 def write_measure_files():
     (DOCS_DIR / 'DAX-Measures.md').write_text(dax_markdown(), encoding='utf-8')
     from model_rels import RELS
-    lines = ['// Model: import data/exports/*.csv from the private sheet (24 tables). stg_job, fact_job_skill and job_country are job-level and not published.',
+    lines = ['// Model: import the 27 tabs of the private sheet (26 from data/exports, skill_daily from data/history). stg_job, fact_job_skill and job_country are job-level and not published.',
              '// Relationships (one side first; every one-side key is unique, checked by verify_model.py):']
-    lines += [f'//   {a}[{ak}] {"1-1" if c == "1" else "1-*"} {b_}[{bk}]' for a, ak, b_, bk, c in RELS]
-    lines += ['// pipeline_run[run_date] has no date table: no other fact has a date.',
+    from model_rels import CALC_RELS
+    lines += [f'//   {a}[{ak}] {"1-1" if c == "1" else "1-*"} {b_}[{bk}]' for a, ak, b_, bk, c in RELS + CALC_RELS]
+    lines += ['// The Date table is a calculated table: dashboard/date-table.dax. Mark it as the date table, then relate Date[Date] to skill_daily[run_date].']
+    (ROOT / 'dashboard' / 'date-table.dax').write_text('// Calculated table. New table, paste, then Table tools > Mark as date table > Date.\n' + DATE_TABLE_DAX + '\n', encoding='utf-8')
+    lines += ['// pipeline_run[run_date] is not related to the date table: one run date, nothing to slice.',
              '// NEVER SUM: mart_skill_gap[jobs, courses], mart_family_skill_gap[jobs, courses], mart_country_skill_gap[jobs, courses],',
              '//   denominator_jobs, denominator_courses, family_jobs, country_jobs, any *_share or gap_index. Use [Total Jobs] and [Courses].',
-             '// This file holds the measures that need only the 22 published tables. The job-level ones are in measures-local.dax.',
+             '// This file holds the measures that need only the 25 published tables. The job-level ones are in measures-local.dax.',
              '// Every measure lives on the table Measures. Generated from pipeline/measures_lib.py.',
              '']
     def body(ms):
@@ -978,7 +984,7 @@ def write_measure_files():
         return out
     lines[2:2] = []
     (ROOT / 'dashboard' / 'measures.dax').write_text('\n'.join(lines + body(CORE)) + '\n', encoding='utf-8')
-    local = ['// LOCAL-RUN MEASURES. These read stg_job, fact_job_skill, skill_daily or the Date table, none of which is in the private sheet.',
+    local = ['// LOCAL-RUN MEASURES. These read stg_job or fact_job_skill (or measures built on them), which are not in the private sheet.',
              '// Add them only after loading those tables from a local run of pipeline/run.py. Run measures.dax first: these use [Total Jobs] and the core measures.',
              '// Job Rows must equal Total Jobs; the difference is the check that the two sources agree.', ''] + body(LOCAL_MEASURES)
     (ROOT / 'dashboard' / 'measures-local.dax').write_text('\n'.join(local) + '\n', encoding='utf-8')

@@ -1,0 +1,142 @@
+"""Daily history files: data/history/skill_daily.csv (one row per skill per run) and data/history/run_daily.csv (one row per source per run).
+
+Kept separate from the notebooks so the rules can be tested without a warehouse. Rules:
+  * history is keyed by skill_id (permanent, from reference/skill_dictionary.csv) and also carries the skill name;
+  * every day carries run_quality: 'full' when every job source pulled ok, 'degraded' when one did not, 'unknown' for days
+    written before this column existed. A trend is only comparable between 'full' days (the denominators differ 2x otherwise);
+  * a rerun on the same date replaces that date; every other date is kept untouched.
+"""
+import csv, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HISTORY = ROOT / 'data' / 'history' / 'skill_daily.csv'
+RUN_HISTORY = ROOT / 'data' / 'history' / 'run_daily.csv'
+DICTIONARY = ROOT / 'reference' / 'skill_dictionary.csv'
+SKILL_COLS = ['run_date', 'skill_id', 'skill', 'jobs', 'denominator_jobs', 'demand_share', 'courses', 'denominator_courses',
+              'supply_share', 'run_quality', 'job_sources_ok', 'job_sources_total']
+LEGACY_COLS = ['run_date', 'skill', 'jobs', 'denominator_jobs', 'demand_share', 'courses', 'denominator_courses', 'supply_share']
+RUN_COLS = ['run_date', 'source', 'kind', 'status', 'requests', 'records_raw', 'records_clean', 'below_floor']
+FLOOR = 0.60     # a source whose clean rows fall under 60% of its own recent median is degraded, even if its status says ok
+FLOOR_DAYS = 7
+FLOOR_MIN_DAYS = 3
+JUMP = 0.30      # a day-over-day change of the job denominator above this is reported
+
+
+def run_date(env=None):
+    """The one run date of a run: RUN_DATE when run.py set it, else today in UTC (never the machine's local date)."""
+    import os
+    return (env if env is not None else os.environ).get('RUN_DATE') or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+
+
+def dictionary_ids(path=DICTIONARY):
+    with open(path, newline='', encoding='utf-8') as f:
+        return {r['skill']: int(r['skill_id']) for r in csv.DictReader(f)}
+
+
+def read_skill_history(path=HISTORY, ids=None):
+    """Read the history in the current layout. Legacy 8-column rows get skill_id from the dictionary and run_quality 'unknown'."""
+    ids = ids if ids is not None else dictionary_ids()
+    out = []
+    if not Path(path).exists():
+        return out
+    with open(path, newline='', encoding='utf-8') as f:
+        for r in csv.DictReader(f):
+            if not r.get('run_date'):
+                continue
+            if 'skill_id' not in r:
+                r = dict(r, skill_id=str(ids.get(r['skill'], '')), run_quality='unknown', job_sources_ok='', job_sources_total='')
+            out.append({c: r.get(c, '') or '' for c in SKILL_COLS})
+    return out
+
+
+def append_skill_day(run, new, quality, ok, total, path=HISTORY, ids=None):
+    """new: iterable of (skill, jobs, denominator_jobs, demand_share, courses, denominator_courses, supply_share), skill_id order.
+    Returns (days_kept, rows_written). Replaces rows of `run`, keeps every other date as it was."""
+    ids = ids if ids is not None else dictionary_ids()
+    old = [r for r in read_skill_history(path, ids) if r['run_date'] != run]
+    add = [dict(zip(SKILL_COLS, [run, ids[s[0]], *s, quality, ok, total])) for s in new]
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path(str(path) + '.tmp')
+    with open(tmp, 'w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, SKILL_COLS, lineterminator='\n'); w.writeheader(); w.writerows(old + add)
+    tmp.replace(path)
+    return len({r['run_date'] for r in old}), len(add)
+
+
+def floor_flags(rows, run, path=RUN_HISTORY, ratio=FLOOR, days=FLOOR_DAYS, min_days=FLOOR_MIN_DAYS):
+    """Sources whose records_clean today is under `ratio` of the median of their last `days` earlier runs that had rows.
+    rows: (source, kind, status, requests, records_raw, records_clean). Needs `min_days` earlier days, else nothing is flagged."""
+    import statistics
+    prev = {}
+    if Path(path).exists():
+        with open(path, newline='', encoding='utf-8') as f:
+            for r in csv.DictReader(f):
+                if r['run_date'] < run and int(r['records_clean'] or 0) > 0:
+                    prev.setdefault(r['source'], {})[r['run_date']] = int(r['records_clean'])
+    out = []
+    for r in rows:
+        hist = [prev[r[0]][d] for d in sorted(prev.get(r[0], {}))[-days:]]
+        if len(hist) >= min_days and (r[5] or 0) < ratio * statistics.median(hist):
+            out.append(r[0])
+    return out
+
+
+def append_run_day(run, rows, path=RUN_HISTORY, flagged=()):
+    """rows: (source, kind, status, requests, records_raw, records_clean). One block per run date, reruns replace it."""
+    old = []
+    if Path(path).exists():
+        with open(path, newline='', encoding='utf-8') as f:
+            old = [r for r in csv.DictReader(f) if r['run_date'] != run]
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with open(path, 'w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, RUN_COLS, lineterminator='\n'); w.writeheader(); w.writerows(old)
+        w.writerows(dict(zip(RUN_COLS, [run, *r, 1 if r[0] in flagged else 0])) for r in rows)
+
+
+def quality_of(source_rows, flagged=()):
+    """source_rows: (source, kind, status, requests, records_raw). Returns (quality, ok, total) over the job sources.
+    A job source is ok when its status is 'ok', it made requests, returned records, and is not below its floor (see floor_flags)."""
+    jobs = [r for r in source_rows if r[1] != 'course']
+    ok = sum(1 for r in jobs if r[0] not in flagged and (r[2] or '').strip() and all(x.strip() == 'ok' for x in r[2].split(',')) and (r[3] or 0) > 0 and (r[4] or 0) > 0)
+    return ('full' if jobs and ok == len(jobs) else 'degraded'), ok, len(jobs)
+
+
+def check(path=HISTORY, ids=None):
+    """Return (failures, warnings). Failures stop the run before anything is committed."""
+    ids = ids if ids is not None else dictionary_ids()
+    rows = read_skill_history(path, ids)
+    fail, warn = [], []
+    if len(set(ids.values())) != len(ids):
+        fail.append('dictionary skill_id is not unique')
+    seen = {}
+    for r in rows:
+        k = (r['run_date'], r['skill_id'] or r['skill'])
+        if k in seen:
+            fail.append(f'duplicate history row {k}')
+        seen[k] = 1
+        if not r['skill_id']:
+            warn.append(f"{r['run_date']} {r['skill']}: skill no longer in the dictionary (kept, no skill_id)")
+        elif r['skill'] in ids and int(r['skill_id']) != ids[r['skill']]:
+            fail.append(f"skill {r['skill']} has skill_id {r['skill_id']} in history on {r['run_date']} but {ids[r['skill']]} in the dictionary: ids were reassigned")
+    by_id = {}
+    for r in rows:
+        by_id.setdefault(r['skill_id'], set()).add(r['skill'])
+    for i, names in by_id.items():
+        if i and len(names) > 1:
+            warn.append(f'skill_id {i} was renamed: {sorted(names)}')
+    den = {}
+    for r in rows:
+        den[r['run_date']] = int(r['denominator_jobs'] or 0)
+    days = sorted(den)
+    for a, b in zip(days, days[1:]):
+        if den[a] and abs(den[b] / den[a] - 1) > JUMP:
+            warn.append(f'job denominator {den[a]} on {a} -> {den[b]} on {b} ({100*(den[b]/den[a]-1):+.0f}%): shares are not comparable across these days')
+    return fail, warn
+
+
+if __name__ == '__main__':
+    f, w = check()
+    for x in w: print('WARN', x)
+    for x in f: print('FAIL', x)
+    raise SystemExit(1 if f else 0)

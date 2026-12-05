@@ -1,4 +1,4 @@
-// LOCAL-RUN MEASURES. These read stg_job, fact_job_skill, skill_daily or the Date table, none of which is in the private sheet.
+// LOCAL-RUN MEASURES. These read stg_job or fact_job_skill (or measures built on them), which are not in the private sheet.
 // Add them only after loading those tables from a local run of pipeline/run.py. Run measures.dax first: these use [Total Jobs] and the core measures.
 // Job Rows must equal Total Jobs; the difference is the check that the two sources agree.
 
@@ -31,10 +31,6 @@ Senior to Entry = DIVIDE(CALCULATE([Salary Mid USD], stg_job[seniority] = "Senio
 // ---- 7 Health
 // Postings on the date axis, for trends
 Postings by Date = [Job Rows]
-// Daily snapshots behind the trend lines
-Runs Recorded = DISTINCTCOUNT(skill_daily[run_date])
-// Day over day move in the selected skill
-Skill Share Change = AVERAGE(skill_daily[demand_share]) - CALCULATE(AVERAGE(skill_daily[demand_share]), DATEADD('Date'[Date], -1, DAY))
 // Average postings on a day with any
 Postings per Day = DIVIDE([Job Rows], DISTINCTCOUNT(stg_job[posted_at]))
 // ---- 9 Time

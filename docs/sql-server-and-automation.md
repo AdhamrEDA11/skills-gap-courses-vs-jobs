@@ -46,7 +46,7 @@ published. Nothing about that changed.
 ```yaml
     services:
       mssql:
-        image: mcr.microsoft.com/mssql/server:2022-latest
+        image: mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04
         env:
           ACCEPT_EULA: "Y"
           MSSQL_PID: Developer

@@ -5,7 +5,7 @@
 
 The columns come from reference/model_contract.json, the same file pipeline/model_guard.py checks the published exports
 against, so a column cannot drift from the model. The relationships follow pipeline/model_rels.py. The picture draws the
-core tables; docs/DAX-Measures.md section 2 holds the full 24-table list.
+core tables; docs/DAX-Measures.md section 2 holds the full 25-table list.
 """
 import html
 import json
@@ -72,8 +72,6 @@ HAND_COLS = {
                 'is_data_job', 'in_unfiltered_feed', 'is_duplicate', 'is_active', 'source_name', 'source_url',
                 'collected_at'],
     'fact_job_skill': ['job_key', 'skill_id'],
-    'skill_daily': ['run_date', 'skill', 'jobs', 'denominator_jobs', 'demand_share', 'courses', 'denominator_courses',
-                    'supply_share'],
 }
 MARK = {  # PK and FK badges, the only per-column facts the contract does not hold
     'Date': {'Date': 'PK'},
@@ -85,7 +83,7 @@ MARK = {  # PK and FK badges, the only per-column facts the contract does not ho
     'stg_course': {'course_key': 'PK', 'source': 'FK'},
     'fact_job_skill': {'job_key': 'FK', 'skill_id': 'FK'},
     'fact_course_skill': {'course_key': 'FK', 'skill_id': 'FK'},
-    'skill_daily': {'run_date': 'FK'},
+    'skill_daily': {'run_date': 'FK', 'skill_id': 'FK'},
     'mart_skill_gap': {'skill_id': 'PK'},
 }
 META = {
@@ -98,7 +96,7 @@ META = {
     'stg_course': ('fact', 'one row per catalogue item', {'source', 'course_key'}),
     'fact_job_skill': ('fact', 'posting x skill', {'job_key', 'skill_id'}),
     'fact_course_skill': ('fact', 'course x skill', {'course_key', 'skill_id'}),
-    'skill_daily': ('fact', 'one row per skill per run', {'run_date'}),
+    'skill_daily': ('fact', 'one row per skill per run', {'run_date', 'skill_id'}),
     'mart_skill_gap': ('mart', 'aggregated mart, one row per skill', set()),
     'mart_family_skill_gap': ('mart', 'aggregated mart, one row per family x skill', set()),
     'mart_family_summary': ('mart', 'aggregated mart, one row per family', set()),
@@ -116,10 +114,10 @@ def columns(t):
 TABLES = {t: (role, grain, columns(t), keys) for t, (role, grain, keys) in META.items()}
 
 POS = {
-    'Date': (90, 210), 'dim_source': (90, 500), 'dim_catalog': (90, 740), 'skill_daily': (90, 950),
-    'gate_results': (90, 1210), 'pipeline_run': (90, 1430),
+    'dim_source': (90, 300), 'dim_catalog': (90, 540), 'gate_results': (90, 800), 'pipeline_run': (90, 1020),
+    'Date': (1030, 200), 'skill_daily': (1950, 1290),
     'stg_job': (560, 210), 'stg_course': (560, 900),
-    'fact_job_skill': (1030, 430), 'fact_course_skill': (1030, 1150), 'fact_family_path': (1030, 1350),
+    'fact_job_skill': (1030, 500), 'fact_course_skill': (1030, 1150), 'fact_family_path': (1030, 1350),
     'dim_skill': (1500, 560), 'dim_role_family': (1500, 1150),
     'mart_skill_gap': (1950, 300), 'mart_family_skill_gap': (1950, 620), 'mart_family_summary': (1950, 960),
 }
@@ -129,8 +127,8 @@ W, H = 2380, 1800
 # lr: source right edge -> target left edge   rl: source left edge -> target right edge
 # ll: both left edges, routed in the page margin, `lane` px to the left of the boxes
 RELS = [
-    ('lr', 'Date', 'Date', 'stg_job', 'posted_at', 88),
-    ('ll', 'Date', 'Date', 'skill_daily', 'run_date', 46),
+    ('rl', 'Date', 'Date', 'stg_job', 'posted_at', 60),
+    ('lr', 'Date', 'Date', 'skill_daily', 'run_date', 40),
     ('lr', 'dim_source', 'source', 'stg_job', 'source', 60),
     ('ll', 'dim_source', 'source', 'gate_results', 'source', 28),
     ('lr', 'dim_catalog', 'source', 'stg_course', 'source', 40),
@@ -139,6 +137,7 @@ RELS = [
     ('lr', 'stg_course', 'course_key', 'fact_family_path', 'course_key', 26),
     ('rl', 'dim_skill', 'skill_id', 'fact_job_skill', 'skill_id', 60),
     ('rl', 'dim_skill', 'skill_id', 'fact_course_skill', 'skill_id', 110),
+    ('lr', 'dim_skill', 'skill_id', 'skill_daily', 'skill_id', 70),
     ('lr', 'dim_skill', 'skill_id', 'mart_skill_gap', 'skill_id', 40),
     ('lr', 'dim_skill', 'skill_id', 'mart_family_skill_gap', 'skill_id', 15),
     ('lr', 'dim_role_family', 'role_family', 'mart_family_skill_gap', 'role_family', 30),
@@ -262,7 +261,7 @@ def build():
          rect(0, 0, W, H, fill=WHITE)]
     s.append(text(90, 80, 'Skills Gap: courses vs jobs', size=34, fill=NAVY, weight='bold'))
     s.append(text(90, 114, f'Power BI data model  ·  {len(TABLES)} tables  ·  {len(RELS)} relationships  ·  the fact '
-                           'core and the marts it feeds; the full 24-table list is in docs/DAX-Measures.md',
+                           'core and the marts it feeds; the full 25-table list is in docs/DAX-Measures.md',
                   size=14.5, fill=MUTE))
     s.append(line(90, 136, W - 90, 136, stroke=LINE, sw=1.4))
     s.append(legend(90, 160))

@@ -1,6 +1,6 @@
 # Slicer map: which slicer reaches which numbers
 
-Checked against the 22 relationships in `pipeline/model_rels.py` and the 4 Dec 2026 exports. The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
+Checked against the 28 relationships (and the Date table's one) in `pipeline/model_rels.py` and the 4 Dec 2026 exports (the two Job source rows for `mart_source_family_skill` and `mart_source_country` use the 5 Dec 2026 exports, the first run that published them). The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
 
 ## Fixed
 
@@ -12,12 +12,21 @@ Checked against the 22 relationships in `pipeline/model_rels.py` and the 4 Dec 2
 | Job source | Total Jobs, source mix, region, coverage | `dim_source` filters `mart_source_family`, `mart_source_region`, `mart_country_coverage` | All three sum to 21,626 |
 | Country, region group | Country totals, reach, country skill numbers | `dim_country_region` to `dim_country` to the country marts | Country skill numbers cover the 30 countries with 30 or more placed postings (175,397 skill mentions) |
 
+## History (the 25th table)
+
+| Slicer | Reaches | How | Evidence |
+|---|---|---|---|
+| Skill | `skill_daily` (the trend by run date) | `dim_skill[skill_id]` to `skill_daily[skill_id]` | 543 rows = 3 run dates x 181 skills; skill_id and skill name agree with `dim_skill` on every row (guard, group "Daily history") |
+| Date | `skill_daily` | calculated `Date[Date]` to `skill_daily[run_date]` | not run in Power BI; the guard checks that every run_date is a real date and that no day is missing in the range |
+
+Trend measures use only days whose `run_quality` is `full` (every job source pulled ok): a day with a failed source has a different job denominator, so its shares are not comparable. `Runs Recorded` counts the full days, `Runs Not Comparable` the rest, and `Skill Share Change` is blank unless both the day and the day before are full. Today the three run dates are all `unknown` (they predate the flag), so the trend measures are blank until a full day is recorded. `skill_daily` is the only table that keeps more than the latest run. The other 24 tabs are overwritten each day. No other slicer reaches it (declared in `reference/model_contract.json`).
+
 ## Not filterable, with the reason (the visual goes blank and Scope Note says why, it never stays silently unchanged)
 
 | Slicer | Visual | Why |
 |---|---|---|
-| Job source | Skill counts, demand share, gap index | No source x skill table is published. Needs `fact_job_skill`, which is unpublished (posting-level). The SQL is written (`sql/marts/50_mart_source_family_skill.sql`) and wired into notebook 05, but the posting-level data is not in the repo (git-ignored), so the CSV does not exist until the warehouse is re-run. The measures still read the published tables only. |
-| Job source | Country numbers | No source x country table. Same: `sql/marts/51_mart_source_country.sql` is written and wired in, data pending the warehouse run. The published `mart_country_coverage` has source but no country. |
+| Job source | Skill counts, demand share, gap index | The table now exists: `mart_source_family_skill` (source x family x skill, 8,443 rows in the 5 Dec 2026 export, 8 job sources). Summed over source it equals `mart_family_skill_gap[jobs]` for every one of the 2,267 family and skill pairs. The relationships from `dim_source`, `dim_role_family` and `dim_skill` are in the model, but no measure reads the table yet, so the source slicer still changes nothing on the skill visuals. |
+| Job source | Country numbers | The table now exists: `mart_source_country` (source x country, 252 rows in the 5 Dec 2026 export, 8 job sources, 104 countries). Its jobs sum to 18,885, the same as `mart_country_summary[jobs]`. The relationships from `dim_source` and `dim_country` are in the model, but no measure reads the table yet, so the source slicer still changes nothing on the country visuals. |
 | Role family | Country numbers | No family x country table. A family x country x skill table would be large and thin (many cells under 30 postings). Not planned. |
 | Role family and country together | Skill numbers | Same: blank, with Scope Note. |
 | Role family | Salary, feed counts by source | `usd_salary_jobs` and the feed counts exist per family only, not per source. |

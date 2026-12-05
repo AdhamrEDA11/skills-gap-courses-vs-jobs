@@ -1,7 +1,7 @@
 {
  "comment": "Declared contract for pipeline/model_guard.py. The relationships and the unrelated tables come from pipeline/model_rels.py (the single source of truth); the types of columns that export_types.py names come from export_types.py. This file holds only what neither declares: file locations, column lists and types of the other columns, and the declared exceptions.",
- "expected_tables": 26,
- "expected_relationships": 27,
+ "expected_tables": 27,
+ "expected_relationships": 28,
  "tables": {
   "dim_catalog": {
    "file": "data/exports/dim_catalog.csv",
@@ -265,6 +265,23 @@
     "status": "text"
    }
   },
+  "skill_daily": {
+   "file": "data/history/skill_daily.csv",
+   "columns": {
+    "run_date": "date",
+    "skill_id": "int",
+    "skill": "text",
+    "jobs": "int",
+    "denominator_jobs": "int",
+    "demand_share": "float",
+    "courses": "int",
+    "denominator_courses": "int",
+    "supply_share": "float",
+    "run_quality": "text",
+    "job_sources_ok": "int",
+    "job_sources_total": "int"
+   }
+  },
   "stg_course": {
    "file": "data/exports/stg_course.csv",
    "columns": {
@@ -318,7 +335,7 @@
   "dim_country.country_iso2 -> mart_country_skill_gap.country_iso2": "the skill gap covers only countries with 30+ postings",
   "dim_source.source -> mart_source_family_skill.source": "dim_source also lists the 4 course catalogues, which post no jobs",
   "dim_source.source -> mart_source_country.source": "dim_source also lists the 4 course catalogues, which post no jobs",
-  "dim_country.country_iso2 -> mart_source_country.country_iso2": "dim_country is the full country lookup (235 countries); only the 92 countries that have placed postings (the countries in mart_country_summary) can have a row",
+  "dim_country.country_iso2 -> mart_source_country.country_iso2": "dim_country is the full country lookup (235 countries); only countries with placed postings can have a row (104 of them in the 5 Dec 2026 export)",
   "dim_skill.skill_id -> mart_source_family_skill.skill_id": "a skill no current posting names has no row (mart_skill_gap shows skill 7 with 0 postings)"
  },
  "allow_blank_many": {
@@ -339,7 +356,8 @@
     "mart_source_country",
     "mart_source_family",
     "mart_source_family_skill",
-    "mart_source_region"
+    "mart_source_region",
+    "skill_daily"
    ],
    "reason": "the catalogue slicer filters courses only; job marts have no course catalogue"
   },
@@ -356,6 +374,7 @@
     "mart_source_family",
     "mart_source_family_skill",
     "mart_source_region",
+    "skill_daily",
     "stg_course"
    ],
    "reason": "the country slicer reaches the three country marts and mart_source_country only; family, source-by-family, source and mix marts carry no country"
@@ -373,6 +392,7 @@
     "mart_source_family",
     "mart_source_family_skill",
     "mart_source_region",
+    "skill_daily",
     "stg_course"
    ],
    "reason": "country region reaches the country marts and mart_source_country (through dim_country) only; the other source marts use the separate source region"
@@ -393,6 +413,7 @@
     "mart_source_family",
     "mart_source_family_skill",
     "mart_source_region",
+    "skill_daily",
     "stg_course"
    ],
    "reason": "employment type exists only in mart_job_mix"
@@ -409,6 +430,7 @@
     "mart_skill_gap",
     "mart_source_country",
     "mart_source_region",
+    "skill_daily",
     "stg_course"
    ],
    "reason": "role family does not reach the skill mart, the country marts (including mart_source_country), the source region mart or job_mix (no family column there)"
@@ -440,6 +462,7 @@
     "mart_family_summary",
     "mart_job_mix",
     "mart_skill_gap",
+    "skill_daily",
     "stg_course"
    ],
    "reason": "source reaches the source and coverage marts and gate_results; the course side is filtered by dim_catalog and job_mix has no source column"
@@ -460,6 +483,7 @@
     "mart_source_country",
     "mart_source_family",
     "mart_source_family_skill",
+    "skill_daily",
     "stg_course"
    ],
    "reason": "source region exists only in mart_source_region"
@@ -480,6 +504,7 @@
     "mart_source_family",
     "mart_source_family_skill",
     "mart_source_region",
+    "skill_daily",
     "stg_course"
    ],
    "reason": "work mode exists only in mart_job_mix"

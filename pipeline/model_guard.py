@@ -9,7 +9,7 @@ cannot see, because it reads the exported CSV files against the declared contrac
                and the gap index recomputes from its inputs.
   C. Slicers   every slicer dimension reaches at least one mart through a declared relationship, so none is a silent no-op.
 
-The model itself is not described here. The 22 relationships and the unrelated tables come from pipeline/model_rels.py (the
+The model itself is not described here. The relationships (23 between the 25 sheet tables, and the Date table's one) and the unrelated tables come from pipeline/model_rels.py (the
 list the diagram and the measure document read), the column types that pipeline/export_types.py names come from there, and
 reference/model_contract.json holds only the rest: file locations, column lists, and the declared exceptions.
 
@@ -239,6 +239,34 @@ def run(root=ROOT, expect_jobs=None):
                 n_bad += 1
         chk(G, f'{t}: demand_share, supply_share and gap_index recompute from jobs, courses and the 0.5% floor', n_bad == 0,
             f'{len(data[t]):,} rows, {n_bad} differ, largest gap_index difference {worst:.4f}')
+
+    G = 'Daily history'
+    sd = data['skill_daily']
+    days = sorted({r['run_date'] for r in sd})
+    per = defaultdict(int)
+    for r in sd:
+        per[(r['run_date'], r['skill_id'])] += 1
+    chk(G, 'skill_daily has one row per skill per run date', max(per.values()) == 1, f'{len(sd):,} rows, {len(days)} run dates {days[0]} to {days[-1]}, {sum(v > 1 for v in per.values())} repeated (date, skill)')
+    n_sk = len(data['dim_skill'])
+    short = [d for d in days if sum(1 for r in sd if r['run_date'] == d) != n_sk]
+    chk(G, 'every run date lists every skill in dim_skill', not short, f'{n_sk} skills; dates with another count: {short}')
+    idn = {r['skill_id']: r['skill'] for r in data['dim_skill']}
+    wrong = sum(1 for r in sd if idn.get(r['skill_id']) != r['skill'])
+    chk(G, 'skill_daily.skill_id and skill name agree with dim_skill on every row', wrong == 0, f'{len(sd):,} rows, {wrong} disagree')
+    last = {r['skill_id']: r for r in sd if r['run_date'] == days[-1]}
+    ms = {r['skill_id']: r for r in data['mart_skill_gap']}
+    diff = [k for k in ms if k not in last or any(last[k][a] != ms[k][b] for a, b in (('jobs', 'jobs'), ('denominator_jobs', 'denominator_jobs'), ('courses', 'courses'), ('denominator_courses', 'denominator_courses'), ('demand_share', 'demand_share'), ('supply_share', 'supply_share')))]
+    chk(G, 'the latest run date in skill_daily equals mart_skill_gap, skill by skill', not diff, f'latest {days[-1]}, {len(ms)} skills, {len(diff)} differ {diff[:3]}')
+    qs = {r['run_quality'] for r in sd}
+    odd = sorted(qs - {'full', 'degraded', 'unknown'})
+    bad_q = [d for d in days if len({r['run_quality'] for r in sd if r['run_date'] == d}) != 1]
+    chk(G, 'run_quality is one of full, degraded, unknown, and one value per run date (trend measures use only "full")', not odd and not bad_q,
+        'per date: ' + ', '.join(f"{d} {next(r['run_quality'] for r in sd if r['run_date'] == d)}" for d in days) + (f'; unexpected {odd}' if odd else '') + (f'; mixed on {bad_q}' if bad_q else ''))
+    runs = sorted({r['run_date'] for r in data['pipeline_run']})
+    chk(G, 'the latest skill_daily run date is the run date of pipeline_run', runs == [days[-1]], f'pipeline_run {runs}, skill_daily latest {days[-1]}')
+    import datetime as _dt
+    gaps = [(a, b) for a, b in zip(days, days[1:]) if (_dt.date.fromisoformat(b) - _dt.date.fromisoformat(a)).days > 1]
+    chk(G, 'run dates have no missing day inside the range (a gap shows as a flat stretch on a date axis)', not gaps, 'no gap' if not gaps else f'gaps: {gaps}')
 
     # ---- C. slicers: one per dimension of the model; it filters only what a chain of relationships reaches from the dimension
     G = 'Slicers'

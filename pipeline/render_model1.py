@@ -1,11 +1,13 @@
 """Renders the page 1 data model diagram to docs/assets/powerbi/new/model-page1.png. python pipeline/render_model1.py"""
 import subprocess
 from pathlib import Path
+import sys; sys.path.insert(0, str(Path(__file__).resolve().parent)); import headline
 OUT = Path(__file__).resolve().parents[1] / 'docs' / 'assets' / 'powerbi' / 'new'; OUT.mkdir(parents=True, exist_ok=True)
 RH, HH, W = 26, 40, 330
 BLUE, NAVY, TEAL, GREY = '#0B57D0', '#0A2A55', '#12A38F', '#6A7C9C'
 cards = {}  # name -> dict
 def card(name, x, y, rows, kind, rowsn, w=W, note=None):
+    rowsn = headline.row_label(name, rowsn)   # row counts come from the exports
     cards[name] = dict(x=x, y=y, rows=rows, kind=kind, n=rowsn, w=w, note=note)
 def rowy(name, key):
     c = cards[name]; i = [r[0] for r in c['rows']].index(key)
@@ -29,7 +31,7 @@ card('dim_skill', 60, 730, [('skill_id', PK), ('skill', ''), ('family', ''), ('i
 card('mart_country_summary', 620, 150, [('country_iso2', FK), ('country', ''), ('jobs', ''), ('named_jobs', ''), ('place_jobs', ''), ('share_of_placed_jobs', ''), ('share_of_all_jobs', '')], 'mart', '92 rows · mart')
 card('mart_country_coverage', 620, 400, [('source', FK), ('country_method', ''), ('unresolved_reason', ''), ('jobs', '')], 'mart', '42 rows · mart')
 card('mart_source_region', 620, 570, [('source', FK), ('source_kind', ''), ('region_group', ''), ('jobs', '')], 'mart', '26 rows · mart')
-card('stg_course', 620, 740, [('course_key', PK), ('source', FK), ('title', ''), ('provider', ''), ('source_name', ''), ('is_free', ''), ('price_usd', ''), ('+ 14 more columns', '')], 'mart', '8,007 rows · catalogue')
+card('stg_course', 620, 740, [('course_key', PK), ('source', FK), ('title', ''), ('provider', ''), ('source_name', ''), ('is_free', ''), ('price_usd', ''), ('+ 14 more columns', '')], 'mart', 'N rows · catalogue')
 card('mart_skill_gap', 1050, 190, [('skill_id', ''), ('skill', ''), ('is_soft_skill', ''), ('jobs', ''), ('courses', ''), ('demand_share', ''), ('supply_share', ''), ('gap_index', ''), ('+ 3 more columns', '')], 'mart', '181 rows · mart', w=380)
 card('mart_family_summary', 1050, 510, [('role_family', ''), ('jobs_all_sources', ''), ('jobs_unfiltered_feed', ''), ('usd_salary_jobs', ''), ('+ 3 more columns', '')], 'mart', '15 rows · mart', w=380)
 card('gate_results', 1470, 190, [('run_date', ''), ('gate', ''), ('scope', ''), ('passed', ''), ('detail', '')], 'mart', '80 rows · quality', w=380)

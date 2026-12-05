@@ -1,0 +1,16 @@
+// Calculated table. New table, paste, then Table tools > Mark as date table > Date.
+Date =
+VAR FirstDate = DATE ( YEAR ( MIN ( skill_daily[run_date] ) ), 1, 1 )
+VAR LastDate = DATE ( YEAR ( MAX ( skill_daily[run_date] ) ), 12, 31 )
+RETURN
+ADDCOLUMNS (
+    CALENDAR ( FirstDate, LastDate ),
+    "Year", YEAR ( [Date] ),
+    "Quarter", QUARTER ( [Date] ),
+    "Month", MONTH ( [Date] ),
+    "Month Name", FORMAT ( [Date], "MMMM" ),
+    "Month Year", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+    "Day Name", FORMAT ( [Date], "dddd" ),
+    "Day of Week", WEEKDAY ( [Date], 2 ),
+    "Is Weekend", WEEKDAY ( [Date], 2 ) > 5
+)

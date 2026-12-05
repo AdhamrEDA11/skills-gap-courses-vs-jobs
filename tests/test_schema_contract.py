@@ -1,0 +1,92 @@
+"""Tests for pipeline/schema_contract.py and its use in notebook 02 and 04. No warehouse needed. Run: python tests/test_schema_contract.py"""
+import sys, json, sqlite3, re, datetime, html
+from html.parser import HTMLParser
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'pipeline'))
+import schema_contract as SC
+
+
+def cell(nb, needle):
+    for c in json.load(open(ROOT / 'notebooks' / nb))['cells']:
+        s = ''.join(c['source'])
+        if c['cell_type'] == 'code' and needle in s:
+            return s
+    raise AssertionError(needle)
+
+
+def test_missing_field_skips_the_record_not_the_run():
+    st = {}
+    page = SC.screen('himalayas', {'jobs': [{'guid': 'a', 'title': 'x'}, {'title': 'no guid'}]}, st)
+    assert [r['guid'] for r in page['jobs']] == ['a'] and st['himalayas']['dropped'] == 1
+
+
+def test_renamed_field_is_named_as_drift():
+    st = {}
+    for _ in range(3):
+        SC.screen('jobicy', {'jobs': [{'id': i, 'jobTitle': 't', 'link': 'u'} for i in range(10)]}, st)   # 'url' renamed to 'link'
+    assert SC.drift(st) == {'jobicy': 'url'}
+
+
+def test_one_bad_record_in_many_is_not_drift():
+    st = {}
+    SC.screen('remotive', {'jobs': [{'id': i, 'title': 't', 'url': 'u'} for i in range(99)] + [{'id': 100}]}, st)
+    assert SC.drift(st) == {}
+
+
+def test_record_list_gone_is_drift_but_an_empty_last_page_is_not():
+    st = {}
+    SC.screen('arbeitnow', {'results': [1]}, st)
+    assert SC.drift(st) == {'arbeitnow': 'record list missing'}
+    st = {}
+    SC.screen('arbeitnow', {'data': []}, st)
+    assert SC.drift(st) == {}
+
+
+def test_remoteok_keeps_its_legal_notice_and_lever_is_a_bare_list():
+    out = SC.screen('remoteok', [{'legal': 'x'}, {'id': 1, 'position': 'p', 'url': 'u'}, {'id': 2}])
+    assert len(out) == 2 and out[0] == {'legal': 'x'}
+    assert SC.screen('lever', [{'id': '1', 'text': 't', 'hostedUrl': 'u'}, {'id': '2'}]) == [{'id': '1', 'text': 't', 'hostedUrl': 'u'}]
+
+
+def test_notebook_02_reader_screens_every_page():
+    """Run notebook 02's real L() on a scratch raw store with a drifted page."""
+    class T(HTMLParser): pass
+    raw = sqlite3.connect(':memory:'); raw.execute('create table raw(source,page_key,body)')
+    raw.execute('insert into raw values(?,?,?)', ('himalayas', 'p1', json.dumps({'jobs': [{'guid': 'a', 'title': 't'}, {'title': 'x'}]})))
+    g = dict(raw=raw, json=json, SC=SC, STATS={}, re=re, datetime=datetime, html=html, HTMLParser=HTMLParser, __import__=__import__)
+    src = cell('02_clean_load.ipynb', 'def L(src):')
+    exec(src.split('def iso')[0].split('def L(src):')[1].join(['def L(src):', '']), g)
+    pages = list(g['L']('himalayas'))
+    assert [r['guid'] for r in pages[0]['jobs']] == ['a'] and g['STATS']['himalayas']['dropped'] == 1
+
+
+def test_every_json_load_of_raw_in_notebook_02_goes_through_screen():
+    s = cell('02_clean_load.ipynb', "addj('greenhouse'")
+    for src in ('remotive', 'greenhouse', 'lever', 'ashby'):
+        i = s.index(f"where source='{src}'"); j = s.index('json.loads(b)', i)
+        assert s[j - 40:j].rstrip().endswith(f"SC.screen('{src}',"), src
+
+
+def test_gate_exempts_only_a_drifted_source():
+    s = cell('04_quality_gates.ipynb', 'def gate(g,scope,ok,det=')
+    assert "status like 'schema drift:%'" in s and 'scope in DRIFT' in s
+    g = {}; inserted = []
+    class W:
+        def execute(self, q, a=()):
+            if q.startswith('insert'): inserted.append(a)
+            return [('jobicy',)]
+    g.update(w=W(), RUN='2026-12-04', SRC_IDS={'jobicy', 'remotive'})
+    lines = s.split('\n'); i = next(k for k, l in enumerate(lines) if l.startswith('DRIFT='))
+    j = next(k for k, l in enumerate(lines) if 'insert into gate_results' in l)
+    exec('\n'.join(lines[i:j + 1]), g)
+    g['gate']('G1', 'jobicy', False, 'x'); g['gate']('G1', 'remotive', False, 'y')
+    assert inserted[0][3] == 1 and inserted[0][4].startswith('EXEMPT') and inserted[1][3] == 0
+
+
+if __name__ == '__main__':
+    n = 0
+    for k, v in sorted(globals().items()):
+        if k.startswith('test_'):
+            v(); n += 1; print('ok', k)
+    print(n, 'tests passed')

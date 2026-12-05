@@ -20,9 +20,9 @@
 
 One list of measures, written once and used three times: this document, the paste-ready `dashboard/measures.dax`, and the query in section 4. The list lives in `pipeline/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
 
-The main query holds the 156 measures that need only the 22 published tables; 24 more read job-level tables that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
+The main query holds the 159 measures that need only the 25 published tables; 22 more read job-level tables that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
 
-There are 156 measures in the main query, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
+There are 159 measures in the main query, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
 
 No measure contains a literal figure except `[Gap Floor]`, the one stated parameter. Every other number comes from a column, from a threshold that the page states, or from another measure. That is what keeps the report honest when the pipeline reruns: nothing in the model is a number someone typed once.
 
@@ -65,7 +65,7 @@ The library reads these tables. Load them first, with the query name in the midd
 
 ### 2.2 Relationships
 
-The model of the private sheet has 24 tables and 22 relationships. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
+The model of the private sheet has 27 tables and 28 relationships, plus the calculated `Date` table and its one relationship. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
 
 | From (unique key) | To | Cardinality | Cross filter |
 |---|---|---|---|
@@ -91,22 +91,24 @@ The model of the private sheet has 24 tables and 22 relationships. Every relatio
 | `dim_country[country_iso2]` | `mart_country_skill_gap[country_iso2]` | One to many | Single |
 | `dim_employment_type[employment_type_std]` | `mart_job_mix[employment_type_std]` | One to many | Single |
 | `dim_work_mode[work_mode]` | `mart_job_mix[work_mode]` | One to many | Single |
+| `dim_skill[skill_id]` | `skill_daily[skill_id]` | One to many | Single |
 | `dim_source[source]` | `mart_source_family_skill[source]` | One to many | Single |
 | `dim_role_family[role_family]` | `mart_source_family_skill[role_family]` | One to many | Single |
 | `dim_skill[skill_id]` | `mart_source_family_skill[skill_id]` | One to many | Single |
 | `dim_source[source]` | `mart_source_country[source]` | One to many | Single |
 | `dim_country[country_iso2]` | `mart_source_country[country_iso2]` | One to many | Single |
+| `Date[Date]` | `skill_daily[run_date]` | One to many | Single |
 
 `gate_results` and `pipeline_run` both relate to `dim_source`. `pipeline_run[run_date]` is not related to a date table: no other fact has a date, so a date dimension would filter nothing. `mart_job_mix` relates to its two dimensions. `stg_job`, `fact_job_skill` and `job_country` are job level, not in the private sheet, and not part of this model; the measures that read them are in the folders marked as local-run measures and return blank without them.
 
 ### 2.3 The date table
 
-One date table serves the whole report. It is a calculated table, so it is rebuilt with the model and cannot drift from the facts, and it spans whole years: every date from the first of January of the earliest posting year to the last of December of the latest. Whole years, no gaps and one row per date are the conditions Power BI checks before it will treat a table as a date table.
+One date table serves the whole report. It is a calculated table, so it is rebuilt with the model and cannot drift from the facts, and it spans whole years: every date from the first of January of the earliest run year in `skill_daily` to the last of December of the latest. In a local run that loads `stg_job`, take the minimum and maximum over `stg_job[posted_at]` as well. Whole years, no gaps and one row per date are the conditions Power BI checks before it will treat a table as a date table.
 
 ```dax
 Date =
-VAR FirstDate = DATE ( YEAR ( MIN ( stg_job[posted_at] ) ), 1, 1 )
-VAR LastDate = DATE ( YEAR ( MAX ( stg_job[posted_at] ) ), 12, 31 )
+VAR FirstDate = DATE ( YEAR ( MIN ( skill_daily[run_date] ) ), 1, 1 )
+VAR LastDate = DATE ( YEAR ( MAX ( skill_daily[run_date] ) ), 12, 31 )
 RETURN
 ADDCOLUMNS (
     CALENDAR ( FirstDate, LastDate ),
@@ -141,7 +143,7 @@ Nine columns, and each one is used by a page:
 
 **Mark it.** Select the table, then Table tools, Mark as date table, and choose `Date`. Until it is marked, the time intelligence functions do not resolve against it and quietly fall back to the hidden auto date tables that Power BI adds per column.
 
-**Relate it.** `Date[Date]` one-to-many to `stg_job[posted_at]` and to `skill_daily[run_date]`, single direction. Both columns arrive from the warehouse as text, so set their type to Date when you import them; a text date cannot be the many side of a date relationship.
+**Relate it.** `Date[Date]` one-to-many to `skill_daily[run_date]`, single direction (and, in a local run that loads `stg_job`, to `stg_job[posted_at]` as well). The column must be typed Date: a text date cannot be the many side of a date relationship. The sheet tab holds real dates, so no conversion is needed.
 
 **Sort the names.** Two settings, both in Column tools, Sort by column: `Month Name` sorts by `Month`, and `Day Name` sorts by `Day of Week`. Without them a chart puts April first and Friday first. `Month Year` needs no setting: it is a date, so it sorts itself.
 
@@ -153,7 +155,7 @@ Nine columns, and each one is used by a page:
 
 ### 3.1 One total
 
-`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, **21,830** on the 4 Dec 2026 run. Every other total either is this measure or is checked against it: `[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, local runs only) must equal it, and `pipeline/verify_model.py` fails the run when they do not. A card that shows a posting total must use `[Total Jobs]`; no visual sums a column of a skill table to get one.
+`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, **21,830** on the 5 Dec 2026 run. Every other total either is this measure or is checked against it: `[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, local runs only) must equal it, and `pipeline/verify_model.py` fails the run when they do not. A card that shows a posting total must use `[Total Jobs]`; no visual sums a column of a skill table to get one.
 
 ### 3.2 Columns that must never be summed
 
@@ -206,7 +208,7 @@ A family or country page never averages the skill-level index. The three tables 
 
 **Course supply and the catalog slicer.** The `courses` and `supply_share` columns in the skill marts count all catalogs and ignore the `dim_catalog` slicer, because a mart is a fixed snapshot. The measures (`[Skill Course Count]`, `[Supply Share]`, `[Courses In Skill Scope]`) respond to it. On a page with a catalog slicer use the measures and never the mart columns. The mart `gap_index` column is also all-catalog, so with a catalog selected use the `[Gap Index]` measure.
 
-**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (18,786 of 21,626). `single_jobs + listed_country_mentions` (31,426) is not a posting count and no total may add them.
+**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (18,885 of 21,830). `single_jobs + listed_country_mentions` (31,695) is not a posting count and no total may add them.
 
 ### 3.5 Column types in the exports
 
@@ -572,6 +574,15 @@ DEFINE
     // 7 Health · One word on whether to trust the numbers
     MEASURE 'Measures'[Freshness Flag] =
         SWITCH(TRUE(), [Hours Since Last Pull] > 72, "Stale", [Hours Since Last Pull] > 36, "Check", "Fresh")
+    // 7 Health · Run dates that are comparable: every job source pulled ok (run_quality = "full")
+    MEASURE 'Measures'[Runs Recorded] =
+        CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] = "full")
+    // 7 Health · Run dates left out of the trend: a job source failed (degraded) or the day predates the quality flag (unknown)
+    MEASURE 'Measures'[Runs Not Comparable] =
+        CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] <> "full")
+    // 7 Health · Day over day move in the selected skill, between two full days only; blank otherwise
+    MEASURE 'Measures'[Skill Share Change] =
+        VAR Today = CALCULATE(AVERAGE(skill_daily[demand_share]), skill_daily[run_quality] = "full") VAR Before = CALCULATE(AVERAGE(skill_daily[demand_share]), DATEADD('Date'[Date], -1, DAY), skill_daily[run_quality] = "full") RETURN IF(NOT ISBLANK(Today) && NOT ISBLANK(Before), Today - Before)
     // 8 Countries · Every current posting, placed or not, from the coverage table. Equals Market Jobs (gate and model check)
     MEASURE 'Measures'[Coverage Jobs] =
         SUM(mart_country_coverage[jobs])
@@ -635,7 +646,7 @@ DEFINE
     // 8 Countries · Postings placed in the country, from the reach table
     MEASURE 'Measures'[Single Country Jobs] =
         SUM(mart_country_reach[single_jobs])
-    // 8 Countries · Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (18,786 of 21,626). Single plus listed (31,426) is NOT a posting count and no total may add them
+    // 8 Countries · Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (18,885 of 21,830). Single plus listed (31,695) is NOT a posting count and no total may add them
     MEASURE 'Measures'[Listed Country Mentions] =
         SUM(mart_country_reach[listed_country_mentions])
     // 8 Countries · Countries named by any posting, alone or in a list
@@ -758,14 +769,15 @@ ROW(
     "Gates Run", [Gates Run], "Sources Reporting", [Sources Reporting], "Sources In Error",
     [Sources In Error], "Sources Partial", [Sources Partial], "Records Clean", [Records Clean],
     "Records Raw", [Records Raw], "Raw to Clean", [Raw to Clean], "Hours Since Last Pull",
-    [Hours Since Last Pull], "Freshness Flag", [Freshness Flag], "Coverage Jobs",
-    [Coverage Jobs], "Placed Jobs", [Placed Jobs], "Unplaced Jobs", [Unplaced Jobs],
-    "Several Countries Jobs", [Several Countries Jobs], "Not Placeable Jobs",
-    [Not Placeable Jobs], "Several Countries Share", [Several Countries Share],
-    "Not Placeable Share", [Not Placeable Share], "Unrecognised Location Jobs",
-    [Unrecognised Location Jobs], "Placed Share", [Placed Share], "Unplaced Share",
-    [Unplaced Share], "Countries Placed", [Countries Placed], "Country Jobs", [Country Jobs],
-    "Country Share of Placed Jobs", [Country Share of Placed Jobs],
+    [Hours Since Last Pull], "Freshness Flag", [Freshness Flag], "Runs Recorded",
+    [Runs Recorded], "Runs Not Comparable", [Runs Not Comparable], "Skill Share Change",
+    [Skill Share Change], "Coverage Jobs", [Coverage Jobs], "Placed Jobs", [Placed Jobs],
+    "Unplaced Jobs", [Unplaced Jobs], "Several Countries Jobs", [Several Countries Jobs],
+    "Not Placeable Jobs", [Not Placeable Jobs], "Several Countries Share",
+    [Several Countries Share], "Not Placeable Share", [Not Placeable Share],
+    "Unrecognised Location Jobs", [Unrecognised Location Jobs], "Placed Share", [Placed Share],
+    "Unplaced Share", [Unplaced Share], "Countries Placed", [Countries Placed], "Country Jobs",
+    [Country Jobs], "Country Share of Placed Jobs", [Country Share of Placed Jobs],
     "Country Share of All Jobs", [Country Share of All Jobs], "Named Country Jobs",
     [Named Country Jobs], "Place Country Jobs", [Place Country Jobs], "Named Country Share",
     [Named Country Share], "Top Country", [Top Country], "Top Country Share",
@@ -931,6 +943,9 @@ DATATABLE(
             { "Raw to Clean", "7 Health", "0.0%", "How much of what arrived survived cleaning" },
             { "Hours Since Last Pull", "7 Health", "#,##0 "h"", "Age of the newest pull" },
             { "Freshness Flag", "7 Health", "", "One word on whether to trust the numbers" },
+            { "Runs Recorded", "7 Health", "#,##0", "Run dates that are comparable: every job source pulled ok (run_quality = "full")" },
+            { "Runs Not Comparable", "7 Health", "#,##0", "Run dates left out of the trend: a job source failed (degraded) or the day predates the quality flag (unknown)" },
+            { "Skill Share Change", "7 Health", "+0.0%;-0.0%;0.0%", "Day over day move in the selected skill, between two full days only; blank otherwise" },
             { "Coverage Jobs", "8 Countries", "#,##0", "Every current posting, placed or not, from the coverage table. Equals Market Jobs (gate and model check)" },
             { "Placed Jobs", "8 Countries", "#,##0", "Postings that resolve to exactly one country" },
             { "Unplaced Jobs", "8 Countries", "#,##0", "Postings no single country could be read from" },
@@ -952,7 +967,7 @@ DATATABLE(
             { "Top Country Share", "8 Countries", "0.0%", "Share of placed postings the top country holds" },
             { "Top Five Countries Share", "8 Countries", "0.0%", "Share of placed postings the five largest countries hold" },
             { "Single Country Jobs", "8 Countries", "#,##0", "Postings placed in the country, from the reach table" },
-            { "Listed Country Mentions", "8 Countries", "#,##0", "Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (18,786 of 21,626). Single plus listed (31,426) is NOT a posting count and no total may add them" },
+            { "Listed Country Mentions", "8 Countries", "#,##0", "Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (18,885 of 21,830). Single plus listed (31,695) is NOT a posting count and no total may add them" },
             { "Countries Reached", "8 Countries", "#,##0", "Countries named by any posting, alone or in a list" },
             { "Countries Listed Only", "8 Countries", "#,##0", "Countries that appear only inside multi-country postings" },
             { "Listed to Single Ratio", "8 Countries", "0.00", "Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two)" },
@@ -1154,8 +1169,9 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Raw to Clean` | `0.0%` | How much of what arrived survived cleaning |
 | `Hours Since Last Pull` | `#,##0 "h"` | Age of the newest pull |
 | `Freshness Flag` | `text` | One word on whether to trust the numbers |
-| `Runs Recorded` (local run) | `#,##0` | Daily snapshots behind the trend lines |
-| `Skill Share Change` (local run) | `+0.0%;-0.0%;0.0%` | Day over day move in the selected skill |
+| `Runs Recorded` | `#,##0` | Run dates that are comparable: every job source pulled ok (run_quality = "full") |
+| `Runs Not Comparable` | `#,##0` | Run dates left out of the trend: a job source failed (degraded) or the day predates the quality flag (unknown) |
+| `Skill Share Change` | `+0.0%;-0.0%;0.0%` | Day over day move in the selected skill, between two full days only; blank otherwise |
 | `Postings per Day` (local run) | `#,##0` | Average postings on a day with any |
 
 ### 8 Countries
@@ -1184,7 +1200,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Top Country Share` | `0.0%` | Share of placed postings the top country holds |
 | `Top Five Countries Share` | `0.0%` | Share of placed postings the five largest countries hold |
 | `Single Country Jobs` | `#,##0` | Postings placed in the country, from the reach table |
-| `Listed Country Mentions` | `#,##0` | Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (18,786 of 21,626). Single plus listed (31,426) is NOT a posting count and no total may add them |
+| `Listed Country Mentions` | `#,##0` | Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (18,885 of 21,830). Single plus listed (31,695) is NOT a posting count and no total may add them |
 | `Countries Reached` | `#,##0` | Countries named by any posting, alone or in a list |
 | `Countries Listed Only` | `#,##0` | Countries that appear only inside multi-country postings |
 | `Listed to Single Ratio` | `0.00` | Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two) |

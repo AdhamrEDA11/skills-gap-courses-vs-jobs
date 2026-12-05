@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   refresh:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       skipped: ${{ steps.pipeline.outputs.skipped }}
     timeout-minutes: 150
@@ -29,7 +29,7 @@ jobs:
       MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_SA_PASSWORD }}
     services:
       mssql:   # the warehouse: SQL Server Developer edition, a throwaway container that lives for this job
-        image: mcr.microsoft.com/mssql/server:2022-latest
+        image: mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04
         env:
           ACCEPT_EULA: "Y"
           MSSQL_PID: Developer
@@ -62,9 +62,42 @@ jobs:
         run: python pipeline/run.py 1 6
       - name: Tests
         if: steps.pipeline.outputs.skipped != 'true'
-        run: python tests/test_pipeline.py
-      - name: Document PDFs (from the markdown, needs pango for weasyprint)
+        run: |
+          python tests/test_pipeline.py
+          for t in test_history test_schema_contract test_pins test_headline test_model_guard; do python tests/$t.py; done
+      - name: Keep a second copy of the day's data (workflow artifact, 90 days)
         if: steps.pipeline.outputs.skipped != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-data-${{ github.run_id }}
+          path: |
+            data/history
+            data/exports
+            !data/exports/stg_job.csv
+            !data/exports/fact_job_skill.csv
+            !data/exports/fact_daily_snapshot.csv
+          retention-days: 90
+      - name: Commit the data first (history and exports), with retries
+        if: steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "daily-refresh"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/exports data/history
+          # job-level files must never be committed (job API terms)
+          if git diff --cached --name-only | grep -E 'data/exports/(stg_job|fact_job_skill|fact_daily_snapshot)\.csv|data/(raw|warehouse)\.db'; then echo "job-level file staged, refusing to commit"; exit 1; fi
+          if git diff --cached --quiet; then echo "no data changes"; exit 0; fi
+          git commit -m "Daily data $(date -u +%F)"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            echo "push attempt $i failed, retrying"; git rebase --abort 2>/dev/null || true; sleep $((i*15))
+          done
+          echo "data commit could not be pushed after 5 attempts; the artifact holds today's data"; exit 1
+      - name: Which weekday is the run (UTC)
+        id: day
+        run: echo "monday=$([ "$(date -u +%u)" = 1 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+      - name: Document PDFs (from the markdown, needs pango for weasyprint), weekly on Monday or on manual run
+        id: docs
+        if: steps.pipeline.outputs.skipped != 'true' && (github.event_name == 'workflow_dispatch' || steps.day.outputs.monday == '1')
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libgdk-pixbuf-2.0-0 fonts-dejavu-core
@@ -72,19 +105,22 @@ jobs:
           python pipeline/build_master.py
           python pipeline/build_powerbi.py
       - name: Poster (figures read from this run's exports; Chrome is preinstalled on the runner)
-        if: steps.pipeline.outputs.skipped != 'true'
+        if: steps.docs.outcome == 'success'
         continue-on-error: true
         run: python pipeline/build_poster.py
-      - name: Commit refreshed site, notebooks, exports and history
+      - name: Commit the site and notebooks every day, docs and poster when they were rebuilt (best effort, after the data)
         if: steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+        continue-on-error: true
         run: |
-          git config user.name "daily-refresh"
-          git config user.email "actions@users.noreply.github.com"
-          git add site notebooks docs poster dashboard data/exports data/history
-          git add -u   # every tracked file the run rewrote, so the rebase below cannot fail on unstaged changes
-          # job-level files must never be committed (job API terms)
-          if git diff --cached --name-only | grep -E 'data/exports/(stg_job|fact_job_skill|fact_daily_snapshot)\.csv|data/(raw|warehouse)\.db'; then echo "job-level file staged, refusing to commit"; exit 1; fi
-          if git diff --cached --quiet; then echo "no changes"; else git commit -m "Daily refresh $(date -u +%F)"; git pull --rebase origin main; git push; fi
+          git add site notebooks dashboard
+          if [ "${{ steps.docs.outcome }}" = "success" ]; then git add docs poster; fi
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Daily site $(date -u +%F)"
+          for i in 1 2 3; do
+            git pull --rebase --autostash -X theirs origin main && git push origin HEAD:main && exit 0
+            git rebase --abort 2>/dev/null || true; sleep $((i*15))
+          done
+          exit 1
   deploy:
     needs: refresh
     if: needs.refresh.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
@@ -97,7 +133,7 @@ jobs:
   notify:
     needs: [refresh]
     if: always() && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

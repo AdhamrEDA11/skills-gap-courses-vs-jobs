@@ -6,7 +6,7 @@ Not tested in Power BI yet: the DAX below is written against the published table
 
 ## 1. Model before you start
 
-Load the published tables from `data/exports` and create the 22 relationships listed in the model section of `DAX-Measures` (the same list as `pipeline/model_rels.py` and the model diagram). Every one is one-to-many, single direction. `pipeline_run` is a stand-alone run log with no relationship. This page needs these tables only: `dim_source`, `dim_country`, `stg_course`, `mart_country_summary`, `mart_country_coverage`, `mart_skill_gap`, `mart_source_region`, `mart_family_summary`, `pipeline_run`, `gate_results`, plus the dimensions they relate to: `dim_catalog` (course sources, for `stg_course`), `dim_country_region` (3 values, for `dim_country`) and `dim_source_region` (5 values, for `mart_source_region`).
+Load the published tables from `data/exports` and create the 28 relationships listed in the model section of `DAX-Measures` (the same list as `pipeline/model_rels.py` and the model diagram). Every one is one-to-many, single direction. `pipeline_run` is a stand-alone run log with no relationship. This page needs these tables only: `dim_source`, `dim_country`, `stg_course`, `mart_country_summary`, `mart_country_coverage`, `mart_skill_gap`, `mart_source_region`, `mart_family_summary`, `pipeline_run`, `gate_results`, plus the dimensions they relate to: `dim_catalog` (course sources, for `stg_course`), `dim_country_region` (3 values, for `dim_country`) and `dim_source_region` (5 values, for `mart_source_region`).
 
 Add three small tables (Modeling, New table):
 

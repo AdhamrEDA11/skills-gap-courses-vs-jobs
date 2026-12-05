@@ -1,16 +1,16 @@
 # Load the data into Power BI Desktop
 
-The model has 24 tables and 22 relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all 24 from the published CSV exports in `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns and types; the types and relationships below are identical for either source.
+The model has 27 tables and 28 relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all 27 from the published CSV exports in `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns and types; the types and relationships below are identical for either source.
 
-**Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored) and `skill_daily`. The 156 core measures need only the 24 tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
+**Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored). The 159 core measures need only the 27 tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
 
 ## Steps
 
-**1.** Put the 24 CSV files in one folder (or use the Google Sheet tabs, or `Power-BI-GitHub-Load.md`). Power BI stores the path, so do not move the folder later.
+**1.** Put the 27 CSV files in one folder (or use the Google Sheet tabs, or `Power-BI-GitHub-Load.md`). Power BI stores the path, so do not move the folder later.
 
 **2.** Power BI Desktop, blank report, Home > **Get data** > **Text/CSV** > pick a file > **Transform Data** (not Load). Keep File Origin 65001 UTF-8, Delimiter Comma, Data Type Detection **Based on entire dataset**.
 
-**3.** Repeat for every file. Name each query exactly as the file without `.csv`: `dim_source`, `dim_catalog`, `dim_skill`, `dim_role_family`, `dim_country_region`, `dim_source_region`, `dim_country`, `dim_employment_type`, `dim_work_mode`, `stg_course`, `fact_course_skill`, `fact_family_path`, `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_source_family`, `mart_source_region`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, `mart_job_mix`, `gate_results`, `pipeline_run`.
+**3.** Repeat for every file. Name each query exactly as the file without `.csv`: `dim_source`, `dim_catalog`, `dim_skill`, `dim_role_family`, `dim_country_region`, `dim_source_region`, `dim_country`, `dim_employment_type`, `dim_work_mode`, `stg_course`, `fact_course_skill`, `fact_family_path`, `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_source_family`, `mart_source_family_skill`, `mart_source_country`, `mart_source_region`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, `mart_job_mix`, `gate_results`, `pipeline_run`, `skill_daily`.
 
 **4.** Set types in Power Query by column name, not position. Everything not listed stays Text (including every key: `source`, `source_id`, `course_key`, `country_iso2`, `role_family`, `region_group`, `employment_type_std`, `work_mode`). Whole number, decimal or date as follows; blanks stay blank (null):
 
@@ -27,6 +27,8 @@ The model has 24 tables and 22 relationships (diagram: `docs/assets/powerbi/new/
 | `mart_family_summary` | `jobs_all_sources`, `jobs_unfiltered_feed`, `share_of_unfiltered_feed`, `jobs_himalayas_feed`, `share_of_himalayas_feed`, `usd_salary_jobs` |
 | `mart_family_skill_gap` | `skill_id`, `is_soft_skill`, `jobs`, `family_jobs`, `demand_share`, `courses`, `supply_share`, `gap_index`, `thin_coverage` |
 | `mart_source_family` | `jobs` |
+| `mart_source_family_skill` | `skill_id`, `jobs` |
+| `mart_source_country` | `jobs` |
 | `mart_source_region` | `jobs` |
 | `mart_country_summary` | `jobs`, `named_jobs`, `place_jobs`, `share_of_placed_jobs`, `share_of_all_jobs` |
 | `mart_country_skill_gap` | `skill_id`, `is_soft_skill`, `jobs`, `country_jobs`, `demand_share`, `courses`, `supply_share`, `gap_index`, `thin_coverage` |
@@ -35,10 +37,11 @@ The model has 24 tables and 22 relationships (diagram: `docs/assets/powerbi/new/
 | `mart_job_mix` | `jobs` |
 | `gate_results` | `run_date`, `passed` |
 | `pipeline_run` | `run_date`, `requests`, `records_raw`, `records_clean` |
+| `skill_daily` | `run_date`, `skill_id`, `jobs`, `denominator_jobs`, `demand_share`, `courses`, `denominator_courses`, `supply_share`, `job_sources_ok`, `job_sources_total` |
 
 `skill_id` is a Whole number in every table that has it. Dates are ISO (`YYYY-MM-DD`); set them as Date.
 
-**5.** Home > **Close & Apply**. Compare the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,007, `fact_course_skill` 7,642, `fact_family_path` 36, `mart_skill_gap` 181, `mart_family_summary` 15, `mart_family_skill_gap` 2,263, `mart_source_family` 103, `mart_source_region` 26, `mart_country_summary` 92, `mart_country_skill_gap` 4,172, `mart_country_coverage` 42, `mart_country_reach` 233, `mart_job_mix` 34, `gate_results` 80, `pipeline_run` 12.
+**5.** Home > **Close & Apply**. Compare the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,012, `fact_course_skill` 7,641, `fact_family_path` 40, `mart_skill_gap` 181, `mart_family_summary` 15, `mart_family_skill_gap` 2,267, `mart_source_family` 101, `mart_source_family_skill` 8,443, `mart_source_country` 252, `mart_source_region` 27, `mart_country_summary` 104, `mart_country_skill_gap` 4,149, `mart_country_coverage` 42, `mart_country_reach` 233, `mart_job_mix` 35, `gate_results` 104, `pipeline_run` 12, `skill_daily` 724.
 
 **6.** Create the empty `Measures` table (Home > Enter data, column `x`, name `Measures`).
 
@@ -68,8 +71,14 @@ The model has 24 tables and 22 relationships (diagram: `docs/assets/powerbi/new/
 | `dim_country[country_iso2]` | `mart_country_skill_gap[country_iso2]` | One to many | Single | Active |
 | `dim_employment_type[employment_type_std]` | `mart_job_mix[employment_type_std]` | One to many | Single | Active |
 | `dim_work_mode[work_mode]` | `mart_job_mix[work_mode]` | One to many | Single | Active |
+| `dim_skill[skill_id]` | `skill_daily[skill_id]` | One to many | Single | Active |
+| `dim_source[source]` | `mart_source_family_skill[source]` | One to many | Single | Active |
+| `dim_role_family[role_family]` | `mart_source_family_skill[role_family]` | One to many | Single | Active |
+| `dim_skill[skill_id]` | `mart_source_family_skill[skill_id]` | One to many | Single | Active |
+| `dim_source[source]` | `mart_source_country[source]` | One to many | Single | Active |
+| `dim_country[country_iso2]` | `mart_source_country[country_iso2]` | One to many | Single | Active |
 
-That is 22 relationships over 24 tables, all one to many, single direction, all active. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
+That is 28 relationships over 27 tables, all one to many, single direction, all active. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
 
 **Related on purpose:** region is two dimensions. `dim_country_region` (3 values) filters `dim_country` only; `dim_source_region` (5 values, including Worldwide) filters `mart_source_region` only. `dim_catalog` (the 4 course sources) filters `stg_course`; `dim_source` (job and course sources) filters the job marts and `gate_results`.
 

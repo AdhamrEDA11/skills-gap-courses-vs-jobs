@@ -100,7 +100,32 @@ Get Data > Text/CSV, one query per file, then Close & Apply. Name each query aft
 | File, and the query name to give it | Grain | Note |
 |---|---|---|
 | `dim_skill.csv` as `dim_skill` | One row per skill | Family and the soft-skill flag |
-| `dim_source.csv` as `dim_source` | One row per source (jobs and courses) (jobs and courses) (jobs and courses) (jobs and courses) (jobs and courses) | Source name, URL and licence terms |
+| `dim_source.csv` as `dim_source` | One row per source (jobs and courses) (jobs and courses) (jobs and courses) (jobs and courses) (jobs and courses) (jobs and courses) (jobs and courses) (jobs and courses) (jobs and courses) (jobs and courses) | Source name, URL and licence terms |
+| `dim_catalog.csv` as `dim_catalog` | One row per course source | The 4 catalogs; filters `stg_course` only |
+| `dim_role_family.csv` as `dim_role_family` | One row per role family | Includes the unassigned bucket, flagged `is_unclassified` |
+| `dim_country_region.csv` as `dim_country_region` | One row per region group of countries (3) | Filters `dim_country` only |
+| `dim_source_region.csv` as `dim_source_region` | One row per region group of postings (5, incl. Worldwide) | Filters `mart_source_region` only |
+| `dim_employment_type.csv`, `dim_work_mode.csv` | One row per value | Filter `mart_job_mix` |
+| `dim_catalog.csv` as `dim_catalog` | One row per course source | The 4 catalogs; filters `stg_course` only |
+| `dim_role_family.csv` as `dim_role_family` | One row per role family | Includes the unassigned bucket, flagged `is_unclassified` |
+| `dim_country_region.csv` as `dim_country_region` | One row per region group of countries (3) | Filters `dim_country` only |
+| `dim_source_region.csv` as `dim_source_region` | One row per region group of postings (5, incl. Worldwide) | Filters `mart_source_region` only |
+| `dim_employment_type.csv`, `dim_work_mode.csv` | One row per value | Filter `mart_job_mix` |
+| `dim_catalog.csv` as `dim_catalog` | One row per course source | The 4 catalogs; filters `stg_course` only |
+| `dim_role_family.csv` as `dim_role_family` | One row per role family | Includes the unassigned bucket, flagged `is_unclassified` |
+| `dim_country_region.csv` as `dim_country_region` | One row per region group of countries (3) | Filters `dim_country` only |
+| `dim_source_region.csv` as `dim_source_region` | One row per region group of postings (5, incl. Worldwide) | Filters `mart_source_region` only |
+| `dim_employment_type.csv`, `dim_work_mode.csv` | One row per value | Filter `mart_job_mix` |
+| `dim_catalog.csv` as `dim_catalog` | One row per course source | The 4 catalogs; filters `stg_course` only |
+| `dim_role_family.csv` as `dim_role_family` | One row per role family | Includes the unassigned bucket, flagged `is_unclassified` |
+| `dim_country_region.csv` as `dim_country_region` | One row per region group of countries (3) | Filters `dim_country` only |
+| `dim_source_region.csv` as `dim_source_region` | One row per region group of postings (5, incl. Worldwide) | Filters `mart_source_region` only |
+| `dim_employment_type.csv`, `dim_work_mode.csv` | One row per value | Filter `mart_job_mix` |
+| `dim_catalog.csv` as `dim_catalog` | One row per course source | The 4 catalogs; filters `stg_course` only |
+| `dim_role_family.csv` as `dim_role_family` | One row per role family | Includes the unassigned bucket, flagged `is_unclassified` |
+| `dim_country_region.csv` as `dim_country_region` | One row per region group of countries (3) | Filters `dim_country` only |
+| `dim_source_region.csv` as `dim_source_region` | One row per region group of postings (5, incl. Worldwide) | Filters `mart_source_region` only |
+| `dim_employment_type.csv`, `dim_work_mode.csv` | One row per value | Filter `mart_job_mix` |
 | `dim_catalog.csv` as `dim_catalog` | One row per course source | The 4 catalogs; filters `stg_course` only |
 | `dim_role_family.csv` as `dim_role_family` | One row per role family | Includes the unassigned bucket, flagged `is_unclassified` |
 | `dim_country_region.csv` as `dim_country_region` | One row per region group of countries (3) | Filters `dim_country` only |
@@ -163,7 +188,7 @@ Table sizes move with every daily refresh, so this guide gives the grain of each
 
 ### 3.3 Relationships
 
-The model has 24 tables and 22 relationships. Every one is one to many, single direction, from the dimension to the mart, bridge or table that repeats its key.
+The model has 27 tables and 28 relationships. Every one is one to many, single direction, from the dimension to the mart, bridge or table that repeats its key.
 
 | From (one side) | To (many side) | Cardinality | Cross filter | State |
 |---|---|---|---|---|
@@ -189,8 +214,14 @@ The model has 24 tables and 22 relationships. Every one is one to many, single d
 | `dim_country[country_iso2]` | `mart_country_skill_gap[country_iso2]` | One to many | Single | Active |
 | `dim_employment_type[employment_type_std]` | `mart_job_mix[employment_type_std]` | One to many | Single | Active |
 | `dim_work_mode[work_mode]` | `mart_job_mix[work_mode]` | One to many | Single | Active |
+| `dim_skill[skill_id]` | `skill_daily[skill_id]` | One to many | Single | Active |
+| `dim_source[source]` | `mart_source_family_skill[source]` | One to many | Single | Active |
+| `dim_role_family[role_family]` | `mart_source_family_skill[role_family]` | One to many | Single | Active |
+| `dim_skill[skill_id]` | `mart_source_family_skill[skill_id]` | One to many | Single | Active |
+| `dim_source[source]` | `mart_source_country[source]` | One to many | Single | Active |
+| `dim_country[country_iso2]` | `mart_source_country[country_iso2]` | One to many | Single | Active |
 
-That is 22 relationships over 24 tables, all one to many, single direction, all active. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
+That is 28 relationships over 27 tables, all one to many, single direction, all active. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
 
 **Related on purpose:** region is two dimensions. `dim_country_region` (3 values) filters `dim_country` only; `dim_source_region` (5 values, including Worldwide) filters `mart_source_region` only. `dim_catalog` (the 4 course sources) filters `stg_course`; `dim_source` (job and course sources) filters the job marts and `gate_results`.
 
@@ -198,7 +229,7 @@ That is 22 relationships over 24 tables, all one to many, single direction, all 
 
 **Rules for Power Query:** reference columns by name, never by position (columns are added between runs; `level_raw` was added to `stg_course`). Keep `country_iso2` as Text: the code NA is Namibia. Do not add null-replacement steps to key columns.
 
-Only if you also load the unpublished posting-level tables for the local measures: `dim_skill[skill_id]` to `fact_job_skill[skill_id]`, `stg_job[job_key]` to `fact_job_skill[job_key]`, `dim_source[source]` to `stg_job[source]`, `dim_country[country_iso2]` to `stg_job[country_iso2]`, all one to many, single direction. `skill_daily` is not related to anything.
+Only if you also load the unpublished posting-level tables for the local measures: `dim_skill[skill_id]` to `fact_job_skill[skill_id]`, `stg_job[job_key]` to `fact_job_skill[job_key]`, `dim_source[source]` to `stg_job[source]`, `dim_country[country_iso2]` to `stg_job[country_iso2]`, `Date[Date]` to `stg_job[posted_at]`, all one to many, single direction.
 
 ### 3.4 The date table
 
@@ -657,7 +688,7 @@ Design: the page 8 render is drawn in the new look once page 1 is approved; the 
 
 ## 13. Build order
 
-1. Load the 24 tables, set the types, and add the 22 relationships. Nothing else until a `COUNTROWS` on each table returns what the file holds.
+1. Load the 27 tables, set the types, and add the 28 relationships (plus the Date table and its one relationship). Nothing else until a `COUNTROWS` on each table returns what the file holds.
 2. Build the date table and mark it. A wrong date table breaks page 7 quietly.
 3. Run the query in [DAX-Measures.md](DAX-Measures.md) once. If `[Jobs]` and `[Courses]` return numbers, the model is sound; if not, fix the model before touching a visual.
 4. Build page 1 and stop. Five cards and two bars that agree with the file mean the model is right, and every later page is repetition.

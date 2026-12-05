@@ -41,6 +41,8 @@ def model_form(dst):
         cols = [RENAME.get(t, {}).get(c, c) for c in cols]
         w = csv.writer(open(dst / 'data' / 'exports' / f'{t}.csv', 'w', newline='', encoding='utf-8')); w.writerow(cols); w.writerows(rows)
     (dst / 'data' / 'exports' / 'stg_job.csv').unlink(missing_ok=True)
+    (dst / 'data' / 'history').mkdir(parents=True)
+    shutil.copy(ROOT / 'data' / 'history' / 'skill_daily.csv', dst / 'data' / 'history' / 'skill_daily.csv')   # the 25th table
 
 
 _BASE = []
@@ -143,6 +145,15 @@ def test_type_drift_fails():
         return r
     edit(d / 'data/exports/mart_skill_gap.csv', f)
     assert any(x[0] == 'Data types' for x in failed(d))
+
+
+def test_skill_daily_gap_and_orphan_fail():
+    d = scratch(); f = d / 'data' / 'history' / 'skill_daily.csv'
+    rows = list(csv.reader(open(f, newline='', encoding='utf-8')))
+    rows = [r for r in rows if not (r[0] == rows[-1][0] and r[1] == rows[-1][1])]      # one skill missing on the latest day
+    csv.writer(open(f, 'w', newline='', encoding='utf-8')).writerows(rows)
+    bad = [r[1] for r in failed(d)]
+    assert any('every run date lists every skill' in b for b in bad), bad
 
 
 if __name__ == '__main__':

@@ -17,9 +17,15 @@ RELS = [('dim_skill','skill_id','mart_skill_gap','skill_id','*'),('dim_skill','s
 ('dim_country','country_iso2','mart_country_summary','country_iso2','*'),('dim_country','country_iso2','mart_country_reach','country_iso2','*'),
 ('dim_country','country_iso2','mart_country_skill_gap','country_iso2','*'),('dim_employment_type','employment_type_std','mart_job_mix','employment_type_std','*'),
 ('dim_work_mode','work_mode','mart_job_mix','work_mode','*'),
+('dim_skill','skill_id','skill_daily','skill_id','*'),
 ('dim_source','source','mart_source_family_skill','source','*'),('dim_role_family','role_family','mart_source_family_skill','role_family','*'),
 ('dim_skill','skill_id','mart_source_family_skill','skill_id','*'),('dim_source','source','mart_source_country','source','*'),
 ('dim_country','country_iso2','mart_source_country','country_iso2','*')]
+
+# The Date table is not a sheet tab: Power BI builds it in DAX (dashboard/date-table.dax) from skill_daily[run_date]. Its one relationship is listed here
+# so the diagram and the documents read it from one place; the guard checks it separately (every run_date is a real date, and the Date table covers them).
+CALC_TABLES = ['Date']
+CALC_RELS = [('Date','Date','skill_daily','run_date','*')]
 
 # Nothing is pending: mart_source_family_skill and mart_source_country are exported, so their relationships are in RELS.
 PENDING_RELS = []

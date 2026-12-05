@@ -2,7 +2,7 @@
 
 The warehouse is a SQL Server database named by MSSQL_DATABASE (default skillsgap). In CI it runs as a service container
 (mcr.microsoft.com/mssql/server, Developer edition); on a laptop any SQL Server works, for example
-docker run -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=... -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+docker run -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=... -p 1433:1433 mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04
 Settings come from the environment: MSSQL_HOST (localhost), MSSQL_PORT (1433), MSSQL_SA_PASSWORD (required), MSSQL_DATABASE.
 The warehouse is SQL Server, and only the warehouse: the raw store (data/raw.db, verbatim API responses) is a local file
 on the runner that never enters the repo.

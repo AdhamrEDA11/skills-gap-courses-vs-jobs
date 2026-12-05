@@ -1,6 +1,7 @@
 """Writes the load guides and the GitHub load blocks from the exports and pipeline/model_rels.py, so they cannot drift from the model.
 python pipeline/build_load_docs.py"""
 import csv, re, sys
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent)); import headline
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; EX = ROOT / 'data' / 'exports'
 sys.path.insert(0, str(ROOT / 'pipeline'))
@@ -9,18 +10,24 @@ import measures_lib as K
 FORCE_TEXT = {'source_id', 'detail', 'title', 'course_key', 'topics', 'source_url', 'instructors', 'description', 'country_iso2', 'source', 'skill_id_text'}
 DATES = {'run_date', 'collected_at', 'last_modified'}
 ORDER = ['dim_source', 'dim_catalog', 'dim_skill', 'dim_role_family', 'dim_country_region', 'dim_source_region', 'dim_country', 'dim_employment_type', 'dim_work_mode',
-         'stg_course', 'fact_course_skill', 'fact_family_path', 'mart_skill_gap', 'mart_family_summary', 'mart_family_skill_gap', 'mart_source_family', 'mart_source_region',
-         'mart_country_summary', 'mart_country_skill_gap', 'mart_country_coverage', 'mart_country_reach', 'mart_job_mix', 'gate_results', 'pipeline_run']
-have = sorted(p.stem for p in EX.glob('*.csv') if p.stem != 'model_verification')
+         'stg_course', 'fact_course_skill', 'fact_family_path', 'mart_skill_gap', 'mart_family_summary', 'mart_family_skill_gap', 'mart_source_family', 'mart_source_family_skill', 'mart_source_country', 'mart_source_region',
+         'mart_country_summary', 'mart_country_skill_gap', 'mart_country_coverage', 'mart_country_reach', 'mart_job_mix', 'gate_results', 'pipeline_run', 'skill_daily']
+def FOLDER(t): return 'history' if t in HIST else 'exports'
+HIST = {'skill_daily'}   # the one table that lives in data/history, not data/exports
+have = sorted([p.stem for p in EX.glob('*.csv') if p.stem not in ('model_verification', 'model_guard_report')] + sorted(HIST))
 assert sorted(ORDER) == have, (set(ORDER) ^ set(have))
+def src(t): return (ROOT / 'data' / 'history' if t in HIST else EX) / f'{t}.csv'
 N = len(ORDER)
+import json
+CT = {t: v['columns'] for t, v in json.loads((ROOT / 'reference' / 'model_contract.json').read_text())['tables'].items()}
 info = {}
 for t in ORDER:
-    rd = list(csv.reader(open(EX / f'{t}.csv', newline='', encoding='utf-8'))); h, rows = rd[0], rd[1:]
+    rd = list(csv.reader(open(src(t), newline='', encoding='utf-8'))); h, rows = rd[0], rd[1:]
     types = {}
     for i, c in enumerate(h):
         v = [r[i] for r in rows if r[i] != '']
-        if c in FORCE_TEXT: k = 'text'
+        if c in CT.get(t, {}): k = {'int': 'int', 'float': 'num', 'date': 'date', 'text': 'text'}[CT[t][c]]   # the contract's type wins: a column that is blank so far (run_quality fields before the first full day) still gets its declared type
+        elif c in FORCE_TEXT: k = 'text'
         elif c in DATES: k = 'date'
         elif v and all(re.fullmatch(r'-?\d+', x) for x in v): k = 'int'
         elif v and all(re.fullmatch(r'-?\d+(\.\d+)?([eE]-?\d+)?', x) for x in v): k = 'num'
@@ -47,7 +54,7 @@ That is {len(RELS)} relationships over {N} tables, all one to many, single direc
 
 The model has {N} tables and {len(RELS)} relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all {N} from the published CSV exports in `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns and types; the types and relationships below are identical for either source.
 
-**Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored) and `skill_daily`. The {len(K.CORE)} core measures need only the {N} tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
+**Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored). The {len(K.CORE)} core measures need only the {N} tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
 
 ## Steps
 
@@ -89,11 +96,11 @@ The model has {N} tables and {len(RELS)} relationships (diagram: `docs/assets/po
 The DAX and the Power Query steps have not been run in Power BI Desktop (no engine here). The type and relationship tables are generated from the exports and `pipeline/model_rels.py`. Button names follow the current ribbon from memory.
 """)
 blocks = ['''========== BLOCK 0, query name: fnGet ==========
-(file as text) as table =>
+(folder as text, file as text) as table =>
 let
-    Base = "https://raw.githubusercontent.com/AdhamrEDA11/skills-gap-courses-vs-jobs/main/data/exports/",
+    Base = "https://raw.githubusercontent.com/AdhamrEDA11/skills-gap-courses-vs-jobs/main/data/",
     Source = Csv.Document(
-        Web.Contents(Base, [RelativePath = file & ".csv"]),
+        Web.Contents(Base, [RelativePath = folder & "/" & file & ".csv"]),
         [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
     Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true])
 in
@@ -103,11 +110,11 @@ for i, t in enumerate(ORDER, 1):
     ty = [(c, k) for c, k in info[t]['types'].items() if k != 'text']
     if ty:
         lst = ',\n'.join(f'        {{"{c}", {M[k]}}}' for c, k in ty)
-        body = f'let\n    Raw = fnGet("{t}"),\n    Typed = Table.TransformColumnTypes(Raw, {{\n{lst}\n    }}, "en-US")\nin\n    Typed\n'
-    else: body = f'let\n    Raw = fnGet("{t}")\nin\n    Raw\n'
+        body = f'let\n    Raw = fnGet("{FOLDER(t)}", "{t}"),\n    Typed = Table.TransformColumnTypes(Raw, {{\n{lst}\n    }}, "en-US")\nin\n    Typed\n'
+    else: body = f'let\n    Raw = fnGet("{FOLDER(t)}", "{t}")\nin\n    Raw\n'
     blocks.append(f'========== BLOCK {i}, query name: {t} ==========\n{body}')
 hdr = f'''POWER BI: LOAD THE {N} MODEL TABLES STRAIGHT FROM GITHUB (generated by pipeline/build_load_docs.py)
-Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs   Branch: main   Folder: data/exports
+Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs   Branch: main   Folder: data/exports, plus data/history for skill_daily
 No local files, no token. Needs {N + 1} small pastes (Power BI cannot create several queries from one paste).
 
 For each block below: Home > Get data > Blank query. In Power Query Editor: View > Advanced Editor,
@@ -121,7 +128,7 @@ Types are set by column name, never by position. Keys stay Text. Not run in Powe
 (ROOT / 'dashboard' / 'powerbi-github-load.txt').write_text(hdr + '\n'.join(blocks))
 (ROOT / 'docs' / 'Power-BI-GitHub-Load.md').write_text(f"""# Load the model straight from GitHub
 
-Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs, branch `main`, folder `data/exports` (public repo: no token, nothing saved on your machine). Loads all {N} tables of the model.
+Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs, branch `main`, folders `data/exports` and `data/history` (public repo: no token, nothing saved on your machine). Loads all {N} tables of the model.
 
 ## Route and why
 
@@ -149,7 +156,7 @@ Power BI reads each CSV from `raw.githubusercontent.com` with the Web connector,
 
 **9.** DAX query view: run `dashboard/measures.dax`, check against `docs/Page1-Numbers.md`, Update model with changes. The build steps are in `Page1-Build-Steps.md`.
 
-To refresh later: Home > Refresh. The data tracks `main`; the files were last committed from the 4 Dec 2026 run.
+To refresh later: Home > Refresh. The data tracks `main`; the files were last committed from the {headline.run_label()} run.
 
 ## Not verified
 
@@ -160,7 +167,7 @@ p = ROOT / 'docs' / 'Power-BI-Dashboard.md'; s = p.read_text()
 a = s.index('### 3.3 Relationships'); b = s.index('### 3.4 The date table')
 s = s[:a] + f"### 3.3 Relationships\n\nThe model has {N} tables and {len(RELS)} relationships. Every one is one to many, single direction, from the dimension to the mart, bridge or table that repeats its key.\n\n" + REL + """
 
-Only if you also load the unpublished posting-level tables for the local measures: `dim_skill[skill_id]` to `fact_job_skill[skill_id]`, `stg_job[job_key]` to `fact_job_skill[job_key]`, `dim_source[source]` to `stg_job[source]`, `dim_country[country_iso2]` to `stg_job[country_iso2]`, all one to many, single direction. `skill_daily` is not related to anything.
+Only if you also load the unpublished posting-level tables for the local measures: `dim_skill[skill_id]` to `fact_job_skill[skill_id]`, `stg_job[job_key]` to `fact_job_skill[job_key]`, `dim_source[source]` to `stg_job[source]`, `dim_country[country_iso2]` to `stg_job[country_iso2]`, `Date[Date]` to `stg_job[posted_at]`, all one to many, single direction.
 
 """ + s[b:]
 s = s.replace('1. Load the twenty tables, set the types, and add the relationships.', f'1. Load the {N} tables, set the types, and add the {len(RELS)} relationships.')

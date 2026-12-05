@@ -10,6 +10,12 @@ Rules this list follows:
   * the purpose line says what the number answers, not how it is computed
 """
 
+import sys as _sys
+from pathlib import Path as _P
+_sys.path.insert(0, str(_P(__file__).resolve().parent))
+import headline as _hl
+_H = _hl.figures()   # figures quoted in purpose lines come from the exports, never typed
+
 MEASURES = [
     # ---------------------------------------------------------------- model
     ('Total Jobs', '0 Model', 'Current postings, duplicates removed: the one authoritative total. Follows the role family and job source slicers (mart_source_family). With a country selected it is that country\'s placed postings, and blank if a family or source is also selected, because no table holds those combinations. Equals mart_family_summary[jobs_all_sources] in every family (checked)', '#,##0',
@@ -276,10 +282,14 @@ MEASURES = [
      'DATEDIFF(MAX(pipeline_run[run_date]), NOW(), HOUR)'),
     ('Freshness Flag', '7 Health', 'One word on whether to trust the numbers', '',
      'SWITCH(TRUE(), [Hours Since Last Pull] > 72, "Stale", [Hours Since Last Pull] > 36, "Check", "Fresh")'),
-    ('Runs Recorded', '7 Health', 'Daily snapshots behind the trend lines', '#,##0',
-     'DISTINCTCOUNT(skill_daily[run_date])'),
-    ('Skill Share Change', '7 Health', 'Day over day move in the selected skill', '+0.0%;-0.0%;0.0%',
-     'AVERAGE(skill_daily[demand_share]) - CALCULATE(AVERAGE(skill_daily[demand_share]), DATEADD(\'Date\'[Date], -1, DAY))'),
+    ('Runs Recorded', '7 Health', 'Run dates that are comparable: every job source pulled ok (run_quality = "full")', '#,##0',
+     'CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] = "full")'),
+    ('Runs Not Comparable', '7 Health', 'Run dates left out of the trend: a job source failed (degraded) or the day predates the quality flag (unknown)', '#,##0',
+     'CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] <> "full")'),
+    ('Skill Share Change', '7 Health', 'Day over day move in the selected skill, between two full days only; blank otherwise', '+0.0%;-0.0%;0.0%',
+     'VAR Today = CALCULATE(AVERAGE(skill_daily[demand_share]), skill_daily[run_quality] = "full") '
+     'VAR Before = CALCULATE(AVERAGE(skill_daily[demand_share]), DATEADD(\'Date\'[Date], -1, DAY), skill_daily[run_quality] = "full") '
+     'RETURN IF(NOT ISBLANK(Today) && NOT ISBLANK(Before), Today - Before)'),
     ('Postings per Day', '7 Health', 'Average postings on a day with any', '#,##0',
      'DIVIDE([Job Rows], DISTINCTCOUNT(stg_job[posted_at]))'),
     # ---------------------------------------------------------------- page 8
@@ -325,7 +335,7 @@ MEASURES = [
      'DIVIDE(SUMX(TOPN(5, VALUES(mart_country_summary[country]), [Country Jobs], DESC), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary)))'),
     ('Single Country Jobs', '8 Countries', 'Postings placed in the country, from the reach table', '#,##0',
      'SUM(mart_country_reach[single_jobs])'),
-    ('Listed Country Mentions', '8 Countries', 'Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (18,786 of 21,626). Single plus listed (31,426) is NOT a posting count and no total may add them', '#,##0',
+    ('Listed Country Mentions', '8 Countries', 'Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (' + f"{_H['SINGLE']:,} of {_H['JOBS']:,}" + '). Single plus listed (' + f"{_H['SINGLE_PLUS_MENTIONS']:,}" + ') is NOT a posting count and no total may add them', '#,##0',
      'SUM(mart_country_reach[listed_country_mentions])'),
     ('Countries Reached', '8 Countries', 'Countries named by any posting, alone or in a list', '#,##0',
      'COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_country_mentions] > 0))'),
@@ -392,9 +402,9 @@ MEASURES = [
 ]
 
 
-# Measures that read job-level or history tables that are not in the private sheet (stg_job, fact_job_skill, skill_daily)
-# or the date table built from them. They go to dashboard/measures-local.dax, so the main query never names a missing table.
-_LOCAL_TOKENS = ('stg_job', 'fact_job_skill', 'skill_daily', "'Date'")
+# Measures that read job-level tables that are not in the private sheet (stg_job, fact_job_skill) or that depend on them.
+# skill_daily (the 25th sheet tab) and the Date table built from it are part of the published model, so the measures on them are core. They go to dashboard/measures-local.dax, so the main query never names a missing table.
+_LOCAL_TOKENS = ('stg_job', 'fact_job_skill')
 LOCAL = {m[0] for m in MEASURES if any(tok in m[4] for tok in _LOCAL_TOKENS)}
 _changed = True
 while _changed:

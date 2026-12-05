@@ -1,15 +1,15 @@
 # Model guard report
 
-112 passed, 0 failed, 0 skipped of 112 checks.
+122 passed, 0 failed, 0 skipped of 122 checks.
 
 | Result | Group | Check | Numbers |
 |---|---|---|---|
-| pass | Model definition | model_rels.py declares 27 relationships, all one-to-many single direction | 27 relationships, 27 one-to-many |
-| pass | Model definition | model_rels.py names 26 tables | 26 tables |
+| pass | Model definition | model_rels.py declares 28 relationships, all one-to-many single direction | 28 relationships, 28 one-to-many |
+| pass | Model definition | model_rels.py names 27 tables | 27 tables |
 | pass | Model definition | the contract lists exactly the tables model_rels.py names | in model only []; in contract only [] |
 | pass | Model definition | pending relationships stay pending only while their tables are unpublished | 0 pending relationships on []; their tables are not exported yet |
 | pass | Model definition | pipeline_run is related to nothing | unrelated: ['pipeline_run'] |
-| pass | Model files | every model table is a file in the exports, or a dimension that can be derived | 26 files read, 0 derived because no file exists [] |
+| pass | Model files | every model table is a file in the exports, or a dimension that can be derived | 27 files read, 0 derived because no file exists [] |
 | pass | Data types | dim_catalog: columns and types match the contract and export_types.py | 5 columns, 4 rows; no mismatch |
 | pass | Data types | dim_country: columns and types match the contract and export_types.py | 6 columns, 235 rows; no mismatch |
 | pass | Data types | dim_country_region: columns and types match the contract and export_types.py | 1 columns, 3 rows; no mismatch |
@@ -35,6 +35,7 @@
 | pass | Data types | mart_source_family_skill: columns and types match the contract and export_types.py | 4 columns, 8,443 rows; no mismatch |
 | pass | Data types | mart_source_region: columns and types match the contract and export_types.py | 4 columns, 27 rows; no mismatch |
 | pass | Data types | pipeline_run: columns and types match the contract and export_types.py | 6 columns, 12 rows; no mismatch |
+| pass | Data types | skill_daily: columns and types match the contract and export_types.py | 12 columns, 724 rows; no mismatch |
 | pass | Data types | stg_course: columns and types match the contract and export_types.py | 24 columns, 8,012 rows; no mismatch |
 | pass | Relationships | dim_skill.skill_id -> mart_skill_gap.skill_id: unique on the one side, no blank keys, no many-to-many, no orphan rows | one side 181 rows, 0 repeated keys, 0 blank; many side 181 rows, 0 blank, 0 unknown keys (0 rows) |
 | pass | Relationships | dim_skill.skill_id -> mart_skill_gap.skill_id: every one-side key is used by the many side | 0 of 181 one-side keys unused; one side 181 keys ('1', '10', '100'); many side 181 rows, 181 distinct keys ('1', '10', '100'), 0 blank |
@@ -80,6 +81,8 @@
 | pass | Relationships | dim_employment_type.employment_type_std -> mart_job_mix.employment_type_std: every one-side key is used by the many side | 0 of 8 one-side keys unused; one side 8 keys ('contract', 'freelance', 'full_time'); many side 35 rows, 8 distinct keys ('contract', 'freelance', 'full_time'), 0 blank |
 | pass | Relationships | dim_work_mode.work_mode -> mart_job_mix.work_mode: unique on the one side, no blank keys, no many-to-many, no orphan rows | one side 4 rows, 0 repeated keys, 0 blank; many side 35 rows, 0 blank, 0 unknown keys (0 rows) |
 | pass | Relationships | dim_work_mode.work_mode -> mart_job_mix.work_mode: every one-side key is used by the many side | 0 of 4 one-side keys unused; one side 4 keys ('hybrid', 'onsite', 'remote'); many side 35 rows, 4 distinct keys ('hybrid', 'onsite', 'remote'), 0 blank |
+| pass | Relationships | dim_skill.skill_id -> skill_daily.skill_id: unique on the one side, no blank keys, no many-to-many, no orphan rows | one side 181 rows, 0 repeated keys, 0 blank; many side 724 rows, 0 blank, 0 unknown keys (0 rows) |
+| pass | Relationships | dim_skill.skill_id -> skill_daily.skill_id: every one-side key is used by the many side | 0 of 181 one-side keys unused; one side 181 keys ('1', '10', '100'); many side 724 rows, 181 distinct keys ('1', '10', '100'), 0 blank |
 | pass | Relationships | dim_source.source -> mart_source_family_skill.source: unique on the one side, no blank keys, no many-to-many, no orphan rows | one side 12 rows, 0 repeated keys, 0 blank; many side 8,443 rows, 0 blank, 0 unknown keys (0 rows) |
 | pass | Relationships | dim_source.source -> mart_source_family_skill.source: every one-side key is used by the many side (declared lookup: unused members allowed, counted) | 4 of 12 one-side keys unused; one side 12 keys ('arbeitnow', 'ashby', 'freecodecamp'); many side 8,443 rows, 8 distinct keys ('arbeitnow', 'ashby', 'greenhouse'), 0 blank |
 | pass | Relationships | dim_role_family.role_family -> mart_source_family_skill.role_family: unique on the one side, no blank keys, no many-to-many, no orphan rows | one side 15 rows, 0 repeated keys, 0 blank; many side 8,443 rows, 0 blank, 0 unknown keys (0 rows) |
@@ -90,7 +93,7 @@
 | pass | Relationships | dim_source.source -> mart_source_country.source: every one-side key is used by the many side (declared lookup: unused members allowed, counted) | 4 of 12 one-side keys unused; one side 12 keys ('arbeitnow', 'ashby', 'freecodecamp'); many side 252 rows, 8 distinct keys ('arbeitnow', 'ashby', 'greenhouse'), 0 blank |
 | pass | Relationships | dim_country.country_iso2 -> mart_source_country.country_iso2: unique on the one side, no blank keys, no many-to-many, no orphan rows | one side 235 rows, 0 repeated keys, 0 blank; many side 252 rows, 0 blank, 0 unknown keys (0 rows) |
 | pass | Relationships | dim_country.country_iso2 -> mart_source_country.country_iso2: every one-side key is used by the many side (declared lookup: unused members allowed, counted) | 131 of 235 one-side keys unused; one side 235 keys ('AD', 'AE', 'AF'); many side 252 rows, 104 distinct keys ('AE', 'AG', 'AI'), 0 blank |
-| pass | Job totals | every mart that totals current postings equals 21,830 | reference 21,830 (non-duplicate rows of stg_job); mart_family_summary.jobs_all_sources 21,830; mart_source_region.jobs 21,830; mart_source_family.jobs 21,830; mart_job_mix.jobs 21,830; mart_country_coverage.jobs 21,830 |
+| pass | Job totals | every mart that totals current postings equals 21,830 | reference 21,830 (mart_skill_gap.denominator_jobs (stg_job is not published)); mart_family_summary.jobs_all_sources 21,830; mart_source_region.jobs 21,830; mart_source_family.jobs 21,830; mart_job_mix.jobs 21,830; mart_country_coverage.jobs 21,830 |
 | pass | Job totals | mart_skill_gap.denominator_jobs is one value equal to the reference | values ['21830'] |
 | pass | Job totals | jobs per source agree in source_region, source_family and country_coverage | 8 sources |
 | pass | Job totals | jobs per board type agree in source_region and job_mix | company_board 12,366; remote_board 9,464 |
@@ -106,13 +109,20 @@
 | pass | Gap index | mart_skill_gap: demand_share, supply_share and gap_index recompute from jobs, courses and the 0.5% floor | 181 rows, 0 differ, largest gap_index difference 0.0049 |
 | pass | Gap index | mart_family_skill_gap: demand_share, supply_share and gap_index recompute from jobs, courses and the 0.5% floor | 2,267 rows, 0 differ, largest gap_index difference 0.0050 |
 | pass | Gap index | mart_country_skill_gap: demand_share, supply_share and gap_index recompute from jobs, courses and the 0.5% floor | 4,149 rows, 0 differ, largest gap_index difference 0.0050 |
-| pass | Slicers | dim_catalog slicer reaches at least one table; tables it does not reach match the declared list | reaches 3 of 16 tables; does not reach 13 (declared: the catalogue slicer filters courses only; job marts have no course catalogue) |
-| pass | Slicers | dim_country slicer reaches at least one table; tables it does not reach match the declared list | reaches 4 of 16 tables; does not reach 12 (declared: the country slicer reaches the three country marts and mart_source_country only; family, source-by-family, source and mix marts carry no country) |
-| pass | Slicers | dim_country_region slicer reaches at least one table; tables it does not reach match the declared list | reaches 4 of 16 tables; does not reach 12 (declared: country region reaches the country marts and mart_source_country (through dim_country) only; the other source marts use the separate source region) |
-| pass | Slicers | dim_employment_type slicer reaches at least one table; tables it does not reach match the declared list | reaches 1 of 16 tables; does not reach 15 (declared: employment type exists only in mart_job_mix) |
-| pass | Slicers | dim_role_family slicer reaches at least one table; tables it does not reach match the declared list | reaches 5 of 16 tables; does not reach 11 (declared: role family does not reach the skill mart, the country marts (including mart_source_country), the source region mart or job_mix (no family column there)) |
-| pass | Slicers | dim_skill slicer reaches at least one table; tables it does not reach match the declared list | reaches 5 of 16 tables; does not reach 11 (declared: skill reaches the skill marts, the course bridge and mart_source_family_skill, not the summary, other source or mix marts) |
-| pass | Slicers | dim_source slicer reaches at least one table; tables it does not reach match the declared list | reaches 6 of 16 tables; does not reach 10 (declared: source reaches the source and coverage marts and gate_results; the course side is filtered by dim_catalog and job_mix has no source column) |
-| pass | Slicers | dim_source_region slicer reaches at least one table; tables it does not reach match the declared list | reaches 1 of 16 tables; does not reach 15 (declared: source region exists only in mart_source_region) |
-| pass | Slicers | dim_work_mode slicer reaches at least one table; tables it does not reach match the declared list | reaches 1 of 16 tables; does not reach 15 (declared: work mode exists only in mart_job_mix) |
-| pass | Slicers | every mart and fact table is reached by at least one slicer | 16 of 16 tables reached |
+| pass | Daily history | skill_daily has one row per skill per run date | 724 rows, 4 run dates 2026-12-02 to 2026-12-05, 0 repeated (date, skill) |
+| pass | Daily history | every run date lists every skill in dim_skill | 181 skills; dates with another count: [] |
+| pass | Daily history | skill_daily.skill_id and skill name agree with dim_skill on every row | 724 rows, 0 disagree |
+| pass | Daily history | the latest run date in skill_daily equals mart_skill_gap, skill by skill | latest 2026-12-05, 181 skills, 0 differ [] |
+| pass | Daily history | run_quality is one of full, degraded, unknown, and one value per run date (trend measures use only "full") | per date: 2026-12-02 unknown, 2026-12-03 unknown, 2026-12-04 unknown, 2026-12-05 unknown |
+| pass | Daily history | the latest skill_daily run date is the run date of pipeline_run | pipeline_run ['2026-12-05'], skill_daily latest 2026-12-05 |
+| pass | Daily history | run dates have no missing day inside the range (a gap shows as a flat stretch on a date axis) | no gap |
+| pass | Slicers | dim_catalog slicer reaches at least one table; tables it does not reach match the declared list | reaches 3 of 17 tables; does not reach 14 (declared: the catalogue slicer filters courses only; job marts have no course catalogue) |
+| pass | Slicers | dim_country slicer reaches at least one table; tables it does not reach match the declared list | reaches 4 of 17 tables; does not reach 13 (declared: the country slicer reaches the three country marts and mart_source_country only; family, source-by-family, source and mix marts carry no country) |
+| pass | Slicers | dim_country_region slicer reaches at least one table; tables it does not reach match the declared list | reaches 4 of 17 tables; does not reach 13 (declared: country region reaches the country marts and mart_source_country (through dim_country) only; the other source marts use the separate source region) |
+| pass | Slicers | dim_employment_type slicer reaches at least one table; tables it does not reach match the declared list | reaches 1 of 17 tables; does not reach 16 (declared: employment type exists only in mart_job_mix) |
+| pass | Slicers | dim_role_family slicer reaches at least one table; tables it does not reach match the declared list | reaches 5 of 17 tables; does not reach 12 (declared: role family does not reach the skill mart, the country marts (including mart_source_country), the source region mart or job_mix (no family column there)) |
+| pass | Slicers | dim_skill slicer reaches at least one table; tables it does not reach match the declared list | reaches 6 of 17 tables; does not reach 11 (declared: skill reaches the skill marts, the course bridge and mart_source_family_skill, not the summary, other source or mix marts) |
+| pass | Slicers | dim_source slicer reaches at least one table; tables it does not reach match the declared list | reaches 6 of 17 tables; does not reach 11 (declared: source reaches the source and coverage marts and gate_results; the course side is filtered by dim_catalog and job_mix has no source column) |
+| pass | Slicers | dim_source_region slicer reaches at least one table; tables it does not reach match the declared list | reaches 1 of 17 tables; does not reach 16 (declared: source region exists only in mart_source_region) |
+| pass | Slicers | dim_work_mode slicer reaches at least one table; tables it does not reach match the declared list | reaches 1 of 17 tables; does not reach 16 (declared: work mode exists only in mart_job_mix) |
+| pass | Slicers | every mart and fact table is reached by at least one slicer | 17 of 17 tables reached |

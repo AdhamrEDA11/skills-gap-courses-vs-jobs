@@ -1,6 +1,7 @@
-"""Renders the full data model diagram (24 tables, 22 relationships; mart_source_family_skill and mart_source_country follow on the next warehouse run) to docs/assets/powerbi/new/model-full.png. python pipeline/render_model_full.py"""
+"""Renders the full data model diagram (27 tables and the calculated Date table, 28 relationships plus the Date one) to docs/assets/powerbi/new/model-full.png. python pipeline/render_model_full.py"""
 import json, subprocess
 from pathlib import Path
+import sys; sys.path.insert(0, str(Path(__file__).resolve().parent)); import headline
 OUT = Path(__file__).resolve().parents[1] / 'docs' / 'assets' / 'powerbi' / 'new'; OUT.mkdir(parents=True, exist_ok=True)
 RH, HH = 26, 40
 BLUE, NAVY, TEAL, GREY, AMB = '#0B57D0', '#0A2A55', '#12A38F', '#6A7C9C', '#C77D0A'
@@ -8,6 +9,7 @@ KIND = {'dim': BLUE, 'mart': NAVY, 'bridge': TEAL, 'course': '#5B3FB5', 'log': G
 CONTRACT = json.loads((Path(__file__).resolve().parents[1] / 'reference' / 'model_contract.json').read_text())['tables']
 cards = {}
 def card(name, side, kind, n, rows):
+    n = headline.row_label(name, n)   # row counts come from the exports, never typed
     more = [i for i, (c, _b) in enumerate(rows) if c.startswith('+ ')]
     if more and name in CONTRACT:                      # count from the contract, never by hand
         real = sum(1 for c, _b in rows if not c.startswith('+ '))
@@ -18,7 +20,7 @@ PK, FK = 'PK', 'FK'
 # centre: dimensions and the course table
 card('dim_source', 'c', 'dim', '12 rows · dimension', [('source', PK), ('source_name', ''), ('kind', ''), ('+ 3 more columns', '')])
 card('dim_catalog', 'c', 'dim', '4 rows · dimension', [('source', PK), ('source_name', ''), ('+ 3 more columns', '')])
-card('stg_course', 'c', 'course', '8,007 rows · course table', [('course_key', PK), ('source', FK), ('title', ''), ('+ 18 more columns', '')])
+card('stg_course', 'c', 'course', 'N rows · course table', [('course_key', PK), ('source', FK), ('title', ''), ('+ 18 more columns', '')])
 card('dim_skill', 'c', 'dim', '181 rows · dimension', [('skill_id', PK), ('skill', ''), ('family', ''), ('is_soft_skill', ''), ('origin', '')])
 card('dim_role_family', 'c', 'dim', '15 rows · dimension', [('role_family', PK), ('is_unclassified', '')])
 card('dim_country_region', 'c', 'dim', '3 rows · dimension (countries only)', [('region_group', PK)])
@@ -26,6 +28,7 @@ card('dim_source_region', 'c', 'dim', '5 rows · dimension (postings only)', [('
 card('dim_country', 'c', 'dim', '235 rows · dimension', [('country_iso2', PK), ('country', ''), ('continent', ''), ('region_group', FK), ('+ 2 more columns', '')])
 card('dim_employment_type', 'c', 'dim', '8 rows · dimension', [('employment_type_std', PK), ('label', ''), ('sort_order', '')])
 card('dim_work_mode', 'c', 'dim', '4 rows · dimension', [('work_mode', PK), ('label', ''), ('sort_order', '')])
+card('Date', 'c', 'dim', 'calculated table · marked as the date table', [('Date', PK), ('Year', ''), ('Month', ''), ('Month Year', ''), ('+ 5 more columns', '')])
 # left
 card('pipeline_run', 'l', 'log', '12 rows · stand-alone run log, no relationship', [('run_date', ''), ('source', FK), ('status', ''), ('+ 3 more columns', '')])
 card('gate_results', 'l', 'log', '80 rows · quality gates', [('run_date', ''), ('source', FK), ('gate', ''), ('scope', ''), ('passed', ''), ('detail', '')])
@@ -33,17 +36,24 @@ card('mart_country_coverage', 'l', 'mart', '42 rows · mart', [('source', FK), (
 card('mart_source_region', 'l', 'mart', '26 rows · mart', [('source', FK), ('region_group', FK), ('source_kind', ''), ('jobs', '')])
 card('mart_country_summary', 'l', 'mart', '92 rows · mart', [('country_iso2', FK), ('country', ''), ('jobs', ''), ('+ 4 more columns', '')])
 card('mart_country_reach', 'l', 'mart', '233 rows · mart', [('country_iso2', FK), ('country', ''), ('single_jobs', ''), ('listed_country_mentions', ''), ('+ 2 more columns', '')])
+card('mart_source_country', 'l', 'mart', 'N rows · mart', [('source', FK), ('country_iso2', FK), ('jobs', '')])
 card('mart_job_mix', 'l', 'mart', '34 rows · mart', [('employment_type_std', FK), ('work_mode', FK), ('source_kind', ''), ('jobs', '')])
 # right
+card('skill_daily', 'r', 'mart', headline.history_label(), [('run_date', FK), ('skill_id', FK), ('skill', ''), ('demand_share', ''), ('supply_share', ''), ('+ 4 more columns', '')])
 card('mart_source_family', 'r', 'mart', '103 rows · mart', [('source', FK), ('role_family', FK), ('source_kind', ''), ('jobs', '')])
-card('fact_course_skill', 'r', 'bridge', '7,642 rows · bridge', [('course_key', FK), ('skill_id', FK)])
+card('mart_source_family_skill', 'r', 'mart', 'N rows · mart', [('source', FK), ('role_family', FK), ('skill_id', FK), ('jobs', '')])
+card('fact_course_skill', 'r', 'bridge', 'N rows · bridge', [('course_key', FK), ('skill_id', FK)])
 card('mart_skill_gap', 'r', 'mart', '181 rows · mart (one row per skill)', [('skill_id', FK), ('skill', ''), ('jobs', ''), ('courses', ''), ('gap_index', ''), ('+ 6 more columns', '')])
-card('mart_family_skill_gap', 'r', 'mart', '2,263 rows · mart', [('role_family', FK), ('skill_id', FK), ('skill', ''), ('jobs', ''), ('gap_index', ''), ('+ 7 more columns', '')])
+card('mart_family_skill_gap', 'r', 'mart', 'N rows · mart', [('role_family', FK), ('skill_id', FK), ('skill', ''), ('jobs', ''), ('gap_index', ''), ('+ 7 more columns', '')])
 card('mart_family_summary', 'r', 'mart', '15 rows · mart (one row per family)', [('role_family', FK), ('jobs_all_sources', ''), ('jobs_unfiltered_feed', ''), ('+ 4 more columns', '')])
 card('fact_family_path', 'r', 'mart', '36 rows · learning path', [('role_family', FK), ('course_key', FK), ('step', ''), ('title', ''), ('+ 7 more columns', '')])
-card('mart_country_skill_gap', 'r', 'mart', '4,172 rows · mart', [('country_iso2', FK), ('skill_id', FK), ('skill', ''), ('jobs', ''), ('gap_index', ''), ('+ 8 more columns', '')])
-from model_rels import RELS as rels
-assert len(rels) == 22
+card('mart_country_skill_gap', 'r', 'mart', 'N rows · mart', [('country_iso2', FK), ('skill_id', FK), ('skill', ''), ('jobs', ''), ('gap_index', ''), ('+ 8 more columns', '')])
+from model_rels import RELS, CALC_RELS
+import csv as _csv, datetime as _dt
+_d = max(r['run_date'] for r in _csv.DictReader(open(Path(__file__).resolve().parents[1] / 'data' / 'history' / 'skill_daily.csv', encoding='utf-8')))
+RUN_LABEL = (lambda x: f'{x.day} {x:%b %Y}')(_dt.date.fromisoformat(_d))   # the latest day in the history, never typed
+assert len(RELS) == 28 and len(CALC_RELS) == 1
+rels = RELS + CALC_RELS
 XC, XL, XR, TOP, GAP = 800, 60, 1530, 130, 30
 y = TOP
 for n, c in cards.items():
@@ -71,7 +81,7 @@ def html_card(n):
     return (f'<div class="t" style="left:{c["x"]}px;top:{c["y"]}px;width:{c["w"]}px;height:{c["h"]}px;border-color:{col}">'
             f'<div class="th" style="background:{col}"><b>{n}</b><i>{c["n"]}</i></div>{rows}</div>')
 PAL = {'dim_skill': '#0B57D0', 'dim_role_family': '#C77D0A', 'dim_source': '#12A38F', 'dim_country': '#D1495B', 'dim_country_region': '#7A4FD0', 'dim_source_region': '#9B6BE8',
-       'dim_employment_type': '#2D8F3E', 'dim_work_mode': '#1B7F9E', 'stg_course': '#5B3FB5', 'dim_catalog': '#0B57D0'}
+       'dim_employment_type': '#2D8F3E', 'dim_work_mode': '#1B7F9E', 'stg_course': '#5B3FB5', 'dim_catalog': '#0B57D0', 'Date': '#B5307A'}
 svg = ''
 for a, ak, b, bk, card_ in rels:
     ca, cb = cards[a], cards[b]; col = PAL[a]; y1, y2 = rowy(a, ak), rowy(b, bk)
@@ -107,13 +117,13 @@ body{{background-color:#EFF4FB;background-image:linear-gradient(rgba(11,87,208,.
 .g{{position:absolute;top:104px;font-size:12px;letter-spacing:1.6px;font-weight:800;color:#51658A}}
 .foot{{position:absolute;left:60px;right:60px;bottom:16px;font-size:13px;line-height:1.55;color:#34496F}}.foot b{{color:#0F2447}}
 .sw{{display:inline-block;width:14px;height:10px;border-radius:2px;margin:0 6px 0 0;vertical-align:middle}}
-</style></head><body><div class="bar"><h1>Data model · all 24 tables</h1><span>22 relationships · every one is one-to-many, single direction · pipeline_run has none · run of 4 Dec 2026</span></div>
+</style></head><body><div class="bar"><h1>Data model · all 27 tables + Date</h1><span>29 relationships (28 + Date) · every one is one-to-many, single direction · pipeline_run has none · run of {RUN_LABEL}</span></div>
 <div class="g" style="left:{XL}px">MARTS AND LOGS</div><div class="g" style="left:{XC}px">DIMENSIONS (THE ONE SIDE)</div><div class="g" style="left:{XR}px">MARTS, BRIDGE AND PATHS</div>
 <svg style="position:absolute;left:0;top:0" width="1920" height="{H}">{svg}</svg>
 {''.join(html_card(n) for n in cards)}
 <div class="foot">{leg}<br><b>Line labels:</b> 1 = the unique key on the dimension side, * = many rows on the mart side (mart_skill_gap, mart_family_summary, mart_country_summary and mart_country_reach hold one row per key but are still declared one-to-many, so Power BI never filters both ways). All filters run from the dimension to the mart, single direction. Region is two dimensions: dim_country_region (3 values) filters countries, dim_source_region (5 values) filters mart_source_region.<br>
 <b>Course to skill:</b> fact_course_skill is the bridge, so a skill filters the courses that teach it through stg_course. <b>Role family to skill</b> runs through mart_family_skill_gap (role_family and skill_id). dim_skill[family] is a skill family (database, cloud, soft), a different list from role families, so there is no line between them.<br>
-<b>Logs:</b> gate_results joins dim_source on source; pipeline_run is a stand-alone run log with its own source column and no relationship, so a slicer on it cannot filter dim_source. Gate rows that cover everything ("all") have a blank source, so no source filters them. run_date is not linked: no other table carries a date, so a date table would have nothing to filter.</div>
+<b>Logs:</b> gate_results joins dim_source on source; pipeline_run is a stand-alone run log with its own source column and no relationship, so a slicer on it cannot filter dim_source. Gate rows that cover everything ("all") have a blank source, so no source filters them. pipeline_run[run_date] and gate_results[run_date] are not linked (one run date each). <b>History:</b> skill_daily holds one row per skill per run date; it is filtered by dim_skill on skill_id and by the calculated Date table on run_date.</div>
 </body></html>'''
 (OUT / 'model-full.html').write_text(html)
 subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', f'--window-size=1920,{H}',
