@@ -47,13 +47,15 @@ docs/
   pdf/                      every document as a PDF, plus the combined bundle (generated)
 poster/                     poster.html, .png, .pdf (rebuilt by the daily run with pipeline/build_poster.py)
 scheduling/                 automation notes, optional n8n trigger
-tests/                      test_pipeline.py, test_model_guard.py
+tests/                      eight plain-script tests: test_pipeline, test_model_guard, test_history, test_schema_contract,
+                            test_pins, test_headline, test_collect_retry, test_model_diagram. The daily workflow runs
+                            test_pipeline and five of the others; test_collect_retry and test_model_diagram run by hand.
 .github/workflows/          daily.yml (refresh), pages.yml (deploy), docs.yml (PDF build check)
 ```
 `data/raw.db` is rebuilt by every run and git-ignored, and the SQL Server warehouse lives only inside the run, because the job APIs do not allow republishing postings.
 
 ## Notebooks and automation
-The logic lives in the notebooks, one per stage, with markdown before each step and real outputs saved. `pipeline/run.py` executes them in order with nbclient (`python pipeline/run.py` for all, `python pipeline/run.py 3 5` for a range). The GitHub Actions workflow `daily.yml` runs that entry point every day at 01:17 UTC with no one at the keyboard, then the tests, then the document PDFs, then commits the refreshed notebooks, site, docs, exports and history, then `pages.yml` publishes `site/`. A failed quality gate raises inside notebook 04, and a failed model check raises inside notebook 05: `pipeline/verify_model.py` checks the warehouse, then `pipeline/model_guard.py` checks the exported files as the last step, so the run stops before anything is published.
+The logic lives in the notebooks, one per stage, with markdown before each step and real outputs saved. `pipeline/run.py` executes them in order with nbclient (`python pipeline/run.py` for all, `python pipeline/run.py 3 5` for a range). The GitHub Actions workflow `daily.yml` runs that entry point every day at 01:17 UTC with no one at the keyboard, then the tests, then a first commit with the day's exports and history, then the document PDFs and the poster on Monday or on a manual run, then a second commit with the refreshed site, notebooks and dashboard, then `pages.yml` publishes `site/`. A failed quality gate raises inside notebook 04, and a failed model check raises inside notebook 05: `pipeline/verify_model.py` checks the warehouse, then `pipeline/model_guard.py` checks the exported files as the last step, so the run stops before anything is published.
 
 ### How a run starts, and what covers it
 
