@@ -1,7 +1,7 @@
 {
  "comment": "Declared contract for pipeline/model_guard.py. The relationships and the unrelated tables come from pipeline/model_rels.py (the single source of truth); the types of columns that export_types.py names come from export_types.py. This file holds only what neither declares: file locations, column lists and types of the other columns, and the declared exceptions.",
- "expected_tables": 24,
- "expected_relationships": 22,
+ "expected_tables": 26,
+ "expected_relationships": 27,
  "tables": {
   "dim_catalog": {
    "file": "data/exports/dim_catalog.csv",
@@ -219,12 +219,29 @@
     "gap_index": "float"
    }
   },
+  "mart_source_country": {
+   "file": "data/exports/mart_source_country.csv",
+   "columns": {
+    "source": "text",
+    "country_iso2": "text",
+    "jobs": "int"
+   }
+  },
   "mart_source_family": {
    "file": "data/exports/mart_source_family.csv",
    "columns": {
     "source": "text",
     "source_kind": "text",
     "role_family": "text",
+    "jobs": "int"
+   }
+  },
+  "mart_source_family_skill": {
+   "file": "data/exports/mart_source_family_skill.csv",
+   "columns": {
+    "source": "text",
+    "role_family": "text",
+    "skill_id": "int",
     "jobs": "int"
    }
   },
@@ -298,7 +315,11 @@
   "dim_source.source -> mart_country_coverage.source": "dim_source also lists the 4 course catalogues, which post no jobs",
   "dim_country.country_iso2 -> mart_country_summary.country_iso2": "dim_country is the full country lookup; only countries with postings have a summary row",
   "dim_country.country_iso2 -> mart_country_reach.country_iso2": "two lookup countries are neither named nor listed by any posting",
-  "dim_country.country_iso2 -> mart_country_skill_gap.country_iso2": "the skill gap covers only countries with 30+ postings"
+  "dim_country.country_iso2 -> mart_country_skill_gap.country_iso2": "the skill gap covers only countries with 30+ postings",
+  "dim_source.source -> mart_source_family_skill.source": "dim_source also lists the 4 course catalogues, which post no jobs",
+  "dim_source.source -> mart_source_country.source": "dim_source also lists the 4 course catalogues, which post no jobs",
+  "dim_country.country_iso2 -> mart_source_country.country_iso2": "dim_country is the full country lookup (235 countries); only the 92 countries that have placed postings (the countries in mart_country_summary) can have a row",
+  "dim_skill.skill_id -> mart_source_family_skill.skill_id": "a skill no current posting names has no row (mart_skill_gap shows skill 7 with 0 postings)"
  },
  "allow_blank_many": {
   "gate_results.source": "gates with scope all belong to no source, so their source is blank; Power BI maps blank to the blank member"
@@ -315,7 +336,9 @@
     "mart_family_summary",
     "mart_job_mix",
     "mart_skill_gap",
+    "mart_source_country",
     "mart_source_family",
+    "mart_source_family_skill",
     "mart_source_region"
    ],
    "reason": "the catalogue slicer filters courses only; job marts have no course catalogue"
@@ -331,10 +354,11 @@
     "mart_job_mix",
     "mart_skill_gap",
     "mart_source_family",
+    "mart_source_family_skill",
     "mart_source_region",
     "stg_course"
    ],
-   "reason": "the country slicer reaches the three country marts only; family, source and mix marts carry no country"
+   "reason": "the country slicer reaches the three country marts and mart_source_country only; family, source-by-family, source and mix marts carry no country"
   },
   "dim_country_region": {
    "not_reached": [
@@ -347,10 +371,11 @@
     "mart_job_mix",
     "mart_skill_gap",
     "mart_source_family",
+    "mart_source_family_skill",
     "mart_source_region",
     "stg_course"
    ],
-   "reason": "country region reaches the country marts only; source marts use the separate source region"
+   "reason": "country region reaches the country marts and mart_source_country (through dim_country) only; the other source marts use the separate source region"
   },
   "dim_employment_type": {
    "not_reached": [
@@ -364,7 +389,9 @@
     "mart_family_skill_gap",
     "mart_family_summary",
     "mart_skill_gap",
+    "mart_source_country",
     "mart_source_family",
+    "mart_source_family_skill",
     "mart_source_region",
     "stg_course"
    ],
@@ -380,10 +407,11 @@
     "mart_country_summary",
     "mart_job_mix",
     "mart_skill_gap",
+    "mart_source_country",
     "mart_source_region",
     "stg_course"
    ],
-   "reason": "role family does not reach the skill mart, the country marts, the source region mart or job_mix (no family column there)"
+   "reason": "role family does not reach the skill mart, the country marts (including mart_source_country), the source region mart or job_mix (no family column there)"
   },
   "dim_skill": {
    "not_reached": [
@@ -394,11 +422,12 @@
     "mart_country_summary",
     "mart_family_summary",
     "mart_job_mix",
+    "mart_source_country",
     "mart_source_family",
     "mart_source_region",
     "stg_course"
    ],
-   "reason": "skill reaches the skill marts and the course bridge, not the summary, source or mix marts"
+   "reason": "skill reaches the skill marts, the course bridge and mart_source_family_skill, not the summary, other source or mix marts"
   },
   "dim_source": {
    "not_reached": [
@@ -428,7 +457,9 @@
     "mart_family_summary",
     "mart_job_mix",
     "mart_skill_gap",
+    "mart_source_country",
     "mart_source_family",
+    "mart_source_family_skill",
     "stg_course"
    ],
    "reason": "source region exists only in mart_source_region"
@@ -445,7 +476,9 @@
     "mart_family_skill_gap",
     "mart_family_summary",
     "mart_skill_gap",
+    "mart_source_country",
     "mart_source_family",
+    "mart_source_family_skill",
     "mart_source_region",
     "stg_course"
    ],
