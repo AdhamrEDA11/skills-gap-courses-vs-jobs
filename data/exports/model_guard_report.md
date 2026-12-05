@@ -9,7 +9,7 @@
 | pass | Model definition | the contract lists exactly the tables model_rels.py names | in model only []; in contract only [] |
 | pass | Model definition | pending relationships stay pending only while their tables are unpublished | 0 pending relationships on []; their tables are not exported yet |
 | pass | Model definition | pipeline_run is related to nothing | unrelated: ['pipeline_run'] |
-| pass | Model files | every model table is a file in the exports, or a dimension that can be derived | 27 files read, 0 derived because no file exists [] |
+| pass | Model files | every model table is a file in the exports or the history store, or a dimension that can be derived | 27 files read, 0 derived because no file exists [] |
 | pass | Data types | dim_catalog: columns and types match the contract and export_types.py | 5 columns, 4 rows; no mismatch |
 | pass | Data types | dim_country: columns and types match the contract and export_types.py | 6 columns, 235 rows; no mismatch |
 | pass | Data types | dim_country_region: columns and types match the contract and export_types.py | 1 columns, 3 rows; no mismatch |
@@ -19,21 +19,21 @@
 | pass | Data types | dim_source: columns and types match the contract and export_types.py | 6 columns, 12 rows; no mismatch |
 | pass | Data types | dim_source_region: columns and types match the contract and export_types.py | 1 columns, 5 rows; no mismatch |
 | pass | Data types | dim_work_mode: columns and types match the contract and export_types.py | 3 columns, 4 rows; no mismatch |
-| pass | Data types | fact_course_skill: columns and types match the contract and export_types.py | 2 columns, 7,641 rows; no mismatch |
-| pass | Data types | fact_family_path: columns and types match the contract and export_types.py | 12 columns, 40 rows; no mismatch |
+| pass | Data types | fact_course_skill: columns and types match the contract and export_types.py | 3 columns, 7,641 rows; no mismatch |
+| pass | Data types | fact_family_path: columns and types match the contract and export_types.py | 13 columns, 40 rows; no mismatch |
 | pass | Data types | gate_results: columns and types match the contract and export_types.py | 6 columns, 104 rows; no mismatch |
-| pass | Data types | mart_country_coverage: columns and types match the contract and export_types.py | 4 columns, 42 rows; no mismatch |
-| pass | Data types | mart_country_reach: columns and types match the contract and export_types.py | 6 columns, 233 rows; no mismatch |
-| pass | Data types | mart_country_skill_gap: columns and types match the contract and export_types.py | 13 columns, 4,149 rows; no mismatch |
-| pass | Data types | mart_country_summary: columns and types match the contract and export_types.py | 7 columns, 104 rows; no mismatch |
-| pass | Data types | mart_family_skill_gap: columns and types match the contract and export_types.py | 12 columns, 2,267 rows; no mismatch |
-| pass | Data types | mart_family_summary: columns and types match the contract and export_types.py | 7 columns, 15 rows; no mismatch |
-| pass | Data types | mart_job_mix: columns and types match the contract and export_types.py | 4 columns, 35 rows; no mismatch |
-| pass | Data types | mart_skill_gap: columns and types match the contract and export_types.py | 11 columns, 181 rows; no mismatch |
-| pass | Data types | mart_source_country: columns and types match the contract and export_types.py | 3 columns, 252 rows; no mismatch |
-| pass | Data types | mart_source_family: columns and types match the contract and export_types.py | 4 columns, 101 rows; no mismatch |
+| pass | Data types | mart_country_coverage: columns and types match the contract and export_types.py | 5 columns, 42 rows; no mismatch |
+| pass | Data types | mart_country_reach: columns and types match the contract and export_types.py | 7 columns, 233 rows; no mismatch |
+| pass | Data types | mart_country_skill_gap: columns and types match the contract and export_types.py | 14 columns, 4,149 rows; no mismatch |
+| pass | Data types | mart_country_summary: columns and types match the contract and export_types.py | 8 columns, 104 rows; no mismatch |
+| pass | Data types | mart_family_skill_gap: columns and types match the contract and export_types.py | 13 columns, 2,267 rows; no mismatch |
+| pass | Data types | mart_family_summary: columns and types match the contract and export_types.py | 8 columns, 15 rows; no mismatch |
+| pass | Data types | mart_job_mix: columns and types match the contract and export_types.py | 5 columns, 35 rows; no mismatch |
+| pass | Data types | mart_skill_gap: columns and types match the contract and export_types.py | 12 columns, 181 rows; no mismatch |
+| pass | Data types | mart_source_country: columns and types match the contract and export_types.py | 4 columns, 252 rows; no mismatch |
+| pass | Data types | mart_source_family: columns and types match the contract and export_types.py | 5 columns, 101 rows; no mismatch |
 | pass | Data types | mart_source_family_skill: columns and types match the contract and export_types.py | 4 columns, 8,443 rows; no mismatch |
-| pass | Data types | mart_source_region: columns and types match the contract and export_types.py | 4 columns, 27 rows; no mismatch |
+| pass | Data types | mart_source_region: columns and types match the contract and export_types.py | 5 columns, 27 rows; no mismatch |
 | pass | Data types | pipeline_run: columns and types match the contract and export_types.py | 6 columns, 12 rows; no mismatch |
 | pass | Data types | skill_daily: columns and types match the contract and export_types.py | 12 columns, 724 rows; no mismatch |
 | pass | Data types | stg_course: columns and types match the contract and export_types.py | 24 columns, 8,012 rows; no mismatch |

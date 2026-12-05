@@ -74,6 +74,23 @@ def failed(d):
     return [r for r in model_guard.run(d) if r[2] == 'FAIL']
 
 
+def tfile(d, t):
+    """The file the contract says the model loads for this table: the export, or the history file for a history table."""
+    return d / json.loads((d / 'reference' / 'model_contract.json').read_text())['tables'][t]['file']
+
+
+def edit_newest(d, t, fn):
+    """Edit the newest stored day of a history table (the guard checks that day), or the first data row of an export."""
+    f = tfile(d, t)
+    rows = list(csv.reader(open(f, newline='', encoding='utf-8')))
+    if 'run_date' in rows[0]:
+        newest = max(r[0] for r in rows[1:])
+        i = next(j for j, r in enumerate(rows) if j and r[0] == newest)
+    else:
+        i = 1
+    csv.writer(open(f, 'w', newline='', encoding='utf-8')).writerows(fn(rows, i, rows[0]))
+
+
 def test_clean_exports_pass():
     assert not failed(base()), failed(base())
 
@@ -103,30 +120,31 @@ def test_duplicate_one_side_key_fails():
 
 def test_orphan_and_blank_key_fail():
     d = scratch()
-    def f(r):
-        r[1][0] = ''                                                       # blank course_key
-        r[2][0] = 'no-such-course'                                         # orphan course_key
+    def f(r, i, h):
+        k = h.index('course_key')
+        r[i][k] = ''                                                       # blank course_key
+        r[i + 1][k] = 'no-such-course'                                     # orphan course_key, same day
         return r
-    edit(d / 'data/exports/fact_course_skill.csv', f)
+    edit_newest(d, 'fact_course_skill', f)
     got = failed(d)
     assert any('fact_course_skill.course_key' in x[1] for x in got), got
 
 
 def test_total_off_by_one_fails():
     d = scratch()
-    def f(r):
-        r[1][-1] = str(int(r[1][-1]) + 1)
+    def f(r, i, h):
+        r[i][-1] = str(int(r[i][-1]) + 1)
         return r
-    edit(d / 'data/exports/mart_source_region.csv', f)
+    edit_newest(d, 'mart_source_region', f)
     assert any(x[0] == 'Job totals' for x in failed(d))
 
 
 def test_gap_index_tampering_fails():
     d = scratch()
-    def f(r):
-        r[1][-1] = '99.99'
+    def f(r, i, h):
+        r[i][-1] = '99.99'
         return r
-    edit(d / 'data/exports/mart_skill_gap.csv', f)
+    edit_newest(d, 'mart_skill_gap', f)
     assert any(x[0] == 'Gap index' for x in failed(d))
 
 
@@ -141,10 +159,10 @@ def test_slicer_with_no_relationship_fails():
 
 def test_type_drift_fails():
     d = scratch()
-    def f(r):
-        r[1][-1] = 'many'
+    def f(r, i, h):
+        r[i][-1] = 'many'
         return r
-    edit(d / 'data/exports/mart_skill_gap.csv', f)
+    edit_newest(d, 'mart_skill_gap', f)
     assert any(x[0] == 'Data types' for x in failed(d))
 
 

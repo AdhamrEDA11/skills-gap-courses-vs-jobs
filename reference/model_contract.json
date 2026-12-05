@@ -81,15 +81,17 @@
    }
   },
   "fact_course_skill": {
-   "file": "data/exports/fact_course_skill.csv",
+   "file": "data/history/fact_course_skill.csv",
    "columns": {
+    "run_date": "date",
     "course_key": "text",
     "skill_id": "int"
    }
   },
   "fact_family_path": {
-   "file": "data/exports/fact_family_path.csv",
+   "file": "data/history/fact_family_path.csv",
    "columns": {
+    "run_date": "date",
     "role_family": "text",
     "step": "int",
     "course_key": "text",
@@ -105,7 +107,7 @@
    }
   },
   "gate_results": {
-   "file": "data/exports/gate_results.csv",
+   "file": "data/history/gate_results.csv",
    "columns": {
     "run_date": "date",
     "gate": "text",
@@ -116,8 +118,9 @@
    }
   },
   "mart_country_coverage": {
-   "file": "data/exports/mart_country_coverage.csv",
+   "file": "data/history/mart_country_coverage.csv",
    "columns": {
+    "run_date": "date",
     "source": "text",
     "country_method": "text",
     "unresolved_reason": "text",
@@ -125,8 +128,9 @@
    }
   },
   "mart_country_reach": {
-   "file": "data/exports/mart_country_reach.csv",
+   "file": "data/history/mart_country_reach.csv",
    "columns": {
+    "run_date": "date",
     "country_iso2": "text",
     "country": "text",
     "continent": "text",
@@ -136,8 +140,9 @@
    }
   },
   "mart_country_skill_gap": {
-   "file": "data/exports/mart_country_skill_gap.csv",
+   "file": "data/history/mart_country_skill_gap.csv",
    "columns": {
+    "run_date": "date",
     "country_iso2": "text",
     "country": "text",
     "skill_id": "int",
@@ -154,8 +159,9 @@
    }
   },
   "mart_country_summary": {
-   "file": "data/exports/mart_country_summary.csv",
+   "file": "data/history/mart_country_summary.csv",
    "columns": {
+    "run_date": "date",
     "country_iso2": "text",
     "country": "text",
     "jobs": "int",
@@ -166,8 +172,9 @@
    }
   },
   "mart_family_skill_gap": {
-   "file": "data/exports/mart_family_skill_gap.csv",
+   "file": "data/history/mart_family_skill_gap.csv",
    "columns": {
+    "run_date": "date",
     "role_family": "text",
     "skill_id": "int",
     "skill": "text",
@@ -183,8 +190,9 @@
    }
   },
   "mart_family_summary": {
-   "file": "data/exports/mart_family_summary.csv",
+   "file": "data/history/mart_family_summary.csv",
    "columns": {
+    "run_date": "date",
     "role_family": "text",
     "jobs_all_sources": "int",
     "jobs_unfiltered_feed": "int",
@@ -195,8 +203,9 @@
    }
   },
   "mart_job_mix": {
-   "file": "data/exports/mart_job_mix.csv",
+   "file": "data/history/mart_job_mix.csv",
    "columns": {
+    "run_date": "date",
     "source_kind": "text",
     "employment_type_std": "text",
     "work_mode": "text",
@@ -204,8 +213,9 @@
    }
   },
   "mart_skill_gap": {
-   "file": "data/exports/mart_skill_gap.csv",
+   "file": "data/history/mart_skill_gap.csv",
    "columns": {
+    "run_date": "date",
     "skill_id": "int",
     "skill": "text",
     "family": "text",
@@ -220,16 +230,18 @@
    }
   },
   "mart_source_country": {
-   "file": "data/exports/mart_source_country.csv",
+   "file": "data/history/mart_source_country.csv",
    "columns": {
+    "run_date": "date",
     "source": "text",
     "country_iso2": "text",
     "jobs": "int"
    }
   },
   "mart_source_family": {
-   "file": "data/exports/mart_source_family.csv",
+   "file": "data/history/mart_source_family.csv",
    "columns": {
+    "run_date": "date",
     "source": "text",
     "source_kind": "text",
     "role_family": "text",
@@ -246,8 +258,9 @@
    }
   },
   "mart_source_region": {
-   "file": "data/exports/mart_source_region.csv",
+   "file": "data/history/mart_source_region.csv",
    "columns": {
+    "run_date": "date",
     "source": "text",
     "source_kind": "text",
     "region_group": "text",

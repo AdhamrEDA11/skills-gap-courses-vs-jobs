@@ -1,7 +1,8 @@
 """Model guard: checks the published exports the way Power BI loads them, with no human in the loop.
 
 It extends pipeline/verify_model.py (which checks the warehouse) and does not repeat it. This file adds what that one
-cannot see, because it reads the exported CSV files against the declared contract in reference/model_contract.json:
+cannot see, because it reads the CSV files the model loads against the declared contract in reference/model_contract.json
+(the latest export, and the newest stored day of every history table):
 
   A. Model     every relationship: key unique on the one side, no blank keys, zero orphans both ways, no many-to-many;
                every column holds the type the contract declares.
@@ -52,12 +53,19 @@ def declared_type(col, contract_type):
 
 
 def load(root, contract):
-    """Return (tables, missing required tables). Derived dimensions are built from the exports, as the model builds them."""
-    d, missing, derived = {}, [], []
+    """Return (tables, missing required tables, derived dimensions, stored days). A history table is loaded the way the model
+    answers with no date selected: only its newest run date, because the measures are pinned to that day. Derived dimensions are
+    built from the exports, as the model builds them."""
+    d, missing, derived, days = {}, [], [], {}
     for name, t in contract['tables'].items():
         p = root / t['file']
         if p.exists():
-            d[name] = _read(p)
+            rows = _read(p)
+            if name in model_rels.HISTORY_TABLES and rows and 'run_date' in rows[0]:
+                days[name] = sorted({r['run_date'] for r in rows})
+                newest = days[name][-1]
+                rows = [r for r in rows if r['run_date'] == newest]
+            d[name] = rows
         elif name in contract['derived_tables']:
             derived.append(name)
         else:
@@ -75,14 +83,14 @@ def load(root, contract):
             d[nm] = _read(root / 'reference' / f)
     if (root / 'data' / 'exports' / 'stg_job.csv').exists():
         d['stg_job'] = _read(root / 'data' / 'exports' / 'stg_job.csv')
-    return d, missing, derived
+    return d, missing, derived, days
 
 
 def run(root=ROOT, expect_jobs=None):
     root = Path(root)
     contract = json.loads((root / 'reference' / 'model_contract.json').read_text(encoding='utf-8'))
     RELS, UNRELATED, PENDING = model_rels.RELS, model_rels.UNRELATED, model_rels.PENDING_RELS
-    data, missing, derived = load(root, contract)
+    data, missing, derived, days = load(root, contract)
     out = []
 
     def chk(group, name, ok, detail):
@@ -101,7 +109,7 @@ def run(root=ROOT, expect_jobs=None):
     chk(G, 'pipeline_run is related to nothing', not any('pipeline_run' in (r[0], r[2]) for r in RELS), f'unrelated: {UNRELATED}')
 
     G = 'Model files'
-    chk(G, 'every model table is a file in the exports, or a dimension that can be derived', not missing,
+    chk(G, 'every model table is a file in the exports or the history store, or a dimension that can be derived', not missing,
         f'{len(contract["tables"]) - len(missing) - len(derived)} files read, {len(derived)} derived because no file exists {derived}' + (f'; MISSING {missing}' if missing else ''))
     if missing:
         return out
