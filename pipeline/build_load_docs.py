@@ -39,6 +39,22 @@ rel_rows = '\n'.join(f'| `{a}[{ak}]` | `{b}[{bk}]` | One to many | Single | Acti
 counts = ', '.join(f'`{t}` {info[t]["n"]:,}' for t in ORDER)
 typed = '\n'.join(f'| `{t}` | ' + ', '.join(f'`{c}`' for c, k in info[t]['types'].items() if k != 'text') + ' |' for t in ORDER if any(k != 'text' for k in info[t]['types'].values()))
 names = ', '.join(f'`{t}`' for t in ORDER)
+# The private Sheet Adham loads from. The id, the tab gids and the sharing were read live from the file on 5 Dec 2026
+# (tools google-sheets get-spreadsheet and tools google-drive list-permissions); a tab that is deleted and recreated gets a new gid.
+SHEET_ID = '1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0'
+SHEET_TITLE = 'Skills Gap exports (private, Power BI source) - snapshot 2026-12-05 - repo main ee67cf7, data run 2026-12-05'
+SHEET_CHECKED, SHEET_OWNER = '5 December 2026', 'adhashmax@gmail.com'
+GID = {'dim_source': 1845167303, 'dim_country': 1061588660, 'dim_skill': 1265469782, 'stg_course': 963933383,
+       'mart_country_summary': 748983436, 'mart_country_coverage': 129981209, 'mart_skill_gap': 1832838761,
+       'mart_family_summary': 124087293, 'mart_source_region': 1387207448, 'gate_results': 1317453496,
+       'pipeline_run': 585333701, 'dim_role_family': 236023431, 'dim_employment_type': 1049556471,
+       'dim_work_mode': 877921447, 'fact_course_skill': 1593482502, 'fact_family_path': 692031597,
+       'mart_family_skill_gap': 466718168, 'mart_country_skill_gap': 1820769705, 'mart_country_reach': 190983482,
+       'mart_job_mix': 2085486099, 'mart_source_family': 371617997, 'dim_catalog': 919550141,
+       'dim_country_region': 328244919, 'dim_source_region': 38572716, 'mart_source_family_skill': 848504264,
+       'mart_source_country': 1406630767, 'skill_daily': 1155179665}
+assert set(GID) == set(ORDER), sorted(set(ORDER) ^ set(GID))
+sheet_rows = '\n'.join(f'| `{t}` | {GID[t]} | `/export?format=csv&gid={GID[t]}` |' for t in ORDER)
 REL = f"""| From (one side) | To (many side) | Cardinality | Cross filter | State |
 |---|---|---|---|---|
 {rel_rows}
@@ -56,9 +72,29 @@ The model has {N} tables and {len(RELS)} relationships (diagram: `docs/assets/po
 
 **Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored). The {len(K.CORE)} core measures need only the {N} tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
 
+## The private Google Sheet, tab by tab
+
+Adham loads from one spreadsheet: **{SHEET_TITLE}**, id `{SHEET_ID}`.
+
+**Sharing, checked on {SHEET_CHECKED}: owner only.** The file carries exactly one permission, his own Google account (`{SHEET_OWNER}`) as owner. No other person has access and link sharing is off, so the id above opens nothing on its own: only a browser already signed in as that account can read a tab. The id is in this public repository because that is what makes the links below work for him, and it grants nobody anything.
+
+Every tab is one of the {N} tables and keeps a fixed `gid`. The CSV for one tab is the spreadsheet's export endpoint with that `gid`:
+
+`https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid=<gid>`
+
+So `dim_source` is `https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={GID['dim_source']}`, and every other tab is the same line with its own `gid` from this table:
+
+| Tab, and the query name to give it | gid | the end of its URL, after the spreadsheet id |
+|---|---|---|
+{sheet_rows}
+
+To load this way: Get data > **Web**, paste a URL, then name the query, set the types and check the row counts exactly as in steps 4 and 5. Power BI Desktop asks for credentials on the first call; the sheet is private, so sign in with the account above. An unsigned request gets Google's sign-in page (HTTP 401), which is how the pattern was checked on {SHEET_CHECKED}: the URL is right, and it is not open.
+
+If the Web connector will not authenticate, open the same URL in the browser, which downloads the CSV, and load that file with Text/CSV. If a `gid` ever looks wrong, click the tab in the browser: its `gid` is the number after `#gid=` in the address bar, and a tab that is deleted and recreated gets a new one.
+
 ## Steps
 
-**1.** Put the {N} CSV files in one folder (or use the Google Sheet tabs, or `Power-BI-GitHub-Load.md`). Power BI stores the path, so do not move the folder later.
+**1.** Put the {N} CSV files in one folder (or load the same tables straight from the private Google Sheet, tab by tab, with the links above, or use `Power-BI-GitHub-Load.md`). Power BI stores the path, so do not move the folder later.
 
 **2.** Power BI Desktop, blank report, Home > **Get data** > **Text/CSV** > pick a file > **Transform Data** (not Load). Keep File Origin 65001 UTF-8, Delimiter Comma, Data Type Detection **Based on entire dataset**.
 
@@ -93,7 +129,7 @@ The model has {N} tables and {len(RELS)} relationships (diagram: `docs/assets/po
 
 ## Not checked
 
-The DAX and the Power Query steps have not been run in Power BI Desktop (no engine here). The type and relationship tables are generated from the exports and `pipeline/model_rels.py`. Button names follow the current ribbon from memory.
+The DAX and the Power Query steps have not been run in Power BI Desktop (no engine here). The type and relationship tables are generated from the exports and `pipeline/model_rels.py`. Button names follow the current ribbon from memory. The Sheet's id, tab names, gids and sharing were read live from the file on {SHEET_CHECKED}; the CSV links themselves were only checked to the point of an unsigned request (HTTP 401), not loaded from Power BI.
 """)
 blocks = ['''========== BLOCK 0, query name: fnGet ==========
 (folder as text, file as text) as table =>
@@ -171,13 +207,17 @@ Only if you also load the unpublished posting-level tables for the local measure
 
 """ + s[b:]
 s = s.replace('1. Load the twenty tables, set the types, and add the relationships.', f'1. Load the {N} tables, set the types, and add the {len(RELS)} relationships.')
-add = ('| `dim_catalog.csv` as `dim_catalog` | One row per course source | The 4 catalogs; filters `stg_course` only |\n'
-       '| `dim_role_family.csv` as `dim_role_family` | One row per role family | Includes the unassigned bucket, flagged `is_unclassified` |\n'
-       '| `dim_country_region.csv` as `dim_country_region` | One row per region group of countries (3) | Filters `dim_country` only |\n'
-       '| `dim_source_region.csv` as `dim_source_region` | One row per region group of postings (5, incl. Worldwide) | Filters `mart_source_region` only |\n'
-       '| `dim_employment_type.csv`, `dim_work_mode.csv` | One row per value | Filter `mart_job_mix` |\n')
+ADD_ROWS = ['| `dim_catalog.csv` as `dim_catalog` | One row per course source | The 4 catalogs; filters `stg_course` only |',
+            '| `dim_role_family.csv` as `dim_role_family` | One row per role family | Includes the unassigned bucket, flagged `is_unclassified` |',
+            '| `dim_country_region.csv` as `dim_country_region` | One row per region group of countries (3) | Filters `dim_country` only |',
+            '| `dim_source_region.csv` as `dim_source_region` | One row per region group of postings (5, incl. Worldwide) | Filters `mart_source_region` only |',
+            '| `dim_employment_type.csv`, `dim_work_mode.csv` | One row per value | Filter `mart_job_mix` |']
+# Idempotent: drop every copy of the rows this script adds, then put exactly one set back after the dim_source row.
+# (Until now each run appended another copy and another "(jobs and courses)" to the dim_source row.)
+for _line in ADD_ROWS: s = s.replace(_line + '\n', '')
+DIM_SOURCE_ROW = '| `dim_source.csv` as `dim_source` | One row per source (jobs and courses) | Source name, URL and licence terms |'
 k = s.index('| `dim_source.csv` as `dim_source`'); k2 = s.index('\n', k) + 1
-s = s[:k] + s[k:k2].replace('One row per source', 'One row per source (jobs and courses)') + add + s[k2:]
+s = s[:k] + DIM_SOURCE_ROW + '\n' + ''.join(l + '\n' for l in ADD_ROWS) + s[k2:]
 s = s.replace('| `stg_course.csv` as `stg_course` | One row per course | Catalogue items |', '| `stg_course.csv` as `stg_course` | One row per course | Catalogue items; keeps the original `level_raw` next to the normalised `level` |')
 s = s.replace('| `pipeline_run.csv` as `pipeline_run` | One row per source per run | Requests and rows per source per run |', '| `pipeline_run.csv` as `pipeline_run` | One row per source per run | Stand-alone run log, no relationship |')
 p.write_text(s)

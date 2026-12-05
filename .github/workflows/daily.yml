@@ -104,6 +104,7 @@ jobs:
           sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libgdk-pixbuf-2.0-0 fonts-dejavu-core
           python pipeline/build_docs.py
           python pipeline/build_master.py
+          python pipeline/build_load_docs.py
           python pipeline/build_powerbi.py
       - name: Poster (figures read from this run's exports; Chrome is preinstalled on the runner)
         if: steps.docs.outcome == 'success'

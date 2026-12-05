@@ -42,7 +42,7 @@ def model_form(dst):
         w = csv.writer(open(dst / 'data' / 'exports' / f'{t}.csv', 'w', newline='', encoding='utf-8')); w.writerow(cols); w.writerows(rows)
     (dst / 'data' / 'exports' / 'stg_job.csv').unlink(missing_ok=True)
     (dst / 'data' / 'history').mkdir(parents=True)
-    shutil.copy(ROOT / 'data' / 'history' / 'skill_daily.csv', dst / 'data' / 'history' / 'skill_daily.csv')   # the 25th table
+    shutil.copy(ROOT / 'data' / 'history' / 'skill_daily.csv', dst / 'data' / 'history' / 'skill_daily.csv')   # the history table
 
 
 _BASE = []

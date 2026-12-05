@@ -4,9 +4,55 @@ The model has 27 tables and 28 relationships (diagram: `docs/assets/powerbi/new/
 
 **Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored). The 159 core measures need only the 27 tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
 
+## The private Google Sheet, tab by tab
+
+Adham loads from one spreadsheet: **Skills Gap exports (private, Power BI source) - snapshot 2026-12-05 - repo main ee67cf7, data run 2026-12-05**, id `1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0`.
+
+**Sharing, checked on 5 December 2026: owner only.** The file carries exactly one permission, his own Google account (`adhashmax@gmail.com`) as owner. No other person has access and link sharing is off, so the id above opens nothing on its own: only a browser already signed in as that account can read a tab. The id is in this public repository because that is what makes the links below work for him, and it grants nobody anything.
+
+Every tab is one of the 27 tables and keeps a fixed `gid`. The CSV for one tab is the spreadsheet's export endpoint with that `gid`:
+
+`https://docs.google.com/spreadsheets/d/1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0/export?format=csv&gid=<gid>`
+
+So `dim_source` is `https://docs.google.com/spreadsheets/d/1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0/export?format=csv&gid=1845167303`, and every other tab is the same line with its own `gid` from this table:
+
+| Tab, and the query name to give it | gid | the end of its URL, after the spreadsheet id |
+|---|---|---|
+| `dim_source` | 1845167303 | `/export?format=csv&gid=1845167303` |
+| `dim_catalog` | 919550141 | `/export?format=csv&gid=919550141` |
+| `dim_skill` | 1265469782 | `/export?format=csv&gid=1265469782` |
+| `dim_role_family` | 236023431 | `/export?format=csv&gid=236023431` |
+| `dim_country_region` | 328244919 | `/export?format=csv&gid=328244919` |
+| `dim_source_region` | 38572716 | `/export?format=csv&gid=38572716` |
+| `dim_country` | 1061588660 | `/export?format=csv&gid=1061588660` |
+| `dim_employment_type` | 1049556471 | `/export?format=csv&gid=1049556471` |
+| `dim_work_mode` | 877921447 | `/export?format=csv&gid=877921447` |
+| `stg_course` | 963933383 | `/export?format=csv&gid=963933383` |
+| `fact_course_skill` | 1593482502 | `/export?format=csv&gid=1593482502` |
+| `fact_family_path` | 692031597 | `/export?format=csv&gid=692031597` |
+| `mart_skill_gap` | 1832838761 | `/export?format=csv&gid=1832838761` |
+| `mart_family_summary` | 124087293 | `/export?format=csv&gid=124087293` |
+| `mart_family_skill_gap` | 466718168 | `/export?format=csv&gid=466718168` |
+| `mart_source_family` | 371617997 | `/export?format=csv&gid=371617997` |
+| `mart_source_family_skill` | 848504264 | `/export?format=csv&gid=848504264` |
+| `mart_source_country` | 1406630767 | `/export?format=csv&gid=1406630767` |
+| `mart_source_region` | 1387207448 | `/export?format=csv&gid=1387207448` |
+| `mart_country_summary` | 748983436 | `/export?format=csv&gid=748983436` |
+| `mart_country_skill_gap` | 1820769705 | `/export?format=csv&gid=1820769705` |
+| `mart_country_coverage` | 129981209 | `/export?format=csv&gid=129981209` |
+| `mart_country_reach` | 190983482 | `/export?format=csv&gid=190983482` |
+| `mart_job_mix` | 2085486099 | `/export?format=csv&gid=2085486099` |
+| `gate_results` | 1317453496 | `/export?format=csv&gid=1317453496` |
+| `pipeline_run` | 585333701 | `/export?format=csv&gid=585333701` |
+| `skill_daily` | 1155179665 | `/export?format=csv&gid=1155179665` |
+
+To load this way: Get data > **Web**, paste a URL, then name the query, set the types and check the row counts exactly as in steps 4 and 5. Power BI Desktop asks for credentials on the first call; the sheet is private, so sign in with the account above. An unsigned request gets Google's sign-in page (HTTP 401), which is how the pattern was checked on 5 December 2026: the URL is right, and it is not open.
+
+If the Web connector will not authenticate, open the same URL in the browser, which downloads the CSV, and load that file with Text/CSV. If a `gid` ever looks wrong, click the tab in the browser: its `gid` is the number after `#gid=` in the address bar, and a tab that is deleted and recreated gets a new one.
+
 ## Steps
 
-**1.** Put the 27 CSV files in one folder (or use the Google Sheet tabs, or `Power-BI-GitHub-Load.md`). Power BI stores the path, so do not move the folder later.
+**1.** Put the 27 CSV files in one folder (or load the same tables straight from the private Google Sheet, tab by tab, with the links above, or use `Power-BI-GitHub-Load.md`). Power BI stores the path, so do not move the folder later.
 
 **2.** Power BI Desktop, blank report, Home > **Get data** > **Text/CSV** > pick a file > **Transform Data** (not Load). Keep File Origin 65001 UTF-8, Delimiter Comma, Data Type Detection **Based on entire dataset**.
 
@@ -99,4 +145,4 @@ That is 28 relationships over 27 tables, all one to many, single direction, all 
 
 ## Not checked
 
-The DAX and the Power Query steps have not been run in Power BI Desktop (no engine here). The type and relationship tables are generated from the exports and `pipeline/model_rels.py`. Button names follow the current ribbon from memory.
+The DAX and the Power Query steps have not been run in Power BI Desktop (no engine here). The type and relationship tables are generated from the exports and `pipeline/model_rels.py`. Button names follow the current ribbon from memory. The Sheet's id, tab names, gids and sharing were read live from the file on 5 December 2026; the CSV links themselves were only checked to the point of an unsigned request (HTTP 401), not loaded from Power BI.

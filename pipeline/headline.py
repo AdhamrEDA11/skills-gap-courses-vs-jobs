@@ -6,7 +6,7 @@ figure of 1,000 or more (a daily run changes them), and when a diagram row count
 import csv
 from pathlib import Path
 EX = Path(__file__).resolve().parents[1] / 'data' / 'exports'
-HIST = EX.parent / 'history'      # skill_daily, the 25th table, is kept here
+HIST = EX.parent / 'history'      # skill_daily, the history table, is kept here
 
 
 def _path(table):

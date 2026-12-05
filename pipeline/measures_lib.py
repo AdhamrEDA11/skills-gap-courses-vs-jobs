@@ -403,7 +403,7 @@ MEASURES = [
 
 
 # Measures that read job-level tables that are not in the private sheet (stg_job, fact_job_skill) or that depend on them.
-# skill_daily (the 25th sheet tab) and the Date table built from it are part of the published model, so the measures on them are core. They go to dashboard/measures-local.dax, so the main query never names a missing table.
+# skill_daily (the history tab) and the Date table built from it are part of the published model, so the measures on them are core. They go to dashboard/measures-local.dax, so the main query never names a missing table.
 _LOCAL_TOKENS = ('stg_job', 'fact_job_skill')
 LOCAL = {m[0] for m in MEASURES if any(tok in m[4] for tok in _LOCAL_TOKENS)}
 _changed = True
