@@ -307,3 +307,105 @@ run_date,source,source_kind,role_family,jobs
 2026-12-05,remotive,remote_board,Marketing & Content,4
 2026-12-05,remotive,remote_board,Sales & Business Development,1
 2026-12-05,remotive,remote_board,Software Development,4
+2026-12-06,arbeitnow,remote_board,Customer Support & Success,222
+2026-12-06,arbeitnow,remote_board,Data & AI,647
+2026-12-06,arbeitnow,remote_board,Design & Creative,108
+2026-12-06,arbeitnow,remote_board,Education,5
+2026-12-06,arbeitnow,remote_board,Finance & Accounting,256
+2026-12-06,arbeitnow,remote_board,"Hardware, Research & Engineering",910
+2026-12-06,arbeitnow,remote_board,Healthcare,85
+2026-12-06,arbeitnow,remote_board,Legal & Compliance,64
+2026-12-06,arbeitnow,remote_board,Marketing & Content,481
+2026-12-06,arbeitnow,remote_board,Operations & Logistics,335
+2026-12-06,arbeitnow,remote_board,Other / unclassified,872
+2026-12-06,arbeitnow,remote_board,People & HR,184
+2026-12-06,arbeitnow,remote_board,Product & Project Management,172
+2026-12-06,arbeitnow,remote_board,Sales & Business Development,724
+2026-12-06,arbeitnow,remote_board,Software Development,819
+2026-12-06,ashby,company_board,Customer Support & Success,105
+2026-12-06,ashby,company_board,Data & AI,327
+2026-12-06,ashby,company_board,Design & Creative,37
+2026-12-06,ashby,company_board,Education,10
+2026-12-06,ashby,company_board,Finance & Accounting,90
+2026-12-06,ashby,company_board,"Hardware, Research & Engineering",357
+2026-12-06,ashby,company_board,Healthcare,6
+2026-12-06,ashby,company_board,Legal & Compliance,30
+2026-12-06,ashby,company_board,Marketing & Content,116
+2026-12-06,ashby,company_board,Operations & Logistics,77
+2026-12-06,ashby,company_board,Other / unclassified,162
+2026-12-06,ashby,company_board,People & HR,65
+2026-12-06,ashby,company_board,Product & Project Management,117
+2026-12-06,ashby,company_board,Sales & Business Development,492
+2026-12-06,ashby,company_board,Software Development,475
+2026-12-06,greenhouse,company_board,Customer Support & Success,256
+2026-12-06,greenhouse,company_board,Data & AI,952
+2026-12-06,greenhouse,company_board,Design & Creative,152
+2026-12-06,greenhouse,company_board,Education,9
+2026-12-06,greenhouse,company_board,Finance & Accounting,341
+2026-12-06,greenhouse,company_board,"Hardware, Research & Engineering",1171
+2026-12-06,greenhouse,company_board,Healthcare,17
+2026-12-06,greenhouse,company_board,Legal & Compliance,191
+2026-12-06,greenhouse,company_board,Marketing & Content,351
+2026-12-06,greenhouse,company_board,Operations & Logistics,352
+2026-12-06,greenhouse,company_board,Other / unclassified,1313
+2026-12-06,greenhouse,company_board,People & HR,186
+2026-12-06,greenhouse,company_board,Product & Project Management,461
+2026-12-06,greenhouse,company_board,Sales & Business Development,2044
+2026-12-06,greenhouse,company_board,Software Development,1798
+2026-12-06,himalayas,remote_board,Customer Support & Success,266
+2026-12-06,himalayas,remote_board,Data & AI,488
+2026-12-06,himalayas,remote_board,Design & Creative,255
+2026-12-06,himalayas,remote_board,Education,141
+2026-12-06,himalayas,remote_board,Finance & Accounting,363
+2026-12-06,himalayas,remote_board,"Hardware, Research & Engineering",177
+2026-12-06,himalayas,remote_board,Healthcare,194
+2026-12-06,himalayas,remote_board,Legal & Compliance,157
+2026-12-06,himalayas,remote_board,Marketing & Content,709
+2026-12-06,himalayas,remote_board,Operations & Logistics,260
+2026-12-06,himalayas,remote_board,Other / unclassified,141
+2026-12-06,himalayas,remote_board,People & HR,454
+2026-12-06,himalayas,remote_board,Product & Project Management,126
+2026-12-06,himalayas,remote_board,Sales & Business Development,417
+2026-12-06,himalayas,remote_board,Software Development,1022
+2026-12-06,jobicy,remote_board,Customer Support & Success,31
+2026-12-06,jobicy,remote_board,Data & AI,71
+2026-12-06,jobicy,remote_board,Design & Creative,15
+2026-12-06,jobicy,remote_board,Education,3
+2026-12-06,jobicy,remote_board,Finance & Accounting,22
+2026-12-06,jobicy,remote_board,Healthcare,15
+2026-12-06,jobicy,remote_board,Legal & Compliance,26
+2026-12-06,jobicy,remote_board,Marketing & Content,5
+2026-12-06,jobicy,remote_board,People & HR,18
+2026-12-06,jobicy,remote_board,Product & Project Management,40
+2026-12-06,jobicy,remote_board,Sales & Business Development,148
+2026-12-06,jobicy,remote_board,Software Development,93
+2026-12-06,lever,company_board,Customer Support & Success,4
+2026-12-06,lever,company_board,Data & AI,38
+2026-12-06,lever,company_board,Design & Creative,4
+2026-12-06,lever,company_board,Finance & Accounting,7
+2026-12-06,lever,company_board,"Hardware, Research & Engineering",13
+2026-12-06,lever,company_board,Legal & Compliance,2
+2026-12-06,lever,company_board,Marketing & Content,9
+2026-12-06,lever,company_board,Operations & Logistics,8
+2026-12-06,lever,company_board,Other / unclassified,25
+2026-12-06,lever,company_board,People & HR,1
+2026-12-06,lever,company_board,Product & Project Management,13
+2026-12-06,lever,company_board,Sales & Business Development,60
+2026-12-06,lever,company_board,Software Development,24
+2026-12-06,remoteok,remote_board,Customer Support & Success,5
+2026-12-06,remoteok,remote_board,Data & AI,3
+2026-12-06,remoteok,remote_board,Design & Creative,1
+2026-12-06,remoteok,remote_board,Finance & Accounting,1
+2026-12-06,remoteok,remote_board,"Hardware, Research & Engineering",8
+2026-12-06,remoteok,remote_board,Healthcare,1
+2026-12-06,remoteok,remote_board,Marketing & Content,7
+2026-12-06,remoteok,remote_board,Operations & Logistics,2
+2026-12-06,remoteok,remote_board,Other / unclassified,8
+2026-12-06,remoteok,remote_board,Product & Project Management,3
+2026-12-06,remoteok,remote_board,Sales & Business Development,38
+2026-12-06,remoteok,remote_board,Software Development,12
+2026-12-06,remotive,remote_board,Customer Support & Success,3
+2026-12-06,remotive,remote_board,Data & AI,2
+2026-12-06,remotive,remote_board,Marketing & Content,3
+2026-12-06,remotive,remote_board,Sales & Business Development,1
+2026-12-06,remotive,remote_board,Software Development,4

@@ -1,102 +1,103 @@
 source,source_kind,role_family,jobs
-arbeitnow,remote_board,Customer Support & Success,203
-arbeitnow,remote_board,Data & AI,607
-arbeitnow,remote_board,Design & Creative,93
-arbeitnow,remote_board,Education,4
-arbeitnow,remote_board,Finance & Accounting,254
-arbeitnow,remote_board,"Hardware, Research & Engineering",875
-arbeitnow,remote_board,Healthcare,89
-arbeitnow,remote_board,Legal & Compliance,61
-arbeitnow,remote_board,Marketing & Content,458
-arbeitnow,remote_board,Operations & Logistics,326
-arbeitnow,remote_board,Other / unclassified,835
-arbeitnow,remote_board,People & HR,164
-arbeitnow,remote_board,Product & Project Management,167
-arbeitnow,remote_board,Sales & Business Development,687
-arbeitnow,remote_board,Software Development,799
-ashby,company_board,Customer Support & Success,104
+arbeitnow,remote_board,Customer Support & Success,222
+arbeitnow,remote_board,Data & AI,647
+arbeitnow,remote_board,Design & Creative,108
+arbeitnow,remote_board,Education,5
+arbeitnow,remote_board,Finance & Accounting,256
+arbeitnow,remote_board,"Hardware, Research & Engineering",910
+arbeitnow,remote_board,Healthcare,85
+arbeitnow,remote_board,Legal & Compliance,64
+arbeitnow,remote_board,Marketing & Content,481
+arbeitnow,remote_board,Operations & Logistics,335
+arbeitnow,remote_board,Other / unclassified,872
+arbeitnow,remote_board,People & HR,184
+arbeitnow,remote_board,Product & Project Management,172
+arbeitnow,remote_board,Sales & Business Development,724
+arbeitnow,remote_board,Software Development,819
+ashby,company_board,Customer Support & Success,105
 ashby,company_board,Data & AI,327
-ashby,company_board,Design & Creative,38
+ashby,company_board,Design & Creative,37
 ashby,company_board,Education,10
-ashby,company_board,Finance & Accounting,93
-ashby,company_board,"Hardware, Research & Engineering",360
+ashby,company_board,Finance & Accounting,90
+ashby,company_board,"Hardware, Research & Engineering",357
 ashby,company_board,Healthcare,6
 ashby,company_board,Legal & Compliance,30
 ashby,company_board,Marketing & Content,116
-ashby,company_board,Operations & Logistics,78
+ashby,company_board,Operations & Logistics,77
 ashby,company_board,Other / unclassified,162
 ashby,company_board,People & HR,65
 ashby,company_board,Product & Project Management,117
-ashby,company_board,Sales & Business Development,493
+ashby,company_board,Sales & Business Development,492
 ashby,company_board,Software Development,475
-greenhouse,company_board,Customer Support & Success,260
-greenhouse,company_board,Data & AI,961
-greenhouse,company_board,Design & Creative,154
+greenhouse,company_board,Customer Support & Success,256
+greenhouse,company_board,Data & AI,952
+greenhouse,company_board,Design & Creative,152
 greenhouse,company_board,Education,9
-greenhouse,company_board,Finance & Accounting,342
-greenhouse,company_board,"Hardware, Research & Engineering",1177
+greenhouse,company_board,Finance & Accounting,341
+greenhouse,company_board,"Hardware, Research & Engineering",1171
 greenhouse,company_board,Healthcare,17
-greenhouse,company_board,Legal & Compliance,193
-greenhouse,company_board,Marketing & Content,353
-greenhouse,company_board,Operations & Logistics,354
-greenhouse,company_board,Other / unclassified,1334
-greenhouse,company_board,People & HR,190
-greenhouse,company_board,Product & Project Management,467
-greenhouse,company_board,Sales & Business Development,2059
-greenhouse,company_board,Software Development,1808
-himalayas,remote_board,Customer Support & Success,112
-himalayas,remote_board,Data & AI,427
-himalayas,remote_board,Design & Creative,239
-himalayas,remote_board,Education,15
-himalayas,remote_board,Finance & Accounting,82
-himalayas,remote_board,"Hardware, Research & Engineering",190
-himalayas,remote_board,Healthcare,122
-himalayas,remote_board,Legal & Compliance,36
-himalayas,remote_board,Marketing & Content,507
-himalayas,remote_board,Operations & Logistics,187
-himalayas,remote_board,Other / unclassified,61
-himalayas,remote_board,People & HR,59
-himalayas,remote_board,Product & Project Management,101
-himalayas,remote_board,Sales & Business Development,213
-himalayas,remote_board,Software Development,905
-jobicy,remote_board,Customer Support & Success,37
-jobicy,remote_board,Data & AI,60
-jobicy,remote_board,Design & Creative,11
-jobicy,remote_board,Education,4
-jobicy,remote_board,Finance & Accounting,21
+greenhouse,company_board,Legal & Compliance,191
+greenhouse,company_board,Marketing & Content,351
+greenhouse,company_board,Operations & Logistics,352
+greenhouse,company_board,Other / unclassified,1313
+greenhouse,company_board,People & HR,186
+greenhouse,company_board,Product & Project Management,461
+greenhouse,company_board,Sales & Business Development,2044
+greenhouse,company_board,Software Development,1798
+himalayas,remote_board,Customer Support & Success,266
+himalayas,remote_board,Data & AI,488
+himalayas,remote_board,Design & Creative,255
+himalayas,remote_board,Education,141
+himalayas,remote_board,Finance & Accounting,363
+himalayas,remote_board,"Hardware, Research & Engineering",177
+himalayas,remote_board,Healthcare,194
+himalayas,remote_board,Legal & Compliance,157
+himalayas,remote_board,Marketing & Content,709
+himalayas,remote_board,Operations & Logistics,260
+himalayas,remote_board,Other / unclassified,141
+himalayas,remote_board,People & HR,454
+himalayas,remote_board,Product & Project Management,126
+himalayas,remote_board,Sales & Business Development,417
+himalayas,remote_board,Software Development,1022
+jobicy,remote_board,Customer Support & Success,31
+jobicy,remote_board,Data & AI,71
+jobicy,remote_board,Design & Creative,15
+jobicy,remote_board,Education,3
+jobicy,remote_board,Finance & Accounting,22
 jobicy,remote_board,Healthcare,15
-jobicy,remote_board,Legal & Compliance,24
+jobicy,remote_board,Legal & Compliance,26
 jobicy,remote_board,Marketing & Content,5
-jobicy,remote_board,Operations & Logistics,1
-jobicy,remote_board,People & HR,15
-jobicy,remote_board,Product & Project Management,39
-jobicy,remote_board,Sales & Business Development,156
-jobicy,remote_board,Software Development,92
+jobicy,remote_board,People & HR,18
+jobicy,remote_board,Product & Project Management,40
+jobicy,remote_board,Sales & Business Development,148
+jobicy,remote_board,Software Development,93
 lever,company_board,Customer Support & Success,4
-lever,company_board,Data & AI,40
+lever,company_board,Data & AI,38
 lever,company_board,Design & Creative,4
 lever,company_board,Finance & Accounting,7
-lever,company_board,"Hardware, Research & Engineering",14
+lever,company_board,"Hardware, Research & Engineering",13
 lever,company_board,Legal & Compliance,2
 lever,company_board,Marketing & Content,9
 lever,company_board,Operations & Logistics,8
-lever,company_board,Other / unclassified,26
+lever,company_board,Other / unclassified,25
 lever,company_board,People & HR,1
-lever,company_board,Product & Project Management,14
+lever,company_board,Product & Project Management,13
 lever,company_board,Sales & Business Development,60
-lever,company_board,Software Development,25
-remoteok,remote_board,Customer Support & Success,15
-remoteok,remote_board,Data & AI,6
-remoteok,remote_board,Finance & Accounting,2
-remoteok,remote_board,"Hardware, Research & Engineering",6
-remoteok,remote_board,Marketing & Content,9
+lever,company_board,Software Development,24
+remoteok,remote_board,Customer Support & Success,5
+remoteok,remote_board,Data & AI,3
+remoteok,remote_board,Design & Creative,1
+remoteok,remote_board,Finance & Accounting,1
+remoteok,remote_board,"Hardware, Research & Engineering",8
+remoteok,remote_board,Healthcare,1
+remoteok,remote_board,Marketing & Content,7
 remoteok,remote_board,Operations & Logistics,2
 remoteok,remote_board,Other / unclassified,8
-remoteok,remote_board,Product & Project Management,1
-remoteok,remote_board,Sales & Business Development,30
-remoteok,remote_board,Software Development,13
+remoteok,remote_board,Product & Project Management,3
+remoteok,remote_board,Sales & Business Development,38
+remoteok,remote_board,Software Development,12
 remotive,remote_board,Customer Support & Success,3
 remotive,remote_board,Data & AI,2
-remotive,remote_board,Marketing & Content,4
+remotive,remote_board,Marketing & Content,3
 remotive,remote_board,Sales & Business Development,1
 remotive,remote_board,Software Development,4
