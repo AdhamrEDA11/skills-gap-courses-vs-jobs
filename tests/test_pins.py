@@ -23,5 +23,16 @@ def test_workflow_does_not_float():
     assert 'runs-on: ubuntu-24.04' in t
 
 
+def test_a_red_run_commits_and_deploys_nothing():
+    """Both commit steps and the deploy must wait for a green pipeline and a green test run. Without that, a run that
+    dies after notebook 05 wrote part of a day still commits those files, and the site deploys them."""
+    t = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text()
+    assert t.count("steps.pipeline.outcome == 'success'") == 2, t.count("steps.pipeline.outcome == 'success'")
+    assert t.count("steps.tests.outcome == 'success'") == 2, t.count("steps.tests.outcome == 'success'")
+    assert "needs.refresh.result == 'success'" in t
+    assert 'id: tests' in t
+
+
 if __name__ == '__main__':
-    test_requirements_are_exact(); test_python_patch_is_pinned(); test_workflow_does_not_float(); print('3 tests passed')
+    test_requirements_are_exact(); test_python_patch_is_pinned(); test_workflow_does_not_float()
+    test_a_red_run_commits_and_deploys_nothing(); print('4 tests passed')

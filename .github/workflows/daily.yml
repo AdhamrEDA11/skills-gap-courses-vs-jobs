@@ -83,6 +83,7 @@ jobs:
           python pipeline/build_load_docs.py
           python pipeline/build_powerbi.py
       - name: Tests
+        id: tests
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
           python tests/test_pipeline.py
@@ -101,7 +102,8 @@ jobs:
             !data/exports/fact_daily_snapshot.csv
           retention-days: 90
       - name: Commit the data first (history and exports), with retries
-        if: steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+        # green pipeline and green tests only: a run that dies after a notebook wrote part of a day must not commit it
+        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
         run: |
           git config user.name "daily-refresh"
           git config user.email "actions@users.noreply.github.com"
@@ -123,7 +125,7 @@ jobs:
         continue-on-error: true
         run: python pipeline/build_poster.py
       - name: Commit the site and notebooks every day, docs and poster when they were rebuilt (best effort, after the data)
-        if: steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
         continue-on-error: true
         run: |
           git add site notebooks dashboard
@@ -137,7 +139,8 @@ jobs:
           exit 1
   deploy:
     needs: refresh
-    if: needs.refresh.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+    # a failed refresh deploys nothing: the site keeps the last run that passed every gate
+    if: needs.refresh.result == 'success' && needs.refresh.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/pages.yml
     permissions:
       pages: write
