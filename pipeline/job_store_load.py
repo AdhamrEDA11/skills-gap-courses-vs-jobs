@@ -31,6 +31,15 @@ from job_snapshot import HASH, TRACK, COLS, STORE, run_date   # the writer's col
 COLS_SQL = ', '.join(TRACK)
 # posted_at is a date in the store: the export writes YYYY-MM-DD (pipeline/export_types.py date_std).
 STAGE_COLS = ', '.join(f'try_cast({c} as date) as {c}' if c == 'posted_at' else c for c in TRACK)
+# job_current is derived from the change log, so the two tables cannot disagree. first_seen_run is the first day this
+# posting was ever seen: min(valid_from) over every version of it, the same expression the writer uses
+# (pipeline/job_snapshot.py, replay). Taken over the open rows only it would be the start of whichever version happens
+# to be open, which for a posting that went away and came back is a later day than the first one.
+CURRENT_SQL = ('insert into job_store.job_current (job_key, valid_from, h, first_seen_run, last_seen_run, {cols}) '
+               'select c.job_key, c.valid_from, c.h, f.first_seen, %s, {ccols} from job_store.job_change c '
+               'join (select job_key, min(valid_from) as first_seen from job_store.job_change group by job_key) f '
+               'on f.job_key = c.job_key where c.valid_to is null').format(
+                   cols=COLS_SQL, ccols=', '.join('c.' + c for c in TRACK))
 
 
 def secret():
@@ -137,10 +146,7 @@ def load(conn, duck, src, run, force):
                  f"where c.job_key = s.job_key and c.h = s.h and c.valid_to is null)", (run,))
     # current is derived from the change log, so the two tables cannot disagree
     conn.execute("delete from job_store.job_current")
-    conn.execute(f"insert into job_store.job_current (job_key, valid_from, h, first_seen_run, last_seen_run, {COLS_SQL}) "
-                 f"select job_key, valid_from, h, first_seen_run, %s, {COLS_SQL} from ("
-                 f"select c.*, min(valid_from) over (partition by job_key) as first_seen_run "
-                 f"from job_store.job_change c where c.valid_to is null) x", (run,))
+    conn.execute(CURRENT_SQL, (run,))
     conn.execute("insert into job_store.job_load_run (run_date, rows, new_rows, changed_rows, gone_rows) "
                  "values (%s,%s,%s,%s,%s) on conflict (run_date) do update set rows = excluded.rows, "
                  "new_rows = excluded.new_rows, changed_rows = excluded.changed_rows, "
