@@ -23,7 +23,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # ubuntu-24.04, not ubuntu-latest: ubuntu-latest now resolves to 26.04, where actions/setup-python has no 3.12.3 build,
+    # so every push failed at setup before building anything. daily.yml pins the same image for the same reason.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
