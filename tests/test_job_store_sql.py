@@ -61,8 +61,25 @@ def test_redact_removes_every_part_of_the_connection_string():
     assert '***' in out, out
 
 
+def test_refuses_a_day_that_does_not_match_the_pipeline():
+    """RUN_DATE is the pipeline's day: --run may not contradict it, and with no secret the loader exits 0 (never red)."""
+    import os
+    argv, env = sys.argv, dict(os.environ)
+    try:
+        os.environ.pop('NEON_DATABASE_URL', None)
+        os.environ['RUN_DATE'] = '2026-12-07'
+        sys.argv = ['job_store_load.py', '--run', '2026-12-06']
+        assert jl.main() == 4
+        sys.argv = ['job_store_load.py']       # the default day is RUN_DATE itself, so this one agrees
+        assert jl.main() == 0
+    finally:
+        sys.argv = argv
+        os.environ.clear(); os.environ.update(env)
+
+
 if __name__ == '__main__':
     test_first_seen_run_survives_a_posting_that_came_back()
     test_rebuild_is_idempotent()
     test_redact_removes_every_part_of_the_connection_string()
-    print('3 tests passed')
+    test_refuses_a_day_that_does_not_match_the_pipeline()
+    print('4 tests passed')

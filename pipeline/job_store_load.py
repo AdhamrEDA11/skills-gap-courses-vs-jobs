@@ -17,6 +17,9 @@ Nothing here prints a posting row: the log of a public repository is public.
     python pipeline/job_store_load.py --report           # what the store holds, no writes
     python pipeline/job_store_load.py --force            # load a day the ledger already has
 
+The day loaded is RUN_DATE (fixed by pipeline/run.py and passed by the workflow) or --run; the two must agree, so a
+run that crosses UTC midnight cannot file its postings under a different date than its exports.
+
 The connection string comes from NEON_DATABASE_URL only. With no secret the loader prints one line and exits 0, so the
 daily refresh stays green before Adham adds it.
 
@@ -181,6 +184,15 @@ def main():
     except ValueError:
         print(f'refusing: --run {o.run} is not a date (YYYY-MM-DD)')
         return 4
+    # The day is the one the pipeline fixed before any notebook started (pipeline/run.py sets RUN_DATE and the workflow
+    # passes it to this step). A run that reaches this step after UTC midnight would otherwise write the day's postings
+    # under tomorrow's date, next to exports and history that carry today's.
+    env_run = os.environ.get('RUN_DATE', '').strip()
+    if env_run and env_run != o.run:
+        print(f'refusing: --run {o.run} but RUN_DATE is {env_run}: the ledger would record the day under the wrong date')
+        return 4
+    if not env_run:
+        print(f'note: RUN_DATE is not set, so the day is the clock ({o.run}); the workflow always sets it')
     url = secret()
     if not url:
         print('NEON_DATABASE_URL is not set: skipping the job store load')

@@ -68,6 +68,7 @@ jobs:
         continue-on-error: true
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          RUN_DATE: ${{ steps.pipeline.outputs.run_date }}   # the day the pipeline fixed, not the clock at this step
         run: |
           python pipeline/job_snapshot.py
           python pipeline/job_store_load.py

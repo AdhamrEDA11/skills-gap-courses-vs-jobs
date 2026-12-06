@@ -39,6 +39,7 @@ def set_output(key,value):
         with open(out,'a') as f:f.write(f'{key}={value}\n')
 def main(first=1,last=99):
     os.environ['RUN_DATE']=run_date()   # one run date for every notebook, fixed here before any of them starts
+    set_output('run_date',os.environ['RUN_DATE'])   # the later steps (job store) load that same day, not the clock's
     if first==1 and not os.environ.get('FORCE_REFRESH'):
         skip,why=needs_rerun()
         if skip:
