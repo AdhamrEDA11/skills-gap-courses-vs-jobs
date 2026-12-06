@@ -1,6 +1,6 @@
 # Load the data into Power BI Desktop
 
-The model has 27 tables and 28 relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all 27 from the published CSV files: 15 of them from `data/history`, one block of rows per run date with `run_date` first, and the rest from `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns and types; the types and relationships below are identical for either source.
+The model has 27 tables and 28 relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all 27 from the published CSV files: 15 of them from `data/history`, one block of rows per run date with `run_date` first, and the rest from `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns, types and rows: the 15 history tabs hold every stored run date with `run_date` in column A, so a Date slicer there filters real days, not one day repeated. The types and relationships below are identical for either source.
 
 **Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored). The 161 core measures need only the 27 tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
 
@@ -9,6 +9,8 @@ The model has 27 tables and 28 relationships (diagram: `docs/assets/powerbi/new/
 Adham loads from one spreadsheet: **Skills Gap exports (private, Power BI source)**, id `1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0`.
 
 **Sharing, checked on 5 December 2026: owner only.** The file carries exactly one permission, his own Google account (`adhashmax@gmail.com`) as owner. No other person has access and link sharing is off, so the id above opens nothing on its own: only a browser already signed in as that account can read a tab. The id is in this public repository because that is what makes the links below work for him, and it grants nobody anything.
+
+15 of the tabs hold every stored run date in column A (`run_date`), one block of rows per day, and the sync adds a block each day. The other 12 hold a single snapshot of a reference table or the run log.
 
 Every tab is one of the 27 tables and keeps a fixed `gid`. The CSV for one tab is the spreadsheet's export endpoint with that `gid`:
 

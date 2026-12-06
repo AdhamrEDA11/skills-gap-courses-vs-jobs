@@ -43,7 +43,7 @@ names = ', '.join(f'`{t}`' for t in ORDER)
 # The private Sheet Adham loads from. The id, the tab gids and the sharing were read live from the file on 5 Dec 2026
 # (tools google-sheets get-spreadsheet and tools google-drive list-permissions); a tab that is deleted and recreated gets a new gid.
 SHEET_ID = '1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0'
-SHEET_TITLE = 'Skills Gap exports (private, Power BI source)'   # stable name: the title also carries the date of the last sync, which changes every run
+SHEET_TITLE = 'Skills Gap exports (private, Power BI source)'   # stable name: the live title also carries the history window, the number of run dates, the repo SHA and the data run date, which change at every sync
 SHEET_CHECKED, SHEET_OWNER = '5 December 2026', 'adhashmax@gmail.com'
 GID = {'dim_source': 1845167303, 'dim_country': 1061588660, 'dim_skill': 1265469782, 'stg_course': 963933383,
        'mart_country_summary': 748983436, 'mart_country_coverage': 129981209, 'mart_skill_gap': 1832838761,
@@ -69,7 +69,7 @@ That is {len(RELS)} relationships over {N} tables, all one to many, single direc
 **Rules for Power Query:** reference columns by name, never by position (columns are added between runs; `level_raw` was added to `stg_course`). Keep `country_iso2` as Text: the code NA is Namibia. Do not add null-replacement steps to key columns."""
 (ROOT / 'docs' / 'Power-BI-Load-Guide.md').write_text(f"""# Load the data into Power BI Desktop
 
-The model has {N} tables and {len(RELS)} relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all {N} from the published CSV files: {len(HIST)} of them from `data/history`, one block of rows per run date with `run_date` first, and the rest from `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns and types; the types and relationships below are identical for either source.
+The model has {N} tables and {len(RELS)} relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all {N} from the published CSV files: {len(HIST)} of them from `data/history`, one block of rows per run date with `run_date` first, and the rest from `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns, types and rows: the {len(HIST)} history tabs hold every stored run date with `run_date` in column A, so a Date slicer there filters real days, not one day repeated. The types and relationships below are identical for either source.
 
 **Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored). The {len(K.CORE)} core measures need only the {N} tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
 
@@ -78,6 +78,8 @@ The model has {N} tables and {len(RELS)} relationships (diagram: `docs/assets/po
 Adham loads from one spreadsheet: **{SHEET_TITLE}**, id `{SHEET_ID}`.
 
 **Sharing, checked on {SHEET_CHECKED}: owner only.** The file carries exactly one permission, his own Google account (`{SHEET_OWNER}`) as owner. No other person has access and link sharing is off, so the id above opens nothing on its own: only a browser already signed in as that account can read a tab. The id is in this public repository because that is what makes the links below work for him, and it grants nobody anything.
+
+{len(HIST)} of the tabs hold every stored run date in column A (`run_date`), one block of rows per day, and the sync adds a block each day. The other {N - len(HIST)} hold a single snapshot of a reference table or the run log.
 
 Every tab is one of the {N} tables and keeps a fixed `gid`. The CSV for one tab is the spreadsheet's export endpoint with that `gid`:
 
