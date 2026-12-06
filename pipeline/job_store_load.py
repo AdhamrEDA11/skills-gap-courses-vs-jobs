@@ -20,6 +20,10 @@ Nothing here prints a posting row: the log of a public repository is public.
 The day loaded is RUN_DATE (fixed by pipeline/run.py and passed by the workflow) or --run; the two must agree, so a
 run that crosses UTC midnight cannot file its postings under a different date than its exports.
 
+The schema itself is applied by hand once (sql/job_store/001_create_job_store.sql); this loader never creates or alters
+anything. Before writing it reads information_schema and refuses, naming the difference, if a table, column, type or the
+one-open-version index is not what it is about to write.
+
 The connection string comes from NEON_DATABASE_URL only. With no secret the loader prints one line and exits 0, so the
 daily refresh stays green before Adham adds it.
 
@@ -45,8 +49,52 @@ CURRENT_SQL = ('insert into job_store.job_current (job_key, valid_from, h, first
                    cols=COLS_SQL, ccols=', '.join('c.' + c for c in TRACK))
 
 
+# The store's shape, from the hand-applied DDL (sql/job_store/001_create_job_store.sql). The loader never creates or
+# alters anything: it reads information_schema and refuses with the specific difference, so a column that was renamed,
+# retyped or dropped is a loud line in the log instead of rows written into the wrong shape.
+_TYPE = {'posted_at': 'date', 'is_data_job': 'smallint', 'salary_min': 'double precision',
+         'salary_max': 'double precision', 'skill_count': 'integer'}
+SHAPE = {
+    'job_change': {**{c: _TYPE.get(c, 'text') for c in ['job_key'] + TRACK},
+                   'valid_from': 'date', 'valid_to': 'date', 'h': 'character'},
+    'job_current': {**{c: _TYPE.get(c, 'text') for c in ['job_key'] + TRACK},
+                    'valid_from': 'date', 'h': 'character', 'first_seen_run': 'date', 'last_seen_run': 'date'},
+    'job_load_run': {'run_date': 'date', 'rows': 'integer', 'new_rows': 'integer', 'changed_rows': 'integer',
+                     'gone_rows': 'integer', 'loaded_at': 'timestamp with time zone'},
+}
+
+
 def secret():
     return os.environ.get('NEON_DATABASE_URL', '').strip()
+
+
+def check_shape(conn):
+    """What is missing or different from SHAPE, empty when the store is what this loader writes. Read-only."""
+    have = {}
+    for table, col, dtype, length in conn.execute(
+            "select table_name, column_name, data_type, character_maximum_length "
+            "from information_schema.columns where table_schema = 'job_store'").fetchall():
+        have.setdefault(table, {})[col] = (dtype, length)
+    problems = []
+    for table, expect in SHAPE.items():
+        got = have.get(table)
+        if got is None:
+            problems.append(f'job_store.{table} is missing')
+            continue
+        for col, want in expect.items():
+            if col not in got:
+                problems.append(f'job_store.{table}.{col} is missing')
+            elif got[col][0] != want:
+                problems.append(f'job_store.{table}.{col} is {got[col][0]}, expected {want}')
+            elif want == 'character' and got[col][1] != 32:
+                problems.append(f'job_store.{table}.{col} is character({got[col][1]}), expected character(32)')
+        for col in sorted(set(got) - set(expect)):
+            problems.append(f'job_store.{table}.{col} is not a column this loader writes')
+    index = {r[0] for r in conn.execute("select indexname from pg_indexes where schemaname = 'job_store' "
+                                        "and tablename = 'job_change'").fetchall()}
+    if 'job_change_one_open' not in index:
+        problems.append('index job_store.job_change_one_open is missing (at most one open version per posting)')
+    return problems
 
 
 def redact(msg, url):
@@ -206,6 +254,12 @@ def main():
     try:
         with conn.transaction():
             conn.execute("set local statement_timeout = '600s'")
+            problems = check_shape(conn)
+            if problems:
+                print('refusing: the store is not the shape this loader writes:')
+                for problem in problems:
+                    print('  ' + redact(problem, url))
+                return 4
             if o.report:
                 return report(conn)
             src = Path(STORE) / 'raw' / f'{run.isoformat()}.parquet'

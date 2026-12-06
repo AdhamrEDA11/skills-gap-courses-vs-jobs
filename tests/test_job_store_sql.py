@@ -77,9 +77,62 @@ def test_refuses_a_day_that_does_not_match_the_pipeline():
         os.environ.clear(); os.environ.update(env)
 
 
+class FakeStore:
+    """The two catalogue queries check_shape makes, answered from a description of the store."""
+
+    def __init__(self, cols, indexes=('job_change_one_open',)):
+        self.cols = cols                     # [(table, column, data_type, character_maximum_length)]
+        self.indexes = indexes
+        self._last = 'columns'
+
+    def execute(self, sql, params=None):
+        self._last = 'columns' if 'information_schema' in sql else 'indexes'
+        return self
+
+    def fetchall(self):
+        return self.cols if self._last == 'columns' else [(i,) for i in self.indexes]
+
+
+def shape_rows():
+    return [(t, c, dt, 32 if dt == 'character' else None) for t, cols in jl.SHAPE.items() for c, dt in cols.items()]
+
+
+def test_shape_matches_the_ddl():
+    assert jl.check_shape(FakeStore(shape_rows())) == []
+
+
+def test_shape_column_counts_match_the_ddl():
+    """The hand-applied DDL has 24, 25 and 6 columns: the loader must expect exactly what it writes."""
+    assert (len(jl.SHAPE['job_change']), len(jl.SHAPE['job_current']), len(jl.SHAPE['job_load_run'])) == (24, 25, 6)
+
+
+def test_shape_names_a_dropped_column():
+    rows = [r for r in shape_rows() if not (r[0] == 'job_change' and r[1] == 'h')]
+    problems = jl.check_shape(FakeStore(rows))
+    assert any('job_change.h is missing' in x for x in problems), problems
+
+
+def test_shape_names_a_retyped_column():
+    rows = [(t, c, 'text' if (t, c) == ('job_change', 'posted_at') else dt, ln) for t, c, dt, ln in shape_rows()]
+    problems = jl.check_shape(FakeStore(rows))
+    assert any('job_change.posted_at is text, expected date' in x for x in problems), problems
+
+
+def test_shape_names_a_missing_table():
+    rows = [r for r in shape_rows() if r[0] != 'job_load_run']
+    problems = jl.check_shape(FakeStore(rows))
+    assert any('job_load_run is missing' in x for x in problems), problems
+
+
+def test_shape_names_a_missing_index_and_an_extra_column():
+    problems = jl.check_shape(FakeStore(shape_rows() + [('job_change', 'mystery', 'text', None)], ()))
+    assert any('job_change_one_open is missing' in x for x in problems), problems
+    assert any('job_change.mystery is not a column' in x for x in problems), problems
+
+
 if __name__ == '__main__':
-    test_first_seen_run_survives_a_posting_that_came_back()
-    test_rebuild_is_idempotent()
-    test_redact_removes_every_part_of_the_connection_string()
-    test_refuses_a_day_that_does_not_match_the_pipeline()
-    print('4 tests passed')
+    n = 0
+    for k, v in sorted(globals().items()):
+        if k.startswith('test_'):
+            v(); n += 1
+    print(n, 'tests passed')
