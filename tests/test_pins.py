@@ -24,11 +24,18 @@ def test_workflow_does_not_float():
 
 
 def test_a_red_run_commits_and_deploys_nothing():
-    """Both commit steps and the deploy must wait for a green pipeline and a green test run. Without that, a run that
-    dies after notebook 05 wrote part of a day still commits those files, and the site deploys them."""
+    """Every step that commits, pushes or writes outside the repository (the Google sign-in and the Sheet mirror included)
+    must wait for a green pipeline and a green test run, and the deploy must wait for a green refresh. Without that, a run
+    that dies after notebook 05 wrote part of a day still commits those files and the site deploys them."""
     t = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text()
-    assert t.count("steps.pipeline.outcome == 'success'") == 2, t.count("steps.pipeline.outcome == 'success'")
-    assert t.count("steps.tests.outcome == 'success'") == 2, t.count("steps.tests.outcome == 'success'")
+    steps = [s for s in t.split('\n      - ')[1:] if 'name:' in s]
+    writers = [s for s in steps if any(k in s for k in ('git commit', 'git push', 'sheet_sync.py --live', 'google-github-actions/auth'))]
+    names = [s.split('name:')[1].split('\n')[0].strip() for s in writers]
+    assert len(writers) == 4, names        # the data commit, the Google sign-in, the Sheet mirror, the site commit
+    for s, name in zip(writers, names):
+        head = s.split('\n        run:')[0]
+        assert "steps.pipeline.outcome == 'success'" in head, name
+        assert "steps.tests.outcome == 'success'" in head, name
     assert "needs.refresh.result == 'success'" in t
     assert 'id: tests' in t
 

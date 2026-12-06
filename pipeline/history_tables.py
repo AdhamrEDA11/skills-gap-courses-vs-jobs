@@ -9,8 +9,12 @@ Rules, the same ones `history.py` has always used for skill_daily:
   * `run_date` is the first column of every history file;
   * a file is cut back to the newest `KEEP_DAYS` run dates, so the repository cannot grow without a limit;
   * only published aggregates are written here. No posting-level row (stg_job, fact_job_skill, job_country) ever is;
-  * a day whose export had different columns, or whose gap_index was built by another rule, is not appended: the model
-    would plot two different definitions on one axis. RENAMES maps the pure renames so those days are still kept.
+  * a column an export has gained since a day was stored is added to the stored blocks as null, and the day-blocks that
+    carry null are written down in data/history/schema_changes.md. Null means "no value was ever recorded for that day",
+    which is the honest record: nothing computes or infers a value for a day that predates the column;
+  * a column an export no longer has, or one that was renamed, is not a widening: the day is not appended and the run
+    fails, because the model would plot two different definitions on one axis. RENAMES maps the pure renames so those days
+    are still kept by --backfill.
 
 What is in `HISTORY` and what is deliberately not is decided by size; the numbers are in `SIZE_NOTE` below and in
 docs/analysis-design/06_data_model.md. The catalogue (stg_course) is the one table a run cannot afford to copy: 3.5 MB of
@@ -19,10 +23,11 @@ the 4.7 MB total, and the course numbers the pages show are recomputed from the 
 Usage:
   python pipeline/history_tables.py                     append today's exports (RUN_DATE, else today in UTC)
   python pipeline/history_tables.py --report 2026-12-02 print the stored rows of one day
+  python pipeline/history_tables.py --migrate           widen stored blocks to the columns the contract declares, null for days before a column
   python pipeline/history_tables.py --backfill          rebuild history from the daily commits already in git
   python pipeline/history_tables.py --days              print the run dates each table holds and the size on disk
 """
-import csv, os, subprocess, sys, datetime
+import csv, json, os, subprocess, sys, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,6 +36,7 @@ HISTORY_DIR = ROOT / 'data' / 'history'
 
 KEEP_DAYS = 30          # run dates kept per table: 30 days is 36 MB of working tree at the measured 1.2 MB a run
 DATE_COL = 'run_date'
+CHANGES = 'schema_changes.md'   # the store's own record of a column it gained after some day-blocks were written
 
 # Every published mart and fact the pages read, plus the two run logs. Sizes are bytes per run from the 5 Dec exports.
 HISTORY = [
@@ -109,23 +115,70 @@ def read_day(table, run, dest=HISTORY_DIR):
     return [dict(zip(header, r)) for r in rows if len(r) == len(header) and r[header.index(DATE_COL)] == run]
 
 
-def append_day(run, table, header, rows, dest=HISTORY_DIR, keep=KEEP_DAYS):
-    """Replace one run date's block, keep every other date, then cut the file back to `keep` newest dates.
-    Returns (dates_kept, rows_for_this_date)."""
-    old_header, old = read(table, dest)
-    if old_header and old_header != [DATE_COL] + list(header):
-        raise ValueError(f'{table}: history columns {old_header} do not match the export columns {list(header)}; '
-                         'the schema changed, so the old blocks are not comparable. Delete data/history/' + table + '.csv to restart it.')
-    old = [r for r in old if r[0] != run]
-    add = [[run] + list(r) for r in rows]
-    kept = sorted({r[0] for r in old} | {run})[-keep:]
+def write(table, header, rows, dest=HISTORY_DIR):
+    """Write a history file: run_date first, then `header`, rows ordered by date so a diff reads as a day at a time."""
     Path(dest).mkdir(parents=True, exist_ok=True)
     tmp = Path(str(path(table, dest)) + '.tmp')
     with open(tmp, 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow([DATE_COL] + list(header))
-        w.writerows(sorted((r for r in old + add if r[0] in kept), key=lambda r: (r[0], r[1:])))
+        w.writerows(sorted(rows, key=lambda r: (r[0], r[1:])))
     tmp.replace(path(table, dest))
+
+
+def note_change(table, added, blocks, dest=HISTORY_DIR):
+    """Record a column the store gained after these day-blocks were written, in data/history/schema_changes.md.
+    One row per table and column, so the note says which days carry null and why, and nothing is written by hand."""
+    p = Path(dest) / CHANGES
+    lines = p.read_text(encoding='utf-8').splitlines() if p.exists() else []
+    if not lines:
+        lines = ['# History schema changes', '',
+                 'One row per column a stored history file gained after some of its day-blocks were written. Written by '
+                 'pipeline/history_tables.py when it appends a day or runs --migrate; nothing here is edited by hand. Null '
+                 'means the column did not exist when that day was stored and no value was ever recorded for it: nothing '
+                 'computes or infers one.', '',
+                 '| date (UTC) | table | column added | day-blocks that carry null | why |',
+                 '|---|---|---|---|---|']
+    key = f'| {table} | {", ".join(added)} |'
+    if not any(key in line for line in lines):
+        lines.append(f'| {datetime.datetime.now(datetime.timezone.utc).date().isoformat()} | {table} | {", ".join(added)} | '
+                     f'{len(blocks)}: {", ".join(blocks)} | the column did not exist when these days were stored, so no '
+                     'value was ever recorded for them; null rather than computed |')
+        p.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    return p
+
+
+def widen(table, old_header, old, want, dest=HISTORY_DIR):
+    """Bring stored blocks up to `want` when the export gained columns: the new columns are null on every stored row.
+    Returns (header, rows). A column the export no longer has, or one renamed, is not a widening but a change of
+    definition, so it raises: the model must never plot two definitions on one axis."""
+    old_cols, want_cols = list(old_header), list(want)
+    added = [c for c in want_cols if c not in old_cols]
+    lost = [c for c in old_cols if c not in want_cols]
+    if lost:
+        raise ValueError(f'{table}: history columns {old_cols} do not match the export columns {want_cols[1:]}; '
+                         'the schema changed, so the old blocks are not comparable. Delete data/history/' + table + '.csv to restart it.')
+    idx = {c: old_header.index(c) for c in old_cols}
+    rows = [[r[idx[c]] if c in idx and idx[c] < len(r) else '' for c in want_cols] for r in old]
+    if added:
+        blocks = sorted({r[0] for r in rows})
+        note_change(table, added, blocks, dest)
+        print(f'{table}: {len(blocks)} stored day-block(s) gained {", ".join(added)} as null ({blocks[0]} to {blocks[-1]}); '
+              'no value was recorded for those days, so none is computed')
+    return list(want), rows
+
+
+def append_day(run, table, header, rows, dest=HISTORY_DIR, keep=KEEP_DAYS):
+    """Replace one run date's block, keep every other date, then cut the file back to `keep` newest dates.
+    Returns (dates_kept, rows_for_this_date)."""
+    old_header, old = read(table, dest)
+    want = [DATE_COL] + list(header)
+    if old_header and old_header != want:
+        old_header, old = widen(table, old_header, old, want, dest)
+    old = [r for r in old if r[0] != run]
+    add = [[run] + list(r) for r in rows]
+    kept = sorted({r[0] for r in old} | {run})[-keep:]
+    write(table, header, (r for r in old + add if r[0] in kept), dest)
     return len(kept), len(add)
 
 
@@ -192,6 +245,33 @@ def append_tables(run=None, exports=EXPORTS, dest=HISTORY_DIR, keep=KEEP_DAYS, t
             header = [c for j, c in enumerate(header) if j != i]
             body = [[c for j, c in enumerate(r) if j != i] for r in body]
         out[table] = append_day(run, table, header, body, dest, keep)
+    return out
+
+
+def migrate(dest=HISTORY_DIR, contract=ROOT / 'reference' / 'model_contract.json', tables=None):
+    """Widen stored history files to the columns the contract declares for their export, the same change append_day
+    makes at run time, without needing a run. Used once when a column is added and the store already holds days.
+    A stored file holding a column the contract does not declare is left alone and reported: that is a rename, and only
+    --backfill (with RENAMES) may rebuild such a day."""
+    decl = json.loads(Path(contract).read_text(encoding='utf-8'))['tables']
+    out = {}
+    for table in (tables or HISTORY):
+        declared = (decl.get(table) or {}).get('columns')
+        header, rows = read(table, dest)
+        if not header or not declared:
+            out[table] = None
+            continue
+        want = list(declared)
+        if header == want:
+            out[table] = 'already current'
+            continue
+        lost = [c for c in header if c not in want]
+        if lost:
+            out[table] = f'not migrated: stored columns the contract does not declare: {lost}'
+            continue
+        _h, rows = widen(table, header, rows, want, dest)
+        write(table, want[1:], rows, dest)
+        out[table] = f'widened with {", ".join(c for c in want if c not in header)}'
     return out
 
 
@@ -267,6 +347,9 @@ if __name__ == '__main__':
         for table, n, b in size_report():
             print(f'{table:28s} {n:3d} run dates {b:9d} bytes')
         print(f'total {sum(b for _t, _n, b in size_report()):,} bytes; {SIZE_NOTE}')
+    elif '--migrate' in a:
+        for table, v in migrate().items():
+            print(f'{table:28s} {v}')
     elif '--backfill' in a:
         dates, done, skipped = backfill()
         print('run dates found in git:', ', '.join(sorted(dates)))
