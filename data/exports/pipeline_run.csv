@@ -1,9 +1,9 @@
 run_date,source,requests,records_raw,records_clean,status
-2026-12-06,arbeitnow,30,6309,6168,ok
-2026-12-06,ashby,23,2602,2590,ok
+2026-12-06,arbeitnow,30,6376,6365,ok
+2026-12-06,ashby,23,2603,2591,ok
 2026-12-06,freecodecamp,103,783,101,ok
-2026-12-06,greenhouse,67,11066,11034,ok
-2026-12-06,himalayas,390,7800,5200,"ok,ok"
+2026-12-06,greenhouse,67,11065,11033,ok
+2026-12-06,himalayas,390,7800,5228,"ok,ok"
 2026-12-06,jobicy,10,500,499,ok
 2026-12-06,lever,2,224,222,ok
 2026-12-06,mit_ocw,126,12548,2780,ok
