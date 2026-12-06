@@ -37,6 +37,7 @@ Gates are defined in `notebooks/04_quality_gates.ipynb`. Every gate passes on ev
 | G12 dedup_key is set, unique among current postings, and every duplicate points at a kept posting | The country dimension is complete, the job-country bridge keeps single-country postings once, and dedup_key is set, unique among current postings and points every duplicate at a kept posting | all |
 | G13 pull status is ok or partial and its counts match the rows served |  | each source |
 | G14 every served row was collected in this run |  | each source |
+| G15 clean rows are at least 60% of the source median of its last 7 runs |  | each source |
 | R1 dropped rows with empty title | Rows with an empty title are dropped and recorded | all |
 
 ## 3. Sources in the run log

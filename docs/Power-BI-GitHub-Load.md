@@ -20,7 +20,7 @@ Power BI reads each CSV from `raw.githubusercontent.com` with the Web connector,
 
 **6.** Right-click `fnGet` and turn **Enable load** off. Home > **Close & Apply** (`stg_course` is the slow one).
 
-**7.** Check the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,012, `fact_course_skill` 30,562, `fact_family_path` 40, `mart_skill_gap` 724, `mart_family_summary` 15, `mart_family_skill_gap` 2,267, `mart_source_family` 308, `mart_source_family_skill` 8,443, `mart_source_country` 252, `mart_source_region` 79, `mart_country_summary` 104, `mart_country_skill_gap` 4,149, `mart_country_coverage` 126, `mart_country_reach` 233, `mart_job_mix` 104, `gate_results` 104, `pipeline_run` 12, `skill_daily` 724.
+**7.** Check the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,012, `fact_course_skill` 38,203, `fact_family_path` 80, `mart_skill_gap` 905, `mart_family_summary` 30, `mart_family_skill_gap` 4,595, `mart_source_family` 410, `mart_source_family_skill` 8,610, `mart_source_country` 514, `mart_source_region` 105, `mart_country_summary` 217, `mart_country_skill_gap` 8,829, `mart_country_coverage` 168, `mart_country_reach` 466, `mart_job_mix` 140, `gate_results` 220, `pipeline_run` 12, `skill_daily` 905.
 
 **8.** Create the `Measures` table (Home > Enter data, name `Measures`). Then Model view > Manage relationships, delete every automatic one, and create:
 
@@ -65,7 +65,7 @@ That is 28 relationships over 27 tables, all one to many, single direction, all 
 
 **9.** DAX query view: run `dashboard/measures.dax`, check against `docs/Page1-Numbers.md`, Update model with changes. The build steps are in `Page1-Build-Steps.md`.
 
-To refresh later: Home > Refresh. The data tracks `main`; the files were last committed from the 5 Dec 2026 run.
+To refresh later: Home > Refresh. The data tracks `main`; the files were last committed from the 6 Dec 2026 run.
 
 ## Not verified
 
