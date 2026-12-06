@@ -1,3 +1,4 @@
 run_date,reason
 2026-12-07,"jobicy is paged to the end of its board from this run (it stopped at 10 pages, 500 postings, before), so the job denominator rises: the collector covers more of the same source, the source did not change"
 2026-12-06,"jobicy stopped at 10 pages (500 postings) this day because the collector had a page cap; a walk of the same cursor on 6 Dec ended at page 33 with 1,602 postings, so this day holds roughly a third of the board and its job count is short"
+2026-12-03,"the first full day: 2026-12-02 was the first run and pulled 9 sources with arbeitnow failing, so that day's denominator is short of the board"
