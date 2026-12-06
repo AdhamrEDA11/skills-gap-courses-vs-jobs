@@ -44,6 +44,10 @@ ASSETS = [
 # the drawio set is discovered from the builder's own output rather than listed here, so a diagram added to
 # pipeline/build_drawio.py is checked the first run after it is committed, with no second place to update
 
+# Directories that hold nothing but these builders' output: a committed file there that the builders no longer write is
+# a failure too, so a builder that silently produces less (no headless browser, a renamed diagram) cannot pass.
+EXCLUSIVE_DIRS = {'docs/assets/powerbi/new', 'docs/analysis-design/diagrams'}
+
 
 def _source_of(png_name, fresh):
     """The text file the PNG was shot from: the HTML next to it, or else the SVG of the same name."""
@@ -54,10 +58,11 @@ def _source_of(png_name, fresh):
     return None
 
 
-def check(registry=None, root=None):
+def check(registry=None, root=None, exclusive_dirs=None):
     """[] when every committed asset is what its builder writes now, else one line per problem."""
     root = Path(root or ROOT)
-    bad, done = [], []
+    exclusive = set(EXCLUSIVE_DIRS if exclusive_dirs is None else exclusive_dirs)
+    bad, done, by_dir = [], [], {}
     for name, script, out_dir, must in (registry or ASSETS):
         out = root / out_dir
         with tempfile.TemporaryDirectory() as tmp:
@@ -103,8 +108,13 @@ def check(registry=None, root=None):
                 elif committed.read_bytes() != now.read_bytes():
                     problems.append(f'{fn} is not what the builder writes now (run python {script})')
             bad.extend(f'{name}: {p}' for p in problems)
+            by_dir.setdefault(out_dir, set()).update(written)
             if not problems:
                 done.append((name, len(written)))
+    for d in sorted(exclusive & set(by_dir)):
+        for f in sorted((root / d).iterdir()):
+            if f.is_file() and f.name not in by_dir[d]:
+                bad.append(f'{d}: {f.name} is committed but no builder writes it any more (delete it or restore the builder)')
     check.done = done
     return bad
 

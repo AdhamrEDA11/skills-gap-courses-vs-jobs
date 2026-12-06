@@ -261,8 +261,8 @@ def main():
         print(f'note: RUN_DATE is not set, so the day is the clock ({o.run}); the workflow always sets it')
     url = secret()
     if not url:
-        print('NEON_DATABASE_URL is not set: skipping the job store load')
-        return 0
+        print('NEON_DATABASE_URL is not set: the day\'s postings cannot reach the job store, so this is a failure, not a skip')
+        return 3
     import duckdb, psycopg
     try:
         conn = psycopg.connect(url, connect_timeout=30, application_name='skills-gap-job-store')
