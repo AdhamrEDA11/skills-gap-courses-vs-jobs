@@ -131,6 +131,32 @@ def test_the_committed_store_has_the_columns_the_contract_declares():
         assert header == list(decl[table]['columns']), f'{table}: store {header} vs contract {list(decl[table]["columns"])}'
 
 
+
+def test_an_aggregate_day_older_than_the_drill_window_survives():
+    """Two windows: a year for the run logs and the summary marts, 30 days for the three drill tables. The day the
+    product wants is a year back on the tables the pages plot, and that is the day this test keeps."""
+    import datetime
+    d = Path(tempfile.mkdtemp())
+    start = datetime.date(2026, 11, 1)
+    for i in range(40):
+        day = (start + datetime.timedelta(days=i)).isoformat()
+        h.append_day(day, 'mart_job_mix', ['employment_type', 'jobs'], [['full time', str(i)]], d)
+        h.append_day(day, 'fact_course_skill', ['course_key', 'skill'], [['c%d' % i, 'SQL']], d)
+    light, heavy = h.days('mart_job_mix', d), h.days('fact_course_skill', d)
+    assert len(light) == 40, len(light)                     # every one of the 40 days is still there
+    assert light[0] == '2026-11-01', light[0]
+    assert len(heavy) == h.KEEP_DAYS_HEAVY == 30, len(heavy)
+    assert heavy[0] == '2026-11-11', heavy[0]               # the ten days past its window are the ones cut
+
+
+def test_the_two_windows_are_stated_in_words():
+    text = h.windows()
+    assert str(h.KEEP_DAYS) in text and str(h.KEEP_DAYS_HEAVY) in text, text
+    assert all(t in text for t in h.HEAVY), text
+    assert h.HEAVY <= set(h.HISTORY), h.HEAVY - set(h.HISTORY)
+    assert h.KEEP_DAYS > h.KEEP_DAYS_HEAVY, 'the small tables are the ones that keep longer'
+
+
 if __name__ == '__main__':
     for name, fn in sorted(globals().items()):
         if name.startswith('test_') and callable(fn):

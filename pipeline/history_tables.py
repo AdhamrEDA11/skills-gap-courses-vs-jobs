@@ -7,7 +7,8 @@ one block of rows per run date, with `run_date` as the first column so Power BI 
 Rules, the same ones `history.py` has always used for skill_daily:
   * one block per run date; a rerun replaces that date and leaves every other date untouched;
   * `run_date` is the first column of every history file;
-  * a file is cut back to the newest `KEEP_DAYS` run dates, so the repository cannot grow without a limit;
+  * a file is cut back to its own window of run dates (see KEEP_DAYS and KEEP_DAYS_HEAVY), so the repository cannot
+    grow without a limit and no day disappears without a stated rule;
   * only published aggregates are written here. No posting-level row (stg_job, fact_job_skill, job_country) ever is;
   * a column an export has gained since a day was stored is added to the stored blocks as null, and the day-blocks that
     carry null are written down in data/history/schema_changes.md. Null means "no value was ever recorded for that day",
@@ -34,7 +35,13 @@ ROOT = Path(__file__).resolve().parents[1]
 EXPORTS = ROOT / 'data' / 'exports'
 HISTORY_DIR = ROOT / 'data' / 'history'
 
-KEEP_DAYS = 30          # run dates kept per table: 30 days is 36 MB of working tree at the measured 1.2 MB a run
+# Retention is two windows, because the tables are two very different sizes. The figures are bytes per run, measured on
+# the 5 Dec 2026 exports and written beside each table in HISTORY below.
+KEEP_DAYS = 365         # the run logs and the summary marts: 61.7 KB a run, so a year is 22 MB of working tree, and a
+                        # date filter on the pages' numbers reaches back a year instead of a month
+KEEP_DAYS_HEAVY = 30    # the three drill tables (a skill inside a family, a skill inside a country, course to skill):
+                        # 829 KB a run, so 30 days is 25 MB. A year of these alone would be 302 MB
+HEAVY = {'mart_family_skill_gap', 'mart_country_skill_gap', 'fact_course_skill'}   # the tables on KEEP_DAYS_HEAVY
 DATE_COL = 'run_date'
 CHANGES = 'schema_changes.md'   # the store's own record of a column it gained after some day-blocks were written
 
@@ -75,8 +82,25 @@ RENAMES = {
 }
 FLOOR = 0.005           # the Gap Floor: supply is never divided by less than 0.5% of the catalogue
 
-SIZE_NOTE = ('one run of HISTORY is 1.21 MB as CSV (183 KB gzipped); at KEEP_DAYS=30 the history folder is 36 MB, '
-             'at 90 days 109 MB, at 365 days 441 MB. The 90-day workflow artifact holds a second copy of the same files.')
+SIZE_NOTE = ('one run of HISTORY is 1.21 MB as CSV (183 KB gzipped): 61.7 KB in the run logs and summary marts and '
+             '829 KB in the three drill tables. The two windows are why the folder is 47 MB and not 441: a year of the '
+             'first class is 22 MB, 30 days of the second is 25 MB, while a year of everything would be 441 MB. The '
+             '90-day workflow artifact holds a second copy of the same files.')
+
+
+def window(table):
+    """Run dates kept for one history table: a year for the run logs and summary marts, 30 days for the drill tables."""
+    return KEEP_DAYS_HEAVY if table in HEAVY else KEEP_DAYS
+
+
+def windows():
+    """The retention rule in words, for the run log, the site and the guard: which tables keep a year and which keep a
+    month, so a missing day is read as the stated cut rather than discovered as a truncation."""
+    light = [t for t in HISTORY if t not in HEAVY]
+    heavy = [t for t in HISTORY if t in HEAVY]
+    return (f'{len(light)} tables keep {KEEP_DAYS} run dates: {", ".join(light)}. '
+            f'{len(heavy)} keep {KEEP_DAYS_HEAVY}: {", ".join(heavy)} (829 KB a run against 61.7 KB, so a year of them '
+            f'would be 302 MB).')
 
 
 def run_date(env=None):
@@ -168,9 +192,10 @@ def widen(table, old_header, old, want, dest=HISTORY_DIR):
     return list(want), rows
 
 
-def append_day(run, table, header, rows, dest=HISTORY_DIR, keep=KEEP_DAYS):
+def append_day(run, table, header, rows, dest=HISTORY_DIR, keep=None):
     """Replace one run date's block, keep every other date, then cut the file back to `keep` newest dates.
     Returns (dates_kept, rows_for_this_date)."""
+    keep = keep or window(table)
     old_header, old = read(table, dest)
     want = [DATE_COL] + list(header)
     if old_header and old_header != want:
@@ -225,8 +250,9 @@ def comparable(table, header, body, exports=EXPORTS):
     return cur, rows
 
 
-def append_tables(run=None, exports=EXPORTS, dest=HISTORY_DIR, keep=KEEP_DAYS, tables=None):
-    """Append today's export of every history table. A table whose export is missing is skipped, not fatal."""
+def append_tables(run=None, exports=EXPORTS, dest=HISTORY_DIR, keep=None, tables=None):
+    """Append today's export of every history table, each cut to its own window. A table whose export is missing is
+    skipped, not fatal."""
     run = run or run_date()
     out = {}
     for table in (tables or HISTORY):
@@ -244,7 +270,7 @@ def append_tables(run=None, exports=EXPORTS, dest=HISTORY_DIR, keep=KEEP_DAYS, t
             i = header.index(DATE_COL)
             header = [c for j, c in enumerate(header) if j != i]
             body = [[c for j, c in enumerate(r) if j != i] for r in body]
-        out[table] = append_day(run, table, header, body, dest, keep)
+        out[table] = append_day(run, table, header, body, dest, keep or window(table))
     return out
 
 
@@ -345,7 +371,7 @@ if __name__ == '__main__':
         report(a[a.index('--report') + 1])
     elif '--days' in a:
         for table, n, b in size_report():
-            print(f'{table:28s} {n:3d} run dates {b:9d} bytes')
+            print(f'{table:28s} {n:3d} of {window(table):3d} run dates {b:9d} bytes')
         print(f'total {sum(b for _t, _n, b in size_report()):,} bytes; {SIZE_NOTE}')
     elif '--migrate' in a:
         for table, v in migrate().items():

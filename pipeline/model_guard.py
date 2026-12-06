@@ -346,8 +346,9 @@ def run(root=ROOT, expect_jobs=None):
         f'newest run {runs[0]}; ' + (f'stale: {stale}' if stale else 'every history table holds it'))
     late = {t: [d for d in v if d not in days] for t, v in days_held.items() if [d for d in v if d not in days]}
     chk(G, 'no history table holds a day the Date table cannot reach (Date is built from skill_daily)', not late, f'{late}' if late else f'Date covers {len(days)} days')
-    over = {t: len(v) for t, v in days_held.items() if len(v) > history_tables.KEEP_DAYS}
-    chk(G, f'every history file holds at most KEEP_DAYS={history_tables.KEEP_DAYS} days (the retention cut)', not over, f'{over}' if over else f'largest {max((len(v) for v in days_held.values()), default=0)} days')
+    over = {t: len(v) for t, v in days_held.items() if len(v) > history_tables.window(t)}
+    chk(G, 'every history file holds at most its own window of run dates (a year for the run logs and the summary marts, 30 days for the three drill tables)',
+        not over, f'over the window: {over}' if over else f'largest {max((len(v) for v in days_held.values()), default=0)} days; {history_tables.windows()}')
     bad_day = []
     for d in days_held.get('mart_skill_gap', []):
         hdr, body = history_tables.read('mart_skill_gap')[0], history_tables.read_day('mart_skill_gap', d)
