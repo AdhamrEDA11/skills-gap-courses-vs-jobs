@@ -54,7 +54,9 @@ def test_fill_rows_counts_the_export():
 
 
 def test_every_committed_pdf_matches_its_markdown():
-    bad=C.check()
+    """On a plain day every committed PDF must match its markdown. The build-day rebuild rule is checked by
+    pipeline/check_pdfs.py in the step that runs before this one, with the real environment."""
+    bad=no_dispatch(C.check)
     assert not bad,bad
 
 
@@ -70,10 +72,19 @@ def aggregate_fixture(d,built_on,record_kw,pdf_kw=None,hashes=()):
     rec.write_text(json.dumps({AGG:{'built_on':built_on,'keyword':text(record_kw)}}))
     return AGG,pdf,rec
 
-def with_record(rec,fn):
-    """Run fn with the aggregate record pointed at a temp file, then put the real one back."""
-    old=B.AGGREGATE_RECORD;B.AGGREGATE_RECORD=rec
+def no_dispatch(fn):
+    """Run fn with DOCS_AGGREGATES cleared, then put it back. A manual dispatch exports DOCS_AGGREGATES=now for the whole
+    job, so the Tests step inherits it: a test that means a plain day must not read it, or it fails only in CI."""
+    old=os.environ.pop('DOCS_AGGREGATES',None)
     try:return fn()
+    finally:
+        if old is not None:os.environ['DOCS_AGGREGATES']=old
+
+
+def with_record(rec,fn):
+    """Run fn with the aggregate record pointed at a temp file and no dispatch override, then put both back."""
+    old=B.AGGREGATE_RECORD;B.AGGREGATE_RECORD=rec
+    try:return no_dispatch(fn)
     finally:B.AGGREGATE_RECORD=old
 
 
@@ -142,6 +153,18 @@ def test_a_manual_dispatch_builds_on_a_weekday():
     finally:
         os.environ.pop('DOCS_AGGREGATES',None)
         if old is not None:os.environ['DOCS_AGGREGATES']=old
+
+
+def test_a_manual_dispatch_rebuilds_the_aggregate_on_a_weekday():
+    """DOCS_AGGREGATES=now is how a manual dispatch asks for a rebuild: the plan must build on a Wednesday, not keep."""
+    d=tempfile.mkdtemp();name,pdf,rec=aggregate_fixture(d,'2026-12-07','aaaaaa')
+    wednesday=date(2026,12,9)
+    def run():
+        assert B.aggregate_plan(name,pdf,'bundle bbbbbb style:deadbeefcafe',today=wednesday)[0]=='keep'
+        os.environ['DOCS_AGGREGATES']='now'
+        assert B.aggregate_plan(name,pdf,'bundle bbbbbb style:deadbeefcafe',today=wednesday)[0]=='build'
+        os.environ.pop('DOCS_AGGREGATES',None)
+    with_record(rec,run)
 
 
 if __name__=='__main__':
