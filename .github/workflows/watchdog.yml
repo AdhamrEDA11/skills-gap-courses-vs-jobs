@@ -3,11 +3,15 @@ name: daily-watchdog
 # and delays those fires: nine slots were expected between 3 and 5 December 2026 and four fires arrived, and
 # on 5 December the 01:17Z slot never fired at all. This workflow checks shortly after the first two slots
 # and, when the day has no run that succeeded or is still going, dispatches daily.yml and posts one ntfy
-# note. It never touches data; the same-day guard in pipeline/run.py makes any extra run a no-op.
+# note. It never touches data; the same-day guard in pipeline/run.py makes any extra run a no-op. One fire
+# follows each of the three daily slots, and one comes late in the day, so a run that failed at every slot
+# still gets a last attempt instead of leaving the site a day behind until the next morning.
 on:
   schedule:
     - cron: "40 2 * * *"   # 83 minutes after the 01:17Z slot
     - cron: "40 6 * * *"   # 53 minutes after the 05:47Z slot
+    - cron: "30 14 * * *"  # 83 minutes after the 13:07Z slot: a dropped third slot used to wait for tomorrow
+    - cron: "40 18 * * *"  # late in the day: a run that failed after every slot still gets one more attempt
   workflow_dispatch:
 permissions:
   actions: write   # dispatch daily.yml

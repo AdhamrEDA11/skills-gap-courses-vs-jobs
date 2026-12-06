@@ -8,7 +8,10 @@ a dropped cron cannot leave the site a day behind without anyone noticing.
 
 It reads the workflow's runs for the current UTC date and dispatches daily.yml only when none of them has
 succeeded and none is still running. A second fire of this job therefore sees the dispatched run and does
-nothing, and the same-day guard in pipeline/run.py makes any extra run a no-op.
+nothing, and the same-day guard in pipeline/run.py makes any extra run a no-op. It fires after each of the
+three daily slots and once late in the day, so a dropped slot or a run that failed all day still ends with an
+attempt and a note. If the watchdog itself cannot check or dispatch, it says so on the topic and exits 1
+rather than dying quietly.
 
 Environment: GH_TOKEN (the workflow token, needs actions:write), REPO, NTFY_TOPIC (optional; the note is
 skipped when it is unset). Nothing here reads or writes project data.
@@ -67,7 +70,8 @@ def tell(topic, title, message):
         print(f'watchdog note failed: {type(e).__name__}', flush=True)
 
 
-def main():
+def check_and_dispatch():
+    """Read today's runs and dispatch daily.yml when none succeeded and none is still going."""
     today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
     status, page = call(f'{API}/repos/{REPO}/actions/workflows/{WORKFLOW}/runs?created={today}&per_page=50')
     runs = page.get('workflow_runs') or []
@@ -81,6 +85,18 @@ def main():
          f'No daily refresh had run for {today} by {datetime.now(timezone.utc).strftime("%H:%M")}Z, '
          f'so the watchdog dispatched one. Reason: {reason}.')
     return 0
+
+
+def main():
+    """A watchdog that dies silently is the failure it exists to catch: any error is posted, then the job goes red."""
+    try:
+        return check_and_dispatch()
+    except Exception as e:
+        print(f'watchdog failed: {type(e).__name__}: {e}', flush=True)
+        tell(os.environ.get('NTFY_TOPIC', '').strip(), 'Skills gap: the watchdog itself failed',
+             f'The watchdog could not read today\'s runs or dispatch one ({type(e).__name__}: {e}), so nothing was '
+             f'dispatched and a missing daily run would go unnoticed. Check the daily-watchdog run.')
+        return 1
 
 
 if __name__ == '__main__':
