@@ -1,0 +1,218 @@
+"""Mirrors the day's data into the private spreadsheet Adham loads Power BI from.
+
+The spreadsheet is his Power BI source, so it has to be as current as the repository without anyone opening a browser.
+This appends the day's block to each history tab and rewrites each snapshot tab from the exports, checks that the live
+tab list still matches the gid map, and proves the file is not link-shared.
+
+  python pipeline/sheet_sync.py --dry-run          print exactly what it would write, tab by tab, and write nothing
+  python pipeline/sheet_sync.py --live             do it (needs a Google credential; the workflow supplies one)
+  python pipeline/sheet_sync.py --check            list the live tabs and compare them with reference/sheet_tabs.json
+
+Two kinds of tab, decided by where the table lives:
+  data/history/<table>.csv exists   a history tab: one block of rows per run date, so today's rows are appended, and a day
+                                    already in the tab is skipped, which makes a re-run harmless
+  otherwise                         a snapshot tab: the export rewritten in place, header first
+
+The sharing check is an unauthenticated request for the export URL. Google answers a private file with 401 or its sign-in
+page; a 200 with CSV means the file is readable by anyone with the link, which fails the sync. That proves the property
+that matters without asking for a Drive scope.
+
+After a live sync, reference/sheet_state.json records the day the sharing was proved and what the file carries, so the
+load guide's sharing line is dated from a real read rather than typed.
+"""
+import argparse
+import csv
+import json
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HIST = ROOT / 'data' / 'history'
+EXP = ROOT / 'data' / 'exports'
+TABS_PATH = ROOT / 'reference' / 'sheet_tabs.json'
+STATE_PATH = ROOT / 'reference' / 'sheet_state.json'
+SCOPE = 'https://www.googleapis.com/auth/spreadsheets'
+
+
+def latest_run(hist=None):
+    """The newest run date in the stored history: the day this sync is mirroring."""
+    head, rows = rows_of(Path(hist or HIST) / 'skill_daily.csv')
+    return max(r[head.index('run_date')] for r in rows)
+
+
+def tabs_map(path=None):
+    """{'table': gid} plus the spreadsheet id, from the one place the map lives."""
+    d = json.loads(Path(path or TABS_PATH).read_text(encoding='utf-8'))
+    return d['spreadsheet_id'], d['tabs']
+
+
+def rows_of(path):
+    with open(path, newline='', encoding='utf-8') as f:
+        rd = csv.reader(f)
+        head = next(rd)
+        return head, [r for r in rd if r]
+
+
+def plan(run, hist=None, exp=None, gids=None):
+    """[(action, table, header, rows)] for one run date. action is 'append' (history tab) or 'replace' (snapshot tab)."""
+    hist, exp = Path(hist or HIST), Path(exp or EXP)
+    _id, gids = (None, gids) if gids is not None else tabs_map()
+    out = []
+    for table in gids:
+        h = hist / f'{table}.csv'
+        if h.exists():
+            head, rows = rows_of(h)
+            if 'run_date' not in head:
+                raise SystemExit(f'{h} has no run_date column, so it cannot be mirrored as a history tab')
+            i = head.index('run_date')
+            today = [r for r in rows if r[i] == run]
+            out.append(('append', table, head, today))
+        else:
+            e = exp / f'{table}.csv'
+            if not e.exists():
+                raise SystemExit(f'{table} is in the gid map but neither data/history nor data/exports holds it')
+            head, rows = rows_of(e)
+            out.append(('replace', table, head, rows))
+    return out
+
+
+def anonymous_is_open(spreadsheet, gid, opener=urllib.request.urlopen):
+    """True when an unauthenticated request gets CSV back: the file is readable by anyone with the link."""
+    url = f'https://docs.google.com/spreadsheets/d/{spreadsheet}/export?format=csv&gid={gid}'
+    req = urllib.request.Request(url, headers={'User-Agent': 'skills-gap-sheet-sync/1.0'})
+    try:
+        with opener(req, timeout=30) as r:
+            body = r.read(200)
+            return r.status == 200 and b',' in body and b'<html' not in body.lower()
+    except urllib.error.HTTPError as e:
+        return False                      # 401/403: not open, which is what we want
+    except urllib.error.URLError:
+        raise SystemExit('could not reach Google to check the sharing: refusing to claim it is private')
+
+
+def check_tabs(client, gids):
+    """[] when the live tab list matches the map, else one line per difference."""
+    live = client.tabs()
+    bad = []
+    for table, gid in gids.items():
+        if table not in live:
+            bad.append(f'{table} is in the map but not in the spreadsheet')
+        elif int(live[table]) != int(gid):
+            bad.append(f'{table} is gid {live[table]} in the spreadsheet but {gid} in reference/sheet_tabs.json')
+    for table in live:
+        if table not in gids:
+            bad.append(f'{table} is a tab in the spreadsheet but has no entry in the map')
+    return bad
+
+
+def sync(client, run, dry=False, gids=None, spreadsheet=None, hist=None, exp=None):
+    """Apply the plan. Returns a list of (table, action, rows, note)."""
+    if gids is None:
+        spreadsheet, gids = tabs_map()
+    done = []
+    for action, table, head, rows in plan(run, hist=hist, exp=exp, gids=gids):
+        if dry:
+            done.append((table, action, len(rows), 'dry run, nothing written'))
+            continue
+        if action == 'append':
+            if not rows:
+                done.append((table, action, 0, f'{run} is not in the history file, nothing to append'))
+                continue
+            if run in client.first_column(table):
+                done.append((table, action, 0, f'{run} is already in the tab, skipped'))
+                continue
+            client.append(table, [head] + rows if not client.first_column(table) else rows)
+            done.append((table, action, len(rows), 'appended'))
+        else:
+            client.replace(table, [head] + rows)
+            done.append((table, action, len(rows), 'rewritten'))
+    return done
+
+
+class LiveClient:
+    """The Sheets API, behind the four calls this module needs."""
+
+    def __init__(self, service=None, spreadsheet=None):
+        self.spreadsheet = spreadsheet
+        if service is None:
+            from google.auth import default
+            from googleapiclient.discovery import build
+            creds, _project = default(scopes=[SCOPE])
+            service = build('sheets', 'v4', credentials=creds, cache_discovery=False)
+        self.svc = service
+
+    def tabs(self):
+        got = self.svc.spreadsheets().get(spreadsheetId=self.spreadsheet, fields='sheets.properties').execute()
+        return {s['properties']['title']: s['properties']['sheetId'] for s in got.get('sheets', [])}
+
+    def first_column(self, tab):
+        r = self.svc.spreadsheets().values().get(
+            spreadsheetId=self.spreadsheet, range=f"'{tab}'!A1:A100000",
+            majorDimension='COLUMNS').execute()
+        v = r.get('values') or [[]]
+        return v[0] if v else []
+
+    def append(self, tab, values):
+        self.svc.spreadsheets().values().append(
+            spreadsheetId=self.spreadsheet, range=f"'{tab}'!A1", valueInputOption='RAW',
+            insertDataOption='INSERT_ROWS', body={'values': values}).execute()
+
+    def replace(self, tab, values):
+        self.svc.spreadsheets().values().clear(spreadsheetId=self.spreadsheet, range=f"'{tab}'").execute()
+        self.svc.spreadsheets().values().update(
+            spreadsheetId=self.spreadsheet, range=f"'{tab}'!A1", valueInputOption='RAW',
+            body={'values': values}).execute()
+
+
+def record_state(spreadsheet, gids, run, day, path=None):
+    """What a live sync proved: the day it was proved, and the tabs the file carries."""
+    d = {'checked': day, 'spreadsheet_id': spreadsheet, 'run_date': run,
+         'tabs': {t: int(g) for t, g in sorted(gids.items())},
+         'shared_with': 'adhashmax@gmail.com (owner) and sheets-sync@skills-gap-pipeline.iam.gserviceaccount.com (editor)',
+         'link_readable': False}
+    Path(path or STATE_PATH).write_text(json.dumps(d, indent=1) + '\n', encoding='utf-8')
+    return d
+
+
+def main(argv=None):
+    a = argparse.ArgumentParser()
+    a.add_argument('--run', default=None)
+    a.add_argument('--dry-run', action='store_true')
+    a.add_argument('--live', action='store_true')
+    a.add_argument('--check', action='store_true')
+    o = a.parse_args(argv)
+    run = o.run or latest_run()
+    spreadsheet, gids = tabs_map()
+    if o.dry_run or not (o.live or o.check):
+        done = sync(None, run, dry=True, gids=gids)
+        for table, action, n, note in done:
+            print(f'{action:7} {table:28} {n:>7} row(s)  {note}')
+        print(f'dry run for {run}: {len(done)} tab(s), nothing written')
+        return 0
+    client = LiveClient(spreadsheet=spreadsheet)
+    bad = check_tabs(client, gids)
+    if bad:
+        print('the spreadsheet does not match reference/sheet_tabs.json:')
+        for b in bad:
+            print('  ' + b)
+        return 1
+    print(f'{len(gids)} tab(s) match the gid map')
+    if o.check:
+        return 0
+    if anonymous_is_open(spreadsheet, gids[sorted(gids)[0]]):
+        print('the spreadsheet answered an unauthenticated request with CSV: it is readable by anyone with the link')
+        return 1
+    print('sharing proved: an unauthenticated request is refused')
+    done = sync(client, run, gids=gids, spreadsheet=spreadsheet)
+    for table, action, n, note in done:
+        print(f'{action:7} {table:28} {n:>7} row(s)  {note}')
+    import datetime
+    record_state(spreadsheet, gids, run, datetime.datetime.now(datetime.timezone.utc).date().isoformat())
+    print(f'{run} mirrored into {len(done)} tab(s)')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

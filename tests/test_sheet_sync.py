@@ -1,0 +1,119 @@
+"""The Sheet sync must write the day once, prove the file is private, and refuse a spreadsheet that moved.
+Run: python tests/test_sheet_sync.py
+No Google: a stand-in client holds the tabs in memory."""
+import csv
+import io
+import sys
+import tempfile
+import urllib.error
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'pipeline'))
+import sheet_sync as S
+
+
+class FakeClient:
+    def __init__(self, tabs=None):
+        self.state = {t: [list(r) for r in rows] for t, rows in (tabs or {}).items()}
+        self.calls = []
+
+    def tabs(self):
+        return {t: 1 for t in self.state}
+
+    def first_column(self, tab):
+        return [r[0] for r in self.state.get(tab, []) if r]
+
+    def append(self, tab, values):
+        self.calls.append(('append', tab, len(values)))
+        self.state.setdefault(tab, []).extend(values)
+
+    def replace(self, tab, values):
+        self.calls.append(('replace', tab, len(values)))
+        self.state[tab] = values
+
+
+def fixture():
+    """A tiny history table and a tiny snapshot table, plus a gid map for both."""
+    d = Path(tempfile.mkdtemp())
+    (d / 'history').mkdir()
+    (d / 'exports').mkdir()
+    (d / 'history' / 'mart_x.csv').write_text(
+        'run_date,skill,jobs\n2026-12-05,a,1\n2026-12-06,a,2\n2026-12-06,b,3\n', encoding='utf-8')
+    (d / 'exports' / 'dim_y.csv').write_text('code,name\nUS,United States\nDE,Germany\n', encoding='utf-8')
+    return d
+
+
+def test_plan_appends_only_the_days_rows_and_rewrites_snapshots():
+    d = fixture()
+    p = S.plan('2026-12-06', hist=d / 'history', exp=d / 'exports', gids={'mart_x': 1, 'dim_y': 2})
+    actions = {t: (a, len(rows)) for a, t, _h, rows in p}
+    assert actions['mart_x'] == ('append', 2), actions
+    assert actions['dim_y'] == ('replace', 2), actions
+
+
+def test_a_day_already_in_the_tab_is_skipped():
+    d = fixture()
+    client = FakeClient({'mart_x': [['run_date', 'skill', 'jobs'], ['2026-12-06', 'a', '2']], 'dim_y': []})
+    done = S.sync(client, '2026-12-06', gids={'mart_x': 1, 'dim_y': 2}, spreadsheet='x', hist=d / 'history', exp=d / 'exports')
+    note = {t: (a, n, why) for t, a, n, why in done}
+    assert note['mart_x'][1] == 0 and 'already in the tab' in note['mart_x'][2], note
+    assert ('append', 'mart_x', 3) not in client.calls, client.calls
+
+
+def test_the_day_is_appended_once():
+    d = fixture()
+    client = FakeClient({'mart_x': [['run_date', 'skill', 'jobs'], ['2026-12-05', 'a', '1']], 'dim_y': []})
+    done = S.sync(client, '2026-12-06', gids={'mart_x': 1, 'dim_y': 2}, spreadsheet='x', hist=d / 'history', exp=d / 'exports')
+    assert ('append', 'mart_x', 2) in client.calls, client.calls
+    assert [r[0] for r in client.state['mart_x']] == ['run_date', '2026-12-05', '2026-12-06', '2026-12-06']
+    again = S.sync(client, '2026-12-06', gids={'mart_x': 1, 'dim_y': 2}, spreadsheet='x', hist=d / 'history', exp=d / 'exports')
+    assert [n for t, a, n, why in again if t == 'mart_x'] == [0], again
+
+
+def test_a_snapshot_tab_is_replaced_with_its_header():
+    d = fixture()
+    client = FakeClient({'mart_x': [], 'dim_y': [['code', 'name'], ['OLD', 'Old']]})
+    S.sync(client, '2026-12-06', gids={'mart_x': 1, 'dim_y': 2}, spreadsheet='x', hist=d / 'history', exp=d / 'exports')
+    assert client.state['dim_y'][0] == ['code', 'name'] and client.state['dim_y'][1] == ['US', 'United States']
+    assert ['OLD', 'Old'] not in client.state['dim_y']
+
+
+def test_check_tabs_names_a_moved_gid_a_missing_tab_and_an_extra_one():
+    client = FakeClient({'mart_x': [], 'dim_y': [], 'stray': []})
+    client.tabs = lambda: {'mart_x': 99, 'stray': 5}
+    bad = S.check_tabs(client, {'mart_x': 1, 'dim_y': 2})
+    assert any('mart_x is gid 99' in b for b in bad), bad
+    assert any('dim_y is in the map but not in the spreadsheet' in b for b in bad), bad
+    assert any('stray is a tab' in b for b in bad), bad
+
+
+def test_a_private_file_is_not_reported_open():
+    def refused(req, timeout=None):
+        raise urllib.error.HTTPError(req.full_url, 401, 'Unauthorized', {}, io.BytesIO(b''))
+    assert S.anonymous_is_open('id', 1, opener=refused) is False
+
+
+def test_a_link_shared_file_is_reported_open():
+    class R:
+        status = 200
+        def read(self, n=None): return b'run_date,skill\n2026-12-06,a\n'
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+    assert S.anonymous_is_open('id', 1, opener=lambda req, timeout=None: R()) is True
+
+
+def test_the_state_file_dates_the_sharing_check():
+    d = Path(tempfile.mkdtemp())
+    S.record_state('sheet-id', {'mart_x': 1}, '2026-12-06', '2026-12-06', path=d / 'state.json')
+    import json
+    got = json.loads((d / 'state.json').read_text())
+    assert got['checked'] == '2026-12-06' and got['link_readable'] is False
+    assert 'sheets-sync@skills-gap-pipeline.iam.gserviceaccount.com' in got['shared_with']
+
+
+if __name__ == '__main__':
+    for k, v in list(globals().items()):
+        if k.startswith('test_'):
+            v()
+            print('ok', k)

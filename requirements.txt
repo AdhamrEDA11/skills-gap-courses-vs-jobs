@@ -11,3 +11,6 @@ cairosvg==2.9.1
 duckdb==1.5.6
 psycopg==3.3.9
 psycopg-binary==3.3.9
+# the Sheet sync only: Workload Identity in the workflow, so no key is stored
+google-auth==2.43.0
+google-api-python-client==2.184.0

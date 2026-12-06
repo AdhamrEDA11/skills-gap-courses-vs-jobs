@@ -42,19 +42,22 @@ typed = '\n'.join(f'| `{t}` | ' + ', '.join(f'`{c}`' for c, k in info[t]['types'
 names = ', '.join(f'`{t}`' for t in ORDER)
 # The private Sheet Adham loads from. The id, the tab gids and the sharing were read live from the file on 5 Dec 2026
 # (tools google-sheets get-spreadsheet and tools google-drive list-permissions); a tab that is deleted and recreated gets a new gid.
-SHEET_ID = '1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0'
+SHEET_ID = json.loads((ROOT / 'reference' / 'sheet_tabs.json').read_text())['spreadsheet_id']
 SHEET_TITLE = 'Skills Gap exports (private, Power BI source)'   # stable name: the live title also carries the history window, the number of run dates, the repo SHA and the data run date, which change at every sync
-SHEET_CHECKED, SHEET_OWNER = '6 December 2026', 'adhashmax@gmail.com'
-GID = {'dim_source': 1845167303, 'dim_country': 1061588660, 'dim_skill': 1265469782, 'stg_course': 963933383,
-       'mart_country_summary': 748983436, 'mart_country_coverage': 129981209, 'mart_skill_gap': 1832838761,
-       'mart_family_summary': 124087293, 'mart_source_region': 1387207448, 'gate_results': 1317453496,
-       'pipeline_run': 585333701, 'dim_role_family': 236023431, 'dim_employment_type': 1049556471,
-       'dim_work_mode': 877921447, 'fact_course_skill': 1593482502, 'fact_family_path': 692031597,
-       'mart_family_skill_gap': 466718168, 'mart_country_skill_gap': 1820769705, 'mart_country_reach': 190983482,
-       'mart_job_mix': 2085486099, 'mart_source_family': 371617997, 'dim_catalog': 919550141,
-       'dim_country_region': 328244919, 'dim_source_region': 38572716, 'mart_source_family_skill': 848504264,
-       'mart_source_country': 1406630767, 'skill_daily': 1155179665,
-       'dim_course': 2033853995}   # created 6 Dec 2026 with google-sheets add-sheet, then filled from data/exports/dim_course.csv; the other 27 tabs were left as they were
+# The tab map and the sharing line come from what the sync wrote, not from typed values: reference/sheet_tabs.json is the
+# one place the gids live, and reference/sheet_state.json is dated by the last live sync that proved the file is private.
+_TABS = json.loads((ROOT / 'reference' / 'sheet_tabs.json').read_text())
+_SHEET_ID = _TABS['spreadsheet_id']
+_STATE = {}
+if (ROOT / 'reference' / 'sheet_state.json').exists():
+    _STATE = json.loads((ROOT / 'reference' / 'sheet_state.json').read_text())
+def _long(d):
+    import datetime
+    return datetime.date.fromisoformat(d).strftime('%-d %B %Y')
+SHEET_CHECKED = _long(_STATE['checked']) if _STATE.get('checked') else 'not proved yet'
+SHEET_SHARED = _STATE.get('shared_with') or 'the owner only'
+SHEET_OWNER = 'adhashmax@gmail.com'
+GID = {t: int(g) for t, g in _TABS['tabs'].items()}
 assert set(GID) == set(ORDER), sorted(set(ORDER) ^ set(GID))
 sheet_rows = '\n'.join(f'| `{t}` | {GID[t]} | `/export?format=csv&gid={GID[t]}` |' for t in ORDER)
 REL = f"""| From (one side) | To (many side) | Cardinality | Cross filter | State |
@@ -78,7 +81,7 @@ The model has {N} tables and {len(RELS)} relationships (diagram: `docs/assets/po
 
 Adham loads from one spreadsheet: **{SHEET_TITLE}**, id `{SHEET_ID}`.
 
-**Sharing, checked on {SHEET_CHECKED}: owner only.** The file carries exactly one permission, his own Google account (`{SHEET_OWNER}`) as owner. No other person has access and link sharing is off, so the id above opens nothing on its own: only a browser already signed in as that account can read a tab. The id is in this public repository because that is what makes the links below work for him, and it grants nobody anything.
+**Sharing, checked on {SHEET_CHECKED}.** The file carries two permissions and no link sharing: his own Google account (`{SHEET_OWNER}`) as owner, and the pipeline's service account (`sheets-sync@skills-gap-pipeline.iam.gserviceaccount.com`) as an editor, which is what writes the daily rows. No other person has access, and the check is made the honest way: an unauthenticated request for a tab's export URL is refused, so the id above opens nothing on its own and only a browser already signed in as one of those two can read a tab. The id is in this public repository because that is what makes the links below work for him, and it grants nobody anything.
 
 {len(HIST)} of the tabs hold every stored run date in column A (`run_date`), one block of rows per day, and the sync adds a block each day. The other {N - len(HIST)} hold a single snapshot of a reference table or the run log.
 

@@ -106,7 +106,7 @@ jobs:
           python pipeline/check_pdfs.py
           python pipeline/check_diagram.py
           python pipeline/check_assets.py
-          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_check_pdfs test_check_diagram test_check_assets test_dim_course test_run_timestamp; do python tests/$t.py; done
+          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_check_pdfs test_check_diagram test_check_assets test_sheet_sync test_dim_course test_run_timestamp; do python tests/$t.py; done
       - name: Keep a second copy of the day's data (workflow artifact, 90 days)
         if: steps.pipeline.outputs.skipped != 'true'
         uses: actions/upload-artifact@v4
@@ -142,6 +142,19 @@ jobs:
         if: steps.pipeline.outputs.skipped != 'true' && (github.event_name == 'workflow_dispatch' || steps.day.outputs.monday == '1')
         continue-on-error: true
         run: python pipeline/build_poster.py
+      - name: Authenticate to Google (Workload Identity, no key)
+        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/949227270927/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: sheets-sync@skills-gap-pipeline.iam.gserviceaccount.com
+      - name: Mirror the day into the private Sheet (history tabs appended, snapshot tabs rewritten)
+        # After the commits, so the Sheet mirrors what the repository holds. A failure here fails the run: a Sheet that
+        # silently stops updating is the wrong-number class this step exists to close.
+        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+        run: |
+          python pipeline/sheet_sync.py --check
+          python pipeline/sheet_sync.py --live
       - name: Commit the site and notebooks every day, docs and poster when they were rebuilt (best effort, after the data)
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
         continue-on-error: true

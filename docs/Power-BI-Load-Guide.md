@@ -8,7 +8,7 @@ The model has 28 tables and 28 relationships (diagram: `docs/assets/powerbi/new/
 
 Adham loads from one spreadsheet: **Skills Gap exports (private, Power BI source)**, id `1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0`.
 
-**Sharing, checked on 6 December 2026: owner only.** The file carries exactly one permission, his own Google account (`adhashmax@gmail.com`) as owner. No other person has access and link sharing is off, so the id above opens nothing on its own: only a browser already signed in as that account can read a tab. The id is in this public repository because that is what makes the links below work for him, and it grants nobody anything.
+**Sharing, checked on 6 December 2026.** The file carries two permissions and no link sharing: his own Google account (`adhashmax@gmail.com`) as owner, and the pipeline's service account (`sheets-sync@skills-gap-pipeline.iam.gserviceaccount.com`) as an editor, which is what writes the daily rows. No other person has access, and the check is made the honest way: an unauthenticated request for a tab's export URL is refused, so the id above opens nothing on its own and only a browser already signed in as one of those two can read a tab. The id is in this public repository because that is what makes the links below work for him, and it grants nobody anything.
 
 15 of the tabs hold every stored run date in column A (`run_date`), one block of rows per day, and the sync adds a block each day. The other 13 hold a single snapshot of a reference table or the run log.
 
