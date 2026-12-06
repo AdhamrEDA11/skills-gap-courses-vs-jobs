@@ -60,6 +60,16 @@ jobs:
         env:
           FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '' }}
         run: python pipeline/run.py 1 6
+      - name: Document PDFs (from the markdown, needs pango for weasyprint), before the tests that check them
+        id: docs
+        if: steps.pipeline.outputs.skipped != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libgdk-pixbuf-2.0-0 fonts-dejavu-core
+          python pipeline/build_docs.py
+          python pipeline/build_master.py
+          python pipeline/build_load_docs.py
+          python pipeline/build_powerbi.py
       - name: Tests
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
@@ -96,18 +106,8 @@ jobs:
       - name: Which weekday is the run (UTC)
         id: day
         run: echo "monday=$([ "$(date -u +%u)" = 1 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
-      - name: Document PDFs (from the markdown, needs pango for weasyprint), weekly on Monday or on manual run
-        id: docs
+      - name: Poster (figures read from this run's exports; Chrome is preinstalled on the runner), weekly on Monday or on manual run
         if: steps.pipeline.outputs.skipped != 'true' && (github.event_name == 'workflow_dispatch' || steps.day.outputs.monday == '1')
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libgdk-pixbuf-2.0-0 fonts-dejavu-core
-          python pipeline/build_docs.py
-          python pipeline/build_master.py
-          python pipeline/build_load_docs.py
-          python pipeline/build_powerbi.py
-      - name: Poster (figures read from this run's exports; Chrome is preinstalled on the runner)
-        if: steps.docs.outcome == 'success'
         continue-on-error: true
         run: python pipeline/build_poster.py
       - name: Commit the site and notebooks every day, docs and poster when they were rebuilt (best effort, after the data)
