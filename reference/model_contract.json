@@ -271,6 +271,7 @@
    "file": "data/exports/pipeline_run.csv",
    "columns": {
     "run_date": "date",
+    "run_ts": "timestamp",
     "source": "text",
     "requests": "int",
     "records_raw": "int",

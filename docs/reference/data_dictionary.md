@@ -495,6 +495,7 @@ Table, defined in `sql/schema/13_operations.sql`.
 | Column | Type | Description |
 |---|---|---|
 | `run_date` | nvarchar(10) | Run day. |
+| `run_ts` | nvarchar(30) | UTC instant of the run's first request, ISO 8601 (YYYY-MM-DDTHH:MM:SSZ). |
 | `source` | nvarchar(450) | Source id. |
 | `requests` | int | API requests made in the run. |
 | `records_raw` | int | Records returned by the source. |

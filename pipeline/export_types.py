@@ -7,6 +7,7 @@ export time, and `check_dir` proves the form on the files themselves.
 Rules (the same ones are listed in docs/DAX-Measures.md, section "Column types"):
   * every column named skill_id (or ending in _id that holds a number) is a whole number: no decimal point, no blank
   * dates are YYYY-MM-DD (a date, not a date and time); last_modified is the UTC calendar date
+  * run_ts is an instant: YYYY-MM-DDTHH:MM:SSZ, UTC, so a run's time of day is readable and its zone is never guessed
   * duration_hours, rating, price_usd, popularity are plain decimals; no value is written as text; unknown is an empty cell (null)
   * level is one scale: Beginner, Intermediate, Advanced, Not stated. level_raw keeps the source label, so the mapping is auditable
   * language is the two-letter language code: en-us, en_GB and en all become en; unknown is an empty cell
@@ -23,6 +24,7 @@ LEVELS = ('Beginner', 'Intermediate', 'Advanced', 'Not stated')
 _RUNG = {'beginner': 0, 'high school': 0, 'intermediate': 1, 'undergraduate': 1, 'advanced': 2, 'graduate': 2}
 INT_COLS = {'skill_id', 'year_taught', 'next_run_year', 'is_free', 'has_prerequisites', 'is_soft_skill', 'is_active', 'is_duplicate'}
 DATE_COLS = {'run_date', 'collected_at', 'last_modified', 'posted_at'}
+TS_COLS = {'run_ts'}      # an instant, not a day: ISO 8601 UTC with a Z, so the time of day is readable and the zone is never guessed
 NUM_COLS = {'duration_hours', 'rating', 'price_usd', 'popularity', 'popularity_count', 'popularity_score'}
 # Columns this module adds to a table at export time: they are in the file Power BI loads but not in the warehouse, so a
 # description for one of them in reference/column_descriptions.csv is real and not drift.
@@ -49,6 +51,17 @@ def date_std(raw):
     if d.tzinfo:
         d = d.astimezone(timezone.utc)
     return d.date().isoformat()
+
+
+def ts_std(raw):
+    """One form for an instant: YYYY-MM-DDTHH:MM:SSZ, UTC. A value with no zone is read as UTC, as the collector writes it."""
+    s = str(raw or '').strip()
+    if not s:
+        return ''
+    d = datetime.fromisoformat(s.replace('Z', '+00:00'))
+    if d.tzinfo:
+        d = d.astimezone(timezone.utc)
+    return d.strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
 def int_std(raw):
@@ -126,6 +139,8 @@ def normalise(table, cols, rows):
         for i, (c, v) in enumerate(zip(cols, r)):
             if c in INT_COLS or (c.endswith('_id') and c != 'source_id' and str(v).replace('.0', '').isdigit()):
                 v = int_std(v)
+            elif c in TS_COLS:
+                v = ts_std(v)
             elif c in DATE_COLS:
                 v = date_std(v)
             elif c in NUM_COLS:
@@ -154,6 +169,8 @@ def check_dir(d):
                     try:
                         if c in INT_COLS or (c == 'skill_id'):
                             if v != '' and not re.fullmatch(r'-?\d+', v): raise ValueError('not a whole number')
+                        elif c in TS_COLS:
+                            if v != '' and not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', v): raise ValueError('not a UTC instant YYYY-MM-DDTHH:MM:SSZ')
                         elif c in DATE_COLS:
                             if v != '' and not re.fullmatch(r'\d{4}-\d\d-\d\d', v): raise ValueError('not YYYY-MM-DD')
                         elif c in NUM_COLS:

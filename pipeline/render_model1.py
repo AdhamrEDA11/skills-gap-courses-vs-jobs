@@ -35,7 +35,7 @@ card('stg_course', 620, 740, [('course_key', PK), ('source', FK), ('title', ''),
 card('mart_skill_gap', 1050, 190, [('skill_id', ''), ('skill', ''), ('is_soft_skill', ''), ('jobs', ''), ('courses', ''), ('demand_share', ''), ('supply_share', ''), ('gap_index', ''), ('+ 3 more columns', '')], 'mart', '181 rows · mart', w=380)
 card('mart_family_summary', 1050, 510, [('role_family', ''), ('jobs_all_sources', ''), ('jobs_unfiltered_feed', ''), ('usd_salary_jobs', ''), ('+ 3 more columns', '')], 'mart', '15 rows · mart', w=380)
 card('gate_results', 1470, 190, [('run_date', ''), ('gate', ''), ('scope', ''), ('passed', ''), ('detail', '')], 'mart', '80 rows · quality', w=380)
-card('pipeline_run', 1470, 390, [('run_date', ''), ('source', ''), ('records_clean', ''), ('status', ''), ('+ 2 more columns', '')], 'mart', '12 rows · run log', w=380)
+card('pipeline_run', 1470, 390, [('run_date', ''), ('source', ''), ('records_clean', ''), ('status', ''), ('+ 3 more columns', '')], 'mart', '12 rows · run log', w=380)
 card('Measures', 1050, 800, [('Jobs · Courses · Free Share', ''), ('Skills Tracked · Role Families', ''), ('Placed / Unplaced / Several Country Jobs', ''), ('Skill Job / Course Mentions · Gap Signal', ''), ('Over-represented Skills · Ranked Skills', ''), ('Source Share · Salary Coverage % · Insights', '')], 'measure', 'measures only · no data columns', w=380)
 card('Blocked Catalogs', 1470, 800, [('catalog · reason · status', '')], 'free', 'DAX table · 6 rows · no relationships', w=380)
 card('Top N / Metric', 1470, 900, [('Top N value · Metric field parameter', '')], 'free', 'DAX parameters · no relationships', w=380)

@@ -91,6 +91,7 @@ gate_results,scope,Source id or all.
 gate_results,passed,"1 passed, 0 failed."
 gate_results,detail,Counts or reason.
 pipeline_run,run_date,Run day.
+pipeline_run,run_ts,"UTC instant of the run's first request, ISO 8601 (YYYY-MM-DDTHH:MM:SSZ)."
 pipeline_run,source,Source id.
 pipeline_run,requests,API requests made in the run.
 pipeline_run,records_raw,Records returned by the source.

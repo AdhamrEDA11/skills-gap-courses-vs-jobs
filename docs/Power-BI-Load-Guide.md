@@ -63,7 +63,7 @@ If the Web connector will not authenticate, open the same URL in the browser, wh
 
 **4.** Set types in Power Query by column name, not position. Everything not listed stays Text (including every key: `source`, `source_id`, `course_key`, `country_iso2`, `role_family`, `region_group`, `employment_type_std`, `work_mode`). Whole number, decimal or date as follows; blanks stay blank (null):
 
-| Table | Columns that are not Text (Whole number for counts and 0/1 flags and ids, Decimal for shares and ratings, Date for dates) |
+| Table | Columns that are not Text (Whole number for counts and 0/1 flags and ids, Decimal for shares and ratings, Date for dates, Date/Time for `run_ts`) |
 |---|---|
 | `dim_skill` | `skill_id`, `is_soft_skill` |
 | `dim_role_family` | `is_unclassified` |
@@ -89,7 +89,7 @@ If the Web connector will not authenticate, open the same URL in the browser, wh
 | `pipeline_run` | `run_date`, `requests`, `records_raw`, `records_clean` |
 | `skill_daily` | `run_date`, `skill_id`, `jobs`, `denominator_jobs`, `demand_share`, `courses`, `denominator_courses`, `supply_share`, `job_sources_ok`, `job_sources_total` |
 
-`skill_id` is a Whole number in every table that has it. Dates are ISO (`YYYY-MM-DD`); set them as Date.
+`skill_id` is a Whole number in every table that has it. Dates are ISO (`YYYY-MM-DD`); set them as Date. `run_ts` in `pipeline_run` is the run's UTC instant (`YYYY-MM-DDTHH:MM:SSZ`); set it as Date/Time with UTC, and keep `run_date` as the Date column the Date table relates to.
 
 **5.** Home > **Close & Apply**. Compare the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,012, `dim_course` 8,013, `fact_course_skill` 38,203, `fact_family_path` 81, `mart_skill_gap` 905, `mart_family_summary` 30, `mart_family_skill_gap` 4,598, `mart_source_family` 411, `mart_source_family_skill` 8,629, `mart_source_country` 516, `mart_source_region` 105, `mart_country_summary` 217, `mart_country_skill_gap` 8,821, `mart_country_coverage` 168, `mart_country_reach` 466, `mart_job_mix` 140, `gate_results` 220, `pipeline_run` 12, `skill_daily` 905.
 

@@ -50,7 +50,7 @@ def tcard(n):
     c = cards[n]; r = ''
     for a, t in c['show']:
         k = KEYS.get(n, {}).get(a, '')
-        icon = {'text': 'ab', 'int': '123', 'float': '1.2', 'date': 'cal'}[t]
+        icon = {'text': 'ab', 'int': '123', 'float': '1.2', 'date': 'cal', 'timestamp': 'ts'}[t]
         tag = f'<em class="{k.lower()}">{k}</em>' if k else ''
         r += f'<div class="r"><i>{icon}</i><span>{a}</span>{tag}</div>'
     if c['hidden']: r += f'<div class="r more"><span>... {c["hidden"]} more columns (of {c["total"]})</span></div>'

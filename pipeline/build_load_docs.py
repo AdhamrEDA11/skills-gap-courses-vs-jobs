@@ -27,7 +27,7 @@ for t in ORDER:
     types = {}
     for i, c in enumerate(h):
         v = [r[i] for r in rows if r[i] != '']
-        if c in CT.get(t, {}): k = {'int': 'int', 'float': 'num', 'date': 'date', 'text': 'text'}[CT[t][c]]   # the contract's type wins: a column that is blank so far (run_quality fields before the first full day) still gets its declared type
+        if c in CT.get(t, {}): k = {'int': 'int', 'float': 'num', 'date': 'date', 'text': 'text', 'timestamp': 'ts'}[CT[t][c]]   # the contract's type wins: a column that is blank so far (run_quality fields before the first full day) still gets its declared type
         elif c in FORCE_TEXT: k = 'text'
         elif c in DATES: k = 'date'
         elif v and all(re.fullmatch(r'-?\d+', x) for x in v): k = 'int'
@@ -35,7 +35,7 @@ for t in ORDER:
         else: k = 'text'
         types[c] = k
     info[t] = dict(n=len(rows), cols=h, types=types)
-M = {'int': 'Int64.Type', 'num': 'type number', 'date': 'type date'}
+M = {'int': 'Int64.Type', 'num': 'type number', 'date': 'type date', 'ts': 'type datetimezone'}
 rel_rows = '\n'.join(f'| `{a}[{ak}]` | `{b}[{bk}]` | One to many | Single | Active |' for a, ak, b, bk, _ in RELS)
 counts = ', '.join(f'`{t}` {info[t]["n"]:,}' for t in ORDER)
 typed = '\n'.join(f'| `{t}` | ' + ', '.join(f'`{c}`' for c, k in info[t]['types'].items() if k != 'text') + ' |' for t in ORDER if any(k != 'text' for k in info[t]['types'].values()))
@@ -106,11 +106,11 @@ If the Web connector will not authenticate, open the same URL in the browser, wh
 
 **4.** Set types in Power Query by column name, not position. Everything not listed stays Text (including every key: `source`, `source_id`, `course_key`, `country_iso2`, `role_family`, `region_group`, `employment_type_std`, `work_mode`). Whole number, decimal or date as follows; blanks stay blank (null):
 
-| Table | Columns that are not Text (Whole number for counts and 0/1 flags and ids, Decimal for shares and ratings, Date for dates) |
+| Table | Columns that are not Text (Whole number for counts and 0/1 flags and ids, Decimal for shares and ratings, Date for dates, Date/Time for `run_ts`) |
 |---|---|
 {typed}
 
-`skill_id` is a Whole number in every table that has it. Dates are ISO (`YYYY-MM-DD`); set them as Date.
+`skill_id` is a Whole number in every table that has it. Dates are ISO (`YYYY-MM-DD`); set them as Date. `run_ts` in `pipeline_run` is the run's UTC instant (`YYYY-MM-DDTHH:MM:SSZ`); set it as Date/Time with UTC, and keep `run_date` as the Date column the Date table relates to.
 
 **5.** Home > **Close & Apply**. Compare the row counts in Data view: {counts}.
 

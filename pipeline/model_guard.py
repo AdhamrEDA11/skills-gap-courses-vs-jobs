@@ -33,7 +33,8 @@ JOB_MARTS = [('mart_family_summary', 'jobs_all_sources'), ('mart_source_region',
 GAP_MARTS = [('mart_skill_gap', 'denominator_jobs'), ('mart_family_skill_gap', 'family_jobs'), ('mart_country_skill_gap', 'country_jobs')]
 import model_rels, export_types
 CHECKERS = {'int': lambda v: int(v), 'float': lambda v: float(v), 'text': lambda v: v,
-            'date': lambda v: v if re.fullmatch(r'\d{4}-\d\d-\d\d', v) else (_ for _ in ()).throw(ValueError(v))}
+            'date': lambda v: v if re.fullmatch(r'\d{4}-\d\d-\d\d', v) else (_ for _ in ()).throw(ValueError(v)),
+            'timestamp': lambda v: v if re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', v) else (_ for _ in ()).throw(ValueError(v))}
 
 
 def _read(path):
@@ -47,6 +48,8 @@ def declared_type(col, contract_type):
         return 'int'
     if col in export_types.DATE_COLS:
         return 'date'
+    if col in export_types.TS_COLS:
+        return 'timestamp'
     if col in export_types.NUM_COLS:
         return 'float'
     return contract_type
@@ -302,6 +305,13 @@ def run(root=ROOT, expect_jobs=None):
         'per date: ' + ', '.join(f"{d} {next(r['run_quality'] for r in sd if r['run_date'] == d)}" for d in days) + (f'; unexpected {odd}' if odd else '') + (f'; mixed on {bad_q}' if bad_q else ''))
     runs = sorted({r['run_date'] for r in data['pipeline_run']})
     chk(G, 'the latest skill_daily run date is the run date of pipeline_run', runs == [days[-1]], f'pipeline_run {runs}, skill_daily latest {days[-1]}')
+    ts_by_run = defaultdict(set)
+    for r in data['pipeline_run']:
+        if r.get('run_ts'):
+            ts_by_run[r['run_date']].add(r['run_ts'])
+    split_ts = sorted(d for d, s in ts_by_run.items() if len(s) != 1)
+    chk(G, 'each run carries one UTC instant on every row of pipeline_run, not a per-row time', not split_ts,
+        f'{len(ts_by_run)} run date(s), one instant each' if not split_ts else f'more than one instant on {split_ts}')
     import datetime as _dt
     gaps = [(a, b) for a, b in zip(days, days[1:]) if (_dt.date.fromisoformat(b) - _dt.date.fromisoformat(a)).days > 1]
     chk(G, 'run dates have no missing day inside the range (a gap shows as a flat stretch on a date axis)', not gaps, 'no gap' if not gaps else f'gaps: {gaps}')
