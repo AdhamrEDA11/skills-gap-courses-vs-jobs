@@ -58,7 +58,8 @@ def has_keyword(pdf,needle):
     if needle.encode() in raw:return True
     return any(needle.encode() in s for s in streams(raw))
 
-AGGREGATES=('Skills-Gap-Project-Docs.pdf','Analysis-and-Design.pdf')   # every document in one file, rebuilt whenever a document changes
+AGGREGATES=('Skills-Gap-Project-Docs.pdf','Analysis-and-Design.pdf')   # every document in one file
+GENERATED={'phases/03_quality_gate_results.md','reference/data_dictionary.md'}   # written by the run, not by hand: they change on every run, so they do not decide a rebuild
 AGGREGATE_RECORD=PDF_DIR/'aggregates.json'   # when each aggregate was last built, and the keyword it carries
 
 def utc_today():
@@ -67,24 +68,27 @@ def aggregate_records(path=None):
     """{pdf name: {'built_on': 'YYYY-MM-DD', 'keyword': '...'}} from the committed record; {} when it is not there yet."""
     try: return json.loads(Path(path or AGGREGATE_RECORD).read_text(encoding='utf-8'))
     except (OSError,ValueError): return {}
-def record_aggregate(name,keyword,today=None,path=None):
-    """Write one aggregate's entry: the day it was last built and the keyword the PDF carries."""
+def record_aggregate(name,keyword,authored=None,today=None,path=None):
+    """Write one aggregate's entry: the day it was last built, the keyword the PDF carries over every document, and the
+    keyword over the hand-written ones, which is the one the rebuild decision compares."""
     rec=aggregate_records(path); rec[name]={'built_on':str(today or utc_today()),'keyword':keyword}
+    if authored is not None: rec[name]['authored']=authored
     p=Path(path or AGGREGATE_RECORD); p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(json.dumps(rec,indent=1,sort_keys=True)+'\n',encoding='utf-8')
-def aggregate_plan(name,pdf,keyword,force=False,today=None,record_path=None):
+def aggregate_plan(name,pdf,keyword,authored=None,force=False,today=None,record_path=None):
     """('build'|'refresh', why) for one aggregate PDF. One rule, used by both builders and by check_pdfs, so a skip and
-    a pass cannot disagree. build: write the PDF and its record. refresh: the PDF already carries the current keyword, so
-    only the record's date moves. The day is not part of the rule: an aggregate is rebuilt the first run after any
-    document inside it changes, so a weekday edit is published in the bundle the same day instead of waiting for Monday."""
+    a pass cannot disagree. `keyword` is over every document in the bundle and is what the PDF records; `authored` is
+    over the hand-written ones and is what the decision compares, so a bundle is not rebuilt on every run just because a
+    document the run writes changed. build: write the PDF and its record. refresh: the PDF already carries every
+    hand-written document's current hash, so only the record's date moves."""
     pdf=Path(pdf)
     if force: return 'build','forced'
     if not pdf.exists(): return 'build','no PDF yet'
     rec=aggregate_records(record_path).get(name)
     if not rec: return 'build','no build record yet'
     if not has_keyword(pdf,rec.get('keyword','')): return 'build','the PDF is not the file its record describes'
-    if has_keyword(pdf,keyword): return 'refresh','already built from the current documents'
-    return 'build','a document changed since the last build'
+    if has_keyword(pdf,authored if authored is not None else keyword): return 'refresh','every hand-written document inside it is the one it carries'
+    return 'build','a hand-written document changed since the last build'
 
 def gh_slug(t):
     t=re.sub(r'[`*_]','',t.lower()); t=re.sub(r'[^\w\s-]','',t); return re.sub(r'\s','-',t.strip())
@@ -164,9 +168,10 @@ def main(force=False,diagrams=True):
         HTML(string=page_html([sec],[pcss],kw),base_url=str(DOCS_DIR)).write_pdf(out); built.append(out.name)
     # all documents in one file: cover, one contents page, then every document
     allkw='bundle '+' '.join(f'{d["hash"]}' for d in docs.values())+f' style:{style_hash}'
+    authkw='bundle '+' '.join(d['hash'] for k,d in docs.items() if k not in GENERATED)+f' style:{style_hash}'
     bundle=PDF_DIR/'Skills-Gap-Project-Docs.pdf'
-    action,why=aggregate_plan(bundle.name,bundle,allkw,force)
-    if action=='refresh': record_aggregate(bundle.name,allkw)
+    action,why=aggregate_plan(bundle.name,bundle,allkw,authkw,force)
+    if action=='refresh': record_aggregate(bundle.name,allkw,authkw)
     if action=='build':
         counts={}
         for _k,_g in DOCS: counts[_g]=counts.get(_g,0)+1
@@ -191,8 +196,10 @@ def main(force=False,diagrams=True):
             if d['group']!=last: toc+=f'<div class="grp" style="color:{color}">{label}</div>'; last=d['group']
             toc+=f'<a href="#s{i}">{html.escape(d["title"])}<small>{html.escape(d["purpose"])}</small></a>'
         toc+='</section>'
-        HTML(string=page_html([s for _,s in sections],csss,allkw,cover+toc),base_url=str(DOCS_DIR)).write_pdf(bundle); built.append(bundle.name)
-        record_aggregate(bundle.name,allkw)
+        # both keywords are written into the PDF: `all` says which version of every document it holds, `authored` is the
+        # one the rebuild decision compares, and has_keyword can only find a keyword that is really in the file
+        HTML(string=page_html([s for _,s in sections],csss,allkw+' '+authkw,cover+toc),base_url=str(DOCS_DIR)).write_pdf(bundle); built.append(bundle.name)
+        record_aggregate(bundle.name,allkw,authkw)
     else: print(f'{bundle.name}: {why}')
     print('markdown contents refreshed:',changed_md or 'none'); print('PDFs built:',built or 'none (up to date)')
 if __name__=='__main__': main('--force' in sys.argv,'--no-diagrams' not in sys.argv)

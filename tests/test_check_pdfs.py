@@ -63,10 +63,11 @@ def test_every_committed_pdf_matches_its_markdown():
 
 AGG='Skills-Gap-Project-Docs.pdf'
 
-def aggregate_fixture(d,built_on,record_kw,pdf_kw=None,hashes=()):
-    """A fake aggregate PDF carrying pdf_kw, plus the record that says which keyword it carries and when it was built."""
+def aggregate_fixture(d,built_on,record_kw,pdf_kw=None,hashes=(),extra=''):
+    """A fake aggregate PDF carrying pdf_kw and `extra` (the hand-written keyword a real bundle also carries), plus the
+    record that says which keyword it carries and when it was built."""
     pdf=Path(d)/AGG
-    def text(kw):return f'bundle {kw} {" ".join(hashes)} style:deadbeefcafe'.replace('  ',' ')
+    def text(kw):return f'bundle {kw} {" ".join(hashes)} style:deadbeefcafe {extra}'.replace('  ',' ')
     write_pdf(pdf,text(pdf_kw if pdf_kw is not None else record_kw))
     rec=Path(d)/'aggregates.json'
     rec.write_text(json.dumps({AGG:{'built_on':built_on,'keyword':text(record_kw)}}))
@@ -104,8 +105,9 @@ def test_an_aggregate_missing_one_document_hash_is_not_accepted():
     """The aggregate must carry every current document hash, so a copy from before one document changed fails and the
     builder rebuilds it. The same fixture with every hash inside it passes."""
     d=tempfile.mkdtemp();monday=date(2026,12,14)
-    hashes=[C.doc_hash(B.DOCS_DIR/m) for m in C.BUNDLES[AGG]]
-    name,pdf,rec=aggregate_fixture(d,'2026-12-12','aaaaaa',hashes=hashes[:-1])
+    written=[m for m in C.BUNDLES[AGG] if m not in B.GENERATED]
+    hashes=[C.doc_hash(B.DOCS_DIR/m) for m in written]
+    name,pdf,rec=aggregate_fixture(d,'2026-12-12','aaaaaa',hashes=hashes[1:])   # one hand-written document's hash missing
     def stale():
         assert C.aggregate_problem(name,pdf,monday),'a stale aggregate passed'
         assert B.aggregate_plan(name,pdf,'bundle bbbbbb style:deadbeefcafe',today=monday)[0]=='build'
@@ -114,6 +116,23 @@ def test_an_aggregate_missing_one_document_hash_is_not_accepted():
     def fresh():
         assert C.aggregate_problem(name,pdf,monday) is None
     with_record(rec,fresh)
+
+
+def test_a_generated_document_alone_does_not_rebuild_the_aggregate():
+    """The data dictionary and the gate report are written by the run and change every day. A bundle that carries them
+    one run behind is accepted and refreshed rather than rebuilt: rebuilding it daily cost about 6.4 MB of git a day for
+    text the single-document PDF already carries current."""
+    d=tempfile.mkdtemp();monday=date(2026,12,14)
+    written=[C.doc_hash(B.DOCS_DIR/m) for m in C.BUNDLES[AGG] if m not in B.GENERATED]
+    generated=[C.doc_hash(B.DOCS_DIR/m) for m in C.BUNDLES[AGG] if m in B.GENERATED]
+    assert generated,'the bundle holds at least one generated document'
+    authkw='bundle '+' '.join(written)+' style:deadbeefcafe'
+    name,pdf,rec=aggregate_fixture(d,'2026-12-14','aaaaaa',hashes=written,extra=authkw)   # hand-written current, generated lagging
+    def run():
+        assert C.aggregate_problem(name,pdf,monday) is None
+        action,why=B.aggregate_plan(name,pdf,'bundle bbbbbb style:deadbeefcafe',authkw,today=monday)
+        assert action=='refresh' and 'hand-written' in why,(action,why)
+    with_record(rec,run)
 
 
 def test_an_aggregate_with_no_build_record_is_rebuilt():

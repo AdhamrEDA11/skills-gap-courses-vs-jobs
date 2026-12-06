@@ -6,10 +6,12 @@ Each builder writes a keyword into the PDF it produces (build_docs.py: `src:<has
 purpose line and its body, first 12 characters, so it changes whenever the markdown changes. The keyword sits inside a
 compressed stream, which is why searching the PDF's raw bytes is not enough: this check decompresses the streams first.
 
-The two aggregates embed every document, so they are rebuilt by the first run after any document inside them changes
-(see aggregate_plan in build_docs.py). This check follows the same rule, from the same functions, so a skip and a pass
-cannot disagree: every current document hash must be inside the aggregate, and docs/pdf/aggregates.json must say which
-keyword the PDF carries and the PDF must really carry it.
+The two aggregates embed every document, so they are rebuilt by the first run after any hand-written document inside
+them changes (see aggregate_plan in build_docs.py). This check follows the same rule, from the same functions, so a skip
+and a pass cannot disagree: every current hand-written document hash must be inside the aggregate, docs/pdf/aggregates.json
+must say which keyword the PDF carries, and the PDF must really carry it. A document the run itself writes (the data
+dictionary, the gate report) may lag inside a bundle: it changes on every run, and rebuilding the bundle for it cost
+about 6.4 MB of git a day for text the single-document PDF already carries current.
 
   python pipeline/check_pdfs.py     exit 0 when every PDF is current, 1 with the PDFs that are not
 
@@ -74,9 +76,9 @@ def aggregate_problem(name,pdf,today=None):
     rec=B.aggregate_records().get(name)
     if not rec:return 'has no entry in docs/pdf/aggregates.json, so nothing records what it was built from'
     if not B.has_keyword(pdf,rec.get('keyword','')):return 'is not the file its build record describes'
-    hashes=[doc_hash(B.DOCS_DIR/m) for m in BUNDLES[name]]
+    hashes=[doc_hash(B.DOCS_DIR/m) for m in BUNDLES[name] if m not in B.GENERATED]   # hand-written only: the generated ones move every run
     missing=[h for h in hashes if not B.has_keyword(pdf,h)]
-    if missing:return f'was not rebuilt after a document changed: {len(missing)} of {len(hashes)} document hash(es) are not in it'
+    if missing:return f'was not rebuilt after a hand-written document changed: {len(missing)} of {len(hashes)} document hash(es) are not in it'
     return None
 
 def check(today=None):
