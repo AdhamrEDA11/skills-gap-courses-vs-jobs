@@ -102,6 +102,32 @@ def test_run_daily_replaces_a_rerun():
     assert len(rows) == 2 and rows[1]['status'] == 'error'
 
 
+
+def test_a_denominator_jump_carries_its_recorded_reason():
+    """A collector that starts covering more of a board raises the denominator: the warning has to say so, or the next
+    reader goes hunting for a source that never changed."""
+    p = tmp()
+    h.append_skill_day('2026-12-02', NEW, 'full', 8, 8, p, IDS)
+    big = [(s, j, d * 3, a, c, e, f) for s, j, d, a, c, e, f in NEW]
+    h.append_skill_day('2026-12-07', big, 'full', 8, 8, p, IDS)
+    why = Path(tempfile.mkdtemp()) / 'reasons.csv'
+    why.write_text('run_date,reason\n2026-12-07,the collector now reads the whole board\n')
+    f, w = h.check(p, IDS, why)
+    jump = [x for x in w if 'job denominator' in x]
+    assert jump and 'recorded reason: the collector now reads the whole board' in jump[0], w
+    f, w = h.check(p, IDS, why.parent / 'absent.csv')      # nothing recorded: the warning stands on its own
+    jump = [x for x in w if 'job denominator' in x]
+    assert jump and 'recorded reason' not in jump[0], w
+
+
+def test_the_committed_reasons_file_explains_every_day_it_names():
+    import csv as _csv
+    rows = list(_csv.DictReader(open(h.REASONS, newline='', encoding='utf-8')))
+    assert rows, 'the reasons file is there once a collector change is recorded'
+    for r in rows:
+        assert len(r['run_date']) == 10 and len(r['reason']) > 40, r
+
+
 if __name__ == '__main__':
     n = 0
     for k, v in sorted(globals().items()):

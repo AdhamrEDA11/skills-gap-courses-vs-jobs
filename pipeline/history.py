@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HISTORY = ROOT / 'data' / 'history' / 'skill_daily.csv'
 RUN_HISTORY = ROOT / 'data' / 'history' / 'run_daily.csv'
 DICTIONARY = ROOT / 'reference' / 'skill_dictionary.csv'
+REASONS = ROOT / 'reference' / 'denominator_changes.csv'   # why the job denominator moved on a day, when a collector's coverage changed
 SKILL_COLS = ['run_date', 'skill_id', 'skill', 'jobs', 'denominator_jobs', 'demand_share', 'courses', 'denominator_courses',
               'supply_share', 'run_quality', 'job_sources_ok', 'job_sources_total']
 LEGACY_COLS = ['run_date', 'skill', 'jobs', 'denominator_jobs', 'demand_share', 'courses', 'denominator_courses', 'supply_share']
@@ -32,6 +33,15 @@ def run_date(env=None):
 def dictionary_ids(path=DICTIONARY):
     with open(path, newline='', encoding='utf-8') as f:
         return {r['skill']: int(r['skill_id']) for r in csv.DictReader(f)}
+
+
+def reasons(path=REASONS):
+    """{run_date: why the job denominator changed that day}. Written by hand when a collector starts or stops covering
+    part of a board, so a jump in the denominator is read as the coverage change it is rather than hunted as a fault."""
+    if not Path(path).exists():
+        return {}
+    with open(path, newline='', encoding='utf-8') as f:
+        return {r['run_date'].strip(): r['reason'].strip() for r in csv.DictReader(f) if (r.get('run_date') or '').strip()}
 
 
 def read_skill_history(path=HISTORY, ids=None):
@@ -109,7 +119,7 @@ def quality_of(source_rows, flagged=()):
     return ('full' if jobs and ok == len(jobs) else 'degraded'), ok, len(jobs)
 
 
-def check(path=HISTORY, ids=None):
+def check(path=HISTORY, ids=None, reasons_path=REASONS):
     """Return (failures, warnings). Failures stop the run before anything is committed."""
     ids = ids if ids is not None else dictionary_ids()
     rows = read_skill_history(path, ids)
@@ -136,9 +146,12 @@ def check(path=HISTORY, ids=None):
     for r in rows:
         den[r['run_date']] = int(r['denominator_jobs'] or 0)
     days = sorted(den)
+    why = reasons(reasons_path)
     for a, b in zip(days, days[1:]):
         if den[a] and abs(den[b] / den[a] - 1) > JUMP:
-            warn.append(f'job denominator {den[a]} on {a} -> {den[b]} on {b} ({100*(den[b]/den[a]-1):+.0f}%): shares are not comparable across these days')
+            cause = why.get(b) or why.get(a)
+            warn.append(f'job denominator {den[a]} on {a} -> {den[b]} on {b} ({100*(den[b]/den[a]-1):+.0f}%): shares are not comparable across these days'
+                        + (f'; recorded reason: {cause}' if cause else ''))
     return fail, warn
 
 
