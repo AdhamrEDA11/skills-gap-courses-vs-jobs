@@ -52,7 +52,7 @@ Theme: navy `#0A2A55` rail and bar, blue `#0B57D0` accent, page background `#EFF
 | KPI 3 Role families | Card (new) | Fields: `[Role Families]`. Subtitle "Incl. unassigned bucket". |
 | KPI 4 Skills mapped | Card (new) | Fields: `[Skills Tracked]`. Subtitle "Dictionary matches". |
 | KPI 5 Unassigned postings | Card (new) | Fields: `[Unassigned Share]`, format 0.0%. Subtitle "Family not assigned". |
-| Map, FIG 1.2 | Map (bubble) | Location: `dim_country[country]`. Bubble size: `[Country Jobs]`. Tooltips: `[Country Share of Placed]`, `[Named Country Share]`. Legend: none. Format bubbles blue 80% opacity. Caption text box: bubble area = postings placed in one country. |
+| Map, FIG 1.2 | Map (bubble) | Location: `dim_country[country]`. Bubble size: `[Country Jobs]`. Tooltips: `[Country Share of Placed Jobs]`, `[Named Country Share]`. Legend: none. Format bubbles blue 80% opacity. Caption text box: bubble area = postings placed in one country. |
 | Country split strip, FIG 1.3 | 3 cards | One country: `[Placed Jobs]` with `[Placed Share]`. Several countries: `[Several Countries Jobs]` with `[Several Countries Share]`. Not placeable: `[Not Placeable Jobs]` with `[Not Placeable Share]`. Sub labels are text boxes. |
 | Top demanded skills, FIG 1.2 | Table | Columns: `mart_skill_gap[skill]`, `[Skill Job Count]`, `[Skill Course Count]`, `[Gap Signal]`. Visual filters: `mart_skill_gap[is_soft_skill]` is 0; `[Skill Job Count]` is at least 30; Top N: Top `[Top N Value]` by `[Skill Job Count]`. Sort by `[Skill Job Count]` descending. Conditional formatting on `[Gap Signal]`: field value from `[Gap Signal Colour]`. |
 | Metric and Top N controls | Two slicers | Slicer on `Metric[Metric]` (dropdown). Slicer on `Top N[Top N]` (dropdown). Turn off Edit interactions from the map to the table: the table is global for now. |
@@ -76,13 +76,13 @@ Check query. Run it after the library and compare with the values in the comment
 ```
 EVALUATE
 ROW (
-    "Total Jobs",            [Total Jobs],            -- 23,911
+    "Total Jobs",            [Total Jobs],            -- 24,129
     "Courses",               [Courses],               -- 8,012
     "Unassigned Share",      [Unassigned Share],      -- 0.1111
     "Skills Ranked",         [Skills Ranked],         -- 173
     "Uncovered Skills",      [Uncovered Skills],      -- 34
     "Over-Represented",      [Over-Represented Skills], -- 4
-    "Placed Jobs",           [Placed Jobs],           -- 20,712
+    "Placed Jobs",           [Placed Jobs],           -- 20,928
     "Several Countries",     [Several Countries Jobs], -- 697
     "Not Placeable",         [Not Placeable Jobs],    -- 2,248
     "Salary Stated",         [Salary Stated Jobs],    -- 987

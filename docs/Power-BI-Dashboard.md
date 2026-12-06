@@ -586,11 +586,11 @@ Where are the postings, and does the skills gap look the same in each place? The
 
 The figures below come from the 4 December run. The page recomputes all of them, so read them as the shape to expect.
 
-- The map is a map of the placed postings only. 18,786 of 21,626 current postings (86.9%) resolve to exactly one country; 2,840 (13.1%) do not, and the page states that share instead of hiding it. The largest reasons are text no country could be read from (888), remote-only locations (592) and a region phrase with no country (447).
-- Placement is concentrated. The United States holds 39.8% of the placed postings, Germany 12.7% and the United Kingdom 9.3%; the five largest countries hold 72.0%. A country comparison is a comparison of the top ten, not of 92 equals.
-- Most placements rest on the text itself: 63.5% of placed postings name the country, and the rest are read from a known city or place. The split is on the page because the second kind is a lookup, not a statement by the employer.
-- Reach is wider than placement. 141 countries appear only inside postings that list several countries, and 12,640 posting-country mentions come from such lists. A listed posting appears once in each country it names, so the listed figure is shown beside the placed figure and never added to it.
-- The skill gap is not the same everywhere. Only 30 countries have the 30 placed postings the skill comparison needs, and in each of them the same technical skills sit uncovered against a catalogue that is global. The country view says where the demand is; the catalogue side does not vary by country, and the card note says so.
+- The map is a map of the placed postings only. 20,928 of 24,129 current postings (86.7%) resolve to exactly one country; 3,201 (13.3%) do not, and the page states that share instead of hiding it. The largest reasons are text no country could be read from (923), remote-only locations (609) and a region phrase with no country (488).
+- Placement is concentrated. The United States holds 40.0% of the placed postings, Germany 12.1% and the United Kingdom 9.6%; the five largest countries hold 71.4%. A country comparison is a comparison of the top ten, not of 113 equals.
+- Most placements rest on the text itself: 65.6% of placed postings name the country, and the rest are read from a known city or place. The split is on the page because the second kind is a lookup, not a statement by the employer.
+- Reach is wider than placement. 120 countries appear only inside postings that list several countries, and the lists add 19,903 country mentions. A listed posting appears once in each country it names, so the listed figure is shown beside the placed figure and never added to it.
+- The skill gap is not the same everywhere. Only 34 countries have the 30 placed postings the skill comparison needs, and in each of them the same technical skills sit uncovered against a catalogue that is global. The country view says where the demand is; the catalogue side does not vary by country, and the card note says so.
 - The sample also differs by where it was collected: the remote-first boards and the employer boards place postings in different regions, and work mode and employment type are stated for a minority of postings. The page gives the stated share next to every share of a stated value.
 
 ### Visuals

@@ -189,7 +189,7 @@ schedule, starts from a Manual Trigger, and is what to press when a run must be 
 
 ### 6.1 The previous engine against SQL Server, on the same data
 
-Both engines were run over the same collected data on a branch, before the merge:
+Both engines were run over the same collected data on a branch, before the merge. The figures in this section are the 3 December 2026 migration runs, kept as the record of that comparison; the pipeline has since grown to 116 gates, and the current counts are in `docs/Page1-Numbers.md`.
 
 | Measure | Previous engine | SQL Server |
 |---|---|---|
