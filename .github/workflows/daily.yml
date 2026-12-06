@@ -75,7 +75,7 @@ jobs:
         run: |
           python pipeline/job_snapshot.py
           python pipeline/job_store_load.py
-      - name: Document PDFs (from the markdown, needs pango for weasyprint), before the tests that check them
+      - name: Documents and the model diagram (built every run, before the tests that check them)
         id: docs
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
@@ -85,6 +85,10 @@ jobs:
           python pipeline/build_master.py
           python pipeline/build_load_docs.py
           python pipeline/build_powerbi.py
+          # The diagram is drawn from the contract on every run, so it cannot be left behind by a contract change that
+          # nobody redrew by hand. It writes the committed paths and is committed with the rest of docs/. check_diagram
+          # in the Tests step then asserts that what is committed is what the model draws now.
+          python pipeline/build_model_diagram.py
       - name: Tests
         id: tests
         if: steps.pipeline.outputs.skipped != 'true'
@@ -92,7 +96,7 @@ jobs:
           python tests/test_pipeline.py
           python pipeline/check_pdfs.py
           python pipeline/check_diagram.py
-          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_check_pdfs test_check_diagram test_dim_course; do python tests/$t.py; done
+          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_check_pdfs test_check_diagram test_dim_course test_run_timestamp; do python tests/$t.py; done
       - name: Keep a second copy of the day's data (workflow artifact, 90 days)
         if: steps.pipeline.outputs.skipped != 'true'
         uses: actions/upload-artifact@v4
