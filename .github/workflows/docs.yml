@@ -57,7 +57,11 @@ jobs:
           if [ -z "$name" ] || [ "$name" = "null" ]; then echo "no daily-data artifact to take the exports from"; exit 1; fi
           rid=${name#daily-data-}
           echo "exports from $name (run $rid)"
-          gh run download "$rid" -n "$name" -D data
+          # extract somewhere empty: the artifact also carries data/history, and gh refuses to overwrite a file that is
+          # already in the checkout. Only the exports are needed here; the history in the checkout is the same or newer.
+          gh run download "$rid" -n "$name" -D "$RUNNER_TEMP/daily-data"
+          mkdir -p data/exports
+          cp "$RUNNER_TEMP"/daily-data/exports/*.csv data/exports/
           ls data/exports | head -3
       - name: Build the Power BI dashboard guide
         run: python pipeline/build_powerbi.py --force
