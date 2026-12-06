@@ -5,7 +5,7 @@
 
 The columns come from reference/model_contract.json, the same file pipeline/model_guard.py checks the published exports
 against, so a column cannot drift from the model. The relationships follow pipeline/model_rels.py. The picture draws the
-core tables; docs/DAX-Measures.md section 2 holds the full 25-table list.
+core tables; docs/DAX-Measures.md section 2 holds the full list of published tables.
 """
 import html
 import json
@@ -81,6 +81,7 @@ MARK = {  # PK and FK badges, the only per-column facts the contract does not ho
     'dim_role_family': {'role_family': 'PK'},
     'stg_job': {'job_key': 'PK', 'source': 'FK', 'posted_at': 'FK'},
     'stg_course': {'course_key': 'PK', 'source': 'FK'},
+    'dim_course': {'course_key': 'PK'},
     'fact_job_skill': {'job_key': 'FK', 'skill_id': 'FK'},
     'fact_course_skill': {'course_key': 'FK', 'skill_id': 'FK'},
     'skill_daily': {'run_date': 'FK', 'skill_id': 'FK'},
@@ -92,6 +93,7 @@ META = {
     'dim_catalog': ('dim', 'course sources only', {'source'}),
     'dim_skill': ('dim', 'one row per skill', {'skill_id'}),
     'dim_role_family': ('dim', 'one row per family', {'role_family'}),
+    'dim_course': ('dim', 'one row per course ever seen', {'course_key'}),
     'stg_job': ('fact', 'one row per posting', {'source', 'posted_at', 'job_key'}),
     'stg_course': ('fact', 'one row per catalogue item', {'source', 'course_key'}),
     'fact_job_skill': ('fact', 'posting x skill', {'job_key', 'skill_id'}),
@@ -120,6 +122,7 @@ POS = {
     'fact_job_skill': (1030, 500), 'fact_course_skill': (1030, 1150), 'fact_family_path': (1030, 1350),
     'dim_skill': (1500, 560), 'dim_role_family': (1500, 1150),
     'mart_skill_gap': (1950, 300), 'mart_family_skill_gap': (1950, 620), 'mart_family_summary': (1950, 960),
+    'dim_course': (1500, 200),
 }
 W, H = 2380, 1800
 
@@ -143,6 +146,8 @@ RELS = [
     ('lr', 'dim_role_family', 'role_family', 'mart_family_skill_gap', 'role_family', 30),
     ('lr', 'dim_role_family', 'role_family', 'mart_family_summary', 'role_family', 55),
     ('rl', 'dim_role_family', 'role_family', 'fact_family_path', 'role_family', 60),
+    ('rl', 'dim_course', 'course_key', 'fact_course_skill', 'course_key', 40),
+    ('rl', 'dim_course', 'course_key', 'fact_family_path', 'course_key', 90),
 ]
 
 
@@ -261,7 +266,7 @@ def build():
          rect(0, 0, W, H, fill=WHITE)]
     s.append(text(90, 80, 'Skills Gap: courses vs jobs', size=34, fill=NAVY, weight='bold'))
     s.append(text(90, 114, f'Power BI data model  ·  {len(TABLES)} tables  ·  {len(RELS)} relationships  ·  the fact '
-                           'core and the marts it feeds; the full 25-table list is in docs/DAX-Measures.md',
+                           f'core and the marts it feeds; the full {len(CONTRACT["tables"])}-table list is in docs/DAX-Measures.md',
                   size=14.5, fill=MUTE))
     s.append(line(90, 136, W - 90, 136, stroke=LINE, sw=1.4))
     s.append(legend(90, 160))
@@ -284,13 +289,23 @@ def build():
     return ''.join(s)
 
 
-if __name__ == '__main__':
+def render(out_dir=None):
+    """Write the SVG and the PNG into out_dir (docs/assets/powerbi by default) and return the two paths.
+
+    The PNG carries the sha256 of the SVG it was rendered from, so pipeline/check_diagram.py can tell a PNG rendered from
+    an older diagram from a current one without comparing rasteriser bytes, which differ by machine."""
+    out = Path(out_dir) if out_dir else OUT_DIR
+    out.mkdir(parents=True, exist_ok=True)
     svg = build()
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out_svg = OUT_DIR / 'model-diagram.svg'
-    out_png = OUT_DIR / 'model-diagram.png'
+    out_svg, out_png = out / 'model-diagram.svg', out / 'model-diagram.png'
     out_svg.write_text(svg)
     import cairosvg
     cairosvg.svg2png(url=str(out_svg), write_to=str(out_png), output_width=int(W * 1.7))
-    print('wrote', out_svg.relative_to(ROOT), 'and', out_png.relative_to(ROOT),
-          f'({out_png.stat().st_size // 1024} KB)')
+    import check_diagram as C                    # the stamp lives with the check, so writer and reader cannot drift
+    C.stamp(out_png, svg.encode())
+    return out_svg, out_png
+
+
+if __name__ == '__main__':
+    a, b = render()
+    print('wrote', a.relative_to(ROOT), 'and', b.relative_to(ROOT), f'({b.stat().st_size // 1024} KB)')

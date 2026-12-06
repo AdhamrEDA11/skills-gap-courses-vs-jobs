@@ -10,7 +10,7 @@ import measures_lib as K
 FORCE_TEXT = {'source_id', 'detail', 'title', 'course_key', 'topics', 'source_url', 'instructors', 'description', 'country_iso2', 'source', 'skill_id_text'}
 DATES = {'run_date', 'collected_at', 'last_modified'}
 ORDER = ['dim_source', 'dim_catalog', 'dim_skill', 'dim_role_family', 'dim_country_region', 'dim_source_region', 'dim_country', 'dim_employment_type', 'dim_work_mode',
-         'stg_course', 'fact_course_skill', 'fact_family_path', 'mart_skill_gap', 'mart_family_summary', 'mart_family_skill_gap', 'mart_source_family', 'mart_source_family_skill', 'mart_source_country', 'mart_source_region',
+         'stg_course', 'dim_course', 'fact_course_skill', 'fact_family_path', 'mart_skill_gap', 'mart_family_summary', 'mart_family_skill_gap', 'mart_source_family', 'mart_source_family_skill', 'mart_source_country', 'mart_source_region',
          'mart_country_summary', 'mart_country_skill_gap', 'mart_country_coverage', 'mart_country_reach', 'mart_job_mix', 'gate_results', 'pipeline_run', 'skill_daily']
 def FOLDER(t): return 'history' if t in HIST else 'exports'
 from model_rels import HISTORY_TABLES
@@ -44,7 +44,7 @@ names = ', '.join(f'`{t}`' for t in ORDER)
 # (tools google-sheets get-spreadsheet and tools google-drive list-permissions); a tab that is deleted and recreated gets a new gid.
 SHEET_ID = '1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0'
 SHEET_TITLE = 'Skills Gap exports (private, Power BI source)'   # stable name: the live title also carries the history window, the number of run dates, the repo SHA and the data run date, which change at every sync
-SHEET_CHECKED, SHEET_OWNER = '5 December 2026', 'adhashmax@gmail.com'
+SHEET_CHECKED, SHEET_OWNER = '6 December 2026', 'adhashmax@gmail.com'
 GID = {'dim_source': 1845167303, 'dim_country': 1061588660, 'dim_skill': 1265469782, 'stg_course': 963933383,
        'mart_country_summary': 748983436, 'mart_country_coverage': 129981209, 'mart_skill_gap': 1832838761,
        'mart_family_summary': 124087293, 'mart_source_region': 1387207448, 'gate_results': 1317453496,
@@ -53,7 +53,8 @@ GID = {'dim_source': 1845167303, 'dim_country': 1061588660, 'dim_skill': 1265469
        'mart_family_skill_gap': 466718168, 'mart_country_skill_gap': 1820769705, 'mart_country_reach': 190983482,
        'mart_job_mix': 2085486099, 'mart_source_family': 371617997, 'dim_catalog': 919550141,
        'dim_country_region': 328244919, 'dim_source_region': 38572716, 'mart_source_family_skill': 848504264,
-       'mart_source_country': 1406630767, 'skill_daily': 1155179665}
+       'mart_source_country': 1406630767, 'skill_daily': 1155179665,
+       'dim_course': 2033853995}   # created 6 Dec 2026 with google-sheets add-sheet, then filled from data/exports/dim_course.csv; the other 27 tabs were left as they were
 assert set(GID) == set(ORDER), sorted(set(ORDER) ^ set(GID))
 sheet_rows = '\n'.join(f'| `{t}` | {GID[t]} | `/export?format=csv&gid={GID[t]}` |' for t in ORDER)
 REL = f"""| From (one side) | To (many side) | Cardinality | Cross filter | State |

@@ -1,4 +1,4 @@
-"""Renders the full data model diagram (27 tables and the calculated Date table, 28 relationships plus one from Date per history table) to docs/assets/powerbi/new/model-full.png. python pipeline/render_model_full.py"""
+"""Renders the full data model diagram (every published table and the calculated Date table, with every relationship in model_rels.py, plus one from Date per history table) to docs/assets/powerbi/new/model-full.png. python pipeline/render_model_full.py"""
 import json, subprocess
 from pathlib import Path
 import sys; sys.path.insert(0, str(Path(__file__).resolve().parent)); import headline
@@ -6,7 +6,9 @@ OUT = Path(__file__).resolve().parents[1] / 'docs' / 'assets' / 'powerbi' / 'new
 RH, HH = 26, 40
 BLUE, NAVY, TEAL, GREY, AMB = '#0B57D0', '#0A2A55', '#12A38F', '#6A7C9C', '#C77D0A'
 KIND = {'dim': BLUE, 'mart': NAVY, 'bridge': TEAL, 'course': '#5B3FB5', 'log': GREY}
-CONTRACT = json.loads((Path(__file__).resolve().parents[1] / 'reference' / 'model_contract.json').read_text())['tables']
+_MODEL = json.loads((Path(__file__).resolve().parents[1] / 'reference' / 'model_contract.json').read_text())
+CONTRACT = _MODEL['tables']
+N_TABLES, N_RELS = _MODEL['expected_tables'], _MODEL['expected_relationships']   # never typed: the contract owns them
 cards = {}
 def card(name, side, kind, n, rows):
     n = headline.row_label(name, n)   # row counts come from the exports, never typed
@@ -21,6 +23,7 @@ PK, FK = 'PK', 'FK'
 card('dim_source', 'c', 'dim', '12 rows · dimension', [('source', PK), ('source_name', ''), ('kind', ''), ('+ 3 more columns', '')])
 card('dim_catalog', 'c', 'dim', '4 rows · dimension', [('source', PK), ('source_name', ''), ('+ 3 more columns', '')])
 card('stg_course', 'c', 'course', 'N rows · course table', [('course_key', PK), ('source', FK), ('title', ''), ('+ 18 more columns', '')])
+card('dim_course', 'c', 'dim', 'N rows · dimension, every course ever seen', [('course_key', PK), ('source', FK), ('first_seen_run', ''), ('last_seen_run', ''), ('in_current_run', ''), ('+ 9 more columns', '')])
 card('dim_skill', 'c', 'dim', '181 rows · dimension', [('skill_id', PK), ('skill', ''), ('family', ''), ('is_soft_skill', ''), ('origin', '')])
 card('dim_role_family', 'c', 'dim', '15 rows · dimension', [('role_family', PK), ('is_unclassified', '')])
 card('dim_country_region', 'c', 'dim', '3 rows · dimension (countries only)', [('region_group', PK)])
@@ -52,7 +55,7 @@ from model_rels import RELS, CALC_RELS
 import csv as _csv, datetime as _dt
 _d = max(r['run_date'] for r in _csv.DictReader(open(Path(__file__).resolve().parents[1] / 'data' / 'history' / 'skill_daily.csv', encoding='utf-8')))
 RUN_LABEL = (lambda x: f'{x.day} {x:%b %Y}')(_dt.date.fromisoformat(_d))   # the latest day in the history, never typed
-assert len(RELS) == 28 and len(CALC_RELS) == 15, (len(RELS), len(CALC_RELS))   # 14 history tables + skill_daily
+assert len(RELS) == N_RELS and len(CALC_RELS) == 15, (len(RELS), len(CALC_RELS))   # 14 history tables + skill_daily
 rels = RELS + CALC_RELS
 XC, XL, XR, TOP, GAP = 800, 60, 1530, 130, 30
 y = TOP
@@ -81,7 +84,7 @@ def html_card(n):
     return (f'<div class="t" style="left:{c["x"]}px;top:{c["y"]}px;width:{c["w"]}px;height:{c["h"]}px;border-color:{col}">'
             f'<div class="th" style="background:{col}"><b>{n}</b><i>{c["n"]}</i></div>{rows}</div>')
 PAL = {'dim_skill': '#0B57D0', 'dim_role_family': '#C77D0A', 'dim_source': '#12A38F', 'dim_country': '#D1495B', 'dim_country_region': '#7A4FD0', 'dim_source_region': '#9B6BE8',
-       'dim_employment_type': '#2D8F3E', 'dim_work_mode': '#1B7F9E', 'stg_course': '#5B3FB5', 'dim_catalog': '#0B57D0', 'Date': '#B5307A'}
+       'dim_employment_type': '#2D8F3E', 'dim_work_mode': '#1B7F9E', 'stg_course': '#5B3FB5', 'dim_catalog': '#0B57D0', 'Date': '#B5307A', 'dim_course': '#5B3FB5'}
 svg = ''
 for a, ak, b, bk, card_ in rels:
     ca, cb = cards[a], cards[b]; col = PAL[a]; y1, y2 = rowy(a, ak), rowy(b, bk)
@@ -117,7 +120,7 @@ body{{background-color:#EFF4FB;background-image:linear-gradient(rgba(11,87,208,.
 .g{{position:absolute;top:104px;font-size:12px;letter-spacing:1.6px;font-weight:800;color:#51658A}}
 .foot{{position:absolute;left:60px;right:60px;bottom:16px;font-size:13px;line-height:1.55;color:#34496F}}.foot b{{color:#0F2447}}
 .sw{{display:inline-block;width:14px;height:10px;border-radius:2px;margin:0 6px 0 0;vertical-align:middle}}
-</style></head><body><div class="bar"><h1>Data model · all 27 tables + Date</h1><span>{len(RELS)+len(CALC_RELS)} relationships (28 between the tables + {len(CALC_RELS)} from Date, one per history table) · every one is one-to-many, single direction · pipeline_run has none · run of {RUN_LABEL}</span></div>
+</style></head><body><div class="bar"><h1>Data model · all {N_TABLES} tables + Date</h1><span>{len(RELS)+len(CALC_RELS)} relationships ({N_RELS} between the tables + {len(CALC_RELS)} from Date, one per history table) · every one is one-to-many, single direction · pipeline_run has none · run of {RUN_LABEL}</span></div>
 <div class="g" style="left:{XL}px">MARTS AND LOGS</div><div class="g" style="left:{XC}px">DIMENSIONS (THE ONE SIDE)</div><div class="g" style="left:{XR}px">MARTS, BRIDGE AND PATHS</div>
 <svg style="position:absolute;left:0;top:0" width="1920" height="{H}">{svg}</svg>
 {''.join(html_card(n) for n in cards)}

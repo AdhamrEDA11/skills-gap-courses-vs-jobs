@@ -198,6 +198,20 @@ dim_catalog,source_name,Human-readable catalog name.
 dim_catalog,source_url,Home page of the catalog.
 dim_catalog,license_terms,Terms that apply to using the catalog data.
 dim_catalog,access,How the catalog is read.
+dim_course,course_key,"Course key, source:source_id. One row per course any run has seen, so history rows always resolve."
+dim_course,source,"Course source id (the catalog that listed the course)."
+dim_course,source_id,"The catalog's own id for the course."
+dim_course,title,"Course title as the catalog last listed it."
+dim_course,provider,"Who publishes the course, as the catalog states it."
+dim_course,level,"Level on the one scale (Beginner, Intermediate, Advanced, Not stated)."
+dim_course,level_raw,"The catalog's own level label, kept so the mapping can be audited."
+dim_course,is_free,"1 when the catalog lists the course as free."
+dim_course,language,"Two-letter language code; blank when the catalog does not state one."
+dim_course,source_name,"Human-readable catalog name."
+dim_course,source_url,"Course page on the catalog."
+dim_course,first_seen_run,"First run date whose catalog listed the course."
+dim_course,last_seen_run,"Last run date whose catalog listed the course."
+dim_course,in_current_run,"1 when this run's catalog still lists the course; 0 when it has left the catalog but the history still names it."
 mart_source_family_skill,source,Job source id.
 mart_source_family_skill,role_family,Role family of the posting.
 mart_source_family_skill,skill_id,Skill named by the posting.

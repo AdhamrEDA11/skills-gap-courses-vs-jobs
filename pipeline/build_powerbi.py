@@ -25,6 +25,11 @@ DATE_REL_COUNT = len(CALC_RELS)   # one Date relationship per history table, plu
 
 ROOT = B.ROOT
 DOCS_DIR = B.DOCS_DIR
+# The table and relationship counts come from the contract and model_rels.py, so a table added to the model cannot
+# leave a stale number in these documents.
+import json as _json
+_MODEL = _json.loads((ROOT / 'reference' / 'model_contract.json').read_text(encoding='utf-8'))
+N_TABLES, N_RELS = _MODEL['expected_tables'], _MODEL['expected_relationships']
 PDF_DIR = B.PDF_DIR
 PAGES = DOCS_DIR / 'assets' / 'powerbi'
 EX = ROOT / 'data' / 'exports'
@@ -723,7 +728,7 @@ def dax_markdown():
       'and the document is generated from it, so a measure cannot drift between the file you read and the '
       'model you build.')
     a('')
-    a(f'The main query holds the {n} measures that need only the 27 published tables; {len(LOCAL_MEASURES)} more read job-level tables '
+    a(f'The main query holds the {n} measures that need only the {N_TABLES} published tables; {len(LOCAL_MEASURES)} more read job-level tables '
       'that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. '
       'Putting them in the main query would make it fail on the missing tables, so they are kept out.')
     a('')
@@ -750,7 +755,7 @@ def dax_markdown():
     a('')
     a('### 2.2 Relationships')
     a('')
-    a(f'The model of the private sheet has 27 tables and 28 relationships, plus the calculated `Date` table and its {DATE_REL_COUNT} relationships, one per history table. Every relationship joins a table whose key is unique '
+    a(f'The model of the private sheet has {N_TABLES} tables and {N_RELS} relationships, plus the calculated `Date` table and its {DATE_REL_COUNT} relationships, one per history table. Every relationship joins a table whose key is unique '
       '(the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. '
       'The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").')
     a('')
@@ -978,7 +983,7 @@ def dax_markdown():
 def write_measure_files():
     (DOCS_DIR / 'DAX-Measures.md').write_text(dax_markdown(), encoding='utf-8')
     from model_rels import RELS
-    lines = [f'// Model: import the 27 tabs of the private sheet ({27 - 1 - len(HISTORY_TABLES)} from data/exports; skill_daily and {len(HISTORY_TABLES)} marts and facts from data/history, one block of rows per run date). stg_job, fact_job_skill and job_country are job-level and not published.',
+    lines = [f'// Model: import the {N_TABLES} tabs of the private sheet ({N_TABLES - 1 - len(HISTORY_TABLES)} from data/exports; skill_daily and {len(HISTORY_TABLES)} marts and facts from data/history, one block of rows per run date). stg_job, fact_job_skill and job_country are job-level and not published.',
              '// Relationships (one side first; every one-side key is unique, checked by verify_model.py):']
     from model_rels import CALC_RELS
     lines += [f'//   {a}[{ak}] {"1-1" if c == "1" else "1-*"} {b_}[{bk}]' for a, ak, b_, bk, c in RELS + CALC_RELS]
@@ -987,7 +992,7 @@ def write_measure_files():
     lines += ['// pipeline_run[run_date] is not related to the date table: one run date, nothing to slice.',
              '// NEVER SUM: mart_skill_gap[jobs, courses], mart_family_skill_gap[jobs, courses], mart_country_skill_gap[jobs, courses],',
              '//   denominator_jobs, denominator_courses, family_jobs, country_jobs, any *_share or gap_index. Use [Total Jobs] and [Courses].',
-             '// This file holds the measures that need only the 27 published tables. The job-level ones are in measures-local.dax.',
+             '// This file holds the measures that need only the {N_TABLES} published tables. The job-level ones are in measures-local.dax.',
              '// A measure that reads a history table is pinned to [Run Date] (the selected date, or the newest stored run), so a page with no date filter shows one day, not every stored day.',
              '// Every measure lives on the table Measures. Generated from pipeline/measures_lib.py.',
              '']

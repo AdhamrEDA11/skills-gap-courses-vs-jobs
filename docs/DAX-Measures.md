@@ -20,7 +20,7 @@
 
 One list of measures, written once and used three times: this document, the paste-ready `dashboard/measures.dax`, and the query in section 4. The list lives in `pipeline/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
 
-The main query holds the 161 measures that need only the 27 published tables; 22 more read job-level tables that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
+The main query holds the 161 measures that need only the 28 published tables; 22 more read job-level tables that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
 
 There are 161 measures in the main query, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
 
@@ -65,20 +65,20 @@ The library reads these tables. Load them first, with the query name in the midd
 
 ### 2.2 Relationships
 
-The model of the private sheet has 27 tables and 28 relationships, plus the calculated `Date` table and its 15 relationships, one per history table. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
+The model of the private sheet has 28 tables and 28 relationships, plus the calculated `Date` table and its 15 relationships, one per history table. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
 
 | From (unique key) | To | Cardinality | Cross filter |
 |---|---|---|---|
 | `dim_skill[skill_id]` | `mart_skill_gap[skill_id]` | One to many | Single |
 | `dim_skill[skill_id]` | `fact_course_skill[skill_id]` | One to many | Single |
-| `stg_course[course_key]` | `fact_course_skill[course_key]` | One to many | Single |
+| `dim_course[course_key]` | `fact_course_skill[course_key]` | One to many | Single |
 | `dim_skill[skill_id]` | `mart_family_skill_gap[skill_id]` | One to many | Single |
 | `dim_skill[skill_id]` | `mart_country_skill_gap[skill_id]` | One to many | Single |
 | `dim_role_family[role_family]` | `mart_family_skill_gap[role_family]` | One to many | Single |
 | `dim_role_family[role_family]` | `mart_family_summary[role_family]` | One to many | Single |
 | `dim_role_family[role_family]` | `mart_source_family[role_family]` | One to many | Single |
 | `dim_role_family[role_family]` | `fact_family_path[role_family]` | One to many | Single |
-| `stg_course[course_key]` | `fact_family_path[course_key]` | One to many | Single |
+| `dim_course[course_key]` | `fact_family_path[course_key]` | One to many | Single |
 | `dim_catalog[source]` | `stg_course[source]` | One to many | Single |
 | `dim_source[source]` | `mart_source_family[source]` | One to many | Single |
 | `dim_source[source]` | `mart_source_region[source]` | One to many | Single |

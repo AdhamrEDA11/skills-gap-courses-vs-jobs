@@ -1,10 +1,10 @@
 # Load the model straight from GitHub
 
-Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs, branch `main`, folders `data/exports` and `data/history` (public repo: no token, nothing saved on your machine). Loads all 27 tables of the model.
+Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs, branch `main`, folders `data/exports` and `data/history` (public repo: no token, nothing saved on your machine). Loads all 28 tables of the model.
 
 ## Route and why
 
-Power BI reads each CSV from `raw.githubusercontent.com` with the Web connector, anonymous. One function (`fnGet`) holds the URL and the CSV parsing, and 27 short queries call it. `dashboard/powerbi-github-load.txt` has all 28 blocks, generated from the exports so the column types match the files. I did not use Get data > GitHub (it reads repository statistics, not file contents) or the contents API (60 requests an hour unauthenticated, and its run-time URLs cannot refresh in the service).
+Power BI reads each CSV from `raw.githubusercontent.com` with the Web connector, anonymous. One function (`fnGet`) holds the URL and the CSV parsing, and 28 short queries call it. `dashboard/powerbi-github-load.txt` has all 29 blocks, generated from the exports so the column types match the files. I did not use Get data > GitHub (it reads repository statistics, not file contents) or the contents API (60 requests an hour unauthenticated, and its run-time URLs cannot refresh in the service).
 
 ## Steps
 
@@ -14,13 +14,13 @@ Power BI reads each CSV from `raw.githubusercontent.com` with the Web connector,
 
 **3.** If a yellow bar asks for credentials: **Edit Credentials** > **Anonymous**, level `https://raw.githubusercontent.com/`, Connect (once).
 
-**4.** Home > New Source > Blank Query, Advanced Editor, paste BLOCK 1, Done, rename to the name in the block header. Repeat for blocks 2 to 27. Names must match exactly: `dim_source`, `dim_catalog`, `dim_skill`, `dim_role_family`, `dim_country_region`, `dim_source_region`, `dim_country`, `dim_employment_type`, `dim_work_mode`, `stg_course`, `fact_course_skill`, `fact_family_path`, `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_source_family`, `mart_source_family_skill`, `mart_source_country`, `mart_source_region`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, `mart_job_mix`, `gate_results`, `pipeline_run`, `skill_daily`.
+**4.** Home > New Source > Blank Query, Advanced Editor, paste BLOCK 1, Done, rename to the name in the block header. Repeat for blocks 2 to 28. Names must match exactly: `dim_source`, `dim_catalog`, `dim_skill`, `dim_role_family`, `dim_country_region`, `dim_source_region`, `dim_country`, `dim_employment_type`, `dim_work_mode`, `stg_course`, `dim_course`, `fact_course_skill`, `fact_family_path`, `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_source_family`, `mart_source_family_skill`, `mart_source_country`, `mart_source_region`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, `mart_job_mix`, `gate_results`, `pipeline_run`, `skill_daily`.
 
 **5.** Types are set in each block by column name (keys such as `country_iso2`, `skill_id`-free text keys and `source` stay Text, so Namibia, NA, is not read as empty). If you edit a block, keep referencing columns by name, never by position: columns are added between runs.
 
 **6.** Right-click `fnGet` and turn **Enable load** off. Home > **Close & Apply** (`stg_course` is the slow one).
 
-**7.** Check the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,012, `fact_course_skill` 38,203, `fact_family_path` 81, `mart_skill_gap` 905, `mart_family_summary` 30, `mart_family_skill_gap` 4,598, `mart_source_family` 411, `mart_source_family_skill` 8,629, `mart_source_country` 516, `mart_source_region` 105, `mart_country_summary` 217, `mart_country_skill_gap` 8,821, `mart_country_coverage` 168, `mart_country_reach` 466, `mart_job_mix` 140, `gate_results` 220, `pipeline_run` 12, `skill_daily` 905.
+**7.** Check the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,012, `dim_course` 8,013, `fact_course_skill` 38,203, `fact_family_path` 81, `mart_skill_gap` 905, `mart_family_summary` 30, `mart_family_skill_gap` 4,598, `mart_source_family` 411, `mart_source_family_skill` 8,629, `mart_source_country` 516, `mart_source_region` 105, `mart_country_summary` 217, `mart_country_skill_gap` 8,821, `mart_country_coverage` 168, `mart_country_reach` 466, `mart_job_mix` 140, `gate_results` 220, `pipeline_run` 12, `skill_daily` 905.
 
 **8.** Create the `Measures` table (Home > Enter data, name `Measures`). Then Model view > Manage relationships, delete every automatic one, and create:
 
@@ -28,14 +28,14 @@ Power BI reads each CSV from `raw.githubusercontent.com` with the Web connector,
 |---|---|---|---|---|
 | `dim_skill[skill_id]` | `mart_skill_gap[skill_id]` | One to many | Single | Active |
 | `dim_skill[skill_id]` | `fact_course_skill[skill_id]` | One to many | Single | Active |
-| `stg_course[course_key]` | `fact_course_skill[course_key]` | One to many | Single | Active |
+| `dim_course[course_key]` | `fact_course_skill[course_key]` | One to many | Single | Active |
 | `dim_skill[skill_id]` | `mart_family_skill_gap[skill_id]` | One to many | Single | Active |
 | `dim_skill[skill_id]` | `mart_country_skill_gap[skill_id]` | One to many | Single | Active |
 | `dim_role_family[role_family]` | `mart_family_skill_gap[role_family]` | One to many | Single | Active |
 | `dim_role_family[role_family]` | `mart_family_summary[role_family]` | One to many | Single | Active |
 | `dim_role_family[role_family]` | `mart_source_family[role_family]` | One to many | Single | Active |
 | `dim_role_family[role_family]` | `fact_family_path[role_family]` | One to many | Single | Active |
-| `stg_course[course_key]` | `fact_family_path[course_key]` | One to many | Single | Active |
+| `dim_course[course_key]` | `fact_family_path[course_key]` | One to many | Single | Active |
 | `dim_catalog[source]` | `stg_course[source]` | One to many | Single | Active |
 | `dim_source[source]` | `mart_source_family[source]` | One to many | Single | Active |
 | `dim_source[source]` | `mart_source_region[source]` | One to many | Single | Active |
@@ -55,7 +55,7 @@ Power BI reads each CSV from `raw.githubusercontent.com` with the Web connector,
 | `dim_source[source]` | `mart_source_country[source]` | One to many | Single | Active |
 | `dim_country[country_iso2]` | `mart_source_country[country_iso2]` | One to many | Single | Active |
 
-That is 28 relationships over 27 tables, all one to many, single direction, all active. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
+That is 28 relationships over 28 tables, all one to many, single direction, all active. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
 
 **Related on purpose:** region is two dimensions. `dim_country_region` (3 values) filters `dim_country` only; `dim_source_region` (5 values, including Worldwide) filters `mart_source_region` only. `dim_catalog` (the 4 course sources) filters `stg_course`; `dim_source` (job and course sources) filters the job marts and `gate_results`.
 

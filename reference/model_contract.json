@@ -1,6 +1,6 @@
 {
  "comment": "Declared contract for pipeline/model_guard.py. The relationships and the unrelated tables come from pipeline/model_rels.py (the single source of truth); the types of columns that export_types.py names come from export_types.py. This file holds only what neither declares: file locations, column lists and types of the other columns, and the declared exceptions.",
- "expected_tables": 27,
+ "expected_tables": 28,
  "expected_relationships": 28,
  "tables": {
   "dim_catalog": {
@@ -323,6 +323,25 @@
     "collected_at": "date",
     "next_run_year": "int"
    }
+  },
+  "dim_course": {
+   "file": "data/exports/dim_course.csv",
+   "columns": {
+    "course_key": "text",
+    "source": "text",
+    "source_id": "text",
+    "title": "text",
+    "provider": "text",
+    "level": "text",
+    "level_raw": "text",
+    "is_free": "int",
+    "language": "text",
+    "source_name": "text",
+    "source_url": "text",
+    "first_seen_run": "date",
+    "last_seen_run": "date",
+    "in_current_run": "int"
+   }
   }
  },
  "derived_tables": {
@@ -335,11 +354,11 @@
  },
  "lookup": {
   "dim_skill.skill_id -> fact_course_skill.skill_id": "37 skills are asked for by employers but no collected course teaches them (the skill gap itself)",
-  "stg_course.course_key -> fact_course_skill.course_key": "courses with no matched skill have no row in the bridge (42% of the catalogue)",
+  "dim_course.course_key -> fact_course_skill.course_key": "courses with no matched skill have no row in the bridge (42% of the catalogue)",
   "dim_skill.skill_id -> mart_family_skill_gap.skill_id": "a skill no family posting mentions has no row",
   "dim_skill.skill_id -> mart_country_skill_gap.skill_id": "a skill no posting in the 30 covered countries mentions has no row",
   "dim_role_family.role_family -> fact_family_path.role_family": "Other / unclassified has no learning path by design",
-  "stg_course.course_key -> fact_family_path.course_key": "a path holds a few courses per family, not the catalogue",
+  "dim_course.course_key -> fact_family_path.course_key": "a path holds a few courses per family, not the catalogue",
   "dim_source.source -> mart_source_family.source": "dim_source also lists the 4 course catalogues, which post no jobs",
   "dim_source.source -> mart_source_region.source": "dim_source also lists the 4 course catalogues, which post no jobs",
   "dim_source.source -> mart_country_coverage.source": "dim_source also lists the 4 course catalogues, which post no jobs",
@@ -357,6 +376,8 @@
  "declared_partial_reach": {
   "dim_catalog": {
    "not_reached": [
+    "fact_course_skill",
+    "fact_family_path",
     "gate_results",
     "mart_country_coverage",
     "mart_country_reach",
@@ -372,7 +393,27 @@
     "mart_source_region",
     "skill_daily"
    ],
-   "reason": "the catalogue slicer filters courses only; job marts have no course catalogue"
+   "reason": "the catalogue slicer filters the run snapshot only; the two course facts hang off dim_course, which keeps the courses a later catalogue has dropped"
+  },
+  "dim_course": {
+   "not_reached": [
+    "gate_results",
+    "mart_country_coverage",
+    "mart_country_reach",
+    "mart_country_skill_gap",
+    "mart_country_summary",
+    "mart_family_skill_gap",
+    "mart_family_summary",
+    "mart_job_mix",
+    "mart_skill_gap",
+    "mart_source_country",
+    "mart_source_family",
+    "mart_source_family_skill",
+    "mart_source_region",
+    "skill_daily",
+    "stg_course"
+   ],
+   "reason": "the course dimension filters the two course facts only; it carries no job column, and stg_course is the run snapshot rather than a member of the dimension"
   },
   "dim_country": {
    "not_reached": [

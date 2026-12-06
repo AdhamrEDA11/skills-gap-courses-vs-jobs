@@ -1,15 +1,17 @@
 """The relationships of the Power BI model: (one side table, key, many side table, key, '1' when one to one else '*').
 One list, read by the diagram and by the measure document, so they cannot differ. Checked by pipeline/verify_model.py."""
+# The two course relationships hang off dim_course, not stg_course: the facts keep one block per run date and a catalogue
+# can drop a course an earlier block still names, so a snapshot as the one side orphans that history.
 # Every relationship is declared one-to-many, single direction (one side filters the many side), even where the many side happens
 # to be unique (mart_skill_gap, mart_family_summary, mart_country_summary, mart_country_reach). Power BI forces one-to-one
 # relationships to filter both ways, which lets a filter on a mart climb into the dimension. pipeline_run is deliberately not
 # related to anything: it is a stand-alone run log with its own source column.
 UNRELATED = ['pipeline_run']
 RELS = [('dim_skill','skill_id','mart_skill_gap','skill_id','*'),('dim_skill','skill_id','fact_course_skill','skill_id','*'),
-('stg_course','course_key','fact_course_skill','course_key','*'),('dim_skill','skill_id','mart_family_skill_gap','skill_id','*'),
+('dim_course','course_key','fact_course_skill','course_key','*'),('dim_skill','skill_id','mart_family_skill_gap','skill_id','*'),
 ('dim_skill','skill_id','mart_country_skill_gap','skill_id','*'),('dim_role_family','role_family','mart_family_skill_gap','role_family','*'),
 ('dim_role_family','role_family','mart_family_summary','role_family','*'),('dim_role_family','role_family','mart_source_family','role_family','*'),
-('dim_role_family','role_family','fact_family_path','role_family','*'),('stg_course','course_key','fact_family_path','course_key','*'),
+('dim_role_family','role_family','fact_family_path','role_family','*'),('dim_course','course_key','fact_family_path','course_key','*'),
 ('dim_catalog','source','stg_course','source','*'),('dim_source','source','mart_source_family','source','*'),
 ('dim_source','source','mart_source_region','source','*'),('dim_source','source','mart_country_coverage','source','*'),
 ('dim_source','source','gate_results','source','*'),

@@ -1,15 +1,15 @@
-// Model: import the 27 tabs of the private sheet (12 from data/exports; skill_daily and 14 marts and facts from data/history, one block of rows per run date). stg_job, fact_job_skill and job_country are job-level and not published.
+// Model: import the 28 tabs of the private sheet (13 from data/exports; skill_daily and 14 marts and facts from data/history, one block of rows per run date). stg_job, fact_job_skill and job_country are job-level and not published.
 // Relationships (one side first; every one-side key is unique, checked by verify_model.py):
 //   dim_skill[skill_id] 1-* mart_skill_gap[skill_id]
 //   dim_skill[skill_id] 1-* fact_course_skill[skill_id]
-//   stg_course[course_key] 1-* fact_course_skill[course_key]
+//   dim_course[course_key] 1-* fact_course_skill[course_key]
 //   dim_skill[skill_id] 1-* mart_family_skill_gap[skill_id]
 //   dim_skill[skill_id] 1-* mart_country_skill_gap[skill_id]
 //   dim_role_family[role_family] 1-* mart_family_skill_gap[role_family]
 //   dim_role_family[role_family] 1-* mart_family_summary[role_family]
 //   dim_role_family[role_family] 1-* mart_source_family[role_family]
 //   dim_role_family[role_family] 1-* fact_family_path[role_family]
-//   stg_course[course_key] 1-* fact_family_path[course_key]
+//   dim_course[course_key] 1-* fact_family_path[course_key]
 //   dim_catalog[source] 1-* stg_course[source]
 //   dim_source[source] 1-* mart_source_family[source]
 //   dim_source[source] 1-* mart_source_region[source]
@@ -47,7 +47,7 @@
 // pipeline_run[run_date] is not related to the date table: one run date, nothing to slice.
 // NEVER SUM: mart_skill_gap[jobs, courses], mart_family_skill_gap[jobs, courses], mart_country_skill_gap[jobs, courses],
 //   denominator_jobs, denominator_courses, family_jobs, country_jobs, any *_share or gap_index. Use [Total Jobs] and [Courses].
-// This file holds the measures that need only the 27 published tables. The job-level ones are in measures-local.dax.
+// This file holds the measures that need only the {N_TABLES} published tables. The job-level ones are in measures-local.dax.
 // A measure that reads a history table is pinned to [Run Date] (the selected date, or the newest stored run), so a page with no date filter shows one day, not every stored day.
 // Every measure lives on the table Measures. Generated from pipeline/measures_lib.py.
 

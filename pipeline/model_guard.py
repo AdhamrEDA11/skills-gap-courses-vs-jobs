@@ -56,7 +56,7 @@ def load(root, contract):
     """Return (tables, missing required tables, derived dimensions, stored days). A history table is loaded the way the model
     answers with no date selected: only its newest run date, because the measures are pinned to that day. Derived dimensions are
     built from the exports, as the model builds them."""
-    d, missing, derived, days = {}, [], [], {}
+    d, missing, derived, days, full = {}, [], [], {}, {}
     for name, t in contract['tables'].items():
         p = root / t['file']
         if p.exists():
@@ -64,6 +64,7 @@ def load(root, contract):
             if name in model_rels.HISTORY_TABLES and rows and 'run_date' in rows[0]:
                 days[name] = sorted({r['run_date'] for r in rows})
                 newest = days[name][-1]
+                full[name] = rows          # every stored day: the relationship checks read this, not the newest block
                 rows = [r for r in rows if r['run_date'] == newest]
             d[name] = rows
         elif name in contract['derived_tables']:
@@ -83,14 +84,14 @@ def load(root, contract):
             d[nm] = _read(root / 'reference' / f)
     if (root / 'data' / 'exports' / 'stg_job.csv').exists():
         d['stg_job'] = _read(root / 'data' / 'exports' / 'stg_job.csv')
-    return d, missing, derived, days
+    return d, missing, derived, days, full
 
 
 def run(root=ROOT, expect_jobs=None):
     root = Path(root)
     contract = json.loads((root / 'reference' / 'model_contract.json').read_text(encoding='utf-8'))
     RELS, UNRELATED, PENDING = model_rels.RELS, model_rels.UNRELATED, model_rels.PENDING_RELS
-    data, missing, derived, days = load(root, contract)
+    data, missing, derived, days, full = load(root, contract)
     out = []
 
     def chk(group, name, ok, detail):
@@ -114,6 +115,7 @@ def run(root=ROOT, expect_jobs=None):
     if missing:
         return out
     col = lambda t, c: [r[c] for r in data[t]]
+    col_all = lambda t, c: [r[c] for r in full.get(t, data[t])]   # a history table: every stored day, not the newest
     num = lambda t, c: sum(float(v) for v in col(t, c) if v != '')
 
     # ---- A. data types as declared, and no header drift
@@ -151,7 +153,7 @@ def run(root=ROOT, expect_jobs=None):
         return ', '.join(repr(v) for v in sorted(s)[:3]) if s else 'none'
     for ot, oc, mt, mc, _ in RELS:
         label = f'{ot}.{oc} -> {mt}.{mc}'
-        ones, manys = col(ot, oc), col(mt, mc)
+        ones, manys = col(ot, oc), col_all(mt, mc)
         blank1, blankm = sum(v.strip() == '' for v in ones), sum(v.strip() == '' for v in manys)
         allow_blank = f'{mt}.{mc}' in blank_ok
         dup = len(ones) - len(set(ones))
@@ -165,7 +167,35 @@ def run(root=ROOT, expect_jobs=None):
         chk(G, f'{label}: every one-side key is used by the many side' + (' (declared lookup: unused members allowed, counted)' if label in lookup else ''),
             label in lookup or orph_o == 0,
             f'{orph_o} of {len(s1)} one-side keys unused; one side {len(s1)} keys ({_sample(s1)}); '
-            f'many side {len(manys):,} rows, {len(sm)} distinct keys ({_sample(sm)}), {blankm} blank')
+            f'many side {len(manys):,} rows, {len(sm)} distinct keys ({_sample(sm)}), {blankm} blank'
+            + (f'; read over all {len(days[mt])} stored day(s) of {mt}' if mt in full else ''))
+
+    # ---- A2. the course dimension: history names courses a later catalogue may not hold
+    G = 'Course dimension'
+    if 'dim_course' not in data:
+        chk(G, 'dim_course is exported', False, 'data/exports/dim_course.csv is missing')
+    else:
+        dc = data['dim_course']
+        keys = [r['course_key'] for r in dc]
+        chk(G, 'dim_course holds one row per course key, no blank keys',
+            len(keys) == len(set(keys)) and all(k.strip() for k in keys),
+            f'{len(keys):,} rows, {len(keys) - len(set(keys))} repeated, {sum(1 for k in keys if not k.strip())} blank')
+        back = [r['course_key'] for r in dc if r['first_seen_run'] > r['last_seen_run']]
+        chk(G, 'every dim_course row has first_seen_run on or before last_seen_run', not back,
+            f'{len(back)} row(s) backwards' + (f': {_sample(set(back))}' if back else ''))
+        have = set(keys)
+        named = set()
+        for t in ('fact_course_skill', 'fact_family_path'):
+            named |= {r['course_key'] for r in full.get(t, []) if r['course_key']}
+        miss = sorted(named - have)
+        held = sorted({d for t in ('fact_course_skill', 'fact_family_path') for d in days.get(t, [])})
+        chk(G, 'every course key named by any stored day of the facts is in dim_course', not miss,
+            f'{len(named):,} keys named by {len(held)} stored day(s), {len(miss)} missing' + (f' ({_sample(set(miss))})' if miss else ''))
+        cur = {r['course_key'] for r in data.get('stg_course', []) if r.get('course_key')}
+        marked = {r['course_key'] for r in dc if r['in_current_run'] == '1'}
+        chk(G, 'dim_course holds every course this run collected and marks exactly those as in_current_run',
+            cur <= have and marked == cur,
+            f'{len(cur):,} collected this run, {len(marked):,} marked, {len(have - cur):,} kept from earlier runs')
 
     # ---- B. totals
     G = 'Job totals'

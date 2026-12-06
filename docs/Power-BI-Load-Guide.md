@@ -1,18 +1,18 @@
 # Load the data into Power BI Desktop
 
-The model has 27 tables and 28 relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all 27 from the published CSV files: 15 of them from `data/history`, one block of rows per run date with `run_date` first, and the rest from `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns, types and rows: the 15 history tabs hold every stored run date with `run_date` in column A, so a Date slicer there filters real days, not one day repeated. The types and relationships below are identical for either source.
+The model has 28 tables and 28 relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all 28 from the published CSV files: 15 of them from `data/history`, one block of rows per run date with `run_date` first, and the rest from `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns, types and rows: the 15 history tabs hold every stored run date with `run_date` in column A, so a Date slicer there filters real days, not one day repeated. The types and relationships below are identical for either source.
 
-**Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored). The 161 core measures need only the 27 tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
+**Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored). The 161 core measures need only the 28 tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
 
 ## The private Google Sheet, tab by tab
 
 Adham loads from one spreadsheet: **Skills Gap exports (private, Power BI source)**, id `1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0`.
 
-**Sharing, checked on 5 December 2026: owner only.** The file carries exactly one permission, his own Google account (`adhashmax@gmail.com`) as owner. No other person has access and link sharing is off, so the id above opens nothing on its own: only a browser already signed in as that account can read a tab. The id is in this public repository because that is what makes the links below work for him, and it grants nobody anything.
+**Sharing, checked on 6 December 2026: owner only.** The file carries exactly one permission, his own Google account (`adhashmax@gmail.com`) as owner. No other person has access and link sharing is off, so the id above opens nothing on its own: only a browser already signed in as that account can read a tab. The id is in this public repository because that is what makes the links below work for him, and it grants nobody anything.
 
-15 of the tabs hold every stored run date in column A (`run_date`), one block of rows per day, and the sync adds a block each day. The other 12 hold a single snapshot of a reference table or the run log.
+15 of the tabs hold every stored run date in column A (`run_date`), one block of rows per day, and the sync adds a block each day. The other 13 hold a single snapshot of a reference table or the run log.
 
-Every tab is one of the 27 tables and keeps a fixed `gid`. The CSV for one tab is the spreadsheet's export endpoint with that `gid`:
+Every tab is one of the 28 tables and keeps a fixed `gid`. The CSV for one tab is the spreadsheet's export endpoint with that `gid`:
 
 `https://docs.google.com/spreadsheets/d/1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0/export?format=csv&gid=<gid>`
 
@@ -30,6 +30,7 @@ So `dim_source` is `https://docs.google.com/spreadsheets/d/1IjUkbZ5VbUmZ9WPsgn9D
 | `dim_employment_type` | 1049556471 | `/export?format=csv&gid=1049556471` |
 | `dim_work_mode` | 877921447 | `/export?format=csv&gid=877921447` |
 | `stg_course` | 963933383 | `/export?format=csv&gid=963933383` |
+| `dim_course` | 2033853995 | `/export?format=csv&gid=2033853995` |
 | `fact_course_skill` | 1593482502 | `/export?format=csv&gid=1593482502` |
 | `fact_family_path` | 692031597 | `/export?format=csv&gid=692031597` |
 | `mart_skill_gap` | 1832838761 | `/export?format=csv&gid=1832838761` |
@@ -48,17 +49,17 @@ So `dim_source` is `https://docs.google.com/spreadsheets/d/1IjUkbZ5VbUmZ9WPsgn9D
 | `pipeline_run` | 585333701 | `/export?format=csv&gid=585333701` |
 | `skill_daily` | 1155179665 | `/export?format=csv&gid=1155179665` |
 
-To load this way: Get data > **Web**, paste a URL, then name the query, set the types and check the row counts exactly as in steps 4 and 5. Power BI Desktop asks for credentials on the first call; the sheet is private, so sign in with the account above. An unsigned request gets Google's sign-in page (HTTP 401), which is how the pattern was checked on 5 December 2026: the URL is right, and it is not open.
+To load this way: Get data > **Web**, paste a URL, then name the query, set the types and check the row counts exactly as in steps 4 and 5. Power BI Desktop asks for credentials on the first call; the sheet is private, so sign in with the account above. An unsigned request gets Google's sign-in page (HTTP 401), which is how the pattern was checked on 6 December 2026: the URL is right, and it is not open.
 
 If the Web connector will not authenticate, open the same URL in the browser, which downloads the CSV, and load that file with Text/CSV. If a `gid` ever looks wrong, click the tab in the browser: its `gid` is the number after `#gid=` in the address bar, and a tab that is deleted and recreated gets a new one.
 
 ## Steps
 
-**1.** Put the 27 CSV files in one folder (or load the same tables straight from the private Google Sheet, tab by tab, with the links above, or use `Power-BI-GitHub-Load.md`). Power BI stores the path, so do not move the folder later.
+**1.** Put the 28 CSV files in one folder (or load the same tables straight from the private Google Sheet, tab by tab, with the links above, or use `Power-BI-GitHub-Load.md`). Power BI stores the path, so do not move the folder later.
 
 **2.** Power BI Desktop, blank report, Home > **Get data** > **Text/CSV** > pick a file > **Transform Data** (not Load). Keep File Origin 65001 UTF-8, Delimiter Comma, Data Type Detection **Based on entire dataset**.
 
-**3.** Repeat for every file. Name each query exactly as the file without `.csv`: `dim_source`, `dim_catalog`, `dim_skill`, `dim_role_family`, `dim_country_region`, `dim_source_region`, `dim_country`, `dim_employment_type`, `dim_work_mode`, `stg_course`, `fact_course_skill`, `fact_family_path`, `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_source_family`, `mart_source_family_skill`, `mart_source_country`, `mart_source_region`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, `mart_job_mix`, `gate_results`, `pipeline_run`, `skill_daily`.
+**3.** Repeat for every file. Name each query exactly as the file without `.csv`: `dim_source`, `dim_catalog`, `dim_skill`, `dim_role_family`, `dim_country_region`, `dim_source_region`, `dim_country`, `dim_employment_type`, `dim_work_mode`, `stg_course`, `dim_course`, `fact_course_skill`, `fact_family_path`, `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_source_family`, `mart_source_family_skill`, `mart_source_country`, `mart_source_region`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, `mart_job_mix`, `gate_results`, `pipeline_run`, `skill_daily`.
 
 **4.** Set types in Power Query by column name, not position. Everything not listed stays Text (including every key: `source`, `source_id`, `course_key`, `country_iso2`, `role_family`, `region_group`, `employment_type_std`, `work_mode`). Whole number, decimal or date as follows; blanks stay blank (null):
 
@@ -69,6 +70,7 @@ If the Web connector will not authenticate, open the same URL in the browser, wh
 | `dim_employment_type` | `sort_order` |
 | `dim_work_mode` | `sort_order` |
 | `stg_course` | `duration_hours`, `price_usd`, `is_free`, `rating`, `popularity_count`, `popularity_score`, `last_modified`, `year_taught`, `has_prerequisites`, `collected_at`, `next_run_year` |
+| `dim_course` | `is_free`, `first_seen_run`, `last_seen_run`, `in_current_run` |
 | `fact_course_skill` | `run_date`, `skill_id` |
 | `fact_family_path` | `run_date`, `step`, `hours`, `covered_after`, `required` |
 | `mart_skill_gap` | `run_date`, `skill_id`, `is_soft_skill`, `jobs`, `denominator_jobs`, `demand_share`, `courses`, `denominator_courses`, `supply_share`, `gap_index` |
@@ -89,7 +91,7 @@ If the Web connector will not authenticate, open the same URL in the browser, wh
 
 `skill_id` is a Whole number in every table that has it. Dates are ISO (`YYYY-MM-DD`); set them as Date.
 
-**5.** Home > **Close & Apply**. Compare the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,012, `fact_course_skill` 38,203, `fact_family_path` 81, `mart_skill_gap` 905, `mart_family_summary` 30, `mart_family_skill_gap` 4,598, `mart_source_family` 411, `mart_source_family_skill` 8,629, `mart_source_country` 516, `mart_source_region` 105, `mart_country_summary` 217, `mart_country_skill_gap` 8,821, `mart_country_coverage` 168, `mart_country_reach` 466, `mart_job_mix` 140, `gate_results` 220, `pipeline_run` 12, `skill_daily` 905.
+**5.** Home > **Close & Apply**. Compare the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,012, `dim_course` 8,013, `fact_course_skill` 38,203, `fact_family_path` 81, `mart_skill_gap` 905, `mart_family_summary` 30, `mart_family_skill_gap` 4,598, `mart_source_family` 411, `mart_source_family_skill` 8,629, `mart_source_country` 516, `mart_source_region` 105, `mart_country_summary` 217, `mart_country_skill_gap` 8,821, `mart_country_coverage` 168, `mart_country_reach` 466, `mart_job_mix` 140, `gate_results` 220, `pipeline_run` 12, `skill_daily` 905.
 
 **6.** Create the empty `Measures` table (Home > Enter data, column `x`, name `Measures`).
 
@@ -99,14 +101,14 @@ If the Web connector will not authenticate, open the same URL in the browser, wh
 |---|---|---|---|---|
 | `dim_skill[skill_id]` | `mart_skill_gap[skill_id]` | One to many | Single | Active |
 | `dim_skill[skill_id]` | `fact_course_skill[skill_id]` | One to many | Single | Active |
-| `stg_course[course_key]` | `fact_course_skill[course_key]` | One to many | Single | Active |
+| `dim_course[course_key]` | `fact_course_skill[course_key]` | One to many | Single | Active |
 | `dim_skill[skill_id]` | `mart_family_skill_gap[skill_id]` | One to many | Single | Active |
 | `dim_skill[skill_id]` | `mart_country_skill_gap[skill_id]` | One to many | Single | Active |
 | `dim_role_family[role_family]` | `mart_family_skill_gap[role_family]` | One to many | Single | Active |
 | `dim_role_family[role_family]` | `mart_family_summary[role_family]` | One to many | Single | Active |
 | `dim_role_family[role_family]` | `mart_source_family[role_family]` | One to many | Single | Active |
 | `dim_role_family[role_family]` | `fact_family_path[role_family]` | One to many | Single | Active |
-| `stg_course[course_key]` | `fact_family_path[course_key]` | One to many | Single | Active |
+| `dim_course[course_key]` | `fact_family_path[course_key]` | One to many | Single | Active |
 | `dim_catalog[source]` | `stg_course[source]` | One to many | Single | Active |
 | `dim_source[source]` | `mart_source_family[source]` | One to many | Single | Active |
 | `dim_source[source]` | `mart_source_region[source]` | One to many | Single | Active |
@@ -126,7 +128,7 @@ If the Web connector will not authenticate, open the same URL in the browser, wh
 | `dim_source[source]` | `mart_source_country[source]` | One to many | Single | Active |
 | `dim_country[country_iso2]` | `mart_source_country[country_iso2]` | One to many | Single | Active |
 
-That is 28 relationships over 27 tables, all one to many, single direction, all active. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
+That is 28 relationships over 28 tables, all one to many, single direction, all active. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
 
 **Related on purpose:** region is two dimensions. `dim_country_region` (3 values) filters `dim_country` only; `dim_source_region` (5 values, including Worldwide) filters `mart_source_region` only. `dim_catalog` (the 4 course sources) filters `stg_course`; `dim_source` (job and course sources) filters the job marts and `gate_results`.
 
@@ -147,4 +149,4 @@ That is 28 relationships over 27 tables, all one to many, single direction, all 
 
 ## Not checked
 
-The DAX and the Power Query steps have not been run in Power BI Desktop (no engine here). The type and relationship tables are generated from the exports and `pipeline/model_rels.py`. Button names follow the current ribbon from memory. The Sheet's id, tab names, gids and sharing were read live from the file on 5 December 2026; the CSV links themselves were only checked to the point of an unsigned request (HTTP 401), not loaded from Power BI.
+The DAX and the Power Query steps have not been run in Power BI Desktop (no engine here). The type and relationship tables are generated from the exports and `pipeline/model_rels.py`. Button names follow the current ribbon from memory. The Sheet's id, tab names, gids and sharing were read live from the file on 6 December 2026; the CSV links themselves were only checked to the point of an unsigned request (HTTP 401), not loaded from Power BI.

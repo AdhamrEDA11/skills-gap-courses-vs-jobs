@@ -175,6 +175,36 @@ def test_skill_daily_gap_and_orphan_fail():
     assert any('every run date lists every skill' in b for b in bad), bad
 
 
+def _drop_a_course_only_an_older_block_names(d):
+    """Remove from dim_course the key that an older history block names and no current snapshot holds. Returns the key."""
+    rd = lambda t: list(csv.reader(open(tfile(d, t), newline='', encoding='utf-8')))
+    stg = {r[0] for r in rd('stg_course')[1:]}
+    rows = rd('dim_course')
+    k = rows[0].index('course_key')
+    old = [r[k] for r in rows[1:] if r[k] not in stg]
+    assert old, 'the fixture holds no course that has left its catalogue'
+    fs = rd('fact_course_skill')
+    newest = max(r[0] for r in fs[1:])
+    assert old[0] in {r[1] for r in fs[1:] if r[0] != newest}, 'the key is not named by an older block'
+    assert old[0] not in {r[1] for r in fs[1:] if r[0] == newest}, 'the key is in the newest block, so the newest-block check would catch it'
+    edit(tfile(d, 'dim_course'), lambda rs: [rs[0]] + [r for r in rs[1:] if r[k] != old[0]])
+    return old[0]
+
+
+def test_an_orphan_in_an_older_history_block_fails():
+    """The relationship check reads every stored day, not the newest block: a course only an older block names must fail."""
+    d = scratch(); gone = _drop_a_course_only_an_older_block_names(d)
+    got = [x[1] for x in failed(d)]
+    assert any('dim_course.course_key -> fact_course_skill.course_key' in g for g in got), (gone, got)
+
+
+def test_the_course_dimension_is_checked_against_every_stored_day():
+    """The course check itself names the gap and how many stored days it read, so a failure is diagnosable from the log."""
+    d = scratch(); gone = _drop_a_course_only_an_older_block_names(d)
+    got = [x for x in failed(d) if x[1].startswith('every course key named by any stored day')]
+    assert got and 'stored day' in got[0][3] and gone in got[0][3], (gone, got)
+
+
 if __name__ == '__main__':
     for n, fn in list(globals().items()):
         if n.startswith('test_'):
