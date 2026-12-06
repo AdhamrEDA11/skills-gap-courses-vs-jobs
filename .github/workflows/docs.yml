@@ -44,16 +44,20 @@ jobs:
         run: python pipeline/build_docs.py --force
       - name: Build the one-document master
         run: python pipeline/build_master.py --force
-      - name: The exports the Power BI pages draw (from the newest successful daily run's artifact)
-        # The exports are not committed: they are rebuilt by every run and mirrored into the private Sheet. This step
-        # takes the newest daily run's artifact so the pages can be drawn here, and fails loudly when there is none.
+      - name: The exports the Power BI pages draw (from the newest daily run's data artifact)
+        # The exports are not committed: they are rebuilt by every run and mirrored into the private Sheet. This takes
+        # the newest unexpired daily-data artifact, which is the only thing that proves the run got as far as writing
+        # them, and fails loudly when there is none. A run that skipped the refresh uploads no artifact, so picking the
+        # newest successful run is not enough: its artifact is what is wanted.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          rid=$(gh run list --workflow=daily.yml --status=success --limit=1 --json databaseId -q '.[0].databaseId')
-          if [ -z "$rid" ]; then echo "no successful daily run to take the exports from"; exit 1; fi
-          echo "exports from daily run $rid"
-          gh run download "$rid" -n "daily-data-$rid" -D data
+          name=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+            --jq '[.artifacts[]|select(.expired|not)|select(.name|startswith("daily-data-"))]|sort_by(.created_at)|last|.name')
+          if [ -z "$name" ] || [ "$name" = "null" ]; then echo "no daily-data artifact to take the exports from"; exit 1; fi
+          rid=${name#daily-data-}
+          echo "exports from $name (run $rid)"
+          gh run download "$rid" -n "$name" -D data
           ls data/exports | head -3
       - name: Build the Power BI dashboard guide
         run: python pipeline/build_powerbi.py --force
