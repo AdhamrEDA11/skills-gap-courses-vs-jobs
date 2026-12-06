@@ -73,6 +73,7 @@
 | Model check | One of the checks that `pipeline/verify_model.py` runs after the marts are built: keys, references, the country bridge, joins on keys and totals |
 | Bridge | A table of links between two entities, such as `fact_job_skill` (postings to skills) and `job_country` (postings to countries) |
 | Same-day guard | The rule that a second run on the same day does nothing, unless `FORCE_REFRESH=1` is set |
+| Forced refresh | A run with `FORCE_REFRESH=1`, which re-pulls a day that is already refreshed. It cannot reproduce the day's counts: the job boards move inside a day, so a second pull holds a different set of postings, and the job store keeps the first load of a day and reports the difference instead of reloading it |
 | Run date | The date a run collected on; printed on every page and stored on every row |
 | Bundle | The single PDF holding every document, with a cover and one contents page |
 | Export | A CSV written for Power BI; job-level exports are not published |
