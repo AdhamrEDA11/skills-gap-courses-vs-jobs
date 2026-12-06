@@ -15,7 +15,7 @@ ORDER = ['dim_source', 'dim_catalog', 'dim_skill', 'dim_role_family', 'dim_count
 def FOLDER(t): return 'history' if t in HIST else 'exports'
 from model_rels import HISTORY_TABLES
 HIST = set(HISTORY_TABLES) | {'skill_daily'}   # the tables the model reads from data/history: one block of rows per run date
-have = sorted(set([p.stem for p in EX.glob('*.csv') if p.stem not in ('model_verification', 'model_guard_report')] + sorted(HIST)))
+have = sorted(set([p.stem for p in EX.glob('*.csv') if p.stem not in ('model_verification', 'model_guard_report', 'stg_job', 'fact_job_skill', 'fact_daily_snapshot')] + sorted(HIST)))
 assert sorted(ORDER) == have, (set(ORDER) ^ set(have))
 def src(t): return (ROOT / 'data' / 'history' if t in HIST else EX) / f'{t}.csv'
 N = len(ORDER)
