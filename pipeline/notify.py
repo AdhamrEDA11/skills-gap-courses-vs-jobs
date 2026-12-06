@@ -66,6 +66,8 @@ def build(body):
             msg += f" Empty sources: {body['sources_empty']}."
     else:
         msg = 'The run failed. Open the run for the log.'
+    if body.get('repo_mb') is not None:      # the cost of the history, so growth is visible every day instead of at the end
+        msg += f" Repository on GitHub: {body['repo_mb']} MB."
     return {'title': ('Skills gap: already refreshed' if skipped else 'Skills gap: run green') if ok else 'Skills gap: run FAILED',
             'message': msg,
             'tags': ['white_check_mark'] if ok else ['rotating_light'],
@@ -74,6 +76,27 @@ def build(body):
 
 
 NTFY = 'https://ntfy.sh'
+API = 'https://api.github.com'
+
+
+def repo_size_mb(token=None, repo=None, opener=None):
+    """The repository's size as GitHub reports it, in MB, or None when it cannot be read. This is the packed repository,
+    so it is what a clone costs and it grows with every rewritten history file and every rebuilt PDF."""
+    token = token if token is not None else (os.environ.get('GH_TOKEN') or '')
+    repo = repo or os.environ.get('GITHUB_REPOSITORY') or 'AdhamrEDA11/skills-gap-courses-vs-jobs'
+    opener = opener or urllib.request.urlopen
+    if not token:
+        print('no GH_TOKEN, so the repository size is left out of the message', flush=True)
+        return None
+    try:
+        req = urllib.request.Request(f'{API}/repos/{repo}',
+                                     headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json',
+                                              'User-Agent': 'skills-gap-notify/2.1'})
+        with opener(req, timeout=20) as r:
+            return round(json.loads(r.read().decode())['size'] / 1024, 1)
+    except Exception as e:      # a size that could not be read must not cost us the alert
+        print(f'repository size could not be read: {type(e).__name__}', flush=True)
+        return None
 
 
 class NotifyError(RuntimeError):
@@ -135,7 +158,8 @@ def main():
         print('::error::NTFY_TOPIC is not set, so the run result was not sent to ntfy and nobody was alerted')
         return 1
     body = {'status': 'success' if result == 'success' else 'failure', 'skipped': skipped,
-            'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result}
+            'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result,
+            'repo_mb': repo_size_mb()}
     if result == 'success':
         try:
             body.update(numbers())

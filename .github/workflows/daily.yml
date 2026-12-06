@@ -229,4 +229,5 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           REFRESH_RESULT: ${{ needs.refresh.result }}
           SKIPPED: ${{ needs.refresh.outputs.skipped }}
+          GH_TOKEN: ${{ github.token }}   # read the repository size, so the message says what the history costs
         run: python pipeline/notify.py

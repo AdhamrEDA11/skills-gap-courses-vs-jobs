@@ -1,6 +1,6 @@
 """Tests for pipeline/notify.py: the message, the empty-source flag, and every way a send can fail. No network.
 Run: python tests/test_notify.py"""
-import io, os, sys, tempfile
+import io, json, os, sys, tempfile, urllib.error
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
@@ -21,6 +21,29 @@ BASE = {
     'model_verification.csv': 'check,result\na,pass\nb,pass\n',
     'pipeline_run.csv': 'run_date,source,requests,records_raw,records_clean,status\n2026-12-05,arbeitnow,29,6149,5870,ok\n',
 }
+
+
+def test_the_message_carries_the_repository_size():
+    b = notify.build({'status': 'success', 'skipped': False, 'postings': 10, 'courses': 2, 'checks_passed': 2,
+                      'checks_total': 2, 'sources_not_ok': 'none', 'sources_empty': 'none', 'repo_mb': 107.8})
+    assert 'Repository on GitHub: 107.8 MB' in b['message'], b['message']
+    b = notify.build({'status': 'failure', 'skipped': False, 'repo_mb': 107.8})     # a failed run reports it too
+    assert 'Repository on GitHub: 107.8 MB' in b['message'], b['message']
+    assert 'Repository' not in notify.build({'status': 'success', 'skipped': False})['message']   # unknown: left out, not guessed
+
+
+def test_repo_size_reads_github_and_survives_a_failure():
+    class R:
+        def __init__(self, p): self.p = p
+        def read(self): return json.dumps(self.p).encode()
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+    assert notify.repo_size_mb('t', 'o/r', opener=lambda req, timeout=None: R({'size': 110409})) == 107.8
+
+    def boom(*a, **k):
+        raise urllib.error.HTTPError('u', 403, 'no', {}, None)
+    assert notify.repo_size_mb('t', 'o/r', opener=boom) is None      # the alert still goes out without it
+    assert notify.repo_size_mb('', 'o/r') is None                    # no token, no size, no crash
 
 
 def test_numbers_reads_the_exports():
