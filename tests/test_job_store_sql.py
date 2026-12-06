@@ -132,10 +132,11 @@ def test_shape_names_a_missing_index_and_an_extra_column():
 
 
 class FakeLedger:
-    """The two queries verify() makes: the day's ledger row, then the open posting count."""
+    """The two queries verify() makes: the day's ledger row, then job_current against the open rows in job_change."""
 
-    def __init__(self, rows, live):
+    def __init__(self, rows, live, open_rows=None):
         self.rows, self.live, self._last = rows, live, 'ledger'
+        self.open_rows = live if open_rows is None else open_rows
 
     def execute(self, sql, params=None):
         self._last = 'ledger' if 'job_load_run' in sql else 'current'
@@ -144,7 +145,7 @@ class FakeLedger:
     def fetchone(self):
         if self._last == 'ledger':
             return None if self.rows is None else (self.rows,)
-        return (self.live,)
+        return (self.live, self.open_rows)
 
 
 class FakeParquet:
@@ -163,25 +164,47 @@ class FakeParquet:
 def test_verify_accepts_a_load_that_landed():
     import datetime
     run = datetime.date(2026, 12, 6)
-    assert jl.verify(FakeLedger(24129, 24129), FakeParquet(24129, 24129), 'x.parquet', run) == 0
+    assert jl.verify(FakeLedger(24129, 24129), FakeParquet(24129, 24129), 'x.parquet', run, True) == 0
 
 
 def test_verify_fails_when_the_ledger_disagrees_with_the_parquet():
     import datetime
     run = datetime.date(2026, 12, 6)
-    assert jl.verify(FakeLedger(23911, 23911), FakeParquet(24129, 24129), 'x.parquet', run) == 1
+    assert jl.verify(FakeLedger(23911, 23911), FakeParquet(24129, 24129), 'x.parquet', run, True) == 1
 
 
 def test_verify_fails_when_the_store_holds_a_different_number_of_open_postings():
     import datetime
     run = datetime.date(2026, 12, 6)
-    assert jl.verify(FakeLedger(24129, 20000), FakeParquet(24129, 24129), 'x.parquet', run) == 1
+    assert jl.verify(FakeLedger(24129, 20000), FakeParquet(24129, 24129), 'x.parquet', run, True) == 1
 
 
 def test_verify_fails_when_the_day_never_reached_the_ledger():
     import datetime
     run = datetime.date(2026, 12, 6)
-    assert jl.verify(FakeLedger(None, 0), FakeParquet(24129, 24129), 'x.parquet', run) == 1
+    assert jl.verify(FakeLedger(None, 0), FakeParquet(24129, 24129), 'x.parquet', run, True) == 1
+
+
+def test_verify_fails_when_job_current_is_not_a_projection_of_the_open_rows():
+    """The store's own consistency is checked whether or not this run wrote the day."""
+    import datetime
+    run = datetime.date(2026, 12, 6)
+    assert jl.verify(FakeLedger(24129, 24129, open_rows=24000), FakeParquet(24129, 24129), 'x.parquet', run, True) == 1
+
+
+def test_verify_accepts_a_day_an_earlier_run_already_loaded():
+    """A second pull of the same day holds different postings; the store keeps the first load, and saying so is not a
+    failure. This is the state a forced re-run of a day reaches: the ledger row and the parquet on disk cannot agree."""
+    import contextlib, datetime, io
+    run = datetime.date(2026, 12, 6)
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        rc = jl.verify(FakeLedger(25981, 25981), FakeParquet(26126, 26126), 'x.parquet', run, False)
+    text = out.getvalue()
+    assert rc == 0, text
+    assert 'loaded by an earlier run' in text and '25,981' in text and '26,126' in text, text
+    assert '+145' in text, text
+    assert 'verified' in text, text
 
 
 if __name__ == '__main__':

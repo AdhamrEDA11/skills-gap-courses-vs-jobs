@@ -168,23 +168,24 @@ def counts(conn):
 
 
 def load(conn, duck, src, run, force):
+    """Write the day. Returns (exit code, whether this call wrote the day)."""
     rc = stage(conn, duck, src, run)
     if rc:
-        return rc
+        return rc, False
     prev = conn.execute("select max(run_date) from job_store.job_load_run").fetchone()[0]
     done = conn.execute("select rows, new_rows, changed_rows, gone_rows from job_store.job_load_run "
                         "where run_date = %s", (run,)).fetchone()
     if done and not force:
         print(f'{run} is already loaded (rows {done[0]:,}, new {done[1]:,}, changed {done[2]:,}, gone {done[3]:,}); '
               f'nothing to do, pass --force to load it again')
-        return 0
+        return 0, False
     if prev is not None and run < prev:
         print(f'refusing: {run} is earlier than the last loaded day {prev}; replay the days from {run} forward instead')
-        return 4
+        return 4, False
     open_now = conn.execute("select count(*) from job_store.job_change where valid_to is null").fetchone()[0]
     if prev is None and open_now:
         print(f'refusing: {open_now:,} open version(s) in the store but no loaded day to close them at')
-        return 4
+        return 4, False
     rows, new, changed, gone = counts(conn)
     if gone or changed:
         # close first: a changed posting's old version must be closed before the new one opens, or the unique index on
@@ -206,17 +207,34 @@ def load(conn, duck, src, run, force):
                                "(select count(*) from job_store.job_current)").fetchone()
     print(f'{run}: {rows:,} postings -> new {new:,}, changed {changed:,}, unchanged {rows - new - changed:,}, '
           f'gone {gone:,}; change log {total:,} versions, {live:,} open')
-    return 0
+    return 0, True
 
 
-def verify(conn, duck, src, run):
-    """What the load says has to be what the store holds: the ledger row for the day, and one open posting per job."""
+def verify(conn, duck, src, run, loaded):
+    """What the load says has to be what the store holds: the ledger row for the day, and one open posting per job.
+
+    A day the ledger already holds is not reloaded, so its ledger row describes the pull that loaded it, not the
+    parquet on disk now: two pulls of the same day see different postings, and comparing the two would fail a correct
+    store. So the parquet checks run only when this call wrote the day; either way the store has to be internally
+    consistent (job_current is a projection of the open rows in job_change), and a skipped day prints the difference
+    between the two pulls instead of pretending they match.
+    """
     row = conn.execute("select rows from job_store.job_load_run where run_date = %s", (run,)).fetchone()
     if not row:
         print(f'FAILED: the store has no ledger row for {run} after the load')
         return 1
+    live, open_rows = conn.execute("select (select count(*) from job_store.job_current), "
+                                   "(select count(*) from job_store.job_change where valid_to is null)").fetchone()
+    if live != open_rows:
+        print(f'FAILED: {live:,} postings in job_current but {open_rows:,} open rows in job_change')
+        return 1
     in_parquet, jobs = duck.execute(f"select count(*), count(distinct job_key) from read_parquet('{src}')").fetchone()
-    live = conn.execute("select count(*) from job_store.job_current").fetchone()[0]
+    if not loaded:
+        print(f'note: {run} was loaded by an earlier run and is not reloaded, so the store keeps that load '
+              f'({row[0]:,} postings); this run\'s pull of the same day holds {in_parquet:,}, '
+              f'{in_parquet - row[0]:+,} against it')
+        print(f'verified: {run} has {row[0]:,} postings in the store ledger, {live:,} open in job_current')
+        return 0
     if row[0] != in_parquet:
         print(f'FAILED: the ledger records {row[0]:,} postings for {run} but the day\'s parquet holds {in_parquet:,}')
         return 1
@@ -284,10 +302,10 @@ def main():
             if not src.exists():
                 print(f'nothing to read: {src} does not exist (a pipeline run writes it)')
                 return 2
-            rc = load(conn, duckdb.connect(), src, run, o.force)
+            rc, loaded = load(conn, duckdb.connect(), src, run, o.force)
             if rc:
                 return rc
-            return verify(conn, duckdb.connect(), src, run)
+            return verify(conn, duckdb.connect(), src, run, loaded)
     except Exception as e:
         print(f'job store load failed: {type(e).__name__}: {redact(e, url)}'.strip())
         return 1
