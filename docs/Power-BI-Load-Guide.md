@@ -89,7 +89,7 @@ If the Web connector will not authenticate, open the same URL in the browser, wh
 
 `skill_id` is a Whole number in every table that has it. Dates are ISO (`YYYY-MM-DD`); set them as Date.
 
-**5.** Home > **Close & Apply**. Compare the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,012, `fact_course_skill` 38,203, `fact_family_path` 80, `mart_skill_gap` 905, `mart_family_summary` 30, `mart_family_skill_gap` 4,595, `mart_source_family` 410, `mart_source_family_skill` 8,610, `mart_source_country` 514, `mart_source_region` 105, `mart_country_summary` 217, `mart_country_skill_gap` 8,829, `mart_country_coverage` 168, `mart_country_reach` 466, `mart_job_mix` 140, `gate_results` 220, `pipeline_run` 12, `skill_daily` 905.
+**5.** Home > **Close & Apply**. Compare the row counts in Data view: `dim_source` 12, `dim_catalog` 4, `dim_skill` 181, `dim_role_family` 15, `dim_country_region` 3, `dim_source_region` 5, `dim_country` 235, `dim_employment_type` 8, `dim_work_mode` 4, `stg_course` 8,012, `fact_course_skill` 38,203, `fact_family_path` 81, `mart_skill_gap` 905, `mart_family_summary` 30, `mart_family_skill_gap` 4,598, `mart_source_family` 411, `mart_source_family_skill` 8,629, `mart_source_country` 516, `mart_source_region` 105, `mart_country_summary` 217, `mart_country_skill_gap` 8,821, `mart_country_coverage` 168, `mart_country_reach` 466, `mart_job_mix` 140, `gate_results` 220, `pipeline_run` 12, `skill_daily` 905.
 
 **6.** Create the empty `Measures` table (Home > Enter data, column `x`, name `Measures`).
 

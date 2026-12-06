@@ -1,6 +1,6 @@
 # Quality gate results
 
-> What every quality gate checks and what each one covers. A failed gate stops the run before anything is published, so a published run has passed all of them.
+> What every quality gate checks and what each one covers. A failed gate stops the run before anything is published, with one exception: when a source is marked as schema drift, its failing gates are recorded as exempt instead of failing so the other sources can publish, and the site lists them for that run. Every other gate on a published run has passed.
 
 <!-- toc -->
 **Contents**
@@ -8,12 +8,13 @@
 - [1. Summary](#1-summary)
 - [2. Gates and what they cover](#2-gates-and-what-they-cover)
 - [3. Sources in the run log](#3-sources-in-the-run-log)
+- [4. The clean-row floor](#4-the-clean-row-floor)
 
 <!-- /toc -->
 
 ## 1. Summary
 
-Gates are defined in `notebooks/04_quality_gates.ipynb`. Every gate passes on every published run; the per-run results are in the `gate_results` table of the warehouse and are not repeated here, because they change daily.
+Gates are defined in `notebooks/04_quality_gates.ipynb`. Every gate passes on every published run, except the gates recorded as exempt for a source marked as schema drift and the gates recorded as not checked because their source was too small or the history they need was too short; the site lists both, with the source, on the health page for that run. The per-run results are in the `gate_results` table of the warehouse and are not repeated here, because they change daily.
 
 ## 2. Gates and what they cover
 
@@ -43,3 +44,7 @@ Gates are defined in `notebooks/04_quality_gates.ipynb`. Every gate passes on ev
 ## 3. Sources in the run log
 
 Every source writes one row to `pipeline_run` with its requests, raw records, clean rows and status. A source that loads no rows fails gate G1, so a blocked or empty source can never be published silently.
+
+## 4. The clean-row floor
+
+G15 compares a source's clean rows with the median of its own last seven runs, and needs three earlier days with rows before it compares anything. Until the run history holds three earlier days, G15 is recorded as not checked for that run and listed on the site's health page with the number of earlier runs it had; before that, a source that shrinks is caught only by G1 (rows loaded above 0) and G13 (pull status).
