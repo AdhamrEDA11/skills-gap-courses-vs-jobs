@@ -77,7 +77,7 @@ The static site has eight pages (`site/p1.html` to `p8.html`). The Power BI buil
 
 - **Insight:** how the picture moves by posting date, and whether the data can be trusted.
 - **Visuals:** postings by posting date and source; skill share history from `data/history/skill_daily.csv`; rows per source per run; gate results; freshness. Weeks with too few postings are hidden.
-- **Measures:** `Postings by Date`, `Gate Pass Rate`, `Hours Since Last Pull`.
+- **Measures:** `Postings by Date`, `Gate Pass Rate`, `Days Since Last Pull`.
 
 ## 9. Page 8: Countries
 

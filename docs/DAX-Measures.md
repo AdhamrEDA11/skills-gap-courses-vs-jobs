@@ -594,12 +594,12 @@ DEFINE
     // 7 Health · How much of what arrived survived cleaning
     MEASURE 'Measures'[Raw to Clean] =
         DIVIDE([Records Clean], [Records Raw])
-    // 7 Health · Age of the newest pull
-    MEASURE 'Measures'[Hours Since Last Pull] =
-        DATEDIFF(MAX(pipeline_run[run_date]), NOW(), HOUR)
+    // 7 Health · Age of the newest pull in whole days, as of the last run date. pipeline_run records a run date, not a timestamp, so this is day-resolution by construction: an hours figure would overstate the age by up to a day
+    MEASURE 'Measures'[Days Since Last Pull] =
+        DATEDIFF(MAX(pipeline_run[run_date]), TODAY(), DAY)
     // 7 Health · One word on whether to trust the numbers
     MEASURE 'Measures'[Freshness Flag] =
-        SWITCH(TRUE(), [Hours Since Last Pull] > 72, "Stale", [Hours Since Last Pull] > 36, "Check", "Fresh")
+        SWITCH(TRUE(), [Days Since Last Pull] > 3, "Stale", [Days Since Last Pull] > 1, "Check", "Fresh")
     // 7 Health · Run dates that are comparable: every job source pulled ok (run_quality = "full")
     MEASURE 'Measures'[Runs Recorded] =
         CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] = "full")
@@ -795,8 +795,8 @@ ROW(
     [Hours per Step], "Gate Pass Rate", [Gate Pass Rate], "Gates Passed", [Gates Passed],
     "Gates Run", [Gates Run], "Sources Reporting", [Sources Reporting], "Sources In Error",
     [Sources In Error], "Sources Partial", [Sources Partial], "Records Clean", [Records Clean],
-    "Records Raw", [Records Raw], "Raw to Clean", [Raw to Clean], "Hours Since Last Pull",
-    [Hours Since Last Pull], "Freshness Flag", [Freshness Flag], "Runs Recorded",
+    "Records Raw", [Records Raw], "Raw to Clean", [Raw to Clean], "Days Since Last Pull",
+    [Days Since Last Pull], "Freshness Flag", [Freshness Flag], "Runs Recorded",
     [Runs Recorded], "Runs Not Comparable", [Runs Not Comparable], "Skill Share Change",
     [Skill Share Change], "Coverage Jobs", [Coverage Jobs], "Placed Jobs", [Placed Jobs],
     "Unplaced Jobs", [Unplaced Jobs], "Several Countries Jobs", [Several Countries Jobs],
@@ -970,7 +970,7 @@ DATATABLE(
             { "Records Clean", "7 Health", "#,##0", "Rows kept after cleaning" },
             { "Records Raw", "7 Health", "#,##0", "Rows returned before cleaning" },
             { "Raw to Clean", "7 Health", "0.0%", "How much of what arrived survived cleaning" },
-            { "Hours Since Last Pull", "7 Health", "#,##0 "h"", "Age of the newest pull" },
+            { "Days Since Last Pull", "7 Health", "#,##0 "d"", "Age of the newest pull in whole days, as of the last run date. pipeline_run records a run date, not a timestamp, so this is day-resolution by construction: an hours figure would overstate the age by up to a day" },
             { "Freshness Flag", "7 Health", "", "One word on whether to trust the numbers" },
             { "Runs Recorded", "7 Health", "#,##0", "Run dates that are comparable: every job source pulled ok (run_quality = "full")" },
             { "Runs Not Comparable", "7 Health", "#,##0", "Run dates left out of the trend: a job source failed (degraded) or the day predates the quality flag (unknown)" },
@@ -1122,8 +1122,8 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Avg Min Salary USD` (local run) | `$#,##0` | Average bottom of the stated band, suppressed under ten postings |
 | `Avg Max Salary USD` (local run) | `$#,##0` | Average top of the stated band, suppressed under ten postings |
 | `Salary Mid USD` (local run) | `$#,##0` | Midpoint of the stated band |
-| `Salary Mid All USD` (local run) | `$#,##0` | The same midpoint with every filter cleared |
-| `Skill Pay Premium` (local run) | `$#,##0;-$#,##0` | What the skill pays above the sample average |
+| `Salary Mid All USD` (local run) | `$#,##0` | The same midpoint with every filter cleared: the sample average a skill premium is measured against |
+| `Skill Pay Premium` (local run) | `$#,##0;-$#,##0` | What postings that name this skill pay above the sample average. Needs the local model: it reads fact_job_skill, which is posting-level and not published, and carries the skill filter to stg_job with TREATAS because dim_skill filters fact_job_skill and not the postings. Blank, never zero, when either side has no sample |
 | `Senior to Entry` (local run) | `0.0"x"` | How far senior pay sits above entry pay |
 
 ### 4 Supply
@@ -1198,7 +1198,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Records Clean` | `#,##0` | Rows kept after cleaning |
 | `Records Raw` | `#,##0` | Rows returned before cleaning |
 | `Raw to Clean` | `0.0%` | How much of what arrived survived cleaning |
-| `Hours Since Last Pull` | `#,##0 "h"` | Age of the newest pull |
+| `Days Since Last Pull` | `#,##0 "d"` | Age of the newest pull in whole days, as of the last run date. pipeline_run records a run date, not a timestamp, so this is day-resolution by construction: an hours figure would overstate the age by up to a day |
 | `Freshness Flag` | `text` | One word on whether to trust the numbers |
 | `Runs Recorded` | `#,##0` | Run dates that are comparable: every job source pulled ok (run_quality = "full") |
 | `Runs Not Comparable` | `#,##0` | Run dates left out of the trend: a job source failed (degraded) or the day predates the quality flag (unknown) |

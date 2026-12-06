@@ -37,7 +37,12 @@ HISTORY_TABLES = ['mart_skill_gap', 'mart_family_summary', 'mart_family_skill_ga
 CALC_TABLES = ['Date']
 CALC_RELS = [('Date','Date','skill_daily','run_date','*')] + [('Date','Date',t,'run_date','*') for t in HISTORY_TABLES]
 
+# The local model: the two edges that only exist when the posting-level tables are loaded from a local run. They are declared
+# here so the diagram, the documents and the guard read them from one place instead of the diagram alone. stg_job[posted_at]
+# is already typed as a date (pipeline/export_types.py DATE_COLS), so it can be the many side of a date relationship.
+LOCAL_RELS = [('Date','Date','stg_job','posted_at','*'), ('stg_job','job_key','fact_job_skill','job_key','*')]
+
 # pipeline_run stays out of the Date relationships: it is a run log read from the latest export, and its own run_date column is
-# what [Hours Since Last Pull] and the header chips read. Nothing is pending: mart_source_family_skill and mart_source_country
+# what [Days Since Last Pull] and the header chips read. Nothing is pending: mart_source_family_skill and mart_source_country
 # are exported, so their relationships are in RELS.
 PENDING_RELS = []

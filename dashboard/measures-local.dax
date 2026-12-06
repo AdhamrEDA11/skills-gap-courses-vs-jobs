@@ -22,10 +22,10 @@ Avg Min Salary USD = IF([Salary Sample USD] >= 10, CALCULATE(AVERAGE(stg_job[sal
 Avg Max Salary USD = IF([Salary Sample USD] >= 10, CALCULATE(AVERAGE(stg_job[salary_max]), stg_job[currency] = "USD", stg_job[salary_max] > 0, stg_job[salary_period] IN {"annual", "yearly"}))
 // Midpoint of the stated band
 Salary Mid USD = DIVIDE([Avg Min Salary USD] + [Avg Max Salary USD], 2)
-// The same midpoint with every filter cleared
-Salary Mid All USD = CALCULATE([Salary Mid USD], ALL(dim_skill), ALL(mart_family_summary))
-// What the skill pays above the sample average
-Skill Pay Premium = [Salary Mid USD] - [Salary Mid All USD]
+// The same midpoint with every filter cleared: the sample average a skill premium is measured against
+Salary Mid All USD = CALCULATE([Salary Mid USD], ALL(dim_skill), ALL(mart_family_summary), ALL(fact_job_skill))
+// What postings that name this skill pay above the sample average. Needs the local model: it reads fact_job_skill, which is posting-level and not published, and carries the skill filter to stg_job with TREATAS because dim_skill filters fact_job_skill and not the postings. Blank, never zero, when either side has no sample
+Skill Pay Premium = VAR SkillMid = CALCULATE([Salary Mid USD], TREATAS(VALUES(fact_job_skill[job_key]), stg_job[job_key])) VAR AllMid = [Salary Mid All USD] RETURN IF(ISBLANK(SkillMid) || ISBLANK(AllMid), BLANK(), SkillMid - AllMid)
 // How far senior pay sits above entry pay
 Senior to Entry = DIVIDE(CALCULATE([Salary Mid USD], stg_job[seniority] = "Senior"), CALCULATE([Salary Mid USD], stg_job[seniority] = "Entry-level"))
 // ---- 7 Health

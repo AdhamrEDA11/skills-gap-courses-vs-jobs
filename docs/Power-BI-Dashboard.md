@@ -574,7 +574,7 @@ How does the picture move over time, and can the numbers be trusted? Trends use 
 
 The weekly line reads one board on purpose. Feeds list current openings sorted by recency, so older weeks are thin because postings expired, not because hiring fell; pooling boards with different histories would draw that artefact as a trend.
 
-`Hours Since Last Pull` and `Freshness Flag` are the two measures to put on the hidden tooltip of every page: a reader should be able to ask "how old is this" anywhere.
+`Days Since Last Pull` and `Freshness Flag` are the two measures to put on the hidden tooltip of every page: a reader should be able to ask "how old is this" anywhere.
 
 ## 12. Page 8: Countries
 

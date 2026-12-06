@@ -281,10 +281,10 @@ Records Clean = SUM(pipeline_run[records_clean])
 Records Raw = SUM(pipeline_run[records_raw])
 // How much of what arrived survived cleaning
 Raw to Clean = DIVIDE([Records Clean], [Records Raw])
-// Age of the newest pull
-Hours Since Last Pull = DATEDIFF(MAX(pipeline_run[run_date]), NOW(), HOUR)
+// Age of the newest pull in whole days, as of the last run date. pipeline_run records a run date, not a timestamp, so this is day-resolution by construction: an hours figure would overstate the age by up to a day
+Days Since Last Pull = DATEDIFF(MAX(pipeline_run[run_date]), TODAY(), DAY)
 // One word on whether to trust the numbers
-Freshness Flag = SWITCH(TRUE(), [Hours Since Last Pull] > 72, "Stale", [Hours Since Last Pull] > 36, "Check", "Fresh")
+Freshness Flag = SWITCH(TRUE(), [Days Since Last Pull] > 3, "Stale", [Days Since Last Pull] > 1, "Check", "Fresh")
 // Run dates that are comparable: every job source pulled ok (run_quality = "full")
 Runs Recorded = CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] = "full")
 // Run dates left out of the trend: a job source failed (degraded) or the day predates the quality flag (unknown)
