@@ -139,6 +139,16 @@ def test_snapshot_mode_still_writes_one_file_per_day():
     assert 'run_date' in cols and 'collected_at' in cols and 'job_key' in cols
 
 
+def test_both_store_folders_are_git_ignored():
+    """Both writers keep posting-level rows: data/job_store (the change log) and data/job_history (--mode snapshot).
+    A snapshot run used to leave a committable folder of postings behind."""
+    import subprocess
+    for folder in (js.STORE, js.SNAP):
+        rel = folder.relative_to(ROOT)
+        r = subprocess.run(['git', 'check-ignore', '-q', str(rel / '2026-12-06.parquet')], cwd=ROOT)
+        assert r.returncode == 0, f'{rel} is not git-ignored'
+
+
 if __name__ == '__main__':
     n = 0
     for k, v in sorted(globals().items()):
