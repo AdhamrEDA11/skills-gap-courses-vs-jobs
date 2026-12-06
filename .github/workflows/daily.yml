@@ -83,7 +83,7 @@ jobs:
         run: |
           python tests/test_pipeline.py
           python pipeline/check_pdfs.py
-          for t in test_history test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_check_pdfs; do python tests/$t.py; done
+          for t in test_history test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_check_pdfs; do python tests/$t.py; done
       - name: Keep a second copy of the day's data (workflow artifact, 90 days)
         if: steps.pipeline.outputs.skipped != 'true'
         uses: actions/upload-artifact@v4
