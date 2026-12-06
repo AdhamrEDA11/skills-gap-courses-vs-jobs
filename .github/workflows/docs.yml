@@ -44,6 +44,17 @@ jobs:
         run: python pipeline/build_docs.py --force
       - name: Build the one-document master
         run: python pipeline/build_master.py --force
+      - name: The exports the Power BI pages draw (from the newest successful daily run's artifact)
+        # The exports are not committed: they are rebuilt by every run and mirrored into the private Sheet. This step
+        # takes the newest daily run's artifact so the pages can be drawn here, and fails loudly when there is none.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rid=$(gh run list --workflow=daily.yml --status=success --limit=1 --json databaseId -q '.[0].databaseId')
+          if [ -z "$rid" ]; then echo "no successful daily run to take the exports from"; exit 1; fi
+          echo "exports from daily run $rid"
+          gh run download "$rid" -n "daily-data-$rid" -D data
+          ls data/exports | head -3
       - name: Build the Power BI dashboard guide
         run: python pipeline/build_powerbi.py --force
       - name: Check that every document produced a PDF with pages

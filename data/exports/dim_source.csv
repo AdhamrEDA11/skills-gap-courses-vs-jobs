@@ -1,0 +1,13 @@
+source,kind,source_name,source_url,license_terms,access
+arbeitnow,job,Arbeitnow,https://www.arbeitnow.com/,"Free API, credit appreciated",Public JSON API
+ashby,job,Ashby career boards,https://developers.ashbyhq.com/docs/public-job-posting-api,"Public job posting API; only aggregates are published, link back to the posting","Public JSON API, curated employer list"
+freecodecamp,course,freeCodeCamp curriculum,https://github.com/freeCodeCamp/freeCodeCamp/tree/main/curriculum,BSD-3-Clause,Open source repo (raw files)
+greenhouse,job,Greenhouse career boards,https://developers.greenhouse.io/job-board.html,"Public Job Board API; postings stay with each employer, only aggregates are published, link back to the employer posting","Public JSON API, curated employer list"
+himalayas,job,Himalayas,https://himalayas.app/jobs,"API terms: link to source, own sites only, remove expired",Public JSON API
+jobicy,job,Jobicy,https://jobicy.com/,Credit with direct link,Public JSON API
+lever,job,Lever career boards,https://github.com/lever/postings-api,"Postings are public; Lever documents that they may be read by third parties; only aggregates are published, link back to the posting","Public JSON API, curated employer list"
+mit_ocw,course,MIT Learn (OCW),https://learn.mit.edu/,"CC BY-NC-SA, attribution",Public JSON API
+mitx_online,course,MITx Online,https://mitxonline.mit.edu/,"MIT terms, metadata and links",Public JSON API
+ms_learn,course,Microsoft Learn Catalog,https://learn.microsoft.com/training/,"Microsoft API Terms of Use, metadata and links",Public JSON API
+remoteok,job,Remote OK,https://remoteok.com/,Link back and mention Remote OK,Public JSON API
+remotive,job,Remotive,https://remotive.com/,"Attribute and link back, max 4 calls/day",Public JSON API

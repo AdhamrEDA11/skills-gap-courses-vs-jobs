@@ -101,7 +101,7 @@ If the Web connector will not authenticate, open the same URL in the browser, wh
 
 ## Steps
 
-**1.** Put the {N} CSV files in one folder (or load the same tables straight from the private Google Sheet, tab by tab, with the links above, or use `Power-BI-GitHub-Load.md`). Power BI stores the path, so do not move the folder later.
+**1.** Put the {N} CSV files in one folder (or load the same tables straight from the private Google Sheet, tab by tab, with the links above, or use `Power-BI-Sheet-Load.md`). Power BI stores the path, so do not move the folder later.
 
 **2.** Power BI Desktop, blank report, Home > **Get data** > **Text/CSV** > pick a file > **Transform Data** (not Load). Keep File Origin 65001 UTF-8, Delimiter Comma, Data Type Detection **Based on entire dataset**.
 
@@ -168,8 +168,8 @@ First time only: when a yellow bar asks for credentials, sign in as the account 
 Types are set by column name, never by position. Keys stay Text. Not run in Power BI Desktop (no engine here).
 
 '''
-(ROOT / 'dashboard' / 'powerbi-github-load.txt').write_text(hdr + '\n'.join(blocks))
-(ROOT / 'docs' / 'Power-BI-GitHub-Load.md').write_text(f"""# Load the model from the private Sheet over the Web connector
+(ROOT / 'dashboard' / 'powerbi-sheet-load.txt').write_text(hdr + '\n'.join(blocks))
+(ROOT / 'docs' / 'Power-BI-Sheet-Load.md').write_text(f"""# Load the model from the private Sheet over the Web connector
 
 The private Sheet, one CSV export URL per tab: the same links the load guide lists, loaded by one function instead of one paste per table. Loads all {N} tables of the model.
 
@@ -181,7 +181,7 @@ Power BI reads each tab with the Web connector. One function (`fnGet`) holds the
 
 ## Steps
 
-**1.** Power BI Desktop, blank report. Open `dashboard/powerbi-github-load.txt` in a text editor.
+**1.** Power BI Desktop, blank report. Open `dashboard/powerbi-sheet-load.txt` in a text editor.
 
 **2.** Home > **Get data** > **Blank query**. In the editor: View > **Advanced Editor**, select all, delete, paste BLOCK 0 (`fnGet`), Done. Rename the query `fnGet`.
 
