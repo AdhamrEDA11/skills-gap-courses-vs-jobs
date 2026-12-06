@@ -9,7 +9,7 @@ Needs: markdown, weasyprint (see requirements.txt). Style: docs/assets/docs.css.
 which writes the SVGs in docs/assets/ and is called here first so they are never stale.
 The document list and order are DOCS below. Titles and one-line purposes are read from each markdown file:
 the first '# ' heading is the title and the first '> ' quote line is the purpose."""
-import re,sys,hashlib,html
+import re,sys,hashlib,html,zlib
 from pathlib import Path
 import markdown
 from weasyprint import HTML
@@ -43,6 +43,19 @@ DOCS=[  # (path under docs/, group)
  ('reference/data_dictionary.md','reference'),
 ]
 TOC_RE=re.compile(r'<!-- toc -->.*?<!-- /toc -->',re.S)
+
+def streams(raw):
+    """Every FlateDecode stream in the PDF, decompressed. WeasyPrint compresses the stream that carries the keyword, so a
+    plain byte search never finds it and every PDF would look stale."""
+    for m in re.finditer(rb'stream\r?\n(.*?)endstream',raw,re.S):
+        try:yield zlib.decompress(m.group(1))
+        except zlib.error:continue
+def has_keyword(pdf,needle):
+    """True when the keyword is in the PDF, compressed or not. The one test both this builder and check_pdfs use, so a
+    PDF is skipped exactly when the check that guards it would pass."""
+    raw=Path(pdf).read_bytes()
+    if needle.encode() in raw:return True
+    return any(needle.encode() in s for s in streams(raw))
 
 def gh_slug(t):
     t=re.sub(r'[`*_]','',t.lower()); t=re.sub(r'[^\w\s-]','',t); return re.sub(r'\s','-',t.strip())
@@ -118,12 +131,12 @@ def main(force=False,diagrams=True):
     for i,(key,d) in enumerate(docs.items(),1):
         sec,pcss=section(i,d,key,number_label(key)); sections.append((key,sec)); csss.append(pcss)
         out=PDF_DIR/(Path(key).stem+'.pdf'); kw=f'src:{d["hash"]} style:{style_hash}'
-        if not force and out.exists() and kw.encode() in out.read_bytes(): continue
+        if not force and out.exists() and has_keyword(out,kw): continue
         HTML(string=page_html([sec],[pcss],kw),base_url=str(DOCS_DIR)).write_pdf(out); built.append(out.name)
     # all documents in one file: cover, one contents page, then every document
     allkw='bundle '+' '.join(f'{d["hash"]}' for d in docs.values())+f' style:{style_hash}'
     bundle=PDF_DIR/'Skills-Gap-Project-Docs.pdf'
-    if force or not bundle.exists() or allkw.encode() not in bundle.read_bytes():
+    if force or not bundle.exists() or not has_keyword(bundle,allkw):
         counts={}
         for _k,_g in DOCS: counts[_g]=counts.get(_g,0)+1
         rows=''.join(f'<div><b>{i}</b>{label}<span>{counts.get(g,0)} document{"" if counts.get(g,0)==1 else "s"}</span></div>'

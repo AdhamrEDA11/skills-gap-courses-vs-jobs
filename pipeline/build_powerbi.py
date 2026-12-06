@@ -481,7 +481,7 @@ def build_doc(src_name, out_name, label, color, keyword, force=False, css_extra=
     h = hashlib.sha256((body + title + purpose).encode()).hexdigest()[:12]
     style = hashlib.sha256(B.CSS.read_bytes() + Path(__file__).read_bytes()).hexdigest()[:12]
     kw = f'{keyword}:{h} style:{style}'
-    if not force and out.exists() and kw.encode() in out.read_bytes():
+    if not force and out.exists() and B.has_keyword(out,kw):
         print(out.name, 'up to date')
         return
     sec, _pc = B.section(1, doc, src_name, '', label=label, color=color)

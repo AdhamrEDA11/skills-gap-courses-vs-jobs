@@ -41,16 +41,13 @@ def doc_hash(md):
     return hashlib.sha256((fill_rows(body)+title+purpose).encode()).hexdigest()[:12]
 
 def streams(raw):
-    """Every FlateDecode stream in the PDF, decompressed: the page text and the metadata keyword live in these."""
-    for m in re.finditer(rb'stream\r?\n(.*?)endstream',raw,re.S):
-        try:yield zlib.decompress(m.group(1))
-        except zlib.error:continue
+    """Every FlateDecode stream in the PDF, decompressed. Defined once, in build_docs, so the skip test and this check
+    cannot disagree about whether a PDF is current."""
+    return B.streams(raw)
 
 def has_keyword(pdf,needle):
     """True when the 12-character hash is in the PDF, compressed or not."""
-    raw=Path(pdf).read_bytes()
-    if needle.encode() in raw:return True
-    return any(needle.encode() in s for s in streams(raw))
+    return B.has_keyword(pdf,needle)
 
 def documents():
     """[(markdown or None, pdf, [hashes that must be in the pdf])] for every PDF in docs/pdf that has a markdown source."""

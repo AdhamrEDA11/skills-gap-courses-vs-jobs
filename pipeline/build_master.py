@@ -329,7 +329,7 @@ def main(force=False):
             sec,pc=B.section(nums[key],docs[key],key,f'Document {nums[key]}',label,color)
             body.append(sec); csss.append(pc)
     kw='master '+' '.join(f'{d["hash"]}' for d in docs.values())+sumdoc['hash']+f' style:{style_hash}'
-    if not force and OUT.exists() and kw.encode() in OUT.read_bytes():
+    if not force and OUT.exists() and B.has_keyword(OUT,kw):
         print('Analysis-and-Design.pdf up to date'); return
     css=CSS.read_text(encoding='utf-8')+'\n'+DIVIDER_CSS+'\n'+FRONT_CSS+'\n'+'\n'.join(csss)
     page=(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{PROJECT} - Analysis and design</title>'
