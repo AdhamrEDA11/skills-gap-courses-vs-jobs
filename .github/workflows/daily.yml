@@ -27,9 +27,6 @@ jobs:
     timeout-minutes: 150
     env:
       MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_SA_PASSWORD }}
-      # A manual dispatch rebuilds the two aggregate PDFs; every other day they are built only on Monday, so a
-      # weekday run publishes a page change as its own PDF without another 6.4 MB of aggregates.
-      DOCS_AGGREGATES: ${{ github.event_name == 'workflow_dispatch' && 'now' || 'auto' }}
     services:
       mssql:   # the warehouse: SQL Server Developer edition, a throwaway container that lives for this job
         image: mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
@@ -66,13 +63,17 @@ jobs:
           # it to that host and no other
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python pipeline/run.py 1 6
-      - name: Job store (Neon), append the day's postings, skipped when the secret is absent
+      - name: Job store (Neon), append the day's postings
+        # No continue-on-error: a load that fails or lands nothing must turn the run red. The loader asserts afterwards
+        # that the day is in the store ledger and that job_current holds one open row per job.
         if: steps.pipeline.outputs.skipped != 'true'
-        continue-on-error: true
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}   # the day the pipeline fixed, not the clock at this step
         run: |
+          if [ -z "$NEON_DATABASE_URL" ]; then
+            echo "NEON_DATABASE_URL is not set, so the day's postings would not reach the job store"; exit 1
+          fi
           python pipeline/job_snapshot.py
           python pipeline/job_store_load.py
       - name: Documents and the model diagram (built every run, before the tests that check them)

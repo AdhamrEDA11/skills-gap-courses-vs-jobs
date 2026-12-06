@@ -130,6 +130,59 @@ def test_shape_names_a_missing_index_and_an_extra_column():
     assert any('job_change.mystery is not a column' in x for x in problems), problems
 
 
+class FakeLedger:
+    """The two queries verify() makes: the day's ledger row, then the open posting count."""
+
+    def __init__(self, rows, live):
+        self.rows, self.live, self._last = rows, live, 'ledger'
+
+    def execute(self, sql, params=None):
+        self._last = 'ledger' if 'job_load_run' in sql else 'current'
+        return self
+
+    def fetchone(self):
+        if self._last == 'ledger':
+            return None if self.rows is None else (self.rows,)
+        return (self.live,)
+
+
+class FakeParquet:
+    """count(*) and count(distinct job_key) of the day's parquet."""
+
+    def __init__(self, n, jobs):
+        self.v = (n, jobs)
+
+    def execute(self, sql):
+        return self
+
+    def fetchone(self):
+        return self.v
+
+
+def test_verify_accepts_a_load_that_landed():
+    import datetime
+    run = datetime.date(2026, 12, 6)
+    assert jl.verify(FakeLedger(24129, 24129), FakeParquet(24129, 24129), 'x.parquet', run) == 0
+
+
+def test_verify_fails_when_the_ledger_disagrees_with_the_parquet():
+    import datetime
+    run = datetime.date(2026, 12, 6)
+    assert jl.verify(FakeLedger(23911, 23911), FakeParquet(24129, 24129), 'x.parquet', run) == 1
+
+
+def test_verify_fails_when_the_store_holds_a_different_number_of_open_postings():
+    import datetime
+    run = datetime.date(2026, 12, 6)
+    assert jl.verify(FakeLedger(24129, 20000), FakeParquet(24129, 24129), 'x.parquet', run) == 1
+
+
+def test_verify_fails_when_the_day_never_reached_the_ledger():
+    import datetime
+    run = datetime.date(2026, 12, 6)
+    assert jl.verify(FakeLedger(None, 0), FakeParquet(24129, 24129), 'x.parquet', run) == 1
+
+
 if __name__ == '__main__':
     n = 0
     for k, v in sorted(globals().items()):

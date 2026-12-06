@@ -58,16 +58,11 @@ def has_keyword(pdf,needle):
     if needle.encode() in raw:return True
     return any(needle.encode() in s for s in streams(raw))
 
-AGGREGATES=('Skills-Gap-Project-Docs.pdf','Analysis-and-Design.pdf')   # every document in one file: built weekly, not daily
+AGGREGATES=('Skills-Gap-Project-Docs.pdf','Analysis-and-Design.pdf')   # every document in one file, rebuilt whenever a document changes
 AGGREGATE_RECORD=PDF_DIR/'aggregates.json'   # when each aggregate was last built, and the keyword it carries
 
 def utc_today():
     return datetime.now(timezone.utc).date()
-def aggregates_due(today=None):
-    """True on a day the aggregates are rebuilt: Monday in UTC, or any run of a manual dispatch, which sets
-    DOCS_AGGREGATES=now. On other days they keep the copy built on the last Monday: each one embeds every document, so
-    rebuilding them on a weekday costs 6.4 MB for a page edit that is already published as its own PDF."""
-    return os.environ.get('DOCS_AGGREGATES')=='now' or (today or utc_today()).weekday()==0
 def aggregate_records(path=None):
     """{pdf name: {'built_on': 'YYYY-MM-DD', 'keyword': '...'}} from the committed record; {} when it is not there yet."""
     try: return json.loads(Path(path or AGGREGATE_RECORD).read_text(encoding='utf-8'))
@@ -78,21 +73,18 @@ def record_aggregate(name,keyword,today=None,path=None):
     p=Path(path or AGGREGATE_RECORD); p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(json.dumps(rec,indent=1,sort_keys=True)+'\n',encoding='utf-8')
 def aggregate_plan(name,pdf,keyword,force=False,today=None,record_path=None):
-    """('build'|'refresh'|'keep', why) for one aggregate PDF. One rule, used by both builders and by check_pdfs, so a
-    skip and a pass cannot disagree. build: write the PDF and its record. refresh: the PDF already carries the current
-    keyword, so only the record's date moves. keep: leave both alone until the next Monday."""
-    day=today or utc_today(); pdf=Path(pdf)
+    """('build'|'refresh', why) for one aggregate PDF. One rule, used by both builders and by check_pdfs, so a skip and
+    a pass cannot disagree. build: write the PDF and its record. refresh: the PDF already carries the current keyword, so
+    only the record's date moves. The day is not part of the rule: an aggregate is rebuilt the first run after any
+    document inside it changes, so a weekday edit is published in the bundle the same day instead of waiting for Monday."""
+    pdf=Path(pdf)
     if force: return 'build','forced'
     if not pdf.exists(): return 'build','no PDF yet'
     rec=aggregate_records(record_path).get(name)
     if not rec: return 'build','no build record yet'
     if not has_keyword(pdf,rec.get('keyword','')): return 'build','the PDF is not the file its record describes'
-    try: age=(day-date.fromisoformat(rec['built_on'])).days
-    except (KeyError,ValueError): return 'build','the record has no readable build date'
-    if age>=7: return 'build',f'last built {age} days ago on {rec["built_on"]}'
     if has_keyword(pdf,keyword): return 'refresh','already built from the current documents'
-    if aggregates_due(day): return 'build','a weekly build is due'
-    return 'keep',f'kept from the {rec["built_on"]} build, next rebuilt on Monday'
+    return 'build','a document changed since the last build'
 
 def gh_slug(t):
     t=re.sub(r'[`*_]','',t.lower()); t=re.sub(r'[^\w\s-]','',t); return re.sub(r'\s','-',t.strip())

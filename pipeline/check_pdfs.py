@@ -6,13 +6,10 @@ Each builder writes a keyword into the PDF it produces (build_docs.py: `src:<has
 purpose line and its body, first 12 characters, so it changes whenever the markdown changes. The keyword sits inside a
 compressed stream, which is why searching the PDF's raw bytes is not enough: this check decompresses the streams first.
 
-The two aggregates embed every document, so they are built once a week, on Monday, and on a manual dispatch (see
-aggregates_due in build_docs.py). This check follows the same rule, from the same functions, so a skip and a pass cannot
-disagree:
-  a weekday run  accepts the copy built on the last Monday, provided docs/pdf/aggregates.json says which keyword that PDF
-                 carries and when it was built, the PDF really carries that keyword, and the record is at most 7 days old
-  a Monday run   requires every current document hash to be inside the aggregate, so a stale aggregate is never accepted
-                 on the day it is due (a manual dispatch counts as a build day too)
+The two aggregates embed every document, so they are rebuilt by the first run after any document inside them changes
+(see aggregate_plan in build_docs.py). This check follows the same rule, from the same functions, so a skip and a pass
+cannot disagree: every current document hash must be inside the aggregate, and docs/pdf/aggregates.json must say which
+keyword the PDF carries and the PDF must really carry it.
 
   python pipeline/check_pdfs.py     exit 0 when every PDF is current, 1 with the PDFs that are not
 
@@ -77,14 +74,9 @@ def aggregate_problem(name,pdf,today=None):
     rec=B.aggregate_records().get(name)
     if not rec:return 'has no entry in docs/pdf/aggregates.json, so nothing records what it was built from'
     if not B.has_keyword(pdf,rec.get('keyword','')):return 'is not the file its build record describes'
-    if B.aggregates_due(day):
-        hashes=[doc_hash(B.DOCS_DIR/m) for m in BUNDLES[name]]
-        missing=[h for h in hashes if not B.has_keyword(pdf,h)]
-        if missing:return f'was not rebuilt for today: {len(missing)} of {len(hashes)} document hash(es) are not in it, and today is a build day'
-        return None
-    try:age=(day-date.fromisoformat(rec['built_on'])).days
-    except (KeyError,ValueError):return 'has a build record with no readable date'
-    if age>7:return f'was last built on {rec["built_on"]}, {age} days ago: the weekly build has been missed'
+    hashes=[doc_hash(B.DOCS_DIR/m) for m in BUNDLES[name]]
+    missing=[h for h in hashes if not B.has_keyword(pdf,h)]
+    if missing:return f'was not rebuilt after a document changed: {len(missing)} of {len(hashes)} document hash(es) are not in it'
     return None
 
 def check(today=None):

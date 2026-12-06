@@ -1,6 +1,8 @@
 name: docs-pdf
-# Builds every document PDF from the markdown on a clean machine, to prove the build works outside the developer's box.
-# It does not commit: the PDFs are committed by the daily refresh (daily.yml) and by hand after a docs edit.
+# Builds every document PDF from the markdown on a clean machine, to prove the build works outside the developer's box,
+# and commits them, so a docs edit is published without anyone running the builder or waiting for the daily refresh.
+# It commits docs/pdf only: the markdown and the assets are the inputs, and committing those here would retrigger this
+# workflow on its own push.
 on:
   workflow_dispatch:
   push:
@@ -17,7 +19,7 @@ on:
       - "requirements.txt"
       - ".github/workflows/docs.yml"
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: docs-pdf
   cancel-in-progress: true
@@ -73,3 +75,15 @@ jobs:
           if bad:
               print('\n'.join(bad)); sys.exit(1)
           PY
+      - name: Commit the PDFs
+        run: |
+          git config user.name "docs-pdf"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/pdf
+          if git diff --cached --quiet; then echo "no PDF changed"; exit 0; fi
+          git commit -m "Docs PDFs $(date -u +%F)"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin HEAD:main && exit 0
+            echo "push attempt $i failed, retrying"; git rebase --abort 2>/dev/null || true; sleep $((i*10))
+          done
+          echo "the PDFs could not be pushed after 3 attempts"; exit 1

@@ -88,25 +88,26 @@ def with_record(rec,fn):
     finally:B.AGGREGATE_RECORD=old
 
 
-def test_a_weekday_run_accepts_the_copy_built_on_the_last_monday():
-    """Monday 7 December built the aggregate. On Sunday the 13th a page has changed: the check must accept the Monday
-    copy (it is weekly, not stale) and the builder must not rebuild it."""
+def test_a_weekday_document_change_rebuilds_the_aggregate():
+    """7 December built the aggregate. On Sunday the 13th a page has changed: the builder must rebuild it and the check
+    must fail until it has, because a weekday edit is published in the bundle the same day, not on the next Monday."""
     d=tempfile.mkdtemp();name,pdf,rec=aggregate_fixture(d,'2026-12-07','aaaaaa')
     sunday=date(2026,12,13)
     def run():
-        assert B.aggregate_plan(name,pdf,'bundle bbbbbb style:deadbeefcafe',today=sunday)[0]=='keep'
-        assert C.aggregate_problem(name,pdf,sunday) is None
+        action,why=B.aggregate_plan(name,pdf,'bundle bbbbbb style:deadbeefcafe',today=sunday)
+        assert action=='build' and 'document changed' in why, (action,why)
+        assert C.aggregate_problem(name,pdf,sunday)
     with_record(rec,run)
 
 
-def test_a_monday_does_not_accept_an_aggregate_built_before_it():
-    """On the build day the aggregate must carry every current document hash, so a copy from before it fails, and the
-    builder must rebuild it. The same fixture built today, with every hash inside it, passes."""
+def test_an_aggregate_missing_one_document_hash_is_not_accepted():
+    """The aggregate must carry every current document hash, so a copy from before one document changed fails and the
+    builder rebuilds it. The same fixture with every hash inside it passes."""
     d=tempfile.mkdtemp();monday=date(2026,12,14)
     hashes=[C.doc_hash(B.DOCS_DIR/m) for m in C.BUNDLES[AGG]]
     name,pdf,rec=aggregate_fixture(d,'2026-12-12','aaaaaa',hashes=hashes[:-1])
     def stale():
-        assert C.aggregate_problem(name,pdf,monday),'a stale aggregate passed on a Monday'
+        assert C.aggregate_problem(name,pdf,monday),'a stale aggregate passed'
         assert B.aggregate_plan(name,pdf,'bundle bbbbbb style:deadbeefcafe',today=monday)[0]=='build'
     with_record(rec,stale)
     d2=tempfile.mkdtemp();name,pdf,rec=aggregate_fixture(d2,'2026-12-14','aaaaaa',hashes=hashes)
@@ -115,12 +116,14 @@ def test_a_monday_does_not_accept_an_aggregate_built_before_it():
     with_record(rec,fresh)
 
 
-def test_a_missed_week_builds_on_the_next_run():
-    """If the Monday run never happened, the next run rebuilds rather than leaving the aggregate a week behind."""
+def test_an_aggregate_with_no_build_record_is_rebuilt():
+    """Nothing records what the file was built from, so it cannot be vouched for: the builder rebuilds it."""
     d=tempfile.mkdtemp();name,pdf,rec=aggregate_fixture(d,'2026-12-06','aaaaaa')
     def run():
+        Path(rec).unlink()
         action,why=B.aggregate_plan(name,pdf,'bundle bbbbbb style:deadbeefcafe',today=date(2026,12,14))
-        assert action=='build' and '8 days ago' in why,why
+        assert action=='build' and 'no build record' in why,(action,why)
+        assert C.aggregate_problem(name,pdf,date(2026,12,14))
     with_record(rec,run)
 
 
@@ -144,26 +147,14 @@ def test_a_current_aggregate_is_not_rebuilt_on_a_monday():
     with_record(rec,run)
 
 
-def test_a_manual_dispatch_builds_on_a_weekday():
-    old=os.environ.pop('DOCS_AGGREGATES',None)
-    try:
-        assert B.aggregates_due(date(2026,12,9)) is False          # a Wednesday
-        os.environ['DOCS_AGGREGATES']='now'
-        assert B.aggregates_due(date(2026,12,9)) is True
-    finally:
-        os.environ.pop('DOCS_AGGREGATES',None)
-        if old is not None:os.environ['DOCS_AGGREGATES']=old
-
-
-def test_a_manual_dispatch_rebuilds_the_aggregate_on_a_weekday():
-    """DOCS_AGGREGATES=now is how a manual dispatch asks for a rebuild: the plan must build on a Wednesday, not keep."""
+def test_the_weekday_is_not_part_of_the_rule():
+    """Every day is a build day when a document changed, so the same fixture gives the same answer on a Wednesday and
+    on a Monday."""
     d=tempfile.mkdtemp();name,pdf,rec=aggregate_fixture(d,'2026-12-07','aaaaaa')
-    wednesday=date(2026,12,9)
     def run():
-        assert B.aggregate_plan(name,pdf,'bundle bbbbbb style:deadbeefcafe',today=wednesday)[0]=='keep'
-        os.environ['DOCS_AGGREGATES']='now'
-        assert B.aggregate_plan(name,pdf,'bundle bbbbbb style:deadbeefcafe',today=wednesday)[0]=='build'
-        os.environ.pop('DOCS_AGGREGATES',None)
+        for day in (date(2026,12,9), date(2026,12,14)):
+            assert B.aggregate_plan(name,pdf,'bundle bbbbbb style:deadbeefcafe',today=day)[0]=='build'
+            assert C.aggregate_problem(name,pdf,day)
     with_record(rec,run)
 
 

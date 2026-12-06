@@ -209,6 +209,24 @@ def load(conn, duck, src, run, force):
     return 0
 
 
+def verify(conn, duck, src, run):
+    """What the load says has to be what the store holds: the ledger row for the day, and one open posting per job."""
+    row = conn.execute("select rows from job_store.job_load_run where run_date = %s", (run,)).fetchone()
+    if not row:
+        print(f'FAILED: the store has no ledger row for {run} after the load')
+        return 1
+    in_parquet, jobs = duck.execute(f"select count(*), count(distinct job_key) from read_parquet('{src}')").fetchone()
+    live = conn.execute("select count(*) from job_store.job_current").fetchone()[0]
+    if row[0] != in_parquet:
+        print(f'FAILED: the ledger records {row[0]:,} postings for {run} but the day\'s parquet holds {in_parquet:,}')
+        return 1
+    if live != jobs:
+        print(f'FAILED: {live:,} open postings in the store, but {run} holds {jobs:,} distinct job(s)')
+        return 1
+    print(f'verified: {run} has {in_parquet:,} postings in the store ledger, {live:,} open in job_current')
+    return 0
+
+
 def report(conn):
     days, rows, live = conn.execute("select (select count(*) from job_store.job_load_run), "
                                     "(select count(*) from job_store.job_change), "
@@ -266,7 +284,10 @@ def main():
             if not src.exists():
                 print(f'nothing to read: {src} does not exist (a pipeline run writes it)')
                 return 2
-            return load(conn, duckdb.connect(), src, run, o.force)
+            rc = load(conn, duckdb.connect(), src, run, o.force)
+            if rc:
+                return rc
+            return verify(conn, duckdb.connect(), src, run)
     except Exception as e:
         print(f'job store load failed: {type(e).__name__}: {redact(e, url)}'.strip())
         return 1
