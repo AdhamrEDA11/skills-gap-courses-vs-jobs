@@ -37,6 +37,36 @@ def secret():
     return os.environ.get('NEON_DATABASE_URL', '').strip()
 
 
+def redact(msg, url):
+    """Strip every part of the connection string out of anything we print: the log of a public repository is public.
+
+    GitHub masks the exact secret value in a log, but a driver can echo a fragment of the DSN, so the loader removes the
+    password, the user, the host and its resolved addresses, and the whole URL, before printing anything.
+    """
+    out = str(msg)
+    parts = []
+    try:
+        import socket
+        from urllib.parse import unquote, urlsplit
+        u = urlsplit(url)
+        parts = [unquote(u.password or ''), unquote(u.username or '')]
+        if u.hostname:
+            parts.append(u.hostname)
+            try:
+                _name, _aliases, ips = socket.gethostbyname_ex(u.hostname)
+                parts.extend(ips)
+            except OSError:
+                pass
+    except Exception:
+        pass
+    # the replacements stay outside the try: a parsing failure must not be able to skip them
+    for part in sorted({p for p in parts if p and len(p) >= 4}, key=len, reverse=True):
+        out = out.replace(part, '***')
+    if url:
+        out = out.replace(url, '<NEON_DATABASE_URL>')
+    return out
+
+
 def stage(conn, duck, src, run):
     """Add the writer's hash to the day's rows and COPY them into a temp table shaped like job_change."""
     have = {r[0] for r in duck.execute(f"describe select * from read_parquet('{src}')").fetchall()}
@@ -53,11 +83,13 @@ def stage(conn, duck, src, run):
                  f"select job_key, {HASH} as h, {COLS} from d order by job_key) "
                  f"to '{tsv}' (format csv, delimiter '\\t', header false)")
     conn.execute(f"create temp table stg as select job_key, h, {COLS_SQL} from job_store.job_change limit 0")
-    with tsv.open() as f, conn.cursor() as cur:
-        with cur.copy("copy stg from stdin with (format csv, delimiter E'\\t', null '')") as cp:
-            while chunk := f.read(1 << 16):
-                cp.write(chunk)
-    tsv.unlink()
+    try:
+        with tsv.open() as f, conn.cursor() as cur:
+            with cur.copy("copy stg from stdin with (format csv, delimiter E'\\t', null '')") as cp:
+                while chunk := f.read(1 << 16):
+                    cp.write(chunk)
+    finally:
+        tsv.unlink(missing_ok=True)
     return 0
 
 
@@ -151,7 +183,7 @@ def main():
     try:
         conn = psycopg.connect(url, connect_timeout=30, application_name='skills-gap-job-store')
     except psycopg.Error as e:
-        print(f'cannot reach the job store: {type(e).__name__}: {e}'.strip())
+        print(f'cannot reach the job store: {type(e).__name__}: {redact(e, url)}'.strip())
         return 1
     try:
         with conn.transaction():
@@ -164,7 +196,7 @@ def main():
                 return 2
             return load(conn, duckdb.connect(), src, run, o.force)
     except Exception as e:
-        print(f'job store load failed: {type(e).__name__}: {e}'.strip())
+        print(f'job store load failed: {type(e).__name__}: {redact(e, url)}'.strip())
         return 1
     finally:
         conn.close()
