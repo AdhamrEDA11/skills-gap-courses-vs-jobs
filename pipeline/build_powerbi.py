@@ -45,6 +45,19 @@ path = pd.read_csv(EX / 'fact_family_path.csv')
 hist = pd.read_csv(ROOT / 'data' / 'history' / 'skill_daily.csv')
 RUNS_FULL = int(hist.loc[hist.run_quality == 'full', 'run_date'].nunique())   # the same rule as the Runs Recorded measure
 sys.path.insert(0, str(ROOT / 'pipeline')); import headline; HF = headline.figures()
+
+# The country mart keeps a country only when its posting count reaches the rule in sql/marts/44_mart_country_skill_gap.sql
+# (`having count(*) >= 30`). That rule is the one thing here that is typed; the number of countries it keeps and the
+# posting count of the country used as the counter-example are both measured from the exports, so neither can go stale.
+COUNTRY_MIN_POSTINGS = 30
+
+def country_coverage():
+    csg = pd.read_csv(EX / 'mart_country_skill_gap.csv', usecols=['country_iso2'])
+    cs = pd.read_csv(EX / 'mart_country_summary.csv', usecols=['country_iso2', 'jobs'])
+    eg = cs.loc[cs['country_iso2'] == 'EG', 'jobs']
+    return {'THRESHOLD': COUNTRY_MIN_POSTINGS,
+            'COUNTRIES': int(csg['country_iso2'].nunique()),
+            'EGYPT_JOBS': int(eg.iloc[0]) if len(eg) else None}
 TOP_HARD = ms[ms.is_soft_skill == 0].sort_values('demand_share', ascending=False).iloc[0]   # the most asked hard skill today, not a name typed once
 cs = pd.read_csv(EX / 'fact_course_skill.csv').merge(
     pd.read_csv(EX / 'dim_skill.csv')[['skill_id', 'family']], on='skill_id', how='left')
@@ -672,7 +685,8 @@ def rules_markdown():
     a('')
     a('**The three indexes are not comparable with each other.** The market index divides market demand by market supply. A family or country index divides that family\'s or country\'s OWN demand share by the SAME market-wide supply share (courses are not family or country specific). So a family index of 3.0 and a market index of 3.0 do not mean the same thing; compare skills inside one view, never across views. The floor (0.5% of courses, 40 courses on this run) applies in all three. `[Gap Index Basis]` returns a text that says which one is in context.')
     a('')
-    a('**Country coverage.** `mart_country_skill_gap` holds only the 30 countries with 30 or more placed postings. Other countries (Egypt has 9) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the 30 and `[Country Skill Coverage]` says whether the selected country is inside it.')
+    CC = country_coverage()
+    a(f'**Country coverage.** `mart_country_skill_gap` holds only the {CC["COUNTRIES"]} countries with {CC["THRESHOLD"]} or more placed postings. Other countries (Egypt has {CC["EGYPT_JOBS"]}) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the {CC["THRESHOLD"]} and `[Country Skill Coverage]` says whether the selected country is inside it.')
     a('')
     a('**Course supply and the catalog slicer.** The `courses` and `supply_share` columns in the skill marts count all catalogs and ignore the `dim_catalog` slicer, because a mart is a fixed snapshot. The measures (`[Skill Course Count]`, `[Supply Share]`, `[Courses In Skill Scope]`) respond to it. On a page with a catalog slicer use the measures and never the mart columns. The mart `gap_index` column is also all-catalog, so with a catalog selected use the `[Gap Index]` measure.')
     a('')
