@@ -346,7 +346,7 @@ Countries Listed Only = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER
 Listed to Single Ratio = DIVIDE([Listed Country Mentions], [Single Country Jobs])
 // Placed postings a country needs before it gets a skill comparison (mart_country_skill_gap covers only countries at or above it)
 Country Skill Threshold = 30
-// Says whether the selected country is inside the skill-comparison threshold. Egypt has 9 placed postings, so it reads below
+// Says whether the selected country is inside the skill-comparison threshold, and reads below it when the country has too few placed postings to compare
 Country Skill Coverage = VAR _asof = [Run Date] RETURN CALCULATE(IF(ISCROSSFILTERED(dim_country), IF(COUNTROWS(mart_country_skill_gap) > 0, "Inside: " & [Country Skill Threshold] & " or more placed postings, skill comparison available", "Below the " & [Country Skill Threshold] & " posting threshold: no skill comparison for this selection")), 'Date'[Date] = _asof)
 // Countries with enough postings for a skill comparison
 Countries Ranked = VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(mart_country_skill_gap[country]), 'Date'[Date] = _asof)

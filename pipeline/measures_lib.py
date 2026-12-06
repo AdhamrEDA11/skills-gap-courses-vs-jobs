@@ -351,7 +351,7 @@ MEASURES = [
      'DIVIDE([Listed Country Mentions], [Single Country Jobs])'),
     ('Country Skill Threshold', '8 Countries', 'Placed postings a country needs before it gets a skill comparison (mart_country_skill_gap covers only countries at or above it)', '#,##0',
      '30'),
-    ('Country Skill Coverage', '8 Countries', 'Says whether the selected country is inside the skill-comparison threshold. Egypt has 9 placed postings, so it reads below', '',
+    ('Country Skill Coverage', '8 Countries', 'Says whether the selected country is inside the skill-comparison threshold, and reads below it when the country has too few placed postings to compare', '',
      'IF(ISCROSSFILTERED(dim_country), IF(COUNTROWS(mart_country_skill_gap) > 0, "Inside: " & [Country Skill Threshold] & " or more placed postings, skill comparison available", "Below the " & [Country Skill Threshold] & " posting threshold: no skill comparison for this selection"))'),
     ('Countries Ranked', '8 Countries', 'Countries with enough postings for a skill comparison', '#,##0',
      'DISTINCTCOUNT(mart_country_skill_gap[country])'),

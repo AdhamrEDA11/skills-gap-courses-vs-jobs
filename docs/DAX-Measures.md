@@ -687,7 +687,7 @@ DEFINE
     // 8 Countries · Placed postings a country needs before it gets a skill comparison (mart_country_skill_gap covers only countries at or above it)
     MEASURE 'Measures'[Country Skill Threshold] =
         30
-    // 8 Countries · Says whether the selected country is inside the skill-comparison threshold. Egypt has 9 placed postings, so it reads below
+    // 8 Countries · Says whether the selected country is inside the skill-comparison threshold, and reads below it when the country has too few placed postings to compare
     MEASURE 'Measures'[Country Skill Coverage] =
         VAR _asof = [Run Date] RETURN CALCULATE(IF(ISCROSSFILTERED(dim_country), IF(COUNTROWS(mart_country_skill_gap) > 0, "Inside: " & [Country Skill Threshold] & " or more placed postings, skill comparison available", "Below the " & [Country Skill Threshold] & " posting threshold: no skill comparison for this selection")), 'Date'[Date] = _asof)
     // 8 Countries · Countries with enough postings for a skill comparison
@@ -1001,7 +1001,7 @@ DATATABLE(
             { "Countries Listed Only", "8 Countries", "#,##0", "Countries that appear only inside multi-country postings" },
             { "Listed to Single Ratio", "8 Countries", "0.00", "Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two)" },
             { "Country Skill Threshold", "8 Countries", "#,##0", "Placed postings a country needs before it gets a skill comparison (mart_country_skill_gap covers only countries at or above it)" },
-            { "Country Skill Coverage", "8 Countries", "", "Says whether the selected country is inside the skill-comparison threshold. Egypt has 9 placed postings, so it reads below" },
+            { "Country Skill Coverage", "8 Countries", "", "Says whether the selected country is inside the skill-comparison threshold, and reads below it when the country has too few placed postings to compare" },
             { "Countries Ranked", "8 Countries", "#,##0", "Countries with enough postings for a skill comparison" },
             { "Country Skill Jobs", "8 Countries", "#,##0", "Postings in the country that name the skill. Blank unless one skill is in context" },
             { "Country Skill Demand", "8 Countries", "0.0%", "Share of the country's placed postings that name the skill" },
@@ -1236,7 +1236,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Countries Listed Only` | `#,##0` | Countries that appear only inside multi-country postings |
 | `Listed to Single Ratio` | `0.00` | Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two) |
 | `Country Skill Threshold` | `#,##0` | Placed postings a country needs before it gets a skill comparison (mart_country_skill_gap covers only countries at or above it) |
-| `Country Skill Coverage` | `text` | Says whether the selected country is inside the skill-comparison threshold. Egypt has 9 placed postings, so it reads below |
+| `Country Skill Coverage` | `text` | Says whether the selected country is inside the skill-comparison threshold, and reads below it when the country has too few placed postings to compare |
 | `Countries Ranked` | `#,##0` | Countries with enough postings for a skill comparison |
 | `Country Skill Jobs` | `#,##0` | Postings in the country that name the skill. Blank unless one skill is in context |
 | `Country Skill Demand` | `0.0%` | Share of the country's placed postings that name the skill |
