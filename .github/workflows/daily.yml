@@ -120,13 +120,13 @@ jobs:
             !data/exports/fact_job_skill.csv
             !data/exports/fact_daily_snapshot.csv
           retention-days: 90
-      - name: Commit the data first (history and exports), with retries
+      - name: Commit the day's history first, with retries
         # green pipeline and green tests only: a run that dies after a notebook wrote part of a day must not commit it
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
         run: |
           git config user.name "daily-refresh"
           git config user.email "actions@users.noreply.github.com"
-          git add data/exports data/history
+          git add data/history
           # job-level files must never be committed (job API terms)
           if git diff --cached --name-only | grep -E 'data/exports/(stg_job|fact_job_skill|fact_daily_snapshot)\.csv|data/(raw|warehouse)\.db'; then echo "job-level file staged, refusing to commit"; exit 1; fi
           if git diff --cached --quiet; then echo "no data changes"; exit 0; fi
@@ -187,7 +187,12 @@ jobs:
           pip install -r requirements.txt
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-dejavu-core
-      - name: Draw the poster from the exports the refresh committed
+      - name: The exports the refresh built (they are not committed, so the poster takes them from the artifact)
+        uses: actions/download-artifact@v4
+        with:
+          name: daily-data-${{ github.run_id }}
+          path: data
+      - name: Draw the poster from the exports the refresh built
         run: python pipeline/build_poster.py
       - name: Commit the poster
         run: |

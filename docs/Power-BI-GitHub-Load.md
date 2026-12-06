@@ -1,10 +1,12 @@
-# Load the model straight from GitHub
+# Load the model from the private Sheet over the Web connector
 
-Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs, branch `main`, folders `data/exports` and `data/history` (public repo: no token, nothing saved on your machine). Loads all 28 tables of the model.
+The private Sheet, one CSV export URL per tab: the same links the load guide lists, loaded by one function instead of one paste per table. Loads all 28 tables of the model.
 
 ## Route and why
 
-Power BI reads each CSV from `raw.githubusercontent.com` with the Web connector, anonymous. One function (`fnGet`) holds the URL and the CSV parsing, and 28 short queries call it. `dashboard/powerbi-github-load.txt` has all 29 blocks, generated from the exports so the column types match the files. I did not use Get data > GitHub (it reads repository statistics, not file contents) or the contents API (60 requests an hour unauthenticated, and its run-time URLs cannot refresh in the service).
+This route used to read the CSVs from `raw.githubusercontent.com`, one file per table in the repository. The exports are no longer committed: they are rebuilt by every run from the warehouse and mirrored into the private Sheet, because the two course files alone are 5.9 MB rewritten every day and git keeps every version forever. The repository now holds the history, the code, the site and the documents; the Sheet holds the 28 tables Power BI reads. This document therefore loads each tab from the Sheet's own export endpoint, which needs the account the Sheet is shared with and nothing else.
+
+Power BI reads each tab with the Web connector. One function (`fnGet`) holds the URL and the CSV parsing, and 28 short queries call it with their own `gid`. `dashboard/powerbi-github-load.txt` has all 29 blocks, generated from the gids in `reference/sheet_tabs.json` and the column types in the exports, so neither can drift. I did not use Get data > GitHub (it reads repository statistics, not file contents) or the contents API (60 requests an hour unauthenticated, and its run-time URLs cannot refresh in the service).
 
 ## Steps
 
@@ -12,7 +14,7 @@ Power BI reads each CSV from `raw.githubusercontent.com` with the Web connector,
 
 **2.** Home > **Get data** > **Blank query**. In the editor: View > **Advanced Editor**, select all, delete, paste BLOCK 0 (`fnGet`), Done. Rename the query `fnGet`.
 
-**3.** If a yellow bar asks for credentials: **Edit Credentials** > **Anonymous**, level `https://raw.githubusercontent.com/`, Connect (once).
+**3.** If a yellow bar asks for credentials: **Edit Credentials**, sign in as the account the Sheet is shared with (the owner), Connect (once). An unsigned request gets Google's sign-in page, not a file.
 
 **4.** Home > New Source > Blank Query, Advanced Editor, paste BLOCK 1, Done, rename to the name in the block header. Repeat for blocks 2 to 28. Names must match exactly: `dim_source`, `dim_catalog`, `dim_skill`, `dim_role_family`, `dim_country_region`, `dim_source_region`, `dim_country`, `dim_employment_type`, `dim_work_mode`, `stg_course`, `dim_course`, `fact_course_skill`, `fact_family_path`, `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_source_family`, `mart_source_family_skill`, `mart_source_country`, `mart_source_region`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, `mart_job_mix`, `gate_results`, `pipeline_run`, `skill_daily`.
 

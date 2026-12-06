@@ -1,12 +1,13 @@
 # raw API responses and the SQLite warehouse are rebuilt by every run (job API terms do not allow republishing postings)
 data/raw.db*
 data/warehouse.db
-# job-level exports contain posting text from the job APIs: not published
-data/exports/stg_job.csv
-data/exports/fact_job_skill.csv
+# the exports are rebuilt by every run from the warehouse and mirrored into the private Sheet, which is what Power BI
+# reads: they are not committed, because the two course files alone are 5.9 MB rewritten every day and git keeps every
+# version forever. This also covers the job-level files (stg_job, fact_job_skill, fact_daily_snapshot), which carry
+# posting text from the job APIs and are never published.
+data/exports/
 __pycache__/
 .ipynb_checkpoints/
-data/exports/fact_daily_snapshot.csv
 # the job store: posting-level rows, kept on this machine and in the private database, never committed
 data/job_store/
 # the older one-file-per-day snapshot writer (job_snapshot.py --mode snapshot): same rows, same rule

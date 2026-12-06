@@ -35,33 +35,33 @@ The library reads these tables. Load them first, with the query name in the midd
 | Table | What it holds | Published |
 |---|---|---|
 | `Date` | the calendar, built in DAX below | built in the model (local run only) |
-| `dim_skill` | the skill dictionary | yes, in `data/exports` |
-| `dim_source` | the job and course source register | yes, in `data/exports` |
-| `dim_catalog` | the course sources only, for stg_course | yes, in `data/exports` |
-| `stg_course` | catalogue items | yes, in `data/exports` |
+| `dim_skill` | the skill dictionary | yes, in the private Sheet |
+| `dim_source` | the job and course source register | yes, in the private Sheet |
+| `dim_catalog` | the course sources only, for stg_course | yes, in the private Sheet |
+| `stg_course` | catalogue items | yes, in the private Sheet |
 | `stg_job` | postings, not published | no, run the pipeline locally |
 | `fact_job_skill` | posting to skill, not published | no, run the pipeline locally |
-| `fact_course_skill` | course to skill | yes, in `data/exports` |
-| `mart_skill_gap` | demand and supply per skill | yes, in `data/exports` |
-| `mart_family_summary` | postings per family | yes, in `data/exports` |
-| `mart_family_skill_gap` | family by skill pairs | yes, in `data/exports` |
-| `fact_family_path` | learning paths | yes, in `data/exports` |
-| `gate_results` | quality gates | yes, in `data/exports` |
-| `pipeline_run` | one row per source per run | yes, in `data/exports` |
-| `skill_daily` | one row per skill per run | yes, in `data/exports` |
-| `dim_country` | one row per country, with continent and region group | yes, in `data/exports` |
-| `mart_country_summary` | postings placed in one country | yes, in `data/exports` |
-| `mart_country_skill_gap` | demand and supply per country and skill | yes, in `data/exports` |
-| `mart_country_coverage` | how each posting's location was handled, per source | yes, in `data/exports` |
-| `mart_country_reach` | placed and listed postings per country | yes, in `data/exports` |
-| `mart_job_mix` | source kind by employment type and work mode | yes, in `data/exports` |
-| `mart_source_region` | postings by source and region group | yes, in `data/exports` |
-| `mart_source_family` | postings by source and role family | yes, in `data/exports` |
-| `dim_role_family` | the role family list | yes, in `data/exports` |
-| `dim_country_region` | the 3 region groups of countries | yes, in `data/exports` |
-| `dim_source_region` | the 5 region groups of postings | yes, in `data/exports` |
-| `dim_employment_type` | employment type list | yes, in `data/exports` |
-| `dim_work_mode` | work mode list | yes, in `data/exports` |
+| `fact_course_skill` | course to skill | yes, in the private Sheet |
+| `mart_skill_gap` | demand and supply per skill | yes, in the private Sheet |
+| `mart_family_summary` | postings per family | yes, in the private Sheet |
+| `mart_family_skill_gap` | family by skill pairs | yes, in the private Sheet |
+| `fact_family_path` | learning paths | yes, in the private Sheet |
+| `gate_results` | quality gates | yes, in the private Sheet |
+| `pipeline_run` | one row per source per run | yes, in the private Sheet |
+| `skill_daily` | one row per skill per run | yes, in the private Sheet |
+| `dim_country` | one row per country, with continent and region group | yes, in the private Sheet |
+| `mart_country_summary` | postings placed in one country | yes, in the private Sheet |
+| `mart_country_skill_gap` | demand and supply per country and skill | yes, in the private Sheet |
+| `mart_country_coverage` | how each posting's location was handled, per source | yes, in the private Sheet |
+| `mart_country_reach` | placed and listed postings per country | yes, in the private Sheet |
+| `mart_job_mix` | source kind by employment type and work mode | yes, in the private Sheet |
+| `mart_source_region` | postings by source and region group | yes, in the private Sheet |
+| `mart_source_family` | postings by source and role family | yes, in the private Sheet |
+| `dim_role_family` | the role family list | yes, in the private Sheet |
+| `dim_country_region` | the 3 region groups of countries | yes, in the private Sheet |
+| `dim_source_region` | the 5 region groups of postings | yes, in the private Sheet |
+| `dim_employment_type` | employment type list | yes, in the private Sheet |
+| `dim_work_mode` | work mode list | yes, in the private Sheet |
 
 ### 2.2 Relationships
 
@@ -1331,4 +1331,4 @@ These are the five cards on page 7. They read only `gate_results` and `pipeline_
 
 ---
 
-The DAX in this document is written against the column names in `data/exports` and checked with equivalent SQL against the warehouse. It has not been executed in Power BI Desktop, which was not available while the report was designed, so the first run in the product is the real test.
+The DAX in this document is written against the column names the exports carry and checked with equivalent SQL against the warehouse. It has not been executed in Power BI Desktop, which was not available while the report was designed, so the first run in the product is the real test.

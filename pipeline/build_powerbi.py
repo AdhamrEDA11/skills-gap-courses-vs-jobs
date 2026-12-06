@@ -750,7 +750,7 @@ def dax_markdown():
     a('|---|---|---|')
     a('| `Date` | the calendar, built in DAX below | built in the model (local run only) |')
     for name, what in TABLES:
-        pub = 'no, run the pipeline locally' if name in ('stg_job', 'fact_job_skill') else 'yes, in `data/exports`'
+        pub = 'no, run the pipeline locally' if name in ('stg_job', 'fact_job_skill') else 'yes, in the private Sheet'
         a(f'| `{name}` | {what} | {pub} |')
     a('')
     a('### 2.2 Relationships')
@@ -974,7 +974,7 @@ def dax_markdown():
     a('')
     a('---')
     a('')
-    a('The DAX in this document is written against the column names in `data/exports` and checked with '
+    a('The DAX in this document is written against the column names the exports carry and checked with '
       'equivalent SQL against the warehouse. It has not been executed in Power BI Desktop, which was not '
       'available while the report was designed, so the first run in the product is the real test.')
     return '\n'.join(out) + '\n'

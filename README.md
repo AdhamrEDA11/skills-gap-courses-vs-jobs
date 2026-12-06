@@ -22,9 +22,10 @@ sql/
 reference/                  skill_dictionary.csv, role_families.csv, mined_skill_review.csv, column_descriptions.csv (dictionary and rules);
                             country_lookup.csv, place_lookup.csv, location_phrases.csv, country_continent.csv, world_countries.json (countries);
                             employment_type_dim.csv, employment_type_rules.csv, work_mode_dim.csv (employment fields); employers.csv (curated employer list);
-                            model_contract.json (the model the published exports must match)
+                            model_contract.json (the model the exports must match)
 data/
-  exports/                  CSVs for Power BI (job-level files are not published)
+  exports/                  CSVs for Power BI, rebuilt by every run and not committed (they are mirrored into the
+                            private Sheet, which is what Power BI reads); job-level files are never published
   history/                  skill_daily.csv, one set of rows per run
 site/                       the one static site (GitHub Pages deploys this folder)
 dashboard/                  measures.dax, build-guide.md (Power BI, not run in Desktop)
@@ -56,7 +57,7 @@ tests/                      ten plain-script tests: test_pipeline, test_model_gu
 `data/raw.db` is rebuilt by every run and git-ignored, and the SQL Server warehouse lives only inside the run, because the job APIs do not allow republishing postings.
 
 ## Notebooks and automation
-The logic lives in the notebooks, one per stage, with markdown before each step and real outputs saved. `pipeline/run.py` executes them in order with nbclient (`python pipeline/run.py` for all, `python pipeline/run.py 3 5` for a range). The GitHub Actions workflow `daily.yml` runs that entry point every day at 01:17 UTC with no one at the keyboard, then the tests, then a first commit with the day's exports and history, then the document PDFs and the poster on Monday or on a manual run, then a second commit with the refreshed site, notebooks and dashboard, then `pages.yml` publishes `site/`. A failed quality gate raises inside notebook 04, and a failed model check raises inside notebook 05: `pipeline/verify_model.py` checks the warehouse, then `pipeline/model_guard.py` checks the exported files as the last step, so the run stops before anything is published.
+The logic lives in the notebooks, one per stage, with markdown before each step and real outputs saved. `pipeline/run.py` executes them in order with nbclient (`python pipeline/run.py` for all, `python pipeline/run.py 3 5` for a range). The GitHub Actions workflow `daily.yml` runs that entry point every day at 01:17 UTC with no one at the keyboard, then the tests, then a first commit with the day's history, then the document PDFs and the poster on Monday or on a manual run, then a second commit with the refreshed site, notebooks and dashboard, then `pages.yml` publishes `site/`. A failed quality gate raises inside notebook 04, and a failed model check raises inside notebook 05: `pipeline/verify_model.py` checks the warehouse, then `pipeline/model_guard.py` checks the exported files as the last step, so the run stops before anything is published.
 
 ### How a run starts, and what covers it
 

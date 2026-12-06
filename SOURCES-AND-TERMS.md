@@ -4,7 +4,7 @@ This repository publishes aggregated results and course catalogue metadata. It d
 
 ## Job sources (aggregates only)
 
-Himalayas, Remotive, Arbeitnow, Jobicy, Remote OK, and the public career-board APIs of Greenhouse, Lever and Ashby. Each is read through its public API, within its stated limits (one request per employer per day for the career boards; one call a day for Remotive and Remote OK). Posting text, posting-level exports and raw API responses are not committed: `data/raw.db*`, `data/warehouse.db`, `data/exports/stg_job.csv`, `data/exports/fact_job_skill.csv` and `data/exports/fact_daily_snapshot.csv` are git-ignored, and the daily workflow refuses to commit them. What is published are counts, shares and rankings per skill, role family, country and source. Where a source asks for credit or a link back, the site credits it on the Sources page.
+Himalayas, Remotive, Arbeitnow, Jobicy, Remote OK, and the public career-board APIs of Greenhouse, Lever and Ashby. Each is read through its public API, within its stated limits (one request per employer per day for the career boards; one call a day for Remotive and Remote OK). Posting text, posting-level exports and raw API responses are not committed: `data/raw.db*`, `data/warehouse.db` and the whole of `data/exports/` are git-ignored (the folder is rebuilt by every run and mirrored into a private spreadsheet), and the daily workflow refuses to commit a posting-level file. What is published are counts, shares and rankings per skill, role family, country and source. Where a source asks for credit or a link back, the site credits it on the Sources page.
 
 ## Course catalogues (metadata and links)
 
