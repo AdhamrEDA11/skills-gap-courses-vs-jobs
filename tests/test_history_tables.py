@@ -75,7 +75,8 @@ def test_a_dropped_column_still_fails_the_run():
         h.append_day('2026-12-06', 'pipeline_run', [c for c in SIX if c != 'run_date'],
                      [['arbeitnow', '30', '6376', '4971', 'ok']], d)
     except ValueError as e:
-        assert 'do not match the export columns' in str(e) and 'not comparable' in str(e), str(e)
+        assert 'the export has columns' in str(e) and 'the stored blocks have' in str(e), str(e)
+        assert 'not comparable' in str(e), str(e)
         assert 'Delete data/history/pipeline_run.csv to restart it' in str(e)
     else:
         raise AssertionError('a dropped column was accepted')
@@ -87,7 +88,7 @@ def test_a_rename_still_fails_the_run():
     try:
         h.append_day('2026-12-06', 'mart_skill_gap', ['denominator_jobs', 'jobs'], [['10', '9']], d)
     except ValueError as e:
-        assert 'do not match the export columns' in str(e)
+        assert 'removed or renamed' in str(e)
     else:
         raise AssertionError('a rename was accepted as a widening')
     assert note(d) == []

@@ -156,8 +156,8 @@ def widen(table, old_header, old, want, dest=HISTORY_DIR):
     added = [c for c in want_cols if c not in old_cols]
     lost = [c for c in old_cols if c not in want_cols]
     if lost:
-        raise ValueError(f'{table}: history columns {old_cols} do not match the export columns {want_cols[1:]}; '
-                         'the schema changed, so the old blocks are not comparable. Delete data/history/' + table + '.csv to restart it.')
+        raise ValueError(f'{table}: the export has columns {want_cols} and the stored blocks have {old_cols}; a column was '
+                         'removed or renamed, so the old blocks are not comparable. Delete data/history/' + table + '.csv to restart it.')
     idx = {c: old_header.index(c) for c in old_cols}
     rows = [[r[idx[c]] if c in idx and idx[c] < len(r) else '' for c in want_cols] for r in old]
     if added:
