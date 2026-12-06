@@ -339,9 +339,9 @@ DEFINE
     // 1 Market · Skill mentions behind the average tracked skill
     MEASURE 'Measures'[Postings per Skill] =
         DIVIDE([Skill Mentions], [Skills Tracked])
-    // 0 Model · The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day
+    // 0 Model · The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. The Date table runs to 31 December of the last year, so the selection is clamped to the newest stored run date: without the clamp, a page with no slicer would answer for a day that has no data and every pinned measure would come back blank. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day
     MEASURE 'Measures'[Run Date] =
-        MAX('Date'[Date])
+        VAR LatestStored = CALCULATE(MAX(skill_daily[run_date]), REMOVEFILTERS('Date')) VAR Selected = MAX('Date'[Date]) RETURN IF(ISBLANK(LatestStored), Selected, MIN(Selected, LatestStored))
     // 1 Market · Demand share of one skill on the day in context, read from the stored daily series (skill_daily) rather than from the mart snapshot. The one measure to use when the Date table is set to an earlier day or a range
     MEASURE 'Measures'[Stored Day Demand Share] =
         AVERAGE(skill_daily[demand_share])
@@ -540,15 +540,15 @@ DEFINE
     // 6 Paths · Courses in the selected path
     MEASURE 'Measures'[Path Steps] =
         VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_family_path), 'Date'[Date] = _asof)
-    // 6 Paths · Share of the top required skills the path covers
+    // 6 Paths · Share of the top required skills the path covers, for ONE family. The path is one row per step, so the family's figure is the last step's running total; across several families this would read one family's value as if it were the whole, so use Average Coverage for that
     MEASURE 'Measures'[Path Coverage %] =
-        VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(MAX(fact_family_path[covered_after]), MAX(fact_family_path[required])), 'Date'[Date] = _asof)
+        VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_family_path[role_family]), DIVIDE(MAX(fact_family_path[covered_after]), MAX(fact_family_path[required]))), 'Date'[Date] = _asof)
     // 6 Paths · Listed hours along the path
     MEASURE 'Measures'[Path Hours] =
         VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_family_path[hours]), 'Date'[Date] = _asof)
-    // 6 Paths · Required skills no course in the path adds
+    // 6 Paths · Required skills no course in the path adds, for ONE family (blank across several families, where it would report the best-covered family as if it were all of them)
     MEASURE 'Measures'[Path Missing Skills] =
-        VAR _asof = [Run Date] RETURN CALCULATE(MAX(fact_family_path[required]) - MAX(fact_family_path[covered_after]), 'Date'[Date] = _asof)
+        VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_family_path[role_family]), MAX(fact_family_path[required]) - MAX(fact_family_path[covered_after])), 'Date'[Date] = _asof)
     // 6 Paths · Families that have an ordered path
     MEASURE 'Measures'[Families With a Path] =
         VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_family_path[role_family]), 'Date'[Date] = _asof)
@@ -885,7 +885,7 @@ DATATABLE(
             { "Course-Skill Links", "1 Market", "#,##0", "Course and skill pairs the catalogue records" },
             { "Catalogue Depth", "1 Market", "0.0", "Average skills one course teaches" },
             { "Postings per Skill", "1 Market", "#,##0", "Skill mentions behind the average tracked skill" },
-            { "Run Date", "0 Model", "dd mmm yyyy", "The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day" },
+            { "Run Date", "0 Model", "dd mmm yyyy", "The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. The Date table runs to 31 December of the last year, so the selection is clamped to the newest stored run date: without the clamp, a page with no slicer would answer for a day that has no data and every pinned measure would come back blank. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day" },
             { "Stored Day Demand Share", "1 Market", "0.00%", "Demand share of one skill on the day in context, read from the stored daily series (skill_daily) rather than from the mart snapshot. The one measure to use when the Date table is set to an earlier day or a range" },
             { "Last Run Date", "1 Market", "dd mmm yyyy", "The run date the report is answering for: the selected date, or the newest stored run (same as Run Date). Named for the header chip" },
             { "Gates Passed Text", "7 Health", "", "Header chip text for the quality gates" },
@@ -952,9 +952,9 @@ DATATABLE(
             { "Median Gap Index", "5 Gap", "0.00", "The middle gap, to judge what counts as a big one" },
             { "Priority Score", "5 Gap", "0.00", "Gap weighted by how often the skill is asked for" },
             { "Path Steps", "6 Paths", "#,##0", "Courses in the selected path" },
-            { "Path Coverage %", "6 Paths", "0.0%", "Share of the top required skills the path covers" },
+            { "Path Coverage %", "6 Paths", "0.0%", "Share of the top required skills the path covers, for ONE family. The path is one row per step, so the family's figure is the last step's running total; across several families this would read one family's value as if it were the whole, so use Average Coverage for that" },
             { "Path Hours", "6 Paths", "#,##0.0 "h"", "Listed hours along the path" },
-            { "Path Missing Skills", "6 Paths", "#,##0", "Required skills no course in the path adds" },
+            { "Path Missing Skills", "6 Paths", "#,##0", "Required skills no course in the path adds, for ONE family (blank across several families, where it would report the best-covered family as if it were all of them)" },
             { "Families With a Path", "6 Paths", "#,##0", "Families that have an ordered path" },
             { "Average Coverage", "6 Paths", "0.0%", "Coverage averaged across families" },
             { "Average Path Hours", "6 Paths", "#,##0.0 "h"", "Listed hours averaged across families" },
@@ -1061,7 +1061,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Dedup Keys` (local run) | `#,##0` | Distinct company, title and country keys among current postings |
 | `Dedup Check` (local run) | `#,##0` | Current postings minus distinct keys, zero when gate G12 holds |
 | `Measures In Model` | `#,##0` | Rows in this library, a check that it loaded whole |
-| `Run Date` | `dd mmm yyyy` | The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day |
+| `Run Date` | `dd mmm yyyy` | The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. The Date table runs to 31 December of the last year, so the selection is clamped to the newest stored run date: without the clamp, a page with no slicer would answer for a day that has no data and every pinned measure would come back blank. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day |
 
 ### 1 Market
 
@@ -1172,9 +1172,9 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | Measure | Format | What it answers |
 |---|---|---|
 | `Path Steps` | `#,##0` | Courses in the selected path |
-| `Path Coverage %` | `0.0%` | Share of the top required skills the path covers |
+| `Path Coverage %` | `0.0%` | Share of the top required skills the path covers, for ONE family. The path is one row per step, so the family's figure is the last step's running total; across several families this would read one family's value as if it were the whole, so use Average Coverage for that |
 | `Path Hours` | `#,##0.0 "h"` | Listed hours along the path |
-| `Path Missing Skills` | `#,##0` | Required skills no course in the path adds |
+| `Path Missing Skills` | `#,##0` | Required skills no course in the path adds, for ONE family (blank across several families, where it would report the best-covered family as if it were all of them) |
 | `Families With a Path` | `#,##0` | Families that have an ordered path |
 | `Average Coverage` | `0.0%` | Coverage averaged across families |
 | `Average Path Hours` | `#,##0.0 "h"` | Listed hours averaged across families |

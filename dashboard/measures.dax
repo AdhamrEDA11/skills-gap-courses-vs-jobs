@@ -86,8 +86,8 @@ Job Sources = CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = "j
 Course Sources = CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = "course")
 // Rows in this library, a check that it loaded whole
 Measures In Model = COUNTROWS(Measures)
-// The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day
-Run Date = MAX('Date'[Date])
+// The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. The Date table runs to 31 December of the last year, so the selection is clamped to the newest stored run date: without the clamp, a page with no slicer would answer for a day that has no data and every pinned measure would come back blank. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day
+Run Date = VAR LatestStored = CALCULATE(MAX(skill_daily[run_date]), REMOVEFILTERS('Date')) VAR Selected = MAX('Date'[Date]) RETURN IF(ISBLANK(LatestStored), Selected, MIN(Selected, LatestStored))
 // ---- 1 Market
 // Postings that arrived through the unfiltered feed
 Feed Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_unfiltered_feed]), 'Date'[Date] = _asof)
@@ -240,12 +240,12 @@ Priority Score = [Demand Share] * [Gap Index]
 // ---- 6 Paths
 // Courses in the selected path
 Path Steps = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_family_path), 'Date'[Date] = _asof)
-// Share of the top required skills the path covers
-Path Coverage % = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(MAX(fact_family_path[covered_after]), MAX(fact_family_path[required])), 'Date'[Date] = _asof)
+// Share of the top required skills the path covers, for ONE family. The path is one row per step, so the family's figure is the last step's running total; across several families this would read one family's value as if it were the whole, so use Average Coverage for that
+Path Coverage % = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_family_path[role_family]), DIVIDE(MAX(fact_family_path[covered_after]), MAX(fact_family_path[required]))), 'Date'[Date] = _asof)
 // Listed hours along the path
 Path Hours = VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_family_path[hours]), 'Date'[Date] = _asof)
-// Required skills no course in the path adds
-Path Missing Skills = VAR _asof = [Run Date] RETURN CALCULATE(MAX(fact_family_path[required]) - MAX(fact_family_path[covered_after]), 'Date'[Date] = _asof)
+// Required skills no course in the path adds, for ONE family (blank across several families, where it would report the best-covered family as if it were all of them)
+Path Missing Skills = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_family_path[role_family]), MAX(fact_family_path[required]) - MAX(fact_family_path[covered_after])), 'Date'[Date] = _asof)
 // Families that have an ordered path
 Families With a Path = VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_family_path[role_family]), 'Date'[Date] = _asof)
 // Coverage averaged across families
