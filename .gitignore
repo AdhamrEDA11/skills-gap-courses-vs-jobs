@@ -15,3 +15,10 @@ data/job_history/
 
 # my own design notes while working on a change: not published, never committed
 docs/design/
+
+# pbi-tools scratch output from the model definition step
+bim-tmdl/
+bimtmdl/
+bimproj/
+pbi-tools/
+pbi-tools.zip

@@ -43,6 +43,9 @@ jobs:
         with:
           python-version: "3.12.3"
           cache: pip
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
       - name: Install notebook tools
         run: pip install -r requirements.txt
       - name: ODBC Driver 18 for SQL Server (installed only when the runner image lacks it)
@@ -99,6 +102,18 @@ jobs:
           python pipeline/render_model_mock.py
           python pipeline/build_pipeline_canvas.py
           python pipeline/build_drawio.py
+      - name: Model definition (.bim) built from the contract, parsed and counted by pbi-tools
+        run: |
+          python pipeline/build_bim.py
+          python pipeline/build_bim.py --check
+          curl -sSL -o pbi-tools.zip https://github.com/pbi-tools/pbi-tools/releases/download/1.2.0/pbi-tools.core.1.2.0_linux-x64.zip
+          # the pinned version is not a pinned artifact: check the bytes before unzipping anything,
+          # because this job later carries the database URL and the checkout token
+          echo "ac3a3434f837e49fab1ba69a29cac78b3fb11fc1476c91a7ee87a85ef0131d5e  pbi-tools.zip" | sha256sum -c -
+          unzip -oq pbi-tools.zip -d pbi-tools
+          chmod +x pbi-tools/pbi-tools.core
+          pbi-tools/pbi-tools.core convert dashboard/model.bim bim-tmdl -modelSerialization Tmdl
+          python pipeline/build_bim.py --check-tmdl bim-tmdl
       - name: Tests
         id: tests
         if: steps.pipeline.outputs.skipped != 'true'

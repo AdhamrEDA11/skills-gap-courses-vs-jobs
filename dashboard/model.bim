@@ -1,0 +1,2769 @@
+{
+  "name": "SkillsGapCoursesVsJobs",
+  "compatibilityLevel": 1550,
+  "model": {
+    "culture": "en-US",
+    "expressions": [
+      {
+        "name": "SheetUrl",
+        "kind": "m",
+        "expression": [
+          "\"https://docs.google.com/spreadsheets/d/1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0/export?format=csv&gid=\" & "
+        ]
+      }
+    ],
+    "tables": [
+      {
+        "name": "dim_catalog",
+        "columns": [
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source"
+          },
+          {
+            "name": "source_name",
+            "dataType": "string",
+            "sourceColumn": "source_name"
+          },
+          {
+            "name": "source_url",
+            "dataType": "string",
+            "sourceColumn": "source_url"
+          },
+          {
+            "name": "license_terms",
+            "dataType": "string",
+            "sourceColumn": "license_terms"
+          },
+          {
+            "name": "access",
+            "dataType": "string",
+            "sourceColumn": "access"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_catalog",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"919550141\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_country",
+        "columns": [
+          {
+            "name": "country_iso2",
+            "dataType": "string",
+            "sourceColumn": "country_iso2"
+          },
+          {
+            "name": "country",
+            "dataType": "string",
+            "sourceColumn": "country"
+          },
+          {
+            "name": "continent",
+            "dataType": "string",
+            "sourceColumn": "continent"
+          },
+          {
+            "name": "un_region",
+            "dataType": "string",
+            "sourceColumn": "un_region"
+          },
+          {
+            "name": "un_subregion",
+            "dataType": "string",
+            "sourceColumn": "un_subregion"
+          },
+          {
+            "name": "region_group",
+            "dataType": "string",
+            "sourceColumn": "region_group"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_country",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1061588660\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_country_region",
+        "columns": [
+          {
+            "name": "region_group",
+            "dataType": "string",
+            "sourceColumn": "region_group"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_country_region",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"328244919\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_employment_type",
+        "columns": [
+          {
+            "name": "employment_type_std",
+            "dataType": "string",
+            "sourceColumn": "employment_type_std"
+          },
+          {
+            "name": "label",
+            "dataType": "string",
+            "sourceColumn": "label"
+          },
+          {
+            "name": "sort_order",
+            "dataType": "int64",
+            "sourceColumn": "sort_order"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_employment_type",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1049556471\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_role_family",
+        "columns": [
+          {
+            "name": "role_family",
+            "dataType": "string",
+            "sourceColumn": "role_family"
+          },
+          {
+            "name": "is_unclassified",
+            "dataType": "int64",
+            "sourceColumn": "is_unclassified"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_role_family",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"236023431\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_skill",
+        "columns": [
+          {
+            "name": "skill_id",
+            "dataType": "int64",
+            "sourceColumn": "skill_id"
+          },
+          {
+            "name": "skill",
+            "dataType": "string",
+            "sourceColumn": "skill"
+          },
+          {
+            "name": "family",
+            "dataType": "string",
+            "sourceColumn": "family"
+          },
+          {
+            "name": "is_soft_skill",
+            "dataType": "int64",
+            "sourceColumn": "is_soft_skill"
+          },
+          {
+            "name": "origin",
+            "dataType": "string",
+            "sourceColumn": "origin"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_skill",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1265469782\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_source",
+        "columns": [
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source"
+          },
+          {
+            "name": "kind",
+            "dataType": "string",
+            "sourceColumn": "kind"
+          },
+          {
+            "name": "source_name",
+            "dataType": "string",
+            "sourceColumn": "source_name"
+          },
+          {
+            "name": "source_url",
+            "dataType": "string",
+            "sourceColumn": "source_url"
+          },
+          {
+            "name": "license_terms",
+            "dataType": "string",
+            "sourceColumn": "license_terms"
+          },
+          {
+            "name": "access",
+            "dataType": "string",
+            "sourceColumn": "access"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_source",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1845167303\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_source_region",
+        "columns": [
+          {
+            "name": "region_group",
+            "dataType": "string",
+            "sourceColumn": "region_group"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_source_region",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"38572716\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_work_mode",
+        "columns": [
+          {
+            "name": "work_mode",
+            "dataType": "string",
+            "sourceColumn": "work_mode"
+          },
+          {
+            "name": "label",
+            "dataType": "string",
+            "sourceColumn": "label"
+          },
+          {
+            "name": "sort_order",
+            "dataType": "int64",
+            "sourceColumn": "sort_order"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_work_mode",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"877921447\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "fact_course_skill",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "course_key",
+            "dataType": "string",
+            "sourceColumn": "course_key"
+          },
+          {
+            "name": "skill_id",
+            "dataType": "int64",
+            "sourceColumn": "skill_id"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fact_course_skill",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1593482502\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "fact_family_path",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "role_family",
+            "dataType": "string",
+            "sourceColumn": "role_family"
+          },
+          {
+            "name": "step",
+            "dataType": "int64",
+            "sourceColumn": "step"
+          },
+          {
+            "name": "course_key",
+            "dataType": "string",
+            "sourceColumn": "course_key"
+          },
+          {
+            "name": "title",
+            "dataType": "string",
+            "sourceColumn": "title"
+          },
+          {
+            "name": "provider",
+            "dataType": "string",
+            "sourceColumn": "provider"
+          },
+          {
+            "name": "level",
+            "dataType": "string",
+            "sourceColumn": "level"
+          },
+          {
+            "name": "level_raw",
+            "dataType": "string",
+            "sourceColumn": "level_raw"
+          },
+          {
+            "name": "hours",
+            "dataType": "double",
+            "sourceColumn": "hours"
+          },
+          {
+            "name": "new_skills",
+            "dataType": "string",
+            "sourceColumn": "new_skills"
+          },
+          {
+            "name": "covered_after",
+            "dataType": "int64",
+            "sourceColumn": "covered_after"
+          },
+          {
+            "name": "required",
+            "dataType": "int64",
+            "sourceColumn": "required"
+          },
+          {
+            "name": "source_url",
+            "dataType": "string",
+            "sourceColumn": "source_url"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fact_family_path",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"692031597\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "gate_results",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "gate",
+            "dataType": "string",
+            "sourceColumn": "gate"
+          },
+          {
+            "name": "scope",
+            "dataType": "string",
+            "sourceColumn": "scope"
+          },
+          {
+            "name": "passed",
+            "dataType": "int64",
+            "sourceColumn": "passed"
+          },
+          {
+            "name": "detail",
+            "dataType": "string",
+            "sourceColumn": "detail"
+          },
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "gate_results",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1317453496\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_country_coverage",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source"
+          },
+          {
+            "name": "country_method",
+            "dataType": "string",
+            "sourceColumn": "country_method"
+          },
+          {
+            "name": "unresolved_reason",
+            "dataType": "string",
+            "sourceColumn": "unresolved_reason"
+          },
+          {
+            "name": "jobs",
+            "dataType": "int64",
+            "sourceColumn": "jobs"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_country_coverage",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"129981209\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_country_reach",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "country_iso2",
+            "dataType": "string",
+            "sourceColumn": "country_iso2"
+          },
+          {
+            "name": "country",
+            "dataType": "string",
+            "sourceColumn": "country"
+          },
+          {
+            "name": "continent",
+            "dataType": "string",
+            "sourceColumn": "continent"
+          },
+          {
+            "name": "region_group",
+            "dataType": "string",
+            "sourceColumn": "region_group"
+          },
+          {
+            "name": "single_jobs",
+            "dataType": "int64",
+            "sourceColumn": "single_jobs"
+          },
+          {
+            "name": "listed_country_mentions",
+            "dataType": "int64",
+            "sourceColumn": "listed_country_mentions"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_country_reach",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"190983482\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_country_skill_gap",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "country_iso2",
+            "dataType": "string",
+            "sourceColumn": "country_iso2"
+          },
+          {
+            "name": "country",
+            "dataType": "string",
+            "sourceColumn": "country"
+          },
+          {
+            "name": "skill_id",
+            "dataType": "int64",
+            "sourceColumn": "skill_id"
+          },
+          {
+            "name": "skill",
+            "dataType": "string",
+            "sourceColumn": "skill"
+          },
+          {
+            "name": "skill_family",
+            "dataType": "string",
+            "sourceColumn": "skill_family"
+          },
+          {
+            "name": "is_soft_skill",
+            "dataType": "int64",
+            "sourceColumn": "is_soft_skill"
+          },
+          {
+            "name": "jobs",
+            "dataType": "int64",
+            "sourceColumn": "jobs"
+          },
+          {
+            "name": "country_jobs",
+            "dataType": "int64",
+            "sourceColumn": "country_jobs"
+          },
+          {
+            "name": "demand_share",
+            "dataType": "double",
+            "sourceColumn": "demand_share"
+          },
+          {
+            "name": "courses",
+            "dataType": "int64",
+            "sourceColumn": "courses"
+          },
+          {
+            "name": "supply_share",
+            "dataType": "double",
+            "sourceColumn": "supply_share"
+          },
+          {
+            "name": "gap_index",
+            "dataType": "double",
+            "sourceColumn": "gap_index"
+          },
+          {
+            "name": "thin_coverage",
+            "dataType": "int64",
+            "sourceColumn": "thin_coverage"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_country_skill_gap",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1820769705\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_country_summary",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "country_iso2",
+            "dataType": "string",
+            "sourceColumn": "country_iso2"
+          },
+          {
+            "name": "country",
+            "dataType": "string",
+            "sourceColumn": "country"
+          },
+          {
+            "name": "jobs",
+            "dataType": "int64",
+            "sourceColumn": "jobs"
+          },
+          {
+            "name": "named_jobs",
+            "dataType": "int64",
+            "sourceColumn": "named_jobs"
+          },
+          {
+            "name": "place_jobs",
+            "dataType": "int64",
+            "sourceColumn": "place_jobs"
+          },
+          {
+            "name": "share_of_placed_jobs",
+            "dataType": "double",
+            "sourceColumn": "share_of_placed_jobs"
+          },
+          {
+            "name": "share_of_all_jobs",
+            "dataType": "double",
+            "sourceColumn": "share_of_all_jobs"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_country_summary",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"748983436\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_family_skill_gap",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "role_family",
+            "dataType": "string",
+            "sourceColumn": "role_family"
+          },
+          {
+            "name": "skill_id",
+            "dataType": "int64",
+            "sourceColumn": "skill_id"
+          },
+          {
+            "name": "skill",
+            "dataType": "string",
+            "sourceColumn": "skill"
+          },
+          {
+            "name": "skill_family",
+            "dataType": "string",
+            "sourceColumn": "skill_family"
+          },
+          {
+            "name": "is_soft_skill",
+            "dataType": "int64",
+            "sourceColumn": "is_soft_skill"
+          },
+          {
+            "name": "jobs",
+            "dataType": "int64",
+            "sourceColumn": "jobs"
+          },
+          {
+            "name": "family_jobs",
+            "dataType": "int64",
+            "sourceColumn": "family_jobs"
+          },
+          {
+            "name": "demand_share",
+            "dataType": "double",
+            "sourceColumn": "demand_share"
+          },
+          {
+            "name": "courses",
+            "dataType": "int64",
+            "sourceColumn": "courses"
+          },
+          {
+            "name": "supply_share",
+            "dataType": "double",
+            "sourceColumn": "supply_share"
+          },
+          {
+            "name": "gap_index",
+            "dataType": "double",
+            "sourceColumn": "gap_index"
+          },
+          {
+            "name": "thin_coverage",
+            "dataType": "int64",
+            "sourceColumn": "thin_coverage"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_family_skill_gap",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"466718168\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_family_summary",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "role_family",
+            "dataType": "string",
+            "sourceColumn": "role_family"
+          },
+          {
+            "name": "jobs_all_sources",
+            "dataType": "int64",
+            "sourceColumn": "jobs_all_sources"
+          },
+          {
+            "name": "jobs_unfiltered_feed",
+            "dataType": "int64",
+            "sourceColumn": "jobs_unfiltered_feed"
+          },
+          {
+            "name": "share_of_unfiltered_feed",
+            "dataType": "double",
+            "sourceColumn": "share_of_unfiltered_feed"
+          },
+          {
+            "name": "jobs_himalayas_feed",
+            "dataType": "int64",
+            "sourceColumn": "jobs_himalayas_feed"
+          },
+          {
+            "name": "share_of_himalayas_feed",
+            "dataType": "double",
+            "sourceColumn": "share_of_himalayas_feed"
+          },
+          {
+            "name": "usd_salary_jobs",
+            "dataType": "int64",
+            "sourceColumn": "usd_salary_jobs"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_family_summary",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"124087293\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_job_mix",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "source_kind",
+            "dataType": "string",
+            "sourceColumn": "source_kind"
+          },
+          {
+            "name": "employment_type_std",
+            "dataType": "string",
+            "sourceColumn": "employment_type_std"
+          },
+          {
+            "name": "work_mode",
+            "dataType": "string",
+            "sourceColumn": "work_mode"
+          },
+          {
+            "name": "jobs",
+            "dataType": "int64",
+            "sourceColumn": "jobs"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_job_mix",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"2085486099\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_skill_gap",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "skill_id",
+            "dataType": "int64",
+            "sourceColumn": "skill_id"
+          },
+          {
+            "name": "skill",
+            "dataType": "string",
+            "sourceColumn": "skill"
+          },
+          {
+            "name": "family",
+            "dataType": "string",
+            "sourceColumn": "family"
+          },
+          {
+            "name": "is_soft_skill",
+            "dataType": "int64",
+            "sourceColumn": "is_soft_skill"
+          },
+          {
+            "name": "jobs",
+            "dataType": "int64",
+            "sourceColumn": "jobs"
+          },
+          {
+            "name": "denominator_jobs",
+            "dataType": "int64",
+            "sourceColumn": "denominator_jobs"
+          },
+          {
+            "name": "demand_share",
+            "dataType": "double",
+            "sourceColumn": "demand_share"
+          },
+          {
+            "name": "courses",
+            "dataType": "int64",
+            "sourceColumn": "courses"
+          },
+          {
+            "name": "denominator_courses",
+            "dataType": "int64",
+            "sourceColumn": "denominator_courses"
+          },
+          {
+            "name": "supply_share",
+            "dataType": "double",
+            "sourceColumn": "supply_share"
+          },
+          {
+            "name": "gap_index",
+            "dataType": "double",
+            "sourceColumn": "gap_index"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_skill_gap",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1832838761\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_source_country",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source"
+          },
+          {
+            "name": "country_iso2",
+            "dataType": "string",
+            "sourceColumn": "country_iso2"
+          },
+          {
+            "name": "jobs",
+            "dataType": "int64",
+            "sourceColumn": "jobs"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_source_country",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1406630767\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_source_family",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source"
+          },
+          {
+            "name": "source_kind",
+            "dataType": "string",
+            "sourceColumn": "source_kind"
+          },
+          {
+            "name": "role_family",
+            "dataType": "string",
+            "sourceColumn": "role_family"
+          },
+          {
+            "name": "jobs",
+            "dataType": "int64",
+            "sourceColumn": "jobs"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_source_family",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"371617997\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_source_family_skill",
+        "columns": [
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source"
+          },
+          {
+            "name": "role_family",
+            "dataType": "string",
+            "sourceColumn": "role_family"
+          },
+          {
+            "name": "skill_id",
+            "dataType": "int64",
+            "sourceColumn": "skill_id"
+          },
+          {
+            "name": "jobs",
+            "dataType": "int64",
+            "sourceColumn": "jobs"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_source_family_skill",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"848504264\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_source_region",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source"
+          },
+          {
+            "name": "source_kind",
+            "dataType": "string",
+            "sourceColumn": "source_kind"
+          },
+          {
+            "name": "region_group",
+            "dataType": "string",
+            "sourceColumn": "region_group"
+          },
+          {
+            "name": "jobs",
+            "dataType": "int64",
+            "sourceColumn": "jobs"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_source_region",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1387207448\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "pipeline_run",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "run_ts",
+            "dataType": "dateTime",
+            "sourceColumn": "run_ts"
+          },
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source"
+          },
+          {
+            "name": "requests",
+            "dataType": "int64",
+            "sourceColumn": "requests"
+          },
+          {
+            "name": "records_raw",
+            "dataType": "int64",
+            "sourceColumn": "records_raw"
+          },
+          {
+            "name": "records_clean",
+            "dataType": "int64",
+            "sourceColumn": "records_clean"
+          },
+          {
+            "name": "status",
+            "dataType": "string",
+            "sourceColumn": "status"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "pipeline_run",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"585333701\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "skill_daily",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "skill_id",
+            "dataType": "int64",
+            "sourceColumn": "skill_id"
+          },
+          {
+            "name": "skill",
+            "dataType": "string",
+            "sourceColumn": "skill"
+          },
+          {
+            "name": "jobs",
+            "dataType": "int64",
+            "sourceColumn": "jobs"
+          },
+          {
+            "name": "denominator_jobs",
+            "dataType": "int64",
+            "sourceColumn": "denominator_jobs"
+          },
+          {
+            "name": "demand_share",
+            "dataType": "double",
+            "sourceColumn": "demand_share"
+          },
+          {
+            "name": "courses",
+            "dataType": "int64",
+            "sourceColumn": "courses"
+          },
+          {
+            "name": "denominator_courses",
+            "dataType": "int64",
+            "sourceColumn": "denominator_courses"
+          },
+          {
+            "name": "supply_share",
+            "dataType": "double",
+            "sourceColumn": "supply_share"
+          },
+          {
+            "name": "run_quality",
+            "dataType": "string",
+            "sourceColumn": "run_quality"
+          },
+          {
+            "name": "job_sources_ok",
+            "dataType": "int64",
+            "sourceColumn": "job_sources_ok"
+          },
+          {
+            "name": "job_sources_total",
+            "dataType": "int64",
+            "sourceColumn": "job_sources_total"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "skill_daily",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1155179665\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "stg_course",
+        "columns": [
+          {
+            "name": "course_key",
+            "dataType": "string",
+            "sourceColumn": "course_key"
+          },
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source"
+          },
+          {
+            "name": "source_id",
+            "dataType": "string",
+            "sourceColumn": "source_id"
+          },
+          {
+            "name": "title",
+            "dataType": "string",
+            "sourceColumn": "title"
+          },
+          {
+            "name": "provider",
+            "dataType": "string",
+            "sourceColumn": "provider"
+          },
+          {
+            "name": "level",
+            "dataType": "string",
+            "sourceColumn": "level"
+          },
+          {
+            "name": "level_raw",
+            "dataType": "string",
+            "sourceColumn": "level_raw"
+          },
+          {
+            "name": "duration_hours",
+            "dataType": "double",
+            "sourceColumn": "duration_hours"
+          },
+          {
+            "name": "language",
+            "dataType": "string",
+            "sourceColumn": "language"
+          },
+          {
+            "name": "certificate",
+            "dataType": "string",
+            "sourceColumn": "certificate"
+          },
+          {
+            "name": "price_usd",
+            "dataType": "double",
+            "sourceColumn": "price_usd"
+          },
+          {
+            "name": "is_free",
+            "dataType": "int64",
+            "sourceColumn": "is_free"
+          },
+          {
+            "name": "rating",
+            "dataType": "double",
+            "sourceColumn": "rating"
+          },
+          {
+            "name": "popularity_count",
+            "dataType": "double",
+            "sourceColumn": "popularity_count"
+          },
+          {
+            "name": "popularity_score",
+            "dataType": "double",
+            "sourceColumn": "popularity_score"
+          },
+          {
+            "name": "last_modified",
+            "dataType": "dateTime",
+            "sourceColumn": "last_modified"
+          },
+          {
+            "name": "year_taught",
+            "dataType": "int64",
+            "sourceColumn": "year_taught"
+          },
+          {
+            "name": "instructors",
+            "dataType": "string",
+            "sourceColumn": "instructors"
+          },
+          {
+            "name": "has_prerequisites",
+            "dataType": "int64",
+            "sourceColumn": "has_prerequisites"
+          },
+          {
+            "name": "topics",
+            "dataType": "string",
+            "sourceColumn": "topics"
+          },
+          {
+            "name": "source_name",
+            "dataType": "string",
+            "sourceColumn": "source_name"
+          },
+          {
+            "name": "source_url",
+            "dataType": "string",
+            "sourceColumn": "source_url"
+          },
+          {
+            "name": "collected_at",
+            "dataType": "dateTime",
+            "sourceColumn": "collected_at"
+          },
+          {
+            "name": "next_run_year",
+            "dataType": "int64",
+            "sourceColumn": "next_run_year"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "stg_course",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"963933383\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_course",
+        "columns": [
+          {
+            "name": "course_key",
+            "dataType": "string",
+            "sourceColumn": "course_key"
+          },
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source"
+          },
+          {
+            "name": "source_id",
+            "dataType": "string",
+            "sourceColumn": "source_id"
+          },
+          {
+            "name": "title",
+            "dataType": "string",
+            "sourceColumn": "title"
+          },
+          {
+            "name": "provider",
+            "dataType": "string",
+            "sourceColumn": "provider"
+          },
+          {
+            "name": "level",
+            "dataType": "string",
+            "sourceColumn": "level"
+          },
+          {
+            "name": "level_raw",
+            "dataType": "string",
+            "sourceColumn": "level_raw"
+          },
+          {
+            "name": "is_free",
+            "dataType": "int64",
+            "sourceColumn": "is_free"
+          },
+          {
+            "name": "language",
+            "dataType": "string",
+            "sourceColumn": "language"
+          },
+          {
+            "name": "source_name",
+            "dataType": "string",
+            "sourceColumn": "source_name"
+          },
+          {
+            "name": "source_url",
+            "dataType": "string",
+            "sourceColumn": "source_url"
+          },
+          {
+            "name": "first_seen_run",
+            "dataType": "dateTime",
+            "sourceColumn": "first_seen_run"
+          },
+          {
+            "name": "last_seen_run",
+            "dataType": "dateTime",
+            "sourceColumn": "last_seen_run"
+          },
+          {
+            "name": "in_current_run",
+            "dataType": "int64",
+            "sourceColumn": "in_current_run"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_course",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(SheetUrl & \"2033853995\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Date",
+        "dataCategory": "Time",
+        "columns": [
+          {
+            "name": "Date",
+            "dataType": "dateTime"
+          },
+          {
+            "name": "Year",
+            "dataType": "int64"
+          },
+          {
+            "name": "Quarter",
+            "dataType": "int64"
+          },
+          {
+            "name": "Month",
+            "dataType": "int64"
+          },
+          {
+            "name": "Month Name",
+            "dataType": "string"
+          },
+          {
+            "name": "Month Year",
+            "dataType": "dateTime"
+          },
+          {
+            "name": "Day Name",
+            "dataType": "string"
+          },
+          {
+            "name": "Day of Week",
+            "dataType": "int64"
+          },
+          {
+            "name": "Week",
+            "dataType": "int64"
+          },
+          {
+            "name": "Week Start",
+            "dataType": "dateTime"
+          },
+          {
+            "name": "Is Weekend",
+            "dataType": "boolean"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Date",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": "VAR FirstDate = DATE ( YEAR ( MIN ( skill_daily[run_date] ) ), 1, 1 )\nVAR LastDate = DATE ( YEAR ( MAX ( skill_daily[run_date] ) ), 12, 31 )\nRETURN\nADDCOLUMNS (\n    CALENDAR ( FirstDate, LastDate ),\n    \"Year\", YEAR ( [Date] ),\n    \"Quarter\", QUARTER ( [Date] ),\n    \"Month\", MONTH ( [Date] ),\n    \"Month Name\", FORMAT ( [Date], \"MMMM\" ),\n    \"Month Year\", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),\n    \"Day Name\", FORMAT ( [Date], \"dddd\" ),\n    \"Day of Week\", WEEKDAY ( [Date], 2 ),\n    \"Week\", WEEKNUM ( [Date], 21 ),\n    \"Week Start\", [Date] - WEEKDAY ( [Date], 2 ) + 1,\n    \"Is Weekend\", WEEKDAY ( [Date], 2 ) > 5\n)"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Measures",
+        "columns": [
+          {
+            "name": "Placeholder",
+            "dataType": "int64",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Measures",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": "ROW(\"Placeholder\", BLANK())"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(ISCROSSFILTERED(dim_country), IF(ISCROSSFILTERED(dim_role_family) || ISCROSSFILTERED(dim_source), BLANK(), SUM(mart_country_summary[jobs])), SUM(mart_source_family[jobs])), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Market Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_source_family[jobs]), REMOVEFILTERS(mart_source_family), REMOVEFILTERS(mart_family_summary), REMOVEFILTERS(dim_role_family), REMOVEFILTERS(dim_source), REMOVEFILTERS(dim_country), REMOVEFILTERS(dim_country_region), REMOVEFILTERS(dim_source_region), REMOVEFILTERS(mart_country_summary), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Scope Note",
+            "expression": "SWITCH(TRUE(), ISCROSSFILTERED(dim_source) && ISCROSSFILTERED(dim_country), \"No source by country table is published\", ISCROSSFILTERED(dim_source), \"Skill counts do not follow the job source slicer: no source by skill table is published\", ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family), \"No role family by country table is published\", ISCROSSFILTERED(dim_country), \"Country skill counts cover only the countries with 30 or more placed postings\", BLANK())"
+          },
+          {
+            "name": "Gap Index Basis",
+            "expression": "SWITCH(TRUE(), ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family), \"Not available: no family by country table\", ISCROSSFILTERED(dim_country), \"Country demand over market supply, floor \" & FORMAT([Gap Floor], \"0.0%\"), ISCROSSFILTERED(dim_role_family), \"Family demand over market supply, floor \" & FORMAT([Gap Floor], \"0.0%\"), \"Market demand over market supply, floor \" & FORMAT([Gap Floor], \"0.0%\"))"
+          },
+          {
+            "name": "Gap Floor",
+            "expression": "0.005"
+          },
+          {
+            "name": "Courses",
+            "expression": "DISTINCTCOUNT(stg_course[course_key])"
+          },
+          {
+            "name": "Free Courses",
+            "expression": "CALCULATE(COUNTROWS(stg_course), stg_course[is_free] = 1)"
+          },
+          {
+            "name": "Free Share",
+            "expression": "DIVIDE([Free Courses], [Courses])"
+          },
+          {
+            "name": "Skills Tracked",
+            "expression": "DISTINCTCOUNT(dim_skill[skill])"
+          },
+          {
+            "name": "Skill Families",
+            "expression": "DISTINCTCOUNT(dim_skill[family])"
+          },
+          {
+            "name": "Soft Skills",
+            "expression": "CALCULATE(DISTINCTCOUNT(dim_skill[skill]), dim_skill[is_soft_skill] = 1)"
+          },
+          {
+            "name": "Role Families",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_all_sources] > 0)), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Role Families Ranked",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_unfiltered_feed] >= 30)), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Sources",
+            "expression": "DISTINCTCOUNT(dim_source[source])"
+          },
+          {
+            "name": "Job Sources",
+            "expression": "CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = \"job\")"
+          },
+          {
+            "name": "Course Sources",
+            "expression": "CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = \"course\")"
+          },
+          {
+            "name": "Measures In Model",
+            "expression": "COUNTROWS(Measures)"
+          },
+          {
+            "name": "Run Date",
+            "expression": "VAR LatestStored = CALCULATE(MAX(skill_daily[run_date]), REMOVEFILTERS('Date')) VAR Selected = MAX('Date'[Date]) RETURN IF(ISBLANK(LatestStored), Selected, MIN(Selected, LatestStored))"
+          },
+          {
+            "name": "Feed Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_unfiltered_feed]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Unclassified Share of Feed",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_family_summary[jobs_unfiltered_feed]), mart_family_summary[role_family] = \"Other / unclassified\"), [Feed Jobs]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Unassigned Share",
+            "expression": "DIVIDE(CALCULATE([Total Jobs], dim_role_family[is_unclassified] = 1), [Market Jobs])"
+          },
+          {
+            "name": "Salary Stated Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[usd_salary_jobs]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Salary Coverage %",
+            "expression": "DIVIDE([Salary Stated Jobs], [Total Jobs])"
+          },
+          {
+            "name": "Skills per Posting",
+            "expression": "DIVIDE([Skill Mentions], [Total Jobs])"
+          },
+          {
+            "name": "Course-Skill Links",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_course_skill), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Catalogue Depth",
+            "expression": "DIVIDE([Course-Skill Links], [Courses])"
+          },
+          {
+            "name": "Postings per Skill",
+            "expression": "DIVIDE([Skill Mentions], [Skills Tracked])"
+          },
+          {
+            "name": "Stored Day Demand Share",
+            "expression": "AVERAGE(skill_daily[demand_share])"
+          },
+          {
+            "name": "Last Run Date",
+            "expression": "[Run Date]"
+          },
+          {
+            "name": "Catalogs Collected",
+            "expression": "DISTINCTCOUNT(stg_course[source])"
+          },
+          {
+            "name": "Catalog Share",
+            "expression": "DIVIDE([Courses], CALCULATE([Courses], REMOVEFILTERS(stg_course[source]), REMOVEFILTERS(dim_source)))"
+          },
+          {
+            "name": "Source Share of Jobs",
+            "expression": "DIVIDE([Source Region Jobs], [Market Jobs])"
+          },
+          {
+            "name": "Top Two Sources Share",
+            "expression": "SUMX(TOPN(2, VALUES(dim_source[source]), [Source Region Jobs], DESC), [Source Share of Jobs])"
+          },
+          {
+            "name": "Top Source Share",
+            "expression": "DIVIDE(MAXX(VALUES(dim_source[source]), [Source Region Jobs]), [Market Jobs])"
+          },
+          {
+            "name": "Top Catalog Share",
+            "expression": "DIVIDE(MAXX(VALUES(stg_course[source]), [Courses]), CALCULATE([Courses], REMOVEFILTERS(stg_course[source]), REMOVEFILTERS(dim_source)))"
+          },
+          {
+            "name": "Salary Not Stated Jobs",
+            "expression": "[Total Jobs] - [Salary Stated Jobs]"
+          },
+          {
+            "name": "Salary Not Stated Share",
+            "expression": "1 - [Salary Coverage %]"
+          },
+          {
+            "name": "Family Feed Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_unfiltered_feed]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Family Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_all_sources]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Family Share of Feed",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Family Feed Jobs], CALCULATE([Family Feed Jobs], ALL(mart_family_summary[role_family]))), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Targeted Inflation %",
+            "expression": "DIVIDE([Family Jobs] - [Family Feed Jobs], [Family Jobs])"
+          },
+          {
+            "name": "Family Himalayas Feed Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_himalayas_feed]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Family Share of Himalayas Feed",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Family Himalayas Feed Jobs], CALCULATE([Family Himalayas Feed Jobs], ALL(mart_family_summary[role_family]))), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Family Share Gap",
+            "expression": "([Family Share of Feed] - [Family Share of Himalayas Feed]) * 100"
+          },
+          {
+            "name": "Family Rank",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(RANKX(ALL(mart_family_summary[role_family]), [Family Feed Jobs], , DESC, DENSE), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Family Skills",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(mart_family_skill_gap[skill]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Family Skill Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_family_skill_gap[skill_id]), SUM(mart_family_skill_gap[jobs])), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Family Demand Share",
+            "expression": "DIVIDE([Family Skill Jobs], [Total Jobs])"
+          },
+          {
+            "name": "Family Gap Index",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_family_skill_gap[skill_id]) && HASONEVALUE(mart_family_skill_gap[role_family]), MAX(mart_family_skill_gap[gap_index])), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Family Top Skill",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_family_skill_gap[skill]), [Family Demand Share], DESC), mart_family_skill_gap[skill], \", \"), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Largest Family",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_family_summary[role_family]), [Family Feed Jobs], DESC), mart_family_summary[role_family], \", \"), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Skill Job Count",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(dim_skill[skill_id]) && NOT ISCROSSFILTERED(dim_source) && NOT (ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family)), IF(ISCROSSFILTERED(dim_country), SUM(mart_country_skill_gap[jobs]), SUM(mart_family_skill_gap[jobs]))), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Skill Mentions",
+            "expression": "SUMX(VALUES(dim_skill[skill_id]), [Skill Job Count])"
+          },
+          {
+            "name": "Demand Share",
+            "expression": "DIVIDE([Skill Job Count], [Total Jobs])"
+          },
+          {
+            "name": "Demand Rank",
+            "expression": "RANKX(ALL(dim_skill[skill]), [Skill Job Count], , DESC, DENSE)"
+          },
+          {
+            "name": "Skills Ranked",
+            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30))"
+          },
+          {
+            "name": "Soft Skill Mentions",
+            "expression": "SUMX(VALUES(dim_skill[skill_id]), CALCULATE([Skill Job Count], dim_skill[is_soft_skill] = 1))"
+          },
+          {
+            "name": "Soft Skill Share",
+            "expression": "DIVIDE([Soft Skill Mentions], CALCULATE([Skill Mentions], ALL(dim_skill)))"
+          },
+          {
+            "name": "Top Skill",
+            "expression": "CONCATENATEX(TOPN(1, VALUES(dim_skill[skill]), [Skill Job Count], DESC), dim_skill[skill], \", \")"
+          },
+          {
+            "name": "Skill Course Count",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Course Skill Matches",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_course_skill), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Courses In Skill Scope",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(DISTINCTCOUNT(stg_course[course_key]), TREATAS(VALUES(fact_course_skill[course_key]), stg_course[course_key])), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Supply Share",
+            "expression": "DIVIDE([Skill Course Count], [Courses])"
+          },
+          {
+            "name": "Courses With Hours",
+            "expression": "CALCULATE(COUNTROWS(stg_course), NOT ISBLANK(stg_course[duration_hours]))"
+          },
+          {
+            "name": "Hours Known %",
+            "expression": "DIVIDE([Courses With Hours], [Courses])"
+          },
+          {
+            "name": "Avg Hours",
+            "expression": "AVERAGE(stg_course[duration_hours])"
+          },
+          {
+            "name": "Median Hours",
+            "expression": "MEDIAN(stg_course[duration_hours])"
+          },
+          {
+            "name": "Certificate Share",
+            "expression": "DIVIDE(CALCULATE(COUNTROWS(stg_course), stg_course[certificate] = \"Certificate of Completion\"), [Courses])"
+          },
+          {
+            "name": "Beginner Share",
+            "expression": "DIVIDE(CALCULATE(COUNTROWS(stg_course), stg_course[level] = \"Beginner\"), [Courses])"
+          },
+          {
+            "name": "Provider Share",
+            "expression": "DIVIDE([Courses], CALCULATE([Courses], ALL(stg_course[provider])))"
+          },
+          {
+            "name": "Top Provider",
+            "expression": "CONCATENATEX(TOPN(1, VALUES(stg_course[provider]), [Courses], DESC), stg_course[provider], \", \")"
+          },
+          {
+            "name": "Courses Teaching a Skill",
+            "expression": "COUNTROWS(FILTER(VALUES(stg_course[course_key]), [Skill Course Count] > 0))"
+          },
+          {
+            "name": "Courses Teaching Nothing",
+            "expression": "[Courses] - [Courses Teaching a Skill]"
+          },
+          {
+            "name": "Courses Updated Recently",
+            "expression": "CALCULATE(COUNTROWS(stg_course), stg_course[last_modified] >= TODAY() - 365)"
+          },
+          {
+            "name": "Gap Index",
+            "expression": "DIVIDE([Demand Share], MAX([Supply Share], [Gap Floor]))"
+          },
+          {
+            "name": "Gap Quadrant",
+            "expression": "SWITCH(TRUE(), [Demand Share] >= 0.05 && [Supply Share] < 0.01, \"High demand, low supply\", [Demand Share] >= 0.05, \"High demand, well supplied\", [Supply Share] >= 0.05, \"Low demand, oversupplied\", \"Low demand, low supply\")"
+          },
+          {
+            "name": "High Demand Low Supply",
+            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Demand Share] >= 0.05 && [Supply Share] < 0.01))"
+          },
+          {
+            "name": "Uncovered Skills",
+            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Skill Course Count] = 0))"
+          },
+          {
+            "name": "Top Uncovered Skill",
+            "expression": "CONCATENATEX(TOPN(1, FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Skill Course Count] = 0), [Skill Job Count], DESC), dim_skill[skill], \", \")"
+          },
+          {
+            "name": "Over-Represented Skills",
+            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Supply Share] > [Demand Share]))"
+          },
+          {
+            "name": "Gap Signal",
+            "expression": "SWITCH(TRUE(), [Skill Course Count] = 0, \"No mentions\", [Gap Index] > 15, \"High\", [Gap Index] > 8, \"Medium\", \"Low\")"
+          },
+          {
+            "name": "Gap Signal Colour",
+            "expression": "SWITCH([Gap Signal], \"High\", \"#E6EFFD\", \"Medium\", \"#FFF4DC\", \"Low\", \"#EDF2FA\", \"#FFFFFF\")"
+          },
+          {
+            "name": "Over-Represented Flag",
+            "expression": "IF([Supply Share] > [Demand Share], 1, 0)"
+          },
+          {
+            "name": "Uncovered Demand Share",
+            "expression": "SUMX(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Skill Course Count] = 0), [Demand Share])"
+          },
+          {
+            "name": "Oversupplied Skills",
+            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Supply Share] >= 0.05 && [Demand Share] < 0.05))"
+          },
+          {
+            "name": "Thin Coverage Skills",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(mart_family_skill_gap), mart_family_skill_gap[thin_coverage] = 1), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Thin Coverage %",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Thin Coverage Skills], COUNTROWS(mart_family_skill_gap)), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Taught But Not Asked",
+            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Course Count] > 0 && [Skill Job Count] = 0))"
+          },
+          {
+            "name": "Median Gap Index",
+            "expression": "MEDIANX(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30), [Gap Index])"
+          },
+          {
+            "name": "Priority Score",
+            "expression": "[Demand Share] * [Gap Index]"
+          },
+          {
+            "name": "Path Steps",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_family_path), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Path Coverage %",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_family_path[role_family]), DIVIDE(MAX(fact_family_path[covered_after]), MAX(fact_family_path[required]))), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Path Hours",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_family_path[hours]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Path Missing Skills",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_family_path[role_family]), MAX(fact_family_path[required]) - MAX(fact_family_path[covered_after])), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Families With a Path",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_family_path[role_family]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Average Coverage",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(AVERAGEX(VALUES(fact_family_path[role_family]), [Path Coverage %]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Average Path Hours",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(AVERAGEX(VALUES(fact_family_path[role_family]), [Path Hours]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Best Covered Family",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(fact_family_path[role_family]), [Path Coverage %], DESC), fact_family_path[role_family], \", \"), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Coverage Rank",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(RANKX(ALL(fact_family_path[role_family]), [Path Coverage %], , DESC, DENSE), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Hours per Step",
+            "expression": "DIVIDE([Path Hours], [Path Steps])"
+          },
+          {
+            "name": "Gates Passed Text",
+            "expression": "\"Quality gates passed (\" & [Gates Passed] & \"/\" & [Gates Run] & \")\""
+          },
+          {
+            "name": "Run Label",
+            "expression": "\"RUN · \" & UPPER(FORMAT([Last Run Date], \"DD MMM YYYY\"))"
+          },
+          {
+            "name": "Gate Pass Rate",
+            "expression": "DIVIDE([Gates Passed], [Gates Run])"
+          },
+          {
+            "name": "Gates Passed",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[passed] = 1), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Gates Run",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(gate_results), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Sources Reporting",
+            "expression": "COUNTROWS(pipeline_run)"
+          },
+          {
+            "name": "Sources In Error",
+            "expression": "COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], \"error\")))"
+          },
+          {
+            "name": "Sources Partial",
+            "expression": "COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], \"partial\")))"
+          },
+          {
+            "name": "Records Clean",
+            "expression": "SUM(pipeline_run[records_clean])"
+          },
+          {
+            "name": "Records Raw",
+            "expression": "SUM(pipeline_run[records_raw])"
+          },
+          {
+            "name": "Raw to Clean",
+            "expression": "DIVIDE([Records Clean], [Records Raw])"
+          },
+          {
+            "name": "Days Since Last Pull",
+            "expression": "DATEDIFF(MAX(pipeline_run[run_date]), TODAY(), DAY)"
+          },
+          {
+            "name": "Freshness Flag",
+            "expression": "SWITCH(TRUE(), [Days Since Last Pull] > 3, \"Stale\", [Days Since Last Pull] > 1, \"Check\", \"Fresh\")"
+          },
+          {
+            "name": "Runs Recorded",
+            "expression": "CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] = \"full\")"
+          },
+          {
+            "name": "Runs Not Comparable",
+            "expression": "CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] <> \"full\")"
+          },
+          {
+            "name": "Skill Share Change",
+            "expression": "VAR Today = CALCULATE(AVERAGE(skill_daily[demand_share]), skill_daily[run_quality] = \"full\") VAR Before = CALCULATE(AVERAGE(skill_daily[demand_share]), DATEADD('Date'[Date], -1, DAY), skill_daily[run_quality] = \"full\") RETURN IF(NOT ISBLANK(Today) && NOT ISBLANK(Before), Today - Before)"
+          },
+          {
+            "name": "Job Mix Scope",
+            "expression": "IF(ISCROSSFILTERED(dim_role_family) || ISCROSSFILTERED(dim_country) || ISCROSSFILTERED(dim_source), \"Job mix is market-wide: it has no source, country or family column, so those slicers do not apply\", BLANK())"
+          },
+          {
+            "name": "Coverage Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_coverage[jobs]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Placed Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[country_method] <> \"unresolved\"), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Unplaced Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[country_method] = \"unresolved\"), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Several Countries Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[unresolved_reason] = \"multiple_countries\"), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Not Placeable Jobs",
+            "expression": "[Unplaced Jobs] - [Several Countries Jobs]"
+          },
+          {
+            "name": "Several Countries Share",
+            "expression": "DIVIDE([Several Countries Jobs], [Market Jobs])"
+          },
+          {
+            "name": "Not Placeable Share",
+            "expression": "DIVIDE([Not Placeable Jobs], [Market Jobs])"
+          },
+          {
+            "name": "Unrecognised Location Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[unresolved_reason] = \"unrecognised\"), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Placed Share",
+            "expression": "DIVIDE([Placed Jobs], [Market Jobs])"
+          },
+          {
+            "name": "Unplaced Share",
+            "expression": "DIVIDE([Unplaced Jobs], [Market Jobs])"
+          },
+          {
+            "name": "Countries Placed",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(mart_country_summary), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Country Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_summary[jobs]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Country Share of Placed Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Country Jobs], CALCULATE([Country Jobs], ALL(mart_country_summary))), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Country Share of All Jobs",
+            "expression": "DIVIDE([Country Jobs], [Market Jobs])"
+          },
+          {
+            "name": "Named Country Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_summary[named_jobs]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Place Country Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_summary[place_jobs]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Named Country Share",
+            "expression": "DIVIDE([Named Country Jobs], [Country Jobs])"
+          },
+          {
+            "name": "Top Country",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_country_summary[country]), [Country Jobs], DESC), mart_country_summary[country], \", \"), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Top Country Share",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(MAXX(VALUES(mart_country_summary[country]), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary))), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Top Five Countries Share",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(SUMX(TOPN(5, VALUES(mart_country_summary[country]), [Country Jobs], DESC), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary))), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Single Country Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[single_jobs]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Listed Country Mentions",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[listed_country_mentions]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Countries Reached",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_country_mentions] > 0)), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Countries Listed Only",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] = 0 && mart_country_reach[listed_country_mentions] > 0)), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Listed to Single Ratio",
+            "expression": "DIVIDE([Listed Country Mentions], [Single Country Jobs])"
+          },
+          {
+            "name": "Country Skill Threshold",
+            "expression": "30"
+          },
+          {
+            "name": "Country Skill Coverage",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(ISCROSSFILTERED(dim_country), IF(COUNTROWS(mart_country_skill_gap) > 0, \"Inside: \" & [Country Skill Threshold] & \" or more placed postings, skill comparison available\", \"Below the \" & [Country Skill Threshold] & \" posting threshold: no skill comparison for this selection\")), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Countries Ranked",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(mart_country_skill_gap[country]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Country Skill Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_country_skill_gap[skill_id]), SUM(mart_country_skill_gap[jobs])), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Country Skill Demand",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Country Skill Jobs], MAX(mart_country_skill_gap[country_jobs])), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Country Gap Index",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_country_skill_gap[skill_id]) && HASONEVALUE(mart_country_skill_gap[country_iso2]), MAX(mart_country_skill_gap[gap_index])), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Country Priority Score",
+            "expression": "[Country Skill Demand] * [Country Gap Index]"
+          },
+          {
+            "name": "Country Top Gap Skill",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_country_skill_gap[skill]), [Country Priority Score], DESC), mart_country_skill_gap[skill], \", \"), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Country Thin Skills",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(mart_country_skill_gap), mart_country_skill_gap[thin_coverage] = 1), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Board Jobs Remote",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[source_kind] = \"remote_board\"), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Board Jobs Company",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[source_kind] = \"company_board\"), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Work Mode Stated Share",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] <> \"unknown\"), SUM(mart_job_mix[jobs])), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Remote Share of Stated",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] = \"remote\"), CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] <> \"unknown\")), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Employment Stated Share",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] <> \"unknown\"), SUM(mart_job_mix[jobs])), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Full Time Share of Stated",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] = \"full_time\"), CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] <> \"unknown\")), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Source Region Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_source_region[jobs]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Source Region Share",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Source Region Jobs], CALCULATE([Source Region Jobs], ALL(mart_source_region[region_group]))), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Source Family Jobs",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_source_family[jobs]), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Source Family Share",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Source Family Jobs], CALCULATE([Source Family Jobs], ALL(mart_source_family[role_family]))), 'Date'[Date] = _asof)"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "dim_skill_mart_skill_gap_skill_id",
+        "fromTable": "mart_skill_gap",
+        "fromColumn": "skill_id",
+        "toTable": "dim_skill",
+        "toColumn": "skill_id",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_skill_fact_course_skill_skill_id",
+        "fromTable": "fact_course_skill",
+        "fromColumn": "skill_id",
+        "toTable": "dim_skill",
+        "toColumn": "skill_id",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_course_fact_course_skill_course_key",
+        "fromTable": "fact_course_skill",
+        "fromColumn": "course_key",
+        "toTable": "dim_course",
+        "toColumn": "course_key",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_skill_mart_family_skill_gap_skill_id",
+        "fromTable": "mart_family_skill_gap",
+        "fromColumn": "skill_id",
+        "toTable": "dim_skill",
+        "toColumn": "skill_id",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_skill_mart_country_skill_gap_skill_id",
+        "fromTable": "mart_country_skill_gap",
+        "fromColumn": "skill_id",
+        "toTable": "dim_skill",
+        "toColumn": "skill_id",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_role_family_mart_family_skill_gap_role_family",
+        "fromTable": "mart_family_skill_gap",
+        "fromColumn": "role_family",
+        "toTable": "dim_role_family",
+        "toColumn": "role_family",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_role_family_mart_family_summary_role_family",
+        "fromTable": "mart_family_summary",
+        "fromColumn": "role_family",
+        "toTable": "dim_role_family",
+        "toColumn": "role_family",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_role_family_mart_source_family_role_family",
+        "fromTable": "mart_source_family",
+        "fromColumn": "role_family",
+        "toTable": "dim_role_family",
+        "toColumn": "role_family",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_role_family_fact_family_path_role_family",
+        "fromTable": "fact_family_path",
+        "fromColumn": "role_family",
+        "toTable": "dim_role_family",
+        "toColumn": "role_family",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_course_fact_family_path_course_key",
+        "fromTable": "fact_family_path",
+        "fromColumn": "course_key",
+        "toTable": "dim_course",
+        "toColumn": "course_key",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_catalog_stg_course_source",
+        "fromTable": "stg_course",
+        "fromColumn": "source",
+        "toTable": "dim_catalog",
+        "toColumn": "source",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_source_mart_source_family_source",
+        "fromTable": "mart_source_family",
+        "fromColumn": "source",
+        "toTable": "dim_source",
+        "toColumn": "source",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_source_mart_source_region_source",
+        "fromTable": "mart_source_region",
+        "fromColumn": "source",
+        "toTable": "dim_source",
+        "toColumn": "source",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_source_mart_country_coverage_source",
+        "fromTable": "mart_country_coverage",
+        "fromColumn": "source",
+        "toTable": "dim_source",
+        "toColumn": "source",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_source_gate_results_source",
+        "fromTable": "gate_results",
+        "fromColumn": "source",
+        "toTable": "dim_source",
+        "toColumn": "source",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_country_region_dim_country_region_group",
+        "fromTable": "dim_country",
+        "fromColumn": "region_group",
+        "toTable": "dim_country_region",
+        "toColumn": "region_group",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_source_region_mart_source_region_region_group",
+        "fromTable": "mart_source_region",
+        "fromColumn": "region_group",
+        "toTable": "dim_source_region",
+        "toColumn": "region_group",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_country_mart_country_summary_country_iso2",
+        "fromTable": "mart_country_summary",
+        "fromColumn": "country_iso2",
+        "toTable": "dim_country",
+        "toColumn": "country_iso2",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_country_mart_country_reach_country_iso2",
+        "fromTable": "mart_country_reach",
+        "fromColumn": "country_iso2",
+        "toTable": "dim_country",
+        "toColumn": "country_iso2",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_country_mart_country_skill_gap_country_iso2",
+        "fromTable": "mart_country_skill_gap",
+        "fromColumn": "country_iso2",
+        "toTable": "dim_country",
+        "toColumn": "country_iso2",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_employment_type_mart_job_mix_employment_type_std",
+        "fromTable": "mart_job_mix",
+        "fromColumn": "employment_type_std",
+        "toTable": "dim_employment_type",
+        "toColumn": "employment_type_std",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_work_mode_mart_job_mix_work_mode",
+        "fromTable": "mart_job_mix",
+        "fromColumn": "work_mode",
+        "toTable": "dim_work_mode",
+        "toColumn": "work_mode",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_skill_skill_daily_skill_id",
+        "fromTable": "skill_daily",
+        "fromColumn": "skill_id",
+        "toTable": "dim_skill",
+        "toColumn": "skill_id",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_source_mart_source_family_skill_source",
+        "fromTable": "mart_source_family_skill",
+        "fromColumn": "source",
+        "toTable": "dim_source",
+        "toColumn": "source",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_role_family_mart_source_family_skill_role_family",
+        "fromTable": "mart_source_family_skill",
+        "fromColumn": "role_family",
+        "toTable": "dim_role_family",
+        "toColumn": "role_family",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_skill_mart_source_family_skill_skill_id",
+        "fromTable": "mart_source_family_skill",
+        "fromColumn": "skill_id",
+        "toTable": "dim_skill",
+        "toColumn": "skill_id",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_source_mart_source_country_source",
+        "fromTable": "mart_source_country",
+        "fromColumn": "source",
+        "toTable": "dim_source",
+        "toColumn": "source",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_country_mart_source_country_country_iso2",
+        "fromTable": "mart_source_country",
+        "fromColumn": "country_iso2",
+        "toTable": "dim_country",
+        "toColumn": "country_iso2",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_skill_daily_run_date",
+        "fromTable": "skill_daily",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_skill_gap_run_date",
+        "fromTable": "mart_skill_gap",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_family_summary_run_date",
+        "fromTable": "mart_family_summary",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_family_skill_gap_run_date",
+        "fromTable": "mart_family_skill_gap",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_country_summary_run_date",
+        "fromTable": "mart_country_summary",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_country_skill_gap_run_date",
+        "fromTable": "mart_country_skill_gap",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_country_coverage_run_date",
+        "fromTable": "mart_country_coverage",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_country_reach_run_date",
+        "fromTable": "mart_country_reach",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_source_family_run_date",
+        "fromTable": "mart_source_family",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_source_region_run_date",
+        "fromTable": "mart_source_region",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_source_country_run_date",
+        "fromTable": "mart_source_country",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_job_mix_run_date",
+        "fromTable": "mart_job_mix",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_fact_family_path_run_date",
+        "fromTable": "fact_family_path",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_fact_course_skill_run_date",
+        "fromTable": "fact_course_skill",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_gate_results_run_date",
+        "fromTable": "gate_results",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      }
+    ]
+  }
+}
