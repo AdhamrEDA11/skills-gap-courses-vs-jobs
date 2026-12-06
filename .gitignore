@@ -7,3 +7,5 @@ data/exports/fact_job_skill.csv
 __pycache__/
 .ipynb_checkpoints/
 data/exports/fact_daily_snapshot.csv
+# the job store: posting-level rows, kept on this machine and in the private database, never committed
+data/job_store/

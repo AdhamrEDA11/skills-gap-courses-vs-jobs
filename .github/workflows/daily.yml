@@ -60,6 +60,14 @@ jobs:
         env:
           FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '' }}
         run: python pipeline/run.py 1 6
+      - name: Job store (Neon), append the day's postings, skipped when the secret is absent
+        if: steps.pipeline.outputs.skipped != 'true'
+        continue-on-error: true
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          python pipeline/job_snapshot.py
+          python pipeline/job_store_load.py
       - name: Document PDFs (from the markdown, needs pango for weasyprint), before the tests that check them
         id: docs
         if: steps.pipeline.outputs.skipped != 'true'

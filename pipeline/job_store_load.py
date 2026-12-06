@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Append the day's postings to the private Postgres job store.
+
+Reads `data/job_store/raw/<run_date>.parquet` (job_key plus the 20 tracked columns, written by `pipeline/job_snapshot.py`
+before its replay), and writes change rows into `job_store.job_change`, refreshes `job_store.job_current` and records the
+load in `job_store.job_load_run`. One transaction: a failure leaves the store exactly as it was.
+
+Why the raw day file and not the writer's `job_change.parquet`: the runner starts with an empty `data/job_store`, so the
+writer replays one day and labels every posting new. That file holds all ~22k rows with valid_from = today, and loading it
+would insert a fresh version of postings whose hash has not changed, turning the change log into a daily snapshot without
+raising anything. The hash is imported from the writer (HASH, TRACK, COLS) so the two cannot drift.
+
+Nothing here prints a posting row: the log of a public repository is public.
+
+    python pipeline/job_store_load.py                    # load RUN_DATE (or today, UTC)
+    python pipeline/job_store_load.py --run 2026-12-06   # load a named day
+    python pipeline/job_store_load.py --report           # what the store holds, no writes
+    python pipeline/job_store_load.py --force            # load a day the ledger already has
+
+The connection string comes from NEON_DATABASE_URL only. With no secret the loader prints one line and exits 0, so the
+daily refresh stays green before Adham adds it.
+
+Exit codes: 0 loaded, skipped (no secret), already loaded or reported; 1 failed; 2 nothing to read; 4 refused.
+"""
+import argparse, datetime, os, sys, tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from job_snapshot import HASH, TRACK, COLS, STORE, run_date   # the writer's column list and hash, not a second copy
+
+COLS_SQL = ', '.join(TRACK)
+# posted_at is a date in the store: the export writes YYYY-MM-DD (pipeline/export_types.py date_std).
+STAGE_COLS = ', '.join(f'try_cast({c} as date) as {c}' if c == 'posted_at' else c for c in TRACK)
+
+
+def secret():
+    return os.environ.get('NEON_DATABASE_URL', '').strip()
+
+
+def stage(conn, duck, src, run):
+    """Add the writer's hash to the day's rows and COPY them into a temp table shaped like job_change."""
+    have = {r[0] for r in duck.execute(f"describe select * from read_parquet('{src}')").fetchall()}
+    missing = [c for c in ['job_key'] + TRACK if c not in have]
+    if missing:
+        print(f'refusing: {src.name} is missing {", ".join(missing)}'); return 4
+    bad = duck.execute(f"select count(*) from read_parquet('{src}') where "
+                       f"nullif(trim(cast(posted_at as varchar)), '') is not null "
+                       f"and try_cast(cast(posted_at as varchar) as date) is null").fetchone()[0]
+    if bad:
+        print(f'refusing: {bad:,} row(s) in {src.name} have a posted_at that is not a date; the export form changed'); return 4
+    tsv = Path(tempfile.mkdtemp()) / f'{run}.tsv'
+    duck.execute(f"copy (with d as (select job_key, {STAGE_COLS} from read_parquet('{src}')) "
+                 f"select job_key, {HASH} as h, {COLS} from d order by job_key) "
+                 f"to '{tsv}' (format csv, delimiter '\\t', header false)")
+    conn.execute(f"create temp table stg as select job_key, h, {COLS_SQL} from job_store.job_change limit 0")
+    with tsv.open() as f, conn.cursor() as cur:
+        with cur.copy("copy stg from stdin with (format csv, delimiter E'\\t', null '')") as cp:
+            while chunk := f.read(1 << 16):
+                cp.write(chunk)
+    tsv.unlink()
+    return 0
+
+
+def counts(conn):
+    return conn.execute("""
+        select (select count(*) from stg),
+               (select count(*) from stg s where not exists
+                    (select 1 from job_store.job_change c where c.job_key = s.job_key)),
+               (select count(*) from stg s where exists
+                    (select 1 from job_store.job_change c where c.job_key = s.job_key)
+                 and not exists (select 1 from job_store.job_change c
+                    where c.job_key = s.job_key and c.h = s.h and c.valid_to is null)),
+               (select count(*) from job_store.job_change c where c.valid_to is null
+                 and not exists (select 1 from stg s where s.job_key = c.job_key))
+    """).fetchone()
+
+
+def load(conn, duck, src, run, force):
+    rc = stage(conn, duck, src, run)
+    if rc:
+        return rc
+    prev = conn.execute("select max(run_date) from job_store.job_load_run").fetchone()[0]
+    done = conn.execute("select rows, new_rows, changed_rows, gone_rows from job_store.job_load_run "
+                        "where run_date = %s", (run,)).fetchone()
+    if done and not force:
+        print(f'{run} is already loaded (rows {done[0]:,}, new {done[1]:,}, changed {done[2]:,}, gone {done[3]:,}); '
+              f'nothing to do, pass --force to load it again')
+        return 0
+    if prev is not None and run < prev:
+        print(f'refusing: {run} is earlier than the last loaded day {prev}; replay the days from {run} forward instead')
+        return 4
+    open_now = conn.execute("select count(*) from job_store.job_change where valid_to is null").fetchone()[0]
+    if prev is None and open_now:
+        print(f'refusing: {open_now:,} open version(s) in the store but no loaded day to close them at')
+        return 4
+    rows, new, changed, gone = counts(conn)
+    if gone or changed:
+        # close first: a changed posting's old version must be closed before the new one opens, or the unique index on
+        # (job_key) where valid_to is null refuses the insert instead of allowing a second open row
+        conn.execute("update job_store.job_change c set valid_to = %s where c.valid_to is null "
+                     "and not exists (select 1 from stg s where s.job_key = c.job_key and s.h = c.h)", (prev,))
+    conn.execute(f"insert into job_store.job_change (job_key, valid_from, valid_to, h, {COLS_SQL}) "
+                 f"select job_key, %s, null, h, {COLS_SQL} from stg s "
+                 f"where not exists (select 1 from job_store.job_change c "
+                 f"where c.job_key = s.job_key and c.h = s.h and c.valid_to is null)", (run,))
+    # current is derived from the change log, so the two tables cannot disagree
+    conn.execute("delete from job_store.job_current")
+    conn.execute(f"insert into job_store.job_current (job_key, valid_from, h, first_seen_run, last_seen_run, {COLS_SQL}) "
+                 f"select job_key, valid_from, h, first_seen_run, %s, {COLS_SQL} from ("
+                 f"select c.*, min(valid_from) over (partition by job_key) as first_seen_run "
+                 f"from job_store.job_change c where c.valid_to is null) x", (run,))
+    conn.execute("insert into job_store.job_load_run (run_date, rows, new_rows, changed_rows, gone_rows) "
+                 "values (%s,%s,%s,%s,%s) on conflict (run_date) do update set rows = excluded.rows, "
+                 "new_rows = excluded.new_rows, changed_rows = excluded.changed_rows, "
+                 "gone_rows = excluded.gone_rows, loaded_at = now()", (run, rows, new, changed, gone))
+    total, live = conn.execute("select (select count(*) from job_store.job_change), "
+                               "(select count(*) from job_store.job_current)").fetchone()
+    print(f'{run}: {rows:,} postings -> new {new:,}, changed {changed:,}, unchanged {rows - new - changed:,}, '
+          f'gone {gone:,}; change log {total:,} versions, {live:,} open')
+    return 0
+
+
+def report(conn):
+    days, rows, live = conn.execute("select (select count(*) from job_store.job_load_run), "
+                                    "(select count(*) from job_store.job_change), "
+                                    "(select count(*) from job_store.job_current)").fetchone()
+    first, last = conn.execute("select min(run_date), max(run_date) from job_store.job_load_run").fetchone()
+    print(f'{days} day(s) loaded, {first} to {last}: {rows:,} change rows, {live:,} open postings')
+    for d, r, n, c, g, at in conn.execute("select run_date, rows, new_rows, changed_rows, gone_rows, loaded_at "
+                                          "from job_store.job_load_run order by run_date desc limit 10").fetchall():
+        print(f'  {d}: {r:,} postings -> new {n:,}, changed {c:,}, gone {g:,}  (loaded {at:%Y-%m-%d %H:%M} UTC)')
+    return 0
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument('--run', default=run_date())
+    a.add_argument('--report', action='store_true')
+    a.add_argument('--force', action='store_true')
+    o = a.parse_args()
+    try:
+        run = datetime.date.fromisoformat(o.run)
+    except ValueError:
+        print(f'refusing: --run {o.run} is not a date (YYYY-MM-DD)')
+        return 4
+    url = secret()
+    if not url:
+        print('NEON_DATABASE_URL is not set: skipping the job store load')
+        return 0
+    import duckdb, psycopg
+    try:
+        conn = psycopg.connect(url, connect_timeout=30, application_name='skills-gap-job-store')
+    except psycopg.Error as e:
+        print(f'cannot reach the job store: {type(e).__name__}: {e}'.strip())
+        return 1
+    try:
+        with conn.transaction():
+            conn.execute("set local statement_timeout = '600s'")
+            if o.report:
+                return report(conn)
+            src = Path(STORE) / 'raw' / f'{run.isoformat()}.parquet'
+            if not src.exists():
+                print(f'nothing to read: {src} does not exist (a pipeline run writes it)')
+                return 2
+            return load(conn, duckdb.connect(), src, run, o.force)
+    except Exception as e:
+        print(f'job store load failed: {type(e).__name__}: {e}'.strip())
+        return 1
+    finally:
+        conn.close()
+
+
+if __name__ == '__main__':
+    sys.exit(main())
