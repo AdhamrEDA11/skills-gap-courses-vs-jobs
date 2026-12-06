@@ -346,6 +346,43 @@ def test_github_403_without_the_rate_limit_header_is_not_called_a_rate_limit():
     assert 'not a rate limit' in note, note
 
 
+
+# ---- a board is read to its end; a pull that hits the page bound fails instead of passing as whole ----
+def test_arbeitnow_reads_the_board_to_its_end():
+    page = lambda k: ('200', {'data': [{'slug': 'j%d' % i} for i in range(k)]})
+    fake = Fake({'https://www.arbeitnow.com/api/job-board-api*': [page(3), page(3), ('200', {'data': []})]})
+    ns, _ = fresh(fake, extra=('def arb(',))
+    ns['run']('arbeitnow', ns['arb'])
+    st, req, rec, note = status_of(ns, 'arbeitnow')
+    assert st == 'ok', st
+    assert req == 3 and rec == 6, (req, rec)          # the empty page is a request, not a row
+    assert 'paged to the end of the board' in note, note
+
+
+def test_a_pull_that_hits_the_page_bound_fails():
+    fake = Fake({'https://www.arbeitnow.com/api/job-board-api*': [('200', {'data': [{'slug': 'j'}]})] * 10})
+    ns, _ = fresh(fake, extra=('def arb(',))
+    ns['PAGE_CAP'] = 3
+    ns['run']('arbeitnow', ns['arb'])
+    st, req, rec, note = status_of(ns, 'arbeitnow')
+    assert st == 'error:capped', st                   # a short sample never passes as a whole one
+    assert req == 3, req                              # the pages it did save are counted, not hidden
+    assert 'Capped' in note and 'still more pages after 3' in note, note
+    assert ns['db'].execute('select count(*) from raw where source=?', ('arbeitnow',)).fetchone()[0] == 3
+
+
+def test_jobicy_follows_the_cursor_to_the_end():
+    def page(cur, more):
+        return ('200', {'jobs': [{'id': i} for i in range(50)], 'hasMore': more, 'nextCursor': cur})
+    fake = Fake({'https://jobicy.com/api/v2/remote-jobs*': [page('c2', True), page('c3', True), page(None, False)]})
+    ns, _ = fresh(fake, extra=('def jobi(',))
+    ns['run']('jobicy', ns['jobi'])
+    st, req, rec, note = status_of(ns, 'jobicy')
+    assert st == 'ok', st
+    assert req == 3 and rec == 150, (req, rec)        # 10 pages of 50 was the cap this replaces
+    assert 'cursor paged to the end' in note, note
+
+
 if __name__ == '__main__':
     try:
         for k, v in list(globals().items()):

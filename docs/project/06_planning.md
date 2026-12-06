@@ -73,7 +73,7 @@ Likelihood and impact are judged for the project as it runs today, and each risk
 | ID | Risk | Likelihood | Impact | Mitigation | Where handled |
 |---|---|---|---|---|---|
 | R1 | A source changes its API or refuses automated access | High over time | A source silently disappears from the totals | Every run records status and request count per source; gate G1 fails a source with zero rows; blocked sources are recorded, not worked around | `pipeline_run`, gate G1, `03_source_register.md` |
-| R2 | Rate limiting or a ban from collecting too fast | Medium | Partial collection, or a lost source | 1.5 to 2 s delay, capped pages, named user agent, stop on 403, capped retry with backoff on 429 before the pull stops | `01_collect.ipynb` |
+| R2 | Rate limiting or a ban from collecting too fast | Medium | Partial collection, or a lost source | 1.5 to 2 s delay, paging to the end of each board with a bound that fails the run, named user agent, stop on 403, capped retry with backoff on 429 before the pull stops | `01_collect.ipynb` |
 | R3 | The skill dictionary misses vocabulary the market uses | High | Demand understated for skills with no alias | Mined candidates reviewed and added; unmatched text is visible in the hit-rate check | `reference/mined_skill_review.csv`, gate G6 |
 | R4 | Lexical matching creates false positives | Medium | Inflated demand for short names | Word-boundary patterns, case sensitivity where needed, four pinned negative tests | `test_skill_matching` |
 | R5 | Family classification drifts as titles change | Medium | Shares shift between families | Rules with source labels first; the unclassified share is published and gated below a threshold | `role_families.csv`, gate G7 |
