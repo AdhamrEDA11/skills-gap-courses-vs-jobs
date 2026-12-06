@@ -141,12 +141,14 @@ def df(w, sql, params=()):
     return pd.DataFrame.from_records(r.rows, columns=[d[0] for d in r.description])
 
 
-def wait(timeout=180):
-    """Block until the server accepts a login; exit code 1 on timeout."""
+def wait(timeout=180, attempt=5):
+    """Block until the server accepts a login; exit code 1 on timeout. Each attempt is bounded by `attempt` seconds: a
+    TCP handshake that never completes used to block a single pyodbc.connect for tens of minutes, so the 180-second budget
+    bounded the gaps between attempts and not the attempts themselves (a run on 6 Dec sat here for 29 minutes)."""
     end, last = time.time() + timeout, None
     while time.time() < end:
         try:
-            c = pyodbc.connect(_conn_str('master'), autocommit=True)
+            c = pyodbc.connect(_conn_str('master'), autocommit=True, timeout=attempt)
             v = c.cursor().execute('select @@version').fetchone()[0].splitlines()[0]
             c.close()
             print('SQL Server ready:', v, flush=True)

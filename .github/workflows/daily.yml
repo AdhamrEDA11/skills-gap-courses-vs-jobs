@@ -54,6 +54,7 @@ jobs:
           fi
           ls /opt/microsoft/msodbcsql18/lib64 | head -2
       - name: Wait until SQL Server accepts logins
+        timeout-minutes: 5   # the wait gives up in 3; a hung login attempt must fail the job, not burn the slot
         run: python pipeline/wh.py wait
       - name: Run notebooks 01 to 06 (collect, clean, skills, gates, marts, site); skips only when today is refreshed and the site shows it
         id: pipeline
