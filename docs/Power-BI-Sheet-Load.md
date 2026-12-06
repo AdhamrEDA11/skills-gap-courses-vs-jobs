@@ -10,7 +10,7 @@ Power BI reads each tab with the Web connector. One function (`fnGet`) holds the
 
 ## Steps
 
-**1.** Power BI Desktop, blank report. Open `dashboard/powerbi-github-load.txt` in a text editor.
+**1.** Power BI Desktop, blank report. Open `dashboard/powerbi-sheet-load.txt` in a text editor.
 
 **2.** Home > **Get data** > **Blank query**. In the editor: View > **Advanced Editor**, select all, delete, paste BLOCK 0 (`fnGet`), Done. Rename the query `fnGet`.
 

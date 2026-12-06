@@ -55,7 +55,7 @@ If the Web connector will not authenticate, open the same URL in the browser, wh
 
 ## Steps
 
-**1.** Put the 28 CSV files in one folder (or load the same tables straight from the private Google Sheet, tab by tab, with the links above, or use `Power-BI-GitHub-Load.md`). Power BI stores the path, so do not move the folder later.
+**1.** Put the 28 CSV files in one folder (or load the same tables straight from the private Google Sheet, tab by tab, with the links above, or use `Power-BI-Sheet-Load.md`). Power BI stores the path, so do not move the folder later.
 
 **2.** Power BI Desktop, blank report, Home > **Get data** > **Text/CSV** > pick a file > **Transform Data** (not Load). Keep File Origin 65001 UTF-8, Delimiter Comma, Data Type Detection **Based on entire dataset**.
 
