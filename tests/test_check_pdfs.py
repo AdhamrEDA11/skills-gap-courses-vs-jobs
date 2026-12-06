@@ -1,9 +1,11 @@
 """The PDF freshness check must catch a PDF that no longer matches its markdown. Run: python tests/test_check_pdfs.py"""
-import sys,tempfile,zlib
+import json,os,sys,tempfile,zlib
+from datetime import date
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'pipeline'))
 import check_pdfs as C
+import build_docs as B
 
 MD='# A document\n> What it is for.\n\nBody line one.\n'
 
@@ -54,6 +56,92 @@ def test_fill_rows_counts_the_export():
 def test_every_committed_pdf_matches_its_markdown():
     bad=C.check()
     assert not bad,bad
+
+
+
+AGG='Skills-Gap-Project-Docs.pdf'
+
+def aggregate_fixture(d,built_on,record_kw,pdf_kw=None,hashes=()):
+    """A fake aggregate PDF carrying pdf_kw, plus the record that says which keyword it carries and when it was built."""
+    pdf=Path(d)/AGG
+    def text(kw):return f'bundle {kw} {" ".join(hashes)} style:deadbeefcafe'.replace('  ',' ')
+    write_pdf(pdf,text(pdf_kw if pdf_kw is not None else record_kw))
+    rec=Path(d)/'aggregates.json'
+    rec.write_text(json.dumps({AGG:{'built_on':built_on,'keyword':text(record_kw)}}))
+    return AGG,pdf,rec
+
+def with_record(rec,fn):
+    """Run fn with the aggregate record pointed at a temp file, then put the real one back."""
+    old=B.AGGREGATE_RECORD;B.AGGREGATE_RECORD=rec
+    try:return fn()
+    finally:B.AGGREGATE_RECORD=old
+
+
+def test_a_weekday_run_accepts_the_copy_built_on_the_last_monday():
+    """Monday 7 December built the aggregate. On Sunday the 13th a page has changed: the check must accept the Monday
+    copy (it is weekly, not stale) and the builder must not rebuild it."""
+    d=tempfile.mkdtemp();name,pdf,rec=aggregate_fixture(d,'2026-12-07','aaaaaa')
+    sunday=date(2026,12,13)
+    def run():
+        assert B.aggregate_plan(name,pdf,'bundle bbbbbb style:deadbeefcafe',today=sunday)[0]=='keep'
+        assert C.aggregate_problem(name,pdf,sunday) is None
+    with_record(rec,run)
+
+
+def test_a_monday_does_not_accept_an_aggregate_built_before_it():
+    """On the build day the aggregate must carry every current document hash, so a copy from before it fails, and the
+    builder must rebuild it. The same fixture built today, with every hash inside it, passes."""
+    d=tempfile.mkdtemp();monday=date(2026,12,14)
+    hashes=[C.doc_hash(B.DOCS_DIR/m) for m in C.BUNDLES[AGG]]
+    name,pdf,rec=aggregate_fixture(d,'2026-12-12','aaaaaa',hashes=hashes[:-1])
+    def stale():
+        assert C.aggregate_problem(name,pdf,monday),'a stale aggregate passed on a Monday'
+        assert B.aggregate_plan(name,pdf,'bundle bbbbbb style:deadbeefcafe',today=monday)[0]=='build'
+    with_record(rec,stale)
+    d2=tempfile.mkdtemp();name,pdf,rec=aggregate_fixture(d2,'2026-12-14','aaaaaa',hashes=hashes)
+    def fresh():
+        assert C.aggregate_problem(name,pdf,monday) is None
+    with_record(rec,fresh)
+
+
+def test_a_missed_week_builds_on_the_next_run():
+    """If the Monday run never happened, the next run rebuilds rather than leaving the aggregate a week behind."""
+    d=tempfile.mkdtemp();name,pdf,rec=aggregate_fixture(d,'2026-12-06','aaaaaa')
+    def run():
+        action,why=B.aggregate_plan(name,pdf,'bundle bbbbbb style:deadbeefcafe',today=date(2026,12,14))
+        assert action=='build' and '8 days ago' in why,why
+    with_record(rec,run)
+
+
+def test_a_record_that_does_not_describe_the_pdf_is_not_trusted():
+    """The record cannot vouch for a PDF it does not describe: the keyword it names has to be inside the file."""
+    d=tempfile.mkdtemp();name,pdf,rec=aggregate_fixture(d,'2026-12-13','aaaaaa',pdf_kw='cccccc')
+    def run():
+        assert B.aggregate_plan(name,pdf,'bundle aaaaaa style:deadbeefcafe',today=date(2026,12,13))[0]=='build'
+        assert C.aggregate_problem(name,pdf,date(2026,12,13))
+    with_record(rec,run)
+
+
+def test_a_current_aggregate_is_not_rebuilt_on_a_monday():
+    """A Monday with no document change must not spend 6.4 MB: the record's date moves, the PDF stays."""
+    d=tempfile.mkdtemp();monday=date(2026,12,7)
+    hashes=[C.doc_hash(B.DOCS_DIR/m) for m in C.BUNDLES[AGG]]
+    name,pdf,rec=aggregate_fixture(d,'2026-12-07','aaaaaa',hashes=hashes)
+    def run():
+        assert B.aggregate_plan(name,pdf,f'bundle aaaaaa {" ".join(hashes)} style:deadbeefcafe',today=monday)[0]=='refresh'
+        assert C.aggregate_problem(name,pdf,monday) is None
+    with_record(rec,run)
+
+
+def test_a_manual_dispatch_builds_on_a_weekday():
+    old=os.environ.pop('DOCS_AGGREGATES',None)
+    try:
+        assert B.aggregates_due(date(2026,12,9)) is False          # a Wednesday
+        os.environ['DOCS_AGGREGATES']='now'
+        assert B.aggregates_due(date(2026,12,9)) is True
+    finally:
+        os.environ.pop('DOCS_AGGREGATES',None)
+        if old is not None:os.environ['DOCS_AGGREGATES']=old
 
 
 if __name__=='__main__':

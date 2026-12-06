@@ -329,13 +329,16 @@ def main(force=False):
             sec,pc=B.section(nums[key],docs[key],key,f'Document {nums[key]}',label,color)
             body.append(sec); csss.append(pc)
     kw='master '+' '.join(f'{d["hash"]}' for d in docs.values())+sumdoc['hash']+f' style:{style_hash}'
-    if not force and OUT.exists() and B.has_keyword(OUT,kw):
-        print('Analysis-and-Design.pdf up to date'); return
+    action,why=B.aggregate_plan(OUT.name,OUT,kw,force)
+    if action=='refresh': B.record_aggregate(OUT.name,kw)
+    if action!='build':
+        print(f'{OUT.name}: {why}'); return
     css=CSS.read_text(encoding='utf-8')+'\n'+DIVIDER_CSS+'\n'+FRONT_CSS+'\n'+'\n'.join(csss)
     page=(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{PROJECT} - Analysis and design</title>'
           f'<meta name="author" content="Adham Reda"><meta name="keywords" content="{kw}"><style>{css}</style></head>'
           f'<body>{"".join(body)}</body></html>')
     HTML(string=page,base_url=str(DOCS_DIR)).write_pdf(OUT)
+    B.record_aggregate(OUT.name,kw)
     print('built',OUT.name,f'({len(docs)+1} sections)')
 
 if __name__=='__main__': main('--force' in sys.argv)

@@ -1,17 +1,27 @@
-"""Every committed PDF must match the markdown it was built from.
+"""Every committed PDF must be current: the 30 single-document PDFs must match their markdown, and the two aggregates
+(Analysis-and-Design.pdf and Skills-Gap-Project-Docs.pdf) must be the weekly build their record describes.
 
 Each builder writes a keyword into the PDF it produces (build_docs.py: `src:<hash> style:<hash>`, build_powerbi.py:
 `<name>:<hash> style:<hash>`, build_master.py: one hash per document). The hash is sha256 of the document's title, its
 purpose line and its body, first 12 characters, so it changes whenever the markdown changes. The keyword sits inside a
 compressed stream, which is why searching the PDF's raw bytes is not enough: this check decompresses the streams first.
 
-  python pipeline/check_pdfs.py     exit 0 when every PDF matches its markdown, 1 with the PDFs that do not
+The two aggregates embed every document, so they are built once a week, on Monday, and on a manual dispatch (see
+aggregates_due in build_docs.py). This check follows the same rule, from the same functions, so a skip and a pass cannot
+disagree:
+  a weekday run  accepts the copy built on the last Monday, provided docs/pdf/aggregates.json says which keyword that PDF
+                 carries and when it was built, the PDF really carries that keyword, and the record is at most 7 days old
+  a Monday run   requires every current document hash to be inside the aggregate, so a stale aggregate is never accepted
+                 on the day it is due (a manual dispatch counts as a build day too)
+
+  python pipeline/check_pdfs.py     exit 0 when every PDF is current, 1 with the PDFs that are not
 
 A PDF that fails here was built from an older version of its markdown (or from nothing at all), so a reader sees a
 document that no longer matches its source. Rebuild it: python pipeline/build_docs.py --force (or build_master.py,
-build_powerbi.py for the bundles and the Power BI guides).
+build_powerbi.py for the aggregates and the Power BI guides).
 """
-import hashlib,re,sys,zlib
+import hashlib,re,sys
+from datetime import date
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -50,7 +60,7 @@ def has_keyword(pdf,needle):
     return B.has_keyword(pdf,needle)
 
 def documents():
-    """[(markdown or None, pdf, [hashes that must be in the pdf])] for every PDF in docs/pdf that has a markdown source."""
+    """[(markdown, pdf, [hashes that must be in the pdf])] for every single-document PDF that has a markdown source."""
     out=[];seen=set()
     for key,_grp in B.DOCS:                       # the 22 project documents, one PDF each
         md=B.DOCS_DIR/key;pdf=B.PDF_DIR/(Path(key).stem+'.pdf')
@@ -58,26 +68,44 @@ def documents():
     for name in powerbi_outputs():                # the Power BI guides and design pages
         md=B.DOCS_DIR/(Path(name).stem+'.md');pdf=B.PDF_DIR/name
         if pdf.exists() and md.exists() and pdf.name not in seen:out.append((md,pdf,[doc_hash(md)]));seen.add(pdf.name)
-    for name,members in BUNDLES.items():          # the two bundles carry one hash per document inside them
-        pdf=B.PDF_DIR/name
-        if pdf.exists():out.append((None,pdf,[doc_hash(B.DOCS_DIR/m) for m in members]));seen.add(name)
     return out
 
-def check():
-    """[(pdf name, why)] for every committed PDF that does not match its markdown, or has no markdown source."""
+def aggregate_problem(name,pdf,today=None):
+    """None when the aggregate PDF is acceptable, or why it is not. On a build day it must carry every current document
+    hash; on any other day it must be the file its record describes and that record must be at most 7 days old."""
+    day=today or B.utc_today();pdf=Path(pdf)
+    rec=B.aggregate_records().get(name)
+    if not rec:return 'has no entry in docs/pdf/aggregates.json, so nothing records what it was built from'
+    if not B.has_keyword(pdf,rec.get('keyword','')):return 'is not the file its build record describes'
+    if B.aggregates_due(day):
+        hashes=[doc_hash(B.DOCS_DIR/m) for m in BUNDLES[name]]
+        missing=[h for h in hashes if not B.has_keyword(pdf,h)]
+        if missing:return f'was not rebuilt for today: {len(missing)} of {len(hashes)} document hash(es) are not in it, and today is a build day'
+        return None
+    try:age=(day-date.fromisoformat(rec['built_on'])).days
+    except (KeyError,ValueError):return 'has a build record with no readable date'
+    if age>7:return f'was last built on {rec["built_on"]}, {age} days ago: the weekly build has been missed'
+    return None
+
+def check(today=None):
+    """[(pdf name, why)] for every committed PDF that is not current, or has no builder in the repository."""
     bad=[]
     for md,pdf,hashes in documents():
         missing=[h for h in hashes if not has_keyword(pdf,h)]
         if missing:
-            src=Path(md).name if md else 'its documents'
-            bad.append((pdf.name,f'built from a different version of {src}: {len(missing)} of {len(hashes)} document hash(es) not in the PDF'))
-    known={pdf.name for _md,pdf,_h in documents()}
+            bad.append((pdf.name,f'built from a different version of {Path(md).name}: {len(missing)} of {len(hashes)} document hash(es) not in the PDF'))
+    for name in BUNDLES:
+        pdf=B.PDF_DIR/name
+        if not pdf.exists():bad.append((name,'is missing: build it with python pipeline/build_master.py --force'));continue
+        why=aggregate_problem(name,pdf,today)
+        if why:bad.append((name,why))
+    known={pdf.name for _md,pdf,_h in documents()}|set(BUNDLES)
     for pdf in sorted(B.PDF_DIR.glob('*.pdf')):
         if pdf.name not in known:bad.append((pdf.name,'no builder in the repository produces this PDF, so it cannot be checked: add it to build_docs.py, build_master.py or build_powerbi.py'))
     return bad
 
 if __name__=='__main__':
-    bad=check();n=len(documents())
+    bad=check();n=len(documents())+len(BUNDLES)
     for name,why in bad:print('STALE',name,'-',why)
-    print(f'{len(bad)} of {n} PDF(s) do not match their markdown' if bad else f'all {n} PDF(s) match their markdown')
+    print(f'{len(bad)} of {n} PDF(s) are not current' if bad else f'all {n} PDF(s) are current')
     raise SystemExit(1 if bad else 0)

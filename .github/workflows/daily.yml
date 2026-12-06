@@ -27,6 +27,9 @@ jobs:
     timeout-minutes: 150
     env:
       MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_SA_PASSWORD }}
+      # A manual dispatch rebuilds the two aggregate PDFs; every other day they are built only on Monday, so a
+      # weekday run publishes a page change as its own PDF without another 6.4 MB of aggregates.
+      DOCS_AGGREGATES: ${{ github.event_name == 'workflow_dispatch' && 'now' || 'auto' }}
     services:
       mssql:   # the warehouse: SQL Server Developer edition, a throwaway container that lives for this job
         image: mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04

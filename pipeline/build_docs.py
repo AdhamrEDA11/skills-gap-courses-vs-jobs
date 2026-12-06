@@ -9,7 +9,8 @@ Needs: markdown, weasyprint (see requirements.txt). Style: docs/assets/docs.css.
 which writes the SVGs in docs/assets/ and is called here first so they are never stale.
 The document list and order are DOCS below. Titles and one-line purposes are read from each markdown file:
 the first '# ' heading is the title and the first '> ' quote line is the purpose."""
-import re,sys,hashlib,html,zlib
+import re,sys,hashlib,html,zlib,json,os
+from datetime import date,datetime,timezone
 from pathlib import Path
 import markdown
 from weasyprint import HTML
@@ -56,6 +57,42 @@ def has_keyword(pdf,needle):
     raw=Path(pdf).read_bytes()
     if needle.encode() in raw:return True
     return any(needle.encode() in s for s in streams(raw))
+
+AGGREGATES=('Skills-Gap-Project-Docs.pdf','Analysis-and-Design.pdf')   # every document in one file: built weekly, not daily
+AGGREGATE_RECORD=PDF_DIR/'aggregates.json'   # when each aggregate was last built, and the keyword it carries
+
+def utc_today():
+    return datetime.now(timezone.utc).date()
+def aggregates_due(today=None):
+    """True on a day the aggregates are rebuilt: Monday in UTC, or any run of a manual dispatch, which sets
+    DOCS_AGGREGATES=now. On other days they keep the copy built on the last Monday: each one embeds every document, so
+    rebuilding them on a weekday costs 6.4 MB for a page edit that is already published as its own PDF."""
+    return os.environ.get('DOCS_AGGREGATES')=='now' or (today or utc_today()).weekday()==0
+def aggregate_records(path=None):
+    """{pdf name: {'built_on': 'YYYY-MM-DD', 'keyword': '...'}} from the committed record; {} when it is not there yet."""
+    try: return json.loads(Path(path or AGGREGATE_RECORD).read_text(encoding='utf-8'))
+    except (OSError,ValueError): return {}
+def record_aggregate(name,keyword,today=None,path=None):
+    """Write one aggregate's entry: the day it was last built and the keyword the PDF carries."""
+    rec=aggregate_records(path); rec[name]={'built_on':str(today or utc_today()),'keyword':keyword}
+    p=Path(path or AGGREGATE_RECORD); p.parent.mkdir(parents=True,exist_ok=True)
+    p.write_text(json.dumps(rec,indent=1,sort_keys=True)+'\n',encoding='utf-8')
+def aggregate_plan(name,pdf,keyword,force=False,today=None,record_path=None):
+    """('build'|'refresh'|'keep', why) for one aggregate PDF. One rule, used by both builders and by check_pdfs, so a
+    skip and a pass cannot disagree. build: write the PDF and its record. refresh: the PDF already carries the current
+    keyword, so only the record's date moves. keep: leave both alone until the next Monday."""
+    day=today or utc_today(); pdf=Path(pdf)
+    if force: return 'build','forced'
+    if not pdf.exists(): return 'build','no PDF yet'
+    rec=aggregate_records(record_path).get(name)
+    if not rec: return 'build','no build record yet'
+    if not has_keyword(pdf,rec.get('keyword','')): return 'build','the PDF is not the file its record describes'
+    try: age=(day-date.fromisoformat(rec['built_on'])).days
+    except (KeyError,ValueError): return 'build','the record has no readable build date'
+    if age>=7: return 'build',f'last built {age} days ago on {rec["built_on"]}'
+    if has_keyword(pdf,keyword): return 'refresh','already built from the current documents'
+    if aggregates_due(day): return 'build','a weekly build is due'
+    return 'keep',f'kept from the {rec["built_on"]} build, next rebuilt on Monday'
 
 def gh_slug(t):
     t=re.sub(r'[`*_]','',t.lower()); t=re.sub(r'[^\w\s-]','',t); return re.sub(r'\s','-',t.strip())
@@ -136,7 +173,9 @@ def main(force=False,diagrams=True):
     # all documents in one file: cover, one contents page, then every document
     allkw='bundle '+' '.join(f'{d["hash"]}' for d in docs.values())+f' style:{style_hash}'
     bundle=PDF_DIR/'Skills-Gap-Project-Docs.pdf'
-    if force or not bundle.exists() or not has_keyword(bundle,allkw):
+    action,why=aggregate_plan(bundle.name,bundle,allkw,force)
+    if action=='refresh': record_aggregate(bundle.name,allkw)
+    if action=='build':
         counts={}
         for _k,_g in DOCS: counts[_g]=counts.get(_g,0)+1
         rows=''.join(f'<div><b>{i}</b>{label}<span>{counts.get(g,0)} document{"" if counts.get(g,0)==1 else "s"}</span></div>'
@@ -161,5 +200,7 @@ def main(force=False,diagrams=True):
             toc+=f'<a href="#s{i}">{html.escape(d["title"])}<small>{html.escape(d["purpose"])}</small></a>'
         toc+='</section>'
         HTML(string=page_html([s for _,s in sections],csss,allkw,cover+toc),base_url=str(DOCS_DIR)).write_pdf(bundle); built.append(bundle.name)
+        record_aggregate(bundle.name,allkw)
+    else: print(f'{bundle.name}: {why}')
     print('markdown contents refreshed:',changed_md or 'none'); print('PDFs built:',built or 'none (up to date)')
 if __name__=='__main__': main('--force' in sys.argv,'--no-diagrams' not in sys.argv)
