@@ -106,7 +106,7 @@ jobs:
           python pipeline/check_pdfs.py
           python pipeline/check_diagram.py
           python pipeline/check_assets.py
-          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_check_pdfs test_check_diagram test_check_assets test_sheet_sync test_dim_course test_run_timestamp; do python tests/$t.py; done
+          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_check_pdfs test_check_diagram test_check_assets test_sheet_sync test_gate_order test_dim_course test_run_timestamp; do python tests/$t.py; done
       - name: Keep a second copy of the day's data (workflow artifact, 90 days)
         if: steps.pipeline.outputs.skipped != 'true'
         uses: actions/upload-artifact@v4
