@@ -12,3 +12,6 @@ __pycache__/
 data/job_store/
 # the older one-file-per-day snapshot writer (job_snapshot.py --mode snapshot): same rows, same rule
 data/job_history/
+
+# my own design notes while working on a change: not published, never committed
+docs/design/
