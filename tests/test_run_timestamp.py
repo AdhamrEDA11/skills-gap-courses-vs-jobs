@@ -61,7 +61,7 @@ def test_the_export_check_rejects_a_value_that_is_not_an_instant():
 def test_the_dictionary_and_the_load_guide_describe_the_column():
     assert 'pipeline_run,run_ts,' in (ROOT / 'reference' / 'column_descriptions.csv').read_text()
     assert '| `run_ts` | nvarchar(30) |' in (ROOT / 'docs' / 'reference' / 'data_dictionary.md').read_text()
-    assert '`run_ts`' in (ROOT / 'docs' / 'Power-BI-Load-Guide.md').read_text()
+    assert 'run_ts' in (ROOT / 'dashboard' / 'powerbi-sheet-load.txt').read_text()
 
 
 if __name__ == '__main__':

@@ -71,73 +71,6 @@ That is {len(RELS)} relationships over {N} tables, all one to many, single direc
 **Not related on purpose:** `pipeline_run` is a stand-alone run log with its own `source` column. A slicer on it cannot filter `dim_source` or anything else. Delete any relationship Power BI created that is not in the table above (it auto-detects by column name, and `source`, `region_group` and `role_family` appear in many tables).
 
 **Rules for Power Query:** reference columns by name, never by position (columns are added between runs; `level_raw` was added to `stg_course`). Keep `country_iso2` as Text: the code NA is Namibia. Do not add null-replacement steps to key columns."""
-(ROOT / 'docs' / 'Power-BI-Load-Guide.md').write_text(f"""# Load the data into Power BI Desktop
-
-The model has {N} tables and {len(RELS)} relationships (diagram: `docs/assets/powerbi/new/model-full.png`; list: `pipeline/model_rels.py`). This guide loads all {N} from the published CSV files: {len(HIST)} of them from `data/history`, one block of rows per run date with `run_date` first, and the rest from `data/exports`. The agreed route for Adham is the private Google Sheet, whose tabs carry the same names, columns, types and rows: the {len(HIST)} history tabs hold every stored run date with `run_date` in column A, so a Date slicer there filters real days, not one day repeated. The types and relationships below are identical for either source.
-
-**Not published:** `stg_job` and `fact_job_skill` (posting-level, git-ignored). The {len(K.CORE)} core measures need only the {N} tables here. The measures in `dashboard/measures-local.dax` need the unpublished ones and wait for a local pipeline run.
-
-## The private Google Sheet, tab by tab
-
-Adham loads from one spreadsheet: **{SHEET_TITLE}**, id `{SHEET_ID}`.
-
-**Sharing, checked on {SHEET_CHECKED}.** The file carries two permissions and no link sharing: his own Google account (`{SHEET_OWNER}`) as owner, and the pipeline's service account (`sheets-sync@skills-gap-pipeline.iam.gserviceaccount.com`) as an editor, which is what writes the daily rows. No other person has access, and the check is made the honest way: an unauthenticated request for a tab's export URL is refused, so the id above opens nothing on its own and only a browser already signed in as one of those two can read a tab. The id is in this public repository because that is what makes the links below work for him, and it grants nobody anything.
-
-{len(HIST)} of the tabs hold every stored run date in column A (`run_date`), one block of rows per day, and the sync adds a block each day. The other {N - len(HIST)} hold a single snapshot of a reference table or the run log.
-
-Every tab is one of the {N} tables and keeps a fixed `gid`. The CSV for one tab is the spreadsheet's export endpoint with that `gid`:
-
-`https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid=<gid>`
-
-So `dim_source` is `https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={GID['dim_source']}`, and every other tab is the same line with its own `gid` from this table:
-
-| Tab, and the query name to give it | gid | the end of its URL, after the spreadsheet id |
-|---|---|---|
-{sheet_rows}
-
-To load this way: Get data > **Web**, paste a URL, then name the query, set the types and check the row counts exactly as in steps 4 and 5. Power BI Desktop asks for credentials on the first call; the sheet is private, so sign in with the account above. An unsigned request gets Google's sign-in page (HTTP 401), which is how the pattern was checked on {SHEET_CHECKED}: the URL is right, and it is not open.
-
-If the Web connector will not authenticate, open the same URL in the browser, which downloads the CSV, and load that file with Text/CSV. If a `gid` ever looks wrong, click the tab in the browser: its `gid` is the number after `#gid=` in the address bar, and a tab that is deleted and recreated gets a new one.
-
-## Steps
-
-**1.** Put the {N} CSV files in one folder (or load the same tables straight from the private Google Sheet, tab by tab, with the links above, or use `Power-BI-Sheet-Load.md`). Power BI stores the path, so do not move the folder later.
-
-**2.** Power BI Desktop, blank report, Home > **Get data** > **Text/CSV** > pick a file > **Transform Data** (not Load). Keep File Origin 65001 UTF-8, Delimiter Comma, Data Type Detection **Based on entire dataset**.
-
-**3.** Repeat for every file. Name each query exactly as the file without `.csv`: {names}.
-
-**4.** Set types in Power Query by column name, not position. Everything not listed stays Text (including every key: `source`, `source_id`, `course_key`, `country_iso2`, `role_family`, `region_group`, `employment_type_std`, `work_mode`). Whole number, decimal or date as follows; blanks stay blank (null):
-
-| Table | Columns that are not Text (Whole number for counts and 0/1 flags and ids, Decimal for shares and ratings, Date for dates, Date/Time for `run_ts`) |
-|---|---|
-{typed}
-
-`skill_id` is a Whole number in every table that has it. Dates are ISO (`YYYY-MM-DD`); set them as Date. `run_ts` in `pipeline_run` is the run's UTC instant (`YYYY-MM-DDTHH:MM:SSZ`); set it as Date/Time with UTC, and keep `run_date` as the Date column the Date table relates to.
-
-**5.** Home > **Close & Apply**. Compare the row counts in Data view: {counts}.
-
-**6.** Create the empty `Measures` table (Home > Enter data, column `x`, name `Measures`).
-
-**7.** Model view > Manage relationships: delete everything Power BI auto-created, then create exactly these:
-
-{REL}
-
-**8.** DAX query view: run `dashboard/measures.dax`, check the results against `docs/Page1-Numbers.md`, then Update model with changes.
-
-**9.** Build the page with `Page1-Build-Steps.md`.
-
-## If a step fails
-
-- **A country is missing and Namibia has no data:** `country_iso2` was typed so NA became null. Set it to Text and refresh.
-- **Numbers repeat or are too big:** a relationship you did not create is active. Delete it.
-- **A slicer changes nothing:** see `docs/Model-Slicers.md`. Some pairs are blank by design and say why in the Scope Note measure.
-- **DAX errors on a table or column name:** the query name differs from the file name.
-
-## Not checked
-
-The DAX and the Power Query steps have not been run in Power BI Desktop (no engine here). The type and relationship tables are generated from the exports and `pipeline/model_rels.py`. Button names follow the current ribbon from memory. The Sheet's id, tab names, gids and sharing were read live from the file on {SHEET_CHECKED}; the CSV links themselves were only checked to the point of an unsigned request (HTTP 401), not loaded from Power BI.
-""")
 blocks = [f'''========== BLOCK 0, query name: fnGet ==========
 (tab as text) as table =>
 let
@@ -177,7 +110,7 @@ The private Sheet, one CSV export URL per tab: the same links the load guide lis
 
 This route used to read the CSVs from `raw.githubusercontent.com`, one file per table in the repository. The exports are no longer committed: they are rebuilt by every run from the warehouse and mirrored into the private Sheet, because the two course files alone are 5.9 MB rewritten every day and git keeps every version forever. The repository now holds the history, the code, the site and the documents; the Sheet holds the {N} tables Power BI reads. This document therefore loads each tab from the Sheet's own export endpoint, which needs the account the Sheet is shared with and nothing else.
 
-Power BI reads each tab with the Web connector. One function (`fnGet`) holds the URL and the CSV parsing, and {N} short queries call it with their own `gid`. `dashboard/powerbi-github-load.txt` has all {N + 1} blocks, generated from the gids in `reference/sheet_tabs.json` and the column types in the exports, so neither can drift. I did not use Get data > GitHub (it reads repository statistics, not file contents) or the contents API (60 requests an hour unauthenticated, and its run-time URLs cannot refresh in the service).
+Power BI reads each tab with the Web connector. One function (`fnGet`) holds the URL and the CSV parsing, and {N} short queries call it with their own `gid`. `dashboard/powerbi-sheet-load.txt` has all {N + 1} blocks, generated from the gids in `reference/sheet_tabs.json` and the column types in the exports, so neither can drift. I did not use Get data > GitHub (it reads repository statistics, not file contents) or the contents API (60 requests an hour unauthenticated, and its run-time URLs cannot refresh in the service).
 
 ## Steps
 

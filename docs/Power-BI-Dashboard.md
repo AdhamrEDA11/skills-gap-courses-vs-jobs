@@ -28,7 +28,7 @@ The page images are design references, drawn from one run of the pipeline so the
 
 Each page section has the same parts: the question the page answers, what the page says in words, a table with every visual and the field in each well, the filters and build notes, and a full-page design of the finished page at the end. The measures are named here and defined in [DAX-Measures.md](DAX-Measures.md): one query builds the whole library, and nothing in this document repeats the DAX.
 
-Power BI Desktop was not available while this was written, so none of it has been executed in the product. The DAX is written against the column names in `data/exports` and checked with equivalent SQL against the warehouse. Expect to fix small things on the first pass, mostly field names and sort orders.
+Power BI Desktop was not available while this was written, so none of it has been executed in the product. The DAX is written against the column names the exports carry and checked with equivalent SQL against the warehouse. Expect to fix small things on the first pass, mostly field names and sort orders.
 
 ## 2. The design system
 

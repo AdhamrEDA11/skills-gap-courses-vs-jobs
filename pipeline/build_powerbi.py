@@ -1023,5 +1023,4 @@ if __name__ == '__main__':
     build_doc('Model-Slicers.md', 'Model-Slicers.pdf', 'Slicer map', K.ACCENT, 'slicers')
     build_doc('Page1-Build-Steps.md', 'Page1-Build-Steps.pdf', 'Page 1 build steps', K.ACCENT, 'page1steps')
     build_doc('Page1-Numbers.md', 'Page1-Numbers.pdf', 'Page 1 numbers', K.ACCENT, 'page1numbers')
-    build_doc('Power-BI-Load-Guide.md', 'Power-BI-Load-Guide.pdf', 'Load guide', K.ACCENT, 'loadguide')
     build_doc('Power-BI-Sheet-Load.md', 'Power-BI-Sheet-Load.pdf', 'Sheet load', K.ACCENT, 'sheetload')

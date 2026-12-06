@@ -6,7 +6,7 @@ The private Sheet, one CSV export URL per tab: the same links the load guide lis
 
 This route used to read the CSVs from `raw.githubusercontent.com`, one file per table in the repository. The exports are no longer committed: they are rebuilt by every run from the warehouse and mirrored into the private Sheet, because the two course files alone are 5.9 MB rewritten every day and git keeps every version forever. The repository now holds the history, the code, the site and the documents; the Sheet holds the 28 tables Power BI reads. This document therefore loads each tab from the Sheet's own export endpoint, which needs the account the Sheet is shared with and nothing else.
 
-Power BI reads each tab with the Web connector. One function (`fnGet`) holds the URL and the CSV parsing, and 28 short queries call it with their own `gid`. `dashboard/powerbi-github-load.txt` has all 29 blocks, generated from the gids in `reference/sheet_tabs.json` and the column types in the exports, so neither can drift. I did not use Get data > GitHub (it reads repository statistics, not file contents) or the contents API (60 requests an hour unauthenticated, and its run-time URLs cannot refresh in the service).
+Power BI reads each tab with the Web connector. One function (`fnGet`) holds the URL and the CSV parsing, and 28 short queries call it with their own `gid`. `dashboard/powerbi-sheet-load.txt` has all 29 blocks, generated from the gids in `reference/sheet_tabs.json` and the column types in the exports, so neither can drift. I did not use Get data > GitHub (it reads repository statistics, not file contents) or the contents API (60 requests an hour unauthenticated, and its run-time URLs cannot refresh in the service).
 
 ## Steps
 
