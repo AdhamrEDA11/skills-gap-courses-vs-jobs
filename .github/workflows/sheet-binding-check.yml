@@ -1,0 +1,48 @@
+name: sheet-binding-check
+
+# Proves the two things a full refresh cannot prove quickly: that Workload Identity authenticates as the Sheets service
+# account, and that the Sheet sync works with that identity. No warehouse, no notebooks, no commits: a binding that is
+# wrong fails here in a couple of minutes instead of forty minutes into a refresh.
+#
+# A dispatch runs --check only. --live writes to the Sheet, so it needs the input set to true on purpose.
+on:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: "Also write to the Sheet (--live). Off by default, so a dispatch cannot write by accident."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: sheet-binding-check
+  cancel-in-progress: false
+
+jobs:
+  sheet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.3"
+          cache: pip
+      - name: Install the two Google libraries the sync uses
+        run: pip install google-auth==2.43.0 google-api-python-client==2.184.0
+      - name: Authenticate to Google (Workload Identity, no key)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/949227270927/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: sheets-sync@skills-gap-pipeline.iam.gserviceaccount.com
+      - name: Sheet sync --check, then --live only when the dispatch asked for it
+        run: |
+          python pipeline/sheet_sync.py --check
+          if [ "${{ inputs.live }}" = "true" ]; then
+            python pipeline/sheet_sync.py --live
+          else
+            echo "live was not requested: --check only, nothing was written to the Sheet"
+          fi
