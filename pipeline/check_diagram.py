@@ -24,21 +24,21 @@ OUT = ROOT / 'docs' / 'assets' / 'powerbi'
 STAMP_KEY = b'svg-sha256'
 
 
-def stamp(png_path, svg_bytes):
-    """Insert a tEXt chunk naming the SVG the PNG was rendered from. Readers ignore it; check_diagram.py reads it."""
+def stamp(png_path, svg_bytes, key=STAMP_KEY):
+    """Insert a tEXt chunk naming the source the PNG was rendered from. Readers ignore it; the checks read it."""
     data = Path(png_path).read_bytes()
     if data[:8] != b'\x89PNG\r\n\x1a\n':
         raise ValueError(f'{png_path} is not a PNG')
     length = struct.unpack('>I', data[8:12])[0]
     ihdr_end = 8 + 4 + 4 + length + 4                      # signature, then the IHDR chunk, which is always first
-    text = STAMP_KEY + b'\x00' + hashlib.sha256(svg_bytes).hexdigest().encode()
+    text = key + b'\x00' + hashlib.sha256(svg_bytes).hexdigest().encode()
     chunk = struct.pack('>I', len(text)) + b'tEXt' + text
     chunk += struct.pack('>I', zlib.crc32(b'tEXt' + text) & 0xffffffff)
     Path(png_path).write_bytes(data[:ihdr_end] + chunk + data[ihdr_end:])
 
 
-def read_stamp(png_path):
-    """The svg-sha256 recorded in a PNG, or None when it carries none (rendered before the stamp existed)."""
+def read_stamp(png_path, key=STAMP_KEY):
+    """The sha256 recorded in a PNG under `key`, or None when it carries none (rendered before the stamp existed)."""
     data = Path(png_path).read_bytes()
     if data[:8] != b'\x89PNG\r\n\x1a\n':
         return None
@@ -47,8 +47,8 @@ def read_stamp(png_path):
         length = struct.unpack('>I', data[i:i + 4])[0]
         kind = data[i + 4:i + 8]
         body = data[i + 8:i + 8 + length]
-        if kind == b'tEXt' and body.startswith(STAMP_KEY + b'\x00'):
-            return body[len(STAMP_KEY) + 1:].decode('ascii', 'replace')
+        if kind == b'tEXt' and body.startswith(key + b'\x00'):
+            return body[len(key) + 1:].decode('ascii', 'replace')
         i += 12 + length
     return None
 

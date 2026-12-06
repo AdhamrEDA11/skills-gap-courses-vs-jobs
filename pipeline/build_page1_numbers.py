@@ -104,5 +104,7 @@ out += ['', FOUND, '',
 for n, a, b, k in MV.checks():
     out.append(f'| {n} | {a:,} | {b:,} | {"pass" if k else "FAIL"} |')
 assert all(k for *_, k in MV.checks())
-(ROOT / 'docs' / 'Page1-Numbers.md').write_text('\n'.join(out) + '\n')
+import os
+_OUT = Path(os.environ.get('ASSET_OUT') or (ROOT / 'docs')); _OUT.mkdir(parents=True, exist_ok=True)
+(_OUT / 'Page1-Numbers.md').write_text('\n'.join(out) + '\n')
 print(len(rows), 'figures; docs/Page1-Numbers.md written')

@@ -1,16 +1,24 @@
 """Mock-up of the model as a desktop 'Model view' would show it: table cards with columns, relationship lines with 1 and * ends.
-Drawn from reference/model_contract.json (24 tables, columns, types) and pipeline/model_rels.py (22 relationships).
+Drawn from reference/model_contract.json (every table, column and type) and pipeline/model_rels.py (every relationship).
 It is an illustration, labelled as such on the image. Output: docs/assets/powerbi/new/model-mock.png"""
 import json, re, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT / 'pipeline'))
 from model_rels import RELS, UNRELATED
-OUT = ROOT / 'docs' / 'assets' / 'powerbi' / 'new'; OUT.mkdir(parents=True, exist_ok=True)
-CT = json.loads((ROOT / 'reference' / 'model_contract.json').read_text())['tables']
+import os
+OUT = Path(os.environ.get('ASSET_OUT') or (ROOT / 'docs' / 'assets' / 'powerbi' / 'new'))
+OUT.mkdir(parents=True, exist_ok=True)
+_MODEL = json.loads((ROOT / 'reference' / 'model_contract.json').read_text())
+CT = _MODEL['tables']
+import headline
 src = (ROOT / 'pipeline' / 'render_model_full.py').read_text()
-meta = {m[0]: (m[1], m[2]) for m in re.findall(r"card\('(\w+)', '(\w)', '\w+', '([^']*)'", src) and
-        [(a, b, c) for a, b, c in re.findall(r"card\('(\w+)', '(\w)', '\w+', '([^']*)'", src)]}
-assert set(meta) == set(CT) and len(CT) == 24 and len(RELS) == 22
+# every card of the full diagram, with the position letter and the row label it carries; skill_daily's label is a call,
+# not a literal, so it is captured as an empty label and filled from headline below
+meta = {n: (side, lab) for n, side, lab in
+        re.findall(r"card\('(\w+)', '(\w)', '\w+', (?:'([^']*)'|headline\.history_label\(\))", src)}
+meta.pop('Date', None)      # the calculated Date table is not a loaded table, so the mock-up of the load does not draw it
+assert set(meta) == set(CT), sorted(set(meta) ^ set(CT))
+assert len(CT) == _MODEL['expected_tables'] and len(RELS) == _MODEL['expected_relationships']
 KEYS = {}
 for a, ak, b, bk, _ in RELS: KEYS.setdefault(a, {})[ak] = 'PK'; KEYS.setdefault(b, {}).setdefault(bk, 'FK')
 CW, HH, RH, GAP, MAXC = 262, 30, 22, 34, 7
@@ -22,7 +30,8 @@ def rows(n):
 cards = {}
 for n, (side, info) in meta.items():
     show, hidden = rows(n); nr = len(show) + (1 if hidden else 0)
-    cards[n] = dict(side=side, info=info.split(' · ')[0], show=show, hidden=hidden, h=HH + RH * nr, total=len(CT[n]['columns']))
+    label = info or headline.history_label()
+    cards[n] = dict(side=side, info=headline.row_label(n, label).split(' · ')[0], show=show, hidden=hidden, h=HH + RH * nr, total=len(CT[n]['columns']))
 XL, XC, XR, TOP = 110, 760, 1400, 150
 col_y = {}
 def stack(side, x):
@@ -94,12 +103,14 @@ html = f'''<!doctype html><html><head><meta charset="utf-8"><style>
 <div class="title">Skill-Gap-Model.pbix<b>Skill-Gap-Model  -  MOCK-UP</b></div>
 <div class="rib"><u>File</u><u>Home</u><u>Insert</u><u>Modeling</u><u class="on">View</u><u>Help</u><span>|</span><span>Manage relationships</span><span>New measure</span><span>Edit properties</span></div>
 <div class="rail"><div>Report</div><div>Table</div><div class="on">Model</div></div><div class="canvas"></div>
-<div class="banner">MOCK-UP, not a screenshot: how the model is planned to look, drawn from the 24 tables and 22 relationships in the repository</div>
+<div class="banner">MOCK-UP, not a screenshot: how the model is planned to look, drawn from the {len(CT)} tables and {len(RELS)} relationships in the repository</div>
 <svg style="position:absolute;left:0;top:0" width="{W}" height="{H}">{svg}</svg>
 {''.join(tcard(n) for n in cards)}
-<div class="note">1 = unique key side, * = many side. The arrow in the middle of each line is the filter direction (single, one side to many side). All 22 relationships are one-to-many.<br>pipeline_run has no relationship by design. Cards list key columns first, then the others in table order; the contract has the full column lists.</div>
+<div class="note">1 = unique key side, * = many side. The arrow in the middle of each line is the filter direction (single, one side to many side). All {len(RELS)} relationships are one-to-many.<br>pipeline_run has no relationship by design. Cards list key columns first, then the others in table order; the contract has the full column lists.</div>
 <div class="tabs"><b>All tables</b><span>+</span></div></body></html>'''
 (OUT / 'model-mock.html').write_text(html)
 subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', f'--window-size={W},{H}',
                 f'--screenshot={OUT / "model-mock.png"}', f'file://{OUT / "model-mock.html"}'], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+import check_diagram as _C                      # the stamp lives with the checks, so writer and reader cannot drift
+_C.stamp(OUT / 'model-mock.png', html.encode(), key=b'html-sha256')
 print('ok', W, H)

@@ -4,7 +4,9 @@ Every node and edge below is a step of the real code: pipeline/run.py notebooks 
 Usage: python pipeline/build_pipeline_canvas.py [outdir]"""
 import sys
 from pathlib import Path
-OUT=Path(sys.argv[1]) if len(sys.argv)>1 else Path('/tmp/canvas')
+import os
+ROOT=Path(__file__).resolve().parents[1]
+OUT=Path(sys.argv[1]) if len(sys.argv)>1 else Path(os.environ.get('ASSET_OUT') or (ROOT/'docs'/'assets'))
 W,H=1600,1310
 INK="#17263c";MUTE="#5b6b82";LINE="#c9d4e5";BG="#f4f7fb"
 COL=dict(job="#1f6fd1",course="#2e9e5b",collect="#c97a10",clean="#1f6fd1",skill="#7b4fc9",gate="#e8741a",mart="#12a38f",out="#0f2a4a",fail="#c0392b",ref="#7b8aa3")

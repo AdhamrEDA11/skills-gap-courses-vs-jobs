@@ -204,8 +204,8 @@
 <text x="629.0" y="455.1" font-family="DejaVu Sans" font-size="8.8" fill="#5b6b82" font-weight="normal" text-anchor="start">postings per family</text>
 <line x1="620" y1="462.07" x2="886" y2="462.07" stroke="#0f2a4a" stroke-width="1"/>
 <text x="649.0" y="476.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">role_family</text>
-<text x="649.0" y="491.1" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">all_jobs, feed_jobs</text>
-<text x="649.0" y="505.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">feed_share</text>
+<text x="649.0" y="491.1" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">jobs_all_sources, jobs_unfiltered_feed</text>
+<text x="649.0" y="505.6" font-family="DejaVu Sans" font-size="10" fill="#17263c" font-weight="normal" text-anchor="start">share_of_unfiltered_feed</text>
 <text x="877.0" y="505.6" font-family="DejaVu Sans" font-size="9" fill="#5b6b82" font-weight="normal" text-anchor="end">unfiltered</text>
 <rect x="620" y="513" width="266" height="83.5" rx="6" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.2"/>
 <text x="629.0" y="532.1" font-family="DejaVu Sans" font-size="10.6" fill="#0f2a4a" font-weight="bold" text-anchor="start">mart_family_skill_gap</text>

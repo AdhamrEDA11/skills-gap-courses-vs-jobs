@@ -2,7 +2,9 @@
 import subprocess
 from pathlib import Path
 import sys; sys.path.insert(0, str(Path(__file__).resolve().parent)); import headline
-OUT = Path(__file__).resolve().parents[1] / 'docs' / 'assets' / 'powerbi' / 'new'; OUT.mkdir(parents=True, exist_ok=True)
+import os
+OUT = Path(os.environ.get('ASSET_OUT') or (Path(__file__).resolve().parents[1] / 'docs' / 'assets' / 'powerbi' / 'new'))
+OUT.mkdir(parents=True, exist_ok=True)
 RH, HH, W = 26, 40, 330
 BLUE, NAVY, TEAL, GREY = '#0B57D0', '#0A2A55', '#12A38F', '#6A7C9C'
 cards = {}  # name -> dict
@@ -78,9 +80,11 @@ body{{background-color:#EFF4FB;background-image:linear-gradient(rgba(11,87,208,.
 <svg style="position:absolute;left:0;top:0" width="1920" height="1080">{svg}</svg>
 {''.join(html_card(n) for n in cards)}
 <div class="leg"><b>LEGEND</b><br><span class="sw" style="background:{BLUE}"></span>Dimension &nbsp;<span class="sw" style="background:{NAVY}"></span>Mart or catalogue table &nbsp;<span class="sw" style="background:{TEAL}"></span>Measures only<br><span class="sw" style="background:{GREY}"></span>DAX table, no relationship &nbsp;<em style="font-style:normal;background:#E6EFFD;color:{BLUE};font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">PK</em> key &nbsp;<em style="font-style:normal;background:#FFF4DC;color:#9A6A06;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">FK</em> foreign key<br><svg width="46" height="12" style="vertical-align:middle"><path d="M0,6 L36,6" stroke="{BLUE}" stroke-width="2.2"/><polygon points="36,1 46,6 36,11" fill="{BLUE}"/></svg> One to many, single direction: dimension (1) filters table (*)</div>
-<div class="cap"><b>Model for page 1.</b> Run of 4 Dec 2026 · row counts as loaded · stg_course shown without the description column · job-level tables (stg_job, fact_job_skill) are not part of this load and [Total Jobs] reads mart_source_region.</div>
+<div class="cap"><b>Model for page 1.</b> Run of {headline.run_label()} · row counts as loaded · stg_course shown without the description column · job-level tables (stg_job, fact_job_skill) are not part of this load and [Total Jobs] reads mart_source_region.</div>
 </body></html>'''
 (OUT / 'model-page1.html').write_text(H)
 subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=1920,1080',
                 f'--screenshot={OUT / "model-page1.png"}', f'file://{OUT / "model-page1.html"}'], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+import check_diagram as _C                      # the stamp lives with the checks, so writer and reader cannot drift
+_C.stamp(OUT / 'model-page1.png', H.encode(), key=b'html-sha256')
 print('ok')

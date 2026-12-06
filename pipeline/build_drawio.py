@@ -27,7 +27,8 @@ from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'docs' / 'analysis-design' / 'diagrams'
+import os
+OUT = Path(os.environ.get('ASSET_OUT') or (ROOT / 'docs' / 'analysis-design' / 'diagrams'))
 
 NAVY = "#0f2a4a"; BLUE = "#1f6fd1"; TEAL = "#12a38f"; PURPLE = "#7b4fc9"; ORANGE = "#f08a24"
 RED = "#c0392b"; GREEN = "#2e9e5b"; AMBER = "#c97a10"
@@ -1076,6 +1077,11 @@ def write_png(d):
                         '--force-device-scale-factor=2', f'--window-size={d.w},{d.h}',
                         f'--screenshot={png}', str(svg)], check=True,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        sys.path.insert(0, str(ROOT / 'pipeline'))
+        import check_diagram as _C              # the stamp lives with the checks, so writer and reader cannot drift
+        # The PNG is drawn in draw.io's own skin, so its bytes are not the SVG's; the stamp names the diagram instead,
+        # by the hash of the .svg that is committed beside it, which is what check_assets.py compares against.
+        _C.stamp(png, render_svg(d).encode())
         return png
 
 
@@ -1167,11 +1173,12 @@ def main(argv):
             print(f'docs/analysis-design/diagrams/{fn().key}.drawio  and  .svg')
         return
     only = [a for a in argv if not a.startswith('-')]
+    rel = lambda p: p.relative_to(ROOT) if p.is_relative_to(ROOT) else p   # a check renders into a temp directory
     for dp, sp, png in build(only or None):
-        print(f'{dp.relative_to(ROOT)}  {dp.stat().st_size // 1024} KB')
-        print(f'{sp.relative_to(ROOT)}  {sp.stat().st_size // 1024} KB')
+        print(f'{rel(dp)}  {dp.stat().st_size // 1024} KB')
+        print(f'{rel(sp)}  {sp.stat().st_size // 1024} KB')
         if png:
-            print(f'{png.relative_to(ROOT)}  {png.stat().st_size // 1024} KB')
+            print(f'{rel(png)}  {png.stat().st_size // 1024} KB')
         else:
             print('no headless browser found: PNG not written (the .drawio and .svg are)')
 

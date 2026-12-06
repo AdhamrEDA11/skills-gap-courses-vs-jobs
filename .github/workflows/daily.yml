@@ -83,12 +83,19 @@ jobs:
           sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libgdk-pixbuf-2.0-0 fonts-dejavu-core
           python pipeline/build_docs.py
           python pipeline/build_master.py
+          # before build_powerbi: this writes docs/Page1-Numbers.md, which build_powerbi turns into a PDF
+          python pipeline/build_page1_numbers.py
           python pipeline/build_load_docs.py
           python pipeline/build_powerbi.py
-          # The diagram is drawn from the contract on every run, so it cannot be left behind by a contract change that
-          # nobody redrew by hand. It writes the committed paths and is committed with the rest of docs/. check_diagram
-          # in the Tests step then asserts that what is committed is what the model draws now.
+          # Every picture is drawn from the contract, the model and this run's exports on every run, so none can be left
+          # behind by a change nobody redrew by hand. They write the committed paths and are committed with docs/.
+          # check_diagram and check_assets in the Tests step then assert that what is committed is what is drawn now.
           python pipeline/build_model_diagram.py
+          python pipeline/render_model_full.py
+          python pipeline/render_model1.py
+          python pipeline/render_model_mock.py
+          python pipeline/build_pipeline_canvas.py
+          python pipeline/build_drawio.py
       - name: Tests
         id: tests
         if: steps.pipeline.outputs.skipped != 'true'
@@ -96,7 +103,8 @@ jobs:
           python tests/test_pipeline.py
           python pipeline/check_pdfs.py
           python pipeline/check_diagram.py
-          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_check_pdfs test_check_diagram test_dim_course test_run_timestamp; do python tests/$t.py; done
+          python pipeline/check_assets.py
+          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_check_pdfs test_check_diagram test_check_assets test_dim_course test_run_timestamp; do python tests/$t.py; done
       - name: Keep a second copy of the day's data (workflow artifact, 90 days)
         if: steps.pipeline.outputs.skipped != 'true'
         uses: actions/upload-artifact@v4

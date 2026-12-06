@@ -2,7 +2,9 @@
 import json, subprocess
 from pathlib import Path
 import sys; sys.path.insert(0, str(Path(__file__).resolve().parent)); import headline
-OUT = Path(__file__).resolve().parents[1] / 'docs' / 'assets' / 'powerbi' / 'new'; OUT.mkdir(parents=True, exist_ok=True)
+import os
+OUT = Path(os.environ.get('ASSET_OUT') or (Path(__file__).resolve().parents[1] / 'docs' / 'assets' / 'powerbi' / 'new'))
+OUT.mkdir(parents=True, exist_ok=True)
 RH, HH = 26, 40
 BLUE, NAVY, TEAL, GREY, AMB = '#0B57D0', '#0A2A55', '#12A38F', '#6A7C9C', '#C77D0A'
 KIND = {'dim': BLUE, 'mart': NAVY, 'bridge': TEAL, 'course': '#5B3FB5', 'log': GREY}
@@ -131,4 +133,6 @@ body{{background-color:#EFF4FB;background-image:linear-gradient(rgba(11,87,208,.
 (OUT / 'model-full.html').write_text(html)
 subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', f'--window-size=1920,{H}',
                 f'--screenshot={OUT / "model-full.png"}', f'file://{OUT / "model-full.html"}'], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+import check_diagram as _C                      # the stamp lives with the checks, so writer and reader cannot drift
+_C.stamp(OUT / 'model-full.png', html.encode(), key=b'html-sha256')
 print('ok', H)
