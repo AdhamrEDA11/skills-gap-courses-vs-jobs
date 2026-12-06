@@ -283,6 +283,69 @@ def test_caps_fit_inside_the_job_timeout():
     assert ns['RETRY_RUN_CAP'] <= 900                               # 15 minutes, well inside the 150-minute job
 
 
+# ---- api.github.com: the token goes there and nowhere else, and a rate limit says so in one look ----
+class FakeRateLimited(Fake):
+    """403 carrying x-ratelimit-remaining: 0, the way api.github.com answers once the hour is spent."""
+
+    def __call__(self, req, timeout=None):
+        self.calls.append(req.full_url)
+        raise urllib.error.HTTPError(req.full_url, 403, 'rate limit exceeded', {'x-ratelimit-remaining': '0'}, None)
+
+
+def test_token_is_sent_only_to_the_github_api():
+    ns, _ = fresh(Fake({}))
+    ns['GH_TOKEN'] = 'ghp_SECRETVALUE'
+    assert ns['_headers']('https://api.github.com/repos/a/b/contents/c').get('Authorization') == 'Bearer ghp_SECRETVALUE'
+    for url in ('https://raw.githubusercontent.com/a/b/main/x.json', 'https://api.learn.mit.edu/api/v1/learning_resources/',
+                'https://himalayas.app/jobs/api/search', 'https://www.arbeitnow.com/api/job-board-api'):
+        assert 'Authorization' not in ns['_headers'](url), url
+
+
+def test_the_token_is_never_printed():
+    import contextlib, io
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        ns, _ = fresh(Fake({}))
+        ns['GH_TOKEN'] = 'ghp_SECRETVALUE'
+        ns['_headers']('https://api.github.com/x')
+        ns['run']('token_source', lambda: (0, 0, 'nothing'))
+    assert 'ghp_SECRETVALUE' not in buf.getvalue(), buf.getvalue()
+
+
+def test_no_token_says_it_is_on_the_unauthenticated_limit():
+    import contextlib, io
+    saved = os.environ.pop('GITHUB_TOKEN', None)
+    try:
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            ns, _ = fresh(Fake({}))
+    finally:
+        if saved is not None:
+            os.environ['GITHUB_TOKEN'] = saved
+    assert 'unauthenticated limit' in buf.getvalue(), buf.getvalue()
+    assert 'Authorization' not in ns['_headers']('https://api.github.com/x')
+
+
+def test_github_rate_limit_gets_its_own_status_and_names_the_cause():
+    url = 'https://api.github.com/repos/freeCodeCamp/freeCodeCamp/contents/curriculum/structure/superblocks'
+    ns, _ = fresh(FakeRateLimited({}))
+    ns['GH_TOKEN'] = 'ghp_SECRETVALUE'
+    ns['run']('freecodecamp', lambda: (1, 0, ns['get'](url, 0)))
+    st, req, rec, note = status_of(ns, 'freecodecamp')
+    assert st == 'error:github-ratelimit', st
+    assert 'rate limit' in note and '1,000' in note, note
+    assert 'ghp_SECRETVALUE' not in note, note
+
+
+def test_github_403_without_the_rate_limit_header_is_not_called_a_rate_limit():
+    url = 'https://api.github.com/repos/x/contents/y'
+    ns, _ = fresh(Fake({url: [('403', None)]}))
+    ns['run']('gh_refused', lambda: (1, 0, ns['get'](url, 0)))
+    st, req, rec, note = status_of(ns, 'gh_refused')
+    assert st == 'error', st
+    assert 'not a rate limit' in note, note
+
+
 if __name__ == '__main__':
     try:
         for k, v in list(globals().items()):

@@ -62,6 +62,9 @@ jobs:
         id: pipeline
         env:
           FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '' }}
+          # raises the api.github.com limit for the freeCodeCamp pull (60/hour per IP unauthenticated); the collector sends
+          # it to that host and no other
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python pipeline/run.py 1 6
       - name: Job store (Neon), append the day's postings, skipped when the secret is absent
         if: steps.pipeline.outputs.skipped != 'true'
