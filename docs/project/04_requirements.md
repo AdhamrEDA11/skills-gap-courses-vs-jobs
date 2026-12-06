@@ -39,7 +39,7 @@ Each requirement has an identifier, a statement that can be tested, the place in
 | FR-13 | Write a daily snapshot and one history block per day | `fact_daily_snapshot`, `data/history/skill_daily.csv`. Checked by `test_history_has_one_block_per_day` |
 | FR-14 | Run the quality gates and stop the run before publication on any failure | `notebooks/04_quality_gates.ipynb`. Checked by Gate results table; `test_no_failed_gates` |
 | FR-15 | Publish the eight dashboard pages and a sources page, and build every PDF from markdown | `notebooks/06_site_and_docs.ipynb`, `pipeline/build_docs.py`. Checked by The site folder holds every page; `docs.yml` fails if any document produces no PDF |
-| FR-16 | Export CSVs for Power BI, keeping job-level files out of the repository | `data/exports/`, `.gitignore`. Checked by `git ls-files data/exports` shows no job-level file |
+| FR-16 | Export the CSVs the private Sheet and the poster read, keeping every export and every job-level file out of the repository | `data/exports/`, `.gitignore`, the Sheet sync. Checked by `git ls-files data/exports` printing nothing |
 | FR-17 | Run the whole pipeline from one entry point, all stages or a range | `pipeline/run.py`. Checked by `python pipeline/run.py 3 5` runs stages 3 to 5 |
 | FR-18 | Skip a run when the history already holds today, with a documented override | `already_refreshed()` in `pipeline/run.py`. Checked by `test_same_day_guard` |
 | FR-19 | Record what each source returned and whether it failed | `pipeline_run`. Checked by one row per source, with requests, raw records and clean rows |
