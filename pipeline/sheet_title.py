@@ -1,7 +1,7 @@
 """Names the private spreadsheet with the run it carries, so its title cannot go stale.
 
 The title is the one label read before the file is opened: how far the history runs, how many run dates are in it,
-which commit on main the sheet was mirrored from, and which run date the data belongs to. Nothing in the repository
+which commit on main produced the run, and which run date the data belongs to. Nothing in the repository
 used to write it, so it was typed by hand and drifted at the first sync after it was typed: on 7 Dec 2026 the title
 still said "history to 2026-12-06, 5 run dates - repo main 907c0cb, data run 2026-12-06" while every history tab
 already held 12-07. This module is that writer; the workflow runs it right after the mirror step, with the same
@@ -13,7 +13,9 @@ Google credential.
 Each field is read, never typed:
   history to <date>   the newest run date any history file holds
   <n> run dates       how many distinct run dates the history files hold together
-  repo main <sha>     git rev-parse --short HEAD where the step runs, which is the run's own data commit
+  repo main <sha>     the commit the workflow ran on, which the step passes as ${GITHUB_SHA:0:7}: the run date already
+                      names the data, so the SHA names the code that produced it. Without --sha, git rev-parse --short
+                      HEAD in the checkout
   data run <date>     the run date the sync just mirrored (sheet_sync.latest_run)
 
 A title that already says this is left alone, so a re-run writes nothing.
@@ -49,7 +51,7 @@ def history_span(dest=HIST):
 
 
 def short_sha(cwd=ROOT):
-    """git rev-parse --short HEAD in the checkout the step runs in."""
+    """git rev-parse --short HEAD in the checkout, the fallback when the step does not pass --sha."""
     out = subprocess.run(['git', '-C', str(cwd), 'rev-parse', '--short', 'HEAD'],
                          check=True, capture_output=True, text=True)
     return out.stdout.strip()
