@@ -72,6 +72,10 @@ def build(body):
     if stale:
         msg += (' DOCUMENTS STALE: the builders did not finish this run, so docs/ and the PDFs are unchanged from the last '
                 'good build. The data, the history commit and the Sheet mirror went ahead.')
+    # A backup that is off is the kind of silence this project treats as a fault: say it in the message, every run.
+    if ok and not skipped and (body.get('raw_ready') or '').strip().lower() != 'true':
+        msg += (' Raw job day NOT backed up: JOB_RAW_KEY is unset, so the replay input stays on the runner and is lost '
+                'with it.')
     if body.get('repo_mb') is not None:      # the cost of the history, so growth is visible every day instead of at the end
         msg += f" Repository on GitHub: {body['repo_mb']} MB."
     title = ('Skills gap: already refreshed' if skipped else 'Skills gap: run green') if ok else 'Skills gap: run FAILED'
@@ -168,7 +172,8 @@ def main():
         return 1
     body = {'status': 'success' if result == 'success' else 'failure', 'skipped': skipped,
             'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result,
-            'docs': os.environ.get('DOCS_OUTCOME', ''), 'repo_mb': repo_size_mb()}
+            'docs': os.environ.get('DOCS_OUTCOME', ''), 'raw_ready': os.environ.get('RAW_READY', ''),
+            'repo_mb': repo_size_mb()}
     if result == 'success':
         try:
             body.update(numbers())

@@ -10,6 +10,7 @@ __pycache__/
 .ipynb_checkpoints/
 # the job store: posting-level rows, kept on this machine and in the private database, never committed
 data/job_store/
+data/job_raw_backup/
 # the older one-file-per-day snapshot writer (job_snapshot.py --mode snapshot): same rows, same rule
 data/job_history/
 

@@ -96,6 +96,16 @@ def test_a_documents_failure_is_named_and_does_not_pass_as_a_clean_run():
     assert 'DOCUMENTS STALE' not in skipped['message'], skipped['message']
 
 
+def test_a_raw_backup_that_is_off_is_named_in_the_message():
+    """The raw job day only leaves the runner when JOB_RAW_KEY is set; a silent absence would look like a backup."""
+    base = {'status': 'success', 'skipped': False, 'postings': 1, 'courses': 2, 'checks_passed': 1, 'checks_total': 1,
+            'sources_not_ok': 'none', 'sources_empty': 'none', 'docs': 'success'}
+    on = notify.build(dict(base, raw_ready='true'))
+    assert 'Raw job day' not in on['message'], on['message']
+    off = notify.build(dict(base, raw_ready=''))
+    assert 'Raw job day NOT backed up' in off['message'], off['message']
+
+
 def test_missing_topic_is_an_error_not_a_silent_skip():
     for k in ('NTFY_TOPIC', 'REFRESH_RESULT', 'SKIPPED'):
         os.environ.pop(k, None)
