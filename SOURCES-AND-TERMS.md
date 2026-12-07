@@ -23,22 +23,30 @@ Verified and parked rather than refused: the Swedish Public Employment Service J
 
 | Source | Terms as read | Use here |
 |---|---|---|
-| MIT Learn (OCW) | CC BY-NC-SA, attribution | Course title, subject metadata and link |
-| MITx Online | MIT terms, metadata only | Metadata and link |
-| Microsoft Learn Catalog | Microsoft API terms, content not to be re-hosted | Metadata and link, credit to Microsoft |
-| freeCodeCamp | BSD-3-Clause | Curriculum structure |
+| MIT Learn (OCW) | CC BY-NC-SA, attribution and non-commercial | Course title, subject metadata and link, published in `data/published/`, credited on the Sources page |
+| MITx Online | MIT terms, metadata only | Metadata and link, published in `data/published/`, credited on the Sources page |
+| Microsoft Learn Catalog | Microsoft API terms, section 3.b: no scraping, no building databases from the data, no copying, no redistribution or resale of data obtained through the API | Aggregate statistics only: courses, free share, hours (average, median, histogram), level mix, certificate share and updated-recently share, by provider and by skill. No Microsoft Learn row, title, source_id, URL, description or free text is published, in `data/published/` or in any history file |
+| freeCodeCamp | BSD-3-Clause | Curriculum structure. Counted in the totals; no per-course row is published, which one line in `pipeline/publish.py` would change |
 
 Catalogues that block automated access or limit it by their terms are not collected: Kaggle Learn, Google Cloud Skills Boost, Stanford Online, OpenLearn, HarvardX and Saylor Academy. Nothing bypasses a bot challenge.
 
 ## The published set
 
-Power BI reads `data/published/` in this repository, not the private spreadsheet. The folder is rebuilt by every successful run from `data/exports/`, and it is an allowlist in code (`pipeline/publish.py`) in two parts: which tables, and which columns of each. A column that is neither published nor excluded with a written reason stops that table from being published, and `tests/test_publish.py` fails the run on any column outside those lists, so a new column is a decision rather than a leak.
+Power BI reads `data/published/` in this repository, not the private spreadsheet. The folder is rebuilt by every successful run from `data/exports/`, and `pipeline/publish.py` holds three allowlists: which tables are published, which columns of each, and which course providers may have per-course rows at all. A column that is neither published nor excluded with a written reason stops that table from publishing, and `tests/test_publish.py` fails the run on any column outside those lists, so a new column is a decision rather than a leak.
 
-From the job side the published set carries counts, shares and rankings per skill, role family, country and source, the dimensions that name them, and the run's gate results. Posting-level rows are never published in any shape: `stg_job`, `fact_job_skill`, `fact_daily_snapshot` and `job_country` stay in the warehouse, and the daily workflow refuses to commit one if it ever appears in the folder.
+Published, fifteen tables: the eight dimensions, `dim_catalog`, and then the course catalogue per provider with the aggregates that stand in for a provider whose rows may not be published (`mart_course_provider`, `mart_course_level`, `mart_course_hours`, `mart_course_provider_skill`). Everything else the model reads is already committed under `data/history/` - the twelve marts, `gate_results`, `pipeline_run`, `fact_course_skill` and `fact_family_path` - so the manifest points at those files instead of copying them a second time.
 
-From the course side the published set carries catalogue metadata and numbers only, per course: `course_key`, title, provider, `source_url`, the licence terms, price, rating, hours, level and language, and the keys that link a course to a skill and to a role-family path. Not published: the catalogue's own description of a course, the names of its instructors, and the free-text topics lifted from its listing. Those stay in the warehouse, and course-side numbers reach the aggregates as counts and shares by skill.
+Per-course rows are published only for MIT OpenCourseWare and MITx Online. The switch fails closed: a source that is not on it refuses to publish rather than passing through, so a new catalogue cannot become public by appearing in a collector. Job postings are never published in any shape: `stg_job`, `fact_job_skill`, `fact_daily_snapshot` and `job_country` stay in the warehouse, and the daily workflow refuses to commit one if it ever appears in the folder.
 
-`manifest.json` sits beside the files with the run date, when it was generated, and for each table its row count and sha256, so a reader can tell a stale day from a fresh one and a half-written file from a whole one.
+A published cell must be a label or a number. The test fails the run on a string over 200 characters, on HTML, and on a cell shaped like a sentence rather than a title, and that guard covers the history files the manifest points at as well as `data/published/`. It catches a title column that starts carrying a summary; it does not catch a short description that fits in one line.
+
+`manifest.json` carries the run date, when it was generated, the row count and sha256 of each published table, and a `history` section with the path, row count and sha256 of every history file the model reads instead.
+
+### Why the course-to-skill mapping stays in the history file
+
+`data/history/fact_course_skill.csv` holds `course_key` to `skill_id` pairs, including those derived from the Microsoft Learn catalogue. This is a stated position, not an oversight: the pair carries no title, no URL, no description and no content, the skill assignment is our own derivation rather than a copy of anything Microsoft publishes, and an internal key is not a copy of their data. Nothing else joins it: no Microsoft Learn title, URL, description or free text may enter a history file, and the cell guard above enforces that on the history files themselves.
+
+What would change our mind: a request from Microsoft, or their terms changing. Either would remove the Microsoft Learn rows from that file, and the derived aggregates would stop covering that source.
 
 ## Notes
 
