@@ -82,16 +82,19 @@ def build(body):
     if pub:
         msg += (' PUBLISHED SET STALE: data/published/ was not rebuilt this run, so the public exports and their manifest '
                 'still carry the last complete day rather than today.')
+    # The Sheet is the mirror, not a source: it can no longer cost the day, but a mirror that stopped updating must not
+    # read as a clean run either.
+    sheet_stale = ok and not skipped and (body.get('sheet') or '').strip().lower() not in ('', 'success')
+    if sheet_stale:
+        msg += (' SHEET STALE: the mirror did not finish this run, so the private spreadsheet is a run behind the '
+                'repository. The data, the history commit and the published set went ahead.')
     if body.get('repo_mb') is not None:      # the cost of the history, so growth is visible every day instead of at the end
         msg += f" Repository on GitHub: {body['repo_mb']} MB."
     title = ('Skills gap: already refreshed' if skipped else 'Skills gap: run green') if ok else 'Skills gap: run FAILED'
-    if stale and pub:
-        title = 'Skills gap: run green, DOCUMENTS AND PUBLISHED SET STALE'
-    elif stale:
-        title = 'Skills gap: run green, DOCUMENTS STALE'
-    elif pub:
-        title = 'Skills gap: run green, PUBLISHED SET STALE'
-    warn = stale or pub
+    behind = [name for name, on in (('DOCUMENTS', stale), ('PUBLISHED SET', pub), ('SHEET', sheet_stale)) if on]
+    if behind:
+        title = 'Skills gap: run green, ' + ' AND '.join(behind) + ' STALE'
+    warn = bool(behind)
     return {'title': title,
             'message': msg,
             'tags': (['warning'] if warn else ['white_check_mark']) if ok else ['rotating_light'],
@@ -183,7 +186,7 @@ def main():
         return 1
     body = {'status': 'success' if result == 'success' else 'failure', 'skipped': skipped,
             'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result,
-            'docs': os.environ.get('DOCS_OUTCOME', ''), 'publish': os.environ.get('PUBLISH_OUTCOME', ''),
+            'docs': os.environ.get('DOCS_OUTCOME', ''), 'publish': os.environ.get('PUBLISH_OUTCOME', ''), 'sheet': os.environ.get('SHEET_OUTCOME', ''),
             'raw_ready': os.environ.get('RAW_READY', ''),
             'repo_mb': repo_size_mb()}
     if result == 'success':

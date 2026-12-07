@@ -111,6 +111,20 @@ def test_a_publish_failure_is_named_and_does_not_pass_as_a_clean_run():
     assert 'PUBLISHED SET STALE' not in notify.build({'status': 'success', 'skipped': True, 'publish': 'failure'})['message']
 
 
+def test_a_sheet_mirror_failure_is_named_and_does_not_pass_as_a_clean_run():
+    """The Sheet is the mirror now, not a source, so a failure there must not cost the day and must not read as clean."""
+    base = {'status': 'success', 'skipped': False, 'postings': 1, 'courses': 2, 'checks_passed': 1, 'checks_total': 1,
+            'sources_not_ok': 'none', 'sources_empty': 'none', 'docs': 'success', 'publish': 'success'}
+    assert 'SHEET STALE' not in notify.build(dict(base, sheet='success'))['message']
+    sheet = notify.build(dict(base, sheet='failure'))
+    assert 'SHEET STALE' in sheet['message'], sheet['message']
+    assert sheet['title'] == 'Skills gap: run green, SHEET STALE', sheet['title']
+    assert sheet['tags'] == ['warning'] and sheet['priority'] == 4, sheet
+    every = notify.build(dict(base, sheet='failure', docs='failure', publish='failure'))
+    assert every['title'] == 'Skills gap: run green, DOCUMENTS AND PUBLISHED SET AND SHEET STALE', every['title']
+    assert 'SHEET STALE' not in notify.build({'status': 'success', 'skipped': True, 'sheet': 'failure'})['message']
+
+
 def test_a_raw_backup_that_is_off_is_named_in_the_message():
     """The raw job day only leaves the runner when JOB_RAW_KEY is set; a silent absence would look like a backup."""
     base = {'status': 'success', 'skipped': False, 'postings': 1, 'courses': 2, 'checks_passed': 1, 'checks_total': 1,

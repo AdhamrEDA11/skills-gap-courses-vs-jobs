@@ -27,6 +27,7 @@ jobs:
       monday: ${{ steps.day.outputs.monday }}
       docs: ${{ steps.docs.outcome }}
       publish: ${{ steps.publish.outcome }}
+      sheet: ${{ steps.sheet.outcome }}
       raw: ${{ steps.raw.outputs.ready }}
     timeout-minutes: 150
     env:
@@ -218,8 +219,11 @@ jobs:
           workload_identity_provider: projects/949227270927/locations/global/workloadIdentityPools/github-actions/providers/github
           service_account: sheets-sync@skills-gap-pipeline.iam.gserviceaccount.com
       - name: Mirror the day into the private Sheet (history tabs appended, snapshot tabs rewritten)
-        # After the commits, so the Sheet mirrors what the repository holds. A failure here fails the run: a Sheet that
-        # silently stops updating is the wrong-number class this step exists to close.
+        # After the commits, so the Sheet mirrors what the repository holds. The Sheet is the human-readable mirror now,
+        # not a source: Power BI reads data/published/, so a Sheet that stops updating can no longer cost a day. It still
+        # cannot fail quietly: the notification says SHEET STALE, and the next run rewrites the tabs from the repository.
+        id: sheet
+        continue-on-error: true
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
         run: |
           python pipeline/sheet_sync.py --check
@@ -228,7 +232,7 @@ jobs:
         # The title is the one label read before the file is opened, and nothing used to write it: it was typed by hand
         # and on 7 Dec 2026 still said "history to 2026-12-06, 5 run dates - repo main 907c0cb" while every history tab
         # already held 12-07. Built here from the numbers the mirror just proved, so the next sync cannot leave it stale.
-        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.sheet.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
         run: python pipeline/sheet_title.py --live --sha "${GITHUB_SHA:0:7}"
       - name: Commit the site and notebooks every day, docs when they were rebuilt (after the data)
         # No continue-on-error: a push that fails here would leave the site showing yesterday under a green run. The
@@ -317,6 +321,7 @@ jobs:
           SKIPPED: ${{ needs.refresh.outputs.skipped }}
           DOCS_OUTCOME: ${{ needs.refresh.outputs.docs }}
           PUBLISH_OUTCOME: ${{ needs.refresh.outputs.publish }}
+          SHEET_OUTCOME: ${{ needs.refresh.outputs.sheet }}
           RAW_READY: ${{ needs.refresh.outputs.raw }}
           GH_TOKEN: ${{ github.token }}   # read the repository size, so the message says what the history costs
         run: python pipeline/notify.py

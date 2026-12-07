@@ -774,8 +774,9 @@ def dfd1():
            size=11.6, bold=True, fill=MINT, stroke=TEAL)
     d.node('stop', 'box', 14, 515, 142, 52, 'STOP', 'no commit, no deploy', size=11.4, bold=True,
            fill=ROSE, stroke=RED)
-    d.node('note', 'note', 520, 650, 360, 56, 'Pages publishes site/. The PDFs in docs/pdf/ and the CSVs in '
-           'data/exports/ are committed to the repo, not served.', size=9.8, fill=PEACH, stroke=ORANGE, dashed=True)
+    d.node('note', 'note', 520, 650, 360, 56, 'Pages publishes site/. The PDFs in docs/pdf/ and the published '
+           'CSVs in data/published/ are committed to the repo, not served.', size=9.8, fill=PEACH,
+           stroke=ORANGE, dashed=True)
     d.edge('a1', 'jobs', 'p1', 'JSON', exit=(1, 0.5), entry=(0, 0.3), label_at=(183, 74))
     d.edge('a2', 'cours', 'p1', 'JSON', points=[(183, 134), (183, 112)], exit=(1, 0.5), entry=(0, 0.7),
            label_at=(183, 134))
