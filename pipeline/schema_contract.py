@@ -21,6 +21,11 @@ SPEC = {
     'mitx_online': [('results', ('id', 'title'))],
     'ms_learn': [(k, ('uid', 'title')) for k in ('modules', 'learningPaths', 'courses', 'certifications')],
 }
+# Optional blocks a parser reads when the source supplies them. Not required: a board that omits the block is not
+# drift, so these never reach drift(). Declared here so the parser and the contract move together:
+# tests/test_ats_metadata.py fails if the greenhouse cell stops reading the block or this list loses it.
+OPTIONAL = {'greenhouse': ('metadata',)}
+
 MAX_MISSING = 0.05      # more than 5% of a source's records missing a field is drift, not a stray bad record
 MIN_RECORDS = 20
 
