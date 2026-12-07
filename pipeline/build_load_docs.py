@@ -15,8 +15,16 @@ ORDER = ['dim_source', 'dim_catalog', 'dim_skill', 'dim_role_family', 'dim_count
 def FOLDER(t): return 'history' if t in HIST else 'exports'
 from model_rels import HISTORY_TABLES
 HIST = set(HISTORY_TABLES) | {'skill_daily'}   # the tables the model reads from data/history: one block of rows per run date
-have = sorted(set([p.stem for p in EX.glob('*.csv') if p.stem not in ('model_verification', 'model_guard_report', 'stg_job', 'fact_job_skill', 'fact_daily_snapshot')] + sorted(HIST)))
-assert sorted(ORDER) == have, (set(ORDER) ^ set(have))
+# Files that sit in data/exports and are not tables the model loads: the outputs of the checks that run before the guides,
+# and the posting-level files the job API terms keep out of the model. A file in neither list is not silently skipped: it is
+# named in the failure below, because a table that reaches the exports with no guide is a gap in the guides.
+REPORTS = ('model_verification', 'model_guard_report', 'execution_audit')
+JOB_LEVEL = ('stg_job', 'fact_job_skill', 'fact_daily_snapshot')
+have = sorted(set([p.stem for p in EX.glob('*.csv') if p.stem not in REPORTS + JOB_LEVEL] + sorted(HIST)))
+if sorted(ORDER) != have:
+    raise SystemExit('data/exports holds a file the load guides do not classify: '
+                     f'{sorted(set(have) - set(ORDER))} (add it to ORDER, or to REPORTS if it is a run report); '
+                     f'guides with no file behind them: {sorted(set(ORDER) - set(have))}')
 def src(t): return (ROOT / 'data' / 'history' if t in HIST else EX) / f'{t}.csv'
 N = len(ORDER)
 import json
