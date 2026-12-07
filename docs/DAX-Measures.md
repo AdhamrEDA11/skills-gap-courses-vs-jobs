@@ -65,7 +65,7 @@ The library reads these tables. Load them first, with the query name in the midd
 
 ### 2.2 Relationships
 
-The model of the private sheet has 28 tables and 28 relationships, plus the calculated `Date` table and its 15 relationships, one per history table. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
+The model of the private sheet has 28 tables and 28 relationships, plus the calculated `Date` table and its 16 relationships, one per history table. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
 
 | From (unique key) | To | Cardinality | Cross filter |
 |---|---|---|---|
@@ -107,6 +107,7 @@ The model of the private sheet has 28 tables and 28 relationships, plus the calc
 | `Date[Date]` | `mart_country_reach[run_date]` | One to many | Single |
 | `Date[Date]` | `mart_source_family[run_date]` | One to many | Single |
 | `Date[Date]` | `mart_source_region[run_date]` | One to many | Single |
+| `Date[Date]` | `mart_source_family_skill[run_date]` | One to many | Single |
 | `Date[Date]` | `mart_source_country[run_date]` | One to many | Single |
 | `Date[Date]` | `mart_job_mix[run_date]` | One to many | Single |
 | `Date[Date]` | `fact_family_path[run_date]` | One to many | Single |
@@ -171,7 +172,7 @@ Nine columns, and each one is used by a page:
 
 ### 3.1 One day at a time
 
-The model keeps every stored day, not one snapshot: 14 tables are read from `data/history`, one block of rows per run date with `run_date` as the first column, and each is related to `Date[Date]`. A date filter therefore reaches the rows of that day. With no date selected the tables would hold every stored day at once, so every measure that reads one of them is pinned to the day in context: 71 of the 163 measures in this query are written to `dashboard/measures.dax` as `VAR _asof = [Run Date] RETURN CALCULATE(<the expression below>, 'Date'[Date] = _asof)`. `[Run Date]` is the selected date, or the newest stored run when nothing is selected, so a page with no date filter shows the latest day and never the sum of every day. Three measures keep their plain form because they mean to span days: `[Runs Recorded]`, `[Runs Not Comparable]` and `[Skill Share Change]`. The text below is the authored expression, without the wrapper.
+The model keeps every stored day, not one snapshot: 15 tables are read from `data/history`, one block of rows per run date with `run_date` as the first column, and each is related to `Date[Date]`. A date filter therefore reaches the rows of that day. With no date selected the tables would hold every stored day at once, so every measure that reads one of them is pinned to the day in context: 72 of the 163 measures in this query are written to `dashboard/measures.dax` as `VAR _asof = [Run Date] RETURN CALCULATE(<the expression below>, 'Date'[Date] = _asof)`. `[Run Date]` is the selected date, or the newest stored run when nothing is selected, so a page with no date filter shows the latest day and never the sum of every day. Three measures keep their plain form because they mean to span days: `[Runs Recorded]`, `[Runs Not Comparable]` and `[Skill Share Change]`. The text below is the authored expression, without the wrapper.
 
 ### 3.2 One total
 
@@ -414,12 +415,12 @@ DEFINE
     // 2 Families · Gap index of one skill inside one family, read from mart_family_skill_gap. Never an average of the skill-level index
     MEASURE 'Measures'[Family Gap Index] =
         VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_family_skill_gap[skill_id]) && HASONEVALUE(mart_family_skill_gap[role_family]), MAX(mart_family_skill_gap[gap_index])), 'Date'[Date] = _asof)
-    // 2 Families · How much more the family asks for this skill than the market does: the skill share inside the family over the skill share of the market. Above 1 means the family over-weights it, below 1 that the market asks for it more than this family does. Blank unless one family and one skill are in context
+    // 2 Families · How much more the family asks for this skill than every other family does: the skill share inside the family over the same skill's share of every other family, with this family taken out of the denominator. Above 1 means the family over-weights it, below 1 that the rest of the market asks for it more. Blank unless one family and one skill are in context
     MEASURE 'Measures'[Family Skill Lift] =
-        VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(dim_role_family[role_family]) && HASONEVALUE(dim_skill[skill_id]), DIVIDE(DIVIDE(SUM(mart_family_skill_gap[jobs]), MAX(mart_family_skill_gap[family_jobs])), DIVIDE(CALCULATE(SUM(mart_family_skill_gap[jobs]), REMOVEFILTERS(dim_role_family)), [Market Jobs]))), 'Date'[Date] = _asof)
+        VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(dim_role_family[role_family]) && HASONEVALUE(dim_skill[skill_id]), DIVIDE(DIVIDE(SUM(mart_family_skill_gap[jobs]), MAX(mart_family_skill_gap[family_jobs])), DIVIDE(CALCULATE(SUM(mart_family_skill_gap[jobs]), REMOVEFILTERS(dim_role_family)) - SUM(mart_family_skill_gap[jobs]), [Market Jobs] - MAX(mart_family_skill_gap[family_jobs])))), 'Date'[Date] = _asof)
     // 2 Families · Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. One block of rows per run date, so a date filter returns that day and a page with no date returns the newest stored day
     MEASURE 'Measures'[Source Skill Signature Jobs] =
-        IF(HASONEVALUE(mart_source_family_skill[skill_id]), SUM(mart_source_family_skill[jobs]))
+        VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_source_family_skill[skill_id]), SUM(mart_source_family_skill[jobs])), 'Date'[Date] = _asof)
     // 2 Families · The skill the family asks for most
     MEASURE 'Measures'[Family Top Skill] =
         VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_family_skill_gap[skill]), [Family Demand Share], DESC), mart_family_skill_gap[skill], ", "), 'Date'[Date] = _asof)
@@ -775,11 +776,11 @@ ROW(
     "Family Skill Jobs", [Family Skill Jobs], "Family Demand Share", [Family Demand Share],
     "Family Gap Index", [Family Gap Index], "Family Skill Lift", [Family Skill Lift],
     "Source Skill Signature Jobs", [Source Skill Signature Jobs], "Family Top Skill",
-    "Largest Family", [Largest Family], "Skill Job Count", [Skill Job Count], "Skill Mentions",
-    [Skill Mentions], "Demand Share", [Demand Share], "Demand Rank", [Demand Rank],
-    "Skills Ranked", [Skills Ranked], "Soft Skill Mentions", [Soft Skill Mentions],
-    "Soft Skill Share", [Soft Skill Share], "Top Skill", [Top Skill], "Skill Course Count",
-    [Skill Course Count], "Course Skill Matches", [Course Skill Matches],
+    [Family Top Skill], "Largest Family", [Largest Family], "Skill Job Count",
+    [Skill Job Count], "Skill Mentions", [Skill Mentions], "Demand Share", [Demand Share],
+    "Demand Rank", [Demand Rank], "Skills Ranked", [Skills Ranked], "Soft Skill Mentions",
+    [Soft Skill Mentions], "Soft Skill Share", [Soft Skill Share], "Top Skill", [Top Skill],
+    "Skill Course Count", [Skill Course Count], "Course Skill Matches", [Course Skill Matches],
     "Courses In Skill Scope", [Courses In Skill Scope], "Supply Share", [Supply Share],
     "Courses With Hours", [Courses With Hours], "Hours Known %", [Hours Known %], "Avg Hours",
     [Avg Hours], "Median Hours", [Median Hours], "Certificate Share", [Certificate Share],
@@ -917,7 +918,7 @@ DATATABLE(
             { "Family Skill Jobs", "2 Families", "#,##0", "Family postings that name the skill. Blank unless one skill is in context (counts across skills cannot be added)" },
             { "Family Demand Share", "2 Families", "0.0%", "Share of the family's postings that name the skill (denominator is the family's Total Jobs)" },
             { "Family Gap Index", "2 Families", "0.00", "Gap index of one skill inside one family, read from mart_family_skill_gap. Never an average of the skill-level index" },
-            { "Family Skill Lift", "2 Families", "0.00", "How much more the family asks for this skill than the market does: the skill share inside the family over the skill share of the market. Above 1 means the family over-weights it, below 1 that the market asks for it more than this family does. Blank unless one family and one skill are in context" },
+            { "Family Skill Lift", "2 Families", "0.00", "How much more the family asks for this skill than every other family does: the skill share inside the family over the same skill's share of every other family, with this family taken out of the denominator. Above 1 means the family over-weights it, below 1 that the rest of the market asks for it more. Blank unless one family and one skill are in context" },
             { "Source Skill Signature Jobs", "2 Families", "#,##0", "Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. One block of rows per run date, so a date filter returns that day and a page with no date returns the newest stored day" },
             { "Family Top Skill", "2 Families", "", "The skill the family asks for most" },
             { "Largest Family", "2 Families", "", "The family with the most unfiltered postings" },
@@ -1112,7 +1113,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Family Skill Jobs` | `#,##0` | Family postings that name the skill. Blank unless one skill is in context (counts across skills cannot be added) |
 | `Family Demand Share` | `0.0%` | Share of the family's postings that name the skill (denominator is the family's Total Jobs) |
 | `Family Gap Index` | `0.00` | Gap index of one skill inside one family, read from mart_family_skill_gap. Never an average of the skill-level index |
-| `Family Skill Lift` | `0.00` | How much more the family asks for this skill than the market does: the skill share inside the family over the skill share of the market. Above 1 means the family over-weights it, below 1 that the market asks for it more than this family does. Blank unless one family and one skill are in context |
+| `Family Skill Lift` | `0.00` | How much more the family asks for this skill than every other family does: the skill share inside the family over the same skill's share of every other family, with this family taken out of the denominator. Above 1 means the family over-weights it, below 1 that the rest of the market asks for it more. Blank unless one family and one skill are in context |
 | `Source Skill Signature Jobs` | `#,##0` | Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. One block of rows per run date, so a date filter returns that day and a page with no date returns the newest stored day |
 | `Family Top Skill` | `text` | The skill the family asks for most |
 | `Largest Family` | `text` | The family with the most unfiltered postings |
