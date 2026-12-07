@@ -109,6 +109,10 @@ jobs:
           python pipeline/render_model_mock.py
           python pipeline/build_pipeline_canvas.py
           python pipeline/build_drawio.py
+          # SENTINEL, present for one run only and removed in the same cycle: this fails the documents step after
+          # every builder has run, so a run proves the day's data still commits and the Sheet still mirrors when
+          # the documents step fails. Not a broken builder.
+          false
       - name: Model definition (.bim) built from the contract, parsed and counted by pbi-tools
         # It reads this run's exports (through measures_lib's headline figures), so a day the pipeline skipped has
         # nothing to build it from: without this the step ran anyway and turned a no-op run red.
