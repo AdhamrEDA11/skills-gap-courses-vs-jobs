@@ -643,7 +643,7 @@ def rules_markdown():
     a(f'The courses total has one more trap: count `course_key` in `stg_course` (one row per course, '
       f'{f(ncourse)}). `fact_course_skill` has {f(len(fcs))} rows because it repeats a course once per skill it teaches; '
       f'its distinct `course_key` count is {f(fcs.course_key.nunique())}, the courses that teach at least one tracked skill '
-      f'(`[Courses Teaching a Skill]`).')
+      f'(`[Published Courses Teaching a Skill]`).')
     a('')
     a('### 3.3 Denominators are in the names')
     a('')
@@ -689,6 +689,8 @@ def rules_markdown():
     a(f'**Country coverage.** `mart_country_skill_gap` holds only the {CC["COUNTRIES"]} countries with {CC["THRESHOLD"]} or more placed postings. Other countries (Egypt has {CC["EGYPT_JOBS"]}) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the {CC["THRESHOLD"]} and `[Country Skill Coverage]` says whether the selected country is inside it.')
     a('')
     a('**Course supply and the catalog slicer.** The `courses` and `supply_share` columns in the skill marts count all catalogs and ignore the `dim_catalog` slicer, because a mart is a fixed snapshot. The measures (`[Skill Course Count]`, `[Supply Share]`, `[Courses In Skill Scope]`) respond to it. On a page with a catalog slicer use the measures and never the mart columns. The mart `gap_index` column is also all-catalog, so with a catalog selected use the `[Gap Index]` measure.')
+    a('')
+    a('**Which course figures are market-wide and which are MIT only.** Since the terms change, `stg_course` and `dim_course` carry MIT sources only, so any measure that reads them, or the two course facts (`fact_course_skill`, `fact_family_path`), counts published per-course rows and is not a market total: `[Course-Skill Links]`, `[Skill Course Count]`, `[Course Skill Matches]`, `[Supply Share]`, `[Catalogue Depth]`, the path measures, and the two whose names say `Published`. The market figures come from the four provider aggregates (`mart_course_provider`, `mart_course_level`, `mart_course_hours`, `mart_course_provider_skill`), which carry every source at provider and skill level only: `[Courses]`, `[Free Courses]`, `[Avg Hours]`, `[Median Hours Band]`, `[Certificate Share]`, `[Beginner Share]`, `[Courses In Skill Scope]`, `[Provider Share]`, `[Top Provider]`, `[Catalog Share]`, `[Top Catalog Share]`, `[Courses Updated Recently]`.')
     a('')
     a('**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (' + f"{HF['SINGLE']:,} of {HF['JOBS']:,}" + '). `single_jobs + listed_country_mentions` (' + f"{HF['SINGLE_PLUS_MENTIONS']:,}" + ') is not a posting count and no total may add them.')
     a('')
@@ -743,7 +745,7 @@ def dax_markdown():
       'model you build.')
     a('')
     a(f'The main query holds the {n} measures that need only the {N_TABLES} published tables; {len(LOCAL_MEASURES)} more read job-level tables '
-      'that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. '
+      'that are not in the published set and live in `dashboard/measures-local.dax` and the rows marked (local run) below. '
       'Putting them in the main query would make it fail on the missing tables, so they are kept out.')
     a('')
     a(f'There are {n} measures in the main query, in {len(FOLDERS)} display folders that follow the eight pages, plus one '
@@ -764,12 +766,12 @@ def dax_markdown():
     a('|---|---|---|')
     a('| `Date` | the calendar, built in DAX below | built in the model (local run only) |')
     for name, what in TABLES:
-        pub = 'no, run the pipeline locally' if name in ('stg_job', 'fact_job_skill') else 'yes, in the private Sheet'
+        pub = 'no, run the pipeline locally' if name in ('stg_job', 'fact_job_skill') else 'yes, in `data/published/`'
         a(f'| `{name}` | {what} | {pub} |')
     a('')
     a('### 2.2 Relationships')
     a('')
-    a(f'The model of the private sheet has {N_TABLES} tables and {N_RELS} relationships, plus the calculated `Date` table and its {DATE_REL_COUNT} relationships, one per history table. Every relationship joins a table whose key is unique '
+    a(f'The model has {N_TABLES} tables and {N_RELS} relationships, plus the calculated `Date` table and its {DATE_REL_COUNT} relationships, one per history table. Every relationship joins a table whose key is unique '
       '(the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. '
       'The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").')
     a('')
@@ -782,7 +784,7 @@ def dax_markdown():
     a('')
     a('`gate_results` and `pipeline_run` both relate to `dim_source`. `pipeline_run[run_date]` is not related to a date table: no other '
       'fact has a date, so a date dimension would filter nothing. `mart_job_mix` relates to its two dimensions. `stg_job`, `fact_job_skill` '
-      'and `job_country` are job level, not in the private sheet, and not part of this model; the measures that read them are in the '
+      'and `job_country` are job level, never published, and not part of this model; the measures that read them are in the '
       'folders marked as local-run measures and return blank without them.')
     a('')
     a('### 2.3 The date table')
@@ -997,7 +999,7 @@ def dax_markdown():
 def write_measure_files():
     (DOCS_DIR / 'DAX-Measures.md').write_text(dax_markdown(), encoding='utf-8')
     from model_rels import RELS
-    lines = [f'// Model: import the {N_TABLES} tabs of the private sheet ({N_TABLES - 1 - len(HISTORY_TABLES)} from data/exports; skill_daily and {len(HISTORY_TABLES)} marts and facts from data/history, one block of rows per run date). stg_job, fact_job_skill and job_country are job-level and not published.',
+    lines = [f'// Model: import the {N_TABLES} tables. {N_TABLES - len(HISTORY_TABLES) - 2} come from data/published/ (the dimensions, dim_catalog, dim_course and stg_course, plus manifest.json as published_manifest); {len(HISTORY_TABLES) + 2} come from data/history/ (skill_daily, pipeline_run and {len(HISTORY_TABLES)} marts and facts), one block of rows per run date. stg_job, fact_job_skill, fact_daily_snapshot and job_country are posting-level, never published, and not in this model.',
              '// Relationships (one side first; every one-side key is unique, checked by verify_model.py):']
     from model_rels import CALC_RELS
     lines += [f'//   {a}[{ak}] {"1-1" if c == "1" else "1-*"} {b_}[{bk}]' for a, ak, b_, bk, c in RELS + CALC_RELS]
@@ -1019,7 +1021,7 @@ def write_measure_files():
         return out
     lines[2:2] = []
     (ROOT / 'dashboard' / 'measures.dax').write_text('\n'.join(lines + body(CORE)) + '\n', encoding='utf-8')
-    local = ['// LOCAL-RUN MEASURES. These read stg_job or fact_job_skill (or measures built on them), which are not in the private sheet.',
+    local = ['// LOCAL-RUN MEASURES. These read stg_job or fact_job_skill (or measures built on them), which are posting-level, never published and not in this model.',
              '// Add them only after loading those tables from a local run of pipeline/run.py. Run measures.dax first: these use [Total Jobs] and the core measures.',
              '// Job Rows must equal Total Jobs; the difference is the check that the two sources agree.', ''] + body(LOCAL_MEASURES)
     (ROOT / 'dashboard' / 'measures-local.dax').write_text('\n'.join(local) + '\n', encoding='utf-8')

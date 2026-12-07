@@ -5,10 +5,17 @@
     "culture": "en-US",
     "expressions": [
       {
-        "name": "SheetUrl",
+        "name": "PublishedBase",
         "kind": "m",
         "expression": [
-          "\"https://docs.google.com/spreadsheets/d/1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0/export?format=csv&gid=\" & "
+          "\"https://raw.githubusercontent.com/AdhamrEDA11/skills-gap-courses-vs-jobs/main/data/published/\""
+        ]
+      },
+      {
+        "name": "HistoryBase",
+        "kind": "m",
+        "expression": [
+          "\"https://raw.githubusercontent.com/AdhamrEDA11/skills-gap-courses-vs-jobs/main/data/history/\""
         ]
       }
     ],
@@ -50,7 +57,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"919550141\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"dim_catalog.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -101,7 +108,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1061588660\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"dim_country.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -127,7 +134,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"328244919\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"dim_country_region.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -163,7 +170,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1049556471\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"dim_employment_type.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -194,7 +201,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"236023431\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"dim_role_family.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -240,7 +247,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1265469782\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"dim_skill.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -291,7 +298,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1845167303\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"dim_source.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -317,7 +324,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"38572716\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"dim_source_region.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -353,7 +360,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"877921447\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"dim_work_mode.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -389,7 +396,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1593482502\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"fact_course_skill.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -475,7 +482,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"692031597\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"fact_family_path.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -526,7 +533,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1317453496\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"gate_results.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -572,7 +579,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"129981209\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"mart_country_coverage.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -628,7 +635,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"190983482\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"mart_country_reach.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -719,7 +726,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1820769705\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"mart_country_skill_gap.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -780,7 +787,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"748983436\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"mart_country_summary.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -866,7 +873,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"466718168\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"mart_family_skill_gap.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -927,7 +934,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"124087293\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"mart_family_summary.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -973,7 +980,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"2085486099\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"mart_job_mix.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -1054,7 +1061,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1832838761\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"mart_skill_gap.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -1095,7 +1102,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1406630767\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"mart_source_country.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -1141,7 +1148,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"371617997\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"mart_source_family.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -1187,7 +1194,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"848504264\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"mart_source_family_skill.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -1233,7 +1240,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1387207448\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"mart_source_region.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -1289,7 +1296,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"585333701\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"pipeline_run.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -1370,7 +1377,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"1155179665\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"skill_daily.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -1511,7 +1518,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"963933383\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"stg_course.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -1602,7 +1609,209 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(SheetUrl & \"2033853995\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"dim_course.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_course_provider",
+        "columns": [
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source"
+          },
+          {
+            "name": "provider",
+            "dataType": "string",
+            "sourceColumn": "provider"
+          },
+          {
+            "name": "courses",
+            "dataType": "int64",
+            "sourceColumn": "courses"
+          },
+          {
+            "name": "free_share",
+            "dataType": "double",
+            "sourceColumn": "free_share"
+          },
+          {
+            "name": "hours_stated",
+            "dataType": "int64",
+            "sourceColumn": "hours_stated"
+          },
+          {
+            "name": "hours_avg",
+            "dataType": "double",
+            "sourceColumn": "hours_avg"
+          },
+          {
+            "name": "hours_median",
+            "dataType": "double",
+            "sourceColumn": "hours_median"
+          },
+          {
+            "name": "certificate_share",
+            "dataType": "double",
+            "sourceColumn": "certificate_share"
+          },
+          {
+            "name": "updated_recent_share",
+            "dataType": "double",
+            "sourceColumn": "updated_recent_share"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_course_provider",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"mart_course_provider.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_course_level",
+        "columns": [
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source"
+          },
+          {
+            "name": "provider",
+            "dataType": "string",
+            "sourceColumn": "provider"
+          },
+          {
+            "name": "level",
+            "dataType": "string",
+            "sourceColumn": "level"
+          },
+          {
+            "name": "courses",
+            "dataType": "int64",
+            "sourceColumn": "courses"
+          },
+          {
+            "name": "share",
+            "dataType": "double",
+            "sourceColumn": "share"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_course_level",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"mart_course_level.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_course_hours",
+        "columns": [
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source"
+          },
+          {
+            "name": "provider",
+            "dataType": "string",
+            "sourceColumn": "provider"
+          },
+          {
+            "name": "hours_bucket",
+            "dataType": "string",
+            "sourceColumn": "hours_bucket",
+            "sortByColumn": "hours_order"
+          },
+          {
+            "name": "courses",
+            "dataType": "int64",
+            "sourceColumn": "courses"
+          },
+          {
+            "name": "hours_order",
+            "dataType": "int64",
+            "type": "calculated",
+            "expression": "SWITCH(mart_course_hours[hours_bucket], \"under 1\", 1, \"1 to 2\", 2, \"2 to 5\", 3, \"5 to 10\", 4, \"10 to 20\", 5, \"20 to 40\", 6, \"40 or more\", 7, \"not stated\", 8, 99)",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_course_hours",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"mart_course_hours.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "mart_course_provider_skill",
+        "columns": [
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source"
+          },
+          {
+            "name": "provider",
+            "dataType": "string",
+            "sourceColumn": "provider"
+          },
+          {
+            "name": "skill_id",
+            "dataType": "int64",
+            "sourceColumn": "skill_id"
+          },
+          {
+            "name": "courses",
+            "dataType": "int64",
+            "sourceColumn": "courses"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "mart_course_provider_skill",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"mart_course_provider_skill.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -1712,12 +1921,32 @@
             "expression": "0.005"
           },
           {
+            "name": "Published Run Date",
+            "expression": "MAX(published_manifest[run_date])"
+          },
+          {
+            "name": "Published Tables",
+            "expression": "COUNTROWS(published_manifest)"
+          },
+          {
+            "name": "Published Rows",
+            "expression": "SUM(published_manifest[rows])"
+          },
+          {
+            "name": "Empty Published Tables",
+            "expression": "COUNTROWS(FILTER(published_manifest, published_manifest[rows] = 0))"
+          },
+          {
+            "name": "Stale Days",
+            "expression": "DATEDIFF([Published Run Date], [Run Date], DAY)"
+          },
+          {
             "name": "Courses",
-            "expression": "DISTINCTCOUNT(stg_course[course_key])"
+            "expression": "SUM(mart_course_provider[courses])"
           },
           {
             "name": "Free Courses",
-            "expression": "CALCULATE(COUNTROWS(stg_course), stg_course[is_free] = 1)"
+            "expression": "ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[free_share]), 0)"
           },
           {
             "name": "Free Share",
@@ -1809,11 +2038,11 @@
           },
           {
             "name": "Catalogs Collected",
-            "expression": "DISTINCTCOUNT(stg_course[source])"
+            "expression": "DISTINCTCOUNT(mart_course_provider[source])"
           },
           {
             "name": "Catalog Share",
-            "expression": "DIVIDE([Courses], CALCULATE([Courses], REMOVEFILTERS(stg_course[source]), REMOVEFILTERS(dim_source)))"
+            "expression": "DIVIDE([Courses], CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source)))"
           },
           {
             "name": "Source Share of Jobs",
@@ -1829,7 +2058,7 @@
           },
           {
             "name": "Top Catalog Share",
-            "expression": "DIVIDE(MAXX(VALUES(stg_course[source]), [Courses]), CALCULATE([Courses], REMOVEFILTERS(stg_course[source]), REMOVEFILTERS(dim_source)))"
+            "expression": "DIVIDE(MAXX(VALUES(mart_course_provider[source]), [Courses]), CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source)))"
           },
           {
             "name": "Salary Not Stated Jobs",
@@ -1945,7 +2174,7 @@
           },
           {
             "name": "Courses In Skill Scope",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(DISTINCTCOUNT(stg_course[course_key]), TREATAS(VALUES(fact_course_skill[course_key]), stg_course[course_key])), 'Date'[Date] = _asof)"
+            "expression": "IF(ISFILTERED(dim_skill) || ISCROSSFILTERED(dim_skill), SUM(mart_course_provider_skill[courses]), [Courses])"
           },
           {
             "name": "Supply Share",
@@ -1953,7 +2182,7 @@
           },
           {
             "name": "Courses With Hours",
-            "expression": "CALCULATE(COUNTROWS(stg_course), NOT ISBLANK(stg_course[duration_hours]))"
+            "expression": "SUM(mart_course_provider[hours_stated])"
           },
           {
             "name": "Hours Known %",
@@ -1961,39 +2190,39 @@
           },
           {
             "name": "Avg Hours",
-            "expression": "AVERAGE(stg_course[duration_hours])"
+            "expression": "DIVIDE(SUMX(mart_course_provider, mart_course_provider[hours_stated] * mart_course_provider[hours_avg]), SUM(mart_course_provider[hours_stated]))"
           },
           {
-            "name": "Median Hours",
-            "expression": "MEDIAN(stg_course[duration_hours])"
+            "name": "Median Hours Band",
+            "expression": "VAR T = FILTER(VALUES(mart_course_hours[hours_bucket]), mart_course_hours[hours_bucket] <> \"not stated\") VAR Tab = ADDCOLUMNS(T, \"@b\", mart_course_hours[hours_bucket], \"@o\", CALCULATE(MIN(mart_course_hours[hours_order])), \"@c\", CALCULATE(SUM(mart_course_hours[courses]))) VAR Run = ADDCOLUMNS(Tab, \"@run\", SUMX(FILTER(Tab, [@o] <= EARLIER([@o])), [@c])) VAR Total = SUMX(Tab, [@c]) VAR Band = MINX(FILTER(Run, [@run] >= Total / 2), [@o]) RETURN MAXX(FILTER(Run, [@o] = Band), [@b])"
           },
           {
             "name": "Certificate Share",
-            "expression": "DIVIDE(CALCULATE(COUNTROWS(stg_course), stg_course[certificate] = \"Certificate of Completion\"), [Courses])"
+            "expression": "DIVIDE(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[certificate_share]), [Courses])"
           },
           {
             "name": "Beginner Share",
-            "expression": "DIVIDE(CALCULATE(COUNTROWS(stg_course), stg_course[level] = \"Beginner\"), [Courses])"
+            "expression": "DIVIDE(CALCULATE(SUM(mart_course_level[courses]), mart_course_level[level] = \"Beginner\"), [Courses])"
           },
           {
             "name": "Provider Share",
-            "expression": "DIVIDE([Courses], CALCULATE([Courses], ALL(stg_course[provider])))"
+            "expression": "DIVIDE([Courses], CALCULATE([Courses], ALL(mart_course_provider[provider])))"
           },
           {
             "name": "Top Provider",
-            "expression": "CONCATENATEX(TOPN(1, VALUES(stg_course[provider]), [Courses], DESC), stg_course[provider], \", \")"
+            "expression": "CONCATENATEX(TOPN(1, VALUES(mart_course_provider[provider]), [Courses], DESC), mart_course_provider[provider], \", \")"
           },
           {
-            "name": "Courses Teaching a Skill",
-            "expression": "COUNTROWS(FILTER(VALUES(stg_course[course_key]), [Skill Course Count] > 0))"
+            "name": "Published Courses Teaching a Skill",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof)"
           },
           {
-            "name": "Courses Teaching Nothing",
-            "expression": "[Courses] - [Courses Teaching a Skill]"
+            "name": "Published Courses Teaching Nothing",
+            "expression": "COUNTROWS(stg_course) - [Published Courses Teaching a Skill]"
           },
           {
             "name": "Courses Updated Recently",
-            "expression": "CALCULATE(COUNTROWS(stg_course), stg_course[last_modified] >= TODAY() - 365)"
+            "expression": "ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[updated_recent_share]), 0)"
           },
           {
             "name": "Gap Index",
@@ -2344,6 +2573,61 @@
             "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Source Family Jobs], CALCULATE([Source Family Jobs], ALL(mart_source_family[role_family]))), 'Date'[Date] = _asof)"
           }
         ]
+      },
+      {
+        "name": "published_manifest",
+        "columns": [
+          {
+            "name": "folder",
+            "dataType": "string",
+            "sourceColumn": "folder"
+          },
+          {
+            "name": "table",
+            "dataType": "string",
+            "sourceColumn": "table"
+          },
+          {
+            "name": "rows",
+            "dataType": "int64",
+            "sourceColumn": "rows"
+          },
+          {
+            "name": "sha256",
+            "dataType": "string",
+            "sourceColumn": "sha256"
+          },
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "generated_at",
+            "dataType": "string",
+            "sourceColumn": "generated_at"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "published_manifest",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Json.Document(Web.Contents(PublishedBase, [RelativePath = \"manifest.json\"])),",
+                "    Blocks = List.RemoveNulls({if Record.HasFields(Source, \"tables\") then \"tables\" else null, if Record.HasFields(Source, \"history\") then \"history\" else null}),",
+                "    Rows = List.Combine(List.Transform(Blocks, (b) =>",
+                "        List.Transform(Record.FieldNames(Source[b]), each [folder = b, table = _, rows = Source[b][_][rows],",
+                "            sha256 = Source[b][_][sha256], run_date = Source[run_date], generated_at = Source[generated_at]]))),",
+                "    Typed = Table.TransformColumnTypes(Table.FromRecords(Rows), {{\"run_date\", type date}, {\"rows\", Int64.Type}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
       }
     ],
     "relationships": [
@@ -2623,6 +2907,56 @@
         "fromColumn": "country_iso2",
         "toTable": "dim_country",
         "toColumn": "country_iso2",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_source_mart_course_provider_source",
+        "fromTable": "mart_course_provider",
+        "fromColumn": "source",
+        "toTable": "dim_source",
+        "toColumn": "source",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_source_mart_course_level_source",
+        "fromTable": "mart_course_level",
+        "fromColumn": "source",
+        "toTable": "dim_source",
+        "toColumn": "source",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_source_mart_course_hours_source",
+        "fromTable": "mart_course_hours",
+        "fromColumn": "source",
+        "toTable": "dim_source",
+        "toColumn": "source",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_source_mart_course_provider_skill_source",
+        "fromTable": "mart_course_provider_skill",
+        "fromColumn": "source",
+        "toTable": "dim_source",
+        "toColumn": "source",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "dim_skill_mart_course_provider_skill_skill_id",
+        "fromTable": "mart_course_provider_skill",
+        "fromColumn": "skill_id",
+        "toTable": "dim_skill",
+        "toColumn": "skill_id",
         "fromCardinality": "many",
         "toCardinality": "one",
         "crossFilteringBehavior": "oneDirection"

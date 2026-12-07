@@ -143,7 +143,7 @@ Table sizes move with every daily refresh, so this guide gives the grain of each
 
 ### 3.3 Relationships
 
-The model has 28 tables and 28 relationships. Every one is one to many, single direction, from the dimension to the mart, bridge or table that repeats its key.
+The model has 32 tables and 28 relationships. Every one is one to many, single direction, from the dimension to the mart, bridge or table that repeats its key.
 
 | From (one side) | To (many side) | Cardinality | Cross filter | State |
 |---|---|---|---|---|
@@ -175,8 +175,13 @@ The model has 28 tables and 28 relationships. Every one is one to many, single d
 | `dim_skill[skill_id]` | `mart_source_family_skill[skill_id]` | One to many | Single | Active |
 | `dim_source[source]` | `mart_source_country[source]` | One to many | Single | Active |
 | `dim_country[country_iso2]` | `mart_source_country[country_iso2]` | One to many | Single | Active |
+| `dim_source[source]` | `mart_course_provider[source]` | One to many | Single | Active |
+| `dim_source[source]` | `mart_course_level[source]` | One to many | Single | Active |
+| `dim_source[source]` | `mart_course_hours[source]` | One to many | Single | Active |
+| `dim_source[source]` | `mart_course_provider_skill[source]` | One to many | Single | Active |
+| `dim_skill[skill_id]` | `mart_course_provider_skill[skill_id]` | One to many | Single | Active |
 
-That is 28 relationships over 28 tables, all one to many, single direction, all active. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
+That is 33 relationships between the 32 data tables, plus the 16 the Date table adds, 49 in all, each one to many, single direction, all active. The four course aggregates take no Date relationship: they are rebuilt every run and carry no `run_date`. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
 
 **Related on purpose:** region is two dimensions. `dim_country_region` (3 values) filters `dim_country` only; `dim_source_region` (5 values, including Worldwide) filters `mart_source_region` only. `dim_catalog` (the 4 course sources) filters `stg_course`; `dim_source` (job and course sources) filters the job marts and `gate_results`.
 

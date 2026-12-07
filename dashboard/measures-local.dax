@@ -1,9 +1,9 @@
-// LOCAL-RUN MEASURES. These read stg_job or fact_job_skill (or measures built on them), which are not in the private sheet.
+// LOCAL-RUN MEASURES. These read stg_job or fact_job_skill (or measures built on them), which are posting-level, never published and not in this model.
 // Add them only after loading those tables from a local run of pipeline/run.py. Run measures.dax first: these use [Total Jobs] and the core measures.
 // Job Rows must equal Total Jobs; the difference is the check that the two sources agree.
 
 // ---- 0 Model
-// Rows of stg_job that are current. Needs stg_job, which is not in the private sheet; it must equal Total Jobs
+// Rows of stg_job that are current. Needs stg_job, which is never published; it must equal Total Jobs
 Job Rows = CALCULATE(COUNTROWS(stg_job), stg_job[is_duplicate] = 0, stg_job[is_active] = 1)
 // Rows that repeat a posting already counted
 Duplicate Postings = CALCULATE(COUNTROWS(stg_job), stg_job[is_duplicate] = 1)

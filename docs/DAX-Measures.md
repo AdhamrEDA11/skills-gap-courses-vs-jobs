@@ -20,9 +20,9 @@
 
 One list of measures, written once and used three times: this document, the paste-ready `dashboard/measures.dax`, and the query in section 4. The list lives in `pipeline/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
 
-The main query holds the 163 measures that need only the 28 published tables; 22 more read job-level tables that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
+The main query holds the 168 measures that need only the 28 published tables; 22 more read job-level tables that are not in the published set and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
 
-There are 163 measures in the main query, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
+There are 168 measures in the main query, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
 
 No measure contains a literal figure except `[Gap Floor]`, the one stated parameter. Every other number comes from a column, from a threshold that the page states, or from another measure. That is what keeps the report honest when the pipeline reruns: nothing in the model is a number someone typed once.
 
@@ -35,37 +35,37 @@ The library reads these tables. Load them first, with the query name in the midd
 | Table | What it holds | Published |
 |---|---|---|
 | `Date` | the calendar, built in DAX below | built in the model (local run only) |
-| `dim_skill` | the skill dictionary | yes, in the private Sheet |
-| `dim_source` | the job and course source register | yes, in the private Sheet |
-| `dim_catalog` | the course sources only, for stg_course | yes, in the private Sheet |
-| `stg_course` | catalogue items | yes, in the private Sheet |
+| `dim_skill` | the skill dictionary | yes, in `data/published/` |
+| `dim_source` | the job and course source register | yes, in `data/published/` |
+| `dim_catalog` | the course sources only, for stg_course | yes, in `data/published/` |
+| `stg_course` | catalogue items | yes, in `data/published/` |
 | `stg_job` | postings, not published | no, run the pipeline locally |
 | `fact_job_skill` | posting to skill, not published | no, run the pipeline locally |
-| `fact_course_skill` | course to skill | yes, in the private Sheet |
-| `mart_skill_gap` | demand and supply per skill | yes, in the private Sheet |
-| `mart_family_summary` | postings per family | yes, in the private Sheet |
-| `mart_family_skill_gap` | family by skill pairs | yes, in the private Sheet |
-| `fact_family_path` | learning paths | yes, in the private Sheet |
-| `gate_results` | quality gates | yes, in the private Sheet |
-| `pipeline_run` | one row per source per run | yes, in the private Sheet |
-| `skill_daily` | one row per skill per run | yes, in the private Sheet |
-| `dim_country` | one row per country, with continent and region group | yes, in the private Sheet |
-| `mart_country_summary` | postings placed in one country | yes, in the private Sheet |
-| `mart_country_skill_gap` | demand and supply per country and skill | yes, in the private Sheet |
-| `mart_country_coverage` | how each posting's location was handled, per source | yes, in the private Sheet |
-| `mart_country_reach` | placed and listed postings per country | yes, in the private Sheet |
-| `mart_job_mix` | source kind by employment type and work mode | yes, in the private Sheet |
-| `mart_source_region` | postings by source and region group | yes, in the private Sheet |
-| `mart_source_family` | postings by source and role family | yes, in the private Sheet |
-| `dim_role_family` | the role family list | yes, in the private Sheet |
-| `dim_country_region` | the 3 region groups of countries | yes, in the private Sheet |
-| `dim_source_region` | the 5 region groups of postings | yes, in the private Sheet |
-| `dim_employment_type` | employment type list | yes, in the private Sheet |
-| `dim_work_mode` | work mode list | yes, in the private Sheet |
+| `fact_course_skill` | course to skill | yes, in `data/published/` |
+| `mart_skill_gap` | demand and supply per skill | yes, in `data/published/` |
+| `mart_family_summary` | postings per family | yes, in `data/published/` |
+| `mart_family_skill_gap` | family by skill pairs | yes, in `data/published/` |
+| `fact_family_path` | learning paths | yes, in `data/published/` |
+| `gate_results` | quality gates | yes, in `data/published/` |
+| `pipeline_run` | one row per source per run | yes, in `data/published/` |
+| `skill_daily` | one row per skill per run | yes, in `data/published/` |
+| `dim_country` | one row per country, with continent and region group | yes, in `data/published/` |
+| `mart_country_summary` | postings placed in one country | yes, in `data/published/` |
+| `mart_country_skill_gap` | demand and supply per country and skill | yes, in `data/published/` |
+| `mart_country_coverage` | how each posting's location was handled, per source | yes, in `data/published/` |
+| `mart_country_reach` | placed and listed postings per country | yes, in `data/published/` |
+| `mart_job_mix` | source kind by employment type and work mode | yes, in `data/published/` |
+| `mart_source_region` | postings by source and region group | yes, in `data/published/` |
+| `mart_source_family` | postings by source and role family | yes, in `data/published/` |
+| `dim_role_family` | the role family list | yes, in `data/published/` |
+| `dim_country_region` | the 3 region groups of countries | yes, in `data/published/` |
+| `dim_source_region` | the 5 region groups of postings | yes, in `data/published/` |
+| `dim_employment_type` | employment type list | yes, in `data/published/` |
+| `dim_work_mode` | work mode list | yes, in `data/published/` |
 
 ### 2.2 Relationships
 
-The model of the private sheet has 28 tables and 28 relationships, plus the calculated `Date` table and its 16 relationships, one per history table. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
+The model has 28 tables and 28 relationships, plus the calculated `Date` table and its 16 relationships, one per history table. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
 
 | From (unique key) | To | Cardinality | Cross filter |
 |---|---|---|---|
@@ -114,7 +114,7 @@ The model of the private sheet has 28 tables and 28 relationships, plus the calc
 | `Date[Date]` | `fact_course_skill[run_date]` | One to many | Single |
 | `Date[Date]` | `gate_results[run_date]` | One to many | Single |
 
-`gate_results` and `pipeline_run` both relate to `dim_source`. `pipeline_run[run_date]` is not related to a date table: no other fact has a date, so a date dimension would filter nothing. `mart_job_mix` relates to its two dimensions. `stg_job`, `fact_job_skill` and `job_country` are job level, not in the private sheet, and not part of this model; the measures that read them are in the folders marked as local-run measures and return blank without them.
+`gate_results` and `pipeline_run` both relate to `dim_source`. `pipeline_run[run_date]` is not related to a date table: no other fact has a date, so a date dimension would filter nothing. `mart_job_mix` relates to its two dimensions. `stg_job`, `fact_job_skill` and `job_country` are job level, never published, and not part of this model; the measures that read them are in the folders marked as local-run measures and return blank without them.
 
 ### 2.3 The date table
 
@@ -172,7 +172,7 @@ Nine columns, and each one is used by a page:
 
 ### 3.1 One day at a time
 
-The model keeps every stored day, not one snapshot: 15 tables are read from `data/history`, one block of rows per run date with `run_date` as the first column, and each is related to `Date[Date]`. A date filter therefore reaches the rows of that day. With no date selected the tables would hold every stored day at once, so every measure that reads one of them is pinned to the day in context: 72 of the 163 measures in this query are written to `dashboard/measures.dax` as `VAR _asof = [Run Date] RETURN CALCULATE(<the expression below>, 'Date'[Date] = _asof)`. `[Run Date]` is the selected date, or the newest stored run when nothing is selected, so a page with no date filter shows the latest day and never the sum of every day. Three measures keep their plain form because they mean to span days: `[Runs Recorded]`, `[Runs Not Comparable]` and `[Skill Share Change]`. The text below is the authored expression, without the wrapper.
+The model keeps every stored day, not one snapshot: 15 tables are read from `data/history`, one block of rows per run date with `run_date` as the first column, and each is related to `Date[Date]`. A date filter therefore reaches the rows of that day. With no date selected the tables would hold every stored day at once, so every measure that reads one of them is pinned to the day in context: 72 of the 168 measures in this query are written to `dashboard/measures.dax` as `VAR _asof = [Run Date] RETURN CALCULATE(<the expression below>, 'Date'[Date] = _asof)`. `[Run Date]` is the selected date, or the newest stored run when nothing is selected, so a page with no date filter shows the latest day and never the sum of every day. Three measures keep their plain form because they mean to span days: `[Runs Recorded]`, `[Runs Not Comparable]` and `[Skill Share Change]`. The text below is the authored expression, without the wrapper.
 
 ### 3.2 One total
 
@@ -193,7 +193,7 @@ A posting names several skills, so it sits in several skill rows. The skill tabl
 | `mart_country_reach[listed_country_mentions]` | 20,933 | n/a | a posting that lists several countries is counted in each |
 | every `*_share`, `demand_share`, `supply_share`, `gap_index` | n/a | n/a | rates: neither the sum nor the average of rows is a rate of the whole |
 
-The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,012). `fact_course_skill` has 7,641 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,623, the courses that teach at least one tracked skill (`[Courses Teaching a Skill]`).
+The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,012). `fact_course_skill` has 7,641 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,623, the courses that teach at least one tracked skill (`[Published Courses Teaching a Skill]`).
 
 ### 3.3 Denominators are in the names
 
@@ -228,6 +228,8 @@ A family or country page never averages the skill-level index. The three tables 
 **Country coverage.** `mart_country_skill_gap` holds only the 35 countries with 30 or more placed postings. Other countries (Egypt has 14) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the 30 and `[Country Skill Coverage]` says whether the selected country is inside it.
 
 **Course supply and the catalog slicer.** The `courses` and `supply_share` columns in the skill marts count all catalogs and ignore the `dim_catalog` slicer, because a mart is a fixed snapshot. The measures (`[Skill Course Count]`, `[Supply Share]`, `[Courses In Skill Scope]`) respond to it. On a page with a catalog slicer use the measures and never the mart columns. The mart `gap_index` column is also all-catalog, so with a catalog selected use the `[Gap Index]` measure.
+
+**Which course figures are market-wide and which are MIT only.** Since the terms change, `stg_course` and `dim_course` carry MIT sources only, so any measure that reads them, or the two course facts (`fact_course_skill`, `fact_family_path`), counts published per-course rows and is not a market total: `[Course-Skill Links]`, `[Skill Course Count]`, `[Course Skill Matches]`, `[Supply Share]`, `[Catalogue Depth]`, the path measures, and the two whose names say `Published`. The market figures come from the four provider aggregates (`mart_course_provider`, `mart_course_level`, `mart_course_hours`, `mart_course_provider_skill`), which carry every source at provider and skill level only: `[Courses]`, `[Free Courses]`, `[Avg Hours]`, `[Median Hours Band]`, `[Certificate Share]`, `[Beginner Share]`, `[Courses In Skill Scope]`, `[Provider Share]`, `[Top Provider]`, `[Catalog Share]`, `[Top Catalog Share]`, `[Courses Updated Recently]`.
 
 **Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (20,882 of 24,067). `single_jobs + listed_country_mentions` (41,815) is not a posting count and no total may add them.
 
@@ -277,12 +279,27 @@ DEFINE
     // 0 Model · Lowest supply share the gap index divides by, so a skill with no course still gets a finite index
     MEASURE 'Measures'[Gap Floor] =
         0.005
-    // 0 Model · Distinct courses: count course_key in stg_course (one row per course). Never count fact_course_skill rows, which repeat a course once per skill
+    // 0 Model · The run date manifest.json declares: the day Power BI is actually reading, which is not always the day the warehouse holds
+    MEASURE 'Measures'[Published Run Date] =
+        MAX(published_manifest[run_date])
+    // 0 Model · Tables the manifest lists, one row per published file: fewer than the model expects means a file never arrived
+    MEASURE 'Measures'[Published Tables] =
+        COUNTROWS(published_manifest)
+    // 0 Model · Rows the manifest declares across every published table
+    MEASURE 'Measures'[Published Rows] =
+        SUM(published_manifest[rows])
+    // 0 Model · Published tables the manifest declares with no rows: a half-written day, which would otherwise load as a smaller report instead of an error
+    MEASURE 'Measures'[Empty Published Tables] =
+        COUNTROWS(FILTER(published_manifest, published_manifest[rows] = 0))
+    // 0 Model · Days between the run date the published files declare and the newest run the model holds: above zero means Power BI is reading an older day than the warehouse
+    MEASURE 'Measures'[Stale Days] =
+        DATEDIFF([Published Run Date], [Run Date], DAY)
+    // 0 Model · Every course in the market: the provider summary's course counts added up, every source included. Not stg_course, which holds the MIT rows only, so a market total read from it would silently be an MIT total
     MEASURE 'Measures'[Courses] =
-        DISTINCTCOUNT(stg_course[course_key])
-    // 0 Model · Catalogue items with no price
+        SUM(mart_course_provider[courses])
+    // 0 Model · Courses with no price: each provider's free share applied to its own course count and then added up, because the summary carries a share rather than a count
     MEASURE 'Measures'[Free Courses] =
-        CALCULATE(COUNTROWS(stg_course), stg_course[is_free] = 1)
+        ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[free_share]), 0)
     // 0 Model · How much of the catalogue is free
     MEASURE 'Measures'[Free Share] =
         DIVIDE([Free Courses], [Courses])
@@ -355,12 +372,12 @@ DEFINE
     // 7 Health · Header chip text for the run date
     MEASURE 'Measures'[Run Label] =
         "RUN · " & UPPER(FORMAT([Last Run Date], "DD MMM YYYY"))
-    // 1 Market · Course catalogs that supplied items
+    // 1 Market · Course catalogs that supplied items: the distinct sources in the provider summary
     MEASURE 'Measures'[Catalogs Collected] =
-        DISTINCTCOUNT(stg_course[source])
+        DISTINCTCOUNT(mart_course_provider[source])
     // 1 Market · Share of all courses one catalog holds (denominator: Courses)
     MEASURE 'Measures'[Catalog Share] =
-        DIVIDE([Courses], CALCULATE([Courses], REMOVEFILTERS(stg_course[source]), REMOVEFILTERS(dim_source)))
+        DIVIDE([Courses], CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source)))
     // 1 Market · Share of all current postings one source supplies (denominator: Market Jobs)
     MEASURE 'Measures'[Source Share of Jobs] =
         DIVIDE([Source Region Jobs], [Market Jobs])
@@ -372,7 +389,7 @@ DEFINE
         DIVIDE(MAXX(VALUES(dim_source[source]), [Source Region Jobs]), [Market Jobs])
     // 1 Market · Share of all courses the largest catalog holds (denominator: Courses)
     MEASURE 'Measures'[Top Catalog Share] =
-        DIVIDE(MAXX(VALUES(stg_course[source]), [Courses]), CALCULATE([Courses], REMOVEFILTERS(stg_course[source]), REMOVEFILTERS(dim_source)))
+        DIVIDE(MAXX(VALUES(mart_course_provider[source]), [Courses]), CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source)))
     // 1 Market · Postings with no annual USD pay stated
     MEASURE 'Measures'[Salary Not Stated Jobs] =
         [Total Jobs] - [Salary Stated Jobs]
@@ -457,45 +474,45 @@ DEFINE
     // 4 Supply · Skill and course pairs in the current selection. Put it in a course list as a visual filter (is not blank) so that a skill slicer narrows the list: the skill filters fact_course_skill, the course row filters it too, and only courses that teach the skill keep a pair. Uses the normal one-to-many direction, no reverse filtering
     MEASURE 'Measures'[Course Skill Matches] =
         VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_course_skill), 'Date'[Date] = _asof)
-    // 4 Supply · Distinct courses that teach the selected skills (or any tracked skill when none is selected). It is the one place a skill filter is carried onto stg_course: TREATAS copies the course keys that survive the skill filter onto stg_course[course_key]. No relationship is made bidirectional. Catalog and level filters on stg_course still apply
+    // 4 Supply · Courses that teach the selected skills, from the provider-by-skill summary: a skill filter reaches it through dim_skill. With no skill selected it falls back to Courses, because adding every skill's count would count one course once per skill
     MEASURE 'Measures'[Courses In Skill Scope] =
-        VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(DISTINCTCOUNT(stg_course[course_key]), TREATAS(VALUES(fact_course_skill[course_key]), stg_course[course_key])), 'Date'[Date] = _asof)
+        IF(ISFILTERED(dim_skill) || ISCROSSFILTERED(dim_skill), SUM(mart_course_provider_skill[courses]), [Courses])
     // 4 Supply · Share of the catalogue that teaches the skill
     MEASURE 'Measures'[Supply Share] =
         DIVIDE([Skill Course Count], [Courses])
-    // 4 Supply · Catalogue items that state a length
+    // 4 Supply · Courses that state a length: the summary counts them per provider
     MEASURE 'Measures'[Courses With Hours] =
-        CALCULATE(COUNTROWS(stg_course), NOT ISBLANK(stg_course[duration_hours]))
+        SUM(mart_course_provider[hours_stated])
     // 4 Supply · How much of the catalogue states its length
     MEASURE 'Measures'[Hours Known %] =
         DIVIDE([Courses With Hours], [Courses])
-    // 4 Supply · Average stated length
+    // 4 Supply · Average stated length, weighted by each provider's count of courses that state one, so a catalogue that publishes no duration cannot drag the average down. A blank provider average stays blank, never zero
     MEASURE 'Measures'[Avg Hours] =
-        AVERAGE(stg_course[duration_hours])
-    // 4 Supply · Typical stated length, resistant to long courses
-    MEASURE 'Measures'[Median Hours] =
-        MEDIAN(stg_course[duration_hours])
-    // 4 Supply · How much of the catalogue ends in a certificate
+        DIVIDE(SUMX(mart_course_provider, mart_course_provider[hours_stated] * mart_course_provider[hours_avg]), SUM(mart_course_provider[hours_stated]))
+    // 4 Supply · The length band that holds the middle course: the histogram is walked from the shortest band until half of the courses with a stated length are counted, and that band's label is returned. A point median needs the per-course rows, which are MIT only, so the band is the honest market answer
+    MEASURE 'Measures'[Median Hours Band] =
+        VAR T = FILTER(VALUES(mart_course_hours[hours_bucket]), mart_course_hours[hours_bucket] <> "not stated") VAR Tab = ADDCOLUMNS(T, "@b", mart_course_hours[hours_bucket], "@o", CALCULATE(MIN(mart_course_hours[hours_order])), "@c", CALCULATE(SUM(mart_course_hours[courses]))) VAR Run = ADDCOLUMNS(Tab, "@run", SUMX(FILTER(Tab, [@o] <= EARLIER([@o])), [@c])) VAR Total = SUMX(Tab, [@c]) VAR Band = MINX(FILTER(Run, [@run] >= Total / 2), [@o]) RETURN MAXX(FILTER(Run, [@o] = Band), [@b])
+    // 4 Supply · How much of the catalogue ends in a certificate: each provider's certificate share applied to its own course count, then divided by every course
     MEASURE 'Measures'[Certificate Share] =
-        DIVIDE(CALCULATE(COUNTROWS(stg_course), stg_course[certificate] = "Certificate of Completion"), [Courses])
-    // 4 Supply · Courses on the Beginner rung of the level scale
+        DIVIDE(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[certificate_share]), [Courses])
+    // 4 Supply · Courses on the Beginner rung of the level scale, from the level mix, over every course at the same providers
     MEASURE 'Measures'[Beginner Share] =
-        DIVIDE(CALCULATE(COUNTROWS(stg_course), stg_course[level] = "Beginner"), [Courses])
+        DIVIDE(CALCULATE(SUM(mart_course_level[courses]), mart_course_level[level] = "Beginner"), [Courses])
     // 4 Supply · How much of the catalogue one provider holds
     MEASURE 'Measures'[Provider Share] =
-        DIVIDE([Courses], CALCULATE([Courses], ALL(stg_course[provider])))
+        DIVIDE([Courses], CALCULATE([Courses], ALL(mart_course_provider[provider])))
     // 4 Supply · The provider holding the most items
     MEASURE 'Measures'[Top Provider] =
-        CONCATENATEX(TOPN(1, VALUES(stg_course[provider]), [Courses], DESC), stg_course[provider], ", ")
-    // 4 Supply · Items that name at least one tracked skill
-    MEASURE 'Measures'[Courses Teaching a Skill] =
-        COUNTROWS(FILTER(VALUES(stg_course[course_key]), [Skill Course Count] > 0))
-    // 4 Supply · Items that name none of the tracked skills
-    MEASURE 'Measures'[Courses Teaching Nothing] =
-        [Courses] - [Courses Teaching a Skill]
-    // 4 Supply · Items touched in the last year
+        CONCATENATEX(TOPN(1, VALUES(mart_course_provider[provider]), [Courses], DESC), mart_course_provider[provider], ", ")
+    // 4 Supply · Courses in the published per-course rows that name at least one tracked skill. Those rows are MIT sources only, so this is not a market count: use Courses In Skill Scope for that
+    MEASURE 'Measures'[Published Courses Teaching a Skill] =
+        VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof)
+    // 4 Supply · Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds. MIT sources only, like the rows themselves
+    MEASURE 'Measures'[Published Courses Teaching Nothing] =
+        COUNTROWS(stg_course) - [Published Courses Teaching a Skill]
+    // 4 Supply · Items touched in the last year: each provider's recent share applied to its own course count, then added up
     MEASURE 'Measures'[Courses Updated Recently] =
-        CALCULATE(COUNTROWS(stg_course), stg_course[last_modified] >= TODAY() - 365)
+        ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[updated_recent_share]), 0)
     // 5 Gap · Market-wide gap for one skill: demand share over supply share, with supply floored at Gap Floor. Matches mart_skill_gap[gap_index]
     MEASURE 'Measures'[Gap Index] =
         DIVIDE([Demand Share], MAX([Supply Share], [Gap Floor]))
@@ -752,16 +769,18 @@ EVALUATE
 ROW(
     "Total Jobs", [Total Jobs], "Market Jobs", [Market Jobs], "Scope Note", [Scope Note],
     "Gap Index Basis", [Gap Index Basis], "Job Mix Scope", [Job Mix Scope], "Gap Floor",
-    [Gap Floor], "Courses", [Courses], "Free Courses", [Free Courses], "Free Share",
-    [Free Share], "Skills Tracked", [Skills Tracked], "Skill Families", [Skill Families],
-    "Soft Skills", [Soft Skills], "Role Families", [Role Families], "Role Families Ranked",
-    [Role Families Ranked], "Sources", [Sources], "Job Sources", [Job Sources],
-    "Course Sources", [Course Sources], "Measures In Model", [Measures In Model], "Feed Jobs",
-    [Feed Jobs], "Unclassified Share of Feed", [Unclassified Share of Feed],
-    "Unassigned Share", [Unassigned Share], "Salary Stated Jobs", [Salary Stated Jobs],
-    "Salary Coverage %", [Salary Coverage %], "Skills per Posting", [Skills per Posting],
-    "Course-Skill Links", [Course-Skill Links], "Catalogue Depth", [Catalogue Depth],
-    "Postings per Skill", [Postings per Skill], "Run Date", [Run Date],
+    [Gap Floor], "Published Run Date", [Published Run Date], "Published Tables",
+    [Published Tables], "Published Rows", [Published Rows], "Empty Published Tables",
+    [Empty Published Tables], "Stale Days", [Stale Days], "Courses", [Courses], "Free Courses",
+    [Free Courses], "Free Share", [Free Share], "Skills Tracked", [Skills Tracked],
+    "Skill Families", [Skill Families], "Soft Skills", [Soft Skills], "Role Families",
+    [Role Families], "Role Families Ranked", [Role Families Ranked], "Sources", [Sources],
+    "Job Sources", [Job Sources], "Course Sources", [Course Sources], "Measures In Model",
+    [Measures In Model], "Feed Jobs", [Feed Jobs], "Unclassified Share of Feed",
+    [Unclassified Share of Feed], "Unassigned Share", [Unassigned Share], "Salary Stated Jobs",
+    [Salary Stated Jobs], "Salary Coverage %", [Salary Coverage %], "Skills per Posting",
+    [Skills per Posting], "Course-Skill Links", [Course-Skill Links], "Catalogue Depth",
+    [Catalogue Depth], "Postings per Skill", [Postings per Skill], "Run Date", [Run Date],
     "Stored Day Demand Share", [Stored Day Demand Share], "Last Run Date", [Last Run Date],
     "Gates Passed Text", [Gates Passed Text], "Run Label", [Run Label], "Catalogs Collected",
     [Catalogs Collected], "Catalog Share", [Catalog Share], "Source Share of Jobs",
@@ -783,10 +802,11 @@ ROW(
     "Skill Course Count", [Skill Course Count], "Course Skill Matches", [Course Skill Matches],
     "Courses In Skill Scope", [Courses In Skill Scope], "Supply Share", [Supply Share],
     "Courses With Hours", [Courses With Hours], "Hours Known %", [Hours Known %], "Avg Hours",
-    [Avg Hours], "Median Hours", [Median Hours], "Certificate Share", [Certificate Share],
-    "Beginner Share", [Beginner Share], "Provider Share", [Provider Share], "Top Provider",
-    [Top Provider], "Courses Teaching a Skill", [Courses Teaching a Skill],
-    "Courses Teaching Nothing", [Courses Teaching Nothing], "Courses Updated Recently",
+    [Avg Hours], "Median Hours Band", [Median Hours Band], "Certificate Share",
+    [Certificate Share], "Beginner Share", [Beginner Share], "Provider Share",
+    [Provider Share], "Top Provider", [Top Provider], "Published Courses Teaching a Skill",
+    [Published Courses Teaching a Skill], "Published Courses Teaching Nothing",
+    [Published Courses Teaching Nothing], "Courses Updated Recently",
     [Courses Updated Recently], "Gap Index", [Gap Index], "Gap Quadrant", [Gap Quadrant],
     "High Demand Low Supply", [High Demand Low Supply], "Uncovered Skills", [Uncovered Skills],
     "Top Uncovered Skill", [Top Uncovered Skill], "Over-Represented Skills",
@@ -872,8 +892,13 @@ DATATABLE(
             { "Gap Index Basis", "0 Model", "", "Says which gap index is in context. The market index divides market demand by market supply. A family or country index divides LOCAL demand (that family or country) by the SAME market-wide supply, so a family or country index is not comparable with the market one. Supply is floored at Gap Floor (0.5% of courses) in all of them" },
             { "Job Mix Scope", "8 Countries", "", "Label for job mix visuals: mart_job_mix holds source kind, employment type and work mode only, so family, country, region and single-source slicers do not change it. Shows a warning when one is applied" },
             { "Gap Floor", "0 Model", "0.0%", "Lowest supply share the gap index divides by, so a skill with no course still gets a finite index" },
-            { "Courses", "0 Model", "#,##0", "Distinct courses: count course_key in stg_course (one row per course). Never count fact_course_skill rows, which repeat a course once per skill" },
-            { "Free Courses", "0 Model", "#,##0", "Catalogue items with no price" },
+            { "Published Run Date", "0 Model", "dd mmm yyyy", "The run date manifest.json declares: the day Power BI is actually reading, which is not always the day the warehouse holds" },
+            { "Published Tables", "0 Model", "#,##0", "Tables the manifest lists, one row per published file: fewer than the model expects means a file never arrived" },
+            { "Published Rows", "0 Model", "#,##0", "Rows the manifest declares across every published table" },
+            { "Empty Published Tables", "0 Model", "#,##0", "Published tables the manifest declares with no rows: a half-written day, which would otherwise load as a smaller report instead of an error" },
+            { "Stale Days", "0 Model", "#,##0", "Days between the run date the published files declare and the newest run the model holds: above zero means Power BI is reading an older day than the warehouse" },
+            { "Courses", "0 Model", "#,##0", "Every course in the market: the provider summary's course counts added up, every source included. Not stg_course, which holds the MIT rows only, so a market total read from it would silently be an MIT total" },
+            { "Free Courses", "0 Model", "#,##0", "Courses with no price: each provider's free share applied to its own course count and then added up, because the summary carries a share rather than a count" },
             { "Free Share", "0 Model", "0.0%", "How much of the catalogue is free" },
             { "Skills Tracked", "0 Model", "#,##0", "Distinct skills the dictionary holds" },
             { "Skill Families", "0 Model", "#,##0", "Skill groupings in the dictionary" },
@@ -898,7 +923,7 @@ DATATABLE(
             { "Last Run Date", "1 Market", "dd mmm yyyy", "The run date the report is answering for: the selected date, or the newest stored run (same as Run Date). Named for the header chip" },
             { "Gates Passed Text", "7 Health", "", "Header chip text for the quality gates" },
             { "Run Label", "7 Health", "", "Header chip text for the run date" },
-            { "Catalogs Collected", "1 Market", "#,##0", "Course catalogs that supplied items" },
+            { "Catalogs Collected", "1 Market", "#,##0", "Course catalogs that supplied items: the distinct sources in the provider summary" },
             { "Catalog Share", "1 Market", "0.0%", "Share of all courses one catalog holds (denominator: Courses)" },
             { "Source Share of Jobs", "1 Market", "0.0%", "Share of all current postings one source supplies (denominator: Market Jobs)" },
             { "Top Two Sources Share", "1 Market", "0.0%", "Share of all current postings the two largest sources supply together" },
@@ -932,19 +957,19 @@ DATATABLE(
             { "Top Skill", "3 Demand", "", "The most asked skill in the current filter" },
             { "Skill Course Count", "4 Supply", "#,##0", "Courses that teach the skill" },
             { "Course Skill Matches", "4 Supply", "#,##0", "Skill and course pairs in the current selection. Put it in a course list as a visual filter (is not blank) so that a skill slicer narrows the list: the skill filters fact_course_skill, the course row filters it too, and only courses that teach the skill keep a pair. Uses the normal one-to-many direction, no reverse filtering" },
-            { "Courses In Skill Scope", "4 Supply", "#,##0", "Distinct courses that teach the selected skills (or any tracked skill when none is selected). It is the one place a skill filter is carried onto stg_course: TREATAS copies the course keys that survive the skill filter onto stg_course[course_key]. No relationship is made bidirectional. Catalog and level filters on stg_course still apply" },
+            { "Courses In Skill Scope", "4 Supply", "#,##0", "Courses that teach the selected skills, from the provider-by-skill summary: a skill filter reaches it through dim_skill. With no skill selected it falls back to Courses, because adding every skill's count would count one course once per skill" },
             { "Supply Share", "4 Supply", "0.0%", "Share of the catalogue that teaches the skill" },
-            { "Courses With Hours", "4 Supply", "#,##0", "Catalogue items that state a length" },
+            { "Courses With Hours", "4 Supply", "#,##0", "Courses that state a length: the summary counts them per provider" },
             { "Hours Known %", "4 Supply", "0.0%", "How much of the catalogue states its length" },
-            { "Avg Hours", "4 Supply", "0.0 "h"", "Average stated length" },
-            { "Median Hours", "4 Supply", "0.0 "h"", "Typical stated length, resistant to long courses" },
-            { "Certificate Share", "4 Supply", "0.0%", "How much of the catalogue ends in a certificate" },
-            { "Beginner Share", "4 Supply", "0.0%", "Courses on the Beginner rung of the level scale" },
+            { "Avg Hours", "4 Supply", "0.0 "h"", "Average stated length, weighted by each provider's count of courses that state one, so a catalogue that publishes no duration cannot drag the average down. A blank provider average stays blank, never zero" },
+            { "Median Hours Band", "4 Supply", "", "The length band that holds the middle course: the histogram is walked from the shortest band until half of the courses with a stated length are counted, and that band's label is returned. A point median needs the per-course rows, which are MIT only, so the band is the honest market answer" },
+            { "Certificate Share", "4 Supply", "0.0%", "How much of the catalogue ends in a certificate: each provider's certificate share applied to its own course count, then divided by every course" },
+            { "Beginner Share", "4 Supply", "0.0%", "Courses on the Beginner rung of the level scale, from the level mix, over every course at the same providers" },
             { "Provider Share", "4 Supply", "0.0%", "How much of the catalogue one provider holds" },
             { "Top Provider", "4 Supply", "", "The provider holding the most items" },
-            { "Courses Teaching a Skill", "4 Supply", "#,##0", "Items that name at least one tracked skill" },
-            { "Courses Teaching Nothing", "4 Supply", "#,##0", "Items that name none of the tracked skills" },
-            { "Courses Updated Recently", "4 Supply", "#,##0", "Items touched in the last year" },
+            { "Published Courses Teaching a Skill", "4 Supply", "#,##0", "Courses in the published per-course rows that name at least one tracked skill. Those rows are MIT sources only, so this is not a market count: use Courses In Skill Scope for that" },
+            { "Published Courses Teaching Nothing", "4 Supply", "#,##0", "Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds. MIT sources only, like the rows themselves" },
+            { "Courses Updated Recently", "4 Supply", "#,##0", "Items touched in the last year: each provider's recent share applied to its own course count, then added up" },
             { "Gap Index", "5 Gap", "0.00", "Market-wide gap for one skill: demand share over supply share, with supply floored at Gap Floor. Matches mart_skill_gap[gap_index]" },
             { "Gap Quadrant", "5 Gap", "", "Which corner of the scatter the skill sits in" },
             { "High Demand Low Supply", "5 Gap", "#,##0", "Skills in the quadrant that needs action" },
@@ -1054,10 +1079,15 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Scope Note` | `text` | Says why a skill or total measure is blank: the slicer combination has no table behind it |
 | `Gap Index Basis` | `text` | Says which gap index is in context. The market index divides market demand by market supply. A family or country index divides LOCAL demand (that family or country) by the SAME market-wide supply, so a family or country index is not comparable with the market one. Supply is floored at Gap Floor (0.5% of courses) in all of them |
 | `Gap Floor` | `0.0%` | Lowest supply share the gap index divides by, so a skill with no course still gets a finite index |
-| `Job Rows` (local run) | `#,##0` | Rows of stg_job that are current. Needs stg_job, which is not in the private sheet; it must equal Total Jobs |
+| `Published Run Date` | `dd mmm yyyy` | The run date manifest.json declares: the day Power BI is actually reading, which is not always the day the warehouse holds |
+| `Published Tables` | `#,##0` | Tables the manifest lists, one row per published file: fewer than the model expects means a file never arrived |
+| `Published Rows` | `#,##0` | Rows the manifest declares across every published table |
+| `Empty Published Tables` | `#,##0` | Published tables the manifest declares with no rows: a half-written day, which would otherwise load as a smaller report instead of an error |
+| `Stale Days` | `#,##0` | Days between the run date the published files declare and the newest run the model holds: above zero means Power BI is reading an older day than the warehouse |
+| `Job Rows` (local run) | `#,##0` | Rows of stg_job that are current. Needs stg_job, which is never published; it must equal Total Jobs |
 | `Duplicate Postings` (local run) | `#,##0` | Rows that repeat a posting already counted |
-| `Courses` | `#,##0` | Distinct courses: count course_key in stg_course (one row per course). Never count fact_course_skill rows, which repeat a course once per skill |
-| `Free Courses` | `#,##0` | Catalogue items with no price |
+| `Courses` | `#,##0` | Every course in the market: the provider summary's course counts added up, every source included. Not stg_course, which holds the MIT rows only, so a market total read from it would silently be an MIT total |
+| `Free Courses` | `#,##0` | Courses with no price: each provider's free share applied to its own course count and then added up, because the summary carries a share rather than a count |
 | `Free Share` | `0.0%` | How much of the catalogue is free |
 | `Skills Tracked` | `#,##0` | Distinct skills the dictionary holds |
 | `Skill Families` | `#,##0` | Skill groupings in the dictionary |
@@ -1088,7 +1118,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Postings per Skill` | `#,##0` | Skill mentions behind the average tracked skill |
 | `Stored Day Demand Share` | `0.00%` | Demand share of one skill on the day in context, read from the stored daily series (skill_daily) rather than from the mart snapshot. The one measure to use when the Date table is set to an earlier day or a range |
 | `Last Run Date` | `dd mmm yyyy` | The run date the report is answering for: the selected date, or the newest stored run (same as Run Date). Named for the header chip |
-| `Catalogs Collected` | `#,##0` | Course catalogs that supplied items |
+| `Catalogs Collected` | `#,##0` | Course catalogs that supplied items: the distinct sources in the provider summary |
 | `Catalog Share` | `0.0%` | Share of all courses one catalog holds (denominator: Courses) |
 | `Source Share of Jobs` | `0.0%` | Share of all current postings one source supplies (denominator: Market Jobs) |
 | `Top Two Sources Share` | `0.0%` | Share of all current postings the two largest sources supply together |
@@ -1144,19 +1174,19 @@ Every measure, by folder. The purpose column is the same line the model carries,
 |---|---|---|
 | `Skill Course Count` | `#,##0` | Courses that teach the skill |
 | `Course Skill Matches` | `#,##0` | Skill and course pairs in the current selection. Put it in a course list as a visual filter (is not blank) so that a skill slicer narrows the list: the skill filters fact_course_skill, the course row filters it too, and only courses that teach the skill keep a pair. Uses the normal one-to-many direction, no reverse filtering |
-| `Courses In Skill Scope` | `#,##0` | Distinct courses that teach the selected skills (or any tracked skill when none is selected). It is the one place a skill filter is carried onto stg_course: TREATAS copies the course keys that survive the skill filter onto stg_course[course_key]. No relationship is made bidirectional. Catalog and level filters on stg_course still apply |
+| `Courses In Skill Scope` | `#,##0` | Courses that teach the selected skills, from the provider-by-skill summary: a skill filter reaches it through dim_skill. With no skill selected it falls back to Courses, because adding every skill's count would count one course once per skill |
 | `Supply Share` | `0.0%` | Share of the catalogue that teaches the skill |
-| `Courses With Hours` | `#,##0` | Catalogue items that state a length |
+| `Courses With Hours` | `#,##0` | Courses that state a length: the summary counts them per provider |
 | `Hours Known %` | `0.0%` | How much of the catalogue states its length |
-| `Avg Hours` | `0.0 "h"` | Average stated length |
-| `Median Hours` | `0.0 "h"` | Typical stated length, resistant to long courses |
-| `Certificate Share` | `0.0%` | How much of the catalogue ends in a certificate |
-| `Beginner Share` | `0.0%` | Courses on the Beginner rung of the level scale |
+| `Avg Hours` | `0.0 "h"` | Average stated length, weighted by each provider's count of courses that state one, so a catalogue that publishes no duration cannot drag the average down. A blank provider average stays blank, never zero |
+| `Median Hours Band` | `text` | The length band that holds the middle course: the histogram is walked from the shortest band until half of the courses with a stated length are counted, and that band's label is returned. A point median needs the per-course rows, which are MIT only, so the band is the honest market answer |
+| `Certificate Share` | `0.0%` | How much of the catalogue ends in a certificate: each provider's certificate share applied to its own course count, then divided by every course |
+| `Beginner Share` | `0.0%` | Courses on the Beginner rung of the level scale, from the level mix, over every course at the same providers |
 | `Provider Share` | `0.0%` | How much of the catalogue one provider holds |
 | `Top Provider` | `text` | The provider holding the most items |
-| `Courses Teaching a Skill` | `#,##0` | Items that name at least one tracked skill |
-| `Courses Teaching Nothing` | `#,##0` | Items that name none of the tracked skills |
-| `Courses Updated Recently` | `#,##0` | Items touched in the last year |
+| `Published Courses Teaching a Skill` | `#,##0` | Courses in the published per-course rows that name at least one tracked skill. Those rows are MIT sources only, so this is not a market count: use Courses In Skill Scope for that |
+| `Published Courses Teaching Nothing` | `#,##0` | Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds. MIT sources only, like the rows themselves |
+| `Courses Updated Recently` | `#,##0` | Items touched in the last year: each provider's recent share applied to its own course count, then added up |
 
 ### 5 Gap
 

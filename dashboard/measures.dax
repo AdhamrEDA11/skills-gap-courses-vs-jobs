@@ -1,4 +1,4 @@
-// Model: import the 28 tabs of the private sheet (12 from data/exports; skill_daily and 15 marts and facts from data/history, one block of rows per run date). stg_job, fact_job_skill and job_country are job-level and not published.
+// Model: import the 28 tables. 11 come from data/published/ (the dimensions, dim_catalog, dim_course and stg_course, plus manifest.json as published_manifest); 17 come from data/history/ (skill_daily, pipeline_run and 15 marts and facts), one block of rows per run date. stg_job, fact_job_skill, fact_daily_snapshot and job_country are posting-level, never published, and not in this model.
 // Relationships (one side first; every one-side key is unique, checked by verify_model.py):
 //   dim_skill[skill_id] 1-* mart_skill_gap[skill_id]
 //   dim_skill[skill_id] 1-* fact_course_skill[skill_id]
@@ -63,10 +63,20 @@ Scope Note = SWITCH(TRUE(), ISCROSSFILTERED(dim_source) && ISCROSSFILTERED(dim_c
 Gap Index Basis = SWITCH(TRUE(), ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family), "Not available: no family by country table", ISCROSSFILTERED(dim_country), "Country demand over market supply, floor " & FORMAT([Gap Floor], "0.0%"), ISCROSSFILTERED(dim_role_family), "Family demand over market supply, floor " & FORMAT([Gap Floor], "0.0%"), "Market demand over market supply, floor " & FORMAT([Gap Floor], "0.0%"))
 // Lowest supply share the gap index divides by, so a skill with no course still gets a finite index
 Gap Floor = 0.005
-// Distinct courses: count course_key in stg_course (one row per course). Never count fact_course_skill rows, which repeat a course once per skill
-Courses = DISTINCTCOUNT(stg_course[course_key])
-// Catalogue items with no price
-Free Courses = CALCULATE(COUNTROWS(stg_course), stg_course[is_free] = 1)
+// The run date manifest.json declares: the day Power BI is actually reading, which is not always the day the warehouse holds
+Published Run Date = MAX(published_manifest[run_date])
+// Tables the manifest lists, one row per published file: fewer than the model expects means a file never arrived
+Published Tables = COUNTROWS(published_manifest)
+// Rows the manifest declares across every published table
+Published Rows = SUM(published_manifest[rows])
+// Published tables the manifest declares with no rows: a half-written day, which would otherwise load as a smaller report instead of an error
+Empty Published Tables = COUNTROWS(FILTER(published_manifest, published_manifest[rows] = 0))
+// Days between the run date the published files declare and the newest run the model holds: above zero means Power BI is reading an older day than the warehouse
+Stale Days = DATEDIFF([Published Run Date], [Run Date], DAY)
+// Every course in the market: the provider summary's course counts added up, every source included. Not stg_course, which holds the MIT rows only, so a market total read from it would silently be an MIT total
+Courses = SUM(mart_course_provider[courses])
+// Courses with no price: each provider's free share applied to its own course count and then added up, because the summary carries a share rather than a count
+Free Courses = ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[free_share]), 0)
 // How much of the catalogue is free
 Free Share = DIVIDE([Free Courses], [Courses])
 // Distinct skills the dictionary holds
@@ -112,10 +122,10 @@ Postings per Skill = DIVIDE([Skill Mentions], [Skills Tracked])
 Stored Day Demand Share = AVERAGE(skill_daily[demand_share])
 // The run date the report is answering for: the selected date, or the newest stored run (same as Run Date). Named for the header chip
 Last Run Date = [Run Date]
-// Course catalogs that supplied items
-Catalogs Collected = DISTINCTCOUNT(stg_course[source])
+// Course catalogs that supplied items: the distinct sources in the provider summary
+Catalogs Collected = DISTINCTCOUNT(mart_course_provider[source])
 // Share of all courses one catalog holds (denominator: Courses)
-Catalog Share = DIVIDE([Courses], CALCULATE([Courses], REMOVEFILTERS(stg_course[source]), REMOVEFILTERS(dim_source)))
+Catalog Share = DIVIDE([Courses], CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source)))
 // Share of all current postings one source supplies (denominator: Market Jobs)
 Source Share of Jobs = DIVIDE([Source Region Jobs], [Market Jobs])
 // Share of all current postings the two largest sources supply together
@@ -123,7 +133,7 @@ Top Two Sources Share = SUMX(TOPN(2, VALUES(dim_source[source]), [Source Region 
 // Share of all current postings the largest source supplies (denominator: Market Jobs)
 Top Source Share = DIVIDE(MAXX(VALUES(dim_source[source]), [Source Region Jobs]), [Market Jobs])
 // Share of all courses the largest catalog holds (denominator: Courses)
-Top Catalog Share = DIVIDE(MAXX(VALUES(stg_course[source]), [Courses]), CALCULATE([Courses], REMOVEFILTERS(stg_course[source]), REMOVEFILTERS(dim_source)))
+Top Catalog Share = DIVIDE(MAXX(VALUES(mart_course_provider[source]), [Courses]), CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source)))
 // Postings with no annual USD pay stated
 Salary Not Stated Jobs = [Total Jobs] - [Salary Stated Jobs]
 // Postings with no annual USD pay stated, as a share of all current postings
@@ -183,32 +193,32 @@ Top Skill = CONCATENATEX(TOPN(1, VALUES(dim_skill[skill]), [Skill Job Count], DE
 Skill Course Count = VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof)
 // Skill and course pairs in the current selection. Put it in a course list as a visual filter (is not blank) so that a skill slicer narrows the list: the skill filters fact_course_skill, the course row filters it too, and only courses that teach the skill keep a pair. Uses the normal one-to-many direction, no reverse filtering
 Course Skill Matches = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_course_skill), 'Date'[Date] = _asof)
-// Distinct courses that teach the selected skills (or any tracked skill when none is selected). It is the one place a skill filter is carried onto stg_course: TREATAS copies the course keys that survive the skill filter onto stg_course[course_key]. No relationship is made bidirectional. Catalog and level filters on stg_course still apply
-Courses In Skill Scope = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(DISTINCTCOUNT(stg_course[course_key]), TREATAS(VALUES(fact_course_skill[course_key]), stg_course[course_key])), 'Date'[Date] = _asof)
+// Courses that teach the selected skills, from the provider-by-skill summary: a skill filter reaches it through dim_skill. With no skill selected it falls back to Courses, because adding every skill's count would count one course once per skill
+Courses In Skill Scope = IF(ISFILTERED(dim_skill) || ISCROSSFILTERED(dim_skill), SUM(mart_course_provider_skill[courses]), [Courses])
 // Share of the catalogue that teaches the skill
 Supply Share = DIVIDE([Skill Course Count], [Courses])
-// Catalogue items that state a length
-Courses With Hours = CALCULATE(COUNTROWS(stg_course), NOT ISBLANK(stg_course[duration_hours]))
+// Courses that state a length: the summary counts them per provider
+Courses With Hours = SUM(mart_course_provider[hours_stated])
 // How much of the catalogue states its length
 Hours Known % = DIVIDE([Courses With Hours], [Courses])
-// Average stated length
-Avg Hours = AVERAGE(stg_course[duration_hours])
-// Typical stated length, resistant to long courses
-Median Hours = MEDIAN(stg_course[duration_hours])
-// How much of the catalogue ends in a certificate
-Certificate Share = DIVIDE(CALCULATE(COUNTROWS(stg_course), stg_course[certificate] = "Certificate of Completion"), [Courses])
-// Courses on the Beginner rung of the level scale
-Beginner Share = DIVIDE(CALCULATE(COUNTROWS(stg_course), stg_course[level] = "Beginner"), [Courses])
+// Average stated length, weighted by each provider's count of courses that state one, so a catalogue that publishes no duration cannot drag the average down. A blank provider average stays blank, never zero
+Avg Hours = DIVIDE(SUMX(mart_course_provider, mart_course_provider[hours_stated] * mart_course_provider[hours_avg]), SUM(mart_course_provider[hours_stated]))
+// The length band that holds the middle course: the histogram is walked from the shortest band until half of the courses with a stated length are counted, and that band's label is returned. A point median needs the per-course rows, which are MIT only, so the band is the honest market answer
+Median Hours Band = VAR T = FILTER(VALUES(mart_course_hours[hours_bucket]), mart_course_hours[hours_bucket] <> "not stated") VAR Tab = ADDCOLUMNS(T, "@b", mart_course_hours[hours_bucket], "@o", CALCULATE(MIN(mart_course_hours[hours_order])), "@c", CALCULATE(SUM(mart_course_hours[courses]))) VAR Run = ADDCOLUMNS(Tab, "@run", SUMX(FILTER(Tab, [@o] <= EARLIER([@o])), [@c])) VAR Total = SUMX(Tab, [@c]) VAR Band = MINX(FILTER(Run, [@run] >= Total / 2), [@o]) RETURN MAXX(FILTER(Run, [@o] = Band), [@b])
+// How much of the catalogue ends in a certificate: each provider's certificate share applied to its own course count, then divided by every course
+Certificate Share = DIVIDE(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[certificate_share]), [Courses])
+// Courses on the Beginner rung of the level scale, from the level mix, over every course at the same providers
+Beginner Share = DIVIDE(CALCULATE(SUM(mart_course_level[courses]), mart_course_level[level] = "Beginner"), [Courses])
 // How much of the catalogue one provider holds
-Provider Share = DIVIDE([Courses], CALCULATE([Courses], ALL(stg_course[provider])))
+Provider Share = DIVIDE([Courses], CALCULATE([Courses], ALL(mart_course_provider[provider])))
 // The provider holding the most items
-Top Provider = CONCATENATEX(TOPN(1, VALUES(stg_course[provider]), [Courses], DESC), stg_course[provider], ", ")
-// Items that name at least one tracked skill
-Courses Teaching a Skill = COUNTROWS(FILTER(VALUES(stg_course[course_key]), [Skill Course Count] > 0))
-// Items that name none of the tracked skills
-Courses Teaching Nothing = [Courses] - [Courses Teaching a Skill]
-// Items touched in the last year
-Courses Updated Recently = CALCULATE(COUNTROWS(stg_course), stg_course[last_modified] >= TODAY() - 365)
+Top Provider = CONCATENATEX(TOPN(1, VALUES(mart_course_provider[provider]), [Courses], DESC), mart_course_provider[provider], ", ")
+// Courses in the published per-course rows that name at least one tracked skill. Those rows are MIT sources only, so this is not a market count: use Courses In Skill Scope for that
+Published Courses Teaching a Skill = VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof)
+// Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds. MIT sources only, like the rows themselves
+Published Courses Teaching Nothing = COUNTROWS(stg_course) - [Published Courses Teaching a Skill]
+// Items touched in the last year: each provider's recent share applied to its own course count, then added up
+Courses Updated Recently = ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[updated_recent_share]), 0)
 // ---- 5 Gap
 // Market-wide gap for one skill: demand share over supply share, with supply floored at Gap Floor. Matches mart_skill_gap[gap_index]
 Gap Index = DIVIDE([Demand Share], MAX([Supply Share], [Gap Floor]))

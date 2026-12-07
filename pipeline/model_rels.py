@@ -24,6 +24,15 @@ RELS = [('dim_skill','skill_id','mart_skill_gap','skill_id','*'),('dim_skill','s
 ('dim_skill','skill_id','mart_source_family_skill','skill_id','*'),('dim_source','source','mart_source_country','source','*'),
 ('dim_country','country_iso2','mart_source_country','country_iso2','*')]
 
+# The four published course aggregates: every source at provider and skill level only, so a provider whose per-course rows may
+# not be published still appears in a market count. (source, provider) is the key of three of them; the skill summary joins
+# dim_skill on skill_id. None of them carries run_date, so none of them is related to Date.
+AGG_RELS = [('dim_source','source','mart_course_provider','source','*'),
+('dim_source','source','mart_course_level','source','*'),
+('dim_source','source','mart_course_hours','source','*'),
+('dim_source','source','mart_course_provider_skill','source','*'),
+('dim_skill','skill_id','mart_course_provider_skill','skill_id','*')]
+
 # Tables the model reads from the daily history (data/history/<table>.csv) instead of the latest export: one block of rows per
 # run date, run_date as the first column. Every one of them relates to the Date table on run_date, so filtering the Date table to
 # an earlier day returns that day's rows instead of leaving the slicer dead. build_load_docs.py, history_tables.py and

@@ -5,7 +5,7 @@ sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent)); 
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; EX = ROOT / 'data' / 'exports'
 sys.path.insert(0, str(ROOT / 'pipeline'))
-from model_rels import RELS, UNRELATED
+from model_rels import RELS, UNRELATED, CALC_RELS, AGG_RELS
 import measures_lib as K
 FORCE_TEXT = {'source_id', 'detail', 'title', 'course_key', 'topics', 'source_url', 'instructors', 'description', 'country_iso2', 'source', 'skill_id_text'}
 DATES = {'run_date', 'collected_at', 'last_modified'}
@@ -26,7 +26,9 @@ if sorted(ORDER) != have:
                      f'{sorted(set(have) - set(ORDER))} (add it to ORDER, or to REPORTS if it is a run report); '
                      f'guides with no file behind them: {sorted(set(ORDER) - set(have))}')
 def src(t): return (ROOT / 'data' / 'history' if t in HIST else EX) / f'{t}.csv'
-N = len(ORDER)
+AGG = ('mart_course_provider', 'mart_course_level', 'mart_course_hours', 'mart_course_provider_skill')
+MODEL = ORDER + list(AGG)
+N = len(MODEL)
 import json
 CT = {t: v['columns'] for t, v in json.loads((ROOT / 'reference' / 'model_contract.json').read_text())['tables'].items()}
 info = {}
@@ -43,98 +45,114 @@ for t in ORDER:
         else: k = 'text'
         types[c] = k
     info[t] = dict(n=len(rows), cols=h, types=types)
+# The four aggregates are derived by pipeline/publish.py, so no export file describes them: their columns and types come from
+# the contract, which is where the model reads them too. They have no row count here; published_manifest carries it.
+_AGGSPEC = json.loads((ROOT / 'reference' / 'model_contract.json').read_text())['published_aggregates']
+for t in AGG:
+    spec = _AGGSPEC[t]
+    calc = set(spec.get('calculated_columns', {}))
+    types = {c: {'int': 'int', 'float': 'num', 'date': 'date', 'text': 'text', 'timestamp': 'ts'}[k]
+             for c, k in spec['columns'].items() if c not in calc}
+    info[t] = dict(n=None, cols=list(types), types=types)
 M = {'int': 'Int64.Type', 'num': 'type number', 'date': 'type date', 'ts': 'type datetimezone'}
-rel_rows = '\n'.join(f'| `{a}[{ak}]` | `{b}[{bk}]` | One to many | Single | Active |' for a, ak, b, bk, _ in RELS)
+rel_rows = '\n'.join(f'| `{a}[{ak}]` | `{b}[{bk}]` | One to many | Single | Active |' for a, ak, b, bk, _ in RELS + AGG_RELS)
 counts = ', '.join(f'`{t}` {info[t]["n"]:,}' for t in ORDER)
-typed = '\n'.join(f'| `{t}` | ' + ', '.join(f'`{c}`' for c, k in info[t]['types'].items() if k != 'text') + ' |' for t in ORDER if any(k != 'text' for k in info[t]['types'].values()))
-names = ', '.join(f'`{t}`' for t in ORDER)
-# The private Sheet Adham loads from. The id, the tab gids and the sharing were read live from the file on 5 Dec 2026
-# (tools google-sheets get-spreadsheet and tools google-drive list-permissions); a tab that is deleted and recreated gets a new gid.
-SHEET_ID = json.loads((ROOT / 'reference' / 'sheet_tabs.json').read_text())['spreadsheet_id']
-SHEET_TITLE = 'Skills Gap exports (private, Power BI source)'   # stable name: the live title also carries the history window, the number of run dates, the repo SHA and the data run date, which change at every sync
-# The tab map and the sharing line come from what the sync wrote, not from typed values: reference/sheet_tabs.json is the
-# one place the gids live, and reference/sheet_state.json is dated by the last live sync that proved the file is private.
-_TABS = json.loads((ROOT / 'reference' / 'sheet_tabs.json').read_text())
-_SHEET_ID = _TABS['spreadsheet_id']
-_STATE = {}
-if (ROOT / 'reference' / 'sheet_state.json').exists():
-    _STATE = json.loads((ROOT / 'reference' / 'sheet_state.json').read_text())
-def _long(d):
-    import datetime
-    return datetime.date.fromisoformat(d).strftime('%-d %B %Y')
-SHEET_CHECKED = _long(_STATE['checked']) if _STATE.get('checked') else 'not proved yet'
-SHEET_SHARED = _STATE.get('shared_with') or 'the owner only'
-SHEET_OWNER = 'adhashmax@gmail.com'
-GID = {t: int(g) for t, g in _TABS['tabs'].items()}
-assert set(GID) == set(ORDER), sorted(set(ORDER) ^ set(GID))
-sheet_rows = '\n'.join(f'| `{t}` | {GID[t]} | `/export?format=csv&gid={GID[t]}` |' for t in ORDER)
+counts_agg = ', '.join(f'`{t}`' for t in AGG)
+typed = '\n'.join(f'| `{t}` | ' + ', '.join(f'`{c}`' for c, k in info[t]['types'].items() if k != 'text') + ' |' for t in MODEL if any(k != 'text' for k in info[t]['types'].values()))
+names = ', '.join(f'`{t}`' for t in MODEL)
 REL = f"""| From (one side) | To (many side) | Cardinality | Cross filter | State |
 |---|---|---|---|---|
 {rel_rows}
 
-That is {len(RELS)} relationships over {N} tables, all one to many, single direction, all active. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
+That is {len(RELS) + len(AGG_RELS)} relationships between the {N} data tables, plus the {len(CALC_RELS)} the Date table adds, {len(RELS) + len(AGG_RELS) + len(CALC_RELS)} in all, each one to many, single direction, all active. The four course aggregates take no Date relationship: they are rebuilt every run and carry no `run_date`. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
 
 **Related on purpose:** region is two dimensions. `dim_country_region` (3 values) filters `dim_country` only; `dim_source_region` (5 values, including Worldwide) filters `mart_source_region` only. `dim_catalog` (the 4 course sources) filters `stg_course`; `dim_source` (job and course sources) filters the job marts and `gate_results`.
 
 **Not related on purpose:** `pipeline_run` is a stand-alone run log with its own `source` column. A slicer on it cannot filter `dim_source` or anything else. Delete any relationship Power BI created that is not in the table above (it auto-detects by column name, and `source`, `region_group` and `role_family` appear in many tables).
 
 **Rules for Power Query:** reference columns by name, never by position (columns are added between runs; `level_raw` was added to `stg_course`). Keep `country_iso2` as Text: the code NA is Namibia. Do not add null-replacement steps to key columns."""
-blocks = [f'''========== BLOCK 0, query name: fnGet ==========
-(tab as text) as table =>
+REPO_RAW = 'https://raw.githubusercontent.com/AdhamrEDA11/skills-gap-courses-vs-jobs/main/'
+PUBLISHED_BASE = REPO_RAW + 'data/published/'
+HISTORY_BASE = REPO_RAW + 'data/history/'
+HIST_DIR = ROOT / 'data' / 'history'
+def is_history(t):
+    return (HIST_DIR / f'{t}.csv').exists()
+def fn(base, name):
+    return f'''========== BLOCK {{n}}, query name: {name} ==========
+(table as text) as table =>
 let
-    Base = "https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid=",
+    Base = "{base}",
     Source = Csv.Document(
-        Web.Contents(Base & tab),
+        Web.Contents(Base, [RelativePath = table & ".csv"]),
         [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
     Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true])
 in
     Promoted
-''']
-for i, t in enumerate(ORDER, 1):
+'''
+blocks = [fn(PUBLISHED_BASE, 'fnGet').format(n=0), fn(HISTORY_BASE, 'fnGetHistory').format(n=1)]
+for i, t in enumerate(MODEL, 2):
+    call = 'fnGetHistory' if is_history(t) else 'fnGet'
     ty = [(c, k) for c, k in info[t]['types'].items() if k != 'text']
     if ty:
         lst = ',\n'.join(f'        {{"{c}", {M[k]}}}' for c, k in ty)
-        body = f'let\n    Raw = fnGet("{GID[t]}"),\n    Typed = Table.TransformColumnTypes(Raw, {{\n{lst}\n    }}, "en-US")\nin\n    Typed\n'
-    else: body = f'let\n    Raw = fnGet("{GID[t]}")\nin\n    Raw\n'
+        body = f'let\n    Raw = {call}("{t}"),\n    Typed = Table.TransformColumnTypes(Raw, {{\n{lst}\n    }}, "en-US")\nin\n    Typed\n'
+    else: body = f'let\n    Raw = {call}("{t}")\nin\n    Raw\n'
     blocks.append(f'========== BLOCK {i}, query name: {t} ==========\n{body}')
-hdr = f'''POWER BI: LOAD THE {N} MODEL TABLES FROM THE PRIVATE SHEET (generated by pipeline/build_load_docs.py)
-Source: the private Sheet's own CSV export URL for each tab, the same links the load guide lists. No local files.
-Needs {N + 1} small pastes (Power BI cannot create several queries from one paste).
+MANIFEST_BLOCK = '''========== BLOCK %d, query name: published_manifest ==========
+let
+    Base = "%s",
+    Source = Json.Document(Web.Contents(Base, [RelativePath = "manifest.json"])),
+    Blocks = List.RemoveNulls({if Record.HasFields(Source, "tables") then "tables" else null, if Record.HasFields(Source, "history") then "history" else null}),
+    Rows = List.Combine(List.Transform(Blocks, (b) =>
+        List.Transform(Record.FieldNames(Source[b]), each [folder = b, table = _, rows = Source[b][_][rows],
+            sha256 = Source[b][_][sha256], run_date = Source[run_date], generated_at = Source[generated_at]]))),
+    Typed = Table.TransformColumnTypes(Table.FromRecords(Rows), {{"run_date", type date}, {"rows", Int64.Type}})
+in
+    Typed
+''' % (N + 2, PUBLISHED_BASE)
+blocks.append(MANIFEST_BLOCK)
+hdr = f'''POWER BI: LOAD THE {N} MODEL TABLES FROM THE PUBLIC REPOSITORY (generated by pipeline/build_load_docs.py)
+Source: the published CSV for each table, {PUBLISHED_BASE}<table>.csv, and the manifest beside them.
+Needs {N + 3} small pastes (Power BI cannot create several queries from one paste).
 
 For each block below: Home > Get data > Blank query. In Power Query Editor: View > Advanced Editor,
 select all, delete, paste the block (only the lines between the markers), Done.
 Then rename the query in the Query Settings pane (right side) to the name in the marker.
-Do block 0 first. Name it exactly: fnGet
-First time only: when a yellow bar asks for credentials, sign in as the account the Sheet is shared with.
+Do blocks 0 and 1 first. Name them exactly: fnGet (published files) and fnGetHistory (committed history)
+No sign-in, no credential, no gateway: both folders are public and each base URL is a literal, so the service refreshes as it is.
 Types are set by column name, never by position. Keys stay Text. Not run in Power BI Desktop (no engine here).
 
 '''
 (ROOT / 'dashboard' / 'powerbi-sheet-load.txt').write_text(hdr + '\n'.join(blocks))
-(ROOT / 'docs' / 'Power-BI-Sheet-Load.md').write_text(f"""# Load the model from the private Sheet over the Web connector
+(ROOT / 'docs' / 'Power-BI-Sheet-Load.md').write_text(f"""# Load the model from the public repository over the Web connector
 
-The private Sheet, one CSV export URL per tab: the same links the load guide lists, loaded by one function instead of one paste per table. Loads all {N} tables of the model.
+One CSV per table at `{PUBLISHED_BASE}<table>.csv` or `{HISTORY_BASE}<table>.csv`, plus `manifest.json` in `data/published`, loaded by two functions instead of one paste per table. Loads all {N} tables of the model.
 
 ## Route and why
 
-This route used to read the CSVs from `raw.githubusercontent.com`, one file per table in the repository. The exports are no longer committed: they are rebuilt by every run from the warehouse and mirrored into the private Sheet, because the two course files alone are 5.9 MB rewritten every day and git keeps every version forever. The repository now holds the history, the code, the site and the documents; the Sheet holds the {N} tables Power BI reads. This document therefore loads each tab from the Sheet's own export endpoint, which needs the account the Sheet is shared with and nothing else.
+The model reads the published aggregate files in this repository, on `main`, through the Web connector. There is no sign-in, no credential and no gateway: the files are public, the base URL is a literal, and `Web.Contents` is given each file name through `RelativePath`, so the data source is static and the Power BI service refreshes it as it is. A URL built by joining strings would be a dynamic data source, which the service refuses to refresh.
 
-Power BI reads each tab with the Web connector. One function (`fnGet`) holds the URL and the CSV parsing, and {N} short queries call it with their own `gid`. `dashboard/powerbi-sheet-load.txt` has all {N + 1} blocks, generated from the gids in `reference/sheet_tabs.json` and the column types in the exports, so neither can drift. I did not use Get data > GitHub (it reads repository statistics, not file contents) or the contents API (60 requests an hour unauthenticated, and its run-time URLs cannot refresh in the service).
+What is published is an index, not the material. A course row carries its key, title, provider, link, licence and the numeric fields; no description, body, summary or other long free-text column leaves the warehouse. `SOURCES-AND-TERMS.md` states that rule in those words. The posting-level files are not published at all.
+
+`manifest.json` carries `run_date`, `generated_at` and, for every table, its `rows` and `sha256`. The model loads it as `published_manifest`, so the report can show the day the files actually carry and count any table that arrived empty, instead of loading a stale or half-written day without a word.
+
+Power BI reads each file with the Web connector. Two functions hold the two base URLs and the CSV parsing (`fnGet` for `data/published`, `fnGetHistory` for `data/history`), and {N} short queries call the right one with their table name. Two folders, because the marts and the facts are already committed in `data/history` and are not copied a second time. `dashboard/powerbi-sheet-load.txt` has all {N + 3} blocks, generated from the table list and the column types in the exports, so neither can drift. I did not use Get data > GitHub (it reads repository statistics, not file contents) or the contents API (60 requests an hour unauthenticated, and its run-time URLs cannot refresh in the service).
 
 ## Steps
 
 **1.** Power BI Desktop, blank report. Open `dashboard/powerbi-sheet-load.txt` in a text editor.
 
-**2.** Home > **Get data** > **Blank query**. In the editor: View > **Advanced Editor**, select all, delete, paste BLOCK 0 (`fnGet`), Done. Rename the query `fnGet`.
+**2.** Home > **Get data** > **Blank query**. In the editor: View > **Advanced Editor**, select all, delete, paste BLOCK 0 (`fnGet`), Done. Rename the query `fnGet`. Do the same with BLOCK 1 and name it `fnGetHistory`.
 
-**3.** If a yellow bar asks for credentials: **Edit Credentials**, sign in as the account the Sheet is shared with (the owner), Connect (once). An unsigned request gets Google's sign-in page, not a file.
+**3.** No credentials step. The files are public: if a yellow bar appears, choose Anonymous and Connect, and nothing else is asked for.
 
-**4.** Home > New Source > Blank Query, Advanced Editor, paste BLOCK 1, Done, rename to the name in the block header. Repeat for blocks 2 to {N}. Names must match exactly: {names}.
+**4.** Home > New Source > Blank Query, Advanced Editor, paste BLOCK 2, Done, rename to the name in the block header. Repeat for blocks 3 to {N + 1}. Names must match exactly: {names}.
 
 **5.** Types are set in each block by column name (keys such as `country_iso2`, `skill_id`-free text keys and `source` stay Text, so Namibia, NA, is not read as empty). If you edit a block, keep referencing columns by name, never by position: columns are added between runs.
 
-**6.** Right-click `fnGet` and turn **Enable load** off. Home > **Close & Apply** (`stg_course` is the slow one).
+**6.** Paste the last block, `published_manifest`, and rename it exactly that. Right-click `fnGet` and turn **Enable load** off. Home > **Close & Apply** (`stg_course` is the slow one).
 
-**7.** Check the row counts in Data view: {counts}.
+**7.** Check the row counts in Data view: {counts}. These are the counts of the last local export run; the `published_manifest` table is the authority on what the files carry now, and the course tables in `data/published` are MIT sources only, so their counts are smaller than a full market run. The four course aggregates ({counts_agg}) are built by the publisher, not exported, so their counts are not typed here: `published_manifest` lists them with the rows they arrived with, and a zero there is a half-written day.
 
 **8.** Create the `Measures` table (Home > Enter data, name `Measures`). Then Model view > Manage relationships, delete every automatic one, and create:
 
@@ -142,7 +160,7 @@ Power BI reads each tab with the Web connector. One function (`fnGet`) holds the
 
 **9.** DAX query view: run `dashboard/measures.dax`, check against `docs/Page1-Numbers.md`, Update model with changes. The build steps are in `Page1-Build-Steps.md`.
 
-To refresh later: Home > Refresh. The data tracks `main`; the files were last committed from the {headline.run_label()} run.
+To refresh later: Home > Refresh. The data tracks `main`, so a refresh picks up the newest published day; `[Stale Days]` on the model says whether the files are behind the warehouse.
 
 ## Not verified
 

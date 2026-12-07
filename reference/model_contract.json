@@ -11,7 +11,8 @@
     "source_url": "text",
     "license_terms": "text",
     "access": "text"
-   }
+   },
+   "folder": "published"
   },
   "dim_country": {
    "file": "data/exports/dim_country.csv",
@@ -22,13 +23,15 @@
     "un_region": "text",
     "un_subregion": "text",
     "region_group": "text"
-   }
+   },
+   "folder": "published"
   },
   "dim_country_region": {
    "file": "data/exports/dim_country_region.csv",
    "columns": {
     "region_group": "text"
-   }
+   },
+   "folder": "published"
   },
   "dim_employment_type": {
    "file": "data/exports/dim_employment_type.csv",
@@ -36,14 +39,16 @@
     "employment_type_std": "text",
     "label": "text",
     "sort_order": "int"
-   }
+   },
+   "folder": "published"
   },
   "dim_role_family": {
    "file": "data/exports/dim_role_family.csv",
    "columns": {
     "role_family": "text",
     "is_unclassified": "int"
-   }
+   },
+   "folder": "published"
   },
   "dim_skill": {
    "file": "data/exports/dim_skill.csv",
@@ -53,7 +58,8 @@
     "family": "text",
     "is_soft_skill": "int",
     "origin": "text"
-   }
+   },
+   "folder": "published"
   },
   "dim_source": {
    "file": "data/exports/dim_source.csv",
@@ -64,13 +70,15 @@
     "source_url": "text",
     "license_terms": "text",
     "access": "text"
-   }
+   },
+   "folder": "published"
   },
   "dim_source_region": {
    "file": "data/exports/dim_source_region.csv",
    "columns": {
     "region_group": "text"
-   }
+   },
+   "folder": "published"
   },
   "dim_work_mode": {
    "file": "data/exports/dim_work_mode.csv",
@@ -78,7 +86,8 @@
     "work_mode": "text",
     "label": "text",
     "sort_order": "int"
-   }
+   },
+   "folder": "published"
   },
   "fact_course_skill": {
    "file": "data/history/fact_course_skill.csv",
@@ -86,7 +95,8 @@
     "run_date": "date",
     "course_key": "text",
     "skill_id": "int"
-   }
+   },
+   "folder": "history"
   },
   "fact_family_path": {
    "file": "data/history/fact_family_path.csv",
@@ -104,7 +114,8 @@
     "covered_after": "int",
     "required": "int",
     "source_url": "text"
-   }
+   },
+   "folder": "history"
   },
   "gate_results": {
    "file": "data/history/gate_results.csv",
@@ -115,7 +126,8 @@
     "passed": "int",
     "detail": "text",
     "source": "text"
-   }
+   },
+   "folder": "history"
   },
   "mart_country_coverage": {
    "file": "data/history/mart_country_coverage.csv",
@@ -125,7 +137,8 @@
     "country_method": "text",
     "unresolved_reason": "text",
     "jobs": "int"
-   }
+   },
+   "folder": "history"
   },
   "mart_country_reach": {
    "file": "data/history/mart_country_reach.csv",
@@ -137,7 +150,8 @@
     "region_group": "text",
     "single_jobs": "int",
     "listed_country_mentions": "int"
-   }
+   },
+   "folder": "history"
   },
   "mart_country_skill_gap": {
    "file": "data/history/mart_country_skill_gap.csv",
@@ -156,7 +170,8 @@
     "supply_share": "float",
     "gap_index": "float",
     "thin_coverage": "int"
-   }
+   },
+   "folder": "history"
   },
   "mart_country_summary": {
    "file": "data/history/mart_country_summary.csv",
@@ -169,7 +184,8 @@
     "place_jobs": "int",
     "share_of_placed_jobs": "float",
     "share_of_all_jobs": "float"
-   }
+   },
+   "folder": "history"
   },
   "mart_family_skill_gap": {
    "file": "data/history/mart_family_skill_gap.csv",
@@ -187,7 +203,8 @@
     "supply_share": "float",
     "gap_index": "float",
     "thin_coverage": "int"
-   }
+   },
+   "folder": "history"
   },
   "mart_family_summary": {
    "file": "data/history/mart_family_summary.csv",
@@ -200,7 +217,8 @@
     "jobs_himalayas_feed": "int",
     "share_of_himalayas_feed": "float",
     "usd_salary_jobs": "int"
-   }
+   },
+   "folder": "history"
   },
   "mart_job_mix": {
    "file": "data/history/mart_job_mix.csv",
@@ -210,7 +228,8 @@
     "employment_type_std": "text",
     "work_mode": "text",
     "jobs": "int"
-   }
+   },
+   "folder": "history"
   },
   "mart_skill_gap": {
    "file": "data/history/mart_skill_gap.csv",
@@ -227,7 +246,8 @@
     "denominator_courses": "int",
     "supply_share": "float",
     "gap_index": "float"
-   }
+   },
+   "folder": "history"
   },
   "mart_source_country": {
    "file": "data/history/mart_source_country.csv",
@@ -236,7 +256,8 @@
     "source": "text",
     "country_iso2": "text",
     "jobs": "int"
-   }
+   },
+   "folder": "history"
   },
   "mart_source_family": {
    "file": "data/history/mart_source_family.csv",
@@ -246,7 +267,8 @@
     "source_kind": "text",
     "role_family": "text",
     "jobs": "int"
-   }
+   },
+   "folder": "history"
   },
   "mart_source_family_skill": {
    "file": "data/history/mart_source_family_skill.csv",
@@ -256,7 +278,8 @@
     "role_family": "text",
     "skill_id": "int",
     "jobs": "int"
-   }
+   },
+   "folder": "history"
   },
   "mart_source_region": {
    "file": "data/history/mart_source_region.csv",
@@ -266,7 +289,8 @@
     "source_kind": "text",
     "region_group": "text",
     "jobs": "int"
-   }
+   },
+   "folder": "history"
   },
   "pipeline_run": {
    "file": "data/exports/pipeline_run.csv",
@@ -278,7 +302,8 @@
     "records_raw": "int",
     "records_clean": "int",
     "status": "text"
-   }
+   },
+   "folder": "published"
   },
   "skill_daily": {
    "file": "data/history/skill_daily.csv",
@@ -295,7 +320,8 @@
     "run_quality": "text",
     "job_sources_ok": "int",
     "job_sources_total": "int"
-   }
+   },
+   "folder": "history"
   },
   "stg_course": {
    "file": "data/exports/stg_course.csv",
@@ -324,7 +350,8 @@
     "source_url": "text",
     "collected_at": "date",
     "next_run_year": "int"
-   }
+   },
+   "folder": "published"
   },
   "dim_course": {
    "file": "data/exports/dim_course.csv",
@@ -343,7 +370,8 @@
     "first_seen_run": "date",
     "last_seen_run": "date",
     "in_current_run": "int"
-   }
+   },
+   "folder": "published"
   }
  },
  "derived_tables": {
@@ -385,6 +413,10 @@
     "mart_country_reach",
     "mart_country_skill_gap",
     "mart_country_summary",
+    "mart_course_hours",
+    "mart_course_level",
+    "mart_course_provider",
+    "mart_course_provider_skill",
     "mart_family_skill_gap",
     "mart_family_summary",
     "mart_job_mix",
@@ -404,6 +436,10 @@
     "mart_country_reach",
     "mart_country_skill_gap",
     "mart_country_summary",
+    "mart_course_hours",
+    "mart_course_level",
+    "mart_course_provider",
+    "mart_course_provider_skill",
     "mart_family_skill_gap",
     "mart_family_summary",
     "mart_job_mix",
@@ -423,6 +459,10 @@
     "fact_family_path",
     "gate_results",
     "mart_country_coverage",
+    "mart_course_hours",
+    "mart_course_level",
+    "mart_course_provider",
+    "mart_course_provider_skill",
     "mart_family_skill_gap",
     "mart_family_summary",
     "mart_job_mix",
@@ -441,6 +481,10 @@
     "fact_family_path",
     "gate_results",
     "mart_country_coverage",
+    "mart_course_hours",
+    "mart_course_level",
+    "mart_course_provider",
+    "mart_course_provider_skill",
     "mart_family_skill_gap",
     "mart_family_summary",
     "mart_job_mix",
@@ -462,6 +506,10 @@
     "mart_country_reach",
     "mart_country_skill_gap",
     "mart_country_summary",
+    "mart_course_hours",
+    "mart_course_level",
+    "mart_course_provider",
+    "mart_course_provider_skill",
     "mart_family_skill_gap",
     "mart_family_summary",
     "mart_skill_gap",
@@ -482,6 +530,10 @@
     "mart_country_reach",
     "mart_country_skill_gap",
     "mart_country_summary",
+    "mart_course_hours",
+    "mart_course_level",
+    "mart_course_provider",
+    "mart_course_provider_skill",
     "mart_job_mix",
     "mart_skill_gap",
     "mart_source_country",
@@ -498,6 +550,9 @@
     "mart_country_coverage",
     "mart_country_reach",
     "mart_country_summary",
+    "mart_course_hours",
+    "mart_course_level",
+    "mart_course_provider",
     "mart_family_summary",
     "mart_job_mix",
     "mart_source_country",
@@ -532,6 +587,10 @@
     "mart_country_reach",
     "mart_country_skill_gap",
     "mart_country_summary",
+    "mart_course_hours",
+    "mart_course_level",
+    "mart_course_provider",
+    "mart_course_provider_skill",
     "mart_family_skill_gap",
     "mart_family_summary",
     "mart_job_mix",
@@ -553,6 +612,10 @@
     "mart_country_reach",
     "mart_country_skill_gap",
     "mart_country_summary",
+    "mart_course_hours",
+    "mart_course_level",
+    "mart_course_provider",
+    "mart_course_provider_skill",
     "mart_family_skill_gap",
     "mart_family_summary",
     "mart_skill_gap",
@@ -566,5 +629,69 @@
    "reason": "work mode exists only in mart_job_mix"
   }
  },
- "derived_tables_comment": "Used only when the exports hold no file for that table."
+ "derived_tables_comment": "Used only when the exports hold no file for that table.",
+ "published_aggregates_comment": "Derived by pipeline/publish.py from the run's own exports, published to data/published/ and read by the model. They are listed apart from tables because tables is what data/exports holds and the model renderers assert on that count. Each carries every source, Microsoft Learn included, at provider and skill level only: that is how a provider whose per-course rows may not be published still appears in a market count. None carries run_date, so none relates to Date.",
+ "published_aggregates": {
+  "mart_course_provider": {
+   "file": "data/published/mart_course_provider.csv",
+   "folder": "published",
+   "grain": "source, provider (a provider is a label, not a key: two MIT catalogues share one source)",
+   "columns": {
+    "source": "text",
+    "provider": "text",
+    "courses": "int",
+    "free_share": "float",
+    "hours_stated": "int",
+    "hours_avg": "float",
+    "hours_median": "float",
+    "certificate_share": "float",
+    "updated_recent_share": "float"
+   }
+  },
+  "mart_course_level": {
+   "file": "data/published/mart_course_level.csv",
+   "folder": "published",
+   "grain": "source, provider, level",
+   "columns": {
+    "source": "text",
+    "provider": "text",
+    "level": "text",
+    "courses": "int",
+    "share": "float"
+   }
+  },
+  "mart_course_hours": {
+   "file": "data/published/mart_course_hours.csv",
+   "folder": "published",
+   "grain": "source, provider, hours_bucket",
+   "columns": {
+    "source": "text",
+    "provider": "text",
+    "hours_bucket": "text",
+    "courses": "int"
+   },
+   "calculated_columns": {
+    "hours_order": {
+     "type": "int",
+     "expression": "SWITCH(mart_course_hours[hours_bucket], \"under 1\", 1, \"1 to 2\", 2, \"2 to 5\", 3, \"5 to 10\", 4, \"10 to 20\", 5, \"20 to 40\", 6, \"40 or more\", 7, \"not stated\", 8, 99)"
+    }
+   },
+   "sort_by": {
+    "hours_bucket": "hours_order"
+   }
+  },
+  "mart_course_provider_skill": {
+   "file": "data/published/mart_course_provider_skill.csv",
+   "folder": "published",
+   "grain": "source, provider, skill_id",
+   "columns": {
+    "source": "text",
+    "provider": "text",
+    "skill_id": "int",
+    "courses": "int"
+   }
+  }
+ },
+ "model_tables": 32,
+ "model_relationships": 33
 }

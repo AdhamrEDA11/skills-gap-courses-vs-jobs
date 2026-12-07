@@ -93,7 +93,7 @@ def load(root, contract):
 def run(root=ROOT, expect_jobs=None):
     root = Path(root)
     contract = json.loads((root / 'reference' / 'model_contract.json').read_text(encoding='utf-8'))
-    RELS, UNRELATED, PENDING = model_rels.RELS, model_rels.UNRELATED, model_rels.PENDING_RELS
+    RELS, UNRELATED, PENDING = model_rels.RELS + model_rels.AGG_RELS, model_rels.UNRELATED, model_rels.PENDING_RELS
     data, missing, derived, days, full = load(root, contract)
     out = []
 
@@ -102,11 +102,12 @@ def run(root=ROOT, expect_jobs=None):
 
     G = 'Model definition'
     tabs = {t for r in RELS for t in (r[0], r[2])} | set(UNRELATED)
-    chk(G, f'model_rels.py declares {contract["expected_relationships"]} relationships, all one-to-many single direction', len(RELS) == contract['expected_relationships'] and all(r[4] == '*' for r in RELS),
+    chk(G, f'model_rels.py declares {contract["model_relationships"]} relationships, all one-to-many single direction', len(RELS) == contract['model_relationships'] and all(r[4] == '*' for r in RELS),
         f'{len(RELS)} relationships, {sum(r[4] == "*" for r in RELS)} one-to-many')
-    chk(G, f'model_rels.py names {contract["expected_tables"]} tables', len(tabs) == contract['expected_tables'], f'{len(tabs)} tables')
+    chk(G, f'model_rels.py names {contract["model_tables"]} tables', len(tabs) == contract['model_tables'], f'{len(tabs)} tables')
+    declared = set(contract['tables']) | set(contract.get('published_aggregates', {}))
     chk(G, 'the contract lists exactly the tables model_rels.py names',
-        tabs == set(contract['tables']), f'in model only {sorted(tabs - set(contract["tables"]))}; in contract only {sorted(set(contract["tables"]) - tabs)}')
+        tabs == declared, f'in model only {sorted(tabs - declared)}; in contract only {sorted(declared - tabs)}')
     pend_files = [t for t in {r[2] for r in PENDING} if (root / 'data' / 'exports' / f'{t}.csv').exists()]
     chk(G, 'pending relationships stay pending only while their tables are unpublished', not pend_files,
         f'{len(PENDING)} pending relationships on {sorted({r[2] for r in PENDING})}' + (f'; EXPORTED NOW, add to RELS and the contract: {pend_files}' if pend_files else '; their tables are not exported yet'))
@@ -155,6 +156,8 @@ def run(root=ROOT, expect_jobs=None):
     def _sample(s):   # a few actual keys, so a failure can be diagnosed from the log without the exports
         return ', '.join(repr(v) for v in sorted(s)[:3]) if s else 'none'
     for ot, oc, mt, mc, _ in RELS:
+        if ot not in data or mt not in data:   # a table the publisher derives and this machine has no file for
+            continue
         label = f'{ot}.{oc} -> {mt}.{mc}'
         ones, manys = col(ot, oc), col_all(mt, mc)
         blank1, blankm = sum(v.strip() == '' for v in ones), sum(v.strip() == '' for v in manys)
