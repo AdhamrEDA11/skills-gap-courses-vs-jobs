@@ -30,6 +30,16 @@ Verified and parked rather than refused: the Swedish Public Employment Service J
 
 Catalogues that block automated access or limit it by their terms are not collected: Kaggle Learn, Google Cloud Skills Boost, Stanford Online, OpenLearn, HarvardX and Saylor Academy. Nothing bypasses a bot challenge.
 
+## The published set
+
+Power BI reads `data/published/` in this repository, not the private spreadsheet. The folder is rebuilt by every successful run from `data/exports/`, and it is an allowlist in code (`pipeline/publish.py`) in two parts: which tables, and which columns of each. A column that is neither published nor excluded with a written reason stops that table from being published, and `tests/test_publish.py` fails the run on any column outside those lists, so a new column is a decision rather than a leak.
+
+From the job side the published set carries counts, shares and rankings per skill, role family, country and source, the dimensions that name them, and the run's gate results. Posting-level rows are never published in any shape: `stg_job`, `fact_job_skill`, `fact_daily_snapshot` and `job_country` stay in the warehouse, and the daily workflow refuses to commit one if it ever appears in the folder.
+
+From the course side the published set carries catalogue metadata and numbers only, per course: `course_key`, title, provider, `source_url`, the licence terms, price, rating, hours, level and language, and the keys that link a course to a skill and to a role-family path. Not published: the catalogue's own description of a course, the names of its instructors, and the free-text topics lifted from its listing. Those stay in the warehouse, and course-side numbers reach the aggregates as counts and shares by skill.
+
+`manifest.json` sits beside the files with the run date, when it was generated, and for each table its row count and sha256, so a reader can tell a stale day from a fresh one and a half-written file from a whole one.
+
 ## Notes
 
 - The full register with access findings and decisions is in `docs/analysis-design/03_source_register.md`.

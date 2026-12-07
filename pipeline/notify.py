@@ -76,15 +76,26 @@ def build(body):
     if ok and not skipped and (body.get('raw_ready') or '').strip().lower() != 'true':
         msg += (' Raw job day NOT backed up: JOB_RAW_KEY is unset, so the replay input stays on the runner and is lost '
                 'with it.')
+    # The same rule for the published set: Power BI reads data/published/, so a day that did not rebuild it is a day the
+    # public model is a run behind, and the manifest still carries the older run_date.
+    pub = ok and not skipped and (body.get('publish') or '').strip().lower() not in ('', 'success')
+    if pub:
+        msg += (' PUBLISHED SET STALE: data/published/ was not rebuilt this run, so the public exports and their manifest '
+                'still carry the last complete day rather than today.')
     if body.get('repo_mb') is not None:      # the cost of the history, so growth is visible every day instead of at the end
         msg += f" Repository on GitHub: {body['repo_mb']} MB."
     title = ('Skills gap: already refreshed' if skipped else 'Skills gap: run green') if ok else 'Skills gap: run FAILED'
-    if stale:
+    if stale and pub:
+        title = 'Skills gap: run green, DOCUMENTS AND PUBLISHED SET STALE'
+    elif stale:
         title = 'Skills gap: run green, DOCUMENTS STALE'
+    elif pub:
+        title = 'Skills gap: run green, PUBLISHED SET STALE'
+    warn = stale or pub
     return {'title': title,
             'message': msg,
-            'tags': (['warning'] if stale else ['white_check_mark']) if ok else ['rotating_light'],
-            'priority': (4 if stale else 3) if ok else 5,
+            'tags': (['warning'] if warn else ['white_check_mark']) if ok else ['rotating_light'],
+            'priority': (4 if warn else 3) if ok else 5,
             'click': body.get('run_url') or 'https://adhamreda11.github.io/skills-gap-courses-vs-jobs/'}
 
 
@@ -172,7 +183,8 @@ def main():
         return 1
     body = {'status': 'success' if result == 'success' else 'failure', 'skipped': skipped,
             'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result,
-            'docs': os.environ.get('DOCS_OUTCOME', ''), 'raw_ready': os.environ.get('RAW_READY', ''),
+            'docs': os.environ.get('DOCS_OUTCOME', ''), 'publish': os.environ.get('PUBLISH_OUTCOME', ''),
+            'raw_ready': os.environ.get('RAW_READY', ''),
             'repo_mb': repo_size_mb()}
     if result == 'success':
         try:

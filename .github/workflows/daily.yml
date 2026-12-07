@@ -26,6 +26,7 @@ jobs:
       skipped: ${{ steps.pipeline.outputs.skipped }}
       monday: ${{ steps.day.outputs.monday }}
       docs: ${{ steps.docs.outcome }}
+      publish: ${{ steps.publish.outcome }}
       raw: ${{ steps.raw.outputs.ready }}
     timeout-minutes: 150
     env:
@@ -135,7 +136,7 @@ jobs:
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
           python tests/test_pipeline.py
-          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_execution_audit test_job_raw_backup; do python tests/$t.py; done
+          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_execution_audit test_job_raw_backup test_publish; do python tests/$t.py; done
       - name: Tests (the documents are what the builders draw now)
         # A separate step on purpose: these only mean anything when the documents were rebuilt in this run, and a stale
         # or missing PDF is a documents fault, not a reason to lose the day's data. They still fail the run when the
@@ -147,6 +148,19 @@ jobs:
           python pipeline/check_diagram.py
           python pipeline/check_assets.py
           for t in test_check_pdfs test_check_diagram test_check_assets; do python tests/$t.py; done
+      - name: Publish the aggregate and catalogue exports the public model reads
+        # Two allowlists in pipeline/publish.py: which tables, and which columns of each. Posting-level tables never
+        # reach data/published/, and a course column is published only when it is catalogue metadata or a number, so a
+        # description cannot ride in on a table that was already approved. manifest.json carries the run date and the
+        # row count and sha256 of each file, so a stale or half-written day is visible from outside.
+        # NOT a gate on the day: tests/test_publish.py fails the run on a structural fault, but a publish that cannot
+        # finish leaves the last complete day in place and is named in the notification instead of costing the data.
+        id: publish
+        continue-on-error: true
+        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
+        run: |
+          python pipeline/publish.py
+          python pipeline/publish.py --check
       - name: Keep a second copy of the day's data (workflow artifact, 90 days)
         if: steps.pipeline.outputs.skipped != 'true'
         uses: actions/upload-artifact@v4
@@ -183,8 +197,10 @@ jobs:
           git config user.name "daily-refresh"
           git config user.email "actions@users.noreply.github.com"
           git add data/history
+          # the published set is the only part of data/exports that is committed, and only when the publish step built it
+          if [ "${{ steps.publish.outcome }}" = "success" ]; then git add data/published; fi
           # job-level files must never be committed (job API terms)
-          if git diff --cached --name-only | grep -E 'data/exports/(stg_job|fact_job_skill|fact_daily_snapshot)\.csv|data/(raw|warehouse)\.db'; then echo "job-level file staged, refusing to commit"; exit 1; fi
+          if git diff --cached --name-only | grep -E 'data/exports/(stg_job|fact_job_skill|fact_daily_snapshot)\.csv|data/published/(stg_job|fact_job_skill|fact_daily_snapshot|job_country)\.csv|data/(raw|warehouse)\.db'; then echo "job-level file staged, refusing to commit"; exit 1; fi
           if git diff --cached --quiet; then echo "no data changes"; exit 0; fi
           git commit -m "Daily data $(date -u +%F)"
           for i in 1 2 3 4 5; do
@@ -300,6 +316,7 @@ jobs:
           REFRESH_RESULT: ${{ needs.refresh.result }}
           SKIPPED: ${{ needs.refresh.outputs.skipped }}
           DOCS_OUTCOME: ${{ needs.refresh.outputs.docs }}
+          PUBLISH_OUTCOME: ${{ needs.refresh.outputs.publish }}
           RAW_READY: ${{ needs.refresh.outputs.raw }}
           GH_TOKEN: ${{ github.token }}   # read the repository size, so the message says what the history costs
         run: python pipeline/notify.py

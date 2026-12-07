@@ -96,6 +96,21 @@ def test_a_documents_failure_is_named_and_does_not_pass_as_a_clean_run():
     assert 'DOCUMENTS STALE' not in skipped['message'], skipped['message']
 
 
+def test_a_publish_failure_is_named_and_does_not_pass_as_a_clean_run():
+    """data/published/ is what the public model reads, so a day that did not rebuild it is a day the model is behind."""
+    base = {'status': 'success', 'skipped': False, 'postings': 1, 'courses': 2, 'checks_passed': 1, 'checks_total': 1,
+            'sources_not_ok': 'none', 'sources_empty': 'none', 'docs': 'success'}
+    assert 'PUBLISHED SET STALE' not in notify.build(dict(base, publish='success'))['message']
+    pub = notify.build(dict(base, publish='failure'))
+    assert 'PUBLISHED SET STALE' in pub['message'] and 'PUBLISHED SET STALE' in pub['title'], pub
+    assert pub['tags'] == ['warning'] and pub['priority'] == 4, pub
+    both = notify.build(dict(base, publish='failure', docs='failure'))
+    assert both['title'] == 'Skills gap: run green, DOCUMENTS AND PUBLISHED SET STALE', both['title']
+    # an outcome that was never reported, and a day the pipeline skipped, are not a publish failure
+    assert 'PUBLISHED SET STALE' not in notify.build(dict(base, publish=''))['message']
+    assert 'PUBLISHED SET STALE' not in notify.build({'status': 'success', 'skipped': True, 'publish': 'failure'})['message']
+
+
 def test_a_raw_backup_that_is_off_is_named_in_the_message():
     """The raw job day only leaves the runner when JOB_RAW_KEY is set; a silent absence would look like a backup."""
     base = {'status': 'success', 'skipped': False, 'postings': 1, 'courses': 2, 'checks_passed': 1, 'checks_total': 1,
