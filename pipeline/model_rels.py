@@ -30,8 +30,8 @@ RELS = [('dim_skill','skill_id','mart_skill_gap','skill_id','*'),('dim_skill','s
 # model_guard.py all read this list, so the model, the store and the documents cannot disagree about which tables keep history.
 HISTORY_TABLES = ['mart_skill_gap', 'mart_family_summary', 'mart_family_skill_gap', 'mart_country_summary',
                   'mart_country_skill_gap', 'mart_country_coverage', 'mart_country_reach', 'mart_source_family',
-                  'mart_source_region', 'mart_source_country', 'mart_job_mix', 'fact_family_path', 'fact_course_skill',
-                  'gate_results']
+                  'mart_source_region', 'mart_source_family_skill', 'mart_source_country', 'mart_job_mix',
+                  'fact_family_path', 'fact_course_skill', 'gate_results']
 
 # The Date table is not a sheet tab: Power BI builds it in DAX (dashboard/date-table.dax) from skill_daily[run_date]. Its
 # relationships are listed here so the diagram and the documents read them from one place; the guard checks them separately
@@ -45,6 +45,6 @@ CALC_RELS = [('Date','Date','skill_daily','run_date','*')] + [('Date','Date',t,'
 LOCAL_RELS = [('Date','Date','stg_job','posted_at','*'), ('stg_job','job_key','fact_job_skill','job_key','*')]
 
 # pipeline_run stays out of the Date relationships: it is a run log read from the latest export, and its own run_date column is
-# what [Days Since Last Pull] and the header chips read. Nothing is pending: mart_source_family_skill and mart_source_country
-# are exported, so their relationships are in RELS.
+# what [Days Since Last Pull] and the header chips read. Nothing is pending: every published mart is exported, so its
+# relationships are in RELS.
 PENDING_RELS = []

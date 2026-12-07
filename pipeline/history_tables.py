@@ -39,9 +39,10 @@ HISTORY_DIR = ROOT / 'data' / 'history'
 # the 5 Dec 2026 exports and written beside each table in HISTORY below.
 KEEP_DAYS = 365         # the run logs and the summary marts: 61.7 KB a run, so a year is 22 MB of working tree, and a
                         # date filter on the pages' numbers reaches back a year instead of a month
-KEEP_DAYS_HEAVY = 30    # the three drill tables (a skill inside a family, a skill inside a country, course to skill):
-                        # 829 KB a run, so 30 days is 25 MB. A year of these alone would be 302 MB
-HEAVY = {'mart_family_skill_gap', 'mart_country_skill_gap', 'fact_course_skill'}   # the tables on KEEP_DAYS_HEAVY
+KEEP_DAYS_HEAVY = 30    # the four drill tables (a skill inside a family, a skill inside a country, a skill inside a source
+                        # and family, course to skill): 1,147 KB a run, so 30 days is 34 MB. A year of these alone would be
+                        # 419 MB
+HEAVY = {'mart_family_skill_gap', 'mart_country_skill_gap', 'mart_source_family_skill', 'fact_course_skill'}   # the tables on KEEP_DAYS_HEAVY
 DATE_COL = 'run_date'
 CHANGES = 'schema_changes.md'   # the store's own record of a column it gained after some day-blocks were written
 
@@ -55,6 +56,7 @@ HISTORY = [
     'mart_country_coverage',     #  1.4 KB  why a posting was not placed
     'mart_country_reach',        #  9.6 KB  single-country against listed
     'mart_source_family',        #  4.8 KB  postings per source and family
+    'mart_source_family_skill',  # 318 KB   skill inside a source and a family (drill): the source signature reads it
     'mart_source_region',        #  1.1 KB  postings per source and region
     'mart_source_country',       #  3.9 KB  postings per source and country
     'mart_job_mix',              #  1.3 KB  employment type and work mode
@@ -67,8 +69,7 @@ HISTORY = [
 # Kept as a single snapshot, with the reason, so nobody has to guess later.
 NOT_IN_HISTORY = {
     'stg_course': 'the course catalogue: 3.5 MB a run, 72% of everything. Course numbers on the pages are read from the marts (mart_skill_gap courses, mart_family_summary), which do keep history',
-    'mart_source_family_skill': 'a drill-through table with no visual on the eight pages: 318 KB a run for rows nothing plots',
-    'dim_source, dim_skill, dim_country, dim_role_family, dim_country_region, dim_source_region, dim_employment_type, dim_work_mode, dim_catalog': 'reference data, not facts: a dim is one row per member and does not change with the run',
+    'dim_source, dim_skill, dim_course, dim_country, dim_role_family, dim_country_region, dim_source_region, dim_employment_type, dim_work_mode, dim_catalog': 'reference data, not facts: a dim is one row per member and does not change with the run',
     'stg_job, fact_job_skill, fact_daily_snapshot': 'posting-level, git-ignored and never published',
 }
 # Column names that changed after a day was published, old name to the name it has now. A pure rename keeps the numbers,
@@ -82,10 +83,10 @@ RENAMES = {
 }
 FLOOR = 0.005           # the Gap Floor: supply is never divided by less than 0.5% of the catalogue
 
-SIZE_NOTE = ('one run of HISTORY is 1.21 MB as CSV (183 KB gzipped): 61.7 KB in the run logs and summary marts and '
-             '829 KB in the three drill tables. The two windows are why the folder is 47 MB and not 441: a year of the '
-             'first class is 22 MB, 30 days of the second is 25 MB, while a year of everything would be 441 MB. The '
-             '90-day workflow artifact holds a second copy of the same files.')
+SIZE_NOTE = ('one run of HISTORY is 1.53 MB as CSV: 61.7 KB in the run logs and summary marts and 1,147 KB in the four '
+             'drill tables. The two windows are why the folder is 57 MB and not 441: a year of the first class is 22 MB, '
+             '30 days of the second is 34 MB, while a year of everything would be 441 MB. The 90-day workflow artifact '
+             'holds a second copy of the same files.')
 
 
 def window(table):
@@ -99,8 +100,8 @@ def windows():
     light = [t for t in HISTORY if t not in HEAVY]
     heavy = [t for t in HISTORY if t in HEAVY]
     return (f'{len(light)} tables keep {KEEP_DAYS} run dates: {", ".join(light)}. '
-            f'{len(heavy)} keep {KEEP_DAYS_HEAVY}: {", ".join(heavy)} (829 KB a run against 61.7 KB, so a year of them '
-            f'would be 302 MB).')
+            f'{len(heavy)} keep {KEEP_DAYS_HEAVY}: {", ".join(heavy)} (1,147 KB a run against 61.7 KB, so a year of them '
+            f'would be 419 MB).')
 
 
 def run_date(env=None):

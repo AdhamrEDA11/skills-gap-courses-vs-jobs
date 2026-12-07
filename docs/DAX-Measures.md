@@ -417,7 +417,7 @@ DEFINE
     // 2 Families · How much more the family asks for this skill than the market does: the skill share inside the family over the skill share of the market. Above 1 means the family over-weights it, below 1 that the market asks for it more than this family does. Blank unless one family and one skill are in context
     MEASURE 'Measures'[Family Skill Lift] =
         VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(dim_role_family[role_family]) && HASONEVALUE(dim_skill[skill_id]), DIVIDE(DIVIDE(SUM(mart_family_skill_gap[jobs]), MAX(mart_family_skill_gap[family_jobs])), DIVIDE(CALCULATE(SUM(mart_family_skill_gap[jobs]), REMOVEFILTERS(dim_role_family)), [Market Jobs]))), 'Date'[Date] = _asof)
-    // 2 Families · Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. Current run only, because mart_source_family_skill carries no run date, so the date slicer does not move it
+    // 2 Families · Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. One block of rows per run date, so a date filter returns that day and a page with no date returns the newest stored day
     MEASURE 'Measures'[Source Skill Signature Jobs] =
         IF(HASONEVALUE(mart_source_family_skill[skill_id]), SUM(mart_source_family_skill[jobs]))
     // 2 Families · The skill the family asks for most
@@ -918,7 +918,7 @@ DATATABLE(
             { "Family Demand Share", "2 Families", "0.0%", "Share of the family's postings that name the skill (denominator is the family's Total Jobs)" },
             { "Family Gap Index", "2 Families", "0.00", "Gap index of one skill inside one family, read from mart_family_skill_gap. Never an average of the skill-level index" },
             { "Family Skill Lift", "2 Families", "0.00", "How much more the family asks for this skill than the market does: the skill share inside the family over the skill share of the market. Above 1 means the family over-weights it, below 1 that the market asks for it more than this family does. Blank unless one family and one skill are in context" },
-            { "Source Skill Signature Jobs", "2 Families", "#,##0", "Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. Current run only, because mart_source_family_skill carries no run date, so the date slicer does not move it" },
+            { "Source Skill Signature Jobs", "2 Families", "#,##0", "Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. One block of rows per run date, so a date filter returns that day and a page with no date returns the newest stored day" },
             { "Family Top Skill", "2 Families", "", "The skill the family asks for most" },
             { "Largest Family", "2 Families", "", "The family with the most unfiltered postings" },
             { "Skill Job Count", "3 Demand", "#,##0", "Postings that name the skill, inside the slicers. Reads mart_family_skill_gap (follows the role family slicer; summed over all families it equals mart_skill_gap[jobs] for 181 of 181 skills) or mart_country_skill_gap when a country is selected. Blank unless exactly one skill is in context, because a posting names many skills and the counts cannot be added. Blank by design when a job source is selected, or a family and a country together: no table holds those combinations (see Scope Note)" },
@@ -1113,7 +1113,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Family Demand Share` | `0.0%` | Share of the family's postings that name the skill (denominator is the family's Total Jobs) |
 | `Family Gap Index` | `0.00` | Gap index of one skill inside one family, read from mart_family_skill_gap. Never an average of the skill-level index |
 | `Family Skill Lift` | `0.00` | How much more the family asks for this skill than the market does: the skill share inside the family over the skill share of the market. Above 1 means the family over-weights it, below 1 that the market asks for it more than this family does. Blank unless one family and one skill are in context |
-| `Source Skill Signature Jobs` | `#,##0` | Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. Current run only, because mart_source_family_skill carries no run date, so the date slicer does not move it |
+| `Source Skill Signature Jobs` | `#,##0` | Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. One block of rows per run date, so a date filter returns that day and a page with no date returns the newest stored day |
 | `Family Top Skill` | `text` | The skill the family asks for most |
 | `Largest Family` | `text` | The family with the most unfiltered postings |
 

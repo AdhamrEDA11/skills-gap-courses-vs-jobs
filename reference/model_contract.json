@@ -249,8 +249,9 @@
    }
   },
   "mart_source_family_skill": {
-   "file": "data/exports/mart_source_family_skill.csv",
+   "file": "data/history/mart_source_family_skill.csv",
    "columns": {
+    "run_date": "date",
     "source": "text",
     "role_family": "text",
     "skill_id": "int",

@@ -157,6 +157,31 @@ def test_the_two_windows_are_stated_in_words():
     assert h.KEEP_DAYS > h.KEEP_DAYS_HEAVY, 'the small tables are the ones that keep longer'
 
 
+
+def test_the_model_and_the_store_keep_history_for_the_same_tables():
+    """A table the store keeps but the model does not relate to the Date table cannot be sliced by date; a table the model
+    relates but the store does not keep has no earlier day to return. The two lists are read from one place each, so this
+    is the check that they cannot drift apart: mart_source_family_skill was in neither list and nothing failed."""
+    import model_rels as MR
+    stored = set(h.HISTORY) - {'pipeline_run'}          # a run log, deliberately outside the Date relationships
+    related = set(MR.HISTORY_TABLES) - {'skill_daily'}  # skill_daily is written by history.py, not by this module
+    assert stored == related, f'kept but not related: {sorted(stored - related)}; related but not kept: {sorted(related - stored)}'
+
+
+def test_every_published_table_is_kept_or_stated_why_not():
+    """A new mart must not quietly sit outside the date slicer: every table the model declares is either kept as history
+    or named in NOT_IN_HISTORY with its reason."""
+    import json as _json
+    from pathlib import Path as _P
+    root = _P(__file__).resolve().parents[1]
+    tables = _json.loads((root / 'reference' / 'model_contract.json').read_text(encoding='utf-8'))['tables']
+    named = set(h.HISTORY) | {'skill_daily'}
+    for key in h.NOT_IN_HISTORY:
+        named |= {k.strip() for k in key.split(',')}
+    outside = sorted(set(tables) - named)
+    assert not outside, f'{outside} is published and neither kept as history nor listed in NOT_IN_HISTORY'
+
+
 if __name__ == '__main__':
     for name, fn in sorted(globals().items()):
         if name.startswith('test_') and callable(fn):

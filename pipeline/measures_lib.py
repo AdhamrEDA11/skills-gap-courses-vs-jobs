@@ -140,7 +140,7 @@ MEASURES = [
      'IF(HASONEVALUE(mart_family_skill_gap[skill_id]) && HASONEVALUE(mart_family_skill_gap[role_family]), MAX(mart_family_skill_gap[gap_index]))'),
     ('Family Skill Lift', '2 Families', 'How much more the family asks for this skill than the market does: the skill share inside the family over the skill share of the market. Above 1 means the family over-weights it, below 1 that the market asks for it more than this family does. Blank unless one family and one skill are in context', '0.00',
      'IF(HASONEVALUE(dim_role_family[role_family]) && HASONEVALUE(dim_skill[skill_id]), DIVIDE(DIVIDE(SUM(mart_family_skill_gap[jobs]), MAX(mart_family_skill_gap[family_jobs])), DIVIDE(CALCULATE(SUM(mart_family_skill_gap[jobs]), REMOVEFILTERS(dim_role_family)), [Market Jobs])))'),
-    ('Source Skill Signature Jobs', '2 Families', 'Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. Current run only, because mart_source_family_skill carries no run date, so the date slicer does not move it', '#,##0',
+    ('Source Skill Signature Jobs', '2 Families', 'Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. One block of rows per run date, so a date filter returns that day and a page with no date returns the newest stored day', '#,##0',
      'IF(HASONEVALUE(mart_source_family_skill[skill_id]), SUM(mart_source_family_skill[jobs]))'),
     ('Family Top Skill', '2 Families', 'The skill the family asks for most', '',
      'CONCATENATEX(TOPN(1, VALUES(mart_family_skill_gap[skill]), [Family Demand Share], DESC), mart_family_skill_gap[skill], ", ")'),

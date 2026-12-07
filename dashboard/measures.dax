@@ -1,4 +1,4 @@
-// Model: import the 28 tabs of the private sheet (13 from data/exports; skill_daily and 14 marts and facts from data/history, one block of rows per run date). stg_job, fact_job_skill and job_country are job-level and not published.
+// Model: import the 28 tabs of the private sheet (12 from data/exports; skill_daily and 15 marts and facts from data/history, one block of rows per run date). stg_job, fact_job_skill and job_country are job-level and not published.
 // Relationships (one side first; every one-side key is unique, checked by verify_model.py):
 //   dim_skill[skill_id] 1-* mart_skill_gap[skill_id]
 //   dim_skill[skill_id] 1-* fact_course_skill[skill_id]
@@ -154,8 +154,8 @@ Family Demand Share = DIVIDE([Family Skill Jobs], [Total Jobs])
 Family Gap Index = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_family_skill_gap[skill_id]) && HASONEVALUE(mart_family_skill_gap[role_family]), MAX(mart_family_skill_gap[gap_index])), 'Date'[Date] = _asof)
 // How much more the family asks for this skill than the market does: the skill share inside the family over the skill share of the market. Above 1 means the family over-weights it, below 1 that the market asks for it more than this family does. Blank unless one family and one skill are in context
 Family Skill Lift = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(dim_role_family[role_family]) && HASONEVALUE(dim_skill[skill_id]), DIVIDE(DIVIDE(SUM(mart_family_skill_gap[jobs]), MAX(mart_family_skill_gap[family_jobs])), DIVIDE(CALCULATE(SUM(mart_family_skill_gap[jobs]), REMOVEFILTERS(dim_role_family)), [Market Jobs]))), 'Date'[Date] = _asof)
-// Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. Current run only, because mart_source_family_skill carries no run date, so the date slicer does not move it
-Source Skill Signature Jobs = IF(HASONEVALUE(mart_source_family_skill[skill_id]), SUM(mart_source_family_skill[jobs]))
+// Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. One block of rows per run date, so a date filter returns that day and a page with no date returns the newest stored day
+Source Skill Signature Jobs = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_source_family_skill[skill_id]), SUM(mart_source_family_skill[jobs])), 'Date'[Date] = _asof)
 // The skill the family asks for most
 Family Top Skill = VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_family_skill_gap[skill]), [Family Demand Share], DESC), mart_family_skill_gap[skill], ", "), 'Date'[Date] = _asof)
 // The family with the most unfiltered postings

@@ -1154,6 +1154,11 @@
         "name": "mart_source_family_skill",
         "columns": [
           {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
             "name": "source",
             "dataType": "string",
             "sourceColumn": "source"
@@ -1888,7 +1893,7 @@
           },
           {
             "name": "Source Skill Signature Jobs",
-            "expression": "IF(HASONEVALUE(mart_source_family_skill[skill_id]), SUM(mart_source_family_skill[jobs]))"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_source_family_skill[skill_id]), SUM(mart_source_family_skill[jobs])), 'Date'[Date] = _asof)"
           },
           {
             "name": "Family Top Skill",
@@ -2715,6 +2720,16 @@
       {
         "name": "Date_mart_source_region_run_date",
         "fromTable": "mart_source_region",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_source_family_skill_run_date",
+        "fromTable": "mart_source_family_skill",
         "fromColumn": "run_date",
         "toTable": "Date",
         "toColumn": "Date",
