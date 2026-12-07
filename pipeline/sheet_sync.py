@@ -13,6 +13,11 @@ Two kinds of tab, decided by where the table lives:
                                     already in the tab is skipped, which makes a re-run harmless
   otherwise                         a snapshot tab: the export rewritten in place, header first
 
+A history tab that does not match its file is rewritten whole rather than patched: a header shorter than the file's (a
+column added after the tab was written, which leaves every row under the wrong column), a day the tab never received
+because that day's sync did not run, a day the file has since dropped, or a row count that disagrees with the file. One
+whole-block write is the only repair that cannot half-apply, and the comparison passes on the next run.
+
 The sharing check is an unauthenticated request for the export URL. Google answers a private file with 401 or its sign-in
 page; a 200 with CSV means the file is readable by anyone with the link, which fails the sync. That proves the property
 that matters without asking for a Drive scope.
@@ -116,18 +121,38 @@ def sync(client, run, dry=False, gids=None, spreadsheet=None, hist=None, exp=Non
         if dry:
             done.append((table, action, len(rows), 'dry run, nothing written'))
             continue
-        if action == 'append':
-            if not rows:
-                done.append((table, action, 0, f'{run} is not in the history file, nothing to append'))
-                continue
-            if run in client.first_column(table):
-                done.append((table, action, 0, f'{run} is already in the tab, skipped'))
-                continue
-            client.append(table, [head] + rows if not client.first_column(table) else rows)
-            done.append((table, action, len(rows), 'appended'))
-        else:
+        if action != 'append':
             client.replace(table, [head] + rows)
             done.append((table, action, len(rows), 'rewritten'))
+            continue
+        file_head, file_rows = rows_of(Path(hist or HIST) / f'{table}.csv')
+        live_head = client.header(table)
+        live_col = client.first_column(table)
+        i = file_head.index('run_date')
+        file_days, live_days = sorted({r[i] for r in file_rows}), sorted({d for d in live_col[1:] if d})
+        missing, extra = sorted(set(file_days) - set(live_days)), sorted(set(live_days) - set(file_days))
+        why = ''
+        if live_head != file_head:
+            why = (f'the tab header has {len(live_head)} column(s) and the file has {len(file_head)}, so every row under '
+                   'it is off by the columns added since')
+        elif [d for d in missing if d != run]:
+            why = f'the file holds day(s) the tab never received: {", ".join(d for d in missing if d != run)}'
+        elif extra:
+            why = f'the tab holds day(s) the file no longer does: {", ".join(extra)}'
+        elif not missing and len(live_col) - 1 != len(file_rows):
+            why = f'the tab holds {len(live_col) - 1} row(s) over the same days and the file holds {len(file_rows)}'
+        if why:
+            client.replace(table, [file_head] + file_rows)
+            done.append((table, 'rebuilt', len(file_rows), why + ': the whole tab was rewritten'))
+            continue
+        if not rows:
+            done.append((table, action, 0, f'{run} is not in the history file, nothing to append'))
+            continue
+        if run in live_days:
+            done.append((table, action, 0, f'{run} is already in the tab, skipped'))
+            continue
+        client.append(table, rows)
+        done.append((table, action, len(rows), 'appended'))
     return done
 
 
@@ -151,6 +176,12 @@ class LiveClient:
         r = self.svc.spreadsheets().values().get(
             spreadsheetId=self.spreadsheet, range=f"'{tab}'!A1:A100000",
             majorDimension='COLUMNS').execute()
+        v = r.get('values') or [[]]
+        return v[0] if v else []
+
+    def header(self, tab):
+        r = self.svc.spreadsheets().values().get(
+            spreadsheetId=self.spreadsheet, range=f"'{tab}'!1:1", majorDimension='ROWS').execute()
         v = r.get('values') or [[]]
         return v[0] if v else []
 

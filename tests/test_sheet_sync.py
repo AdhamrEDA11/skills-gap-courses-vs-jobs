@@ -24,6 +24,10 @@ class FakeClient:
     def first_column(self, tab):
         return [r[0] for r in self.state.get(tab, []) if r]
 
+    def header(self, tab):
+        rows = self.state.get(tab) or []
+        return list(rows[0]) if rows else []
+
     def append(self, tab, values):
         self.calls.append(('append', tab, len(values)))
         self.state.setdefault(tab, []).extend(values)
@@ -54,7 +58,8 @@ def test_plan_appends_only_the_days_rows_and_rewrites_snapshots():
 
 def test_a_day_already_in_the_tab_is_skipped():
     d = fixture()
-    client = FakeClient({'mart_x': [['run_date', 'skill', 'jobs'], ['2026-12-06', 'a', '2']], 'dim_y': []})
+    client = FakeClient({'mart_x': [['run_date', 'skill', 'jobs'], ['2026-12-05', 'a', '1'],
+                                    ['2026-12-06', 'a', '2'], ['2026-12-06', 'b', '3']], 'dim_y': []})
     done = S.sync(client, '2026-12-06', gids={'mart_x': 1, 'dim_y': 2}, spreadsheet='x', hist=d / 'history', exp=d / 'exports')
     note = {t: (a, n, why) for t, a, n, why in done}
     assert note['mart_x'][1] == 0 and 'already in the tab' in note['mart_x'][2], note
@@ -69,6 +74,38 @@ def test_the_day_is_appended_once():
     assert [r[0] for r in client.state['mart_x']] == ['run_date', '2026-12-05', '2026-12-06', '2026-12-06']
     again = S.sync(client, '2026-12-06', gids={'mart_x': 1, 'dim_y': 2}, spreadsheet='x', hist=d / 'history', exp=d / 'exports')
     assert [n for t, a, n, why in again if t == 'mart_x'] == [0], again
+
+
+def test_a_tab_whose_header_is_shorter_than_its_file_is_rewritten_whole():
+    """7 December 2026: pipeline_run gained run_ts, the tab kept its six-column header, and every row sat one column off."""
+    d = Path(tempfile.mkdtemp())
+    (d / 'history').mkdir()
+    (d / 'exports').mkdir()
+    (d / 'history' / 'pipeline_run.csv').write_text(
+        'run_date,run_ts,source\n2026-12-05,,arbeitnow\n2026-12-06,2026-12-06T07:43:12Z,arbeitnow\n', encoding='utf-8')
+    client = FakeClient({'pipeline_run': [['run_date', 'source'], ['2026-12-05', 'arbeitnow'], ['2026-12-06', 'arbeitnow']]})
+    done = S.sync(client, '2026-12-06', gids={'pipeline_run': 1}, spreadsheet='x', hist=d / 'history', exp=d / 'exports')
+    assert client.state['pipeline_run'][0] == ['run_date', 'run_ts', 'source'], client.state['pipeline_run']
+    assert client.state['pipeline_run'][1] == ['2026-12-05', '', 'arbeitnow'], client.state['pipeline_run']
+    assert client.state['pipeline_run'][2] == ['2026-12-06', '2026-12-06T07:43:12Z', 'arbeitnow'], client.state['pipeline_run']
+    assert done[0][1] == 'rebuilt' and 'header' in done[0][3], done
+
+
+def test_a_day_the_tab_never_received_is_repaired_whole():
+    d = fixture()
+    client = FakeClient({'mart_x': [['run_date', 'skill', 'jobs'], ['2026-12-06', 'a', '2'], ['2026-12-06', 'b', '3']], 'dim_y': []})
+    done = S.sync(client, '2026-12-06', gids={'mart_x': 1, 'dim_y': 2}, spreadsheet='x', hist=d / 'history', exp=d / 'exports')
+    note = {t: (a, n, why) for t, a, n, why in done}
+    assert note['mart_x'][0] == 'rebuilt' and 'never received' in note['mart_x'][2], note
+    assert [r[0] for r in client.state['mart_x']] == ['run_date', '2026-12-05', '2026-12-06', '2026-12-06'], client.state['mart_x']
+
+
+def test_a_tab_that_disagrees_with_its_file_on_row_count_is_repaired_whole():
+    d = fixture()
+    client = FakeClient({'mart_x': [['run_date', 'skill', 'jobs'], ['2026-12-05', 'a', '1'], ['2026-12-06', 'a', '2']], 'dim_y': []})
+    done = S.sync(client, '2026-12-06', gids={'mart_x': 1, 'dim_y': 2}, spreadsheet='x', hist=d / 'history', exp=d / 'exports')
+    note = {t: (a, n, why) for t, a, n, why in done}
+    assert note['mart_x'][0] == 'rebuilt' and note['mart_x'][1] == 3, note
 
 
 def test_a_snapshot_tab_is_replaced_with_its_header():
