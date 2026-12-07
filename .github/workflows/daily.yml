@@ -122,7 +122,7 @@ jobs:
           python pipeline/check_pdfs.py
           python pipeline/check_diagram.py
           python pipeline/check_assets.py
-          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_check_pdfs test_check_diagram test_check_assets test_sheet_sync test_gate_order test_dim_course test_run_timestamp test_history_tables test_execution_audit; do python tests/$t.py; done
+          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_check_pdfs test_check_diagram test_check_assets test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_execution_audit; do python tests/$t.py; done
       - name: Keep a second copy of the day's data (workflow artifact, 90 days)
         if: steps.pipeline.outputs.skipped != 'true'
         uses: actions/upload-artifact@v4
@@ -167,12 +167,21 @@ jobs:
         run: |
           python pipeline/sheet_sync.py --check
           python pipeline/sheet_sync.py --live
+      - name: Name the Sheet with the run it carries (title, run dates, repo SHA)
+        # The title is the one label read before the file is opened, and nothing used to write it: it was typed by hand
+        # and on 7 Dec 2026 still said "history to 2026-12-06, 5 run dates - repo main 907c0cb" while every history tab
+        # already held 12-07. Built here from the numbers the mirror just proved, so the next sync cannot leave it stale.
+        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+        run: python pipeline/sheet_title.py --live --sha "$(git rev-parse --short HEAD)"
       - name: Commit the site and notebooks every day, docs when they were rebuilt (after the data)
         # No continue-on-error: a push that fails here would leave the site showing yesterday under a green run. The
         # retries below are the answer to a push race, and a failure after them is a failure of the run.
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
         run: |
           git add site notebooks dashboard
+          # written by the mirror step just above, so it is staged here: the earlier data commit runs before the sync and
+          # would carry the previous day's copy, leaving the committed state file dated a day behind the Sheet
+          git add reference/sheet_state.json
           if [ "${{ steps.docs.outcome }}" = "success" ]; then git add docs; fi
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "Daily site $(date -u +%F)"
