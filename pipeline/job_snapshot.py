@@ -160,6 +160,8 @@ def replay(store, conn=None, quiet=False):
 
 
 def _projection(churn_rows, bytes_per_row, label):
+    """Project a day's churn forward in bytes. churn_rows is the block the store wrote for that day, not every posting
+    seen that day, so a second pull of the same day is not part of it."""
     per_year = churn_rows * 365
     print(f'{label}: {churn_rows:,} change rows a day -> {per_year/1e6:.2f} M a year '
           f'-> {per_year*bytes_per_row/1e9:.2f} GB a year at {bytes_per_row:.0f} bytes a row')
@@ -233,6 +235,10 @@ def main():
     if not stats:
         print('nothing replayed'); return 2
     last = stats[-1]
+    # The churn below is measured against the block the store wrote for that day, and the store loads a day once: a later
+    # pull of the same day is not reloaded, so the difference between the two pulls shows up as new or changed postings on
+    # the next day's block. On 7 December 2026 that was 145 postings (0.55%): the 08:15 pull loaded 25,981 for 6 December
+    # and the 12:00 pull of the same day held 26,126. That is the rule working, not a fault in the load.
     churn = (last['new'] + last['changed']) / max(last['rows'], 1)
     bpr = change_path.stat().st_size / max(sum(s['new'] + s['changed'] for s in stats), 1)
     print(f'change log {change_path.stat().st_size/1e6:.2f} MB, current {current_path.stat().st_size/1e6:.2f} MB, '

@@ -10,6 +10,10 @@ writer replays one day and labels every posting new. That file holds all ~22k ro
 would insert a fresh version of postings whose hash has not changed, turning the change log into a daily snapshot without
 raising anything. The hash is imported from the writer (HASH, TRACK, COLS) so the two cannot drift.
 
+A day is loaded once. A re-run of a day the ledger already holds is skipped, and the difference between the two pulls
+is printed rather than reloaded, so the next day's churn line counts that difference as new postings: on 7 December 2026,
+145 postings (0.55%) against the 08:15 load of 6 December. That is the one-load-a-day rule working, not a fault.
+
 Nothing here prints a posting row: the log of a public repository is public.
 
     python pipeline/job_store_load.py                    # load RUN_DATE (or today, UTC)
