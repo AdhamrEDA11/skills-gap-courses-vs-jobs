@@ -24,8 +24,6 @@ Checked from live requests and the sources' own terms. **Allowed** means a publi
 
 <img src="assets/source-matrix.svg" alt="Every source probed, with the access found and the decision: twelve allowed, one conditional, one that needs a key, one skipped, ten blocked and one parked">
 
-<p class="cap">Every source probed, what access was found, and the decision. Red rows are blocked and not worked around. The purple row is verified and parked: access works and the terms allow it, and nothing is collected until a capped design is agreed.</p>
-
 ## 2. Course catalogs
 
 | Source | Access found | Terms | Decision |

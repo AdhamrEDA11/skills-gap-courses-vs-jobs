@@ -275,8 +275,8 @@ def source_matrix():
      ("EURES (EU)","405, no published API","Blocked"),
      ("JobSearch (Sweden)","200, no key, CC0 ads; capped pull not built yet","Parked"),
     ]
-    RH=26
-    H=48+2*26+len(cats)*RH+22+len(jobs)*RH+56
+    RH=25
+    H=48+2*26+len(cats)*RH+22+len(jobs)*RH+84
     c=C(900,H)
     COL={"Allowed":GREEN,"Conditional":AMBER,"Needs a key":BLUE,"Skipped":MUTE,"Blocked":RED,"Parked":PURPLE}
     c.text(14,22,"Every candidate source probed, with its access decision",13.6,NAVY,"bold")
@@ -298,8 +298,9 @@ def source_matrix():
         return y+22
     y=group("Course catalogs",len(cats),cats,y)
     y=group("Job sources",len(jobs),jobs,y)
-    c.text(14,y+16,"Allowed: a public API or open license, or a page whose robots rules and terms permit it, read politely.",10.2,MUTE)
-    c.text(14,y+31,"Parked: access verified and terms read, but nothing is collected until a capped design is agreed.",10.2,MUTE)
+    c.text(14,y+16,"Allowed (green): a public API or open license, or a page whose robots rules and terms permit it, read politely.",10.2,MUTE)
+    c.text(14,y+31,"Blocked (red): no access, or a challenge, a login or a key gate. Nothing here is worked around.",10.2,MUTE)
+    c.text(14,y+46,"Parked (purple): access verified and terms read; nothing is collected until a capped design is agreed.",10.2,MUTE)
     return c.save("source-matrix.svg")
 
 
