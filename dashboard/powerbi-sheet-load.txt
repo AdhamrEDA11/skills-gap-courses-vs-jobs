@@ -310,6 +310,7 @@ let
     Raw = fnGet("585333701"),
     Typed = Table.TransformColumnTypes(Raw, {
         {"run_date", type date},
+        {"run_ts", type datetimezone},
         {"requests", Int64.Type},
         {"records_raw", Int64.Type},
         {"records_clean", Int64.Type}
