@@ -28,6 +28,10 @@ class FakeClient:
         rows = self.state.get(tab) or []
         return list(rows[0]) if rows else []
 
+    def clear_tail(self, tab, first, last):
+        self.calls.append(('clear_tail', tab, last - first + 1))
+        self.state[tab] = self.state[tab][:first - 1]
+
     def append(self, tab, values):
         self.calls.append(('append', tab, len(values)))
         self.state.setdefault(tab, []).extend(values)
@@ -106,6 +110,22 @@ def test_a_tab_that_disagrees_with_its_file_on_row_count_is_repaired_whole():
     done = S.sync(client, '2026-12-06', gids={'mart_x': 1, 'dim_y': 2}, spreadsheet='x', hist=d / 'history', exp=d / 'exports')
     note = {t: (a, n, why) for t, a, n, why in done}
     assert note['mart_x'][0] == 'rebuilt' and note['mart_x'][1] == 3, note
+
+
+def test_a_tab_holding_more_rows_than_its_file_is_cut_back():
+    """mart_country_skill_gap on 7 December 2026 held 8,829 rows against 8,821 in its file: the surplus has to go, or
+    the comparison fails again on every run."""
+    d = fixture()
+    client = FakeClient({'mart_x': [['run_date', 'skill', 'jobs'], ['2026-12-05', 'a', '1'], ['2026-12-06', 'a', '2'],
+                                    ['2026-12-06', 'b', '3'], ['2026-12-06', 'c', '4'], ['2026-12-06', 'd', '5']],
+                         'dim_y': []})
+    done = S.sync(client, '2026-12-06', gids={'mart_x': 1, 'dim_y': 2}, spreadsheet='x', hist=d / 'history', exp=d / 'exports')
+    note = {t: (a, n, why) for t, a, n, why in done}
+    assert note['mart_x'][0] == 'rebuilt', note
+    assert len(client.state['mart_x']) == 4, client.state['mart_x']
+    assert ('clear_tail', 'mart_x', 2) in client.calls, client.calls
+    again = S.sync(client, '2026-12-06', gids={'mart_x': 1, 'dim_y': 2}, spreadsheet='x', hist=d / 'history', exp=d / 'exports')
+    assert [n for t, a, n, why in again if t == 'mart_x'] == [0], again
 
 
 def test_a_snapshot_tab_is_replaced_with_its_header():

@@ -143,6 +143,10 @@ def sync(client, run, dry=False, gids=None, spreadsheet=None, hist=None, exp=Non
             why = f'the tab holds {len(live_col) - 1} row(s) over the same days and the file holds {len(file_rows)}'
         if why:
             client.replace(table, [file_head] + file_rows)
+            if len(live_col) - 1 > len(file_rows):
+                # a write covers only the rows it carries: a tab that held more rows than the file keeps the surplus
+                # below the new block, which would fail this comparison on every run and never converge
+                client.clear_tail(table, len(file_rows) + 2, len(live_col))
             done.append((table, 'rebuilt', len(file_rows), why + ': the whole tab was rewritten'))
             continue
         if not rows:
@@ -184,6 +188,13 @@ class LiveClient:
             spreadsheetId=self.spreadsheet, range=f"'{tab}'!1:1", majorDimension='ROWS').execute()
         v = r.get('values') or [[]]
         return v[0] if v else []
+
+    def clear_tail(self, tab, first, last):
+        """Blank the rows a shorter write left behind, first and last being 1-based sheet rows."""
+        if last < first:
+            return
+        self.svc.spreadsheets().values().clear(spreadsheetId=self.spreadsheet,
+                                               range=f"'{tab}'!A{first}:ZZ{last}").execute()
 
     def append(self, tab, values):
         self.svc.spreadsheets().values().append(
