@@ -95,6 +95,8 @@ Any failed gate raises an error, so the daily run stops before the site is rebui
 | G13 | Every pull status of the day is `ok` or `partial:NNN`, and a source that serves rows shows the requests and raw records that produced them. |
 | G14 | Every served row was collected in this run. |
 | G15 | A source's clean rows are at least 60% of the median of its last 7 runs that returned rows. It needs 3 earlier runs before it judges anything, so a new project passes with that stated. |
+| G16 | A source's clean rows are no more than twice the median of its last 7 runs that returned rows, so a feed that starts returning several times its normal volume is caught. It needs 3 earlier runs, exactly like G15. |
+| G17 | A job source's postings are dated within the last 45 days, and at most 20% of them carry no `posted_at`. A feed that stopped updating, or a date field that broke, looks like a quiet week until it is measured. |
 | R1 | Rows dropped for an empty title are counted and logged. |
 
 

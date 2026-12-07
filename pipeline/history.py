@@ -22,6 +22,10 @@ FLOOR = 0.60     # a source whose clean rows fall under 60% of its own recent me
 FLOOR_DAYS = 7
 FLOOR_MIN_DAYS = 3
 JUMP = 0.30      # a day-over-day change of the job denominator above this is reported
+CEILING = 2.0    # a source whose clean rows are more than twice its own recent median is flagged: an unfiltered feed, a
+                 # page size that changed, or a collector that started returning the whole catalogue
+FRESH_MAX_DAYS = 45   # the median age, in days, of a source's postings above which its feed is stale
+FRESH_MISSING = 0.20  # the share of a source's postings with no posted_at above which the date field itself is broken
 
 
 def run_date(env=None):
@@ -96,6 +100,61 @@ def floor_flags(rows, run, path=RUN_HISTORY, ratio=FLOOR, days=FLOOR_DAYS, min_d
         hist = prev.get(r[0], [])
         if len(hist) >= min_days and (r[5] or 0) < ratio * statistics.median(hist):
             out.append(r[0])
+    return out
+
+
+def band_flags(rows, run, path=RUN_HISTORY, ratio=CEILING, days=FLOOR_DAYS, min_days=FLOOR_MIN_DAYS):
+    """Sources whose records_clean today is more than `ratio` times the median of their last `days` earlier runs that had rows.
+    The other direction from floor_flags: nothing used to catch a source that started returning several times its own normal
+    volume. rows: (source, kind, status, requests, records_raw, records_clean). Needs `min_days` earlier days."""
+    import statistics
+    prev = previous_clean(run, path, days)
+    out = []
+    for r in rows:
+        hist = prev.get(r[0], [])
+        if len(hist) >= min_days and (r[5] or 0) > ratio * statistics.median(hist):
+            out.append(r[0])
+    return out
+
+
+def freshness(pairs, run, max_days=FRESH_MAX_DAYS, missing=FRESH_MISSING):
+    """{source: {'n', 'median_age', 'missing_share', 'stale', 'why'}} for one day's postings.
+    pairs: [(source, posted_at or '')]. A posting dated after the run date counts as age 0 rather than as a negative age, and
+    a value that will not parse counts as missing, so a broken date field shows up as missing rather than as fresh."""
+    import statistics
+    today = datetime.date.fromisoformat(run)
+    ages, absent = {}, {}
+    for src, posted in pairs:
+        a, b = ages.setdefault(src, []), absent.setdefault(src, 0)
+        text = (posted or '').strip()[:10]
+        if not text:
+            absent[src] = b + 1
+            continue
+        try:
+            d = datetime.date.fromisoformat(text)
+        except ValueError:
+            absent[src] = b + 1
+            continue
+        ages[src].append(max((today - d).days, 0))
+    out = {}
+    for src in set(ages) | set(absent):
+        a, n_absent = ages.get(src, []), absent.get(src, 0)
+        n = len(a) + n_absent
+        share = (n_absent / n) if n else 0.0
+        med = statistics.median(a) if a else None
+        why = []
+        if n == 0:
+            why.append('no postings to date')
+        else:
+            why.append(f'{n} postings, {n_absent} without a date ({share:.0%})')
+            if med is not None:
+                why.append(f'median age {med:g} days')
+            if share > missing:
+                why.append(f'more than {missing:.0%} carry no posted_at, so the date field is broken')
+            if med is not None and med > max_days:
+                why.append(f'older than {max_days} days')
+        stale = bool(n) and ((share > missing) or (med is not None and med > max_days) or med is None)
+        out[src] = {'n': n, 'median_age': med, 'missing_share': share, 'stale': stale, 'why': '; '.join(why)}
     return out
 
 
