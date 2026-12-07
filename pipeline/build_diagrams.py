@@ -270,11 +270,15 @@ def source_matrix():
      ("Adzuna","Needs an app id and key","Needs a key"),
      ("USAJobs","Needs a key, US federal only","Skipped"),
      ("The Muse","Cloudflare challenge","Blocked"),
+     ("Bundesagentur für Arbeit (DE)","403 with its documented client id","Blocked"),
+     ("ReliefWeb (UN OCHA)","403, approved appname gate","Blocked"),
+     ("EURES (EU)","405, no published API","Blocked"),
+     ("JobSearch (Sweden)","200, no key, CC0 ads; capped pull not built yet","Parked"),
     ]
     RH=26
     H=48+2*26+len(cats)*RH+22+len(jobs)*RH+56
     c=C(900,H)
-    COL={"Allowed":GREEN,"Conditional":AMBER,"Needs a key":BLUE,"Skipped":MUTE,"Blocked":RED}
+    COL={"Allowed":GREEN,"Conditional":AMBER,"Needs a key":BLUE,"Skipped":MUTE,"Blocked":RED,"Parked":PURPLE}
     c.text(14,22,"Every candidate source probed, with its access decision",13.6,NAVY,"bold")
     c.text(14,38,"Access found from live requests and each source's own terms. Nothing bypasses a challenge, a login or a key gate.",10.4,MUTE)
     y=48
@@ -295,6 +299,7 @@ def source_matrix():
     y=group("Course catalogs",len(cats),cats,y)
     y=group("Job sources",len(jobs),jobs,y)
     c.text(14,y+16,"Allowed: a public API or open license, or a page whose robots rules and terms permit it, read politely.",10.2,MUTE)
+    c.text(14,y+31,"Parked: access verified and terms read, but nothing is collected until a capped design is agreed.",10.2,MUTE)
     return c.save("source-matrix.svg")
 
 

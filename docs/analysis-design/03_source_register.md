@@ -20,11 +20,11 @@ Checked from live requests and the sources' own terms. **Allowed** means a publi
 | Kind | Allowed | Conditional or needs a key | Blocked or skipped |
 |---|---|---|---|
 | Course catalogs | MIT Learn (OCW), MITx Online, Microsoft Learn, freeCodeCamp | Yale Open Courses | Kaggle Learn, Google Cloud Skills Boost, Stanford Online, OpenLearn, HarvardX, Saylor Academy |
-| Job sources | Himalayas, Remotive, Arbeitnow, Jobicy, Remote OK, Greenhouse, Lever, Ashby career boards | Adzuna (needs a free key) | USAJobs (skipped), The Muse |
+| Job sources | Himalayas, Remotive, Arbeitnow, Jobicy, Remote OK, Greenhouse, Lever, Ashby career boards | Adzuna (needs a free key), JobSearch Sweden (verified, parked) | USAJobs (skipped), The Muse, Bundesagentur für Arbeit (403), ReliefWeb (appname gate), EURES (no published API) |
 
-<img src="assets/source-matrix.svg" alt="Every source probed, with the access found and the decision: twelve allowed, one conditional, one that needs a key, one skipped and seven blocked">
+<img src="assets/source-matrix.svg" alt="Every source probed, with the access found and the decision: twelve allowed, one conditional, one that needs a key, one skipped, ten blocked and one parked">
 
-<p class="cap">Every source probed, what access was found, and the decision. Red rows are blocked and not worked around.</p>
+<p class="cap">Every source probed, what access was found, and the decision. Red rows are blocked and not worked around. The purple row is verified and parked: access works and the terms allow it, and nothing is collected until a capped design is agreed.</p>
 
 ## 2. Course catalogs
 
@@ -57,6 +57,10 @@ Checked from live requests and the sources' own terms. **Allowed** means a publi
 | Adzuna, `developer.adzuna.com` | Needs a free app id and key | Developer terms | **Needs a key**, held until one is registered |
 | USAJobs | Needs a key, US federal jobs only | Key gate | **Skipped** (low relevance) |
 | The Muse | Cloudflare challenge on automated requests | Challenge page | **Blocked** |
+| Bundesagentur für Arbeit Jobsuche (Germany), `rest.arbeitsagentur.de/jobboerse/jobsuche-service` | HTTP 403 with the client id its own documentation publishes | German public job service | **Refused**: no access |
+| ReliefWeb (UN OCHA), `api.reliefweb.int` | v1 answers 410 (retired); v2 answers 403, "not using an approved appname" | UN OCHA terms, appname registration | **Refused**: approval gate |
+| EURES (EU), `ec.europa.eu/eures` | the public search endpoint answers 405 to the request shape its own front end uses, and no API is published | EU public employment service | **Not used**: undocumented |
+| JobSearch (Swedish Public Employment Service), `jobsearch.api.jobtechdev.se` | HTTP 200, no key; 39,824 current ads, with country, employment type and working hours as fields and `must_have` and `nice_to_have` as taxonomy concept ids | Ads licensed CC0 | **Verified, parked**: a capped pull by occupation, its own segment label, and skills read from the concept ids instead of Swedish text matched against an English dictionary |
 
 ## 4. Rules the collectors follow
 

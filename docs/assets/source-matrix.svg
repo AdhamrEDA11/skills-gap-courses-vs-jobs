@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 750" width="900" height="750">
-<rect x="0" y="0" width="900" height="750" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 854" width="900" height="854">
+<rect x="0" y="0" width="900" height="854" fill="#ffffff"/>
 <text x="14" y="22" font-family="DejaVu Sans, Arial, sans-serif" font-size="13.6" fill="#0f2a4a" font-weight="bold" text-anchor="start">Every candidate source probed, with its access decision</text>
 <text x="14" y="38" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="start">Access found from live requests and each source's own terms. Nothing bypasses a challenge, a login or a key gate.</text>
 <text x="14" y="65" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.4" fill="#0f2a4a" font-weight="bold" text-anchor="start" letter-spacing="0.6">Course catalogs</text>
@@ -138,5 +138,30 @@
 <rect x="650" y="672" width="150" height="17" rx="8.5" fill="#c0392b"/>
 <text x="725" y="684" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Blocked</text>
 <line x1="14" y1="691" x2="886" y2="691" stroke="#e6ecf5" stroke-width="0.8"/>
-<text x="14" y="732" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.2" fill="#5b6b82" font-weight="normal" text-anchor="start">Allowed: a public API or open license, or a page whose robots rules and terms permit it, read politely.</text>
+<rect x="0" y="694" width="6" height="23" rx="0" fill="#c0392b"/>
+<text x="16" y="711" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#5b6b82" font-weight="bold" text-anchor="start">Bundesagentur für Arbeit (DE)</text>
+<text x="330" y="711" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#5b6b82" font-weight="normal" text-anchor="start">403 with its documented client id</text>
+<rect x="650" y="698" width="150" height="17" rx="8.5" fill="#c0392b"/>
+<text x="725" y="710" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Blocked</text>
+<line x1="14" y1="717" x2="886" y2="717" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="720" width="6" height="23" rx="0" fill="#c0392b"/>
+<text x="16" y="737" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#5b6b82" font-weight="bold" text-anchor="start">ReliefWeb (UN OCHA)</text>
+<text x="330" y="737" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#5b6b82" font-weight="normal" text-anchor="start">403, approved appname gate</text>
+<rect x="650" y="724" width="150" height="17" rx="8.5" fill="#c0392b"/>
+<text x="725" y="736" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Blocked</text>
+<line x1="14" y1="743" x2="886" y2="743" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="746" width="6" height="23" rx="0" fill="#c0392b"/>
+<text x="16" y="763" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#5b6b82" font-weight="bold" text-anchor="start">EURES (EU)</text>
+<text x="330" y="763" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#5b6b82" font-weight="normal" text-anchor="start">405, no published API</text>
+<rect x="650" y="750" width="150" height="17" rx="8.5" fill="#c0392b"/>
+<text x="725" y="762" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Blocked</text>
+<line x1="14" y1="769" x2="886" y2="769" stroke="#e6ecf5" stroke-width="0.8"/>
+<rect x="0" y="772" width="6" height="23" rx="0" fill="#7b4fc9"/>
+<text x="16" y="789" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="start">JobSearch (Sweden)</text>
+<text x="330" y="789" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#17263c" font-weight="normal" text-anchor="start">200, no key, CC0 ads; capped pull not built yet</text>
+<rect x="650" y="776" width="150" height="17" rx="8.5" fill="#7b4fc9"/>
+<text x="725" y="788" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.8" fill="#ffffff" font-weight="bold" text-anchor="middle">Parked</text>
+<line x1="14" y1="795" x2="886" y2="795" stroke="#e6ecf5" stroke-width="0.8"/>
+<text x="14" y="836" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.2" fill="#5b6b82" font-weight="normal" text-anchor="start">Allowed: a public API or open license, or a page whose robots rules and terms permit it, read politely.</text>
+<text x="14" y="851" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.2" fill="#5b6b82" font-weight="normal" text-anchor="start">Parked: access verified and terms read, but nothing is collected until a capped design is agreed.</text>
 </svg>
