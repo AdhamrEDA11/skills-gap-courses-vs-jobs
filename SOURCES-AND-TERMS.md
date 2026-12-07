@@ -48,6 +48,14 @@ A published cell must be a label or a number. The test fails the run on a string
 
 What would change our mind: a request from Microsoft, or their terms changing. Either would remove the Microsoft Learn rows from that file, and the derived aggregates would stop covering that source.
 
+### What was published before this switch, and from when
+
+`data/history/fact_family_path.csv` carried Microsoft Learn course titles and source URLs publicly from 2026-12-05, the first day the table was written, to 2026-12-07: 89 rows of its 123 (52 Microsoft Learn (module), 29 (course), 8 (learning path)), each with the course title, the provider label and a `learn.microsoft.com` link. The same rows were rendered on the site's page 5 (courses per skill) and page 6 (learning paths per role family).
+
+From the next run on, the history writers and those two pages publish course rows only for providers on the switch, which is MIT OpenCourseWare and MITx Online. The days already written are left as they are rather than rewritten: rewriting committed history is a bigger risk than a past that is described accurately. `tests/test_history_public.py` fails the run if any history file or either of those pages carries a course row from a provider that is not on the switch.
+
+Takedown path: if Microsoft asks for removal, the Microsoft Learn rows are dropped from `data/history/fact_family_path.csv` and `data/history/fact_course_skill.csv` in one commit, the derived aggregates stop covering that source, and the site pages rebuild from the filtered tables on the next run.
+
 ## Notes
 
 - The full register with access findings and decisions is in `docs/analysis-design/03_source_register.md`.

@@ -33,6 +33,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPORTS = ROOT / 'data' / 'exports'
+
+# Tables that carry a course's own fields: a title, a link. A row from a provider whose terms do not allow publishing its
+# data never enters one, and the switch is the same PROVIDER_PUBLISH that pipeline/publish.py uses for data/published/, so
+# there is one place to turn a provider on or off. Fail closed: a course_key whose source nobody has decided about is
+# dropped and named in the log rather than written.
 HISTORY_DIR = ROOT / 'data' / 'history'
 
 # Retention is two windows, because the tables are two very different sizes. The figures are bytes per run, measured on
@@ -251,6 +256,26 @@ def comparable(table, header, body, exports=EXPORTS):
     return cur, rows
 
 
+COURSE_ROW_TABLES = ('fact_family_path', 'fact_course_skill')
+
+
+def course_rows(header, body, switch=None):
+    """(kept, {source: dropped}, [sources with no decision]) for a table that carries a course's own fields."""
+    import publish
+    switch = switch if switch is not None else publish.PROVIDER_PUBLISH
+    i = header.index('course_key')
+    kept, dropped, refused = [], {}, set()
+    for r in body:
+        src = (r[i] if i < len(r) else '').split(':')[0]
+        if src not in switch:
+            refused.add(src)
+        elif switch[src]:
+            kept.append(r)
+        else:
+            dropped[src] = dropped.get(src, 0) + 1
+    return kept, dropped, sorted(refused)
+
+
 def append_tables(run=None, exports=EXPORTS, dest=HISTORY_DIR, keep=None, tables=None):
     """Append today's export of every history table, each cut to its own window. A table whose export is missing is
     skipped, not fatal."""
@@ -271,6 +296,15 @@ def append_tables(run=None, exports=EXPORTS, dest=HISTORY_DIR, keep=None, tables
             i = header.index(DATE_COL)
             header = [c for j, c in enumerate(header) if j != i]
             body = [[c for j, c in enumerate(r) if j != i] for r in body]
+        if table in COURSE_ROW_TABLES:
+            body, dropped, refused = course_rows(header, body)
+            if dropped or refused:
+                print(f'{table}: keeping {len(body)} rows; dropped {dropped or "none"} because their provider may not be '
+                      f'published' + (f'; REFUSED sources with no publish decision: {refused}' if refused else ''),
+                      flush=True)
+                if refused:
+                    print(f'::warning::{table} dropped rows from {refused}: no publish decision for those sources',
+                          flush=True)
         out[table] = append_day(run, table, header, body, dest, keep or window(table))
     return out
 
