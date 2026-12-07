@@ -1883,6 +1883,14 @@
             "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_family_skill_gap[skill_id]) && HASONEVALUE(mart_family_skill_gap[role_family]), MAX(mart_family_skill_gap[gap_index])), 'Date'[Date] = _asof)"
           },
           {
+            "name": "Family Skill Lift",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(dim_role_family[role_family]) && HASONEVALUE(dim_skill[skill_id]), DIVIDE(DIVIDE(SUM(mart_family_skill_gap[jobs]), MAX(mart_family_skill_gap[family_jobs])), DIVIDE(CALCULATE(SUM(mart_family_skill_gap[jobs]), REMOVEFILTERS(dim_role_family)), [Market Jobs]))), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Source Skill Signature Jobs",
+            "expression": "IF(HASONEVALUE(mart_source_family_skill[skill_id]), SUM(mart_source_family_skill[jobs]))"
+          },
+          {
             "name": "Family Top Skill",
             "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_family_skill_gap[skill]), [Family Demand Share], DESC), mart_family_skill_gap[skill], \", \"), 'Date'[Date] = _asof)"
           },

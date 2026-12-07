@@ -20,9 +20,9 @@
 
 One list of measures, written once and used three times: this document, the paste-ready `dashboard/measures.dax`, and the query in section 4. The list lives in `pipeline/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
 
-The main query holds the 161 measures that need only the 28 published tables; 22 more read job-level tables that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
+The main query holds the 163 measures that need only the 28 published tables; 22 more read job-level tables that are not in the private sheet and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
 
-There are 161 measures in the main query, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
+There are 163 measures in the main query, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
 
 No measure contains a literal figure except `[Gap Floor]`, the one stated parameter. Every other number comes from a column, from a threshold that the page states, or from another measure. That is what keeps the report honest when the pipeline reruns: nothing in the model is a number someone typed once.
 
@@ -171,7 +171,7 @@ Nine columns, and each one is used by a page:
 
 ### 3.1 One day at a time
 
-The model keeps every stored day, not one snapshot: 14 tables are read from `data/history`, one block of rows per run date with `run_date` as the first column, and each is related to `Date[Date]`. A date filter therefore reaches the rows of that day. With no date selected the tables would hold every stored day at once, so every measure that reads one of them is pinned to the day in context: 70 of the 161 measures in this query are written to `dashboard/measures.dax` as `VAR _asof = [Run Date] RETURN CALCULATE(<the expression below>, 'Date'[Date] = _asof)`. `[Run Date]` is the selected date, or the newest stored run when nothing is selected, so a page with no date filter shows the latest day and never the sum of every day. Three measures keep their plain form because they mean to span days: `[Runs Recorded]`, `[Runs Not Comparable]` and `[Skill Share Change]`. The text below is the authored expression, without the wrapper.
+The model keeps every stored day, not one snapshot: 14 tables are read from `data/history`, one block of rows per run date with `run_date` as the first column, and each is related to `Date[Date]`. A date filter therefore reaches the rows of that day. With no date selected the tables would hold every stored day at once, so every measure that reads one of them is pinned to the day in context: 71 of the 163 measures in this query are written to `dashboard/measures.dax` as `VAR _asof = [Run Date] RETURN CALCULATE(<the expression below>, 'Date'[Date] = _asof)`. `[Run Date]` is the selected date, or the newest stored run when nothing is selected, so a page with no date filter shows the latest day and never the sum of every day. Three measures keep their plain form because they mean to span days: `[Runs Recorded]`, `[Runs Not Comparable]` and `[Skill Share Change]`. The text below is the authored expression, without the wrapper.
 
 ### 3.2 One total
 
@@ -414,6 +414,12 @@ DEFINE
     // 2 Families · Gap index of one skill inside one family, read from mart_family_skill_gap. Never an average of the skill-level index
     MEASURE 'Measures'[Family Gap Index] =
         VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_family_skill_gap[skill_id]) && HASONEVALUE(mart_family_skill_gap[role_family]), MAX(mart_family_skill_gap[gap_index])), 'Date'[Date] = _asof)
+    // 2 Families · How much more the family asks for this skill than the market does: the skill share inside the family over the skill share of the market. Above 1 means the family over-weights it, below 1 that the market asks for it more than this family does. Blank unless one family and one skill are in context
+    MEASURE 'Measures'[Family Skill Lift] =
+        VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(dim_role_family[role_family]) && HASONEVALUE(dim_skill[skill_id]), DIVIDE(DIVIDE(SUM(mart_family_skill_gap[jobs]), MAX(mart_family_skill_gap[family_jobs])), DIVIDE(CALCULATE(SUM(mart_family_skill_gap[jobs]), REMOVEFILTERS(dim_role_family)), [Market Jobs]))), 'Date'[Date] = _asof)
+    // 2 Families · Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. Current run only, because mart_source_family_skill carries no run date, so the date slicer does not move it
+    MEASURE 'Measures'[Source Skill Signature Jobs] =
+        IF(HASONEVALUE(mart_source_family_skill[skill_id]), SUM(mart_source_family_skill[jobs]))
     // 2 Families · The skill the family asks for most
     MEASURE 'Measures'[Family Top Skill] =
         VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_family_skill_gap[skill]), [Family Demand Share], DESC), mart_family_skill_gap[skill], ", "), 'Date'[Date] = _asof)
@@ -767,7 +773,8 @@ ROW(
     "Family Share of Himalayas Feed", [Family Share of Himalayas Feed], "Family Share Gap",
     [Family Share Gap], "Family Rank", [Family Rank], "Family Skills", [Family Skills],
     "Family Skill Jobs", [Family Skill Jobs], "Family Demand Share", [Family Demand Share],
-    "Family Gap Index", [Family Gap Index], "Family Top Skill", [Family Top Skill],
+    "Family Gap Index", [Family Gap Index], "Family Skill Lift", [Family Skill Lift],
+    "Source Skill Signature Jobs", [Source Skill Signature Jobs], "Family Top Skill",
     "Largest Family", [Largest Family], "Skill Job Count", [Skill Job Count], "Skill Mentions",
     [Skill Mentions], "Demand Share", [Demand Share], "Demand Rank", [Demand Rank],
     "Skills Ranked", [Skills Ranked], "Soft Skill Mentions", [Soft Skill Mentions],
@@ -910,6 +917,8 @@ DATATABLE(
             { "Family Skill Jobs", "2 Families", "#,##0", "Family postings that name the skill. Blank unless one skill is in context (counts across skills cannot be added)" },
             { "Family Demand Share", "2 Families", "0.0%", "Share of the family's postings that name the skill (denominator is the family's Total Jobs)" },
             { "Family Gap Index", "2 Families", "0.00", "Gap index of one skill inside one family, read from mart_family_skill_gap. Never an average of the skill-level index" },
+            { "Family Skill Lift", "2 Families", "0.00", "How much more the family asks for this skill than the market does: the skill share inside the family over the skill share of the market. Above 1 means the family over-weights it, below 1 that the market asks for it more than this family does. Blank unless one family and one skill are in context" },
+            { "Source Skill Signature Jobs", "2 Families", "#,##0", "Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. Current run only, because mart_source_family_skill carries no run date, so the date slicer does not move it" },
             { "Family Top Skill", "2 Families", "", "The skill the family asks for most" },
             { "Largest Family", "2 Families", "", "The family with the most unfiltered postings" },
             { "Skill Job Count", "3 Demand", "#,##0", "Postings that name the skill, inside the slicers. Reads mart_family_skill_gap (follows the role family slicer; summed over all families it equals mart_skill_gap[jobs] for 181 of 181 skills) or mart_country_skill_gap when a country is selected. Blank unless exactly one skill is in context, because a posting names many skills and the counts cannot be added. Blank by design when a job source is selected, or a family and a country together: no table holds those combinations (see Scope Note)" },
@@ -1103,6 +1112,8 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Family Skill Jobs` | `#,##0` | Family postings that name the skill. Blank unless one skill is in context (counts across skills cannot be added) |
 | `Family Demand Share` | `0.0%` | Share of the family's postings that name the skill (denominator is the family's Total Jobs) |
 | `Family Gap Index` | `0.00` | Gap index of one skill inside one family, read from mart_family_skill_gap. Never an average of the skill-level index |
+| `Family Skill Lift` | `0.00` | How much more the family asks for this skill than the market does: the skill share inside the family over the skill share of the market. Above 1 means the family over-weights it, below 1 that the market asks for it more than this family does. Blank unless one family and one skill are in context |
+| `Source Skill Signature Jobs` | `#,##0` | Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. Current run only, because mart_source_family_skill carries no run date, so the date slicer does not move it |
 | `Family Top Skill` | `text` | The skill the family asks for most |
 | `Largest Family` | `text` | The family with the most unfiltered postings |
 
