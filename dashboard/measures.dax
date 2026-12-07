@@ -73,7 +73,7 @@ Published Rows = SUM(published_manifest[rows])
 Empty Published Tables = COUNTROWS(FILTER(published_manifest, published_manifest[rows] = 0))
 // Days between the run date the published files declare and the newest run the model holds: above zero means Power BI is reading an older day than the warehouse
 Stale Days = DATEDIFF([Published Run Date], [Run Date], DAY)
-// Every course in the market: the provider summary's course counts added up, every source included. Not stg_course, which holds the MIT rows only, so a market total read from it would silently be an MIT total
+// Every course in the market: the provider summary's course counts added up, every source included. Not stg_course, which holds only the providers that are on the switch, so a market total read from it would be a partial total presented as the whole market
 Courses = SUM(mart_course_provider[courses])
 // Courses with no price: each provider's free share applied to its own course count and then added up, because the summary carries a share rather than a count
 Free Courses = ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[free_share]), 0)

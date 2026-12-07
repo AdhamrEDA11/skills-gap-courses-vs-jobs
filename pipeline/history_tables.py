@@ -45,7 +45,7 @@ HISTORY_DIR = ROOT / 'data' / 'history'
 KEEP_DAYS = 365         # the run logs and the summary marts: 61.7 KB a run, so a year is 22 MB of working tree, and a
                         # date filter on the pages' numbers reaches back a year instead of a month
 KEEP_DAYS_HEAVY = 30    # the four drill tables (a skill inside a family, a skill inside a country, a skill inside a source
-                        # and family, course to skill): 1,147 KB a run, so 30 days is 34 MB. A year of these alone would be
+                        # and family, course to skill): 1.1 MB a run, so 30 days is 34 MB. A year of these alone would be
                         # 419 MB
 HEAVY = {'mart_family_skill_gap', 'mart_country_skill_gap', 'mart_source_family_skill', 'fact_course_skill'}   # the tables on KEEP_DAYS_HEAVY
 DATE_COL = 'run_date'
@@ -88,7 +88,7 @@ RENAMES = {
 }
 FLOOR = 0.005           # the Gap Floor: supply is never divided by less than 0.5% of the catalogue
 
-SIZE_NOTE = ('one run of HISTORY is 1.53 MB as CSV: 61.7 KB in the run logs and summary marts and 1,147 KB in the four '
+SIZE_NOTE = ('one run of HISTORY is 1.53 MB as CSV: 61.7 KB in the run logs and summary marts and the rest in the four '
              'drill tables. The two windows are why the folder is 57 MB and not 441: a year of the first class is 22 MB, '
              '30 days of the second is 34 MB, while a year of everything would be 441 MB. The 90-day workflow artifact '
              'holds a second copy of the same files.')
@@ -105,7 +105,7 @@ def windows():
     light = [t for t in HISTORY if t not in HEAVY]
     heavy = [t for t in HISTORY if t in HEAVY]
     return (f'{len(light)} tables keep {KEEP_DAYS} run dates: {", ".join(light)}. '
-            f'{len(heavy)} keep {KEEP_DAYS_HEAVY}: {", ".join(heavy)} (1,147 KB a run against 61.7 KB, so a year of them '
+            f'{len(heavy)} keep {KEEP_DAYS_HEAVY}: {", ".join(heavy)} (1.1 MB a run against 61.7 KB, so a year of them '
             f'would be 419 MB).')
 
 
