@@ -66,12 +66,21 @@ def build(body):
             msg += f" Empty sources: {body['sources_empty']}."
     else:
         msg = 'The run failed. Open the run for the log.'
+    # A documents failure no longer stops the day, so the message has to say the documents are behind: otherwise a run
+    # that published its data while every PDF stayed at yesterday's would read as a clean green run.
+    stale = ok and not skipped and (body.get('docs') or '').strip().lower() not in ('', 'success')
+    if stale:
+        msg += (' DOCUMENTS STALE: the builders did not finish this run, so docs/ and the PDFs are unchanged from the last '
+                'good build. The data, the history commit and the Sheet mirror went ahead.')
     if body.get('repo_mb') is not None:      # the cost of the history, so growth is visible every day instead of at the end
         msg += f" Repository on GitHub: {body['repo_mb']} MB."
-    return {'title': ('Skills gap: already refreshed' if skipped else 'Skills gap: run green') if ok else 'Skills gap: run FAILED',
+    title = ('Skills gap: already refreshed' if skipped else 'Skills gap: run green') if ok else 'Skills gap: run FAILED'
+    if stale:
+        title = 'Skills gap: run green, DOCUMENTS STALE'
+    return {'title': title,
             'message': msg,
-            'tags': ['white_check_mark'] if ok else ['rotating_light'],
-            'priority': 3 if ok else 5,
+            'tags': (['warning'] if stale else ['white_check_mark']) if ok else ['rotating_light'],
+            'priority': (4 if stale else 3) if ok else 5,
             'click': body.get('run_url') or 'https://adhamreda11.github.io/skills-gap-courses-vs-jobs/'}
 
 
@@ -159,7 +168,7 @@ def main():
         return 1
     body = {'status': 'success' if result == 'success' else 'failure', 'skipped': skipped,
             'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result,
-            'repo_mb': repo_size_mb()}
+            'docs': os.environ.get('DOCS_OUTCOME', ''), 'repo_mb': repo_size_mb()}
     if result == 'success':
         try:
             body.update(numbers())

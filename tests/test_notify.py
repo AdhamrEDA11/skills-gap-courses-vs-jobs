@@ -79,6 +79,23 @@ def test_green_message_names_empty_sources_only_when_there_are_some():
     assert 'sources not ok: himalayas' in dirty['message'], dirty
 
 
+def test_a_documents_failure_is_named_and_does_not_pass_as_a_clean_run():
+    """The documents step no longer gates publication, so the message is the only place a stale docs folder shows."""
+    ok = notify.build({'status': 'success', 'skipped': False, 'postings': 1, 'courses': 2, 'checks_passed': 1,
+                       'checks_total': 1, 'sources_not_ok': 'none', 'sources_empty': 'none', 'docs': 'success'})
+    assert 'DOCUMENTS STALE' not in ok['message'], ok['message']
+    assert 'stale' not in ok['title'].lower(), ok['title']
+    assert ok['tags'] == ['white_check_mark'] and ok['priority'] == 3, ok
+    stale = notify.build({'status': 'success', 'skipped': False, 'postings': 1, 'courses': 2, 'checks_passed': 1,
+                          'checks_total': 1, 'sources_not_ok': 'none', 'sources_empty': 'none', 'docs': 'failure'})
+    assert 'DOCUMENTS STALE' in stale['message'], stale['message']
+    assert 'DOCUMENTS STALE' in stale['title'], stale['title']
+    assert stale['tags'] == ['warning'] and stale['priority'] == 4, stale
+    # a day the pipeline skipped built no documents, and that is not a documents failure
+    skipped = notify.build({'status': 'success', 'skipped': True, 'postings': 1, 'courses': 2, 'docs': ''})
+    assert 'DOCUMENTS STALE' not in skipped['message'], skipped['message']
+
+
 def test_missing_topic_is_an_error_not_a_silent_skip():
     for k in ('NTFY_TOPIC', 'REFRESH_RESULT', 'SKIPPED'):
         os.environ.pop(k, None)

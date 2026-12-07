@@ -57,6 +57,41 @@ def test_no_step_swallows_its_failure():
     assert 'continue-on-error' not in t
 
 
+
+
+def _steps(job_body):
+    return [s for s in job_body.split('\n      - ')[1:] if 'name:' in s]
+
+
+def test_a_documents_failure_cannot_lose_the_day():
+    """The documents step sits in front of the data commit and the Sheet mirror, so a broken builder there used to throw
+    away a good day's data (run 66, 7 December 2026). It must stay non-blocking, the document-currency checks must be
+    their own step that only runs when the documents were rebuilt, and no committing step may wait on it."""
+    t, jobs = _jobs()
+    steps = _steps(jobs['refresh'])
+    docs = [s for s in steps if 'Documents and the model diagram' in s]
+    assert len(docs) == 1, docs
+    assert 'continue-on-error: true' in docs[0], 'the documents step is a gate on publication again'
+    doc_checks = [s for s in steps if 'Tests (the documents' in s]
+    assert len(doc_checks) == 1, doc_checks
+    assert "steps.docs.outcome == 'success'" in doc_checks[0].split('run:')[0], 'the document checks run without a build'
+    data_tests = [s for s in steps if 'Tests (the data)' in s]
+    assert len(data_tests) == 1 and 'check_pdfs' not in data_tests[0], data_tests
+    writers = [s for s in steps if any(k in s for k in ('git commit', 'git push', 'sheet_sync.py --live'))]
+    assert writers, 'no committing step found'
+    for w in writers:
+        assert 'steps.docs' not in w.split('run:')[0], 'a committing step waits on the documents step'
+
+
+def test_the_model_definition_step_needs_the_exports():
+    """build_bim reads this run's exports, so on a day the pipeline skipped it failed the run for having nothing to read."""
+    t, jobs = _jobs()
+    bim = [s for s in _steps(jobs['refresh']) if 'Model definition (.bim)' in s]
+    assert len(bim) == 1, bim
+    assert "steps.pipeline.outputs.skipped != 'true'" in bim[0].split('run:')[0], 'the .bim step still runs on a skipped day'
+
+
 if __name__ == '__main__':
     test_requirements_are_exact(); test_python_patch_is_pinned(); test_workflow_does_not_float()
-    test_a_red_run_commits_and_deploys_nothing(); print('4 tests passed')
+    test_a_red_run_commits_and_deploys_nothing(); test_a_documents_failure_cannot_lose_the_day()
+    test_the_model_definition_step_needs_the_exports(); print('6 tests passed')

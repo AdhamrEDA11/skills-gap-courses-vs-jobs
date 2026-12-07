@@ -25,6 +25,7 @@ jobs:
     outputs:
       skipped: ${{ steps.pipeline.outputs.skipped }}
       monday: ${{ steps.day.outputs.monday }}
+      docs: ${{ steps.docs.outcome }}
     timeout-minutes: 150
     env:
       MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_SA_PASSWORD }}
@@ -84,6 +85,11 @@ jobs:
       - name: Documents and the model diagram (built every run, before the tests that check them)
         id: docs
         if: steps.pipeline.outputs.skipped != 'true'
+        # NOT a gate on publication. This step sits in front of the data commit and the Sheet mirror, so without this a
+        # broken builder threw away a good day's data (run 66 on 7 December 2026). It still runs here, before the tests
+        # that check it, but a failure now leaves the documents at their last committed version, keeps the day's data and
+        # the Sheet mirror, and is named in the run's notification as DOCS STALE.
+        continue-on-error: true
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libgdk-pixbuf-2.0-0 fonts-dejavu-core
@@ -103,6 +109,9 @@ jobs:
           python pipeline/build_pipeline_canvas.py
           python pipeline/build_drawio.py
       - name: Model definition (.bim) built from the contract, parsed and counted by pbi-tools
+        # It reads this run's exports (through measures_lib's headline figures), so a day the pipeline skipped has
+        # nothing to build it from: without this the step ran anyway and turned a no-op run red.
+        if: steps.pipeline.outputs.skipped != 'true'
         run: |
           python pipeline/build_bim.py
           python pipeline/build_bim.py --check
@@ -114,15 +123,25 @@ jobs:
           chmod +x pbi-tools/pbi-tools.core
           pbi-tools/pbi-tools.core convert dashboard/model.bim bim-tmdl -modelSerialization Tmdl
           python pipeline/build_bim.py --check-tmdl bim-tmdl
-      - name: Tests
+      - name: Tests (the data)
+        # These gate publication: a failure here stops the data commit and the Sheet mirror, because the day's numbers
+        # would be wrong. Nothing here reads the documents.
         id: tests
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
           python tests/test_pipeline.py
+          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_execution_audit; do python tests/$t.py; done
+      - name: Tests (the documents are what the builders draw now)
+        # A separate step on purpose: these only mean anything when the documents were rebuilt in this run, and a stale
+        # or missing PDF is a documents fault, not a reason to lose the day's data. They still fail the run when the
+        # documents did build, so drift cannot pass silently; the notification names the state either way.
+        id: docs_tests
+        if: steps.pipeline.outputs.skipped != 'true' && steps.docs.outcome == 'success'
+        run: |
           python pipeline/check_pdfs.py
           python pipeline/check_diagram.py
           python pipeline/check_assets.py
-          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_check_pdfs test_check_diagram test_check_assets test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_execution_audit; do python tests/$t.py; done
+          for t in test_check_pdfs test_check_diagram test_check_assets; do python tests/$t.py; done
       - name: Keep a second copy of the day's data (workflow artifact, 90 days)
         if: steps.pipeline.outputs.skipped != 'true'
         uses: actions/upload-artifact@v4
@@ -258,5 +277,6 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           REFRESH_RESULT: ${{ needs.refresh.result }}
           SKIPPED: ${{ needs.refresh.outputs.skipped }}
+          DOCS_OUTCOME: ${{ needs.refresh.outputs.docs }}
           GH_TOKEN: ${{ github.token }}   # read the repository size, so the message says what the history costs
         run: python pipeline/notify.py
