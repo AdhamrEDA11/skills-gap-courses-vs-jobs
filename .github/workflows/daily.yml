@@ -93,28 +93,38 @@ jobs:
         # that check it, but a failure now leaves the documents at their last committed version, keeps the day's data and
         # the Sheet mirror, and is named in the run's notification as DOCS STALE.
         continue-on-error: true
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libgdk-pixbuf-2.0-0 fonts-dejavu-core
-          python pipeline/build_docs.py
-          python pipeline/build_master.py
+          # Every builder runs through build(), which names the command that failed and raises the stale-docs alert
+          # itself. On 8 Dec 2026 this step's failure was swallowed by continue-on-error, the deliberate false after it
+          # never ran, a later step failed, and the alert read "run FAILED" when the truth was "documents stale, data
+          # fine". The alert now comes from the failure itself, so no later step can change what it says.
+          build() {
+            echo "+ $*"
+            if ! "$@"; then
+              echo "::error::DOCUMENTS STALE: $* exited non-zero"
+              python pipeline/notify.py --docs-stale "$*" || true
+              exit 1
+            fi
+          }
+          build python pipeline/build_docs.py
+          build python pipeline/build_master.py
           # before build_powerbi: this writes docs/Page1-Numbers.md, which build_powerbi turns into a PDF
-          python pipeline/build_page1_numbers.py
-          python pipeline/build_load_docs.py
-          python pipeline/build_powerbi.py
+          build python pipeline/build_page1_numbers.py
+          build python pipeline/build_load_docs.py
+          build python pipeline/build_powerbi.py
           # Every picture is drawn from the contract, the model and this run's exports on every run, so none can be left
           # behind by a change nobody redrew by hand. They write the committed paths and are committed with docs/.
           # check_diagram and check_assets in the Tests step then assert that what is committed is what is drawn now.
-          python pipeline/build_model_diagram.py
-          python pipeline/render_model_full.py
-          python pipeline/render_model1.py
-          python pipeline/render_model_mock.py
-          python pipeline/build_pipeline_canvas.py
-          python pipeline/build_drawio.py
-          # SENTINEL, present for one run only and removed in the same cycle: this fails the documents step after
-          # every builder has run, so a run proves the day's data still commits and the Sheet still mirrors when
-          # the documents step fails. Not a broken builder.
-          false
+          build python pipeline/build_model_diagram.py
+          build python pipeline/render_model_full.py
+          build python pipeline/render_model1.py
+          build python pipeline/render_model_mock.py
+          build python pipeline/build_pipeline_canvas.py
+          build python pipeline/build_drawio.py
       - name: Model definition (.bim) built from the contract, parsed and counted by pbi-tools
         # It reads this run's exports (through measures_lib's headline figures), so a day the pipeline skipped has
         # nothing to build it from: without this the step ran anyway and turned a no-op run red.
@@ -137,7 +147,7 @@ jobs:
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
           python tests/test_pipeline.py
-          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public; do python tests/$t.py; done
+          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race; do python tests/$t.py; done
       - name: Tests (the documents are what the builders draw now)
         # A separate step on purpose: these only mean anything when the documents were rebuilt in this run, and a stale
         # or missing PDF is a documents fault, not a reason to lose the day's data. They still fail the run when the
@@ -202,13 +212,25 @@ jobs:
           if [ "${{ steps.publish.outcome }}" = "success" ]; then git add data/published; fi
           # job-level files must never be committed (job API terms)
           if git diff --cached --name-only | grep -E 'data/exports/(stg_job|fact_job_skill|fact_daily_snapshot)\.csv|data/published/(stg_job|fact_job_skill|fact_daily_snapshot|job_country)\.csv|data/(raw|warehouse)\.db'; then echo "job-level file staged, refusing to commit"; exit 1; fi
+          # The run's own artifacts are committed here, before any pull. A pull over a dirty tree stashes them and
+          # reapplies them afterwards, and that reapply is a merge nothing resolves: on 8 Dec 2026 it left three
+          # unmerged paths, the push still succeeded, the step exited 0, and the site commit that followed refused
+          # the whole tree. A push that succeeds while the tree is broken is worse than a failed push.
+          git add site notebooks dashboard
+          if [ "${{ steps.docs.outcome }}" = "success" ]; then git add docs; fi
           if git diff --cached --quiet; then echo "no data changes"; exit 0; fi
           git commit -m "Daily data $(date -u +%F)"
+          # anything still dirty is not ours to commit: it goes aside so the pull runs on a clean tree
+          stashed=0
+          if ! git diff --quiet; then git stash push -m "leftovers before the pull" >/dev/null && stashed=1; fi
+          pushed=0
           for i in 1 2 3 4 5; do
-            git pull --rebase --autostash -X theirs origin main && git push origin HEAD:main && exit 0
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then pushed=1; break; fi
             echo "push attempt $i failed, retrying"; git rebase --abort 2>/dev/null || true; sleep $((i*15))
           done
-          echo "data commit could not be pushed after 5 attempts; the artifact holds today's data"; exit 1
+          if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
+          if [ "$pushed" != 1 ]; then echo "::error::data commit could not be pushed after 5 attempts; the artifact holds today's data"; exit 1; fi
+          if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
       - name: Which weekday is the run (UTC)
         id: day
         run: echo "monday=$([ "$(date -u +%u)" = 1 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
@@ -246,11 +268,16 @@ jobs:
           if [ "${{ steps.docs.outcome }}" = "success" ]; then git add docs; fi
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "Daily site $(date -u +%F)"
+          stashed=0
+          if ! git diff --quiet; then git stash push -m "leftovers before the pull" >/dev/null && stashed=1; fi
+          pushed=0
           for i in 1 2 3; do
-            git pull --rebase --autostash -X theirs origin main && git push origin HEAD:main && exit 0
-            git rebase --abort 2>/dev/null || true; sleep $((i*15))
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then pushed=1; break; fi
+            echo "site push attempt $i failed, retrying"; git rebase --abort 2>/dev/null || true; sleep $((i*15))
           done
-          exit 1
+          if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
+          if [ "$pushed" != 1 ]; then echo "::error::the site commit could not be pushed after 3 attempts"; exit 1; fi
+          if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
   poster:
     # Its own job so a poster that will not render is red in the run without holding back the site deploy: the refresh
     # already committed its data and pages, and the poster is drawn from those committed exports. Weekly, or on a
@@ -286,11 +313,16 @@ jobs:
           git add poster
           if git diff --cached --quiet; then echo "no poster change"; exit 0; fi
           git commit -m "Poster $(date -u +%F)"
+          stashed=0
+          if ! git diff --quiet; then git stash push -m "leftovers before the pull" >/dev/null && stashed=1; fi
+          pushed=0
           for i in 1 2 3 4 5; do
-            git pull --rebase --autostash -X theirs origin main && git push origin HEAD:main && exit 0
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then pushed=1; break; fi
             echo "poster push attempt $i failed, retrying"; git rebase --abort 2>/dev/null || true; sleep $((i*15))
           done
-          echo "the poster could not be pushed after 5 attempts"; exit 1
+          if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
+          if [ "$pushed" != 1 ]; then echo "::error::the poster could not be pushed after 5 attempts"; exit 1; fi
+          if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
 
   deploy:
     needs: refresh

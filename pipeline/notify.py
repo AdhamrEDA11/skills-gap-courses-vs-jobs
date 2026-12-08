@@ -9,6 +9,9 @@ Run as the last job of daily.yml, after the refresh job, whatever its result:
 The numbers come from the exports committed by the run itself. On a failure they are left out, because the checkout
 may still hold the previous day's files. Nothing here can change the data: it reads three CSVs and posts one JSON body.
 
+The documents step calls this file too, as `python pipeline/notify.py --docs-stale "<the command that failed>"`, so a
+stale documents build raises its own alert from the failure itself instead of waiting for the run's summary to guess.
+
 A run whose alert did not arrive is a run nobody hears about, so this step fails the job when the message does not land.
 Landing means three things, all checked: ntfy answers 2xx, it acknowledges a message with an id and a time, and that id is
 read back from the topic's own cache (GET /<topic>/json?poll=1&since=<time-2>). A missing or empty NTFY_TOPIC fails too,
@@ -102,6 +105,21 @@ def build(body):
             'click': body.get('run_url') or 'https://adhamreda11.github.io/skills-gap-courses-vs-jobs/'}
 
 
+def docs_stale(command):
+    """The message the documents step raises the moment a builder fails, naming the command.
+
+    The step is continue-on-error, so a builder failure used to surface only through whatever the run's summary made of
+    it: on 8 Dec 2026 a later step failed, the summary took REFRESH_RESULT, and the alert read "run FAILED" when the
+    truth was "documents stale, data fine". The command is in the message because the next fix is then one line.
+    """
+    return {'title': 'Skills gap: DOCUMENTS STALE',
+            'message': (f'The documents step stopped at {command}, so docs/ and the PDFs stay at the last good build. '
+                        f'The data, the history commit and the Sheet mirror are unaffected. Open the run for the log.'),
+            'tags': ['warning'],
+            'priority': 4,
+            'click': RUN_URL}
+
+
 NTFY = 'https://ntfy.sh'
 API = 'https://api.github.com'
 
@@ -176,7 +194,31 @@ def landed(topic, mid, when, opener=None, tries=3):
     raise NotifyError(f'message {mid} is not on the topic after {tries} reads: {last!r}')
 
 
-def main():
+def send_docs_stale(command):
+    """Send the stale-docs alert. Exit 0 sent and verified, 1 no topic, 3 send or verification failed."""
+    topic = os.environ.get('NTFY_TOPIC', '').strip()
+    if not topic:
+        print('::error::NTFY_TOPIC is not set, so the stale-docs alert was not sent')
+        return 1
+    out = docs_stale(command)
+    out['topic'] = topic
+    try:
+        mid, when = post(out)
+        print(f'ntfy accepted the message (id {mid})', flush=True)
+        landed(topic, mid, when)
+        print(f'verified on the topic: {mid}')
+        print('sent:', json.dumps({k: v for k, v in out.items() if k != 'topic'}))
+    except Exception as e:
+        print(f'notification failed: {type(e).__name__}: {e}', flush=True)
+        print('::error::the stale-docs alert was not delivered to ntfy')
+        return 3
+    return 0
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ['--docs-stale']:
+        return send_docs_stale(argv[1] if len(argv) > 1 else 'an unnamed command')
     topic = os.environ.get('NTFY_TOPIC', '').strip()
     result = (os.environ.get('REFRESH_RESULT') or 'unknown').strip()
     skipped = (os.environ.get('SKIPPED') or 'false').strip().lower() == 'true'

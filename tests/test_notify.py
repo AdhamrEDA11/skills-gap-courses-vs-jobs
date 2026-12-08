@@ -234,6 +234,43 @@ def test_failure_message_has_no_numbers():
     assert m['priority'] == 5, m
 
 
+def test_the_docs_stale_alert_names_the_command():
+    b = notify.docs_stale('python pipeline/build_powerbi.py')
+    assert b['title'] == 'Skills gap: DOCUMENTS STALE', b['title']
+    assert 'python pipeline/build_powerbi.py' in b['message'], b['message']
+    assert 'unaffected' in b['message'], b['message']
+    assert b['tags'] == ['warning'] and b['priority'] == 4, b
+
+
+def test_the_docs_stale_alert_is_sent_and_verified():
+    fake = Fake(Resp(ACK), Resp(POLL))
+    real = notify.urllib.request.urlopen
+    notify.urllib.request.urlopen = fake
+    os.environ['NTFY_TOPIC'] = 'test-topic'
+    out = io.StringIO(); old = sys.stdout; sys.stdout = out
+    try:
+        rc = notify.main(['--docs-stale', 'python pipeline/build_docs.py'])
+    finally:
+        sys.stdout = old
+        notify.urllib.request.urlopen = real
+    text = out.getvalue()
+    assert rc == 0, (rc, text)
+    assert 'verified on the topic: abc123' in text, text
+    assert 'DOCUMENTS STALE' in text, text
+    assert len(fake.calls) == 2, fake.calls
+
+
+def test_the_docs_stale_alert_without_a_topic_says_so():
+    os.environ['NTFY_TOPIC'] = ''
+    out = io.StringIO(); old = sys.stdout; sys.stdout = out
+    try:
+        rc = notify.main(['--docs-stale', 'python pipeline/build_docs.py'])
+    finally:
+        sys.stdout = old
+    assert rc == 1, rc
+    assert '::error::' in out.getvalue(), out.getvalue()
+
+
 if __name__ == '__main__':
     tests = [v for k, v in sorted(globals().items()) if k.startswith('test_')]
     for t in tests:
