@@ -75,6 +75,15 @@ def record_aggregate(name,keyword,authored=None,today=None,path=None):
     if authored is not None: rec[name]['authored']=authored
     p=Path(path or AGGREGATE_RECORD); p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(json.dumps(rec,indent=1,sort_keys=True)+'\n',encoding='utf-8')
+def record_refresh(name,authored,path=None):
+    """Move the record's date without moving its keyword off the file that is there.
+
+    A refresh does not rebuild the PDF, so the keyword it carries is still the last build's. Recording the keyword over
+    every document here (which includes the two the run rewrites) made the record describe a PDF nobody wrote, and
+    check_pdfs compares the PDF to this record: on 2026-12-08 run 79 failed the documents check on the step right after
+    the build, on a day where only a run-written document had changed."""
+    rec=aggregate_records(path).get(name) or {}
+    record_aggregate(name,rec.get('keyword',''),authored,path=path)
 def aggregate_plan(name,pdf,keyword,authored=None,force=False,today=None,record_path=None):
     """('build'|'refresh', why) for one aggregate PDF. One rule, used by both builders and by check_pdfs, so a skip and
     a pass cannot disagree. `keyword` is over every document in the bundle and is what the PDF records; `authored` is
@@ -171,7 +180,7 @@ def main(force=False,diagrams=True):
     authkw='bundle '+' '.join(d['hash'] for k,d in docs.items() if k not in GENERATED)+f' style:{style_hash}'
     bundle=PDF_DIR/'Skills-Gap-Project-Docs.pdf'
     action,why=aggregate_plan(bundle.name,bundle,allkw,authkw,force)
-    if action=='refresh': record_aggregate(bundle.name,allkw,authkw)
+    if action=='refresh': record_refresh(bundle.name,authkw)
     if action=='build':
         counts={}
         for _k,_g in DOCS: counts[_g]=counts.get(_g,0)+1
