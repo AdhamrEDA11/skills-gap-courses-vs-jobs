@@ -256,7 +256,10 @@ def comparable(table, header, body, exports=EXPORTS):
     return cur, rows
 
 
-COURSE_ROW_TABLES = ('fact_family_path', 'fact_course_skill')
+# Tables that carry a course's own fields, and so follow the provider switch. fact_course_skill is not one of them: its
+# three columns are run_date, course_key and skill_id, no title, no URL, no free text, so every provider's pairs stay and
+# mart_skill_gap.courses keeps matching the distinct courses here. A table that carries a title or a URL belongs below.
+COURSE_ROW_TABLES = ('fact_family_path',)
 
 
 def course_rows(header, body, switch=None):

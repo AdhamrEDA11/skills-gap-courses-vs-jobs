@@ -16,6 +16,9 @@ about the course may not: a description, a body, a summary, or any other long fr
 file. Microsoft Learn publishes no row at all: its API terms forbid copying or redistributing its data, so it contributes
 aggregate statistics by provider and by skill (the mart_course_* tables) and nothing else.
 
+A course's skill pairs are published for every provider, including the one that is off the switch: data/history/fact_course_skill.csv
+carries run_date, course_key and skill_id and nothing else, and the terms forbid copying its catalogue text, not the fact that a
+course covers a skill. That is why mart_skill_gap.courses equals the distinct courses in it, and why a test asserts it.
 Job postings are never published in any shape: the job APIs do not allow republishing them.
 
 manifest.json carries the run date, when it was generated, and per published table its row count and sha256, plus a history
