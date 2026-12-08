@@ -120,7 +120,7 @@ POS = {
     'Date': (1030, 200), 'skill_daily': (1950, 1290),
     'stg_job': (560, 210), 'stg_course': (560, 900),
     'fact_job_skill': (1030, 500), 'fact_course_skill': (1030, 1150), 'fact_family_path': (1030, 1350),
-    'dim_skill': (1500, 560), 'dim_role_family': (1500, 1150),
+    'dim_skill': (1500, 600), 'dim_role_family': (1500, 1150),
     'mart_skill_gap': (1950, 300), 'mart_family_skill_gap': (1950, 620), 'mart_family_summary': (1950, 960),
     'dim_course': (1500, 200),
 }

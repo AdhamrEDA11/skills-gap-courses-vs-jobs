@@ -213,9 +213,9 @@ Beginner Share = DIVIDE(CALCULATE(SUM(mart_course_level[courses]), mart_course_l
 Provider Share = DIVIDE([Courses], CALCULATE([Courses], ALL(mart_course_provider[provider])))
 // The provider holding the most items
 Top Provider = CONCATENATEX(TOPN(1, VALUES(mart_course_provider[provider]), [Courses], DESC), mart_course_provider[provider], ", ")
-// Courses in the published per-course rows that name at least one tracked skill. Those rows are MIT sources only, so this is not a market count: use Courses In Skill Scope for that
-Published Courses Teaching a Skill = VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof)
-// Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds. MIT sources only, like the rows themselves
+// Courses in the published per-course rows that name at least one tracked skill. The published rows are the providers on the publish switch, so this is not a market count: use Courses In Skill Scope for that
+Published Courses Teaching a Skill = VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof, dim_course[metadata_published] = 1)
+// Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds, both sides scoped to the rows whose attributes are published. It cannot go negative: on 2026-12-08 it did, because the two sides counted different universes
 Published Courses Teaching Nothing = COUNTROWS(stg_course) - [Published Courses Teaching a Skill]
 // Items touched in the last year: each provider's recent share applied to its own course count, then added up
 Courses Updated Recently = ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[updated_recent_share]), 0)

@@ -152,7 +152,7 @@ Power BI reads each file with the Web connector. Two functions hold the two base
 
 **6.** Paste the last block, `published_manifest`, and rename it exactly that. Right-click `fnGet` and turn **Enable load** off. Home > **Close & Apply** (`stg_course` is the slow one).
 
-**7.** Check the row counts in Data view: {counts}. These are the counts of the last local export run; the `published_manifest` table is the authority on what the files carry now, and the course tables in `data/published` are MIT sources only, so their counts are smaller than a full market run. The four course aggregates ({counts_agg}) are built by the publisher, not exported, so their counts are not typed here: `published_manifest` lists them with the rows they arrived with, and a zero there is a half-written day.
+**7.** Check the row counts in Data view: {counts}. These are the counts of the last local export run; the `published_manifest` table is the authority on what the files carry now, and `stg_course` carries the providers on the publish switch only, so its count is smaller than a full market run, and `dim_course` carries every course key with `metadata_published` = 0 where the attributes are not published. The four course aggregates ({counts_agg}) are built by the publisher, not exported, so their counts are not typed here: `published_manifest` lists them with the rows they arrived with, and a zero there is a half-written day.
 
 **8.** Create the `Measures` table (Home > Enter data, name `Measures`). Then Model view > Manage relationships, delete every automatic one, and create:
 

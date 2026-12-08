@@ -229,7 +229,7 @@ A family or country page never averages the skill-level index. The three tables 
 
 **Course supply and the catalog slicer.** The `courses` and `supply_share` columns in the skill marts count all catalogs and ignore the `dim_catalog` slicer, because a mart is a fixed snapshot. The measures (`[Skill Course Count]`, `[Supply Share]`, `[Courses In Skill Scope]`) respond to it. On a page with a catalog slicer use the measures and never the mart columns. The mart `gap_index` column is also all-catalog, so with a catalog selected use the `[Gap Index]` measure.
 
-**Which course figures are market-wide and which are MIT only.** Since the terms change, `stg_course` and `dim_course` carry MIT sources only, so any measure that reads them, or the two course facts (`fact_course_skill`, `fact_family_path`), counts published per-course rows and is not a market total: `[Course-Skill Links]`, `[Skill Course Count]`, `[Course Skill Matches]`, `[Supply Share]`, `[Catalogue Depth]`, the path measures, and the two whose names say `Published`. The market figures come from the four provider aggregates (`mart_course_provider`, `mart_course_level`, `mart_course_hours`, `mart_course_provider_skill`), which carry every source at provider and skill level only: `[Courses]`, `[Free Courses]`, `[Avg Hours]`, `[Median Hours Band]`, `[Certificate Share]`, `[Beginner Share]`, `[Courses In Skill Scope]`, `[Provider Share]`, `[Top Provider]`, `[Catalog Share]`, `[Top Catalog Share]`, `[Courses Updated Recently]`.
+**Which course figures are market-wide and which are per-course.** `stg_course` carries the providers on the publish switch only, so a figure counted from its rows is a published-row figure, not a market total: `[Published Courses Teaching a Skill]` (scoped by `dim_course[metadata_published] = 1`), `[Published Courses Teaching Nothing]`, and any visual that lists course titles from it. `dim_course` carries a row for every course key so the two facts resolve, with the attributes blanked and `metadata_published` = 0 where a provider may not publish them: filter that column before showing a title, or the list shows blank ones. The two course facts carry every source, so `[Course-Skill Links]`, `[Skill Course Count]`, `[Course Skill Matches]`, `[Supply Share]`, `[Catalogue Depth]` and the path measures are market-wide. The market figures from the four provider aggregates (`mart_course_provider`, `mart_course_level`, `mart_course_hours`, `mart_course_provider_skill`), which carry every source at provider and skill level only: `[Courses]`, `[Free Courses]`, `[Avg Hours]`, `[Median Hours Band]`, `[Certificate Share]`, `[Beginner Share]`, `[Courses In Skill Scope]`, `[Provider Share]`, `[Top Provider]`, `[Catalog Share]`, `[Top Catalog Share]`, `[Courses Updated Recently]`.
 
 **Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (20,882 of 24,067). `single_jobs + listed_country_mentions` (41,815) is not a posting count and no total may add them.
 
@@ -504,10 +504,10 @@ DEFINE
     // 4 Supply · The provider holding the most items
     MEASURE 'Measures'[Top Provider] =
         CONCATENATEX(TOPN(1, VALUES(mart_course_provider[provider]), [Courses], DESC), mart_course_provider[provider], ", ")
-    // 4 Supply · Courses in the published per-course rows that name at least one tracked skill. Those rows are MIT sources only, so this is not a market count: use Courses In Skill Scope for that
+    // 4 Supply · Courses in the published per-course rows that name at least one tracked skill. The published rows are the providers on the publish switch, so this is not a market count: use Courses In Skill Scope for that
     MEASURE 'Measures'[Published Courses Teaching a Skill] =
-        VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof)
-    // 4 Supply · Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds. MIT sources only, like the rows themselves
+        VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof, dim_course[metadata_published] = 1)
+    // 4 Supply · Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds, both sides scoped to the rows whose attributes are published. It cannot go negative: on 2026-12-08 it did, because the two sides counted different universes
     MEASURE 'Measures'[Published Courses Teaching Nothing] =
         COUNTROWS(stg_course) - [Published Courses Teaching a Skill]
     // 4 Supply · Items touched in the last year: each provider's recent share applied to its own course count, then added up
@@ -967,8 +967,8 @@ DATATABLE(
             { "Beginner Share", "4 Supply", "0.0%", "Courses on the Beginner rung of the level scale, from the level mix, over every course at the same providers" },
             { "Provider Share", "4 Supply", "0.0%", "How much of the catalogue one provider holds" },
             { "Top Provider", "4 Supply", "", "The provider holding the most items" },
-            { "Published Courses Teaching a Skill", "4 Supply", "#,##0", "Courses in the published per-course rows that name at least one tracked skill. Those rows are MIT sources only, so this is not a market count: use Courses In Skill Scope for that" },
-            { "Published Courses Teaching Nothing", "4 Supply", "#,##0", "Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds. MIT sources only, like the rows themselves" },
+            { "Published Courses Teaching a Skill", "4 Supply", "#,##0", "Courses in the published per-course rows that name at least one tracked skill. The published rows are the providers on the publish switch, so this is not a market count: use Courses In Skill Scope for that" },
+            { "Published Courses Teaching Nothing", "4 Supply", "#,##0", "Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds, both sides scoped to the rows whose attributes are published. It cannot go negative: on 2026-12-08 it did, because the two sides counted different universes" },
             { "Courses Updated Recently", "4 Supply", "#,##0", "Items touched in the last year: each provider's recent share applied to its own course count, then added up" },
             { "Gap Index", "5 Gap", "0.00", "Market-wide gap for one skill: demand share over supply share, with supply floored at Gap Floor. Matches mart_skill_gap[gap_index]" },
             { "Gap Quadrant", "5 Gap", "", "Which corner of the scatter the skill sits in" },
@@ -1184,8 +1184,8 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Beginner Share` | `0.0%` | Courses on the Beginner rung of the level scale, from the level mix, over every course at the same providers |
 | `Provider Share` | `0.0%` | How much of the catalogue one provider holds |
 | `Top Provider` | `text` | The provider holding the most items |
-| `Published Courses Teaching a Skill` | `#,##0` | Courses in the published per-course rows that name at least one tracked skill. Those rows are MIT sources only, so this is not a market count: use Courses In Skill Scope for that |
-| `Published Courses Teaching Nothing` | `#,##0` | Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds. MIT sources only, like the rows themselves |
+| `Published Courses Teaching a Skill` | `#,##0` | Courses in the published per-course rows that name at least one tracked skill. The published rows are the providers on the publish switch, so this is not a market count: use Courses In Skill Scope for that |
+| `Published Courses Teaching Nothing` | `#,##0` | Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds, both sides scoped to the rows whose attributes are published. It cannot go negative: on 2026-12-08 it did, because the two sides counted different universes |
 | `Courses Updated Recently` | `#,##0` | Items touched in the last year: each provider's recent share applied to its own course count, then added up |
 
 ### 5 Gap

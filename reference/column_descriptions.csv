@@ -214,6 +214,7 @@ dim_course,source_url,"Course page on the catalog."
 dim_course,first_seen_run,"First run date whose catalog listed the course."
 dim_course,last_seen_run,"Last run date whose catalog listed the course."
 dim_course,in_current_run,"1 when this run's catalog still lists the course; 0 when it has left the catalog but the history still names it."
+dim_course,metadata_published,"1 when this row carries the catalogue's attributes, 0 when it does not. A 0 row exists so every course key the facts name resolves and the counts reconcile: the provider's terms do not allow its per-course attributes to be published, so title, level and url are blank on purpose. A blank title is not missing data, and a listing should filter metadata_published = 1."
 mart_source_family_skill,source,Job source id.
 mart_source_family_skill,role_family,Role family of the posting.
 mart_source_family_skill,skill_id,Skill named by the posting.

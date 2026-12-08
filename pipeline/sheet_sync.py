@@ -79,6 +79,16 @@ def plan(run, hist=None, exp=None, gids=None):
             if not e.exists():
                 raise SystemExit(f'{table} is in the gid map but neither data/history nor data/exports holds it')
             head, rows = rows_of(e)
+            if table == 'dim_course' and 'metadata_published' in head:
+                # The tab is what a reader opens. dim_course holds a row for every course key, including the providers
+                # whose attributes may not be published (see publish.KEYS_ONLY_DIM), so mirror only the rows that carry
+                # attributes and say what was left out: a tab of blank titles would look like a broken dimension.
+                i = head.index('metadata_published')
+                keep = [r for r in rows if r[i] == '1']
+                if len(keep) != len(rows):
+                    print(f'dim_course: {len(keep):,} of {len(rows):,} rows mirrored, '
+                          f'{len(rows) - len(keep):,} are keys-only for a provider whose attributes are not published')
+                rows = keep
             out.append(('replace', table, head, rows))
     return out
 

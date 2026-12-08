@@ -16,6 +16,11 @@ about the course may not: a description, a body, a summary, or any other long fr
 file. Microsoft Learn publishes no row at all: its API terms forbid copying or redistributing its data, so it contributes
 aggregate statistics by provider and by skill (the mart_course_* tables) and nothing else.
 
+dim_course is the one dimension that carries a row for every course key, because the two course facts point at it and a
+key it does not hold orphans their rows. A provider that may not have per-course rows published keeps its key and loses
+every attribute: the row exists so the relationship holds and the counts reconcile, and metadata_published says which kind
+of row it is. stg_course, the per-course table a reader sees, stays filtered to the providers on the switch.
+
 A course's skill pairs are published for every provider, including the one that is off the switch: data/history/fact_course_skill.csv
 carries run_date, course_key and skill_id and nothing else, and the terms forbid copying its catalogue text, not the fact that a
 course covers a skill. That is why mart_skill_gap.courses equals the distinct courses in it, and why a test asserts it.
@@ -27,7 +32,8 @@ one and a half-written file from a whole one without trusting a commit time.
 
   python pipeline/publish.py            rebuild data/published/ from data/exports/
   python pipeline/publish.py --check     fail on anything the allowlists do not carry, on a cell that is content rather
-                                        than a label, and on any row from a provider that may not be published
+                                        than a label, on a row from a provider that may not be published, and on a
+                                        keys-only dimension row that carries an attribute or the wrong flag
 
 A build that cannot publish every allowlisted table writes nothing: the folder keeps the last complete day, dated by its
 own manifest, rather than a partial set carrying today's date.
@@ -73,6 +79,7 @@ HISTORY_PUBLISHED = {
     'pipeline_run': 'data/history/pipeline_run.csv',
     'fact_course_skill': 'data/history/fact_course_skill.csv',
     'fact_family_path': 'data/history/fact_family_path.csv',
+    'skill_daily': 'data/history/skill_daily.csv',
 }
 
 NOT_PUBLISHED = {
@@ -91,6 +98,28 @@ PROVIDER_PUBLISH = {
 }
 PER_COURSE = ('dim_course', 'stg_course')
 
+# A dimension the facts point at must hold every key they name, or the fact row orphans: on 2026-12-08, 5,230 of the
+# 7,641 course-skill links named a key the published dim_course did not hold, on every retained day, and the measure that
+# subtracted the two universes read -1,361. So dim_course carries a row for every course key, and a provider that may not
+# have per-course rows published keeps its row with these attributes blanked. The row exists for the relationship; it is
+# not there to be read. stg_course is not in this set: it is the per-course table a reader sees, and it stays filtered.
+KEYS_ONLY_DIM = {'dim_course': ('title', 'level', 'level_raw', 'is_free', 'language', 'source_url')}
+
+
+def keys_only(rows, table='dim_course'):
+    """Every row, with the attributes blanked where the provider is off the publish switch, and the flag that says which."""
+    hide = KEYS_ONLY_DIM[table]
+    out = []
+    for r in rows:
+        r = dict(r)
+        on = bool(PROVIDER_PUBLISH.get(r.get('source', '')))
+        r['metadata_published'] = 1 if on else 0
+        if not on:
+            for c in hide:
+                r[c] = ''
+        out.append(r)
+    return out
+
 # Every published column, per table. A column absent from both COLUMNS and EXCLUDED_COLS stops that table publishing.
 COLUMNS = {
     'dim_source': ('source', 'kind', 'source_name', 'source_url', 'license_terms', 'access'),
@@ -103,7 +132,8 @@ COLUMNS = {
     'dim_work_mode': ('work_mode', 'label', 'sort_order'),
     'dim_catalog': ('source', 'source_name', 'source_url', 'license_terms', 'access'),
     'dim_course': ('course_key', 'source', 'source_id', 'title', 'provider', 'level', 'level_raw', 'is_free',
-                   'language', 'source_name', 'source_url', 'first_seen_run', 'last_seen_run', 'in_current_run'),
+                   'language', 'source_name', 'source_url', 'first_seen_run', 'last_seen_run', 'in_current_run',
+                   'metadata_published'),
     'stg_course': ('course_key', 'source', 'source_id', 'title', 'provider', 'level', 'level_raw', 'duration_hours',
                    'language', 'certificate', 'price_usd', 'is_free', 'rating', 'popularity_count', 'popularity_score',
                    'last_modified', 'year_taught', 'next_run_year', 'has_prerequisites', 'source_name', 'source_url',
@@ -304,8 +334,13 @@ def build(exports=EXPORTS, out=OUT, run=None, root=None):
                 problems.append(f'{name} carries sources with no publish decision ({off}): refusing rather than passing '
                                 f'them through')
                 continue
-            rows = [r for r in rows if PROVIDER_PUBLISH[r['source']]]
+            if name in KEYS_ONLY_DIM:
+                rows = keys_only(rows, name)
+            else:
+                rows = [r for r in rows if PROVIDER_PUBLISH[r['source']]]
         cols = [c for c in COLUMNS[name] if c in head]
+        if name in KEYS_ONLY_DIM and 'metadata_published' not in cols:
+            cols = cols + ['metadata_published']       # written here, not carried by the export
         why = cell_problems(rows, cols)
         if why:
             problems.append(f'{name} carries content rather than a label: {why[0]}')
@@ -378,7 +413,19 @@ def check(out=OUT, root=None):
         why = cell_problems(data, head)
         if why:
             problems.append(f'{f.name} carries content rather than a label: {why[0]}')
-        if f.stem in PER_COURSE:
+        if f.stem in KEYS_ONLY_DIM:
+            hide = KEYS_ONLY_DIM[f.stem]
+            leaked = [r.get('course_key', '?') for r in data
+                      if not PROVIDER_PUBLISH.get(r.get('source', ''))
+                      and (r.get('metadata_published') != '0' or any(r.get(c, '') for c in hide))]
+            if leaked:
+                problems.append(f'{f.name} carries attributes, or no metadata_published flag, on a row whose provider may '
+                                f'not publish them: {leaked[:3]}')
+            unflagged = [r.get('course_key', '?') for r in data
+                         if PROVIDER_PUBLISH.get(r.get('source', '')) and r.get('metadata_published') != '1']
+            if unflagged:
+                problems.append(f'{f.name} carries rows from a provider that may publish them without the flag: {unflagged[:3]}')
+        elif f.stem in PER_COURSE:
             off = sorted({r.get('source', '') for r in data} - {s for s, on in PROVIDER_PUBLISH.items() if on})
             if off:
                 problems.append(f'{f.name} carries rows from {off}, which may not be published')

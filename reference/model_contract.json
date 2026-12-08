@@ -370,7 +370,8 @@
     "source_url": "text",
     "first_seen_run": "date",
     "last_seen_run": "date",
-    "in_current_run": "int"
+    "in_current_run": "int",
+    "metadata_published": "int"
    },
    "folder": "published"
   }

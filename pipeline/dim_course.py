@@ -18,13 +18,16 @@ Usage:
 import csv, datetime, os, sys
 from pathlib import Path
 
+import publish  # the per-course publish switch, one home for it
+PUBLISH = publish.PROVIDER_PUBLISH
+
 ROOT = Path(__file__).resolve().parents[1]
 EXPORTS = ROOT / 'data' / 'exports'
 HISTORY = ROOT / 'data' / 'history'
 DIM = EXPORTS / 'dim_course.csv'
 
 COLS = ['course_key', 'source', 'source_id', 'title', 'provider', 'level', 'level_raw', 'is_free', 'language',
-        'source_name', 'source_url', 'first_seen_run', 'last_seen_run', 'in_current_run']
+        'source_name', 'source_url', 'first_seen_run', 'last_seen_run', 'in_current_run', 'metadata_published']
 DESC = COLS[:11]                      # the descriptive columns, copied from stg_course when it has the course
 FROM_STG = ['title', 'provider', 'level', 'level_raw', 'is_free', 'language', 'source_name', 'source_url']
 FROM_PATH = ['title', 'provider', 'level', 'level_raw', 'source_url']   # all a fact_family_path row carries
@@ -106,6 +109,11 @@ def build(stg_rows, prev_rows=(), hist=None, attrs=None, run=None):
     for k in order:                                      # a course this run's catalogue no longer holds
         if k not in current:
             dim[k]['in_current_run'] = 0
+    # 1 when this row carries the catalogue's attributes, 0 when the provider's terms do not allow publishing them. The
+    # row exists either way, so every key the two course facts name resolves; publish.py blanks the attributes and
+    # sheet_sync.py mirrors only the 1s, and a listing that shows titles filters on this column.
+    for k in order:
+        dim[k]['metadata_published'] = 1 if PUBLISH.get(dim[k]['source'], False) else 0
     for k, (first, last) in sorted(hist.items()):        # a key the retained history names and no snapshot has
         if k in dim:
             continue

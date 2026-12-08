@@ -144,7 +144,15 @@ def test_build_publishes_the_allowlist_without_ms_learn_rows():
     assert len(sc) == 3, len(sc)
     assert 'instructors' not in sc[0] and 'topics' not in sc[0], 'an excluded column reached the published file'
     dc = list(csv.DictReader(open(out / 'dim_course.csv', newline='', encoding='utf-8')))
-    assert {r['source'] for r in dc} == {'mit_ocw', 'mitx_online'}, 'a source that may not publish got through'
+    assert {r['source'] for r in dc} == {'mit_ocw', 'mitx_online', 'ms_learn', 'freecodecamp'}, \
+        'the dimension must hold every course key or the facts that name one orphan'
+    off = [r for r in dc if r['source'] in ('ms_learn', 'freecodecamp')]
+    assert off, 'the fixture carries no off-switch course, so this proves nothing'
+    assert all(r['metadata_published'] == '0' for r in off), 'an off-switch row is flagged as published'
+    assert all(not r['title'] and not r['source_url'] and not r['level'] for r in off), \
+        'an off-switch row carries attributes'
+    assert all(r['metadata_published'] == '1' for r in dc if r['source'] in ('mit_ocw', 'mitx_online')), \
+        'a publishable row is not flagged'
     prov = list(csv.DictReader(open(out / 'mart_course_provider.csv', newline='', encoding='utf-8')))
     assert {r['source'] for r in prov} == {'mit_ocw', 'mitx_online', 'ms_learn', 'freecodecamp'}, \
         'the aggregates must cover every source, including the one whose rows may not be published'
@@ -238,7 +246,7 @@ def test_the_committed_folder_matches_its_manifest():
     if not out.exists():
         print('  (no data/published yet: the first run writes it)')
         return
-    assert publish.check(out, root=root) == [], publish.check(out, root=root)
+    assert publish.check(out, root=ROOT) == [], publish.check(out, root=ROOT)
 
 
 if __name__ == '__main__':

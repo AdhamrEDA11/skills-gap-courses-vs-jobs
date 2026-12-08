@@ -214,9 +214,9 @@ MEASURES = [
      'DIVIDE([Courses], CALCULATE([Courses], ALL(mart_course_provider[provider])))'),
     ('Top Provider', '4 Supply', 'The provider holding the most items', '',
      'CONCATENATEX(TOPN(1, VALUES(mart_course_provider[provider]), [Courses], DESC), mart_course_provider[provider], ", ")'),
-    ('Published Courses Teaching a Skill', '4 Supply', 'Courses in the published per-course rows that name at least one tracked skill. Those rows are MIT sources only, so this is not a market count: use Courses In Skill Scope for that', '#,##0',
+    ('Published Courses Teaching a Skill', '4 Supply', 'Courses in the published per-course rows that name at least one tracked skill. The published rows are the providers on the publish switch, so this is not a market count: use Courses In Skill Scope for that', '#,##0',
      'DISTINCTCOUNT(fact_course_skill[course_key])'),
-    ('Published Courses Teaching Nothing', '4 Supply', 'Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds. MIT sources only, like the rows themselves', '#,##0',
+    ('Published Courses Teaching Nothing', '4 Supply', 'Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds, both sides scoped to the rows whose attributes are published. It cannot go negative: on 2026-12-08 it did, because the two sides counted different universes', '#,##0',
      'COUNTROWS(stg_course) - [Published Courses Teaching a Skill]'),
     ('Courses Updated Recently', '4 Supply', 'Items touched in the last year: each provider\'s recent share applied to its own course count, then added up', '#,##0',
      'ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[updated_recent_share]), 0)'),
@@ -477,11 +477,19 @@ def _inject(dax, arg):
         i += 1
     raise ValueError('unbalanced CALCULATE: ' + dax[:80])
 
+# A measure that would read as a market total gets a second filter with the day: the published per-course rows are the
+# providers on the publish switch, and dim_course holds a row for every course key with metadata_published = 0 where the
+# attributes are not published. The filter joins the same CALCULATE as the date so the line reads as one filter set.
+PIN_ALSO = {'Published Courses Teaching a Skill': 'dim_course[metadata_published] = 1'}
+
+
 def pin(name, dax):
     """The DAX written to dashboard/measures.dax: the authored expression, pinned to the day in context."""
     if not any(_reads(dax, t) for t in HISTORY_TABLES) or _spans_days(dax):
         return dax
     arg = "'Date'[Date] = _asof"
+    if PIN_ALSO.get(name):
+        arg += ', ' + PIN_ALSO[name]
     if dax.strip().upper().startswith('CALCULATE(') and _removes(dax):
         return 'VAR _asof = [Run Date] RETURN ' + _inject(dax, arg)     # the filter goes inside the measure's own CALCULATE
     return f'VAR _asof = [Run Date] RETURN CALCULATE({dax}, {arg})'
