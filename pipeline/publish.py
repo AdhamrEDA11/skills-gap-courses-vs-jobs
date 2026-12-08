@@ -38,7 +38,7 @@ one and a half-written file from a whole one without trusting a commit time.
 A build that cannot publish every allowlisted table writes nothing: the folder keeps the last complete day, dated by its
 own manifest, rather than a partial set carrying today's date.
 """
-import argparse, collections, csv, hashlib, json, os, re, statistics, sys
+import argparse, collections, csv, hashlib, json, os, re, statistics, sys, tempfile
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -81,6 +81,11 @@ HISTORY_PUBLISHED = {
     'fact_family_path': 'data/history/fact_family_path.csv',
     'skill_daily': 'data/history/skill_daily.csv',
 }
+
+# Tables that exist only as a committed history file: no SQL file creates them, no notebook exports them, so the warehouse
+# dictionary in reference/column_descriptions.csv has no entry to name them by. skill_daily is the daily skill series
+# history.py writes and the Date table is built from; the manifest points Power BI at it like the marts above.
+HISTORY_ONLY = ('skill_daily',)
 
 NOT_PUBLISHED = {
     'stg_job': 'posting-level: a title, a company and a description per posting',
@@ -458,6 +463,21 @@ def check(out=OUT, root=None):
     if not manifest.get('generated_at'):
         problems.append('the manifest has no generated_at')
     return problems
+
+
+def built_now(exports=None, root=None):
+    """(folder, problems) for the published set this run would write, built into a temporary directory.
+
+    The folder and its manifest are one product of one run, so they are checked as a pair. data/published is written by the
+    publish step, which runs after the gate passes, so a test that read it was comparing the last green run's folder against
+    history files this run had already rewritten: on 2026-12-08 that failed every run from 11:53 on while the data itself
+    was fine. Returns (None, []) when there is nothing to build, which is a local run outside the pipeline."""
+    exports = Path(exports) if exports is not None else EXPORTS
+    if not (exports / 'stg_course.csv').exists():
+        return None, []
+    out = Path(tempfile.mkdtemp(prefix='published-this-run-')) / 'published'
+    tables, problems = build(exports=exports, out=out, run=run_date(), root=root)
+    return out, problems
 
 
 def main():
