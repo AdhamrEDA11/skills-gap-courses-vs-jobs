@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PUB, HIST = ROOT / 'data' / 'published', ROOT / 'data' / 'history'
 CONTRACT = json.loads((ROOT / 'reference' / 'model_contract.json').read_text())
 sys.path.insert(0, str(ROOT / 'pipeline'))
+import publish                                 # the publish switch, and the folder this run would publish
 from publish import PROVIDER_PUBLISH           # the per-course publish switch: one place, no second copy here
 
 # Labels, not attributes: the source and provider names are already published in dim_catalog and mart_course_provider,
@@ -26,12 +27,30 @@ def read(p):
         return list(csv.DictReader(f))
 
 
+_FOLDER = None
+
+
+def published_folder():
+    """The folder this run publishes, built from this run's exports.
+
+    data/published is written by the publish step, which runs after this gate passes, so reading it here compared the last
+    green run's folder against history files this run had already rewritten: on 2026-12-08 every run from 11:53 on failed on
+    exactly that while the day's data was fine. Outside the pipeline there are no exports to build, and the committed folder
+    is the only one there is."""
+    global _FOLDER
+    if _FOLDER is None:
+        out, problems = publish.built_now(root=ROOT)
+        assert not problems, problems
+        _FOLDER = out or PUB
+    return _FOLDER
+
+
 def dim():
-    return read(PUB / 'dim_course.csv')
+    return read(published_folder() / 'dim_course.csv')
 
 
 def stg():
-    return read(PUB / 'stg_course.csv')
+    return read(published_folder() / 'stg_course.csv')
 
 
 def latest_links():
