@@ -1,0 +1,5 @@
+site/** linguist-documentation
+docs/** linguist-documentation
+poster/** linguist-documentation
+reference/** linguist-documentation
+*.ipynb linguist-detectable=false
