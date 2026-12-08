@@ -2,4 +2,5 @@ site/** linguist-documentation
 docs/** linguist-documentation
 poster/** linguist-documentation
 reference/** linguist-documentation
+*.html linguist-detectable=false
 *.ipynb linguist-detectable=false
