@@ -280,10 +280,10 @@ Gates Passed Text = "Quality gates passed (" & [Gates Passed] & "/" & [Gates Run
 Run Label = "RUN · " & UPPER(FORMAT([Last Run Date], "DD MMM YYYY"))
 // Share of quality checks that passed
 Gate Pass Rate = DIVIDE([Gates Passed], [Gates Run])
-// Checks that passed in the latest run
-Gates Passed = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[passed] = 1), 'Date'[Date] = _asof)
+// Blocking checks that passed in the latest run; an advisory row is shown on the health page and is not a gate that had to pass
+Gates Passed = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[passed] = 1, gate_results[severity] = "blocking" || ISBLANK(gate_results[severity])), 'Date'[Date] = _asof)
 // Checks recorded in the latest run
-Gates Run = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(gate_results), 'Date'[Date] = _asof)
+Gates Run = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[severity] = "blocking" || ISBLANK(gate_results[severity])), 'Date'[Date] = _asof)
 // Sources that returned rows this run
 Sources Reporting = COUNTROWS(pipeline_run)
 // Sources whose pull status is error

@@ -2347,11 +2347,11 @@
           },
           {
             "name": "Gates Passed",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[passed] = 1), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[passed] = 1, gate_results[severity] = \"blocking\" || ISBLANK(gate_results[severity])), 'Date'[Date] = _asof)"
           },
           {
             "name": "Gates Run",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(gate_results), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[severity] = \"blocking\" || ISBLANK(gate_results[severity])), 'Date'[Date] = _asof)"
           },
           {
             "name": "Sources Reporting",

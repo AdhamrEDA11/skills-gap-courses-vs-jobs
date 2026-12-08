@@ -178,11 +178,13 @@ def a_gap_index(t, broken=()):
 
 
 def a_gates(t, broken=()):
-    """[Gates Run] = COUNTROWS(gate_results) on the newest run; [Gates Passed] = the rows where passed"""
+    """[Gates Run] = the blocking rows of gate_results on the newest run; [Gates Passed] = those where passed.
+    An advisory row is recorded and shown on the health page, and it is not a check that had to pass, so the poster and this
+    audit both leave it out. A row written before the column existed has no severity and counts as blocking."""
     newest = max(r['run_date'] for r in t['gate_results'])
-    rows = [r for r in t['gate_results'] if r['run_date'] == newest]
+    rows = [r for r in t['gate_results'] if r['run_date'] == newest and (r.get('severity') or 'blocking') == 'blocking']
     passed = sum(1 for r in rows if str(r['passed']).lower() in ('1', 'true'))
-    return 'Gates Passed', passed, [('rows in the newest run of gate_results', len(rows))]
+    return 'Gates Passed', passed, [('blocking rows in the newest run of gate_results', len(rows))]
 
 
 def a_days_since_pull(t, broken=()):
