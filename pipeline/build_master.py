@@ -332,7 +332,7 @@ def main(force=False):
     kw='master '+' '.join(f'{d["hash"]}' for d in docs.values())+sumdoc['hash']+f' style:{style_hash}'
     authkw='master '+' '.join(f'{d["hash"]}' for k,d in docs.items() if k not in B.GENERATED)+sumdoc['hash']+f' style:{style_hash}'
     action,why=B.aggregate_plan(OUT.name,OUT,kw,authkw,force)
-    if action=='refresh': B.record_aggregate(OUT.name,kw,authkw)
+    if action=='refresh': B.record_refresh(OUT.name,authkw)
     if action!='build':
         print(f'{OUT.name}: {why}'); return
     css=CSS.read_text(encoding='utf-8')+'\n'+DIVIDER_CSS+'\n'+FRONT_CSS+'\n'+'\n'.join(csss)
