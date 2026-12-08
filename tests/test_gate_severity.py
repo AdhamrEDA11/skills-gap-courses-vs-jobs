@@ -1,0 +1,113 @@
+"""A gate row carries a severity, and only a blocking one can stop the run.
+
+Run: python tests/test_gate_severity.py
+
+Why: on 8 December 2026 the two rules added the day before (G16 volume against the source's own median, G17 median posting
+age) failed on their first live run and stopped the day for sources that had only returned more complete listings: jobicy
+3.27x its median, ashby, greenhouse and lever with 50 to 61 day old postings and zero postings without a date. A change
+worth looking at and broken data are different events, so they now have different consequences. This test holds the split
+in place: the assert reads blocking rows only, the two advisory gates are written as advisory, the hard ceiling that still
+blocks is well above anything the trailing distribution shows, and the readers coalesce an older row with no severity to
+blocking rather than to advisory.
+"""
+import csv
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'pipeline'))
+import history
+
+GATES = ROOT / 'notebooks' / '04_quality_gates.ipynb'
+SITE = ROOT / 'notebooks' / '06_site_and_docs.ipynb'
+
+
+def gate_src():
+    nb = json.loads(GATES.read_text(encoding='utf-8'))
+    return '\n'.join(''.join(c['source']) for c in nb['cells'])
+
+
+def test_the_assert_reads_blocking_rows_only():
+    s = gate_src()
+    assert "res[(res.passed==0)&(res.severity=='blocking')]" in s, 'the failing cell does not filter on severity'
+    assert 'failed=res[res.passed==0]' not in s, 'a cell still fails on every failed row'
+    assert "severity='advisory'" in s, 'nothing is written as advisory'
+
+
+def test_the_advisory_and_blocking_gates_are_the_ones_we_mean():
+    s = gate_src()
+    for advisory in ("'G16 clean rows are no more than twice the source median of its last 7 runs',src,src not in _band,det,severity='advisory'",
+                     "'G17 median posting age is within 45 days',src,age_ok,f['why'],severity='advisory'"):
+        assert advisory in s, advisory[:60]
+    for blocking in ("'G18 clean rows are no more than 10x the source median of its last 7 runs',src,src not in _hard,det",
+                     "'G19 posted_at is present and parses on at least 80% of a source postings',src,"):
+        assert blocking in s, blocking[:60]
+    assert "history.band_flags(_rows,RUN,ratio=history.HARD_CEILING)" in s, 'the hard ceiling is not read from history.py'
+
+
+def test_the_gate_helper_writes_severity_and_defaults_to_blocking():
+    s = gate_src()
+    assert "def gate(g,scope,ok,det='',severity='blocking')" in s, 'gate() has no severity argument'
+    assert 'detail,source,severity) values(' in s, 'gate() does not write the severity column'
+
+
+def test_the_hard_ceiling_is_well_above_anything_the_history_shows():
+    assert history.HARD_CEILING >= 5.0, history.HARD_CEILING
+    d = Path(tempfile.mkdtemp()) / 'run_daily.csv'
+    with open(d, 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f, lineterminator='\n')
+        w.writerow(history.RUN_COLS)
+        for i in (2, 3, 4, 5, 6):
+            w.writerow([f'2026-12-0{i}', 'src', 'job', 'ok', 1, 100, 100, 0])
+    assert history.band_flags([('src', 'job', 'ok', 1, 400, 400)], '2026-12-07', path=d, ratio=history.HARD_CEILING) == [], \
+        'four times a median was called a broken feed'
+    assert history.band_flags([('src', 'job', 'ok', 1, 1000, 1000)], '2026-12-07', path=d, ratio=history.HARD_CEILING) == [], \
+        'exactly the ceiling is "no more than", so it passes'
+    assert history.band_flags([('src', 'job', 'ok', 1, 1001, 1001)], '2026-12-07', path=d, ratio=history.HARD_CEILING) == ['src'], \
+        'past the ceiling did not stop the day'
+
+
+def test_the_trailing_distribution_justifies_that_number():
+    """The largest day-over-median ratio the committed history holds is jobicy's 3.38x; nothing has passed 5x."""
+    path = ROOT / 'data' / 'history' / 'run_daily.csv'
+    rows = list(csv.DictReader(open(path, encoding='utf-8')))
+    days = sorted({r['run_date'] for r in rows})
+    import statistics
+    by = {}
+    for r in rows:
+        by.setdefault(r['source'], {})[r['run_date']] = int(r['records_clean'] or 0)
+    ratios = []
+    for src, d in by.items():
+        for day in days:
+            if day not in d:
+                continue
+            prev = [d.get(x, 0) for x in days if x < day][-7:]
+            prev = [p for p in prev if p]
+            if len(prev) >= 3 and statistics.median(prev):
+                ratios.append(d[day] / statistics.median(prev))
+    assert ratios, 'the committed history holds no comparison to measure'
+    assert max(ratios) < history.HARD_CEILING, (max(ratios), history.HARD_CEILING)
+
+
+def test_the_readers_treat_a_row_without_severity_as_blocking():
+    site = ''.join(''.join(c['source']) for c in json.loads(SITE.read_text(encoding='utf-8'))['cells'])
+    assert "coalesce(severity,'blocking')" in site, 'the site does not coalesce a missing severity to blocking'
+    master = (ROOT / 'pipeline' / 'build_master.py').read_text(encoding='utf-8')
+    assert "coalesce(severity,'blocking')" in master, 'the poster counts advisory rows as gates that must pass'
+    assert "(g.get('severity') or 'blocking')" in master, 'the exports path does not coalesce a missing severity'
+
+
+if __name__ == '__main__':
+    fails = 0
+    for name, fn in sorted(globals().items()):
+        if name.startswith('test_') and callable(fn):
+            try:
+                fn()
+                print('ok  ', name)
+            except AssertionError as e:
+                fails += 1
+                print('FAIL', name, e)
+    print(f'{fails} failed')
+    sys.exit(1 if fails else 0)

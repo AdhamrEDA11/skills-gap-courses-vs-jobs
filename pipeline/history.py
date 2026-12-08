@@ -24,6 +24,11 @@ FLOOR_MIN_DAYS = 3
 JUMP = 0.30      # a day-over-day change of the job denominator above this is reported
 CEILING = 2.0    # a source whose clean rows are more than twice its own recent median is flagged: an unfiltered feed, a
                  # page size that changed, or a collector that started returning the whole catalogue
+
+HARD_CEILING = 10.0  # the volume that still blocks. Over the 33 day-over-median comparisons in data/history/run_daily.csv
+                     # (2026-12-02 to 2026-12-07) the largest ratio is 3.38x and none has passed 5x, so ten times a
+                     # source's own median is not more coverage: it is a feed that stopped filtering or a parser that
+                     # started matching everything, and that must not publish.
 FRESH_MAX_DAYS = 45   # the median age, in days, of a source's postings above which its feed is stale
 FRESH_MISSING = 0.20  # the share of a source's postings with no posted_at above which the date field itself is broken
 

@@ -125,7 +125,8 @@
     "scope": "text",
     "passed": "int",
     "detail": "text",
-    "source": "text"
+    "source": "text",
+    "severity": "text"
    },
    "folder": "history"
   },

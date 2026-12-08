@@ -86,9 +86,9 @@ fact_family_path,covered_after,Number of required skills covered after this step
 fact_family_path,required,Number of required skills for the family.
 fact_family_path,source_url,Link to the course.
 gate_results,run_date,Run day.
-gate_results,gate,"Gate id and name (G1 to G14, R1)."
+gate_results,gate,"Gate id and name (G1 to G19, R1)."
 gate_results,scope,Source id or all.
-gate_results,passed,"1 passed, 0 failed."
+gate_results,passed,"1 passed, 0 failed. A failed advisory row is recorded and shown, and does not stop the run."
 gate_results,detail,Counts or reason.
 pipeline_run,run_date,Run day.
 pipeline_run,run_ts,"UTC instant of the run's first request, ISO 8601 (YYYY-MM-DDTHH:MM:SSZ)."
@@ -192,6 +192,7 @@ dim_role_family,is_unclassified,1 for the Other / unclassified family.
 dim_country_region,region_group,Region group of a country (3 values). Key for dim_country only.
 dim_source_region,region_group,Region group read from posting location text (5 values incl. Worldwide). Key for mart_source_region only.
 gate_results,source,Source id when the gate is scoped to one source; empty for gates that cover all.
+gate_results,severity,"blocking (a failure stops the run) or advisory (a flag: volume against the source's own median, median posting age)."
 mart_family_skill_gap,skill_id,Key to dim_skill.
 mart_country_skill_gap,skill_id,Key to dim_skill.
 dim_catalog,source,Course source id (foreign key target of stg_course.source). Job sources are in dim_source only.
