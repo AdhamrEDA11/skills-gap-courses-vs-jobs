@@ -9,7 +9,9 @@ def test_every_row_has_source():
     for t in('stg_course','stg_job'):
         assert w.execute(f"select count(*) from {t} where source_url is null or source_name is null").fetchone()[0]==0
 def test_no_failed_gates():
-    assert w.execute("select count(*) from gate_results where passed=0").fetchone()[0]==0
+    # A blocking gate that failed is a broken day. An advisory row (volume against the source's own median, median posting
+    # age) is recorded and shown and does not stop the run, so it is not a failed gate here either.
+    assert w.execute("select count(*) from gate_results where passed=0 and coalesce(severity,'blocking')='blocking'").fetchone()[0]==0
 def test_shares_in_range():
     assert w.execute("select count(*) from mart_skill_gap where demand_share<0 or demand_share>1 or supply_share<0 or supply_share>1").fetchone()[0]==0
     assert w.execute("select count(*) from mart_family_skill_gap where demand_share<0 or demand_share>1").fetchone()[0]==0

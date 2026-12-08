@@ -99,6 +99,34 @@ def test_the_readers_treat_a_row_without_severity_as_blocking():
     assert "(g.get('severity') or 'blocking')" in master, 'the exports path does not coalesce a missing severity'
 
 
+def test_a_fixture_with_one_advisory_flag_is_clean():
+    """The case that would have caught run 47991135415: one advisory flag and one blocking pass is a clean day.
+
+    It is a fixture rather than today's data on purpose. A test that only passes because the newest run happens to carry
+    no advisory row is not a test, and the pipeline test that failed in that run asserted exactly this, on live data.
+    """
+    import sqlite3
+    w = sqlite3.connect(':memory:')
+    w.execute('create table gate_results(run_date text, gate text, scope text, passed int, detail text, source text, severity text)')
+    w.executemany('insert into gate_results values(?,?,?,?,?,?,?)', [
+        ('2026-12-08', 'G16 clean rows are no more than twice the source median', 'jobicy', 0, '3.27x', 'jobicy', 'advisory'),
+        ('2026-12-08', 'G1 rows loaded above 0', 'all', 1, '', None, 'blocking'),
+    ])
+    assert w.execute('select count(*) from gate_results where passed=0').fetchone()[0] == 1, \
+        'the fixture does not reproduce the assertion that failed'
+    assert w.execute("select count(*) from gate_results where passed=0 and coalesce(severity,'blocking')='blocking'").fetchone()[0] == 0, \
+        'a clean day with one advisory flag is still counted as failed'
+    w.execute("update gate_results set passed=0 where gate like 'G1 %'")
+    assert w.execute("select count(*) from gate_results where passed=0 and coalesce(severity,'blocking')='blocking'").fetchone()[0] == 1, \
+        'a failed blocking gate was not caught'
+
+
+def test_the_pipeline_test_filters_blocking_rows():
+    s = (ROOT / 'tests' / 'test_pipeline.py').read_text(encoding='utf-8')
+    assert "where passed=0 and coalesce(severity,'blocking')='blocking'" in s, \
+        'test_pipeline counts advisory flags as failed gates again'
+
+
 if __name__ == '__main__':
     fails = 0
     for name, fn in sorted(globals().items()):

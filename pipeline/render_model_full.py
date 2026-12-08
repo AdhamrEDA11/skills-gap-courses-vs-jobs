@@ -46,19 +46,31 @@ card('mart_job_mix', 'l', 'mart', '34 rows · mart', [('run_date', FK), ('employ
 # right
 card('skill_daily', 'r', 'mart', headline.history_label(), [('run_date', FK), ('skill_id', FK), ('skill', ''), ('demand_share', ''), ('supply_share', ''), ('+ 4 more columns', '')])
 card('mart_source_family', 'r', 'mart', '103 rows · mart', [('run_date', FK), ('source', FK), ('role_family', FK), ('source_kind', ''), ('jobs', '')])
-card('mart_source_family_skill', 'r', 'mart', 'N rows · mart', [('source', FK), ('role_family', FK), ('skill_id', FK), ('jobs', '')])
+card('mart_source_family_skill', 'r', 'mart', 'N rows · mart', [('run_date', FK), ('source', FK), ('role_family', FK), ('skill_id', FK), ('jobs', '')])
 card('fact_course_skill', 'r', 'bridge', 'N rows · bridge', [('run_date', FK), ('course_key', FK), ('skill_id', FK)])
 card('mart_skill_gap', 'r', 'mart', '181 rows · mart (one row per skill)', [('run_date', FK), ('skill_id', FK), ('skill', ''), ('jobs', ''), ('courses', ''), ('gap_index', ''), ('+ 5 more columns', '')])
 card('mart_family_skill_gap', 'r', 'mart', 'N rows · mart', [('run_date', FK), ('role_family', FK), ('skill_id', FK), ('skill', ''), ('jobs', ''), ('gap_index', ''), ('+ 6 more columns', '')])
 card('mart_family_summary', 'r', 'mart', '15 rows · mart (one row per family)', [('run_date', FK), ('role_family', FK), ('jobs_all_sources', ''), ('jobs_unfiltered_feed', ''), ('+ 3 more columns', '')])
 card('fact_family_path', 'r', 'mart', '36 rows · learning path', [('run_date', FK), ('role_family', FK), ('course_key', FK), ('step', ''), ('title', ''), ('+ 6 more columns', '')])
 card('mart_country_skill_gap', 'r', 'mart', 'N rows · mart', [('run_date', FK), ('country_iso2', FK), ('skill_id', FK), ('skill', ''), ('jobs', ''), ('gap_index', ''), ('+ 7 more columns', '')])
-from model_rels import RELS, CALC_RELS
+from model_rels import RELS, CALC_RELS, AGG_RELS, HISTORY_TABLES
 import csv as _csv, datetime as _dt
 _d = max(r['run_date'] for r in _csv.DictReader(open(Path(__file__).resolve().parents[1] / 'data' / 'history' / 'skill_daily.csv', encoding='utf-8')))
 RUN_LABEL = (lambda x: f'{x.day} {x:%b %Y}')(_dt.date.fromisoformat(_d))   # the latest day in the history, never typed
-assert len(RELS) == N_RELS and len(CALC_RELS) == 15, (len(RELS), len(CALC_RELS))   # 14 history tables + skill_daily
-rels = RELS + CALC_RELS
+assert len(RELS) == N_RELS and {r[2] for r in CALC_RELS} == set(HISTORY_TABLES) | {'skill_daily'}, \
+    (len(RELS), sorted({r[2] for r in CALC_RELS} ^ (set(HISTORY_TABLES) | {'skill_daily'})))   # one Date edge per history table, never a typed count
+# Every table the contract declares gets a card, drawn from the contract. A table added to the model used to break this
+# drawing, and the documents step is continue-on-error, so the break was easy to miss and the diagram silently kept an
+# older shape. A card is now built for any table the hand-written list above does not name.
+for _t in list(CONTRACT) + list(_MODEL.get('published_aggregates', {})):
+    if _t in cards:
+        continue
+    _cols = list((CONTRACT.get(_t) or _MODEL['published_aggregates'][_t])['columns'])
+    if 'run_date' in _cols:                      # every history table's Date edge lands on this column
+        _cols.remove('run_date'); _cols.insert(0, 'run_date')
+    _rows = [(c, '') for c in _cols[:4]] + ([('+ more columns', '')] if len(_cols) > 4 else [])
+    card(_t, 'r', 'log' if _t == 'published_manifest' else 'mart', 'N rows · table', _rows)
+rels = RELS + AGG_RELS + CALC_RELS
 XC, XL, XR, TOP, GAP = 800, 60, 1530, 130, 30
 y = TOP
 for n, c in cards.items():
@@ -77,7 +89,11 @@ for side, x in (('l', XL), ('r', XR)):
     for want, n in items:
         c = cards[n]; c['x'] = x; c['y'] = cur if want >= 1e9 else max(cur, want); cur = c['y'] + c['h'] + GAP
     CB = max(CB, cur)
-def rowy(n, k): c = cards[n]; return c['y'] + HH + [r[0] for r in c['rows']].index(k) * RH + RH / 2
+def rowy(n, k):
+    c = cards[n]; names = [r[0] for r in c['rows']]
+    # a column a card does not list (a wide table truncated to four rows) lands on its first row rather than breaking
+    # the drawing: the edge is still drawn, and the card's '+ N more columns' row says the column exists
+    return c['y'] + HH + (names.index(k) if k in names else 0) * RH + RH / 2
 def html_card(n):
     c = cards[n]; col = KIND[c['kind']]; rows = ''
     for r in c['rows']:
@@ -122,7 +138,7 @@ body{{background-color:#EFF4FB;background-image:linear-gradient(rgba(11,87,208,.
 .g{{position:absolute;top:104px;font-size:12px;letter-spacing:1.6px;font-weight:800;color:#51658A}}
 .foot{{position:absolute;left:60px;right:60px;bottom:16px;font-size:13px;line-height:1.55;color:#34496F}}.foot b{{color:#0F2447}}
 .sw{{display:inline-block;width:14px;height:10px;border-radius:2px;margin:0 6px 0 0;vertical-align:middle}}
-</style></head><body><div class="bar"><h1>Data model · all {N_TABLES} tables + Date</h1><span>{len(RELS)+len(CALC_RELS)} relationships ({N_RELS} between the tables + {len(CALC_RELS)} from Date, one per history table) · every one is one-to-many, single direction · pipeline_run has none · run of {RUN_LABEL}</span></div>
+</style></head><body><div class="bar"><h1>Data model · the {len(cards)-1} published tables + Date</h1><span>{len(rels)} relationships ({len(RELS)+len(AGG_RELS)} between the tables + {len(CALC_RELS)} from Date, one per history table) · every one is one-to-many, single direction · pipeline_run has none · run of {RUN_LABEL}</span></div>
 <div class="g" style="left:{XL}px">MARTS AND LOGS</div><div class="g" style="left:{XC}px">DIMENSIONS (THE ONE SIDE)</div><div class="g" style="left:{XR}px">MARTS, BRIDGE AND PATHS</div>
 <svg style="position:absolute;left:0;top:0" width="1920" height="{H}">{svg}</svg>
 {''.join(html_card(n) for n in cards)}
