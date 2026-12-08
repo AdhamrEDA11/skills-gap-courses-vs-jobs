@@ -1604,6 +1604,11 @@
             "name": "in_current_run",
             "dataType": "int64",
             "sourceColumn": "in_current_run"
+          },
+          {
+            "name": "metadata_published",
+            "dataType": "int64",
+            "sourceColumn": "metadata_published"
           }
         ],
         "partitions": [
@@ -2219,7 +2224,7 @@
           },
           {
             "name": "Published Courses Teaching a Skill",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof, dim_course[metadata_published] = 1)"
           },
           {
             "name": "Published Courses Teaching Nothing",
@@ -2347,11 +2352,11 @@
           },
           {
             "name": "Gates Passed",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[passed] = 1, gate_results[severity] = \"blocking\" || ISBLANK(gate_results[severity])), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[passed] = 1), 'Date'[Date] = _asof)"
           },
           {
             "name": "Gates Run",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[severity] = \"blocking\" || ISBLANK(gate_results[severity])), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(gate_results), 'Date'[Date] = _asof)"
           },
           {
             "name": "Sources Reporting",

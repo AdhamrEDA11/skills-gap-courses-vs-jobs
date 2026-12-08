@@ -48511,6 +48511,7 @@ run_date,course_key,skill_id
 2026-12-08,ms_learn:course.ab-6005,154
 2026-12-08,ms_learn:course.ab-6008,140
 2026-12-08,ms_learn:course.ab-6010,140
+2026-12-08,ms_learn:course.ab-6010,153
 2026-12-08,ms_learn:course.ab-620t00,18
 2026-12-08,ms_learn:course.ab-620t00,39
 2026-12-08,ms_learn:course.ab-620t00,45
@@ -49297,6 +49298,7 @@ run_date,course_key,skill_id
 2026-12-08,ms_learn:learn-dynamics.index-fixed-assets,141
 2026-12-08,ms_learn:learn-dynamics.ingest-data-customer-insights,120
 2026-12-08,ms_learn:learn-dynamics.integrate-azure-dynamics-365-finance-operations,39
+2026-12-08,ms_learn:learn-dynamics.integrate-business-central-with-other-applications,45
 2026-12-08,ms_learn:learn-dynamics.integration-patterns-dynamics-365-finance-operations,23
 2026-12-08,ms_learn:learn-dynamics.integration-patterns-dynamics-365-finance-operations,45
 2026-12-08,ms_learn:learn-dynamics.intelligent-budget-proposal-finance,15
@@ -50163,6 +50165,7 @@ run_date,course_key,skill_id
 2026-12-08,ms_learn:learn.devrel.azure-virtual-machine-update-strategy,39
 2026-12-08,ms_learn:learn.devrel.certificate-autoenrollment,132
 2026-12-08,ms_learn:learn.devrel.certificate-autoenrollment,140
+2026-12-08,ms_learn:learn.devrel.certificate-services-post-quantum-readiness,140
 2026-12-08,ms_learn:learn.devrel.deploy-configure-internet-information-services,140
 2026-12-08,ms_learn:learn.devrel.design-multi-domain-active-directory-forest,140
 2026-12-08,ms_learn:learn.devrel.design-single-domain-active-directory-forest,140
@@ -50247,6 +50250,7 @@ run_date,course_key,skill_id
 2026-12-08,ms_learn:learn.dpu.keep-microsoft-365-secure,140
 2026-12-08,ms_learn:learn.dpu.live-captions,110
 2026-12-08,ms_learn:learn.dpu.microsoft-365-school-productivity,140
+2026-12-08,ms_learn:learn.dpu.microsoft-agent-365,95
 2026-12-08,ms_learn:learn.dpu.microsoft-education-accreditation-2026,110
 2026-12-08,ms_learn:learn.dpu.microsoft-education-accreditation-2026,170
 2026-12-08,ms_learn:learn.dpu.microsoft-education-accreditation-2026,173
@@ -50500,6 +50504,8 @@ run_date,course_key,skill_id
 2026-12-08,ms_learn:learn.integrate-sql-solutions-azure-services,39
 2026-12-08,ms_learn:learn.integrate-sql-solutions-azure-services,45
 2026-12-08,ms_learn:learn.integrate-sql-solutions-azure-services,86
+2026-12-08,ms_learn:learn.intro-azure-ai-gateway,39
+2026-12-08,ms_learn:learn.intro-azure-ai-gateway,95
 2026-12-08,ms_learn:learn.intro-azure-openai-managed-identity-auth-java,39
 2026-12-08,ms_learn:learn.intro-azure-openai-managed-identity-auth-java,4
 2026-12-08,ms_learn:learn.intro-azure-openai-managed-identity-auth-java,45
@@ -51854,8 +51860,6 @@ run_date,course_key,skill_id
 2026-12-08,ms_learn:learn.wwl.evaluate-performance-improvements,39
 2026-12-08,ms_learn:learn.wwl.evaluate-regulatory-compliance,166
 2026-12-08,ms_learn:learn.wwl.evaluate-regulatory-compliance,39
-2026-12-08,ms_learn:learn.wwl.evaluate-strategies-for-migrating-to-azure-sql,1
-2026-12-08,ms_learn:learn.wwl.evaluate-strategies-for-migrating-to-azure-sql,39
 2026-12-08,ms_learn:learn.wwl.event-driven-workflows-event-grid,39
 2026-12-08,ms_learn:learn.wwl.examine-azure-identity-protection,39
 2026-12-08,ms_learn:learn.wwl.examine-components-of-modern-data-warehouse,27
@@ -51982,6 +51986,7 @@ run_date,course_key,skill_id
 2026-12-08,ms_learn:learn.wwl.explore-microsoft-dev-box-improve-developer-productivity,39
 2026-12-08,ms_learn:learn.wwl.explore-microsoft-dynamics-365-finance-core-capabilities,141
 2026-12-08,ms_learn:learn.wwl.explore-microsoft-dynamics-365-finance-core-capabilities,144
+2026-12-08,ms_learn:learn.wwl.explore-microsoft-sovereign-cloud,39
 2026-12-08,ms_learn:learn.wwl.explore-migration-options,145
 2026-12-08,ms_learn:learn.wwl.explore-migration-options,39
 2026-12-08,ms_learn:learn.wwl.explore-monitoring-requirements-of-azure-for-sap-workloads,145
@@ -53259,6 +53264,7 @@ run_date,course_key,skill_id
 2026-12-08,ms_learn:learn.wwl.sovereignty-key-management,100
 2026-12-08,ms_learn:learn.wwl.sovereignty-key-management,39
 2026-12-08,ms_learn:learn.wwl.sovereignty-overview,39
+2026-12-08,ms_learn:learn.wwl.sovereignty-policy-compliance-mapping,39
 2026-12-08,ms_learn:learn.wwl.sovereignty-policy-initiatives,39
 2026-12-08,ms_learn:learn.wwl.spec-driven-development-github-spec-kit-greenfield-intro,35
 2026-12-08,ms_learn:learn.wwl.specify-requirements-secure-saas-paas-iaas-services,39

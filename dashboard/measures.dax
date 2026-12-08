@@ -73,7 +73,7 @@ Published Rows = SUM(published_manifest[rows])
 Empty Published Tables = COUNTROWS(FILTER(published_manifest, published_manifest[rows] = 0))
 // Days between the run date the published files declare and the newest run the model holds: above zero means Power BI is reading an older day than the warehouse
 Stale Days = DATEDIFF([Published Run Date], [Run Date], DAY)
-// Every course in the market: the provider summary's course counts added up, every source included. Not stg_course, which holds only the providers that are on the switch, so a market total read from it would be a partial total presented as the whole market
+// Every course in the market: the provider summary's course counts added up, every source included. Not stg_course, which holds the MIT rows only, so a market total read from it would silently be an MIT total
 Courses = SUM(mart_course_provider[courses])
 // Courses with no price: each provider's free share applied to its own course count and then added up, because the summary carries a share rather than a count
 Free Courses = ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[free_share]), 0)
@@ -280,10 +280,10 @@ Gates Passed Text = "Quality gates passed (" & [Gates Passed] & "/" & [Gates Run
 Run Label = "RUN · " & UPPER(FORMAT([Last Run Date], "DD MMM YYYY"))
 // Share of quality checks that passed
 Gate Pass Rate = DIVIDE([Gates Passed], [Gates Run])
-// Blocking checks that passed in the latest run; an advisory row is shown on the health page and is not a gate that had to pass
-Gates Passed = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[passed] = 1, gate_results[severity] = "blocking" || ISBLANK(gate_results[severity])), 'Date'[Date] = _asof)
+// Checks that passed in the latest run
+Gates Passed = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[passed] = 1), 'Date'[Date] = _asof)
 // Checks recorded in the latest run
-Gates Run = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[severity] = "blocking" || ISBLANK(gate_results[severity])), 'Date'[Date] = _asof)
+Gates Run = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(gate_results), 'Date'[Date] = _asof)
 // Sources that returned rows this run
 Sources Reporting = COUNTROWS(pipeline_run)
 // Sources whose pull status is error
@@ -351,7 +351,7 @@ Top Country Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(MAXX(VALUES(m
 Top Five Countries Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(SUMX(TOPN(5, VALUES(mart_country_summary[country]), [Country Jobs], DESC), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary))), 'Date'[Date] = _asof)
 // Postings placed in the country, from the reach table
 Single Country Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[single_jobs]), 'Date'[Date] = _asof)
-// Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,882 of 24,067). Single plus listed (41,815) is NOT a posting count and no total may add them
+// Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (21,536 of 24,409). Single plus listed (47,647) is NOT a posting count and no total may add them
 Listed Country Mentions = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[listed_country_mentions]), 'Date'[Date] = _asof)
 // Countries named by any posting, alone or in a list
 Countries Reached = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_country_mentions] > 0)), 'Date'[Date] = _asof)

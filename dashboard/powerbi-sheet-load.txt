@@ -124,7 +124,8 @@ let
         {"is_free", Int64.Type},
         {"first_seen_run", type date},
         {"last_seen_run", type date},
-        {"in_current_run", Int64.Type}
+        {"in_current_run", Int64.Type},
+        {"metadata_published", Int64.Type}
     }, "en-US")
 in
     Typed

@@ -473,11 +473,12 @@ Table, defined in `sql/schema/13_operations.sql`.
 | Column | Type | Description |
 |---|---|---|
 | `run_date` | nvarchar(10) | Run day. |
-| `gate` | nvarchar(450) | Gate id and name (G1 to G14, R1). |
+| `gate` | nvarchar(450) | Gate id and name (G1 to G19, R1). |
 | `scope` | nvarchar(450) | Source id or all. |
-| `passed` | int | 1 passed, 0 failed. |
+| `passed` | int | 1 passed, 0 failed. A failed advisory row is recorded and shown, and does not stop the run. |
 | `detail` | nvarchar(max) | Counts or reason. |
 | `source` | nvarchar(450) | Source id when the gate is scoped to one source; empty for gates that cover all. |
+| `severity` | nvarchar(20) | blocking (a failure stops the run) or advisory (a flag: volume against the source's own median, median posting age). |
 
 ## 33. job_country
 Table, defined in `sql/schema/12_facts.sql`.
