@@ -1,7 +1,7 @@
 {
- "checked": "2026-12-06",
+ "checked": "2026-12-08",
  "spreadsheet_id": "1IjUkbZ5VbUmZ9WPsgn9DM9rMNzoSMrxsj8gJTh7Dya0",
- "run_date": "2026-12-06",
+ "run_date": "2026-12-08",
  "tabs": {
   "dim_catalog": 919550141,
   "dim_country": 1061588660,
@@ -33,6 +33,5 @@
   "stg_course": 963933383
  },
  "shared_with": "adhashmax@gmail.com (owner) and sheets-sync@skills-gap-pipeline.iam.gserviceaccount.com (editor)",
- "link_readable": false,
- "proved_by": "an unauthenticated request for the export URL is refused (401 or the sign-in page)"
+ "link_readable": false
 }
