@@ -102,7 +102,7 @@ def test_the_lists_agree_with_each_other():
 def test_every_name_is_a_real_table():
     cols = dictionary()
     unknown = [n for n in (*publish.PUBLISHED, *publish.NOT_PUBLISHED, *publish.HISTORY_PUBLISHED)
-               if n not in cols and n not in publish.DERIVED]
+               if n not in cols and n not in publish.DERIVED and n not in publish.HISTORY_ONLY]
     assert not unknown, f'names that are not tables: {unknown}'
 
 
@@ -241,11 +241,16 @@ def test_a_table_dropped_from_the_list_is_removed_by_the_next_build():
         publish.ROOT = old_root
 
 
-def test_the_committed_folder_matches_its_manifest():
-    out = ROOT / 'data' / 'published'
-    if not out.exists():
-        print('  (no data/published yet: the first run writes it)')
+def test_the_folder_this_run_builds_matches_its_manifest():
+    """The folder and its manifest are one product of one run, so the pair is checked together, built from this run's
+    exports and the history files this run wrote. Reading the committed data/published instead was circular: it is written
+    by the publish step, which only runs once these tests pass, so on 2026-12-08 every run from 11:53 on failed here on a
+    folder one code change behind, while the day's data was fine."""
+    out, problems = publish.built_now(root=ROOT)
+    if out is None:
+        print('  (no data/exports in this tree: no folder was built, so there is nothing to check)')
         return
+    assert not problems, problems
     assert publish.check(out, root=ROOT) == [], publish.check(out, root=ROOT)
 
 
