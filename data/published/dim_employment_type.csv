@@ -1,0 +1,9 @@
+employment_type_std,label,sort_order
+contract,Contract,3
+freelance,Freelance,6
+full_time,Full-time,1
+internship,Internship or student,5
+other,Other,7
+part_time,Part-time,2
+temporary,Temporary or fixed-term,4
+unknown,Not stated,8

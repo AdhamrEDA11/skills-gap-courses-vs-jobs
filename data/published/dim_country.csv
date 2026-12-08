@@ -1,0 +1,236 @@
+country_iso2,country,continent,un_region,un_subregion,region_group
+AD,Andorra,Europe,Europe,Southern Europe,Other / mixed
+AE,United Arab Emirates,Asia,Asia,Western Asia,Other / mixed
+AF,Afghanistan,Asia,Asia,Southern Asia,Other / mixed
+AG,Antigua and Barbuda,North America,Americas,Latin America and the Caribbean,Other / mixed
+AI,Anguilla,North America,Americas,Latin America and the Caribbean,Other / mixed
+AL,Albania,Europe,Europe,Southern Europe,Other / mixed
+AM,Armenia,Asia,Asia,Western Asia,Other / mixed
+AO,Angola,Africa,Africa,Sub-Saharan Africa,Other / mixed
+AQ,Antarctica,Antarctica,,,Other / mixed
+AR,Argentina,South America,Americas,Latin America and the Caribbean,Other / mixed
+AS,American Samoa,Oceania,Oceania,Polynesia,Other / mixed
+AT,Austria,Europe,Europe,Western Europe,Europe
+AU,Australia,Oceania,Oceania,Australia and New Zealand,Other / mixed
+AW,Aruba,North America,Americas,Latin America and the Caribbean,Other / mixed
+AX,Åland Islands,Europe,Europe,Northern Europe,Other / mixed
+AZ,Azerbaijan,Asia,Asia,Western Asia,Other / mixed
+BA,Bosnia and Herzegovina,Europe,Europe,Southern Europe,Other / mixed
+BB,Barbados,North America,Americas,Latin America and the Caribbean,Other / mixed
+BD,Bangladesh,Asia,Asia,Southern Asia,Other / mixed
+BE,Belgium,Europe,Europe,Western Europe,Europe
+BF,Burkina Faso,Africa,Africa,Sub-Saharan Africa,Other / mixed
+BG,Bulgaria,Europe,Europe,Eastern Europe,Europe
+BH,Bahrain,Asia,Asia,Western Asia,Other / mixed
+BI,Burundi,Africa,Africa,Sub-Saharan Africa,Other / mixed
+BJ,Benin,Africa,Africa,Sub-Saharan Africa,Other / mixed
+BM,Bermuda,North America,Americas,Northern America,Other / mixed
+BN,Brunei,Asia,Asia,South-eastern Asia,Other / mixed
+BO,Bolivia,South America,Americas,Latin America and the Caribbean,Other / mixed
+BQ,"Bonaire, Sint Eustatius and Saba",North America,Americas,Latin America and the Caribbean,Other / mixed
+BR,Brazil,South America,Americas,Latin America and the Caribbean,Other / mixed
+BS,Bahamas,North America,Americas,Latin America and the Caribbean,Other / mixed
+BT,Bhutan,Asia,Asia,Southern Asia,Other / mixed
+BW,Botswana,Africa,Africa,Sub-Saharan Africa,Other / mixed
+BY,Belarus,Europe,Europe,Eastern Europe,Other / mixed
+BZ,Belize,North America,Americas,Latin America and the Caribbean,Other / mixed
+CA,Canada,North America,Americas,Northern America,North America
+CD,Congo (Democratic Republic),Africa,Africa,Sub-Saharan Africa,Other / mixed
+CF,Central African Republic,Africa,Africa,Sub-Saharan Africa,Other / mixed
+CG,Congo,Africa,Africa,Sub-Saharan Africa,Other / mixed
+CH,Switzerland,Europe,Europe,Western Europe,Europe
+CI,Côte d'Ivoire,Africa,Africa,Sub-Saharan Africa,Other / mixed
+CK,Cook Islands,Oceania,Oceania,Polynesia,Other / mixed
+CL,Chile,South America,Americas,Latin America and the Caribbean,Other / mixed
+CM,Cameroon,Africa,Africa,Sub-Saharan Africa,Other / mixed
+CN,China,Asia,Asia,Eastern Asia,Other / mixed
+CO,Colombia,South America,Americas,Latin America and the Caribbean,Other / mixed
+CR,Costa Rica,North America,Americas,Latin America and the Caribbean,Other / mixed
+CU,Cuba,North America,Americas,Latin America and the Caribbean,Other / mixed
+CV,Cabo Verde,Africa,Africa,Sub-Saharan Africa,Other / mixed
+CW,Curaçao,North America,Americas,Latin America and the Caribbean,Other / mixed
+CY,Cyprus,Europe,Asia,Western Asia,Europe
+CZ,Czechia,Europe,Europe,Eastern Europe,Europe
+DE,Germany,Europe,Europe,Western Europe,Europe
+DJ,Djibouti,Africa,Africa,Sub-Saharan Africa,Other / mixed
+DK,Denmark,Europe,Europe,Northern Europe,Europe
+DM,Dominica,North America,Americas,Latin America and the Caribbean,Other / mixed
+DO,Dominican Republic,North America,Americas,Latin America and the Caribbean,Other / mixed
+DZ,Algeria,Africa,Africa,Northern Africa,Other / mixed
+EC,Ecuador,South America,Americas,Latin America and the Caribbean,Other / mixed
+EE,Estonia,Europe,Europe,Northern Europe,Europe
+EG,Egypt,Africa,Africa,Northern Africa,Other / mixed
+EH,Western Sahara,Africa,Africa,Northern Africa,Other / mixed
+ER,Eritrea,Africa,Africa,Sub-Saharan Africa,Other / mixed
+ES,Spain,Europe,Europe,Southern Europe,Europe
+ET,Ethiopia,Africa,Africa,Sub-Saharan Africa,Other / mixed
+FI,Finland,Europe,Europe,Northern Europe,Europe
+FJ,Fiji,Oceania,Oceania,Melanesia,Other / mixed
+FK,Falkland Islands,South America,Americas,Latin America and the Caribbean,Other / mixed
+FM,Micronesia,Oceania,Oceania,Micronesia,Other / mixed
+FO,Faroe Islands,Europe,Europe,Northern Europe,Other / mixed
+FR,France,Europe,Europe,Western Europe,Europe
+GA,Gabon,Africa,Africa,Sub-Saharan Africa,Other / mixed
+GB,United Kingdom,Europe,Europe,Northern Europe,Europe
+GD,Grenada,North America,Americas,Latin America and the Caribbean,Other / mixed
+GF,French Guiana,South America,Americas,Latin America and the Caribbean,Other / mixed
+GG,Guernsey,Europe,Europe,Northern Europe,Other / mixed
+GH,Ghana,Africa,Africa,Sub-Saharan Africa,Other / mixed
+GI,Gibraltar,Europe,Europe,Southern Europe,Other / mixed
+GL,Greenland,North America,Americas,Northern America,Other / mixed
+GM,Gambia,Africa,Africa,Sub-Saharan Africa,Other / mixed
+GN,Guinea,Africa,Africa,Sub-Saharan Africa,Other / mixed
+GP,Guadeloupe,North America,Americas,Latin America and the Caribbean,Other / mixed
+GQ,Equatorial Guinea,Africa,Africa,Sub-Saharan Africa,Other / mixed
+GR,Greece,Europe,Europe,Southern Europe,Europe
+GS,South Georgia and the South Sandwich Islands,Antarctica,Americas,Latin America and the Caribbean,Other / mixed
+GT,Guatemala,North America,Americas,Latin America and the Caribbean,Other / mixed
+GU,Guam,Oceania,Oceania,Micronesia,Other / mixed
+GW,Guinea-Bissau,Africa,Africa,Sub-Saharan Africa,Other / mixed
+GY,Guyana,South America,Americas,Latin America and the Caribbean,Other / mixed
+HK,Hong Kong,Asia,Asia,Eastern Asia,Other / mixed
+HN,Honduras,North America,Americas,Latin America and the Caribbean,Other / mixed
+HR,Croatia,Europe,Europe,Southern Europe,Europe
+HT,Haiti,North America,Americas,Latin America and the Caribbean,Other / mixed
+HU,Hungary,Europe,Europe,Eastern Europe,Europe
+ID,Indonesia,Asia,Asia,South-eastern Asia,Other / mixed
+IE,Ireland,Europe,Europe,Northern Europe,Europe
+IL,Israel,Asia,Asia,Western Asia,Other / mixed
+IM,Isle of Man,Europe,Europe,Northern Europe,Other / mixed
+IN,India,Asia,Asia,Southern Asia,Other / mixed
+IO,British Indian Ocean Territory,Asia,Africa,Sub-Saharan Africa,Other / mixed
+IQ,Iraq,Asia,Asia,Western Asia,Other / mixed
+IR,Iran,Asia,Asia,Southern Asia,Other / mixed
+IS,Iceland,Europe,Europe,Northern Europe,Europe
+IT,Italy,Europe,Europe,Southern Europe,Europe
+JE,Jersey,Europe,Europe,Northern Europe,Other / mixed
+JM,Jamaica,North America,Americas,Latin America and the Caribbean,Other / mixed
+JO,Jordan,Asia,Asia,Western Asia,Other / mixed
+JP,Japan,Asia,Asia,Eastern Asia,Other / mixed
+KE,Kenya,Africa,Africa,Sub-Saharan Africa,Other / mixed
+KG,Kyrgyzstan,Asia,Asia,Central Asia,Other / mixed
+KH,Cambodia,Asia,Asia,South-eastern Asia,Other / mixed
+KI,Kiribati,Oceania,Oceania,Micronesia,Other / mixed
+KM,Comoros,Africa,Africa,Sub-Saharan Africa,Other / mixed
+KN,Saint Kitts and Nevis,North America,Americas,Latin America and the Caribbean,Other / mixed
+KP,North Korea,Asia,Asia,Eastern Asia,Other / mixed
+KR,South Korea,Asia,Asia,Eastern Asia,Other / mixed
+KW,Kuwait,Asia,Asia,Western Asia,Other / mixed
+KY,Cayman Islands,North America,Americas,Latin America and the Caribbean,Other / mixed
+KZ,Kazakhstan,Asia,Asia,Central Asia,Other / mixed
+LA,Laos,Asia,Asia,South-eastern Asia,Other / mixed
+LB,Lebanon,Asia,Asia,Western Asia,Other / mixed
+LC,Saint Lucia,North America,Americas,Latin America and the Caribbean,Other / mixed
+LI,Liechtenstein,Europe,Europe,Western Europe,Other / mixed
+LK,Sri Lanka,Asia,Asia,Southern Asia,Other / mixed
+LR,Liberia,Africa,Africa,Sub-Saharan Africa,Other / mixed
+LS,Lesotho,Africa,Africa,Sub-Saharan Africa,Other / mixed
+LT,Lithuania,Europe,Europe,Northern Europe,Europe
+LU,Luxembourg,Europe,Europe,Western Europe,Europe
+LV,Latvia,Europe,Europe,Northern Europe,Europe
+LY,Libya,Africa,Africa,Northern Africa,Other / mixed
+MA,Morocco,Africa,Africa,Northern Africa,Other / mixed
+MC,Monaco,Europe,Europe,Western Europe,Other / mixed
+MD,Moldova,Europe,Europe,Eastern Europe,Other / mixed
+ME,Montenegro,Europe,Europe,Southern Europe,Other / mixed
+MG,Madagascar,Africa,Africa,Sub-Saharan Africa,Other / mixed
+MH,Marshall Islands,Oceania,Oceania,Micronesia,Other / mixed
+MK,North Macedonia,Europe,Europe,Southern Europe,Other / mixed
+ML,Mali,Africa,Africa,Sub-Saharan Africa,Other / mixed
+MM,Myanmar,Asia,Asia,South-eastern Asia,Other / mixed
+MN,Mongolia,Asia,Asia,Eastern Asia,Other / mixed
+MO,Macao,Asia,Asia,Eastern Asia,Other / mixed
+MQ,Martinique,North America,Americas,Latin America and the Caribbean,Other / mixed
+MR,Mauritania,Africa,Africa,Sub-Saharan Africa,Other / mixed
+MS,Montserrat,North America,Americas,Latin America and the Caribbean,Other / mixed
+MT,Malta,Europe,Europe,Southern Europe,Europe
+MU,Mauritius,Africa,Africa,Sub-Saharan Africa,Other / mixed
+MV,Maldives,Asia,Asia,Southern Asia,Other / mixed
+MW,Malawi,Africa,Africa,Sub-Saharan Africa,Other / mixed
+MX,Mexico,North America,Americas,Latin America and the Caribbean,North America
+MY,Malaysia,Asia,Asia,South-eastern Asia,Other / mixed
+MZ,Mozambique,Africa,Africa,Sub-Saharan Africa,Other / mixed
+NA,Namibia,Africa,Africa,Sub-Saharan Africa,Other / mixed
+NC,New Caledonia,Oceania,Oceania,Melanesia,Other / mixed
+NE,Niger,Africa,Africa,Sub-Saharan Africa,Other / mixed
+NG,Nigeria,Africa,Africa,Sub-Saharan Africa,Other / mixed
+NI,Nicaragua,North America,Americas,Latin America and the Caribbean,Other / mixed
+NL,Netherlands,Europe,Europe,Western Europe,Europe
+NO,Norway,Europe,Europe,Northern Europe,Europe
+NP,Nepal,Asia,Asia,Southern Asia,Other / mixed
+NR,Nauru,Oceania,Oceania,Micronesia,Other / mixed
+NU,Niue,Oceania,Oceania,Polynesia,Other / mixed
+NZ,New Zealand,Oceania,Oceania,Australia and New Zealand,Other / mixed
+OM,Oman,Asia,Asia,Western Asia,Other / mixed
+PA,Panama,North America,Americas,Latin America and the Caribbean,Other / mixed
+PE,Peru,South America,Americas,Latin America and the Caribbean,Other / mixed
+PF,French Polynesia,Oceania,Oceania,Polynesia,Other / mixed
+PG,Papua New Guinea,Oceania,Oceania,Melanesia,Other / mixed
+PH,Philippines,Asia,Asia,South-eastern Asia,Other / mixed
+PK,Pakistan,Asia,Asia,Southern Asia,Other / mixed
+PL,Poland,Europe,Europe,Eastern Europe,Europe
+PR,Puerto Rico,North America,Americas,Latin America and the Caribbean,Other / mixed
+PS,Palestine,Asia,Asia,Western Asia,Other / mixed
+PT,Portugal,Europe,Europe,Southern Europe,Europe
+PW,Palau,Oceania,Oceania,Micronesia,Other / mixed
+PY,Paraguay,South America,Americas,Latin America and the Caribbean,Other / mixed
+QA,Qatar,Asia,Asia,Western Asia,Other / mixed
+RE,Réunion,Africa,Africa,Sub-Saharan Africa,Other / mixed
+RO,Romania,Europe,Europe,Eastern Europe,Europe
+RS,Serbia,Europe,Europe,Southern Europe,Europe
+RU,Russia,Europe,Europe,Eastern Europe,Other / mixed
+RW,Rwanda,Africa,Africa,Sub-Saharan Africa,Other / mixed
+SA,Saudi Arabia,Asia,Asia,Western Asia,Other / mixed
+SB,Solomon Islands,Oceania,Oceania,Melanesia,Other / mixed
+SC,Seychelles,Africa,Africa,Sub-Saharan Africa,Other / mixed
+SD,Sudan,Africa,Africa,Northern Africa,Other / mixed
+SE,Sweden,Europe,Europe,Northern Europe,Europe
+SG,Singapore,Asia,Asia,South-eastern Asia,Other / mixed
+SI,Slovenia,Europe,Europe,Southern Europe,Europe
+SJ,Svalbard and Jan Mayen,Europe,Europe,Northern Europe,Other / mixed
+SK,Slovakia,Europe,Europe,Eastern Europe,Europe
+SL,Sierra Leone,Africa,Africa,Sub-Saharan Africa,Other / mixed
+SM,San Marino,Europe,Europe,Southern Europe,Other / mixed
+SN,Senegal,Africa,Africa,Sub-Saharan Africa,Other / mixed
+SO,Somalia,Africa,Africa,Sub-Saharan Africa,Other / mixed
+SR,Suriname,South America,Americas,Latin America and the Caribbean,Other / mixed
+SS,South Sudan,Africa,Africa,Sub-Saharan Africa,Other / mixed
+ST,Sao Tome and Principe,Africa,Africa,Sub-Saharan Africa,Other / mixed
+SV,El Salvador,North America,Americas,Latin America and the Caribbean,Other / mixed
+SX,Sint Maarten,North America,Americas,Latin America and the Caribbean,Other / mixed
+SY,Syria,Asia,Asia,Western Asia,Other / mixed
+SZ,Eswatini,Africa,Africa,Sub-Saharan Africa,Other / mixed
+TC,Turks and Caicos Islands,North America,Americas,Latin America and the Caribbean,Other / mixed
+TD,Chad,Africa,Africa,Sub-Saharan Africa,Other / mixed
+TG,Togo,Africa,Africa,Sub-Saharan Africa,Other / mixed
+TH,Thailand,Asia,Asia,South-eastern Asia,Other / mixed
+TJ,Tajikistan,Asia,Asia,Central Asia,Other / mixed
+TK,Tokelau,Oceania,Oceania,Polynesia,Other / mixed
+TL,Timor-Leste,Oceania,Asia,South-eastern Asia,Other / mixed
+TM,Turkmenistan,Asia,Asia,Central Asia,Other / mixed
+TN,Tunisia,Africa,Africa,Northern Africa,Other / mixed
+TO,Tonga,Oceania,Oceania,Polynesia,Other / mixed
+TR,Turkey,Asia,Asia,Western Asia,Other / mixed
+TT,Trinidad and Tobago,North America,Americas,Latin America and the Caribbean,Other / mixed
+TV,Tuvalu,Oceania,Oceania,Polynesia,Other / mixed
+TW,Taiwan,Asia,Asia,Eastern Asia,Other / mixed
+TZ,Tanzania,Africa,Africa,Sub-Saharan Africa,Other / mixed
+UA,Ukraine,Europe,Europe,Eastern Europe,Europe
+UG,Uganda,Africa,Africa,Sub-Saharan Africa,Other / mixed
+US,United States,North America,Americas,Northern America,North America
+UY,Uruguay,South America,Americas,Latin America and the Caribbean,Other / mixed
+UZ,Uzbekistan,Asia,Asia,Central Asia,Other / mixed
+VA,Vatican City,Europe,Europe,Southern Europe,Other / mixed
+VC,Saint Vincent and the Grenadines,North America,Americas,Latin America and the Caribbean,Other / mixed
+VE,Venezuela,South America,Americas,Latin America and the Caribbean,Other / mixed
+VG,British Virgin Islands,North America,Americas,Latin America and the Caribbean,Other / mixed
+VI,US Virgin Islands,North America,Americas,Latin America and the Caribbean,Other / mixed
+VN,Vietnam,Asia,Asia,South-eastern Asia,Other / mixed
+VU,Vanuatu,Oceania,Oceania,Melanesia,Other / mixed
+WF,Wallis and Futuna,Oceania,Oceania,Polynesia,Other / mixed
+WS,Samoa,Oceania,Oceania,Polynesia,Other / mixed
+XK,Kosovo,Europe,Europe,Southern Europe,Other / mixed
+YE,Yemen,Asia,Asia,Western Asia,Other / mixed
+ZA,South Africa,Africa,Africa,Sub-Saharan Africa,Other / mixed
+ZM,Zambia,Africa,Africa,Sub-Saharan Africa,Other / mixed
+ZW,Zimbabwe,Africa,Africa,Sub-Saharan Africa,Other / mixed
