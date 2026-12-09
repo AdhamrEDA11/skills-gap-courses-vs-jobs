@@ -1,0 +1,108 @@
+"""The four documents that describe the run must quote the run's figures (pipeline/doc_numbers.py).
+
+The check exists because nothing compared them: on 9 Dec 2026 the documents still carried the 4 December run's
+postings, courses and coverage while every generated figure was current. These tests prove the comparison bites, that
+--write makes a stale document current, and that a figure the check cannot find is a failure rather than a pass.
+"""
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'pipeline'))
+import doc_numbers as DN
+import run_manifest as RM
+
+# Every figure line the check knows, written with values no run would produce, in the sentence the check looks for.
+STALE = {
+    'docs/Dashboard-Page-Spec.md': [
+        '1. The sample is 1 current postings against 2 courses; 3 of the 4 tracked skills have 30 or more postings.',
+        'numbers from the 4 December 2026 run.',
+        '1. 1 of 2 postings (50.0%) are placed in one country; 1 (50.0%) are not, mostly a location naming several '
+        'countries (1), text no country could be read from (1) and region-only phrases (0).',
+        '1. 1 of 2 quality gates passed in the 4 December run.',
+        '2. 1 sources reported (all ok); 1 of 2 raw rows (50.0%) survived cleaning.',
+        '3. The history holds 1 run dates (1 January to 2 January), so the trend lines show a shape forming, not a trend.',
+    ],
+    'docs/Power-BI-Dashboard.md': [
+        'The figures below come from the 4 December run.',
+        '- 1 of 2 current postings (50.0%) resolve to exactly one country; 1 (50.0%) do not, and the page states that '
+        'share instead of hiding it. The largest reasons are a location naming several countries (1), text no country '
+        'could be read from (1) and a region phrase with no country (0).',
+    ],
+    'docs/Model-Slicers.md': [
+        'Per family it equals `mart_family_summary[jobs_all_sources]` in 15 of 15 families, 1 in total',
+        'All three sum to 1',
+        'Supply is market-wide by design (the same 2 courses in the denominator).',
+        'only `single_jobs` sums to postings (1 of 2). The listed mentions sum to 3, which is not a posting count.',
+    ],
+    'docs/Page1-Build-Steps.md': [
+        '    "Total Jobs",            [Total Jobs],            -- 1',
+        '    "Courses",               [Courses],               -- 2',
+        '    "Unassigned Share",      [Unassigned Share],      -- 0.5000',
+        '    "Skills Ranked",         [Skills Ranked],         -- 3',
+        '    "Uncovered Skills",      [Uncovered Skills],      -- 4',
+        '    "Over-Represented",      [Over-Represented Skills], -- 6',
+        '    "Placed Jobs",           [Placed Jobs],           -- 6',
+        '    "Several Countries",     [Several Countries Jobs], -- 7',
+        '    "Not Placeable",         [Not Placeable Jobs],    -- 8',
+        '    "Salary Stated",         [Salary Stated Jobs],    -- 9',
+        '    "Gates",                 [Gates Passed Text]      -- Quality gates passed (1/2)',
+    ],
+}
+EXPECTED = sum(len(v) for v in STALE.values())     # one problem per figure line: 6 + 2 + 4 + 11
+
+
+def fixture(tmp):
+    """A copy of the run's data files and page-1 numbers, with the four documents carrying the figures above."""
+    root = Path(tmp)
+    (root / 'docs').mkdir(parents=True, exist_ok=True)
+    (root / 'data' / 'history').mkdir(parents=True, exist_ok=True)
+    for name in ('skill_daily', 'mart_country_coverage', 'mart_country_reach', 'run_daily', 'gate_results'):
+        shutil.copy(ROOT / 'data' / 'history' / f'{name}.csv', root / 'data' / 'history' / f'{name}.csv')
+    shutil.copy(ROOT / 'docs' / 'Page1-Numbers.md', root / 'docs' / 'Page1-Numbers.md')
+    for doc, lines in STALE.items():
+        (root / doc).write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    return root
+
+
+root = fixture(tempfile.mkdtemp())
+manifest = RM.build(root)
+assert manifest['postings'] > 0 and manifest['courses'] > 0, manifest
+
+problems, changes = DN.check(root=root)
+assert len(problems) == EXPECTED, f'{len(problems)} problems, expected {EXPECTED}:\n' + '\n'.join(problems)
+assert not changes, 'a check must not rewrite anything'
+assert any('Dashboard-Page-Spec' in p and 'postings' in p for p in problems), problems
+assert any('Page1-Build-Steps' in p and 'Placed Jobs' in p for p in problems), problems
+
+problems, changes = DN.check(root=root, write=True)
+assert len(changes) == EXPECTED, f'{len(changes)} lines rewritten, expected {EXPECTED}'
+problems, _ = DN.check(root=root)
+assert problems == [], '\n'.join(problems)
+
+# the figures are the run's, and a second --write has nothing left to do
+text = (root / 'docs' / 'Dashboard-Page-Spec.md').read_text(encoding='utf-8')
+assert f"The sample is {manifest['postings']:,} current postings against {manifest['courses']:,} courses" in text, text
+assert not DN.check(root=root, write=True)[1], 'a document that is current must not be rewritten'
+
+# a sentence the check cannot find is a failure: it cannot vouch for a figure it cannot read
+(root / 'docs' / 'Model-Slicers.md').write_text('All three sum to the run\'s total.\n', encoding='utf-8')
+problems, _ = DN.check(root=root)
+assert any('cannot be found' in p for p in problems), problems
+
+# the manifest refuses to choose between two files that disagree
+root2 = fixture(tempfile.mkdtemp())
+page1 = root2 / 'docs' / 'Page1-Numbers.md'
+page1.write_text(page1.read_text(encoding='utf-8').replace('| KPI 1.1 | Current postings | 24,261 |',
+                                                          '| KPI 1.1 | Current postings | 24,000 |'), encoding='utf-8')
+try:
+    RM.build(root2)
+except SystemExit as exc:
+    assert 'postings' in str(exc), exc
+else:
+    raise AssertionError('a manifest built from two files that disagree must stop the run')
+
+print(f'ok: {EXPECTED} stale figures are reported, --write makes them current, a missing sentence fails, '
+      'and a manifest whose two sources disagree stops the run')

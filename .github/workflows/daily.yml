@@ -114,6 +114,12 @@ jobs:
           build python pipeline/build_master.py
           # before build_powerbi: this writes docs/Page1-Numbers.md, which build_powerbi turns into a PDF
           build python pipeline/build_page1_numbers.py
+          # The four documents that describe the run quote its totals in prose, typed by hand, so each run left them
+          # further behind: on 9 Dec 2026 they still said 21,626 postings and 8,007 courses while the run held 24,261
+          # and 8,024. run_manifest is the run's own figures in one place; doc_numbers rewrites those lines from it,
+          # printing every figure it changes, before build_powerbi draws the PDFs from them.
+          build python pipeline/run_manifest.py --write
+          build python pipeline/doc_numbers.py --write
           build python pipeline/build_load_docs.py
           build python pipeline/build_powerbi.py
           # Every picture is drawn from the contract, the model and this run's exports on every run, so none can be left
@@ -158,7 +164,10 @@ jobs:
           python pipeline/check_pdfs.py
           python pipeline/check_diagram.py
           python pipeline/check_assets.py
-          for t in test_check_pdfs test_check_diagram test_check_assets; do python tests/$t.py; done
+          # Nothing above reads the four hand-written documents. This does: a document that quotes a figure the run did
+          # not produce fails the run, instead of shipping.
+          python pipeline/doc_numbers.py
+          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers; do python tests/$t.py; done
       - name: Publish the aggregate and catalogue exports the public model reads
         # Two allowlists in pipeline/publish.py: which tables, and which columns of each. Posting-level tables never
         # reach data/published/, and a course column is published only when it is catalogue metadata or a number, so a
@@ -255,7 +264,10 @@ jobs:
         # and on 7 Dec 2026 still said "history to 2026-12-06, 5 run dates - repo main 907c0cb" while every history tab
         # already held 12-07. Built here from the numbers the mirror just proved, so the next sync cannot leave it stale.
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.sheet.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
-        run: python pipeline/sheet_title.py --live --sha "${GITHUB_SHA:0:7}"
+        # No --sha: the default is git rev-parse --short HEAD, which by now is the data commit this step follows. It
+        # used to pass ${GITHUB_SHA:0:7}, the commit the workflow was triggered by, which is that commit's parent, so
+        # on 9 Dec 2026 the title said "repo main ca1e0fb" while the data it mirrored was 3a01dc4.
+        run: python pipeline/sheet_title.py --live
       - name: Stamp the README with the run it describes
         # The README's run line names the run whose figures the repository carries, so a reader can tell current from
         # history without opening anything. It runs here, after the data commit and after publish, because the line

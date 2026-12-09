@@ -13,14 +13,16 @@ Google credential.
 Each field is read, never typed:
   history to <date>   the newest run date any history file holds
   <n> run dates       how many distinct run dates the history files hold together
-  repo main <sha>     the commit the workflow ran on, which the step passes as ${GITHUB_SHA:0:7}: the run date already
-                      names the data, so the SHA names the code that produced it. Without --sha, git rev-parse --short
-                      HEAD in the checkout
+  repo main <sha>     git rev-parse --short HEAD in the checkout: the data commit this step follows, which holds the
+                      rows the Sheet just mirrored. It used to be ${GITHUB_SHA:0:7}, the commit the workflow was
+                      triggered by, which is that commit's parent, so on 9 Dec 2026 the title said ca1e0fb while the
+                      data it carried was 3a01dc4
   data run <date>     the run date the sync just mirrored (sheet_sync.latest_run)
 
 A title that already says this is left alone, so a re-run writes nothing.
 """
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -96,6 +98,10 @@ def main(argv=None):
     a.add_argument('--run', default=None, help='the run date mirrored (default: the newest in the history)')
     o = a.parse_args(argv)
     sha = o.sha or short_sha()
+    trigger = (os.environ.get('GITHUB_SHA') or '')[:7]
+    if trigger and trigger != sha:
+        print(f'note: naming {sha}, the commit the checkout is on, not the triggering commit {trigger}: this run '
+              'committed after it started, and the Sheet mirrors that commit')
     run = o.run or S.latest_run()
     end, n = history_span()
     want = title_text(end, n, sha, run)
