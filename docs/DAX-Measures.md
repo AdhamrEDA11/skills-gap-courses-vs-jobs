@@ -18,11 +18,11 @@
 
 ## 1. What this file is
 
-One list of measures, written once and used three times: this document, the paste-ready `dashboard/measures.dax`, and the query in section 4. The list lives in `pipeline/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
+One list of measures, written once and used four times: this document, the paste-ready `dashboard/measures.dax`, the single-query `dashboard/Measures.dax` that defines every measure on the table `Measures` and returns one row per measure with its value, and the query in section 4. The list lives in `pipeline/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
 
 The main query holds the 168 measures that need only the 28 published tables; 22 more read job-level tables that are not in the published set and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
 
-There are 168 measures in the main query, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
+There are 168 measures in the main query, in 10 display folders that follow the seven pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
 
 No measure contains a literal figure except `[Gap Floor]`, the one stated parameter. Every other number comes from a column, from a threshold that the page states, or from another measure. That is what keeps the report honest when the pipeline reruns: nothing in the model is a number someone typed once.
 
@@ -187,13 +187,13 @@ A posting names several skills, so it sits in several skill rows. The skill tabl
 | `mart_skill_gap[jobs]` | 233,259 | 24,261 postings | one posting counts once for every skill it names (9.6 on average) |
 | `mart_family_skill_gap[jobs]` | 233,259 | 24,261 postings | same reason, inside each role family |
 | `mart_country_skill_gap[jobs]` | 202,320 | 21,410 placed postings | same reason, inside each country |
-| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,657 (market table) | 8,024 courses | one course teaches several skills; the table counts it once per skill (7,657 course and skill pairs) |
+| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,657 (market table) | 3,262 courses | one course teaches several skills; the table counts it once per skill (7,657 course and skill pairs) |
 | `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 4,391,241 | 24,261 | a constant repeated on every row (181 rows) |
 | `family_jobs`, `country_jobs` | repeated per skill | the family or country total | a constant repeated on every skill row of that family or country |
 | `mart_country_reach[listed_country_mentions]` | 24,363 | n/a | a posting that lists several countries is counted in each |
 | every `*_share`, `demand_share`, `supply_share`, `gap_index` | n/a | n/a | rates: neither the sum nor the average of rows is a rate of the whole |
 
-The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,024). `fact_course_skill` has 7,657 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,635, the courses that teach at least one tracked skill (`[Published Courses Teaching a Skill]`).
+The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 3,262). `fact_course_skill` has 7,657 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,635, the courses that teach at least one tracked skill (`[Published Courses Teaching a Skill]`).
 
 ### 3.3 Denominators are in the names
 
@@ -205,13 +205,13 @@ The courses total has one more trap: count `course_key` in `stg_course` (one row
 | `mart_family_summary[share_of_unfiltered_feed]`, `[Family Share of Feed]` | postings from unfiltered feeds | 19,946 |
 | `mart_family_summary[share_of_himalayas_feed]`, `[Family Share of Himalayas Feed]` | the Himalayas unfiltered feed | 1,256 |
 | `mart_family_skill_gap[demand_share]`, `[Family Demand Share]` | the family's postings | `[Total Jobs]` in that family |
-| `mart_skill_gap[supply_share]`, `[Supply Share]` | all courses | 8,024 |
+| `mart_skill_gap[supply_share]`, `[Supply Share]` | all courses | 3,262 |
 
 `jobs_all_sources` is the only family column that sums to the total (24,261). `jobs_unfiltered_feed` (19,946) is a subset, kept apart because the keyword sources would otherwise decide which family looks biggest. `[Total Jobs]` is the one canonical total; the other denominators are named and never mixed in one visual.
 
 ### 3.4 The gap index and its 0.005 floor
 
-`gap_index = demand_share / max(supply_share, 0.005)`. The floor, `[Gap Floor]`, is 0.5% of the catalogue (40 courses). It does two things: a skill with no course would divide by zero, and a skill with one or two courses would otherwise score an enormous index from a tiny supply. Below the floor, every skill is treated as if 40 courses taught it. On this run 140 of 181 skills sit under the floor (37 have no course at all), so their index is demand share times 200 and the ranking among them follows demand alone. The index is a ratio of shares, not a count of anything: it has no unit and cannot be added.
+`gap_index = demand_share / max(supply_share, 0.005)`. The floor, `[Gap Floor]`, is 0.5% of the catalogue (16 courses). It does two things: a skill with no course would divide by zero, and a skill with one or two courses would otherwise score an enormous index from a tiny supply. Below the floor, every skill is treated as if 16 courses taught it. On this run 140 of 181 skills sit under the floor (37 have no course at all), so their index is demand share times 200 and the ranking among them follows demand alone. The index is a ratio of shares, not a count of anything: it has no unit and cannot be added.
 
 Where the index is shown:
 
@@ -225,7 +225,7 @@ A family or country page never averages the skill-level index. The three tables 
 
 **The three indexes are not comparable with each other.** The market index divides market demand by market supply. A family or country index divides that family's or country's OWN demand share by the SAME market-wide supply share (courses are not family or country specific). So a family index of 3.0 and a market index of 3.0 do not mean the same thing; compare skills inside one view, never across views. The floor (0.5% of courses, 40 courses on this run) applies in all three. `[Gap Index Basis]` returns a text that says which one is in context.
 
-**Country coverage.** `mart_country_skill_gap` holds only the 36 countries with 30 or more placed postings. Other countries (Egypt has 24) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the 30 and `[Country Skill Coverage]` says whether the selected country is inside it.
+**Country coverage.** `mart_country_skill_gap` holds only the 36 countries with 30 or more placed postings. Other countries (Egypt has 0) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the 30 and `[Country Skill Coverage]` says whether the selected country is inside it.
 
 **Course supply and the catalog slicer.** The `courses` and `supply_share` columns in the skill marts count all catalogs and ignore the `dim_catalog` slicer, because a mart is a fixed snapshot. The measures (`[Skill Course Count]`, `[Supply Share]`, `[Courses In Skill Scope]`) respond to it. On a page with a catalog slicer use the measures and never the mart columns. The mart `gap_index` column is also all-catalog, so with a catalog selected use the `[Gap Index]` measure.
 

@@ -429,7 +429,8 @@ def table(x, y, w, h, headers, rows, title, note=None, widths=None, aligns=None,
     return ''.join(s)
 
 
-def dumbbell(x, y, w, h, rows, title, note=None, lab_w=210, fmt='{v:+.0f} pts'):
+def dumbbell(x, y, w, h, rows, title, note=None, lab_w=210, fmt='{v:+.0f} pts',
+             legend=('unfiltered feed', 'Himalayas feed')):
     s = [card(x, y, w, h, title, note)]
     top = y + (66 if note else 52)
     n = len(rows)
@@ -449,9 +450,9 @@ def dumbbell(x, y, w, h, rows, title, note=None, lab_w=210, fmt='{v:+.0f} pts'):
                    AMBER if abs(b - a) > 2 else FAINT, 'bold', 'end'))
     ly = y + h - 12
     s.append(circle(x + lab_w, ly - 3.5, 4.6, ACCENT, WHITE, 1.2))
-    s.append(t(x + lab_w + 10, ly, 'unfiltered feed', 9.5, MUTE))
-    s.append(circle(x + lab_w + 108, ly - 3.5, 4.6, AMBER, WHITE, 1.2))
-    s.append(t(x + lab_w + 118, ly, 'Himalayas feed', 9.5, MUTE))
+    s.append(t(x + lab_w + 10, ly, legend[0], 9.5, MUTE))
+    s.append(circle(x + lab_w + 16 + cw(9.5) * len(legend[0]), ly - 3.5, 4.6, AMBER, WHITE, 1.2))
+    s.append(t(x + lab_w + 26 + cw(9.5) * len(legend[0]), ly, legend[1], 9.5, MUTE))
     return ''.join(s)
 
 

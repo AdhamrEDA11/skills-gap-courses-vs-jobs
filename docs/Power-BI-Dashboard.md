@@ -1,6 +1,6 @@
 # Power BI dashboard
 
-> Eight pages, designed and specified: the question each page answers, the visual with the exact field in each well, the measure behind it, the filters, the layout, and the order to build it in.
+> Seven pages, designed and specified: the question each page answers, the visual with the exact field in each well, the measure behind it, the filters, the layout, and the order to build it in.
 
 <!-- toc -->
 **Contents**
@@ -15,10 +15,9 @@
 - [8. Page 4: Course supply](#8-page-4-course-supply)
 - [9. Page 5: Gap analysis](#9-page-5-gap-analysis)
 - [10. Page 6: Learning paths per family](#10-page-6-learning-paths-per-family)
-- [11. Page 7: Trends and pipeline health](#11-page-7-trends-and-pipeline-health)
-- [12. Page 8: Countries](#12-page-8-countries)
-- [13. Build order](#13-build-order)
-- [14. Checklist before you publish](#14-checklist-before-you-publish)
+- [11. Page 7: Trust and trends](#11-page-7-trust-and-trends)
+- [12. Build order](#12-build-order)
+- [13. Checklist before you publish](#13-checklist-before-you-publish)
 
 <!-- /toc -->
 
@@ -26,13 +25,13 @@
 
 The page images are design references, drawn from one run of the pipeline so the shapes, the ranking and the density are real. Every value on them is computed live by the report you build, so read the images for layout, order and intent, and never as fixed numbers. Where a page needs posting-level detail that is not published in the repository, the image borrows the same figures the public site shows for that run.
 
-Each page section has the same parts: the question the page answers, what the page says in words, a table with every visual and the field in each well, the filters and build notes, and a full-page design of the finished page at the end. The measures are named here and defined in [DAX-Measures.md](DAX-Measures.md): one query builds the whole library, and nothing in this document repeats the DAX.
+Each page section has the same parts: the question the page answers, what the page says in words, the six cards of the KPI row with the measure behind each, a table with all six panels and the field in each well, the three cells of the insight strip, the filters and build notes, and a full-page design of the finished page at the end. The measures are named here and defined in [DAX-Measures.md](DAX-Measures.md): `dashboard/Measures.dax` defines every one of them once, on the table `Measures`, and returns one row per measure with its value, so nothing in this document repeats the DAX.
 
 Power BI Desktop was not available while this was written, so none of it has been executed in the product. The DAX is written against the column names the exports carry and checked with equivalent SQL against the warehouse. Expect to fix small things on the first pass, mostly field names and sort orders.
 
 ## 2. The design system
 
-The report is a working document before it is a pretty one, but it should still look like one product. These are the decisions that make the eight pages feel like eight pages of the same report.
+The report is a working document before it is a pretty one, but it should still look like one product. These are the decisions that make the seven pages feel like seven pages of the same report.
 
 ### 2.1 Palette
 
@@ -48,7 +47,7 @@ The report is a working document before it is a pretty one, but it should still 
 | Line | `#d7e1ee` | Card borders and gridlines |
 | Soft | `#f3f7fc` | Table zebra, chart tracks |
 
-One colour means one thing on all eight pages: blue is always the posting side or the primary series, teal always the course side or a pass, amber always the second feed or a caution, red always a gap. A reader who learns the palette on page 1 reads the other seven faster.
+One colour means one thing on all seven pages: blue is always the posting side or the primary series, teal always the course side or a pass, amber always the second feed or a caution, red always a gap. A reader who learns the palette on page 1 reads the other six faster.
 
 ### 2.2 Type
 
@@ -68,7 +67,7 @@ Use one family throughout, DejaVu Sans or Segoe UI. Never bold a whole table cel
 
 Every page carries the same five bands, top to bottom:
 
-1. **Header band**, navy, full width: the project name in small caps, the page title, one line saying what the page answers, and the eight page tabs with the current one filled. The tab strip is also the navigation: each tab is a button with a bookmark action.
+1. **Header band**, navy, full width: the project name in small caps, the page title, one line saying what the page answers, and the seven page tabs with the current one filled. The tab strip is also the navigation: each tab is a button with a bookmark action.
 2. **Slicer strip**, white, under the header: the shared slicers, then a reset-filters button on the right.
 3. **The grid**: a row of KPI cards, then the argument visual and its supporting visual, then the detail strip. Never more than three bands of content.
 4. **Insight band**, navy, full width: one sentence that says what the page means, written as a claim, not a label. This is the part a reader remembers.
@@ -216,7 +215,7 @@ The page sections say which visuals need the job tables. When you are building w
 
 ### 4.1 The five shared slicers
 
-Put them on a hidden sync page, then use Sync slicers to show them on all eight pages. Each one is a dropdown, not a list, so the strip stays one line high.
+Put them on a hidden sync page, then use Sync slicers to show them on all seven pages. Each one is a dropdown, not a list, so the strip stays one line high.
 
 | Slicer | Field | Default | Note |
 |---|---|---|---|
@@ -258,7 +257,7 @@ Build one report-page tooltip, a card-sized canvas with the count behind every r
 ### 4.5 Bookmarks and navigation
 
 - A **reset filters** button on the slicer strip: bookmark with all slicers cleared, action = bookmark.
-- The **eight tabs** in the header: one button each, action = page navigation. Set the selected state by hand with two shapes per tab, because Power BI will not style the active tab for you.
+- The **seven tabs** in the header: one button each, action = page navigation. Set the selected state by hand with two shapes per tab, because Power BI will not style the active tab for you.
 - A **show the data** bookmark on page 4 that swaps the charts for the course table, so the page answers "which course exactly" without a second page.
 
 ### 4.6 Conditional formatting
@@ -279,386 +278,375 @@ How big are the two sides of the comparison, and what are the limits of the samp
 
 ### What the page says
 
-- The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in.
-- The two sides are not collected the same way: postings come from job boards with their own geographies, courses come from open catalogues with their own subjects.
+- The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in: 24,261 postings against 8,024 courses.
+- The two sides are not collected the same way: postings come from eight boards with their own geographies, courses come from eight catalogues with their own subjects.
 - The limits are on the page, not in a footnote: a reader who quotes a number can see what it does and does not cover.
 
-### Visuals
+### KPI row, six cards
 
-| # | Visual | Type | Axis or category | Values | Note |
+| # | Card | Measure | Tag | Note under the value |
+|---|---|---|---|---|
+| 1 | Postings | `[Total Jobs]` | `current` | after dedup; feed `[Feed Jobs]` |
+| 2 | Course catalogue | `[Courses]` | `[Free Share]` | 8 providers, four open catalogues |
+| 3 | Skills tracked | `[Skills Tracked]` | `[Soft Skills]` soft | `[Skills Ranked]` asked for 30+ times |
+| 4 | Role families | `[Role Families]` | `ranked` | `[Role Families Ranked]` hold 30+ postings |
+| 5 | Countries placed | `[Countries Placed]` | `[Placed Jobs]` | `[Placed Share]` of postings placed |
+| 6 | Skills no course teaches | `[Uncovered Skills]` | `gap`, red | asked for 30+ times |
+
+### Visuals, six panels
+
+| # | Panel | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
-| 1 | Postings in the sample | Card | | `[Total Jobs]` | Tag: deduplicated. Note: unfiltered feed count |
-| 2 | Course catalogue | Card | | `[Courses]` | Tag: free share, from `[Free Share]` |
-| 3 | Skills tracked | Card | | `[Skills Tracked]` | Note: `[Skills Ranked]`, the skills worth ranking |
-| 4 | Role families | Card | | `[Role Families]` | Tag: `[Role Families Ranked]` |
-| 5 | Skills no course teaches | Card | | `[Uncovered Skills]` | Red: this is the report's headline gap |
-| 6 | Postings by source | Clustered bar | `dim_source[source_name]` | `[Total Jobs]` | Data labels on, share in the tooltip, sorted descending |
-| 7 | Course catalogue by provider | Clustered bar | `stg_course[provider]` | `[Courses]` | Top 4 by value, the tail folded into the tooltip |
-| 8 | Where each source posts | 100% stacked bar | `dim_source[source_name]` | `[Total Jobs]` | Legend `stg_job[region_group]`; the bar is the board's own geography |
-| 9 | Read this page with its limits | Text box | | | Five limits, each one a measured fact from another page |
-| 10 | Source credit | Text box or table | `dim_source[source_name]` | `dim_source[source_url]` | Sits in the footer on every page |
+| 1 | Postings by source | Bar | `dim_source[source_name]` | `[Total Jobs]` | share of the total on the right; the tail is folded |
+| 2 | Course catalogue by provider | Bar | `stg_course[provider]` | `[Courses]` | the eight catalogues, none folded |
+| 3 | Where each source posts | 100% stacked bar | `dim_source[source_name]` | `[Total Jobs]` | legend `dim_source_region[region_group]`; job boards only |
+| 4 | Postings by country | Bar | `dim_country[country]` | `[Placed Jobs]` | share of the placed total, not of the sample |
+| 5 | Level, as each source states it | Column | `mart_course_level[level]` | `[Courses]` | the source's own word; 783 state none |
+| 6 | Read this page with its limits | Text | | | five limits, each a measured fact from another page |
+
+### Insight strip
+
+| Cell | Headline | Line |
+|---|---|---|
+| What this page says | 24,261 postings meet 8,024 courses | two samples of different worlds, and the catalogue is the smaller one |
+| What you do with it | Read every later page as a ratio, not a count | a share of 24,261 is a different claim from a share of 8,024 |
+| What it is worth | 97% of the catalogue is free | so a recommendation from this report costs a learner time, not money |
 
 ### Filters
 
-| Filter | Field | Value | Scope |
-|---|---|---|---|
-| Current postings | `stg_job[is_active]` | 1 | Page |
-| No duplicates | `stg_job[is_duplicate]` | 0 | Page |
-| Free items | `stg_course[is_free]` | 1 | Visuals 2 and 7 only |
+The five shared slicers sit on the strip above the cards and are synced to all seven pages: `dim_source[source_name]`, `dim_role_family[role_family]`, `dim_skill[family]`, `Date[Date]`, and the soft-skill switch on `dim_skill[is_soft_skill]`. Page-level: none. The source footer repeats the eight source names and their links.
 
 ### Build notes
 
-KPI row is five cards of equal width across the full canvas; the tag is a small text box or a card with the title hidden, sitting on the card shape. Visuals 6 and 7 share the second band, 6 slightly wider because its labels are longer. Visual 8 and the limits box share the third band. The limits box is a text box, not a card with a title, so it reads as a note rather than a visual.
+Six cards of equal width across the canvas, then a 3 x 2 grid of panels, then the three-cell strip, then the footer. Every card carries a title, one line of note, and its visual; the note is where the definition lives, so no card needs a legend. Panels 1, 2 and 4 are sorted descending and their bars start at zero. Without the job tables, panels 1, 3, 4 and 5 fall back to the catalogue side only, which is why the page keeps the catalogue panels first.
 
-Without the job tables, visuals 1, 6 and 8 are blank. Keep 1 and 6 and put the catalogue side alone on the page until you run the pipeline locally.
-
-<div class="pg"><img src="assets/powerbi/p1.svg" alt="Page 1 design: five KPI cards, postings by source, catalogue by provider, where each source posts, and the limits of the sample"></div>
+<div class="pg"><img src="assets/powerbi/p1.svg" alt="Page 1 design: six cards, postings by source, the catalogue by provider, where each source posts, postings by country, level as stated, and the limits of the sample"></div>
 
 ## 6. Page 2: Role families
 
 ### The question
 
-Which role families hire the most, and how far does one job board's own bias move that ranking? Hiring volume is read only from the unfiltered feed, because a family-targeted query returns whatever the query asked for.
+Who hires most, and how far does one job board move the ranking? The page exists to stop a reader quoting a family share as if every board agreed with it.
 
 ### What the page says
 
-- The ranking is stable at the top and thin at the bottom, and the family that fits nowhere is large enough to name rather than hide.
-- The same family can move by several points between two boards, so any single-board claim about a family is a claim about that board.
-- Every board leans somewhere, and the mix inside each source is the evidence.
+- Two families hold 35.7% of the sample: software development 18.4% and sales and business development 17.3%.
+- The ranking is partly a board effect: hardware and research is 9.9% of the sample and 3.1% of one board, a seven point swing.
+- 9.7% of postings fit no family, and the page shows them rather than hiding them, because a hidden bucket inflates every other share.
 
-### Visuals
+### KPI row, six cards
 
-| # | Visual | Type | Axis or category | Values | Note |
+| # | Card | Measure | Tag | Note under the value |
+|---|---|---|---|---|
+| 1 | Largest family | `[Family Share of Feed]` | `[Largest Family]` | the family with the most postings |
+| 2 | Second family | `[Family Share of Feed]` for the runner-up | the family name | |
+| 3 | Hardware & research | `[Family Share of Feed]` | `pts` | against its share of one board |
+| 4 | Unclassified | `[Unassigned Share]` | `shown, never hidden` | |
+| 5 | Families with 30+ | `[Role Families Ranked]` | `ranked` | of `[Role Families]` in the sample |
+| 6 | USD pay stated | `[Salary Coverage %]` | `[Salary Stated Jobs]` | postings that can speak about pay |
+
+### Visuals, six panels
+
+| # | Panel | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
-| 1 | Postings per role family | Clustered bar | `mart_family_summary[role_family]` | `[Family Jobs]` | All fifteen, sorted descending, unclassified shown not hidden |
-| 2 | One board, two pictures | Dumbbell | `mart_family_summary[role_family]` | `[Family Share of Feed]` and `[Family Share of Himalayas Feed]` | Two points per family on one axis, gap in points at the end |
-| 3 | Family mix inside each source | 100% stacked bar | `dim_source[source_name]` | `[Total Jobs]` | Legend `stg_job[role_family]`, top six families plus the rest |
-| 4 | Top skills of the selected family | Table | `mart_family_skill_gap[skill]` | `jobs`, `demand_share` | Filtered by the family slicer, sorted by demand |
-| 5 | Family share table | Table | `role_family`, `jobs_unfiltered_feed`, `share_of_unfiltered_feed`, `share_of_himalayas_feed` | | Optional: the numbers behind visual 2, for a reader who wants them |
+| 1 | Postings per family | Bar | `mart_family_summary[role_family]` | `[Family Feed Jobs]` | every posting, one family each; the tail is folded |
+| 2 | One board against the whole sample | Dumbbell | `dim_role_family[role_family]` | `[Family Share of Feed]` vs `[Family Share of Himalayas Feed]` | delta in points at the right; both series in the legend |
+| 3 | Family share inside each board | Heatmap | five largest families by `dim_source[source_name]` | `[Source Family Share]` | each cell is a share of that board, so rows add to 100 |
+| 4 | What the largest family asks for | Table | `dim_skill[skill]` | `[Family Skill Jobs]`, `[Family Demand Share]`, `[Skill Course Count]` | the skills it names most often |
+| 5 | Families that state pay | Bar | `mart_family_summary[role_family]` | `[Salary Coverage %]` | share of the family's postings with a USD figure |
+| 6 | Where the unclassified postings come from | Bar | `dim_source[source_name]` | `[Family Feed Jobs]` for `Other / unclassified` | by board, so the bucket is attributable |
 
-The dumbbell is not a native Power BI visual. Build it as a line chart with two series and the line turned off, or as a scatter with two points per family and a custom visual from AppSource. If neither fits, a clustered bar with two series does the same job with less elegance.
+### Insight strip
+
+| Cell | Headline | Line |
+|---|---|---|
+| What this page says | Two families hold 35.7% of the sample | sales and software lead, and one board reorders the rest |
+| What you do with it | Never quote a family share without its board | hardware is 9.9% of the sample and 3.1% of one board |
+| What it is worth | 9.7% fits no family | a classifier that hid them would overstate every other family |
 
 ### Filters
 
-| Filter | Field | Value | Scope |
-|---|---|---|---|
-| Unfiltered feed | `stg_job[in_unfiltered_feed]` | 1 | Visuals 1 and 3 |
-| Current postings | `stg_job[is_active]` | 1 | Page |
-| No duplicates | `stg_job[is_duplicate]` | 0 | Page |
+Same five shared slicers. `dim_role_family[role_family]` is the one a reader touches here: selecting a family turns panels 1, 2 and 5 into that family's row and leaves the heatmap as the comparison.
 
 ### Build notes
 
-The family bars take the left two thirds of the second band and the dumbbell the right third. Fifteen rows need a small font and a row height you set by hand: if the labels collide, drop to the top ten families and keep the rest in the tooltip. The mix strip and the top-skills table share the third band.
+Panel 2 is the page's argument, so it gets the widest card and a legend rather than a note-only key. The heatmap's denominator is each board, not the sample, and the note says so; a reader who reads a column instead of a row gets a different question, which is why the column headers are rotated and the row labels are full board names. Panel 6 exists to make the unclassified bucket traceable: without it the 9.7% card is a number a reader has to trust.
 
-`Family Feed Jobs` reads `jobs_unfiltered_feed`, not `jobs_all_sources`: the two differ by design, and the KPI on page 1 uses the whole sample. Say so in the card note, because a reader will compare the two pages.
-
-<div class="pg"><img src="assets/powerbi/p2.svg" alt="Page 2 design: postings per role family, the same families on two feeds, family mix inside each source, and the top skills of one family"></div>
+<div class="pg"><img src="assets/powerbi/p2.svg" alt="Page 2 design: six cards, postings per family, one board against the sample, family share inside each board, the largest family's skills, families that state pay, and where the unclassified postings come from"></div>
 
 ## 7. Page 3: Skill demand and pay
 
 ### The question
 
-Which skills do postings ask for most, inside which families, and what is paid where pay is stated? Pay is shown only where a posting states it, in USD only, with the count beside it.
+What do postings actually ask for, how much of it is taught, and where can pay be seen at all? This is the page a reader uses to pick a skill, so every share on it carries its count.
 
 ### What the page says
 
-- Demand concentrates in a handful of skills that every family asks for, and those are the skills the catalogue covers least well.
-- The families differ in what they ask for far more than they differ in how much they ask: the heatmap is the shape of each family's work.
-- Pay is stated by a minority of postings and rises with seniority, not with how often a skill is asked for.
+- Collaboration is named by 63.6% of postings, and the five most asked skills are all soft: 22.3% of every skill mention is a soft skill.
+- The catalogue is built for the technical half: Recruiting is the most asked hard skill at 19.2% and has 3 courses behind it.
+- Pay is visible on 7.9% of postings, in the posting's own currency, so the pay panels describe a sample of a sample and say so.
 
-### Visuals
+### KPI row, six cards
 
-| # | Visual | Type | Axis or category | Values | Note |
+| # | Card | Measure | Tag | Note under the value |
+|---|---|---|---|---|
+| 1 | Top skill named | `[Demand Share]` for `[Top Skill]` | the skill name | |
+| 2 | Soft skills | `[Soft Skill Share]` | `[Soft Skill Mentions]` | of every skill mention |
+| 3 | Skills ranked | `[Skills Ranked]` | `ranked` | of `[Skills Tracked]`, 30+ postings |
+| 4 | Hard skill leader | `[Demand Share]` of the top hard skill | the skill name | |
+| 5 | USD pay stated | `[Salary Coverage %]` | `[Salary Stated Jobs]` | of postings, in their own currency |
+| 6 | Taught by nothing | `[Uncovered Skills]` | `gap` | skills with 30+ postings |
+
+### Visuals, six panels
+
+| # | Panel | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
-| 1 | Most asked hard skill | Card | | `[Top Skill]` | Soft skills off, so the answer is a technical skill |
-| 2 | Soft skills, share of mentions | Card | | `[Soft Skill Share]` | The page hides them; the card says why it matters |
-| 3 | Skills worth ranking | Card | | `[Skills Ranked]` | The threshold behind every ranked visual |
-| 4 | Postings stating USD pay | Card | | `[Salary Coverage %]` | Note: `[Salary Stated Jobs]` |
-| 5 | Senior pay against entry | Card | | `[Senior to Entry]` | One number for the pay ladder |
-| 6 | Demand against supply, top hard skills | Bullet | `dim_skill[skill]` | `[Demand Share]`, `[Supply Share]` | Bar is demand, dot is supply, sorted by demand |
-| 7 | Where each family asks for what | Matrix | Rows `mart_family_skill_gap[role_family]`, columns `dim_skill[family]` | `[Family Demand Share]` | Conditional formatting, no scale below one percent |
-| 8 | Stated pay by role family | Range bar | `mart_family_summary[role_family]` | `[Salary Mid USD]` | Median with the middle fifty percent behind it |
-| 9 | Pay by seniority | Column | `stg_job[seniority]` | `[Salary Mid USD]` | Entry to executive, ordered by the pay ladder not the alphabet |
+| 1 | Demand against supply, top hard skills | Bullet | `dim_skill[skill]` | `[Demand Share]` vs `[Supply Share]` | the bar is share of postings, the ring is share of course links; both in the legend |
+| 2 | Family by skill family | Heatmap | `dim_role_family[role_family]` x `dim_skill[family]` | `[Family Skill Lift]` | each cell is a per cent of that family's own mentions |
+| 3 | The twelve most asked skills | Table | `dim_skill[skill]` | `[Skill Job Count]`, `[Demand Share]`, `[Skill Course Count]` | the skill, its family, its postings and its courses |
+| 4 | Soft skills, and what teaches them | Bar | `dim_skill[skill]` where soft | `[Skill Job Count]` | course links in the right column, so the gap is visible |
+| 5 | Where pay is stated at all | Bar | `mart_family_summary[role_family]` | `[Salary Coverage %]` | share of the family's postings with a USD figure |
+| 6 | What the pay numbers cannot say | Text | | | four limits: bands, currencies, no averaging across families, seniority is the board's word |
+
+### Insight strip
+
+| Cell | Headline | Line |
+|---|---|---|
+| What this page says | Collaboration is named by 63.6% of postings | and the five biggest skills are all soft, which the catalogue barely teaches |
+| What you do with it | Teach the soft skills as a module, not a course | no free catalogue here sells communication, so a path has to build it |
+| What it is worth | 22.3% of all demand | a learner who ignores soft skills ignores a fifth of what is asked |
 
 ### Filters
 
-| Filter | Field | Value | Scope |
-|---|---|---|---|
-| Soft skills | `dim_skill[is_soft_skill]` | 0 | Page; the reader can clear it from the slicer |
-| Rankable | `mart_skill_gap[jobs]` | 30 or more | Visuals 6 and 7 |
-| USD only | `stg_job[currency]` | USD | Visuals 4, 8 and 9 |
-| Suppression | `[Salary Sample USD]` | 10 or more | Visuals 8 and 9; blank below it, never zero |
+Same five shared slicers. Soft skills are on by default on this page and the switch turns them off; `dim_skill[family]` narrows panels 1, 3 and 4 together, which is the intended reading order.
 
 ### Build notes
 
-The bullet chart is a bar chart with a second series set to a marker: in Power BI, add the supply measure to the line series of a line-and-clustered-column chart, or use a custom bullet visual. If you build it as a plain bar chart, the point is lost, so do not skip the marker.
+Panel 1 is a bullet, not a scatter: the reader's question is per skill, so the skills are the rows and the two shares are read across one line. Panel 2 uses the family's own mentions as the denominator, so the rows are not comparable to the market share cards and the note says so. Panels 5 and 6 always travel together: a pay share without its limits is the easiest number on the page to misquote.
 
-The matrix needs a fixed sort on both axes, or it will reorder itself when a filter changes: sort families by postings and skill families by the dictionary order, both by a sort column you add in Power Query.
-
-`Avg Min Salary USD` returns blank below ten postings, on purpose. The table and the cards carry the count so a blank reads as "too few rows", not as "no pay".
-
-<div class="pg"><img src="assets/powerbi/p3.svg" alt="Page 3 design: demand against supply for the top hard skills, a family by skill family heatmap, stated pay by family, and pay by seniority"></div>
+<div class="pg"><img src="assets/powerbi/p3.svg" alt="Page 3 design: six cards, demand against supply for hard skills, family by skill family, the twelve most asked skills, soft skills and their courses, where pay is stated, and what the pay numbers cannot say"></div>
 
 ## 8. Page 4: Course supply
 
 ### The question
 
-What do the free catalogues actually teach, by provider, by skill family, by level and by length, and what do they miss? Every course row keeps its URL, so a reader can open the course.
+What do the free catalogues actually teach, how long is it, and what do they leave out? This page is the supply side on its own terms, before any comparison.
 
 ### What the page says
 
-- The catalogue is deep in a few technical families and thin everywhere else, and it is built of short modules rather than courses.
-- A large part of it names none of the tracked skills: the catalogue is bigger than the part that is comparable to the market.
-- The missing families are partly a source problem, not only a market one, and the page says which sources refused access.
+- The catalogue is free (97%, 239 paid items kept) and mostly short: the median Microsoft module is 0.75 hours, and MIT states no length for any of its 2,592 items.
+- 56.2% of items state a length, and the length panel counts the 3,516 that do not, so no reader adds a share to a total it does not belong to.
+- The catalogue is deep in cloud, analysis and support, and absent where sales and HR demand sits: Recruiting is asked for in 4,663 postings and has no course.
 
-### Visuals
+### KPI row, six cards
 
-| # | Visual | Type | Axis or category | Values | Note |
+| # | Card | Measure | Tag | Note under the value |
+|---|---|---|---|---|
+| 1 | Catalogue items | `[Courses]` | `total` | 8 providers, four open catalogues |
+| 2 | Free | `[Free Share]` | `free` | `[Courses]` minus `[Free Courses]` are paid and kept |
+| 3 | Length stated | `[Hours Known %]` | `[Courses With Hours]` | items state one |
+| 4 | With a certificate | `[Certificate Share]` | `MIT only` | `563` certificates of completion |
+| 5 | Course-skill links | `[Course-Skill Links]` | `links` | one row per course and skill |
+| 6 | Skill families | `[Skill Families]` | `ranked` | the dictionary's groupings |
+
+### Visuals, six panels
+
+| # | Panel | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
-| 1 | Catalogue items | Card | | `[Courses]` | |
-| 2 | Free | Card | | `[Free Share]` | Note: paid items kept and flagged, not dropped |
-| 3 | Median length | Card | | `[Median Hours]` | Note: `[Hours Known %]`, how much states a length |
-| 4 | Teaching a tracked skill | Card | | `[Courses Teaching a Skill]` | The comparable part of the catalogue |
-| 5 | With a certificate | Card | | `[Certificate Share]` | Credential versus open material |
-| 6 | Course-skill links by skill family | Clustered bar | `dim_skill[family]` | `[Course-Skill Links]` | A course counts once per skill it teaches |
-| 7 | Level, as the source states it | Column | `stg_course[level]` | `[Courses]` | Keep the source's own words, including "not stated" |
-| 8 | Length, where stated | Column | A length band column on `stg_course` | `[Courses]` | Four bands; blanks excluded, never zero |
-| 9 | Skills the catalogue does not teach | Table | `mart_skill_gap[skill]`, `family`, `jobs`, `courses` | | `courses` is zero and `jobs` is at least thirty |
-| 10 | What this page cannot see | Text box | | | The blocked sources, by name |
-| 11 | Course links | Table | `title`, `provider`, `level`, `duration_hours`, `source_url` | | The drill target behind visual 9 |
+| 1 | Course-skill links by skill family | Bar | `dim_skill[family]` | `[Course Skill Matches]` | a course counts once for each skill it teaches; the tail is folded |
+| 2 | Level, as each source states it | Column | `mart_course_level[level]` | `[Courses]` | the source's own word; 783 state none |
+| 3 | Length, as each item states it | Column | `mart_course_hours[hours_bucket]` | `[Courses]` | 3,516 items state no length; the bars count every item once |
+| 4 | The eight catalogues | Table | `stg_course[provider]` | items, free, median length, updated in the last year | median is blank where the catalogue states no length |
+| 5 | Skills the catalogue does not teach | Table | `dim_skill[skill]` | `[Skill Job Count]` | asked for 30+ times, taught by nothing collected |
+| 6 | What this page cannot see | Text | | | five limits: MIT-only metadata, no course bodies, no per-course rows for Microsoft, blank length, a link is a word match |
+
+### Insight strip
+
+| Cell | Headline | Line |
+|---|---|---|
+| What this page says | 97% free, and mostly short | the median Microsoft module is 0.75 h, and MIT states no length at all |
+| What you do with it | Build a path from modules, not from courses | the free catalogue is a library of parts, not of programmes |
+| What it is worth | 56.2% of items state a length | any "hours to learn" figure would be invented for the other 44% |
 
 ### Filters
 
-| Filter | Field | Value | Scope |
-|---|---|---|---|
-| Free items | `stg_course[is_free]` | 1 | Visuals 1, 2 and 7 |
-| Has a length | `stg_course[duration_hours]` | Not blank | Visual 8 |
-| Rankable | `mart_skill_gap[jobs]` | 30 or more | Visual 9 |
+Same five shared slicers; `dim_source[source_name]` is the useful one here, because the eight catalogues behave differently and panel 4 shows which. The catalogue side ignores the role family and country slicers, and the model returns blank rather than a wrong number when they are set.
 
 ### Build notes
 
-The length band is a calculated column, not a measure, because it is a category:
+Panel 3 is deliberately a full distribution: the buckets and the not-stated bar share one axis, so a reader can see that the stated-length sample is a bit over half. Panel 4's median column is blank, never zero, wherever the catalogue states no length; a zero would read as an instant course. Panel 5 is the page's link to page 5: the same table is the uncovered list there, sorted by postings.
 
-```dax
-Length Band =
-SWITCH(
-    TRUE(),
-    ISBLANK(stg_course[duration_hours]), "not stated",
-    stg_course[duration_hours] < 2, "under 2 h",
-    stg_course[duration_hours] < 10, "2 to 10 h",
-    stg_course[duration_hours] < 40, "10 to 40 h",
-    "40 h or more"
-)
-```
-
-Set the sort order on that column with a small sort table, or the bands will sort alphabetically.
-
-<div class="pg"><img src="assets/powerbi/p4.svg" alt="Page 4 design: course-skill links by skill family, level, length, the skills nothing teaches, and what the page cannot see"></div>
+<div class="pg"><img src="assets/powerbi/p4.svg" alt="Page 4 design: six cards, course-skill links by family, level as stated, length as stated, the eight catalogues, the skills with no course, and what the page cannot see"></div>
 
 ## 9. Page 5: Gap analysis
 
 ### The question
 
-Which skills are under-served by free courses, and which are oversupplied? A skill needs enough postings before it is ranked, so the scatter is not dominated by skills that appear twice.
+Where does demand outrun supply, and how big is the gap when it is measured rather than described? The page is the report's decision surface, so every index on it is a ratio with its two shares shown.
 
 ### What the page says
 
-- The gap is not where a technical reader expects it: it sits in the commercial and operational skills that every family asks for and the open catalogues barely teach.
-- Almost nothing is oversupplied, which says the catalogue is not chasing the market, it simply ignores parts of it.
-- The gap repeats inside families, not only across the whole sample, so it is not an artefact of the mix.
+- 34 skills are asked for 30+ times and taught by nothing collected; the largest is Recruiting at 4,663 postings.
+- The sharpest measured gap is a soft skill: Communication sits at 60.4, because it is named in 30.9% of postings and 2.1% of course links.
+- 34.2% of the 2,338 family-skill pairs are thin, so the catalogue is broad and shallow exactly where the demand is deep.
 
-### Visuals
+### KPI row, six cards
 
-| # | Visual | Type | Axis or category | Values | Note |
+| # | Card | Measure | Tag | Note under the value |
+|---|---|---|---|---|
+| 1 | Skills no course teaches | `[Uncovered Skills]` | `gap` | with 30+ postings |
+| 2 | Worst gap | `[Gap Index]` of the top skill | the skill name | |
+| 3 | Thin pairs | `[Thin Coverage %]` | `[Thin Coverage Skills]` | of `2,338` family-skill pairs |
+| 4 | Skills ranked | `[Skills Ranked]` | `ranked` | the population a gap is read on |
+| 5 | Countries with a gap | `[Countries Ranked]` | `[Placed Jobs]` | with 30+ placed postings |
+| 6 | Course links | `[Course-Skill Links]` | `links` | the supply side of every index |
+
+### Visuals, six panels
+
+| # | Panel | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
-| 1 | Skills with no course | Card | | `[Uncovered Skills]` | Red, the page's reason to exist |
-| 2 | High demand, low supply | Card | | `[High Demand Low Supply]` | The quadrant, counted |
-| 3 | Thin coverage pairs | Card | | `[Thin Coverage Skills]` | Note: `[Thin Coverage %]` |
-| 4 | Over-supplied skills | Card | | `[Oversupplied Skills]` | Teal, because it is good news and rare |
-| 5 | Worst gap index | Card | | `MAXX` of `[Gap Index]` | The single worst skill, named in the note |
-| 6 | Supply against demand | Scatter | X `[Supply Share]`, Y `[Demand Share]`, details `dim_skill[skill]` | Size `[Skill Job Count]`, colour `[Gap Quadrant]` | Reference lines at one percent of courses and five percent of postings |
-| 7 | Ranked gap index | Clustered bar | `dim_skill[skill]` | `[Gap Index]` | Top twelve, sorted descending, data labels on |
-| 8 | Nothing in the catalogue teaches these | Table | `skill`, `jobs`, `courses` | | The uncovered skills, by postings |
-| 9 | Thin coverage by family | Bar | `mart_family_skill_gap[role_family]` | Count of `thin_coverage` rows | Where the gap repeats inside a family |
+| 1 | Supply against demand | Scatter | `[Demand Share]` x `[Supply Share]` | 40 most asked hard skills | red is index 40+, amber 20 to 40, size is postings |
+| 2 | Ranked gap index | Bar | `dim_skill[skill]` | `[Gap Index]` | demand share divided by supply share, floored at 0.5% |
+| 3 | Thin coverage by family | Bar | `mart_family_skill_gap[role_family]` | `[Thin Coverage %]` | pairs with demand and fewer than three courses |
+| 4 | Skills with no course at all | Table | `dim_skill[skill]` | `[Skill Job Count]` | 30+ postings, zero course links |
+| 5 | Where the gap is sharpest | Table | `mart_country_skill_gap[country]` | worst gap, `[Country Skill Demand]`, `[Country Gap Index]` | the country's largest gap index |
+| 6 | How to read a gap index | Text | | | five lines: what the two shares are, why a family index is not comparable, why supply is floored, what a high index does and does not mean |
 
-The scatter needs a zoom: plot only skills whose supply share is under a few percent, or the one over-supplied skill stretches the axis and the cluster collapses into the corner. Put the excluded skill in the card note.
+### Insight strip
+
+| Cell | Headline | Line |
+|---|---|---|
+| What this page says | 34 skills are asked for and taught by nothing | and the sharpest gap is a soft skill, not a technical one |
+| What you do with it | Start with the uncovered list, not with the ranking | a zero-course skill cannot be fixed by a better path |
+| What it is worth | 34.2% of family-skill pairs are thin | the catalogue is broad and shallow exactly where the demand is deep |
 
 ### Filters
 
-| Filter | Field | Value | Scope |
-|---|---|---|---|
-| Rankable | `mart_skill_gap[jobs]` | 30 or more | Visuals 6, 7 and 8 |
-| Soft skills | `dim_skill[is_soft_skill]` | 0 | Page |
-| Thin only | `mart_family_skill_gap[thin_coverage]` | 1 | Visual 9 |
+Same five shared slicers. `dim_country[country]` changes what the index means: inside a country the demand share is the country's, and the note in panel 6 says so, because a country index and a market index are not comparable.
 
 ### Build notes
 
-`Gap Index` divides by supply share with a floor, so a skill taught by no collected course still ranks instead of dividing by zero. The floor changes the top of the ranking, so it is stated in the card note and in the measure's purpose line: a reader will ask.
+Panel 1 carries no labels on the points, so the axes are the message and panel 2 does the naming. The floor is a model measure (`[Gap Floor]`, 0.005), not a page setting: every index on every page divides by the same floor, which is what makes two indices comparable at all. Panel 5 only covers countries with 30+ placed postings, and the card above it says how many there are, so a reader can see the population before reading a rank.
 
-Label the scatter with the skill name, not the id, and turn on "show items with no data" off. If the labels collide, use a numbered label and a legend box, as the design does.
-
-<div class="pg"><img src="assets/powerbi/p5.svg" alt="Page 5 design: supply against demand as a labelled scatter, the ranked gap index, the skills nothing teaches, and thin coverage by family"></div>
+<div class="pg"><img src="assets/powerbi/p5.svg" alt="Page 5 design: six cards, supply against demand, the ranked gap index, thin coverage by family, skills with no course, where the gap is sharpest, and how to read a gap index"></div>
 
 ## 10. Page 6: Learning paths per family
 
 ### The question
 
-For one role family, how much of its required skill set can the collected free courses cover, and in what order should a learner take them? A path is built from the family's top required skills, adding the course that covers the most uncovered skills at each step.
+What can a learner actually take, in what order, and where does the catalogue run out? The page is honest about both halves: what a path covers, and what it cannot.
 
 ### What the page says
 
-- Every family is covered partly, and the best covered families are the technical ones: the catalogue is shaped like the market only where the market is technical.
-- A path is short, and its length is set by the catalogue, not by the family's real requirements.
-- The skills no course adds are the same skills pages 3 and 5 flag, which is what makes the report one argument rather than seven pages.
+- Seven of the fifteen families have an ordered path at all, and the best covers 8 of the 12 skills that family asks for most.
+- Every path stops on a skill the catalogue does not teach: Recruiting blocks six of the seven families, Figma blocks design, Growth Marketing blocks marketing.
+- No path step states a length, because every step is an MIT OpenCourseWare course and MIT states no length for any of its 2,592 items.
 
-### Visuals
+### KPI row, six cards
 
-| # | Visual | Type | Axis or category | Values | Note |
+| # | Card | Measure | Tag | Note under the value |
+|---|---|---|---|---|
+| 1 | Families with a path | `[Families With a Path]` | `built` | of `[Role Families]` in the sample |
+| 2 | Best covered | `[Path Coverage %]` at its maximum | `[Best Covered Family]` | of the twelve most asked skills |
+| 3 | Worst covered | `[Path Coverage %]` at its minimum | the family name | |
+| 4 | Steps stored | `[Path Steps]` | `steps` | rows in the path table, seven families |
+| 5 | Hours stated | `[Path Hours]` | `blank` | no course in a path states a length |
+| 6 | No path | families without a path | `missing` | families with no ordered set of courses |
+
+### Visuals, six panels
+
+| # | Panel | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
-| 1 | Families with a path | Card | | `[Families With a Path]` | |
-| 2 | Average coverage | Card | | `[Average Coverage]` | Across families, not across rows |
-| 3 | Best covered | Card | | `MAX([Path Coverage %])` | Family named in the note |
-| 4 | Worst covered | Card | | `MIN([Path Coverage %])` | Family named in the note |
-| 5 | Longest path | Card | | `MAX([Path Hours])` | Hours are listed hours, never estimated |
-| 6 | Coverage by family | Bar | `fact_family_path[role_family]` | `[Path Coverage %]` | Sorted by coverage, the count of covered skills in the label |
-| 7 | The path, step by step | Table | `step`, `title`, `provider`, `hours`, `new_skills`, `covered_after`, `source_url` | | Sorted by step; the URL column as Web URL |
-| 8 | Where the path stops | Table | `role_family`, the required skills with no course | | The missing third, by family |
-| 9 | How a path is built | Text box | | | Four lines, so the reader knows the rule |
+| 1 | Skills covered, of the twelve most asked | Bar | `fact_family_path[role_family]` | `[Path Coverage %]` | the greedy path adds the course that covers most of what is missing |
+| 2 | What the path table actually holds | Table | `fact_family_path[role_family]` | steps stored, step numbers, `[Path Coverage %]` | one row per stored step; most families keep only their last steps |
+| 3 | Where every path stops | Table | `fact_family_path[role_family]` | `[Path Coverage %]`, the largest skill with no course | the skill the catalogue cannot supply |
+| 4 | Families with no path at all | List | `dim_role_family[role_family]` | | no ordered set of courses covers their required skills |
+| 5 | The skills the stored steps add | List | `fact_family_path[new_skills]` | | 21 skills in all, in the order the table stores them |
+| 6 | Why the hours column is blank | Text | | | five lines: MIT states no length, every step is MIT, blank is not zero, a path is ordered by coverage not time, a Microsoft-only path could state hours |
+
+### Insight strip
+
+| Cell | Headline | Line |
+|---|---|---|
+| What this page says | A free path covers a third to two thirds of the twelve skills | the best family covers 8 of 12, the weakest 3 of 12 |
+| What you do with it | Show the missing list with the path | a path that hides its gaps teaches a learner to trust it |
+| What it is worth | 8 of 12 at best | the honest promise is a start, not a qualification |
 
 ### Filters
 
-| Filter | Field | Value | Scope |
-|---|---|---|---|
-| One family | `fact_family_path[role_family]` | Single select | Page |
-| Hours stated | `fact_family_path[hours]` | Not blank | Visual 5, so unknown hours are not counted as zero |
+Same five shared slicers. The page reads one family at a time in the panels that name a family, and panel 2 is there because the stored table does not hold a full sequence for every family: it says which steps exist rather than implying the rest do.
 
 ### Build notes
 
-The family slicer is single-select on this page and nowhere else: a path is one path, and two families on one page would be two tables. Set the slicer to single select in its format pane, and let the other pages keep the multi-select one.
+Panel 2 was added after checking the table: `fact_family_path` holds 9 rows across 7 families on the 2026-12-09 run, and for most families only the last steps, so a page that drew a "path" from two rows would misrepresent it. Panel 3 is the honest close of the story and is why the page is worth building: every path ends at a named skill the catalogue does not teach. Hours stay blank rather than zero throughout, including in `[Path Hours]`, so no reader reads a missing length as an instant course.
 
-`Path Coverage %` reads the last step through `MAX`: `covered_after` and `required` are cumulative along the path, so the final row carries the total. Do not average the column, or a four-step path will look better than a three-step one for the wrong reason.
+<div class="pg"><img src="assets/powerbi/p6.svg" alt="Page 6 design: six cards, skills covered per family, what the path table holds, where every path stops, families with no path, the skills the steps add, and why the hours column is blank"></div>
 
-<div class="pg"><img src="assets/powerbi/p6.svg" alt="Page 6 design: coverage by family, the step-by-step path for one family, where the path stops, and how a path is built"></div>
-
-## 11. Page 7: Trends and pipeline health
+## 11. Page 7: Trust and trends
 
 ### The question
 
-How does the picture move over time, and can the numbers be trusted? Trends use posting dates, never the date the pipeline ran, and weeks with too few postings are hidden rather than drawn as a drop.
+Can the numbers be believed, and how do they move? A reader who quotes any figure on pages 1 to 6 should be able to see the gate result, the run date and the row survival behind it.
 
 ### What the page says
 
-- The history is short: the trend lines show a shape forming, not a trend, and the page says so in the card note.
-- The pipeline is healthy in the way that matters: the gates ran, they passed, and the one source that failed said so instead of returning an empty result.
-- Freshness is the number to check before quoting anything else on the report.
+- 153 of 157 quality gates pass and no blocking gate fails; the four advisory failures are named (G16 on Jobicy, G17 on Ashby, Greenhouse and Lever).
+- 73.0% of raw rows survive cleaning, and each source's survival rate is on the page, so a source that returns fewer rows is named rather than smoothed away.
+- The history holds 8 stored days, 4 of them full quality; the demand trend is drawn from the full runs only, because a run with fewer sources moves every share.
 
-### Visuals
+### KPI row, six cards
 
-| # | Visual | Type | Axis or category | Values | Note |
+| # | Card | Measure | Tag | Note under the value |
+|---|---|---|---|---|
+| 1 | Gates passed | `[Gate Pass Rate]` with `[Gates Passed]` / `[Gates Run]` | `[Gates Run]` | no blocking gate failed |
+| 2 | Sources reporting | `[Sources Reporting]` | `ok` | of `12`, all returned rows |
+| 3 | Raw to clean | `[Raw to Clean]` | `kept` | `[Records Clean]` of `[Records Raw]` rows |
+| 4 | Runs recorded | `[Runs Recorded]` | `full` | full-quality days in the history |
+| 5 | Published run date | `[Published Run Date]` | `manifest` | the day the model reads |
+| 6 | Advisory failures | `[Gates Run]` minus `[Gates Passed]` | `review` | named below, none blocking |
+
+### Visuals, six panels
+
+| # | Panel | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
-| 1 | Quality gates | Card | | `[Gate Pass Rate]` | Note: passed of run |
-| 2 | Sources reporting | Card | | `[Sources Reporting]` | |
-| 3 | Sources in error | Card | | `[Sources In Error]` | Red even when it is zero: the card is a check, not a score |
-| 4 | Raw to clean | Card | | `[Raw to Clean]` | How much of what arrived survived cleaning |
-| 5 | Runs recorded | Card | | `[Runs Recorded]` | The depth of the history behind the trends |
-| 6 | Share of postings by family, by week | Line | `Date[Week]`, legend `stg_job[role_family]` | `[Demand Share]` | One board only; weeks under thirty postings filtered out |
-| 7 | Posting dates per source | Table | `dim_source[source_name]`, `MIN(posted_at)`, `MAX(posted_at)`, `[Total Jobs]` | | What the dates actually cover |
-| 8 | Rows kept per source | Column | `pipeline_run[source]` | `[Records Clean]` | Latest run only |
-| 9 | Quality gates, this run | Donut | `gate_results[passed]` | `[Gates Run]` | Two slices, pass and fail, and the count in the middle |
-| 10 | Freshness | Card | | `[Freshness Flag]` | The one word to read before quoting anything |
+| 1 | Quality gates this run | Donut | `gate_results[passed]` | `[Gates Passed]`, failed | the pass rate in the middle, both counts in the legend |
+| 2 | What each source returned | Table | `pipeline_run[source]` | calls, raw, clean, kept | one row per source, sorted by raw |
+| 3 | Demand share by day | Line | `Date[Date]` | `[Stored Day Demand Share]` for four skills | share of that day's postings, full runs only |
+| 4 | Postings per day | Column | `Date[Date]` | `[Total Jobs]` | current postings after dedup; 12-02 is a smaller source set |
+| 5 | The gates that did not pass | Table | `gate_results[gate_name]` | scope, severity | advisory only; no blocking gate failed |
+| 6 | How to read the history | Text | | | five lines: what a full run is, why a share moves with the source mix, one day per date filter, a source returning fewer rows is named, the day is the run date |
+
+### Insight strip
+
+| Cell | Headline | Line |
+|---|---|---|
+| What this page says | 153 of 157 gates pass and no blocking gate failed | the four that fail are advisory and named, not hidden |
+| What you do with it | Quote the gate result with the day | a page without a date is a claim, not a measurement |
+| What it is worth | 73.0% of raw rows survive cleaning | the rest are duplicates, empty rows and expired postings |
 
 ### Filters
 
-| Filter | Field | Value | Scope |
-|---|---|---|---|
-| Latest run | `gate_results[run_date]` | Latest | Visuals 1 and 9 |
-| Latest run | `pipeline_run[run_date]` | Latest | Visuals 2, 3, 4 and 8 |
-| Weekly volume | Count per week | 30 or more | Visual 6, a visual-level filter on the count |
+Same five shared slicers; `Date[Date]` is the one that matters, because every measure on pages 1 to 6 is pinned to `[Run Date]` and this page is where a reader can see what the selected day contains.
 
 ### Build notes
 
-The weekly line reads one board on purpose. Feeds list current openings sorted by recency, so older weeks are thin because postings expired, not because hiring fell; pooling boards with different histories would draw that artefact as a trend.
+The donut's two counts are in the legend rather than on the ring, so the card above and the panel cannot disagree. Panel 4 starts at 12-02 with a smaller source set and says so; the trend line uses full runs only, which is why the two panels do not share a filter. The source footer is the last line of the page, as on every page: eight names, their links, and the note that mentions are not depth.
 
-`Days Since Last Pull` and `Freshness Flag` are the two measures to put on the hidden tooltip of every page: a reader should be able to ask "how old is this" anywhere.
+<div class="pg"><img src="assets/powerbi/p7.svg" alt="Page 7 design: six cards, the gate donut, what each source returned, demand share by day, postings per day, the gates that did not pass, and how to read the history"></div>
 
-## 12. Page 8: Countries
-
-### The question
-
-Where are the postings, and does the skills gap look the same in each place? The page answers two things a global average hides: how much of the sample can be placed in a country at all, and which skills the courses leave uncovered in the countries with enough postings to say.
-
-### What the page says
-
-The figures below come from the 9 December run. The page recomputes all of them, so read them as the shape to expect.
-
-- The map is a map of the placed postings only. 21,410 of 24,261 current postings (88.2%) resolve to exactly one country; 2,851 (11.8%) do not, and the page states that share instead of hiding it. The largest reasons are a location naming several countries (1,114), text no country could be read from (599) and a region phrase with no country (551).
-- Placement is concentrated. The United States holds 40.0% of the placed postings, Germany 12.1% and the United Kingdom 9.6%; the five largest countries hold 71.4%. A country comparison is a comparison of the top ten, not of 113 equals.
-- Most placements rest on the text itself: 65.6% of placed postings name the country, and the rest are read from a known city or place. The split is on the page because the second kind is a lookup, not a statement by the employer.
-- Reach is wider than placement. 120 countries appear only inside postings that list several countries, and the lists add 19,903 country mentions. A listed posting appears once in each country it names, so the listed figure is shown beside the placed figure and never added to it.
-- The skill gap is not the same everywhere. Only 34 countries have the 30 placed postings the skill comparison needs, and in each of them the same technical skills sit uncovered against a catalogue that is global. The country view says where the demand is; the catalogue side does not vary by country, and the card note says so.
-- The sample also differs by where it was collected: the remote-first boards and the employer boards place postings in different regions, and work mode and employment type are stated for a minority of postings. The page gives the stated share next to every share of a stated value.
-
-### Visuals
-
-| # | Visual | Type | Axis or category | Values | Note |
-|---|---|---|---|---|---|
-| 1 | Placed postings | Card | | `[Placed Jobs]` | Note: `[Placed Share]` of current postings |
-| 2 | Not placed | Card | | `[Unplaced Jobs]` | Amber. Note: `[Unplaced Share]`; this is the cost of the map |
-| 3 | Countries placed | Card | | `[Countries Placed]` | Note: `[Countries Ranked]` have enough postings to compare |
-| 4 | Top country | Card | | `[Top Country]` | Tag: `[Top Country Share]` of placed postings |
-| 5 | Top five together | Card | | `[Top Five Countries Share]` | The concentration in one number |
-| 6 | Postings by country | Filled map | `mart_country_summary[country]` | `[Country Jobs]` | Colour saturation, the unplaced share stated in the title note |
-| 7 | Largest countries | Bar | `mart_country_summary[country]` | `[Country Jobs]` | Top 12, data labels on, share in the tooltip |
-| 8 | Named or read from a place | 100% stacked bar | `mart_country_summary[country]` | `[Named Country Jobs]`, `[Place Country Jobs]` | Top 12 by postings; shows where placement rests on a lookup |
-| 9 | Why postings were not placed | Bar | `mart_country_coverage[unresolved_reason]` | `[Unplaced Jobs]` | Filter `country_method` = unresolved; sorted descending |
-| 10 | Placement by source | 100% stacked bar | `dim_source[source_name]` | `[Coverage Jobs]` | Legend `mart_country_coverage[country_method]`: named, place, unresolved |
-| 11 | Placed against listed | Clustered bar | `mart_country_reach[country]` | `[Single Country Jobs]`, `[Listed Country Mentions]` | Top 10 by reach. Note: listed postings repeat across countries |
-| 12 | Countries reached only through lists | Card | | `[Countries Listed Only]` | Note: `[Countries Reached]` in all |
-| 13 | Skills the courses leave uncovered, by country | Matrix | Rows `mart_country_skill_gap[skill]`, columns `[country]` | `[Country Gap Index]` | Top 12 skills by `[Country Priority Score]`; countries by postings; soft skills off; conditional colour as in 4.6 |
-| 14 | Demand for the skill, by country | Clustered bar | `mart_country_skill_gap[country]` | `[Country Skill Demand]` | Follows the skill chosen in the matrix |
-| 15 | Top gap skill, per country | Table | `country`, `[Country Top Gap Skill]`, `[Country Skill Demand]`, `[Country Gap Index]`, `[Country Thin Skills]` | | Countries with 30 or more placed postings only |
-| 16 | Region of each source | 100% stacked bar | `mart_source_region[source]` | `[Source Region Share]` | Legend `region_group`; the geography each board brings |
-| 17 | Role family mix by source | 100% stacked bar | `mart_source_family[source]` | `[Source Family Share]` | Legend `role_family`, top 6 and the rest. Note: some sources are collected by family query, so this is mix, not hiring volume |
-| 18 | Work mode, stated only | Donut | `mart_job_mix[work_mode]` | `SUM(mart_job_mix[jobs])` | Filter work_mode not unknown. Note: `[Work Mode Stated Share]` state it |
-| 19 | Employment type, stated only | Bar | `mart_job_mix[employment_type_std]` | `SUM(mart_job_mix[jobs])` | Filter not unknown. Note: `[Employment Stated Share]` |
-| 20 | Two kinds of board | Clustered column | `mart_job_mix[source_kind]` | `SUM(mart_job_mix[jobs])` | Legend `work_mode`; keeps the remote boards and the employer boards from being read as one sample |
-| 21 | Read this page with its limits | Text box | | | Four limits, each one a measured fact from the cards above |
-
-### Filters
-
-| Filter | Field | Value | Scope |
-|---|---|---|---|
-| Single country only | `mart_country_summary[country_iso2]` | Not blank | Visuals 6, 7, 8 |
-| Unresolved only | `mart_country_coverage[country_method]` | unresolved | Visual 9 |
-| Enough postings | `mart_country_skill_gap[country_jobs]` | 30 or more | Visuals 13, 14, 15 |
-| Soft skills off | `dim_skill[is_soft_skill]` equivalent, `mart_country_skill_gap[is_soft_skill]` | 0 | Visual 13, by default |
-| Stated values only | `mart_job_mix[work_mode]`, `[employment_type_std]` | Not unknown | Visuals 18, 19 |
-
-### Build notes
-
-Use a page-level country slicer (a dropdown on `dim_country[country]`) in place of the shared five; it does not sync. A click on a country in the map or the bar then cuts the matrix, the table and the reach bar, because `dim_country` relates to all three country marts.
-
-The listed figure is the trap on this page. `[Listed Country Mentions]` counts a posting once for every country it names, so it never goes in a card, a total or a share of postings. It sits only in visual 11 and visual 12, labelled as mentions. `[Single Country Jobs]` is the one that adds up to `[Placed Jobs]`: check that sum before building anything else on the page.
-
-The gap index here divides country demand by global course supply, because the catalogues are not country-specific. A high index in one country says that demand is concentrated there, not that its courses are worse. Say so in the note of visuals 13 and 14.
-
-Without the job tables, visuals 1 to 15 and 21 still work: they read marts only. `[Dedup Check]` is the one measure on this page's neighbours that needs `stg_job`.
-
-Design: the page 8 render is drawn in the new look once page 1 is approved; the white-card images above belong to the old look and are not used for this page.
-
-## 13. Build order
+## 12. Build order
 
 1. Load the 27 tables, set the types, and add the 28 relationships (plus the Date table and its one relationship). Nothing else until a `COUNTROWS` on each table returns what the file holds.
 2. Build the date table and mark it. A wrong date table breaks page 7 quietly.
 3. Run the query in [DAX-Measures.md](DAX-Measures.md) once. If `[Total Jobs]` and `[Courses]` return numbers, the model is sound; if not, fix the model before touching a visual.
-4. Build page 1 and stop. Five cards and two bars that agree with the file mean the model is right, and every later page is repetition.
-5. Build pages 2 to 8 in order. Each one introduces one new pattern: two feeds, a matrix, a range, a scatter, a path, a health block, a map.
+4. Build page 1 and stop. Six cards and six panels that agree with the file mean the model is right, and every later page is repetition.
+5. Build pages 2 to 7 in order. Each one introduces one new pattern: a dumbbell, a heatmap, a bullet, a scatter, a path, a health block.
 6. Add the interactions last: sync the slicers, wire the tabs, build the tooltip page and the drill-throughs.
 7. Publish, then check one number per page against the site, which is built from the same warehouse.
 
-## 14. Checklist before you publish
+## 13. Checklist before you publish
 
-1. The five KPI cards on page 1 match `[Total Jobs]`, `[Courses]`, `[Skills Tracked]`, `[Role Families]` and `[Uncovered Skills]` computed by hand in the model.
+1. The six KPI cards on page 1 match `[Total Jobs]`, `[Courses]`, `[Skills Tracked]`, `[Role Families]`, `[Countries Placed]` and `[Uncovered Skills]` computed by hand in the model.
 2. Every page shows the same five slicers, and clearing one on page 3 changes page 5.
 3. Soft skills are off by default on pages 3 and 5, and the slicer still lets a reader turn them on.
 4. Every rate on every page has its count in the tooltip or in a column beside it.
@@ -667,8 +655,8 @@ Design: the page 8 render is drawn in the new look once page 1 is approved; the 
 7. The path page is single-select and the path table is sorted by step.
 8. The freshness card reads the latest run, and the gate card reads the same run as the gate table.
 9. The source footer is on every page and its links open.
-10. The eight tabs navigate, the active tab is styled, and reset filters clears every slicer.
-11. On page 8, `[Placed Share]` and `[Unplaced Share]` add to 100%, and the map note states the unplaced share in the same words as the card.
+10. The seven tabs navigate, the active tab is styled, and reset filters clears every slicer.
+11. `[Placed Share]` and `[Unplaced Share]` add to 100% on page 1, and the country card states the unplaced share in the same words as the panel.
 12. `[Dedup Check]` is zero, and no page adds `[Listed Country Mentions]` into a total.
 
 <div class="pg"><img src="assets/powerbi/p7.svg" alt="Page 7 design: weekly family share, posting dates per source, rows kept per source, and the quality gates"></div>

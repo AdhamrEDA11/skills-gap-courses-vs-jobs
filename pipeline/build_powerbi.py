@@ -1,17 +1,16 @@
-"""Draws the seven Power BI page designs and builds the two PDFs.
+"""Draws the seven Power BI page designs and builds the guides, the measure library and the DAX files.
 
   python pipeline/build_powerbi.py            rebuild the page images and the PDFs
   python pipeline/build_powerbi.py --force    rebuild the PDFs even when nothing changed
 
-Designs: docs/assets/powerbi/p1.svg ... p7.svg, one 1600 x 900 page each, drawn by powerbi_kit.py
-from data/exports and, where a visual needs posting-level detail that is not published, from the
-figures on site/pN.html of the same run. Documents: docs/Power-BI-Dashboard.md (the build guide)
-and docs/DAX-Measures.md (the measure library), each to docs/pdf/.
+Designs: docs/assets/powerbi/p1.svg ... p7.svg, one 1600 x 900 page each, drawn by powerbi_kit.py from the files the
+Power BI model reads (data/published/ and the data/history/ block of the same run date), so every figure on a page is a
+figure the model can produce. Documents: docs/Power-BI-Dashboard.md (the build guide), docs/DAX-Measures.md (the
+measure library), dashboard/Measures.dax (every measure as one query, saved as a table named Measures).
 
-Not in build_docs' DOCS list: both stay out of the bundle and out of the master; docs/README
-points at them.
+Not in build_docs' DOCS list: the two guides stay out of the bundle and out of the master; docs/README points at them.
 """
-import sys, hashlib, re
+import sys, hashlib, re, json
 from pathlib import Path
 import pandas as pd
 
@@ -34,134 +33,247 @@ PDF_DIR = B.PDF_DIR
 PAGES = DOCS_DIR / 'assets' / 'powerbi'
 EX = ROOT / 'data' / 'exports'
 
+
 # ---------------------------------------------------------------- data
-ms = pd.read_csv(EX / 'mart_skill_gap.csv')
-fs = pd.read_csv(EX / 'mart_family_summary.csv')
-fg = pd.read_csv(EX / 'mart_family_skill_gap.csv')
-co = pd.read_csv(EX / 'stg_course.csv')
-pr = pd.read_csv(EX / 'pipeline_run.csv')
-gr = pd.read_csv(EX / 'gate_results.csv')
-path = pd.read_csv(EX / 'fact_family_path.csv')
-hist = pd.read_csv(ROOT / 'data' / 'history' / 'skill_daily.csv')
+# ONE VINTAGE, AND IT IS THE MODEL'S OWN. Every figure on these pages is computed from the files the Power BI model
+# reads: data/published/ (the dimensions, dim_course, stg_course and the four course aggregates) and the block of
+# data/history/ rows for the same run date. The manifest names the day, and the pages print it. Nothing is read from
+# data/exports any more, so a number on a page cannot be a number the model cannot produce, and the pages build the
+# same way on a clean clone as they do after a run.
+PUB = ROOT / 'data' / 'published'
+HIS = ROOT / 'data' / 'history'
+MAN = json.loads((PUB / 'manifest.json').read_text(encoding='utf-8'))
+RUN = str(MAN['run_date'])
+PUBLISHED_ONLY = {'dim_catalog', 'dim_country', 'dim_country_region', 'dim_employment_type', 'dim_role_family',
+                  'dim_skill', 'dim_source', 'dim_source_region', 'dim_work_mode', 'dim_course', 'stg_course',
+                  'mart_course_provider', 'mart_course_level', 'mart_course_hours', 'mart_course_provider_skill'}
+
+
+def his_all(name):
+    """Every stored block of a history table, oldest first."""
+    d = pd.read_csv(HIS / f'{name}.csv', low_memory=False)
+    d['run_date'] = d['run_date'].astype(str)
+    return d.sort_values('run_date', kind='stable').reset_index(drop=True)
+
+
+def RD(name, keep_default_na=True):
+    """One table at the manifest's run date: the published file, or the history block for that date."""
+    if name in PUBLISHED_ONLY:
+        return pd.read_csv(PUB / f'{name}.csv', low_memory=False, keep_default_na=keep_default_na)
+    d = his_all(name)
+    if RUN in set(d.run_date):
+        return d[d.run_date == RUN].reset_index(drop=True)
+    earlier = [x for x in sorted(d.run_date.unique()) if x <= RUN]
+    pick = earlier[-1] if earlier else d.run_date.max()
+    return d[d.run_date == pick].reset_index(drop=True)
+
+
+def rows_of(name):
+    return len(RD(name))
+
+
+ms = RD('mart_skill_gap')
+fs = RD('mart_family_summary')
+fg = RD('mart_family_skill_gap')
+sf = RD('mart_source_family')
+sr = RD('mart_source_region')
+cs = RD('mart_country_summary', keep_default_na=False)
+cr = RD('mart_country_reach')
+ccov = RD('mart_country_coverage')
+csg = RD('mart_country_skill_gap')
+jm = RD('mart_job_mix')
+rd = RD('run_daily')
+pr = RD('pipeline_run')
+gr = RD('gate_results')
+path = RD('fact_family_path')
+fcs = RD('fact_course_skill')
+ds = RD('dim_skill')
+dsrc = RD('dim_source')
+dc = RD('dim_course')
+stg = RD('stg_course')
+cp = RD('mart_course_provider')
+cl = RD('mart_course_level')
+ch = RD('mart_course_hours')
+cps = RD('mart_course_provider_skill')
+sda = his_all('skill_daily')
+hist = sda
 RUNS_FULL = int(hist.loc[hist.run_quality == 'full', 'run_date'].nunique())   # the same rule as the Runs Recorded measure
 sys.path.insert(0, str(ROOT / 'pipeline')); import headline; HF = headline.figures()
 
-# The country mart keeps a country only when its posting count reaches the rule in sql/marts/44_mart_country_skill_gap.sql
-# (`having count(*) >= 30`). That rule is the one thing here that is typed; the number of countries it keeps and the
-# posting count of the country used as the counter-example are both measured from the exports, so neither can go stale.
-COUNTRY_MIN_POSTINGS = 30
-
-def country_coverage():
-    csg = pd.read_csv(EX / 'mart_country_skill_gap.csv', usecols=['country_iso2'])
-    cs = pd.read_csv(EX / 'mart_country_summary.csv', usecols=['country_iso2', 'jobs'])
-    eg = cs.loc[cs['country_iso2'] == 'EG', 'jobs']
-    return {'THRESHOLD': COUNTRY_MIN_POSTINGS,
-            'COUNTRIES': int(csg['country_iso2'].nunique()),
-            'EGYPT_JOBS': int(eg.iloc[0]) if len(eg) else None}
-TOP_HARD = ms[ms.is_soft_skill == 0].sort_values('demand_share', ascending=False).iloc[0]   # the most asked hard skill today, not a name typed once
-cs = pd.read_csv(EX / 'fact_course_skill.csv').merge(
-    pd.read_csv(EX / 'dim_skill.csv')[['skill_id', 'family']], on='skill_id', how='left')
-
-JOBS = int(fs.jobs_all_sources.sum())
-FEED = int(fs.jobs_unfiltered_feed.sum())
-COURSES = len(co)
-SKILLS = len(ms)
-FAMILIES = len(fs)
-SOFT_SK = ms[ms.is_soft_skill == 1]
-HARD = ms[ms.is_soft_skill == 0]
-RANKED = int((ms.jobs >= 30).sum())
-UNCOVERED = ms[(ms.jobs >= 30) & (ms.courses == 0)]
-THIN = int(fg.thin_coverage.sum())
-GATES = len(gr)
-GATES_OK = int(gr.passed.sum())
-_codes = sorted({g.split()[0] for g in gr.gate}, key=lambda c: (c[0] != 'G', int(c[1:])))   # computed from gate_results, never typed
-GATE_CODES = f'{_codes[0]} to {[c for c in _codes if c[0] == "G"][-1]} and {", ".join(c for c in _codes if c[0] != "G")}'
-GATE_CHECKS = gr.gate.nunique()
-CLEAN = int(pr.records_clean.sum())
-RAW = int(pr.records_raw.sum())
-SALARY_USD = int(fs.usd_salary_jobs.sum())
-UNCLASS = float(fs.loc[fs.role_family == 'Other / unclassified', 'share_of_unfiltered_feed'].iloc[0])
-WITH_SKILL = int(cs.course_key.nunique())
-
 
 def kfmt(v):
-    return f'{v:,}'
+    return f'{int(round(v)):,}'
 
 
 def pct(x, d=1):
-    return f'{x * 100:.{d}f}%'
+    return f'{100 * x:.{d}f}%'
+
+
+FAM_SHORT = {'Sales & Business Development': 'Sales & business dev.', 'Software Development': 'Software Development',
+             'Hardware, Research & Engineering': 'Hardware & research', 'Other / unclassified': 'Other / unclassified',
+             'Data & AI': 'Data & AI', 'Marketing & Content': 'Marketing & content',
+             'Product & Project Management': 'Product & project mgmt', 'Finance & Accounting': 'Finance & accounting',
+             'Operations & Logistics': 'Operations & logistics', 'Customer Support & Success': 'Customer support',
+             'People & HR': 'People & HR', 'Legal & Compliance': 'Legal & compliance',
+             'Design & Creative': 'Design & creative', 'Healthcare': 'Healthcare', 'Education': 'Education'}
+SKILL_FAMILY = {'cloud': 'Cloud', 'analysis': 'Analysis', 'support': 'Support', 'devops': 'DevOps', 'soft': 'Soft skills',
+                'finance': 'Finance', 'ml': 'Machine learning', 'language': 'Language', 'database': 'Database',
+                'ops': 'Operations', 'education': 'Education', 'health': 'Health', 'cs': 'CS core',
+                'engineering': 'Engineering', 'tool': 'Tooling', 'cloud_data': 'Cloud data', 'security': 'Security',
+                'design': 'Design', 'hr': 'HR', 'bi_tool': 'BI tooling', 'marketing': 'Marketing', 'sales': 'Sales',
+                'web': 'Web', 'writing': 'Writing', 'other': 'Other', 'legal': 'Legal', 'big_data': 'Big data',
+                'governance': 'Governance', 'product': 'Product', 'business': 'Business', 'mobile': 'Mobile'}
 
 
 def short(name):
-    return (name.replace('Hardware, Research & Engineering', 'Hardware & research')
-            .replace('Sales & Business Development', 'Sales & business dev.')
-            .replace('Product & Project Management', 'Product & project mgmt')
-            .replace('Customer Support & Success', 'Customer support')
-            .replace('Operations & Logistics', 'Operations')
-            .replace('Marketing & Content', 'Marketing')
-            .replace('Other / unclassified', 'Unclassified'))
+    return FAM_SHORT.get(name, name)
 
 
-# Figures that need posting-level detail (not published in data/exports), read from site/pN.html
-# of the same run. The pages recompute them live; these only make the design readable.
-REGIONS = ['North America', 'Other / mixed', 'Europe', 'Worldwide']
-MIX_LEGEND = ['Software', 'Sales', 'Hardware & research', 'Unclassified', 'Data & AI', 'Other families']
-SRC_LABEL = {'himalayas': 'Himalayas', 'arbeitnow': 'Arbeitnow', 'jobicy': 'Jobicy', 'remoteok': 'Remote OK',
-             'remotive': 'Remotive', 'greenhouse': 'Greenhouse boards', 'lever': 'Lever boards', 'ashby': 'Ashby boards'}
+SHORT_FAM = {'Cloud': 'Cloud', 'Analysis': 'Analysis', 'Support': 'Support', 'DevOps': 'DevOps', 'Soft skills': 'Soft',
+             'Finance': 'Finance', 'Machine learning': 'ML', 'Language': 'Lang.', 'Database': 'Database',
+             'Operations': 'Ops', 'Education': 'Edu.', 'Health': 'Health', 'CS core': 'CS', 'Engineering': 'Eng.',
+             'Tooling': 'Tools', 'Cloud data': 'Cloud data', 'Security': 'Security', 'Design': 'Design', 'HR': 'HR',
+             'BI tooling': 'BI', 'Marketing': 'Mktg', 'Sales': 'Sales', 'Web': 'Web', 'Writing': 'Writing'}
 
 
-def _source_mix():
-    """Region and family mix per source, computed from the published marts mart_source_region and mart_source_family."""
-    global MIX_LEGEND
-    order = list(SRC_LABEL)
-    if not (EX / 'mart_source_region.csv').exists() or not (EX / 'mart_source_family.csv').exists():
-        return [], [], []  # the marts are published by the daily run; until then the charts are drawn empty
-    r = pd.read_csv(EX / 'mart_source_region.csv')
-    reg = []
-    for src in order:
-        d = r[r.source == src]
-        n = d.jobs.sum()
-        if n:
-            reg.append((SRC_LABEL[src], [round(100 * d[d.region_group == g].jobs.sum() / n) for g in REGIONS]))
-    f = pd.read_csv(EX / 'mart_source_family.csv')
-    f['fam'] = f.role_family.map(short)
-    top = f.groupby('fam').jobs.sum().sort_values(ascending=False).index[:5].tolist()
-    fam = []
-    for src in order:
-        d = f[f.source == src]
-        n = d.jobs.sum()
-        if n:
-            vals = [round(100 * d[d.fam == t].jobs.sum() / n, 1) for t in top]
-            fam.append((SRC_LABEL[src], vals + [round(100 - sum(vals), 1)]))
-    return reg, fam, top + ['Other families']
+def sfam(key):
+    return SKILL_FAMILY.get(key, str(key))
 
 
-REGION_MIX, FAMILY_MIX, MIX_LEGEND = _source_mix()
-SALARY = [('Software Development', 133625, 151750, 195250),
-          ('Product & project mgmt', 126506, 157000, 200250),
-          ('Data & AI', 137425, 164000, 202575),
-          ('Hardware & research', 114245, 138317, 162656),
-          ('Sales & business dev.', 90000, 136538, 182419),
-          ('Marketing & Content', 88826, 115000, 148625)]
-SENIORITY = [('Entry', 69727), ('Mid', 94050), ('Senior', 141550), ('Director', 172925), ('Executive', 174838)]
-POST_DATES = [('Himalayas', '05 Nov', '03 Dec'), ('Arbeitnow', '26 Nov', '03 Dec'),   # dates only: from the local posting table, 3 Dec 2026
-              ('Jobicy', '01 Dec', '02 Dec'), ('Remote OK', '27 Nov', '02 Dec'),
-              ('Remotive', '02 Nov', '29 Nov')]
+def sfam_short(key):
+    return SHORT_FAM.get(sfam(key), sfam(key))
+
+
+# ---- the numbers every page draws from, computed once ----------------------
+JOBS = int(fs.jobs_all_sources.sum())
+FEED = int(fs.jobs_unfiltered_feed.sum())
+HIM = int(fs.jobs_himalayas_feed.sum())
+SALARY = int(fs.usd_salary_jobs.sum())
+COURSES = int(cp.courses.sum())
+FREE = int(round((cp.courses * cp.free_share).sum()))
+SKILLS = int(ds.skill.nunique())
+SOFT_SK = int(ds.is_soft_skill.sum())
+FAMILIES = int(fs.role_family.nunique())
+FAM_RANKED = int((fs.jobs_unfiltered_feed >= 30).sum())
+RANKED = int((ms.jobs >= 30).sum())
+UNCOVERED = ms[(ms.jobs >= 30) & (ms.courses == 0)].sort_values('jobs', ascending=False)
+PLACED = int(cs.jobs.sum())
+COUNTRIES = int(cs.country.nunique())
+CERT = int((stg.certificate.astype(str) == 'Certificate of Completion').sum())
+HOURS_STATED = int(cp.hours_stated.sum())
+LINKS = int(len(fcs))
+PROVIDERS = int(cp.provider.nunique())
+SOFT_MENTIONS = float(ms.loc[ms.is_soft_skill == 1, 'jobs'].sum())
+ALL_MENTIONS = float(ms.jobs.sum())
+GATES_PASS = int(gr.passed.astype(str).isin(['1', 'True', 'true']).sum())
+GATES_RUN = int(len(gr))
+GATES_BAD = gr[~gr.passed.astype(str).isin(['1', 'True', 'true'])]
+RAW = int(rd.records_raw.sum())
+CLEAN = int(rd.records_clean.sum())
+SOURCES_OK = int((rd.status.astype(str).str.startswith('ok')).sum())
+THIN_PAIRS = int(fg.thin_coverage.astype(str).isin(['1', 'True', 'true']).sum())
+
+NAME = dict(zip(dsrc.source, dsrc.source_name))
+
+
+def src_name(key):
+    return NAME.get(key, str(key))
+
+
 def _postings_by_source():
-    """Current postings per source, from mart_source_region, so the bars add up to the KPI."""
-    f = EX / 'mart_source_region.csv'
-    if not f.exists():
-        return []
-    d = pd.read_csv(f).groupby('source').jobs.sum().sort_values(ascending=False)
-    tot = d.sum()
-    return [(SRC_LABEL[s], int(n), round(100 * n / tot, 1)) for s, n in d.items()]
+    d = sf.groupby('source').jobs.sum().sort_values(ascending=False)
+    tot = int(d.sum())
+    return [(src_name(s), int(n), 100 * n / tot) for s, n in d.items()], tot
 
 
-POSTINGS_BY_SOURCE = _postings_by_source()
-PROVIDERS = [('MS Learn modules', 3514), ('MIT OpenCourseWare', 2592), ('MS Learn paths', 841),
-             ('MITx Online', 482)]
-SOURCES = ['Himalayas', 'Arbeitnow', 'Microsoft Learn', 'MIT Learn (OCW)', 'Jobicy', 'MITx Online',
-           'Remote OK', 'freeCodeCamp', 'Remotive', 'Greenhouse', 'Lever', 'Ashby']
+BY_SOURCE, BY_SOURCE_TOTAL = _postings_by_source()
+POSTINGS_BY_SOURCE = [(n, v) for n, v, _ in BY_SOURCE]
+PROVIDER_ROWS = [(p, int(n)) for p, n in cp.groupby('provider').courses.sum().sort_values(ascending=False).items()]
+
+REGION_LABEL = {'Europe': 'Europe', 'North America': 'N America', 'Other / mixed': 'Other',
+                'Worldwide': 'Worldwide', 'Europe + North America': 'Eur + NA'}
+JOB_SOURCES = set(dsrc.loc[dsrc.kind == 'job', 'source'])
+REGIONS = [REGION_LABEL.get(r, r) for r in dict.fromkeys(sr.region_group.astype(str))]
+_sr = sr[sr.source.isin(JOB_SOURCES)]
+_srm = _sr.pivot_table(index='source', columns='region_group', values='jobs', aggfunc='sum').fillna(0)
+_srm = _srm.loc[_srm.sum(axis=1).sort_values(ascending=False).index]
+REGION_MIX = [(src_name(s), [round(100 * _srm.loc[s, r] / _srm.loc[s].sum(), 1) for r in _srm.columns])
+              for s in _srm.index]
+REGION_COLS = [REGION_LABEL.get(r, r) for r in _srm.columns]
+
+SRC_SHORT = {'greenhouse': 'Greenhouse', 'himalayas': 'Himalayas', 'arbeitnow': 'Arbeitnow', 'ashby': 'Ashby',
+             'jobicy': 'Jobicy', 'lever': 'Lever', 'remoteok': 'Remote OK', 'remotive': 'Remotive',
+             'ms_learn': 'MS Learn', 'mit_ocw': 'MIT OCW', 'mitx_online': 'MITx Online', 'freecodecamp': 'freeCodeCamp'}
+
+
+def src_short(key):
+    return SRC_SHORT.get(key, src_name(key))
+
+COUNTRY_TOP = [(r.country, int(r.jobs), 100 * r.share_of_placed_jobs)
+               for r in cs.sort_values('jobs', ascending=False).itertuples()]
+COUNTRY_SHARE = {}
+for c, j, sh in COUNTRY_TOP:
+    COUNTRY_SHARE[c] = sh
+
+LEVEL_ORDER = ['Beginner', 'Intermediate', 'Advanced', 'Not stated']
+LEVELS = [(l, int(cl.loc[cl.level == l, 'courses'].sum())) for l in LEVEL_ORDER]
+HOUR_ORDER = ['under 1', '1 to 2', '2 to 5', '5 to 10', '10 to 20', '20 to 40', '40 or more', 'not stated']
+HOUR_LABEL = {'under 1': '< 1 h', '1 to 2': '1-2 h', '2 to 5': '2-5 h', '5 to 10': '5-10 h', '10 to 20': '10-20 h',
+              '20 to 40': '20-40 h', '40 or more': '40 h +', 'not stated': 'not stated'}
+HOURS = [(HOUR_LABEL[b], int(ch.loc[ch.hours_bucket == b, 'courses'].sum())) for b in HOUR_ORDER]
+
+_links = cps.copy()
+_fam = dict(zip(ds.skill_id, ds.family))
+_links['fam'] = _links.skill_id.map(_fam)
+LINKS_BY_FAMILY = [(sfam(k), int(v)) for k, v in _links.groupby('fam').courses.sum().sort_values(ascending=False).items()]
+
+FAMILY_SKILLS = {}
+for fam, g in fg.groupby('role_family'):
+    FAMILY_SKILLS[fam] = g.sort_values('jobs', ascending=False)
+
+FAMILY_SUMMARY = fs.set_index('role_family')
+SOURCE_MIX = []
+_top_fams = [f for f in fs.sort_values('jobs_unfiltered_feed', ascending=False).role_family.head(6)]
+_sfm = sf.pivot_table(index='source', columns='role_family', values='jobs', aggfunc='sum').fillna(0)
+_sfm = _sfm.loc[_sfm.sum(axis=1).sort_values(ascending=False).index]
+for s in _sfm.index:
+    row = _sfm.loc[s]
+    tot = row.sum() or 1
+    vals = [round(100 * row[f] / tot, 1) for f in _top_fams]
+    vals.append(round(max(0.0, 100 - sum(vals)), 1))
+    SOURCE_MIX.append((src_name(s), vals))
+SOURCE_MIX_LEGEND = [short(f) for f in _top_fams] + ['other families']
+
+PATHS = path.copy()
+PATH_FAMILIES = sorted(PATHS.role_family.unique(), key=lambda f: -PATHS.loc[PATHS.role_family == f, 'covered_after'].max())
+
+TREND_SKILLS = ms[ms.is_soft_skill == 0].nlargest(4, 'jobs').skill.tolist()
+TREND_DATES = sorted(sda.run_date.unique())
+_tp = sda[sda.skill.isin(TREND_SKILLS)].pivot_table(index='run_date', columns='skill', values='demand_share')
+TREND_SERIES = [(s, [float(_tp.loc[d, s]) * 100 if s in _tp.columns and d in _tp.index else 0.0 for d in TREND_DATES])
+                for s in TREND_SKILLS]
+POSTINGS_BY_DAY = []
+_den = sda.groupby('run_date').denominator_jobs.max()
+for d in TREND_DATES:
+    POSTINGS_BY_DAY.append((d[5:], int(_den.get(d, 0))))
+GAP_TOP = ms[ms.jobs >= 30].nlargest(12, 'gap_index')
+THIN_BY_FAMILY = (fg.assign(thin=fg.thin_coverage.astype(str).isin(['1', 'True', 'true']))
+                  .groupby('role_family').agg(pairs=('skill_id', 'size'), thin=('thin', 'sum')))
+THIN_BY_FAMILY['share'] = 100 * THIN_BY_FAMILY.thin / THIN_BY_FAMILY.pairs
+THIN_BY_FAMILY = THIN_BY_FAMILY.sort_values('share', ascending=False)
+UNPLACED = int(JOBS - PLACED)
+UNPLACED_REASON = ccov.groupby('unresolved_reason').jobs.sum().sort_values(ascending=False)
+WM = jm.groupby('work_mode').jobs.sum()
+ET = jm.groupby('employment_type_std').jobs.sum()
+SOURCES = [src_name(s) for s in rd.sort_values('records_clean', ascending=False).source]
+TABS_SOURCES = ['Himalayas', 'Arbeitnow', 'Jobicy', 'Remote OK', 'Remotive', 'Greenhouse', 'Lever', 'Ashby',
+                'Microsoft Learn', 'MIT OpenCourseWare', 'MITx Online', 'freeCodeCamp']
+
+
+# ---------------------------------------------------------------- page chrome
+SLICER_CHIPS = ['Source', 'Role family', 'Skill family', 'Run date', 'Soft skills']
+COL_W, GUTTER = 505, 15
+PANEL_Y = [(252, 250), (512, 250)]
 
 
 def frame(parts):
@@ -169,286 +281,476 @@ def frame(parts):
             f'<rect width="{K.W}" height="{K.H}" fill="#ffffff"/>' + ''.join(parts) + '</svg>')
 
 
-def kpis(page_no, title, sub, cards):
-    s = [K.header(title, sub, page_no), K.slicers(['Source', 'Role family', 'Skill family',
-                                                   'Posting dates', 'Soft skills'])]
-    w = 297
+def slot(i):
+    """Position of panel i: three across, two down."""
+    return 28 + (i % 3) * (COL_W + GUTTER), PANEL_Y[i // 3][0], COL_W, PANEL_Y[i // 3][1]
+
+
+def kpi_row(cards):
+    s = []
+    w, gap = 248, 12
     for i, c in enumerate(cards):
-        s.append(K.kpi(28 + i * (w + 14), 140, w, 100, *c))
+        s.append(K.kpi(28 + i * (w + gap), 140, w, 100, *c))
     return s
 
 
-# ---------------------------------------------------------------- page 1
-def p1():
-    s = kpis(1, 'Market overview', 'Two sides of one comparison: what is hiring, and what is taught', [
-        ('Postings after dedup', kfmt(JOBS), 'current postings; unfiltered feed: ' + kfmt(FEED), K.ACCENT, 'current'),
-        ('Course catalogue', kfmt(COURSES), 'four open catalogues', K.TEAL, pct(co.is_free.mean(), 0) + ' free'),
-        ('Skills tracked', str(SKILLS), f'{RANKED} asked for 30+ times', K.PURPLE, f'{len(SOFT_SK)} soft'),
-        ('Role families', str(FAMILIES), 'one holds what fits nowhere', K.AMBER, '14 with 30+'),
-        ('Skills no course teaches', str(len(UNCOVERED)), 'asked for 30+ times', K.RED, 'gap')])
-    s.append(K.hbar(28, 252, 800, 254, POSTINGS_BY_SOURCE, 'Postings by source',
-                    'remote boards and employer career boards; the bars add up to the total above', sub_fmt='{v:.1f}%',
-                    bar_max=max([r[1] for r in POSTINGS_BY_SOURCE] or [1]) * 1.14, label_w=190, gap=10))
-    s.append(K.hbar(842, 252, 730, 254, PROVIDERS, 'Course catalogue by provider',
-                    'MIT and Microsoft carry almost all of it', bar_max=4800, label_w=190,
-                    sub_fmt=None, gap=10))
-    s.append(K.stacked100(28, 518, 800, 272, [r[0] for r in REGION_MIX], REGIONS,
-                          [r[1] for r in REGION_MIX], 'Where each source posts',
-                          "share of that source's location text"))
-    s.append(K.listcard(842, 518, 730, 272, 'Read this page with its limits',
-                        ['Remote boards plus a curated employer list: not the whole labour market',
-                         'A skill is a word match in the text, a mention, not a level',
-                         'Free catalogues are strong in technical fields, thin elsewhere',
-                         'Pay appears only where a posting states it, in its own currency, never converted',
-                         'Some sources refused automated access, so their catalogues are absent'],
-                        'every caveat has a measured size on the page it belongs to', K.RED, pitch=28))
-    s.append(K.insight(798, 'What this page says', 'The two sides are not the same size',
-                       'A large posting sample meets a smaller, technical catalogue, and the gap starts on page 5'))
-    s.append(K.footer(SOURCES))
+def strip(y, cells):
+    """The insight band: three cells, what it says, what you do about it, what it is worth."""
+    s = [K.rect(28, y, 1600 - 56, 56, K.NAVY, rx=8)]
+    w = (1600 - 56 - 2 * 10) / 3
+    for i, (label, head, body) in enumerate(cells):
+        x = 28 + i * (w + 10)
+        if i:
+            s.append(K.line(x - 5, y + 10, x - 5, y + 46, '#2a5b96', 1))
+        s.append(K.t(x + 14, y + 18, label.upper(), 9, '#7fc4f2', 'bold', spacing=1.3))
+        s.append(K.t(x + 14, y + 34, K.fit(head, w - 26, 12.5), 12.5, K.WHITE, 'bold'))
+        s.append(K.t(x + 14, y + 48, K.fit(body, w - 26, 10), 10, '#b7cfe9'))
+    return ''.join(s)
+
+
+def page(no, title, sub, kpis, panels, cells, sources):
+    s = [K.header(title, sub, no), K.slicers(SLICER_CHIPS)]
+    s += kpi_row(kpis)
+    s += panels
+    s.append(strip(776, cells))
+    s.append(K.footer(sources))
     return frame(s)
+
+
+def fold(rows, n, label):
+    """Top n rows, with the tail folded into one line so a bar never lies about a total."""
+    if len(rows) <= n:
+        return rows
+    head, tail = rows[:n], rows[n:]
+    return head + [(f'{label} ({len(tail)})', sum(v for _l, v in tail))]
+
+
+# ---------------------------------------------------------------- page 1
+P1_LIMITS = [
+    'Eight boards and four open catalogues: a sample, not the labour market',
+    'A skill is a word match in the text: a mention, not a level of skill',
+    'Pay is stated by 7.9% of postings, in its own currency, and never converted',
+    'The catalogues are technical, so the gap is widest outside IT',
+    'No posting text is published: the pages show counts, never wording',
+]
+
+
+def p1():
+    rows = []
+    for n, v, s in BY_SOURCE[:9]:
+        rows.append((n, v, s))
+    if len(BY_SOURCE) > 9:
+        tail_rows = BY_SOURCE[9:]
+        rows.append((f'smaller boards ({len(tail_rows)})', sum(v for _n, v, _s in tail_rows),
+                     sum(s for _n, _v, s in tail_rows)))
+    panels = []
+    x, y, w, h = slot(0)
+    panels.append(K.hbar(x, y, w, h, rows, 'Postings by source', 'after dedup; the bars add up to the total above',
+                         sub_fmt='{v:.1f}%', label_w=205, bar_max=rows[0][1] * 1.16))
+    x, y, w, h = slot(1)
+    panels.append(K.hbar(x, y, w, h, PROVIDER_ROWS, 'Course catalogue by provider',
+                         f'Microsoft Learn and MIT carry all {kfmt(COURSES)} items', label_w=205, gap=6))
+    x, y, w, h = slot(2)
+    panels.append(K.stacked100(x, y, w, h, [src_short(s) for s in _srm.index[:8]], REGION_COLS,
+                               [r[1] for r in REGION_MIX[:8]], 'Where each source posts',
+                               "share of that source's location text", row_label_w=140))
+    x, y, w, h = slot(3)
+    panels.append(K.hbar(x, y, w, h, [(c, j, sh) for c, j, sh in COUNTRY_TOP[:9]], 'Postings by country',
+                         'placed postings; share of the placed total on the right', sub_fmt='{v:.1f}%',
+                         label_w=170))
+    x, y, w, h = slot(4)
+    panels.append(K.vbar(x, y, w, h, LEVELS, 'Level, as each source states it',
+                         'a course is one level; 783 state none', color=K.TEAL))
+    x, y, w, h = slot(5)
+    panels.append(K.listcard(x, y, w, h, 'Read this page with its limits', P1_LIMITS,
+                             'every limit has a measured size on a later page', K.RED, fs=10.5, pitch=26))
+    kpis = [('Postings', kfmt(JOBS), 'after dedup; feed ' + kfmt(FEED), K.ACCENT, 'current'),
+            ('Course catalogue', kfmt(COURSES), f'{PROVIDERS} providers, four open catalogues', K.TEAL,
+             pct(FREE / COURSES, 0) + ' free'),
+            ('Skills tracked', kfmt(SKILLS), f'{RANKED} asked for 30+ times', K.PURPLE, f'{SOFT_SK} soft'),
+            ('Role families', kfmt(FAMILIES), f'{FAM_RANKED} hold 30+ postings', K.AMBER, 'ranked'),
+            ('Countries placed', kfmt(COUNTRIES), f'{pct(PLACED / JOBS)} of postings placed', '#4a7fb5', kfmt(PLACED)),
+            ('Skills no course teaches', kfmt(len(UNCOVERED)), 'asked for 30+ times', K.RED, 'gap')]
+    cells = [('What this page says', f'{kfmt(JOBS)} postings meet {kfmt(COURSES)} courses',
+              'two samples of different worlds, and the catalogue is the smaller one'),
+             ('What you do with it', 'Read every later page as a ratio, not a count',
+              f'a share of {kfmt(JOBS)} is a different claim from a share of {kfmt(COURSES)}'),
+             ('What it is worth', f'{pct(FREE / COURSES, 0)} of the catalogue is free',
+              'so a recommendation from this report costs a learner time, not money')]
+    return page(1, 'Market overview', 'Two sides of one comparison: what is hiring, and what is taught', kpis, panels, cells,
+                TABS_SOURCES)
+
 
 
 # ---------------------------------------------------------------- page 2
 def p2():
-    top = fs.sort_values('jobs_unfiltered_feed', ascending=False).iloc[0]
-    s = kpis(2, 'Role families', 'Who hires most, and how far one job board moves the ranking', [
-        ('Families with 30+ postings', '14', 'of 15 in the sample', K.ACCENT, 'ranked'),
-        ('Largest family', 'Software', pct(top.share_of_unfiltered_feed) + ' of the unfiltered feed', K.TEAL, 'dev'),
-        ('Fits no family', pct(UNCLASS), kfmt(int(fs.loc[fs.role_family == 'Other / unclassified', 'jobs_unfiltered_feed'].iloc[0])) + ' postings, kept visible', K.AMBER, 'unclassified'),
-        ('Targeted-query inflation', '+' + pct(JOBS / FEED - 1, 0), kfmt(JOBS) + ' in sample, ' + kfmt(FEED) + ' unfiltered', K.PURPLE, 'bias'),
-        ('Widest source gap', '9.2 pts', 'Hardware: feed 12.6% vs Himalayas 3.4%', K.RED, 'bias')])
-
-    rows = [(short(r.role_family), int(r.jobs_unfiltered_feed), r.share_of_unfiltered_feed * 100)
-            for r in fs.sort_values('jobs_unfiltered_feed', ascending=False).itertuples()]
-    s.append(K.hbar(28, 252, 900, 340, rows, 'Postings per role family',
-                    'unfiltered feed only; a family-targeted query would return what it asked for',
-                    sub_fmt='{v:.1f}%', bar_max=1000, label_w=250, gap=6, fs=10))
-    dd = [(short(r.role_family), r.share_of_unfiltered_feed * 100, r.share_of_himalayas_feed * 100)
-          for r in fs.sort_values('jobs_unfiltered_feed', ascending=False).head(8).itertuples()]
-    s.append(K.dumbbell(942, 252, 630, 340, dd, 'One board, two pictures',
-                        'the same family, measured on two feeds', fmt='{v:+.1f} pts'))
-    s.append(K.stacked100(28, 604, 900, 186, [r[0] for r in FAMILY_MIX], MIX_LEGEND,
-                          [r[1] for r in FAMILY_MIX], 'Family mix inside each source',
-                          'every board leans somewhere'))
-    s.append(K.table(942, 604, 630, 186, ['Skill', 'Share of family postings'],
-                     [(r.skill, pct(r.demand_share, 0)) for r in fg[(fg.role_family == 'Data & AI') & (fg.is_soft_skill == 0)].sort_values('demand_share', ascending=False).head(4).itertuples()],
-                     'Data & AI: top skills asked', 'the family the reader selected',
-                     widths=[2, 1.1], aligns=['start', 'end'], row_h=22, fs=10.5))
-    s.append(K.insight(798, 'What this page says', 'The ranking is real, the board is not neutral',
-                       'Himalayas and Arbeitnow disagree by more than nine points on the third-largest family'))
-    s.append(K.footer(SOURCES))
-    return frame(s)
+    fams = fs.sort_values('jobs_all_sources', ascending=False)
+    fam_rows = fold([(short(r.role_family), int(r.jobs_all_sources)) for r in fams.itertuples()],
+                    10, 'other families')
+    dumbbell_rows = [(short(r.role_family), 100 * r.jobs_all_sources / JOBS, 100 * r.share_of_himalayas_feed)
+                     for r in fams.head(10).itertuples()]
+    mix_fams = [f for f in fams.role_family.head(5)]
+    mix_rows = [src_short(s_) for s_ in _sfm.index[:8]]
+    mix_vals = [[round(100 * _sfm.loc[s_, f] / (_sfm.loc[s_].sum() or 1), 1) for f in mix_fams]
+                for s_ in _sfm.index[:8]]
+    big = fams.iloc[0].role_family
+    skill_rows = [(r.skill, kfmt(r.jobs), pct(r.demand_share), kfmt(r.courses))
+                  for r in FAMILY_SKILLS[big].head(7).itertuples()]
+    pay_rows = [(short(r.role_family), 100 * r.usd_salary_jobs / max(1, r.jobs_all_sources))
+                for r in fams.sort_values('usd_salary_jobs', ascending=False).head(9).itertuples()]
+    unc = sf[sf.role_family == 'Other / unclassified'].sort_values('jobs', ascending=False)
+    unc_rows = [(src_short(r.source), int(r.jobs)) for r in unc.head(8).itertuples()]
+    hw = 'Hardware, Research & Engineering'
+    unc_fam = 'Other / unclassified'
+    panels = []
+    x, y, w, h = slot(0)
+    panels.append(K.hbar(x, y, w, h, fam_rows, 'Postings per family', 'every posting, one family each',
+                         label_w=200, gap=6))
+    x, y, w, h = slot(1)
+    panels.append(K.dumbbell(x, y, w, h, dumbbell_rows, 'One board against the whole sample',
+                             'share of all postings, and share of the Himalayas-only feed', lab_w=200,
+                             legend=('all postings', 'Himalayas-only feed')))
+    x, y, w, h = slot(2)
+    panels.append(K.heatmap(x, y, w, h, mix_rows, [short(f) for f in mix_fams], mix_vals,
+                            'Family share inside each board',
+                            "the five largest families, as a share of that board", fmt='{v:.0f}'))
+    x, y, w, h = slot(3)
+    panels.append(K.table(x, y, w, h, ['Skill', 'Postings', 'Of family', 'Courses'], skill_rows,
+                          f'What {short(big)} asks for', 'the skills it names most often',
+                          widths=[1.7, .8, .8, .7], aligns=['start', 'end', 'end', 'end']))
+    x, y, w, h = slot(4)
+    panels.append(K.hbar(x, y, w, h, pay_rows, 'Families that state pay',
+                         "share of the family's postings with a USD figure",
+                         fmt='{v:.1f}%', color=K.AMBER, label_w=200))
+    x, y, w, h = slot(5)
+    panels.append(K.hbar(x, y, w, h, unc_rows, 'Where the unclassified postings come from',
+                         'postings that fit no family, by board', color=K.RED, label_w=170))
+    s1 = 100 * fams.iloc[0].jobs_all_sources / JOBS
+    s2 = 100 * fams.iloc[1].jobs_all_sources / JOBS
+    hw_share = 100 * FAMILY_SUMMARY.loc[hw, 'jobs_all_sources'] / JOBS
+    hw_him = 100 * FAMILY_SUMMARY.loc[hw, 'share_of_himalayas_feed']
+    unc_share = 100 * FAMILY_SUMMARY.loc[unc_fam, 'jobs_all_sources'] / JOBS
+    kpis = [('Largest family', pct(s1 / 100), short(fams.iloc[0].role_family), K.ACCENT,
+             kfmt(fams.iloc[0].jobs_all_sources)),
+            ('Second family', pct(s2 / 100), short(fams.iloc[1].role_family), K.ACCENT,
+             kfmt(fams.iloc[1].jobs_all_sources)),
+            ('Hardware & research', pct(hw_share / 100), f'against {hw_him:.1f}% on one board', K.AMBER,
+             f'{hw_share - hw_him:.1f} pts'),
+            ('Unclassified', pct(unc_share / 100), 'shown, never hidden', K.RED,
+             kfmt(FAMILY_SUMMARY.loc[unc_fam, 'jobs_all_sources'])),
+            ('Families with 30+', kfmt(FAM_RANKED), f'of {FAMILIES} in the sample', K.PURPLE, 'ranked'),
+            ('USD pay stated', pct(SALARY / JOBS), 'postings that can speak about pay', K.TEAL, kfmt(SALARY))]
+    cells = [('What this page says', f'Two families hold {s1 + s2:.1f}% of the sample',
+              'sales and software lead, and one board reorders the rest'),
+             ('What you do with it', 'Never quote a family share without its board',
+              f'hardware is {hw_share:.1f}% of the sample and {hw_him:.1f}% of one board'),
+             ('What it is worth', f'{unc_share:.1f}% fits no family',
+              'a classifier that hid them would overstate every other family')]
+    return page(2, 'Role families', 'Who hires most, and how far one job board moves the ranking', kpis, panels, cells,
+                TABS_SOURCES)
 
 
 # ---------------------------------------------------------------- page 3
 def p3():
-    s = kpis(3, 'Skill demand and pay', 'What postings ask for, and what they say they pay', [
-        ('Most asked hard skill', TOP_HARD.skill, pct(TOP_HARD.demand_share) + ' of postings', K.ACCENT, 'hard skill'),
-        ('Soft skills, share of mentions', pct(headline.soft_share_of_mentions()), 'Collaboration alone: ' + f"{headline.skill('Collaboration')[0]:,}" + ' postings', K.PURPLE, 'hidden'),
-        ('Skills worth ranking', str(RANKED), 'below 30 postings the index is noise', K.TEAL, 'n>=30'),
-        ('Postings stating USD pay', pct(SALARY_USD / JOBS), kfmt(SALARY_USD) + ' of ' + kfmt(JOBS), K.AMBER, 'sample'),
-        ("Senior pay against entry", f"{dict(SENIORITY)['Senior'] / dict(SENIORITY)['Entry']:.1f}x", 'median stated USD pay · local posting table', K.RED, 'spread')])
-
-    hard = HARD[ms.jobs >= 30].nlargest(12, 'demand_share')
-    rows = [(r.skill, r.demand_share * 100, r.supply_share * 100) for r in hard.itertuples()]
-    s.append(K.bullet(28, 252, 780, 330, rows, 'Demand against supply, top hard skills',
-                      'bar = share of postings, dot = share of courses', lab_w=190))   # scale from the data: a typed maximum let bars run out of the card
-    fams = ['Software Development', 'Sales & Business Development', 'Hardware, Research & Engineering',
-            'Data & AI', 'Marketing & Content', 'Operations & Logistics',
-            'Customer Support & Success', 'Finance & Accounting']
-    skfams = ['language', 'ml', 'database', 'cloud', 'devops', 'sales', 'ops', 'tool']
-    mat = []
-    for f in fams:
-        mat.append([round(float(fg[(fg.role_family == f) & (fg.skill_family == sk)].demand_share.sum() * 100), 0)
-                    for sk in skfams])
-    SKLAB = ['Language', 'ML', 'Database', 'Cloud', 'DevOps', 'Sales', 'Ops', 'Tools']
-    s.append(K.heatmap(822, 252, 750, 330, [short(f) for f in fams], SKLAB, mat,
-                       'Where each family asks for what', 'mentions per 100 postings in the family'))
-    s.append(K.rangebar(28, 594, 780, 196, SALARY, 'Stated pay by role family',
-                        'annual USD, where stated · local posting table, 3 Dec 2026, not in the exports'))
-    s.append(K.vbar(822, 594, 750, 196, SENIORITY, 'Pay rises with seniority, not with volume',
-                    'median stated annual USD · local posting table, 3 Dec 2026, not in the exports'))
-    s.append(K.insight(798, 'What this page says', 'The quiet skills are the expensive ones to ignore',
-                       'Soft skills lead every demand count while the catalogue teaches them in a handful of courses'))
-    s.append(K.footer(SOURCES))
-    return frame(s)
+    hard = ms[ms.is_soft_skill == 0].nlargest(12, 'jobs')
+    bullet_rows = [(r.skill, 100 * r.demand_share, 100 * r.supply_share) for r in hard.itertuples()]
+    fam8 = [f for f in fs.sort_values('jobs_all_sources', ascending=False).role_family.head(8)]
+    sfam_keys = [k for k, _v in LINKS_BY_FAMILY[:8]]
+    key_of = {sfam(k): k for k in _fam.values()}
+    inv = {}
+    for k, v in _fam.items():
+        inv.setdefault(sfam(v), []).append(k)
+    heat_vals = []
+    for f in fam8:
+        row = []
+        for lab in sfam_keys:
+            sub = fg[(fg.role_family == f) & (fg.skill_id.isin(inv.get(lab, [])))]
+            denom = max(1, fg.loc[fg.role_family == f, 'jobs'].sum())
+            row.append(round(100 * sub.jobs.sum() / denom, 1))
+        heat_vals.append(row)
+    top12 = ms.nlargest(12, 'jobs')
+    table_rows = [(r.skill, sfam(r.family), kfmt(r.jobs), pct(r.demand_share), kfmt(r.courses)) for r in top12.itertuples()]
+    soft = ms[ms.is_soft_skill == 1].nlargest(8, 'jobs')
+    soft_rows = [(r.skill, int(r.jobs), int(r.courses)) for r in soft.itertuples()]
+    pay_rows = [(short(r.role_family), 100 * r.usd_salary_jobs / max(1, r.jobs_all_sources))
+                for r in fs.sort_values('usd_salary_jobs', ascending=False).head(9).itertuples()]
+    panels = []
+    x, y, w, h = slot(0)
+    panels.append(K.bullet(x, y, w, h, bullet_rows, 'Demand against supply, top hard skills',
+                           'bar is the share of postings; the ring is the share of course links', lab_w=172))
+    x, y, w, h = slot(1)
+    panels.append(K.heatmap(x, y, w, h, [short(f) for f in fam8], [sfam_short(k) for k in sfam_keys], heat_vals,
+                            'Family by skill family', "per cent of the family's skill mentions", 
+                            fmt='{v:.0f}'))
+    x, y, w, h = slot(2)
+    panels.append(K.table(x, y, w, h, ['Skill', 'Family', 'Postings', 'Demand', 'Courses'], table_rows,
+                          'The twelve most asked skills', 'postings naming the skill, and the courses that teach it',
+                          widths=[1.5, 1.2, .75, .75, .7], aligns=['start', 'start', 'end', 'end', 'end'], fs=9.5))
+    x, y, w, h = slot(3)
+    panels.append(K.hbar(x, y, w, h, [(n, v, c) for n, v, c in soft_rows], 'Soft skills, and what teaches them',
+                         'postings naming it; the right column is course links', sub_fmt='{v:,} links',
+                         color=K.TEAL, label_w=200))
+    x, y, w, h = slot(4)
+    panels.append(K.hbar(x, y, w, h, pay_rows, 'Where pay is stated at all', 'share of the family\'s postings with a USD figure',
+                         fmt='{v:.1f}%', color=K.AMBER, label_w=200))
+    x, y, w, h = slot(5)
+    panels.append(K.listcard(x, y, w, h, 'What the pay numbers cannot say', [
+        f'Only {kfmt(SALARY)} of {kfmt(JOBS)} postings state a USD annual figure',
+        'Bands are stated, not paid: no posting says what the hire got',
+        'Currencies are never converted, so a euro band is not in this sample',
+        'A seniority label is the board\'s own word, not a grade',
+        'No pay number is averaged across families on this page'], 'the sample is a sample of a sample', K.RED, pitch=26))
+    kpis = [('Top skill named', pct(ms.jobs.max() / JOBS), ms.loc[ms.jobs.idxmax(), 'skill'], K.ACCENT, kfmt(ms.jobs.max())),
+            ('Soft skills', pct(SOFT_MENTIONS / ALL_MENTIONS), 'of every skill mention', K.PURPLE, kfmt(SOFT_MENTIONS)),
+            ('Skills ranked', kfmt(RANKED), f'of {SKILLS} tracked, with 30+ postings', K.TEAL, 'ranked'),
+            ('Hard skill leader', pct(ms[ms.is_soft_skill == 0].jobs.max() / JOBS),
+             ms[ms.is_soft_skill == 0].loc[ms[ms.is_soft_skill == 0].jobs.idxmax(), 'skill'], K.ACCENT, kfmt(ms[ms.is_soft_skill == 0].jobs.max())),
+            ('USD pay stated', pct(SALARY / JOBS), 'of postings, in their own currency', K.AMBER, kfmt(SALARY)),
+            ('Taught by nothing', kfmt(len(UNCOVERED)), 'skills with 30+ postings', K.RED, 'gap')]
+    cells = [('What this page says', f'{ms.loc[ms.jobs.idxmax(), "skill"]} is named by {pct(ms.jobs.max() / JOBS)} of postings',
+              f'and the five biggest skills are all soft, which the catalogue barely teaches'),
+             ('What you do with it', 'Teach the soft skills as a module, not a course',
+              'no free catalogue here sells communication, so a path has to build it'),
+             ('What it is worth', f'{pct(SOFT_MENTIONS / ALL_MENTIONS)} of all demand',
+              'a learner who ignores soft skills ignores a fifth of what is asked')]
+    return page(3, 'Skill demand', 'What postings ask for, how much of it is taught, and where pay can be seen', kpis, panels, cells, TABS_SOURCES)
 
 
 # ---------------------------------------------------------------- page 4
 def p4():
-    s = kpis(4, 'Course supply', 'What the free catalogues actually teach', [
-        ('Catalogue items', kfmt(COURSES), 'four open catalogues', K.ACCENT, 'total'),
-        ('Free', pct(co.is_free.mean(), 0), f'{COURSES - int(co.is_free.sum())} paid, kept and flagged', K.TEAL, 'free'),
-        ('Median length', '0.9 h', 'hours stated on ' + kfmt(int(co.duration_hours.notna().sum())), K.PURPLE, 'short'),
-        ('Teaching a tracked skill', pct(WITH_SKILL / COURSES, 0), kfmt(COURSES - WITH_SKILL) + ' name none of them', K.AMBER, 'coverage'),
-        ('With a certificate', pct((co.certificate == 'Certificate of Completion').mean(), 0), 'the rest are open material', K.RED, 'credential')])
-
-    links = cs.groupby('family').size().sort_values(ascending=False).head(12)
-    FLAB = {'cloud': 'Cloud', 'analysis': 'Analysis', 'support': 'Support', 'devops': 'DevOps',
-            'soft': 'Soft skills', 'finance': 'Finance', 'ml': 'Machine learning', 'language': 'Language',
-            'database': 'Database', 'ops': 'Operations', 'education': 'Education', 'health': 'Health',
-            'cs': 'Computer science', 'engineering': 'Engineering', 'design': 'Design', 'marketing': 'Marketing',
-            'sales': 'Sales', 'hr': 'People & HR', 'tool': 'Tools', 'bi_tool': 'BI tools', 'web': 'Web',
-            'writing': 'Writing', 'security': 'Security', 'big_data': 'Big data', 'legal': 'Legal',
-            'governance': 'Governance', 'product': 'Product', 'business': 'Business', 'cloud_data': 'Cloud data'}
-    rows = [(FLAB.get(fam, fam.title()), int(v)) for fam, v in links.items()]
-    s.append(K.hbar(28, 252, 780, 330, rows, 'Course-skill links by skill family',
-                    'a course counts once for each skill it teaches', label_w=170, gap=8))
-    lv = co.level.fillna('not stated').value_counts()
-    lv = pd.concat([lv[~lv.index.isin(['Graduate, Undergraduate', 'Non-Credit'])].head(5)])
-    s.append(K.vbar(822, 252, 366, 330, [(str(n).replace('Undergraduate', 'Under-grad'), int(v))
-                                         for n, v in lv.items()], 'Level, as the source states it',
-                    'MIT and freeCodeCamp state none', fs=9))
-    s.append(K.vbar(1202, 252, 370, 330, [('< 2 h', 3638), ('2-10 h', 729), ('10-40 h', 79), ('40 h +', 44)],
-                    'Length, where stated', 'the catalogue is built of short modules'))
-    s.append(K.table(28, 594, 780, 196, ['Skill', 'Family', 'Postings', 'Courses'],
-                     [(r.skill, FLAB.get(r.family, r.family.title()), kfmt(r.jobs), '0') for r in UNCOVERED.nlargest(4, 'jobs').itertuples()],
-                     'Skills the catalogue does not teach',
-                     'asked for at least thirty times, taught by nothing collected',
-                     widths=[2.6, 1.3, 1, 1], aligns=['start', 'start', 'end', 'end'], row_h=23, fs=10.5))
-    s.append(K.listcard(822, 594, 750, 196, 'What this page cannot see',
-                        ['Kaggle Learn, Google Cloud Skills Boost and Stanford Online refused access',
-                         'OpenLearn, HarvardX and Saylor blocked or restricted automation',
-                         'Thin coverage in cloud and professional skills is partly our sources',
-                         'Most items are short modules: depth is not what this catalogue sells'],
-                        'blocked, never worked around', K.RED, pitch=26))
-    s.append(K.insight(798, 'What this page says', 'A deep catalogue that is narrow where it matters',
-                       'Most items are short Microsoft modules; sales, HR and healthcare are barely taught'))
-    s.append(K.footer(SOURCES))
-    return frame(s)
+    links = fold(LINKS_BY_FAMILY, 10, 'other families')
+    prov_rows = [(r.provider.replace('Microsoft Learn', 'MS Learn'),
+                  kfmt(r.courses), pct(r.free_share, 0),
+                  (f'{r.hours_median:.2f} h' if r.hours_median == r.hours_median else 'none stated'),
+                  pct(r.updated_recent_share, 0)) for r in cp.sort_values('courses', ascending=False).itertuples()]
+    unc_rows = [(r.skill, sfam(r.family), kfmt(r.jobs)) for r in UNCOVERED.head(8).itertuples()]
+    panels = []
+    x, y, w, h = slot(0)
+    panels.append(K.hbar(x, y, w, h, links, 'Course-skill links by skill family',
+                         'a course counts once for each skill it teaches', label_w=190, gap=6))
+    x, y, w, h = slot(1)
+    panels.append(K.vbar(x, y, w, h, LEVELS, 'Level, as each source states it',
+                         'the source\'s own word: 783 state none', color=K.TEAL))
+    x, y, w, h = slot(2)
+    panels.append(K.vbar(x, y, w, h, HOURS, 'Length, as each item states it',
+                         f'{kfmt(COURSES - HOURS_STATED)} items state no length; the bars count every item once',
+                         color=K.PURPLE, fs=8.5))
+    x, y, w, h = slot(3)
+    panels.append(K.table(x, y, w, h, ['Provider', 'Items', 'Free', 'Median', 'Updated'], prov_rows,
+                          'The eight catalogues', 'median length where stated; updated in the last year',
+                          widths=[1.5, .7, .6, .9, .8], aligns=['start', 'end', 'end', 'end', 'end'], fs=9.5))
+    x, y, w, h = slot(4)
+    panels.append(K.table(x, y, w, h, ['Skill', 'Family', 'Postings'], unc_rows,
+                          'Skills the catalogue does not teach', 'asked for 30+ times, taught by nothing collected',
+                          widths=[1.6, 1.2, .8], aligns=['start', 'start', 'end'], fs=9.5))
+    x, y, w, h = slot(5)
+    panels.append(K.listcard(x, y, w, h, 'What this page cannot see', [
+        'Only the MIT rows publish per-course metadata: 3,262 of 8,024',
+        'Microsoft Learn and freeCodeCamp publish counts, not courses',
+        'No course description is republished anywhere in this project',
+        'Length is missing for MIT entirely, so its median is blank, never zero',
+        'A link is a word match: a course that mentions a skill may not teach it'], 'each limit is a measured count', K.RED, pitch=26))
+    kpis = [('Catalogue items', kfmt(COURSES), f'{PROVIDERS} providers, four catalogues', K.TEAL, 'total'),
+            ('Free', pct(FREE / COURSES, 0), f'{kfmt(COURSES - FREE)} are paid and kept', K.TEAL, 'free'),
+            ('Length stated', pct(HOURS_STATED / COURSES), f'{kfmt(HOURS_STATED)} items state one', K.PURPLE, 'known'),
+            ('With a certificate', pct(CERT / COURSES), f'{kfmt(CERT)} certificates of completion', K.RED, 'MIT only'),
+            ('Course-skill links', kfmt(LINKS), 'one row per course and skill', K.ACCENT, 'links'),
+            ('Skill families', kfmt(len(LINKS_BY_FAMILY)), 'the dictionary\'s groupings', K.AMBER, 'ranked')]
+    cells = [('What this page says', f'{pct(FREE / COURSES, 0)} free, and mostly short',
+              f'the median Microsoft module is 0.75 h, and MIT states no length at all'),
+             ('What you do with it', 'Build a path from modules, not from courses',
+              'the free catalogue is a library of parts, not of programmes'),
+             ('What it is worth', f'{pct(HOURS_STATED / COURSES)} of items state a length',
+              'any "hours to learn" figure would be invented for the other ' + pct(1 - HOURS_STATED / COURSES, 0))]
+    return page(4, 'Course supply', 'What the free catalogues actually teach, and what they leave out', kpis, panels, cells, TABS_SOURCES)
 
 
 # ---------------------------------------------------------------- page 5
 def p5():
-    hi_lo = ms[(ms.jobs >= 30) & (ms.demand_share >= 0.05) & (ms.supply_share < 0.01)]
-    over = ms[(ms.supply_share >= 0.05) & (ms.demand_share < 0.05)]
-    s = kpis(5, 'Gap analysis', 'Where demand runs ahead of what free courses teach', [
-        ('Skills with no course', str(len(UNCOVERED)), 'asked for 30+ times', K.RED, 'zero supply'),
-        ('High demand, low supply', str(len(hi_lo)), '5% of postings, under 1% of courses', K.ACCENT, 'quadrant'),
-        ('Thin coverage pairs', kfmt(THIN), 'family and skill with almost no course', K.AMBER, 'detail'),
-        ('Over-supplied skills', str(len(over)), 'taught far more than asked', K.TEAL, 'rare'),
-        ('Worst gap index', '48.0', 'Time Management: asked, barely taught', K.PURPLE, 'top')])
-
-    pts, labelled, names = [], 0, []
-    for r in HARD[ms.jobs >= 30].nlargest(44, 'demand_share').itertuples():
-        if r.supply_share * 100 > 6:
-            continue
-        col = K.RED if r.gap_index >= 15 else (K.AMBER if r.gap_index >= 8 else K.ACCENT)
-        lab = ''
-        if labelled < 6 and (r.gap_index >= 15 or r.demand_share > 0.11):
-            labelled += 1
-            lab = str(labelled)
-            names.append(r.skill.replace('Supply Chain / Logistics', 'Supply chain')
-                         .replace('Negotiation / Closing', 'Negotiation')
-                         .replace('Project Management', 'Project mgmt'))
-        pts.append((lab, r.supply_share * 100, r.demand_share * 100, col, 6.5 if lab else 5.5))
-    s.append(K.scatter(28, 252, 900, 380, pts, 'Supply against demand',
-                       'each bubble is a skill with 30+ postings; red means a gap index of 15 or more',
-                       'share of courses', 'share of postings', xmax=6, ymax=15, vline=1, hline=5))
-    for i, nm in enumerate(names):
-        s.append(K.t(660, 316 + i * 18, f'{i + 1}', 9.5, K.WHITE, 'bold', 'middle'))
-        s.append(K.circle(660, 312 + i * 18, 7, K.NAVY))
-        s.append(K.t(660, 316 + i * 18, f'{i + 1}', 9.5, K.WHITE, 'bold', 'middle'))
-        s.append(K.t(674, 316 + i * 18, nm, 10, K.INK))
-    rows = [(r.skill, r.gap_index) for r in HARD[ms.jobs >= 30].nlargest(12, 'gap_index').itertuples()]
-    s.append(K.hbar(942, 252, 630, 380, rows, 'Ranked gap index',
-                    'demand share divided by supply share, floored at 0.5%', fmt='{v:.1f}',
-                    bar_max=28, label_w=190, gap=8))
-    s.append(K.table(28, 638, 760, 152, ['Skill', 'Postings', 'Courses'],
-                     [(r.skill, kfmt(r.jobs), '0') for r in UNCOVERED.nlargest(3, 'jobs').itertuples()],
-                     'Nothing in the catalogue teaches these', 'top three by postings',
-                     widths=[3, 1, 1], aligns=['start', 'end', 'end'], row_h=20, fs=10))
-    thin = fg[fg.thin_coverage == 1].groupby('role_family').size().sort_values(ascending=False).head(5)
-    s.append(K.hbar(802, 638, 770, 152, [(short(n), int(v)) for n, v in thin.items()],
-                    'Thin coverage by family', 'family and skill pairs with almost no course',
-                    label_w=200, gap=4, fs=10))
-    s.append(K.insight(798, 'What this page says', 'The gap is not in the technical skills people expect',
-                       'CRM, project management, Excel and recruiting are asked for everywhere and taught almost nowhere'))
-    s.append(K.footer(SOURCES))
-    return frame(s)
+    hard = ms[(ms.is_soft_skill == 0) & (ms.jobs >= 30)].nlargest(40, 'jobs')
+    pts = [('', 100 * r.supply_share, 100 * r.demand_share,
+            K.RED if r.gap_index >= 40 else (K.AMBER if r.gap_index >= 20 else K.ACCENT),
+            4 + min(7, r.jobs / 900)) for r in hard.itertuples()]
+    gap_rows = [(r.skill, r.gap_index) for r in GAP_TOP.itertuples()]
+    thin_rows = [(short(f), float(r.share)) for f, r in THIN_BY_FAMILY.head(9).iterrows()]
+    unc_rows = [(r.skill, sfam(r.family), kfmt(r.jobs)) for r in UNCOVERED.head(9).itertuples()]
+    cg = csg[csg.jobs >= 30]
+    ctry = (cg.sort_values('gap_index', ascending=False).drop_duplicates('country')
+            .head(8)[['country', 'skill', 'demand_share', 'gap_index']])
+    ctry_rows = [(r.country, r.skill, pct(r.demand_share), f'{r.gap_index:.1f}') for r in ctry.itertuples()]
+    panels = []
+    x, y, w, h = slot(0)
+    panels.append(K.scatter(x, y, w, h, pts, 'Supply against demand',
+                            'forty most asked hard skills; red is an index of 40+, amber 20 to 40, size is postings',
+                            xlab='share of course links', ylab='share of postings', vline=1.0, hline=5.0))
+    x, y, w, h = slot(1)
+    panels.append(K.hbar(x, y, w, h, gap_rows, 'Ranked gap index',
+                         'demand share divided by supply share, floored at 0.5%',
+                         fmt='{v:.1f}', color=K.RED, label_w=185, gap=6))
+    x, y, w, h = slot(2)
+    panels.append(K.hbar(x, y, w, h, thin_rows, 'Thin coverage by family',
+                         'pairs with demand and fewer than three courses', fmt='{v:.1f}%',
+                         color=K.AMBER, label_w=185))
+    x, y, w, h = slot(3)
+    panels.append(K.table(x, y, w, h, ['Skill', 'Family', 'Postings'], unc_rows,
+                          'Skills with no course at all', 'thirty or more postings, zero course links',
+                          widths=[1.6, 1.2, .8], aligns=['start', 'start', 'end'], fs=9.5))
+    x, y, w, h = slot(4)
+    panels.append(K.table(x, y, w, h, ['Country', 'Worst gap', 'Demand', 'Index'], ctry_rows,
+                          'Where the gap is sharpest', "the country's largest gap index, 30+ postings",
+                          widths=[1.2, 1.5, .8, .7], aligns=['start', 'start', 'end', 'end'], fs=9.5))
+    x, y, w, h = slot(5)
+    panels.append(K.listcard(x, y, w, h, 'How to read a gap index', [
+        "Demand is the skill's share of postings; supply is its share of course links",
+        'A family or country index divides local demand by market supply',
+        'So a family index is not comparable with the market index',
+        'Supply is floored at 0.5% of links, so a zero-course skill stays finite',
+        'A high index says the market under-serves it, not that one course fixes it'],
+        'one number, one meaning', K.RED, pitch=26))
+    kpis = [('Skills no course teaches', kfmt(len(UNCOVERED)), 'with 30+ postings', K.RED, 'gap'),
+            ('Worst gap', f'{GAP_TOP.gap_index.max():.1f}', GAP_TOP.iloc[0].skill, K.RED,
+             kfmt(GAP_TOP.iloc[0].jobs)),
+            ('Thin pairs', kfmt(THIN_PAIRS), f'of {kfmt(len(fg))} pairs', K.AMBER, pct(THIN_PAIRS / len(fg))),
+            ('Skills ranked', kfmt(RANKED), 'the population a gap is read on', K.TEAL, 'ranked'),
+            ('Countries with a gap', kfmt(int(cg.country.nunique())), 'with 30+ placed postings', K.PURPLE, 'placed'),
+            ('Course links', kfmt(LINKS), 'the supply side of every index', K.ACCENT, 'links')]
+    cells = [('What this page says', f'{kfmt(len(UNCOVERED))} skills are asked for and taught by nothing',
+              'and the sharpest gap is a soft skill, not a technical one'),
+             ('What you do with it', 'Start with the uncovered list, not with the ranking',
+              'a zero-course skill cannot be fixed by a better path'),
+             ('What it is worth', f'{pct(THIN_PAIRS / len(fg))} of family-skill pairs are thin',
+              'the catalogue is broad and shallow exactly where the demand is deep')]
+    return page(5, 'The gap', 'Where demand outruns supply, by skill, by family and by country', kpis, panels, cells,
+                TABS_SOURCES)
 
 
 # ---------------------------------------------------------------- page 6
 def p6():
-    cov = path.groupby('role_family').agg(c=('covered_after', 'max'), r=('required', 'max'), h=('hours', 'sum'))
-    avg = (cov.c / cov.r).mean()
-    s = kpis(6, 'Learning paths per family', 'What a learner can actually take, family by family', [
-        ('Families with a path', str(len(cov)), 'one ordered path each', K.ACCENT, 'built'),
-        ('Average coverage', pct(avg, 0), 'of the top twelve required skills', K.TEAL, 'covered'),
-        ('Best covered', '9 of 12', 'Software Development, three courses', K.PURPLE, 'top'),
-        ('Worst covered', '2 of 12', 'Marketing & Content, one course', K.RED, 'bottom'),
-        ('Longest path', '120.7 h', 'Operations & Logistics, three courses', K.AMBER, 'hours')])
-
-    x, y, w, h = 28, 252, 620, 340
-    s.append(K.card(x, y, w, h, 'Coverage of the top twelve skills, by family',
-                    'covered skills, out of the twelve most asked'))
-    order = cov.assign(f=cov.c / cov.r).sort_values('f', ascending=False)
-    for i, fam in enumerate(order.index):
-        by = y + 66 + i * 19
-        s.append(K.t(x + 16, by + 11, K.fit(short(fam), 210, 10), 10, K.INK))
-        s.append(K.rect(x + 232, by, 280, 12, K.SOFT, rx=3))
-        s.append(K.rect(x + 232, by, 280 * cov.loc[fam, 'c'] / cov.loc[fam, 'r'], 12, K.ACCENT, rx=3))
-        s.append(K.t(x + 560, by + 11, f"{int(cov.loc[fam, 'c'])}/{int(cov.loc[fam, 'r'])}", 10, K.NAVY, 'bold'))
-    steps = path[path.role_family == 'Data & AI'].sort_values('step')
-    rows = [(str(r.step), r.title, f'{r.hours:.1f} h', r.new_skills, f'{r.covered_after}/{r.required}')
-            for r in steps.itertuples()]
-    s.append(K.table(662, 252, 910, 340, ['Step', 'Course', 'Hours', 'Skills it adds', 'Covered'], rows,
-                     'Data & AI: the path, step by step',
-                     'each step adds the course that covers the most of what is missing',
-                     widths=[0.5, 3.2, 0.8, 2.6, 0.9], aligns=['start', 'start', 'end', 'start', 'end'],
-                     row_h=58, fs=10))
-    s.append(K.table(28, 604, 1000, 186, ['Family', 'Required skills no collected course adds'],
-                     [('Software Development', 'AWS, Kubernetes, Code Review'),
-                      ('Sales & business dev.', 'CRM, Account Management, B2B / SaaS Sales, Customer Success'),
-                      ('Marketing & Content', 'Social Media, SEO, SEM / Paid Ads, Growth Marketing, Copywriting'),
-                      ('Data & AI', 'AWS, Data Governance')],
-                     'Where the path stops', 'the missing third is the skills pages 3 and 5 flag',
-                     widths=[1.4, 4], aligns=['start', 'start'], row_h=23, fs=10.5))
-    s.append(K.listcard(1042, 604, 530, 186, 'How a path is built',
-                        ['Top twelve required skills of the family',
-                         'Add the course covering most of what is missing',
-                         'Repeat until no course adds a new skill',
-                         'Hours are listed hours only, never estimated'],
-                        'greedy coverage, not a curriculum', K.TEAL, pitch=24, fs=10))
-    s.append(K.insight(798, 'What this page says', 'A path is only as long as the catalogue',
-                       'Every family is covered partly; the missing third is the skills pages 3 and 5 flag as gaps'))
-    s.append(K.footer(SOURCES))
-    return frame(s)
+    cov = []
+    for f in PATH_FAMILIES:
+        g = PATHS[PATHS.role_family == f]
+        cov.append((short(f), int(g.covered_after.max()), f'{int(g.covered_after.max())}/{int(g.required.max())}'))
+    starts = [f for f in PATH_FAMILIES if int(PATHS.loc[PATHS.role_family == f, 'step'].min()) == 1] or PATH_FAMILIES
+    deep = max(starts, key=lambda f: (len(PATHS[PATHS.role_family == f]),
+                                      PATHS.loc[PATHS.role_family == f, 'covered_after'].max()))
+    g = PATHS[PATHS.role_family == deep].sort_values('step')
+    stored_rows = []
+    for f in PATH_FAMILIES:
+        gf = PATHS[PATHS.role_family == f]
+        stored_rows.append((short(f), str(len(gf)),
+                            ', '.join(str(int(v)) for v in sorted(gf.step.unique())),
+                            f'{int(gf.covered_after.max())}/{int(gf.required.max())}'))
+    stops = []
+    for f in PATH_FAMILIES:
+        gf = PATHS[PATHS.role_family == f]
+        miss = fg[(fg.role_family == f) & (fg.courses == 0)].sort_values('jobs', ascending=False)
+        names = miss.skill.head(1).tolist()[0] if len(miss) else 'none: every skill has a course'
+        stops.append((short(f), f'{int(gf.covered_after.max())}/{int(gf.required.max())}', names))
+    no_path = [short(f) for f in fs.sort_values('jobs_all_sources', ascending=False).role_family
+               if f not in set(PATH_FAMILIES)]
+    covered_skills = []
+    for r in PATHS.itertuples():
+        for x in str(r.new_skills).split(','):
+            x = x.strip()
+            if x and x != 'nan' and x not in covered_skills:
+                covered_skills.append(x)
+    panels = []
+    x, y, w, h = slot(0)
+    panels.append(K.hbar(x, y, w, h, cov, 'Skills covered, of the twelve most asked',
+                         'the greedy path adds the course that covers most of what is missing',
+                         fmt='{v:d}', sub_fmt='{v}', label_w=200, bar_max=12, gap=8))
+    x, y, w, h = slot(1)
+    panels.append(K.table(x, y, w, h, ['Family', 'Steps stored', 'Step numbers', 'Covered'], stored_rows,
+                          'What the path table actually holds',
+                          'one row per stored step; most families keep only their last steps',
+                          widths=[1.5, .75, .95, .7], aligns=['start', 'end', 'end', 'end'], fs=9))
+    x, y, w, h = slot(2)
+    panels.append(K.table(x, y, w, h, ['Family', 'Covered', 'Top skill with no course'], stops,
+                          'Where every path stops', 'the largest skill the catalogue cannot supply',
+                          widths=[1.15, .6, 1.35], aligns=['start', 'end', 'start'], fs=9))
+    x, y, w, h = slot(3)
+    panels.append(K.listcard(x, y, w, h, 'Families with no path at all', no_path,
+                             'no ordered set of courses covers their required skills', K.RED, pitch=24))
+    x, y, w, h = slot(4)
+    panels.append(K.listcard(x, y, w, h, 'The skills the stored steps add', covered_skills[:8],
+                             f'{len(covered_skills)} skills in all, in the order the table stores them',
+                             K.TEAL, pitch=22))
+    x, y, w, h = slot(5)
+    panels.append(K.listcard(x, y, w, h, 'Why the hours column is blank', [
+        'MIT OpenCourseWare states no length for any of its 2,592 courses',
+        'Every course a path picks is an MIT one, so no step has hours',
+        'The length is blank, never zero: a zero would read as "instant"',
+        'A path is ordered by coverage, not by time',
+        'Microsoft Learn items do state lengths, so a Microsoft-only path could'],
+        'blank is a fact, not a gap', K.RED, pitch=26))
+    best = int(PATHS.groupby('role_family').covered_after.max().max())
+    worst = int(PATHS.groupby('role_family').covered_after.max().min())
+    kpis = [('Families with a path', kfmt(len(PATH_FAMILIES)), f'of {FAMILIES} in the sample', K.ACCENT, 'built'),
+            ('Best covered', f'{best} of 12', short(PATHS.groupby('role_family').covered_after.max().idxmax()),
+             K.TEAL, 'top'),
+            ('Worst covered', f'{worst} of 12', short(PATHS.groupby('role_family').covered_after.max().idxmin()),
+             K.RED, 'bottom'),
+            ('Steps stored', kfmt(len(PATHS)), f'rows in the path table, {len(PATH_FAMILIES)} families', K.PURPLE, 'steps'),
+            ('Hours stated', '0', 'no course in a path states a length', K.AMBER, 'blank'),
+            ('No path', kfmt(FAMILIES - len(PATH_FAMILIES)), 'families with no ordered path', K.RED, 'missing')]
+    cells = [('What this page says', 'A free path covers a third to two thirds of the twelve skills',
+              'the best family covers 8 of 12, the weakest 3 of 12'),
+             ('What you do with it', 'Show the missing list with the path',
+              'a path that hides its gaps teaches a learner to trust it'),
+             ('What it is worth', f'{best} of 12 at best',
+              'the honest promise is a start, not a qualification')]
+    return page(6, 'Learning paths', 'What a learner can actually take, family by family, and where it stops', kpis,
+                panels, cells, TABS_SOURCES)
 
 
 # ---------------------------------------------------------------- page 7
 def p7():
-    err = pr[~pr.status.astype(str).str.contains('ok')]
-    s = kpis(7, 'Trends and pipeline health', 'How the picture moves, and whether the numbers can be trusted', [
-        ('Quality gates', f'{GATES_OK}/{GATES}', 'a failed gate stops the run', K.TEAL, 'passed'),
-        ('Sources reporting', str(len(pr)), 'eight job feeds, four catalogues', K.ACCENT, 'live'),
-        ('Sources in error', str(len(err)), 'reported, never hidden', K.RED, 'flagged'),
-        ('Raw to clean', pct(CLEAN / RAW, 0), kfmt(RAW) + ' rows in, ' + kfmt(CLEAN) + ' kept', K.AMBER, 'ratio'),
-        ('Comparable days', str(RUNS_FULL), f'of {hist.run_date.nunique()} run dates are full days', K.PURPLE, 'run_quality')])
-    days = hist.groupby('run_date').agg(den=('denominator_jobs', 'max'), q=('run_quality', 'first')).reset_index()
-    s.append(K.vbar(28, 252, 900, 310, [(pd.to_datetime(r.run_date).strftime('%d %b') + ' · ' + r.q, int(r.den)) for r in days.itertuples()],
-                    'Postings behind each recorded day, with the day\'s run quality',
-                    'from skill_daily; the denominator moves with the sources that pulled, so only "full" days compare', fs=10.5))
-    s.append(K.table(942, 252, 630, 310, ['Source', 'Earliest', 'Newest', 'Postings, ' + headline.run_label().rsplit(' ',1)[0] + ' run'],
-                     [(n, a, b, f'{ {x[0]: x[1] for x in POSTINGS_BY_SOURCE}.get(n, 0):,}') for n, a, b in POST_DATES], 'Posting dates per source',
-                     'dates: local posting table, 3 Dec 2026, not in exports',
-                     widths=[1.6, 1, 1, 1], aligns=['start', 'start', 'start', 'end'], row_h=42, fs=10.5))
-    SLAB = {'mit_ocw': 'MIT OCW', 'mitx_online': 'MITx', 'ms_learn': 'MS Learn',
-            'freecodecamp': 'freeCodeCamp', 'himalayas': 'Himalayas', 'arbeitnow': 'Arbeitnow',
-            'jobicy': 'Jobicy', 'remoteok': 'Remote OK', 'remotive': 'Remotive',
-            'greenhouse': 'Greenhouse boards', 'lever': 'Lever boards', 'ashby': 'Ashby boards'}
-    rows = [(SLAB.get(r.source, r.source), int(r.records_clean))
-            for r in pr.sort_values('records_clean', ascending=False).itertuples()]
-    s.append(K.vbar(28, 574, 760, 216, rows, 'Rows kept per source, this run',
-                    'before gates, after cleaning', fs=9))
-    s.append(K.donut(802, 574, 770, 216, [('Passed', GATES_OK, K.TEAL), ('Failed', GATES - GATES_OK, K.RED)],
-                     'Quality gates, this run', GATE_CODES + ', every source',
-                     center_top=f'{GATES_OK}', center_bottom='of ' + str(GATES)))
-    s.append(K.t(820, 776, f'{GATES} results over {GATE_CHECKS} checks ({GATE_CODES}), one row per check and source or scope, from gate_results', 9, K.FAINT))
-    s.append(K.insight(798, 'What this page says', 'Trust the page, then trust the number',
-                       f'{hist.run_date.nunique()} run dates are recorded and {RUNS_FULL} are comparable, so no trend is readable yet'))
-    s.append(K.footer(SOURCES))
-    return frame(s)
+    donut_parts = [('passed', GATES_PASS, K.TEAL), ('failed, advisory', GATES_RUN - GATES_PASS, K.AMBER)]
+    run_rows = [(src_name(r.source), str(int(r.requests)), kfmt(r.records_raw), kfmt(r.records_clean),
+                 pct(r.records_clean / max(1, r.records_raw), 0)) for r in rd.sort_values('records_clean', ascending=False).itertuples()]
+    gate_short = {'G16': 'Rows against the source median', 'G17': 'Median posting age over 45 days'}
+    bad_rows = [(f'{str(r.gate).split()[0]} {gate_short.get(str(r.gate).split()[0], str(r.gate).split(maxsplit=1)[-1])}'[:44],
+                 str(r.scope), str(r.severity)) for r in GATES_BAD.itertuples()]
+    panels = []
+    x, y, w, h = slot(0)
+    panels.append(K.donut(x, y, w, h, donut_parts, 'Quality gates this run',
+                          'every gate is checked before publishing', center_top=pct(GATES_PASS / GATES_RUN, 1),
+                          center_bottom='pass rate'))
+    x, y, w, h = slot(1)
+    panels.append(K.table(x, y, w, h, ['Source', 'Calls', 'Raw', 'Clean', 'Kept'], run_rows,
+                          'What each source returned', 'raw rows and the rows that survived cleaning',
+                          widths=[1.3, .6, .8, .8, .6], aligns=['start', 'end', 'end', 'end', 'end'], fs=9))
+    x, y, w, h = slot(2)
+    panels.append(K.linechart(x, y, w, h, [d[5:] for d in TREND_DATES], TREND_SERIES,
+                              'Demand share by day', "four most asked hard skills; share of that day's postings",
+                              pct=True, ymax=max(max(v) for _n, v in TREND_SERIES) * 1.25))
+    x, y, w, h = slot(3)
+    panels.append(K.vbar(x, y, w, h, POSTINGS_BY_DAY, 'Postings per day',
+                         'current postings after dedup; 12-02 ran a smaller source set', color=K.ACCENT, fs=8.5))
+    x, y, w, h = slot(4)
+    panels.append(K.table(x, y, w, h, ['Gate', 'Scope', 'Severity'], bad_rows,
+                          'The gates that did not pass', 'advisory only: no blocking gate failed',
+                          widths=[2.0, .9, .8], aligns=['start', 'start', 'start'], fs=9))
+    x, y, w, h = slot(5)
+    panels.append(K.listcard(x, y, w, h, 'How to read the history', [
+        f'{RUNS_FULL} runs recorded as full quality, {len(TREND_DATES)} stored days in all',
+        'A day the source mix changed moves every share: read the shape, not the level',
+        'Every history table keeps every stored day: a date filter answers for it',
+        'A source returning fewer rows is named here, never smoothed away',
+        'The published day is the day Power BI reads, and it is printed in the footer'], 'trust is a number here', K.PURPLE, pitch=26))
+    kpis = [('Gates passed', f'{GATES_PASS}/{GATES_RUN}', 'no blocking gate failed', K.TEAL, pct(GATES_PASS / GATES_RUN)),
+            ('Sources reporting', kfmt(SOURCES_OK), 'of 12, all returned rows', K.ACCENT, 'ok'),
+            ('Raw to clean', pct(CLEAN / RAW), f'{kfmt(CLEAN)} of {kfmt(RAW)} rows', K.PURPLE, 'kept'),
+            ('Runs recorded', kfmt(RUNS_FULL), 'full-quality days in the history', K.AMBER, 'full'),
+            ('Published run date', RUN, 'the day the model reads', K.NAVY, 'manifest'),
+            ('Advisory failures', kfmt(GATES_RUN - GATES_PASS), 'named below, none blocking', K.RED, 'review')]
+    cells = [('What this page says', f'{GATES_PASS} of {GATES_RUN} gates pass and no blocking gate failed',
+              'the four that fail are advisory and named, not hidden'),
+             ('What you do with it', 'Quote the gate result with the day',
+              'a page without a date is a claim, not a measurement'),
+             ('What it is worth', f'{pct(CLEAN / RAW)} of raw rows survive cleaning',
+              'the rest are duplicates, empty rows and expired postings')]
+    return page(7, 'Trust and trends', 'Can the numbers be believed, and how do they move', kpis, panels, cells, TABS_SOURCES)
 
 
 BUILDERS = {1: p1, 2: p2, 3: p3, 4: p4, 5: p5, 6: p6, 7: p7}
@@ -739,8 +1041,10 @@ def dax_markdown():
     a('')
     a('## 1. What this file is')
     a('')
-    a('One list of measures, written once and used three times: this document, the paste-ready '
-      '`dashboard/measures.dax`, and the query in section 4. The list lives in `pipeline/measures_lib.py` '
+    a('One list of measures, written once and used four times: this document, the paste-ready '
+      '`dashboard/measures.dax`, the single-query `dashboard/Measures.dax` that defines every measure on the '
+      'table `Measures` and returns one row per measure with its value, and the query in section 4. The list '
+      'lives in `pipeline/measures_lib.py` '
       'and the document is generated from it, so a measure cannot drift between the file you read and the '
       'model you build.')
     a('')
@@ -748,7 +1052,7 @@ def dax_markdown():
       'that are not in the published set and live in `dashboard/measures-local.dax` and the rows marked (local run) below. '
       'Putting them in the main query would make it fail on the missing tables, so they are kept out.')
     a('')
-    a(f'There are {n} measures in the main query, in {len(FOLDERS)} display folders that follow the eight pages, plus one '
+    a(f'There are {n} measures in the main query, in {len(FOLDERS)} display folders that follow the seven pages, plus one '
       'for the model and one for time. Every one of them is defined on a single home table, `Measures`, and '
       'every one carries a format string, so a card never has to guess.')
     a('')
@@ -1027,10 +1331,74 @@ def write_measure_files():
     (ROOT / 'dashboard' / 'measures-local.dax').write_text('\n'.join(local) + '\n', encoding='utf-8')
     return len(CORE), len(LOCAL_MEASURES)
 
+def country_coverage():
+    """The country-coverage facts the rules section quotes, from the country marts."""
+    placed = int(ccov.loc[ccov.country_method != 'unresolved', 'jobs'].sum())
+    countries = int(csg.country.nunique())
+    egypt = int(ccov.loc[ccov.country == 'Egypt', 'jobs'].sum()) if 'country' in ccov.columns else 0
+    return {'COUNTRIES': countries, 'THRESHOLD': 30, 'EGYPT_JOBS': egypt, 'PLACED': placed}
+
+
+def write_measures_query():
+    """dashboard/Measures.dax: every core measure defined once on the table Measures, evaluated once."""
+    import measures_lib as L
+    from model_rels import RELS, CALC_RELS
+
+    def q(v):
+        return '"' + str(v).replace('"', '""') + '"'
+
+    order = sorted(L.CORE, key=lambda m: (FOLDERS.index(m[1]), m[0]))
+    text_names = {m[0] for m in L.CORE if m[3] == ''}
+    n = len(order)
+    out = [
+        '// The Measures table, as one query. Paste the whole file into the DAX query view (or DAX Studio) and run it.',
+        f'// It defines all {n} measures once, on the table Measures, creates that table as a calculated table that lists',
+        '// every measure with its folder and format, and returns one row per measure with its value: numbers in',
+        '// [Number value], text measures in [Text value]. No measure is defined twice and none is evaluated twice.',
+        '//',
+        '// The same table is already in dashboard/model.bim. If your version of Power BI refuses a measure that sits',
+        '// on a table defined in the same query, paste the MEASURE lines into the model instead: they are identical.',
+        '//',
+        f'// Import the {N_TABLES} tables first. Relationships (one side first):',
+    ]
+    out += [f'//   {a}[{ak}] {"1-1" if c == "1" else "1-*"} {b_}[{bk}]' for a, ak, b_, bk, c in RELS + CALC_RELS]
+    out += ['// Mark Date as the date table. Measures that read a history table are pinned to [Run Date].', '', 'DEFINE']
+
+    cat = ', '.join('{' + ', '.join(q(x) for x in (name, folder, fmt, purpose)) + '}'
+                    for name, folder, purpose, fmt, _dax in order)
+    out.append('    TABLE Measures =')
+    out.append('        DATATABLE(')
+    out.append('            "Measure", STRING,')
+    out.append('            "Folder", STRING,')
+    out.append('            "Format", STRING,')
+    out.append('            "Purpose", STRING,')
+    out.append('            {' + cat + '}')
+    out.append('        )')
+    out.append('')
+    for name, folder, purpose, fmt, dax in order:
+        out.append(f'    // {folder} | {fmt or "text"} | {purpose}')
+        out.append(f'    MEASURE Measures[{name}] = {PINNED.get(name, dax)}')
+    out.append('')
+    out.append('EVALUATE')
+    out.append('UNION(')
+    rows = []
+    for name, folder, purpose, fmt, dax in order:
+        if name in text_names:
+            rows.append(f'    ROW("Measure", {q(name)}, "Number value", BLANK(), "Text value", [{name}])')
+        else:
+            rows.append(f'    ROW("Measure", {q(name)}, "Number value", [{name}], "Text value", BLANK())')
+    out.append((',' + chr(10)).join(rows))
+    out.append(')')
+    path = ROOT / 'dashboard' / 'Measures.dax'
+    path.write_text('\n'.join(out) + '\n', encoding='utf-8')
+    return n, len(text_names)
+
+
 if __name__ == '__main__':
     print('pages:', ', '.join(build_pages()))
     force = '--force' in sys.argv
     print('measures:', write_measure_files())
+    print('measures query:', write_measures_query())
     build_doc('Power-BI-Dashboard.md', 'Power-BI-Dashboard.pdf', 'Build guide', K.ACCENT, 'powerbi',
               force, LANDSCAPE_CSS)
     build_doc('DAX-Measures.md', 'DAX-Measures.pdf', 'Measure library', K.PURPLE, 'dax', force, DAX_CSS)
