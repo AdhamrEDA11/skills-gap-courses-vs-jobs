@@ -93,3 +93,7 @@ python tests/test_model_guard.py   # the exports against reference/model_contrac
 python pipeline/build_docs.py   # PDFs for every document (needs markdown and weasyprint)
 ```
 Job data comes from Himalayas, Arbeitnow, Jobicy, Remote OK and Remotive, and from the Greenhouse, Lever and Ashby career boards of a curated employer list; follow each one's attribution terms (see site/sources.html).
+
+---
+
+Code in this repository is [MIT licensed](LICENSE). The written documents and images are © 2026 Adham Reda.
