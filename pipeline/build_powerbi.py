@@ -189,6 +189,7 @@ def _postings_by_source():
 BY_SOURCE, BY_SOURCE_TOTAL = _postings_by_source()
 POSTINGS_BY_SOURCE = [(n, v) for n, v, _ in BY_SOURCE]
 PROVIDER_ROWS = [(p, int(n)) for p, n in cp.groupby('provider').courses.sum().sort_values(ascending=False).items()]
+MIT_OCW = int(cp.loc[cp.provider == 'MIT OpenCourseWare', 'courses'].sum())
 
 REGION_LABEL = {'Europe': 'Europe', 'North America': 'N America', 'Other / mixed': 'Other',
                 'Worldwide': 'Worldwide', 'Europe + North America': 'Eur + NA'}
@@ -634,12 +635,14 @@ def p6():
     deep = max(starts, key=lambda f: (len(PATHS[PATHS.role_family == f]),
                                       PATHS.loc[PATHS.role_family == f, 'covered_after'].max()))
     g = PATHS[PATHS.role_family == deep].sort_values('step')
-    stored_rows = []
-    for f in PATH_FAMILIES:
-        gf = PATHS[PATHS.role_family == f]
-        stored_rows.append((short(f), str(len(gf)),
-                            ', '.join(str(int(v)) for v in sorted(gf.step.unique())),
-                            f'{int(gf.covered_after.max())}/{int(gf.required.max())}'))
+    step_rows = []
+    for r in g.itertuples():
+        adds = len([x for x in str(r.new_skills).split(',') if x.strip()]) if str(r.new_skills) != 'nan' else 0
+        step_rows.append((str(int(r.step)), str(r.title)[:44],
+                          (f'{r.hours:.1f} h' if r.hours == r.hours else 'none'),
+                          str(adds), f'{int(r.covered_after)}/{int(r.required)}'))
+    hours_stated = int(PATHS.hours.notna().sum())
+    mit_steps = int((PATHS.provider.astype(str).str.startswith('MIT')).sum())
     stops = []
     for f in PATH_FAMILIES:
         gf = PATHS[PATHS.role_family == f]
@@ -660,28 +663,33 @@ def p6():
                          'the greedy path adds the course that covers most of what is missing',
                          fmt='{v:d}', sub_fmt='{v}', label_w=200, bar_max=12, gap=8))
     x, y, w, h = slot(1)
-    panels.append(K.table(x, y, w, h, ['Family', 'Steps stored', 'Step numbers', 'Covered'], stored_rows,
-                          'What the path table actually holds',
-                          'one row per stored step; most families keep only their last steps',
-                          widths=[1.5, .75, .95, .7], aligns=['start', 'end', 'end', 'end'], fs=9))
+    panels.append(K.table(x, y, w, h, ['Step', 'Course', 'Hours', 'Adds', 'Covered'], step_rows,
+                          f'The path for {short(deep)}',
+                          'one step per row, in order, from step 1',
+                          widths=[.45, 2.35, .7, .55, .8], aligns=['end', 'start', 'end', 'end', 'end'], fs=9))
     x, y, w, h = slot(2)
     panels.append(K.table(x, y, w, h, ['Family', 'Covered', 'Top skill with no course'], stops,
                           'Where every path stops', 'the largest skill the catalogue cannot supply',
-                          widths=[1.15, .6, 1.35], aligns=['start', 'end', 'start'], fs=9))
+                          widths=[1.15, .55, 1.3], aligns=['start', 'end', 'start'], fs=7.5, row_h=10.5))
     x, y, w, h = slot(3)
-    panels.append(K.listcard(x, y, w, h, 'Families with no path at all', no_path,
-                             'no ordered set of courses covers their required skills', K.RED, pitch=24))
+    _covmax = {f: int(PATHS.loc[PATHS.role_family == f, 'covered_after'].max()) for f in PATH_FAMILIES}
+    _reqmax = {f: int(PATHS.loc[PATHS.role_family == f, 'required'].max()) for f in PATH_FAMILIES}
+    _worst = min(_covmax.values())
+    thin = [f'{short(f)} {_covmax[f]} of {_reqmax[f]}' for f in PATH_FAMILIES if _covmax[f] == _worst]
+    panels.append(K.listcard(x, y, w, h, 'Where the paths are thinnest', thin,
+                             f'and {", ".join(no_path) if no_path else "no family"} has no path at all',
+                             K.RED, pitch=24))
     x, y, w, h = slot(4)
-    panels.append(K.listcard(x, y, w, h, 'The skills the stored steps add', covered_skills[:8],
-                             f'{len(covered_skills)} skills in all, in the order the table stores them',
+    panels.append(K.listcard(x, y, w, h, 'The skills the steps add', covered_skills[:7],
+                             f'{len(covered_skills)} skills in all, across the {len(PATHS)} steps',
                              K.TEAL, pitch=22))
     x, y, w, h = slot(5)
     panels.append(K.listcard(x, y, w, h, 'Why the hours column is blank', [
-        'MIT OpenCourseWare states no length for any of its 2,592 courses',
-        'Every course a path picks is an MIT one, so no step has hours',
+        f'MIT OpenCourseWare states no length for any of its {kfmt(MIT_OCW)} items',
+        f'{mit_steps} of the {len(PATHS)} steps are MIT courses, so those steps have no hours',
         'The length is blank, never zero: a zero would read as "instant"',
         'A path is ordered by coverage, not by time',
-        'Microsoft Learn items do state lengths, so a Microsoft-only path could'],
+        'Microsoft Learn items do state lengths, so a mixed path could state hours'],
         'blank is a fact, not a gap', K.RED, pitch=26))
     best = int(PATHS.groupby('role_family').covered_after.max().max())
     worst = int(PATHS.groupby('role_family').covered_after.max().min())
@@ -690,11 +698,11 @@ def p6():
              K.TEAL, 'top'),
             ('Worst covered', f'{worst} of 12', short(PATHS.groupby('role_family').covered_after.max().idxmin()),
              K.RED, 'bottom'),
-            ('Steps stored', kfmt(len(PATHS)), f'rows in the path table, {len(PATH_FAMILIES)} families', K.PURPLE, 'steps'),
-            ('Hours stated', '0', 'no course in a path states a length', K.AMBER, 'blank'),
+            ('Steps built', kfmt(len(PATHS)), f'one row per step, {len(PATH_FAMILIES)} families', K.PURPLE, 'steps'),
+            ('Hours stated', kfmt(hours_stated), f'of {len(PATHS)} steps, the rest are MIT', K.AMBER, 'blank'),
             ('No path', kfmt(FAMILIES - len(PATH_FAMILIES)), 'families with no ordered path', K.RED, 'missing')]
-    cells = [('What this page says', 'A free path covers a third to two thirds of the twelve skills',
-              'the best family covers 8 of 12, the weakest 3 of 12'),
+    cells = [('What this page says', 'Fourteen of the fifteen families have a free path',
+              f'the best covers {best} of 12, the weakest {worst} of 12'),
              ('What you do with it', 'Show the missing list with the path',
               'a path that hides its gaps teaches a learner to trust it'),
              ('What it is worth', f'{best} of 12 at best',

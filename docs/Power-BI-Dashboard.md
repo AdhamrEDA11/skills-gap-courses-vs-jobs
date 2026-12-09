@@ -538,9 +538,9 @@ What can a learner actually take, in what order, and where does the catalogue ru
 
 ### What the page says
 
-- Seven of the fifteen families have an ordered path at all, and the best covers 8 of the 12 skills that family asks for most.
-- Every path stops on a skill the catalogue does not teach: Recruiting blocks six of the seven families, Figma blocks design, Growth Marketing blocks marketing.
-- No path step states a length, because every step is an MIT OpenCourseWare course and MIT states no length for any of its 2,592 items.
+- Fourteen of the fifteen families have an ordered path; the best covers 6 of the 12 skills that family asks for most, and the weakest 2.
+- Every path stops on a skill the catalogue does not teach: Recruiting blocks seven of the fourteen families, Figma blocks design, Growth Marketing blocks marketing, B2B/SaaS Sales blocks sales.
+- No step states a length, because every one of the 20 steps is an MIT OpenCourseWare course and MIT states no length for any of its 2,592 items.
 
 ### KPI row, six cards
 
@@ -549,8 +549,8 @@ What can a learner actually take, in what order, and where does the catalogue ru
 | 1 | Families with a path | `[Families With a Path]` | `built` | of `[Role Families]` in the sample |
 | 2 | Best covered | `[Path Coverage %]` at its maximum | `[Best Covered Family]` | of the twelve most asked skills |
 | 3 | Worst covered | `[Path Coverage %]` at its minimum | the family name | |
-| 4 | Steps stored | `[Path Steps]` | `steps` | rows in the path table, seven families |
-| 5 | Hours stated | `[Path Hours]` | `blank` | no course in a path states a length |
+| 4 | Steps built | `[Path Steps]` | `steps` | one row per step, fourteen families |
+| 5 | Hours stated | steps whose course states a length | `blank` | of 20 steps, the rest are MIT |
 | 6 | No path | families without a path | `missing` | families with no ordered set of courses |
 
 ### Visuals, six panels
@@ -558,29 +558,29 @@ What can a learner actually take, in what order, and where does the catalogue ru
 | # | Panel | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
 | 1 | Skills covered, of the twelve most asked | Bar | `fact_family_path[role_family]` | `[Path Coverage %]` | the greedy path adds the course that covers most of what is missing |
-| 2 | What the path table actually holds | Table | `fact_family_path[role_family]` | steps stored, step numbers, `[Path Coverage %]` | one row per stored step; most families keep only their last steps |
+| 2 | The path for Healthcare | Table | `fact_family_path[role_family]` | step, course, hours, adds, `[Path Coverage %]` | one step per row, in order, from step 1 |
 | 3 | Where every path stops | Table | `fact_family_path[role_family]` | `[Path Coverage %]`, the largest skill with no course | the skill the catalogue cannot supply |
-| 4 | Families with no path at all | List | `dim_role_family[role_family]` | | no ordered set of courses covers their required skills |
-| 5 | The skills the stored steps add | List | `fact_family_path[new_skills]` | | 21 skills in all, in the order the table stores them |
-| 6 | Why the hours column is blank | Text | | | five lines: MIT states no length, every step is MIT, blank is not zero, a path is ordered by coverage not time, a Microsoft-only path could state hours |
+| 4 | Where the paths are thinnest | List | `dim_role_family[role_family]` | | the five families whose path covers 2 of 12; `Other / unclassified` has no path at all |
+| 5 | The skills the steps add | List | `fact_family_path[new_skills]` | | 31 skills in all, across the 20 steps |
+| 6 | Why the hours column is blank | Text | | | five lines: MIT states no length, 20 of the 20 steps are MIT, blank is not zero, a path is ordered by coverage not time, a mixed path could state hours |
 
 ### Insight strip
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | A free path covers a third to two thirds of the twelve skills | the best family covers 8 of 12, the weakest 3 of 12 |
+| What this page says | Fourteen of the fifteen families have a free path | the best covers 6 of 12, the weakest 2 of 12 |
 | What you do with it | Show the missing list with the path | a path that hides its gaps teaches a learner to trust it |
-| What it is worth | 8 of 12 at best | the honest promise is a start, not a qualification |
+| What it is worth | 6 of 12 at best | the honest promise is a start, not a qualification |
 
 ### Filters
 
-Same five shared slicers. The page reads one family at a time in the panels that name a family, and panel 2 is there because the stored table does not hold a full sequence for every family: it says which steps exist rather than implying the rest do.
+Same five shared slicers. The page reads one family at a time in the panels that name a family, and panel 2 follows whichever family is selected in the KPI card above it.
 
 ### Build notes
 
-Panel 2 was added after checking the table: `fact_family_path` holds 20 rows across 14 families on the 2026-12-09 run, and for most families only the last steps, so a page that drew a "path" from two rows would misrepresent it. Panel 3 is the honest close of the story and is why the page is worth building: every path ends at a named skill the catalogue does not teach. Hours stay blank rather than zero throughout, including in `[Path Hours]`, so no reader reads a missing length as an instant course.
+Panel 2 draws the full sequence for the family with the most steps (Healthcare, three), so the order is visible rather than described. Panel 3 is the honest close of the story and the reason the page is worth building: every path ends at a named skill the catalogue does not teach. `fact_family_path` holds 20 rows across 14 families on the 2026-12-09 run, one row per step, and it is built only from courses whose provider may be republished, so a path never recommends a course the repo cannot show. Hours stay blank rather than zero throughout, including in `[Path Hours]`, so no reader reads a missing length as an instant course.
 
-<div class="pg"><img src="assets/powerbi/p6.svg" alt="Page 6 design: six cards, skills covered per family, what the path table holds, where every path stops, families with no path, the skills the steps add, and why the hours column is blank"></div>
+<div class="pg"><img src="assets/powerbi/p6.svg" alt="Page 6 design: six cards, skills covered per family, the path for the largest family, where every path stops, where the paths are thinnest, the skills the steps add, and why the hours column is blank"></div>
 
 ## 11. Page 7: Trust and trends
 
