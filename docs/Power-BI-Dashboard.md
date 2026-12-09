@@ -539,7 +539,7 @@ What can a learner actually take, in what order, and where does the catalogue ru
 ### What the page says
 
 - Fourteen of the fifteen families have an ordered path; the best covers 6 of the 12 skills that family asks for most, and the weakest 2.
-- Every path stops on a skill the catalogue does not teach: Recruiting blocks seven of the fourteen families, Figma blocks design, Growth Marketing blocks marketing, B2B/SaaS Sales blocks sales.
+- Every path stops on a skill the catalogue does not teach: Recruiting blocks ten of the fourteen families, Figma blocks design, Growth Marketing blocks marketing, B2B/SaaS Sales blocks sales.
 - No step states a length, because every one of the 20 steps is an MIT OpenCourseWare course and MIT states no length for any of its 2,592 items.
 
 ### KPI row, six cards
