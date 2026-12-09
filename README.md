@@ -1,6 +1,12 @@
+[![The cover of the Skills Gap case study](images/00-cover.png)](docs/case-study.pdf)
+
+**[Read the case study (PDF)](docs/case-study.pdf)** · 7 pages, with the pipeline, the numbers and the limits
+
 # Skills Gap: Courses vs Jobs
 
 What jobs across the market ask for, against what free online courses teach, per role family.
+
+**All figures below are from the run of 9 December 2026** (published data generated 2026-12-09T00:38Z). The project is live, so the next run will move them; that date is how to tell whether what you are reading is the current run or an earlier one.
 
 - Live site: https://adhamreda11.github.io/skills-gap-courses-vs-jobs/
 - Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs
@@ -12,6 +18,7 @@ The data is one slice of the market (remote-first and European job APIs plus a c
 README.md
 requirements.txt            8 packages: pandas, nbformat, nbclient, ipykernel, markdown, weasyprint, cairosvg, pyodbc
 SOURCES-AND-TERMS.md        the terms of every source read, and what may be republished
+images/                     00-cover.png, the cover of the case study
 notebooks/                  the pipeline logic, numbered, with outputs
   01_collect  02_clean_load  03_skills  04_quality_gates  05_marts  06_site_and_docs
 sql/
@@ -38,6 +45,7 @@ pipeline/                   run.py (runs the notebooks in order), wh.py (the SQL
                             measures_lib.py, measure_values.py, powerbi_kit.py (documents, diagrams and Power BI)
 docs/
   README.md                 index of the documents, one line each
+  case-study.pdf            the written case study, 7 pages
   project/                   00 summary to 11 operations (definition, requirements, KPIs, glossary)
   analysis-design/          01 system concept, 02 target question, 03 source register, 04 dashboard pages,
                             05 architecture, 06 data model
