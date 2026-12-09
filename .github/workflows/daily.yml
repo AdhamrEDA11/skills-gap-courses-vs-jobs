@@ -260,8 +260,12 @@ jobs:
         # The README's run line names the run whose figures the repository carries, so a reader can tell current from
         # history without opening anything. It runs here, after the data commit and after publish, because the line
         # quotes the published manifest's generated_at and that file only belongs to this run once publish has written
-        # it. One line changes; when it already names this run's date nothing is written, so a quiet day commits nothing.
+        # it. One line changes; when it already names this run's date nothing is written, so a quiet day commits nothing,
+        # and when this run has no published manifest the old line stays rather than take a date with no publish behind it.
+        # continue-on-error because a one-line README write must never cost the day its data or its site: a failure here
+        # leaves the line as it was, the commit below still publishes the day, and the fault is in this step's own log.
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+        continue-on-error: true
         env:
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
         run: python pipeline/readme_run.py

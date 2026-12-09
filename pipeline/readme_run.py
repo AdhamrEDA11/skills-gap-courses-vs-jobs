@@ -2,12 +2,13 @@
 
 The repository is refreshed every day, so a README that names a run it no longer describes is worse than one that names
 none: a reader cannot tell current from history. This rewrites that one line from the run date and the published
-manifest, and leaves the file untouched when the line already names that date, so a quiet day produces no commit.
-Nothing else in the README is read, moved or rewritten.
+manifest, and leaves the file alone whenever it cannot name both: when the line already names that date, and when there
+is no manifest for this run, so the line never carries a date without the publish behind it. Nothing else in the README
+is read, moved or rewritten, and the replacement is atomic, so a failure leaves the old line in place.
 
 Run: python pipeline/readme_run.py
 """
-import datetime, json, re
+import datetime, json, os, re
 from pathlib import Path
 from history import run_date
 
@@ -29,19 +30,20 @@ def long_date(iso):
 
 def minutes(ts):
     """'2026-12-09T00:38:00Z' -> '2026-12-09T00:38Z': the line quotes the minute, as the case study does."""
-    return re.sub(r':\d{2}Z$', 'Z', ts) if ts else None
+    return re.sub(r':\d{2}Z$', 'Z', ts)
 
 
-def line_for(run, generated_at=None):
-    """The line: the run's date, the published manifest's timestamp when that manifest is this run's, and the sentence
-    that turns the date into a currency check for a reader."""
-    when = f' (published data generated {minutes(generated_at)})' if generated_at else ''
-    return f'**All figures below are from the run of {long_date(run)}**{when}. {SENTENCE}'
+def line_for(run, generated_at):
+    """The line: the run's date, the published manifest's timestamp, and the sentence that turns the date into a
+    currency check for a reader. Both halves are required, so there is no way to write one without the other."""
+    return (f'**All figures below are from the run of {long_date(run)}** '
+            f'(published data generated {minutes(generated_at)}). {SENTENCE}')
 
 
 def stamp(readme=README, manifest=MANIFEST, run=None):
-    """Rewrite that line in place. Returns the new line, or None when the file already names this run's date.
-    Raises SystemExit when the line is not there at all: a missing line is a fault to see, not a file to rewrite."""
+    """Rewrite that line in place. Returns (line, note): the new line and 'written', or None and why the file was left
+    alone ('already' when it names this run, 'no-manifest' when this run has no publish behind it). A README that has
+    lost the line altogether raises SystemExit: that is a fault to see in the log, not a file to rewrite."""
     run = run or run_date()
     readme = Path(readme)
     text = readme.read_text(encoding='utf-8')
@@ -49,24 +51,27 @@ def stamp(readme=README, manifest=MANIFEST, run=None):
     if not m:
         raise SystemExit(f'{readme} has no "All figures below are from the run of" line to update')
     if f'from the run of {long_date(run)}' in m.group(0):
-        return None    # already names this run: the file must not change, so a quiet day commits nothing
-    generated_at = None
+        return None, 'already'    # names this run: the file must not change, so a quiet day commits nothing
     try:
-        manifest = json.loads(Path(manifest).read_text(encoding='utf-8'))
-        if manifest.get('run_date') == run:
-            generated_at = manifest.get('generated_at')
+        published = json.loads(Path(manifest).read_text(encoding='utf-8'))
     except (OSError, ValueError):
-        generated_at = None   # no manifest for this run: the line carries the date alone, never another run's timestamp
-    new = line_for(run, generated_at)
-    readme.write_text(text[:m.start()] + new + text[m.end():], encoding='utf-8')
-    return new
+        return None, 'no-manifest'
+    if published.get('run_date') != run or not published.get('generated_at'):
+        return None, 'no-manifest'   # publish did not run or failed: the old line stays rather than a date with no publish
+    new = line_for(run, published['generated_at'])
+    tmp = readme.with_suffix(readme.suffix + '.tmp')
+    tmp.write_text(text[:m.start()] + new + text[m.end():], encoding='utf-8')
+    os.replace(tmp, readme)      # whole line or none: a failure here cannot leave half a line behind
+    return new, 'written'
 
 
 def main():
     run = run_date()
-    new = stamp(run=run)
-    print(f'README already names the run of {run}, nothing written' if new is None
-          else f'README run line now names the run of {run}', flush=True)
+    line, note = stamp(run=run)
+    print({'written': f'README run line now names the run of {run}: {line}',
+           'already': f'README already names the run of {run}, nothing written',
+           'no-manifest': f'no published manifest for the run of {run}, so the README line was left as it was'}[note],
+          flush=True)
 
 
 if __name__ == '__main__':
