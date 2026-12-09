@@ -52,6 +52,16 @@ A('Insight', f'{t.skill} share of postings', P(t.jobs / J), '[Demand Share]')
 A('Insight', 'postings that fit no single country, share', P((MV.several_countries_jobs() + MV.not_placeable_jobs()) / J), '[Unplaced Jobs] / [Market Jobs]')
 A('Insight', 'postings that fit no single country', f(MV.unplaced_jobs()), '[Unplaced Jobs]')
 A('Insight', 'postings with unrecognised location text', f(MV.unrecognised_jobs()), '[Unrecognised Location Jobs]')
+# Page 8's insights quote these, and they were the figures that went stale in the documents without any list to check
+# them against: the country shares of placed postings, the countries seen only in postings that name several, and how
+# often work mode and employment type are stated at all.
+for iso, name in (('US', 'United States'), ('DE', 'Germany'), ('GB', 'United Kingdom')):
+    A('Page 8', f'{name} share of placed postings', P(MV.country_share(iso)), f'[Country Jobs] for {iso} / [Placed Jobs]')
+A('Page 8', 'top five countries share of placed postings', P(MV.top5_share()), 'top five [Country Jobs] / [Placed Jobs]')
+A('Page 8', 'countries that appear only in postings naming several countries', str(MV.countries_only_multi()),
+  'mart_country_reach: single_jobs 0 and listed_country_mentions above 0')
+A('Page 8', 'work mode stated', P(MV.work_mode_stated()), '1 - the unknown member of mart_job_mix[work_mode]')
+A('Page 8', 'employment type stated', P(MV.employment_stated()), '1 - the unknown member of mart_job_mix[employment_type_std]')
 bys = MV.source_jobs()
 for s, v in bys.items():
     A('Job source mix', nm(s), f(v), '[Source Region Jobs] by source')
@@ -93,7 +103,7 @@ out = ['# Page 1: every number and the measure behind it', '',
        '`pipeline/measure_values.py` writes each measure again in pandas, one function per measure with the same name, and the page is drawn from those functions. '
        'The DAX itself has not been executed. The values below are what these definitions return in pandas on the exported tables, and the cross-checks in section 3 prove that each total reached by two routes agrees. '
        'The first time the model is loaded in Power BI, section 2 is the list to compare against the cards: any card that differs is a measure or relationship to fix.', '',
-       '## 2. Every number on the page', '',
+       '## 2. Every number on the page, and the page-8 figures the documents quote', '',
        '| Area | Shown as | Value | Measure |', '|---|---|---:|---|']
 for a, s, v, m in rows:
     out.append(f'| {a} | {s} | {v} | `{m}` |')

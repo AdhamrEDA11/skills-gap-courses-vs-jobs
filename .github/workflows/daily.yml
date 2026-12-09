@@ -85,6 +85,14 @@ jobs:
           fi
           python pipeline/job_snapshot.py
           python pipeline/job_store_load.py
+      - name: Pillow, so the three model diagram PNGs are written in 256 colours (optional)
+        # png_opt rewrites each diagram at the same pixel size with a 256-colour palette: 1,069 KB to 342 KB, 518 to 200,
+        # 316 to 109 on the 9 Dec drawings. Without Pillow the diagrams are simply left as Chrome drew them, which is why
+        # this step is allowed to fail and says which happened instead of taking the run down over bytes.
+        continue-on-error: true
+        run: |
+          pip install "pillow>=11" && python -c "import PIL; print('Pillow', PIL.__version__)" \
+            || echo "Pillow unavailable: the model PNGs stay as Chrome drew them"
       - name: Documents and the model diagram (built every run, before the tests that check them)
         id: docs
         if: steps.pipeline.outputs.skipped != 'true'

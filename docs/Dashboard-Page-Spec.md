@@ -176,8 +176,8 @@
 **Insights**
 
 1. 21,410 of 24,261 postings (88.2%) are placed in one country; 2,851 (11.8%) are not, mostly a location naming several countries (1,114), text no country could be read from (599) and region-only phrases (551).
-2. The United States holds 39.8% of placed postings, Germany 12.7%, the United Kingdom 9.3%; the top five hold 72.0%.
-3. 141 countries appear only inside postings that list several countries; work mode is stated for 38.0% of postings and employment type for 49.7%.
+2. The United States holds 43.0% of placed postings, Germany 10.6%, the United Kingdom 9.3%; the top five hold 71.1%.
+3. 114 countries appear only inside postings that list several countries; work mode is stated for 53.2% of postings and employment type for 62.7%.
 
 ## Open guesses
 

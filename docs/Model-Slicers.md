@@ -1,6 +1,6 @@
 # Slicer map: which slicer reaches which numbers
 
-Checked against the 28 relationships (and the Date table's one) in `pipeline/model_rels.py` and the 6 Dec 2026 exports. The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
+Checked against the 28 relationships (and the Date table's one) in `pipeline/model_rels.py` and the 9 Dec 2026 exports. The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
 
 ## Fixed
 
@@ -25,8 +25,8 @@ Trend measures use only days whose `run_quality` is `full` (every job source pul
 
 | Slicer | Visual | Why |
 |---|---|---|
-| Job source | Skill counts, demand share, gap index | `mart_source_family_skill` (source x family x skill, 8,629 rows in the 6 Dec 2026 export, 8 job sources) is kept as history like the other drill tables: one block of rows per run date, related to the Date table on `run_date`, so a date filter returns that day. Summed over source it equals `mart_family_skill_gap[jobs]` for every one of the 2,331 family and skill pairs. `Source Skill Signature Jobs` reads it, so the source slicer now moves the skill number. |
-| Job source | Country numbers | The table now exists: `mart_source_country` (source x country, 264 rows in the 6 Dec 2026 export, 8 job sources, 113 countries). Its jobs sum to 20,928, the same as `mart_country_summary[jobs]`. The relationships from `dim_source` and `dim_country` are in the model, but no measure reads the table yet, so the source slicer still changes nothing on the country visuals. |
+| Job source | Skill counts, demand share, gap index | `mart_source_family_skill` (source x family x skill, 9,142 rows in the 9 Dec 2026 export, 8 job sources) is kept as history like the other drill tables: one block of rows per run date, related to the Date table on `run_date`, so a date filter returns that day. Summed over source it equals `mart_family_skill_gap[jobs]` for every one of the 2,338 family and skill pairs. `Source Skill Signature Jobs` reads it, so the source slicer now moves the skill number. |
+| Job source | Country numbers | The table now exists: `mart_source_country` (source x country, 278 rows in the 9 Dec 2026 export, 8 job sources, 119 countries). Its jobs sum to 21,410, the same as `mart_country_summary[jobs]`. The relationships from `dim_source` and `dim_country` are in the model, but no measure reads the table yet, so the source slicer still changes nothing on the country visuals. |
 | Role family | Country numbers | No family x country table. A family x country x skill table would be large and thin (many cells under 30 postings). Not planned. |
 | Role family and country together | Skill numbers | Same: blank, with Scope Note. |
 | Role family | Salary, feed counts by source | `usd_salary_jobs` and the feed counts exist per family only, not per source. |
@@ -46,6 +46,6 @@ Trend measures use only days whose `run_quality` is `full` (every job source pul
 
 ## Second audit notes
 * **Job mix is market-wide.** `mart_job_mix` is source kind x employment type x work mode. It has no source, country or family column, and a single source cannot be derived from source kind (remote_board and company_board each hold several sources), so those slicers cannot apply. `[Job Mix Scope]` shows a warning label when one is applied. Adding source needs `v_job_current`, so it waits for the warehouse run.
-* **Unknown is explicit.** Employment type and work mode already have an explicit member (`unknown`, labelled "Not stated") in `dim_employment_type` and `dim_work_mode`, with no blanks: 45.3% and 57.2% are the shares of that member and the columns sum to 100%.
+* **Unknown is explicit.** Employment type and work mode already have an explicit member (`unknown`, labelled "Not stated") in `dim_employment_type` and `dim_work_mode`, with no blanks: 37.3% and 46.8% are the shares of that member and the columns sum to 100%.
 * **Posting-country mentions.** `listed_jobs` is renamed `listed_country_mentions`, and `mart_country_reach` keeps the two apart: only `single_jobs` sums to postings (21,410 of 24,261). The listed mentions sum to 24,363, which is not a posting count.
 * **Gap index comparability, country threshold, catalog slicer vs mart columns:** see the measure library, section 3.4.

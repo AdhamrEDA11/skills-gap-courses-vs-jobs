@@ -24,6 +24,9 @@ STALE = {
         '1. 1 of 2 quality gates passed in the 4 December run.',
         '2. 1 sources reported (all ok); 1 of 2 raw rows (50.0%) survived cleaning.',
         '3. The history holds 1 run dates (1 January to 2 January), so the trend lines show a shape forming, not a trend.',
+        'The United States holds 1.0% of placed postings, Germany 2.0%, the United Kingdom 3.0%; the top five hold 4.0%.',
+        '5 countries appear only inside postings that list several countries; work mode is stated for 6.0% of postings '
+        'and employment type for 7.0%.',
     ],
     'docs/Power-BI-Dashboard.md': [
         'The figures below come from the 4 December run.',
@@ -36,6 +39,14 @@ STALE = {
         'All three sum to 1',
         'Supply is market-wide by design (the same 2 courses in the denominator).',
         'only `single_jobs` sums to postings (1 of 2). The listed mentions sum to 3, which is not a posting count.',
+        "Checked against the 28 relationships (and the Date table's one) in `pipeline/model_rels.py` and the 4 December "
+        '2026 exports.',
+        '`mart_source_family_skill` (source x family x skill, 1 rows in the 4 December 2026 export, 2 job sources) is '
+        'kept as history',
+        'for every one of the 3 family and skill pairs.',
+        '`mart_source_country` (source x country, 4 rows in the 4 December 2026 export, 5 job sources, 6 countries). Its '
+        'jobs sum to 7, the same as `mart_country_summary[jobs]`.',
+        'with no blanks: 8.0% and 9.0% are the shares of that member and the columns sum to 100%.',
     ],
     'docs/Page1-Build-Steps.md': [
         '    "Total Jobs",            [Total Jobs],            -- 1',
@@ -51,7 +62,7 @@ STALE = {
         '    "Gates",                 [Gates Passed Text]      -- Quality gates passed (1/2)',
     ],
 }
-EXPECTED = sum(len(v) for v in STALE.values())     # one problem per figure line: 6 + 2 + 4 + 11
+EXPECTED = sum(len(v) for v in STALE.values())     # one problem per figure line: 8 + 2 + 9 + 11
 
 
 def fixture(tmp):
@@ -59,8 +70,8 @@ def fixture(tmp):
     root = Path(tmp)
     (root / 'docs').mkdir(parents=True, exist_ok=True)
     (root / 'data' / 'history').mkdir(parents=True, exist_ok=True)
-    for name in ('skill_daily', 'mart_country_coverage', 'mart_country_reach', 'run_daily', 'gate_results'):
-        shutil.copy(ROOT / 'data' / 'history' / f'{name}.csv', root / 'data' / 'history' / f'{name}.csv')
+    for src in sorted((ROOT / 'data' / 'history').glob('*.csv')):      # every history file the manifest reads
+        shutil.copy(src, root / 'data' / 'history' / src.name)
     shutil.copy(ROOT / 'docs' / 'Page1-Numbers.md', root / 'docs' / 'Page1-Numbers.md')
     for doc, lines in STALE.items():
         (root / doc).write_text('\n'.join(lines) + '\n', encoding='utf-8')

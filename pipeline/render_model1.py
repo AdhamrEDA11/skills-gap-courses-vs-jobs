@@ -85,6 +85,8 @@ body{{background-color:#EFF4FB;background-image:linear-gradient(rgba(11,87,208,.
 (OUT / 'model-page1.html').write_text(H)
 subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=1920,1080',
                 f'--screenshot={OUT / "model-page1.png"}', f'file://{OUT / "model-page1.html"}'], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+import png_opt                                   # a 256-colour palette holds a flat diagram: 60-68% fewer
+png_opt.shrink(OUT / 'model-page1.png')                 # bytes. Before the stamp: Pillow would drop the tEXt chunk
 import check_diagram as _C                      # the stamp lives with the checks, so writer and reader cannot drift
 _C.stamp(OUT / 'model-page1.png', H.encode(), key=b'html-sha256')
 print('ok')

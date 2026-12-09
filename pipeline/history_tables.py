@@ -44,9 +44,10 @@ HISTORY_DIR = ROOT / 'data' / 'history'
 # the 5 Dec 2026 exports and written beside each table in HISTORY below.
 KEEP_DAYS = 365         # the run logs and the summary marts: 61.7 KB a run, so a year is 22 MB of working tree, and a
                         # date filter on the pages' numbers reaches back a year instead of a month
-KEEP_DAYS_HEAVY = 30    # the four drill tables (a skill inside a family, a skill inside a country, a skill inside a source
-                        # and family, course to skill): 1.1 MB a run, so 30 days is 34 MB. A year of these alone would be
-                        # 419 MB
+KEEP_DAYS_HEAVY = 14    # the four drill tables (a skill inside a family, a skill inside a country, a skill inside a source
+                        # and family, course to skill): 1.1 MB a run, so 14 days is 15 MB. A year of these alone would be
+                        # 419 MB, and 30 days was 34 MB: the whole file is rewritten on every run, so the window is what
+                        # the daily commit pays
 HEAVY = {'mart_family_skill_gap', 'mart_country_skill_gap', 'mart_source_family_skill', 'fact_course_skill'}   # the tables on KEEP_DAYS_HEAVY
 DATE_COL = 'run_date'
 CHANGES = 'schema_changes.md'   # the store's own record of a column it gained after some day-blocks were written
@@ -89,19 +90,19 @@ RENAMES = {
 FLOOR = 0.005           # the Gap Floor: supply is never divided by less than 0.5% of the catalogue
 
 SIZE_NOTE = ('one run of HISTORY is 1.53 MB as CSV: 61.7 KB in the run logs and summary marts and the rest in the four '
-             'drill tables. The two windows are why the folder is 57 MB and not 441: a year of the first class is 22 MB, '
-             '30 days of the second is 34 MB, while a year of everything would be 441 MB. The 90-day workflow artifact '
+             'drill tables. The two windows are why the folder is 38 MB and not 441: a year of the first class is 22 MB, '
+             '14 days of the second is 15 MB, while a year of everything would be 441 MB. The 90-day workflow artifact '
              'holds a second copy of the same files.')
 
 
 def window(table):
-    """Run dates kept for one history table: a year for the run logs and summary marts, 30 days for the drill tables."""
+    """Run dates kept for one history table: a year for the run logs and summary marts, two weeks for the drill tables."""
     return KEEP_DAYS_HEAVY if table in HEAVY else KEEP_DAYS
 
 
 def windows():
-    """The retention rule in words, for the run log, the site and the guard: which tables keep a year and which keep a
-    month, so a missing day is read as the stated cut rather than discovered as a truncation."""
+    """The retention rule in words, for the run log, the site and the guard: which tables keep a year and which keep two
+    weeks, so a missing day is read as the stated cut rather than discovered as a truncation."""
     light = [t for t in HISTORY if t not in HEAVY]
     heavy = [t for t in HISTORY if t in HEAVY]
     return (f'{len(light)} tables keep {KEEP_DAYS} run dates: {", ".join(light)}. '

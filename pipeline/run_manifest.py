@@ -129,6 +129,43 @@ def build(root=ROOT):
                            f"{m['sources_ok']} ok, {m['sources_flagged']} flagged in the run log")
     for name, value in reasons.items():
         m['reason_' + name] = value
+    # Page 8's figures: the page-1 list carries them and the same totals are recomputed here from the stored day, so a
+    # list that lags the run is caught before a document quotes it. Two routes, as everywhere else in this file.
+    summary = [r for r in _rows(hist / 'mart_country_summary.csv') if r['run_date'] == run]
+    mix = [r for r in _rows(hist / 'mart_job_mix.csv') if r['run_date'] == run]
+    if not summary or not mix:
+        raise SystemExit(f'run_manifest: run {run} has no rows in mart_country_summary.csv or mart_job_mix.csv, so the '
+                         'page-8 figures cannot be read')
+    by_country = {r['country_iso2']: _int(r['jobs']) for r in summary}
+    top5 = sum(sorted(by_country.values(), reverse=True)[:5])
+    mix_jobs = sum(_int(r['jobs']) for r in mix)
+
+    def unknown(column):
+        return sum(_int(r['jobs']) for r in mix if r[column] == 'unknown')
+
+    m.update({
+        'us_share': round(100 * by_country.get('US', 0) / placed, 1),
+        'de_share': round(100 * by_country.get('DE', 0) / placed, 1),
+        'gb_share': round(100 * by_country.get('GB', 0) / placed, 1),
+        'top5_share': round(100 * top5 / placed, 1),
+        'countries_only_multi': sum(1 for r in reach if _int(r['single_jobs']) == 0 and _int(r['listed_country_mentions']) > 0),
+        'work_mode_stated': round(100 * (mix_jobs - unknown('work_mode')) / mix_jobs, 1),
+        'employment_stated': round(100 * (mix_jobs - unknown('employment_type_std')) / mix_jobs, 1),
+        'work_mode_unknown': round(100 * unknown('work_mode') / mix_jobs, 1),
+        'employment_unknown': round(100 * unknown('employment_type_std') / mix_jobs, 1),
+        'source_family_skill_rows': len([r for r in _rows(hist / 'mart_source_family_skill.csv') if r['run_date'] == run]),
+        'source_family_skill_sources': len({r['source'] for r in _rows(hist / 'mart_source_family_skill.csv')
+                                            if r['run_date'] == run}),
+        'family_skill_pairs': len({(r['role_family'], r['skill_id']) for r in _rows(hist / 'mart_family_skill_gap.csv')
+                                   if r['run_date'] == run}),
+        'source_country_rows': len([r for r in _rows(hist / 'mart_source_country.csv') if r['run_date'] == run]),
+        'source_country_sources': len({r['source'] for r in _rows(hist / 'mart_source_country.csv')
+                                       if r['run_date'] == run}),
+        'source_country_countries': len({r['country_iso2'] for r in _rows(hist / 'mart_source_country.csv')
+                                         if r['run_date'] == run}),
+        'source_country_jobs': sum(_int(r['jobs']) for r in _rows(hist / 'mart_source_country.csv')
+                                   if r['run_date'] == run),
+    })
     cross(m, page1)
     return m
 
@@ -152,6 +189,18 @@ def cross(m, page1):
     same('ranked skills', m['skills_30plus'], m['page1_ranked'])
     same('several countries + not placeable', m['page1_several'] + m['page1_not_placeable'], m['unplaced'])
     same('quality gates', f"{m['gates_passed']}/{m['gates_run']}", m['gates'])
+    for shown, key in (('United States share of placed postings', 'us_share'),
+                       ('Germany share of placed postings', 'de_share'),
+                       ('United Kingdom share of placed postings', 'gb_share'),
+                       ('top five countries share of placed postings', 'top5_share'),
+                       ('work mode stated', 'work_mode_stated'),
+                       ('employment type stated', 'employment_stated')):
+        listed = page1[('Page 8', shown)].rstrip('%')
+        same(shown, f"{m[key]:.1f}%", f"{float(listed):.1f}%")
+    same('countries that appear only in postings naming several countries', m['countries_only_multi'],
+         _int(page1[('Page 8', 'countries that appear only in postings naming several countries')]))
+    same('the work-mode unknown share', round(m['work_mode_unknown'] + m['work_mode_stated'], 1), 100.0)
+    same('the employment unknown share', round(m['employment_unknown'] + m['employment_stated'], 1), 100.0)
     if m['clean_rows'] > m['raw_rows']:
         raise SystemExit(f"run_manifest: {m['clean_rows']:,} clean rows is more than {m['raw_rows']:,} raw rows in "
                          'run_daily.csv, so the cleaning figures cannot be right')

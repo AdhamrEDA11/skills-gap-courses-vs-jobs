@@ -104,6 +104,47 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
          template=('3. The history holds {dates_count} run dates ({span_from} to {span_to}), so the trend lines show '
                    'a shape forming, not a trend.'),
          kinds=dict(dates_count=INT, span_from=TEXT, span_to=TEXT)),
+    dict(doc='docs/Dashboard-Page-Spec.md', name='country shares',
+         pattern=(r'The United States holds (?P<us_share>[\d.]+)% of placed postings, Germany (?P<de_share>[\d.]+)%, '
+                  r'the United Kingdom (?P<gb_share>[\d.]+)%; the top five hold (?P<top5_share>[\d.]+)%\.'),
+         template=('The United States holds {us_share}% of placed postings, Germany {de_share}%, the United Kingdom '
+                   '{gb_share}%; the top five hold {top5_share}%.'),
+         kinds=dict(us_share=PCT1, de_share=PCT1, gb_share=PCT1, top5_share=PCT1)),
+    dict(doc='docs/Dashboard-Page-Spec.md', name='stated shares',
+         pattern=(r'(?P<countries_only_multi>\d+) countries appear only inside postings that list several countries; '
+                  r'work mode is stated for (?P<work_mode_stated>[\d.]+)% of postings and employment type for '
+                  r'(?P<employment_stated>[\d.]+)%\.'),
+         template=('{countries_only_multi} countries appear only inside postings that list several countries; work mode '
+                   'is stated for {work_mode_stated}% of postings and employment type for {employment_stated}%.'),
+         kinds=dict(countries_only_multi=INT, work_mode_stated=PCT1, employment_stated=PCT1)),
+    dict(doc='docs/Model-Slicers.md', name='exports it was checked against',
+         pattern=r'and the (?P<run_label_short>[^.]+) exports\.',
+         template='and the {run_label_short} exports.',
+         kinds=dict(run_label_short=TEXT)),
+    dict(doc='docs/Model-Slicers.md', name='source family skill rows',
+         pattern=(r'source x family x skill, (?P<source_family_skill_rows>[\d,]+) rows in the '
+                  r'(?P<run_label_short>[^.]+) export, (?P<source_family_skill_sources>\d+) job sources'),
+         template=('source x family x skill, {source_family_skill_rows} rows in the {run_label_short} export, '
+                   '{source_family_skill_sources} job sources'),
+         kinds=dict(source_family_skill_rows=INT, run_label_short=TEXT, source_family_skill_sources=INT)),
+    dict(doc='docs/Model-Slicers.md', name='family and skill pairs',
+         pattern=r'for every one of the (?P<family_skill_pairs>[\d,]+) family and skill pairs',
+         template='for every one of the {family_skill_pairs} family and skill pairs',
+         kinds=dict(family_skill_pairs=INT)),
+    dict(doc='docs/Model-Slicers.md', name='source country rows',
+         pattern=(r'source x country, (?P<source_country_rows>[\d,]+) rows in the (?P<run_label_short>[^.]+) export, '
+                  r'(?P<source_country_sources>\d+) job sources, (?P<source_country_countries>\d+) countries\)\. '
+                  r'Its jobs sum to (?P<source_country_jobs>[\d,]+), the same as'),
+         template=('source x country, {source_country_rows} rows in the {run_label_short} export, '
+                   '{source_country_sources} job sources, {source_country_countries} countries). Its jobs sum to '
+                   '{source_country_jobs}, the same as'),
+         kinds=dict(source_country_rows=INT, run_label_short=TEXT, source_country_sources=INT,
+                    source_country_countries=INT, source_country_jobs=INT)),
+    dict(doc='docs/Model-Slicers.md', name='unknown member shares',
+         pattern=(r'with no blanks: (?P<employment_unknown>[\d.]+)% and (?P<work_mode_unknown>[\d.]+)% are the shares '
+                  r'of that member'),
+         template='with no blanks: {employment_unknown}% and {work_mode_unknown}% are the shares of that member',
+         kinds=dict(employment_unknown=PCT1, work_mode_unknown=PCT1)),
 ]
 
 DAX_DOC = 'docs/Page1-Build-Steps.md'

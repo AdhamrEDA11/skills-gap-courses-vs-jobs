@@ -350,7 +350,8 @@ def run(root=ROOT, expect_jobs=None):
     late = {t: [d for d in v if d not in days] for t, v in days_held.items() if [d for d in v if d not in days]}
     chk(G, 'no history table holds a day the Date table cannot reach (Date is built from skill_daily)', not late, f'{late}' if late else f'Date covers {len(days)} days')
     over = {t: len(v) for t, v in days_held.items() if len(v) > history_tables.window(t)}
-    chk(G, 'every history file holds at most its own window of run dates (a year for the run logs and the summary marts, 30 days for the three drill tables)',
+    chk(G, f'every history file holds at most its own window of run dates (a year for the run logs and the summary marts, '
+           f'{history_tables.KEEP_DAYS_HEAVY} days for the {len(history_tables.HEAVY)} drill tables)',
         not over, f'over the window: {over}' if over else f'largest {max((len(v) for v in days_held.values()), default=0)} days; {history_tables.windows()}')
     bad_day = []
     for d in days_held.get('mart_skill_gap', []):

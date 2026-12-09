@@ -133,7 +133,7 @@ def test_the_committed_store_has_the_columns_the_contract_declares():
 
 
 def test_an_aggregate_day_older_than_the_drill_window_survives():
-    """Two windows: a year for the run logs and the summary marts, 30 days for the three drill tables. The day the
+    """Two windows: a year for the run logs and the summary marts, two weeks for the four drill tables. The day the
     product wants is a year back on the tables the pages plot, and that is the day this test keeps."""
     import datetime
     d = Path(tempfile.mkdtemp())
@@ -145,8 +145,8 @@ def test_an_aggregate_day_older_than_the_drill_window_survives():
     light, heavy = h.days('mart_job_mix', d), h.days('fact_course_skill', d)
     assert len(light) == 40, len(light)                     # every one of the 40 days is still there
     assert light[0] == '2026-11-01', light[0]
-    assert len(heavy) == h.KEEP_DAYS_HEAVY == 30, len(heavy)
-    assert heavy[0] == '2026-11-11', heavy[0]               # the ten days past its window are the ones cut
+    assert len(heavy) == h.KEEP_DAYS_HEAVY == 14, (len(heavy), h.KEEP_DAYS_HEAVY)
+    assert heavy[0] == '2026-11-27', heavy[0]               # the days past its window are the ones cut
 
 
 def test_the_two_windows_are_stated_in_words():

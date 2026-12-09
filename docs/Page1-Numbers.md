@@ -6,7 +6,7 @@
 
 Power BI Desktop is not available where the pipeline runs, so the DAX could not be executed here. `pipeline/measure_values.py` writes each measure again in pandas, one function per measure with the same name, and the page is drawn from those functions. The DAX itself has not been executed. The values below are what these definitions return in pandas on the exported tables, and the cross-checks in section 3 prove that each total reached by two routes agrees. The first time the model is loaded in Power BI, section 2 is the list to compare against the cards: any card that differs is a measure or relationship to fix.
 
-## 2. Every number on the page
+## 2. Every number on the page, and the page-8 figures the documents quote
 
 | Area | Shown as | Value | Measure |
 |---|---|---:|---|
@@ -57,6 +57,13 @@ Power BI Desktop is not available where the pipeline runs, so the DAX could not 
 | Insight | postings that fit no single country, share | 11.8% | `[Unplaced Jobs] / [Market Jobs]` |
 | Insight | postings that fit no single country | 2,851 | `[Unplaced Jobs]` |
 | Insight | postings with unrecognised location text | 599 | `[Unrecognised Location Jobs]` |
+| Page 8 | United States share of placed postings | 43.0% | `[Country Jobs] for US / [Placed Jobs]` |
+| Page 8 | Germany share of placed postings | 10.6% | `[Country Jobs] for DE / [Placed Jobs]` |
+| Page 8 | United Kingdom share of placed postings | 9.3% | `[Country Jobs] for GB / [Placed Jobs]` |
+| Page 8 | top five countries share of placed postings | 71.1% | `top five [Country Jobs] / [Placed Jobs]` |
+| Page 8 | countries that appear only in postings naming several countries | 114 | `mart_country_reach: single_jobs 0 and listed_country_mentions above 0` |
+| Page 8 | work mode stated | 53.2% | `1 - the unknown member of mart_job_mix[work_mode]` |
+| Page 8 | employment type stated | 62.7% | `1 - the unknown member of mart_job_mix[employment_type_std]` |
 | Job source mix | Greenhouse | 9,486 | `[Source Region Jobs] by source` |
 | Job source mix | Himalayas | 5,571 | `[Source Region Jobs] by source` |
 | Job source mix | Arbeitnow | 4,781 | `[Source Region Jobs] by source` |

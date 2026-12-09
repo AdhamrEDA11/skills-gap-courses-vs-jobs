@@ -14,6 +14,14 @@ _t = {n: pd.read_csv(EX / f'{n}.csv') for n in ['mart_family_summary', 'mart_ski
       'dim_skill', 'dim_source', 'pipeline_run', 'gate_results']}
 fs, sg, sc, fcs = _t['mart_family_summary'], _t['mart_skill_gap'], _t['stg_course'], _t['fact_course_skill']
 sreg, cov, csum, pr, gr = _t['mart_source_region'], _t['mart_country_coverage'], _t['mart_country_summary'], _t['pipeline_run'], _t['gate_results']
+def _table(name):
+    """A table loaded on first use. Page 8's figures read two tables page 1 does not, and a missing export should name
+    itself rather than break every measure above it."""
+    if name not in _t:
+        _t[name] = pd.read_csv(EX / f'{name}.csv')
+    return _t[name]
+
+
 FLOOR = 0.005                                                                   # [Gap Floor]
 
 # ---- model
@@ -56,6 +64,16 @@ def not_placeable_jobs(): return unplaced_jobs() - several_countries_jobs()
 def unrecognised_jobs(): return int(cov.loc[cov.unresolved_reason == 'unrecognised', 'jobs'].sum())
 def countries_placed(): return len(csum)
 def country_jobs(iso2): return int(csum.loc[csum.country_iso2 == iso2, 'jobs'].sum())
+def country_share(iso2): return country_jobs(iso2) / placed_jobs()               # [Country Jobs] for <iso> / [Placed Jobs]
+def top5_share(): return float(csum.nlargest(5, 'jobs').jobs.sum() / placed_jobs())   # the five biggest countries over [Placed Jobs]
+def countries_only_multi():                                                     # countries that appear only in postings naming several
+    r = _table('mart_country_reach')
+    return int(((r.single_jobs == 0) & (r.listed_country_mentions > 0)).sum())
+def unknown_share(col):                                                         # the "Not stated" member over every posting
+    m = _table('mart_job_mix')
+    return float(m.loc[m[col] == 'unknown', 'jobs'].sum() / m.jobs.sum())
+def work_mode_stated(): return 1 - unknown_share('work_mode')
+def employment_stated(): return 1 - unknown_share('employment_type_std')
 def gates(): return int(gr.passed.sum()), len(gr)
 def sources_in_error(): return list(pr.loc[pr.status.str.contains('error'), 'source'])
 def sources_partial(): return list(pr.loc[pr.status.str.contains('partial'), 'source'])
