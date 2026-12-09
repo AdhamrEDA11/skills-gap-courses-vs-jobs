@@ -578,7 +578,7 @@ Same five shared slicers. The page reads one family at a time in the panels that
 
 ### Build notes
 
-Panel 2 was added after checking the table: `fact_family_path` holds 9 rows across 7 families on the 2026-12-09 run, and for most families only the last steps, so a page that drew a "path" from two rows would misrepresent it. Panel 3 is the honest close of the story and is why the page is worth building: every path ends at a named skill the catalogue does not teach. Hours stay blank rather than zero throughout, including in `[Path Hours]`, so no reader reads a missing length as an instant course.
+Panel 2 was added after checking the table: `fact_family_path` holds 20 rows across 14 families on the 2026-12-09 run, and for most families only the last steps, so a page that drew a "path" from two rows would misrepresent it. Panel 3 is the honest close of the story and is why the page is worth building: every path ends at a named skill the catalogue does not teach. Hours stay blank rather than zero throughout, including in `[Path Hours]`, so no reader reads a missing length as an instant course.
 
 <div class="pg"><img src="assets/powerbi/p6.svg" alt="Page 6 design: six cards, skills covered per family, what the path table holds, where every path stops, families with no path, the skills the steps add, and why the hours column is blank"></div>
 
