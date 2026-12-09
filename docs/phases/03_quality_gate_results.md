@@ -63,7 +63,7 @@ These are recorded and shown, and they did not stop the run:
 
 | Gate | Source | What it measured |
 |---|---|---|
-| G16 clean rows are no more than twice the source median of its last 7 runs | jobicy | 1695 clean rows today against a median of 499 over its last 6 run(s) with rows, 3.40x |
-| G17 median posting age is within 45 days | ashby | 2592 postings, 0 without a date (0%); median age 49 days; older than 45 days |
-| G17 median posting age is within 45 days | greenhouse | 10933 postings, 0 without a date (0%); median age 53 days; older than 45 days |
-| G17 median posting age is within 45 days | lever | 213 postings, 0 without a date (0%); median age 60 days; older than 45 days |
+| G16 clean rows are no more than twice the source median of its last 7 runs | jobicy | 1715 clean rows today against a median of 499 over its last 7 run(s) with rows, 3.44x |
+| G17 median posting age is within 45 days | ashby | 2588 postings, 0 without a date (0%); median age 50 days; older than 45 days |
+| G17 median posting age is within 45 days | greenhouse | 10942 postings, 0 without a date (0%); median age 54 days; older than 45 days |
+| G17 median posting age is within 45 days | lever | 213 postings, 0 without a date (0%); median age 61 days; older than 45 days |
