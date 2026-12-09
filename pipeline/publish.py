@@ -94,6 +94,17 @@ NOT_PUBLISHED = {
     'job_country': 'posting-level: the country resolved for each posting',
 }
 
+# A certificate column carries the provider's own words, and its negative is a value like any other: "No Certificate"
+# was counted as a certificate, so every MIT provider read a share of 1.0 while 563 of the 8,024 courses actually carry
+# one (7.0%). Anything that names a certificate counts; a blank or a stated absence does not.
+NO_CERTIFICATE = ('', 'no certificate', 'none', 'no', 'n/a', 'not stated', 'false', '0')
+
+
+def has_certificate(value):
+    """True only when the catalogue says the course carries a certificate."""
+    return str(value or '').strip().lower() not in NO_CERTIFICATE
+
+
 # The per-course publish switch, by source. Fail closed: a source that is not listed here refuses to publish.
 PROVIDER_PUBLISH = {
     'mit_ocw': True,        # CC BY-NC-SA: attribution and non-commercial, credited on the Sources page
@@ -289,7 +300,7 @@ def course_aggregates(exports, run):
                      'hours_stated': len(hrs),
                      'hours_avg': round(statistics.mean(hrs), 2) if hrs else '',
                      'hours_median': round(statistics.median(hrs), 2) if hrs else '',
-                     'certificate_share': round(sum(1 for r in rs if r.get('certificate')) / n, 4),
+                     'certificate_share': round(sum(1 for r in rs if has_certificate(r.get('certificate'))) / n, 4),
                      'updated_recent_share': round(recent / n, 4)})
     tot = collections.Counter((r.get('source', ''), r.get('provider', '')) for r in sc)
     lvl = collections.Counter((r.get('source', ''), r.get('provider', ''), r.get('level', '')) for r in sc)

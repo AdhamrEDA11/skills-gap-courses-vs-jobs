@@ -51,24 +51,6 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
                    'region-only phrases ({reason_region_only}).'),
          kinds=dict(placed=INT, postings=INT, placed_pct=PCT1, unplaced=INT, unplaced_pct=PCT1,
                     reason_multiple_countries=INT, reason_unrecognised=INT, reason_region_only=INT)),
-    dict(doc='docs/Power-BI-Dashboard.md', name='run label',
-         pattern=r'The figures below come from the (?P<run_label_day>[^.]+) run\.',
-         template='The figures below come from the {run_label_day} run.',
-         kinds=dict(run_label_day=TEXT)),
-    dict(doc='docs/Power-BI-Dashboard.md', name='map coverage',
-         pattern=(r'(?P<placed>[\d,]+) of (?P<postings>[\d,]+) current postings \((?P<placed_pct>[\d.]+)%\) resolve to '
-                  r'exactly one country; (?P<unplaced>[\d,]+) \((?P<unplaced_pct>[\d.]+)%\) do not, and the page '
-                  r'states that share instead of hiding it\. The largest reasons are a location naming several '
-                  r'countries \((?P<reason_multiple_countries>[\d,]+)\), text no country could be read from '
-                  r'\((?P<reason_unrecognised>[\d,]+)\) and a region phrase with no country '
-                  r'\((?P<reason_region_only>[\d,]+)\)\.'),
-         template=('{placed} of {postings} current postings ({placed_pct}%) resolve to exactly one country; '
-                   '{unplaced} ({unplaced_pct}%) do not, and the page states that share instead of hiding it. The '
-                   'largest reasons are a location naming several countries ({reason_multiple_countries}), text no '
-                   'country could be read from ({reason_unrecognised}) and a region phrase with no country '
-                   '({reason_region_only}).'),
-         kinds=dict(placed=INT, postings=INT, placed_pct=PCT1, unplaced=INT, unplaced_pct=PCT1,
-                    reason_multiple_countries=INT, reason_unrecognised=INT, reason_region_only=INT)),
     dict(doc='docs/Model-Slicers.md', name='family total',
          pattern=r'in 15 of 15 families, (?P<postings>[\d,]+) in total',
          template='in 15 of 15 families, {postings} in total',
@@ -145,6 +127,15 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
                   r'of that member'),
          template='with no blanks: {employment_unknown}% and {work_mode_unknown}% are the shares of that member',
          kinds=dict(employment_unknown=PCT1, work_mode_unknown=PCT1)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='path table',
+         pattern=(r'`fact_family_path` holds (?P<path_rows>\d+) rows across (?P<path_families>\d+) families on the '
+                  r'(?P<path_run>[^.]+) run'),
+         template='`fact_family_path` holds {path_rows} rows across {path_families} families on the {path_run} run',
+         kinds=dict(path_rows=INT, path_families=INT, path_run=TEXT)),
+    dict(doc='docs/Dashboard-Page-Spec.md', name='certificate share',
+         pattern=r'(?P<cert_count>[\d,]+) items \((?P<cert_pct>[\d.]+)%\) end in a certificate of completion',
+         template='{cert_count} items ({cert_pct}%) end in a certificate of completion',
+         kinds=dict(cert_count=INT, cert_pct=PCT1)),
 ]
 
 DAX_DOC = 'docs/Page1-Build-Steps.md'

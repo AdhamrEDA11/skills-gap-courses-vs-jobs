@@ -87,7 +87,7 @@
 **Insights**
 
 1. Stated length is known for 56.1% of courses, and the median is 0.9 hours: the catalogue is mostly short modules.
-2. Only 567 items (7.1%) end in a certificate of completion; 4,744 do not state one.
+2. Only 563 items (7.0%) end in a certificate of completion; every other item either states none or does not say.
 3. Levels are the source's own words: 2,393 intermediate and 1,707 beginner, plus 1,352 undergraduate and 1,140 graduate.
 
 ## Page 5: Gap

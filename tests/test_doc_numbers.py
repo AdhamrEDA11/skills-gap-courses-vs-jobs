@@ -27,12 +27,7 @@ STALE = {
         'The United States holds 1.0% of placed postings, Germany 2.0%, the United Kingdom 3.0%; the top five hold 4.0%.',
         '5 countries appear only inside postings that list several countries; work mode is stated for 6.0% of postings '
         'and employment type for 7.0%.',
-    ],
-    'docs/Power-BI-Dashboard.md': [
-        'The figures below come from the 4 December run.',
-        '- 1 of 2 current postings (50.0%) resolve to exactly one country; 1 (50.0%) do not, and the page states that '
-        'share instead of hiding it. The largest reasons are a location naming several countries (1), text no country '
-        'could be read from (1) and a region phrase with no country (0).',
+        '2. Only 1 items (9.9%) end in a certificate of completion; every other item either states none or does not say.',
     ],
     'docs/Model-Slicers.md': [
         'Per family it equals `mart_family_summary[jobs_all_sources]` in 15 of 15 families, 1 in total',
@@ -48,6 +43,10 @@ STALE = {
         'jobs sum to 7, the same as `mart_country_summary[jobs]`.',
         'with no blanks: 8.0% and 9.0% are the shares of that member and the columns sum to 100%.',
     ],
+    'docs/Power-BI-Dashboard.md': [
+        'Panel 2 was added after checking the table: `fact_family_path` holds 1 rows across 2 families on the 2020-01-01 '
+        'run, and for most families only the last steps.',
+    ],
     'docs/Page1-Build-Steps.md': [
         '    "Total Jobs",            [Total Jobs],            -- 1',
         '    "Courses",               [Courses],               -- 2',
@@ -62,7 +61,7 @@ STALE = {
         '    "Gates",                 [Gates Passed Text]      -- Quality gates passed (1/2)',
     ],
 }
-EXPECTED = sum(len(v) for v in STALE.values())     # one problem per figure line: 8 + 2 + 9 + 11
+EXPECTED = sum(len(v) for v in STALE.values())     # one problem per figure line: 9 + 9 + 11 + 1
 
 
 def fixture(tmp):
@@ -72,6 +71,8 @@ def fixture(tmp):
     (root / 'data' / 'history').mkdir(parents=True, exist_ok=True)
     for src in sorted((ROOT / 'data' / 'history').glob('*.csv')):      # every history file the manifest reads
         shutil.copy(src, root / 'data' / 'history' / src.name)
+    (root / 'data' / 'published').mkdir(parents=True, exist_ok=True)
+    shutil.copy(ROOT / 'data' / 'published' / 'stg_course.csv', root / 'data' / 'published' / 'stg_course.csv')
     shutil.copy(ROOT / 'docs' / 'Page1-Numbers.md', root / 'docs' / 'Page1-Numbers.md')
     for doc, lines in STALE.items():
         (root / doc).write_text('\n'.join(lines) + '\n', encoding='utf-8')

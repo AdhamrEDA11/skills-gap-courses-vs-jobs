@@ -166,6 +166,20 @@ def build(root=ROOT):
         'source_country_jobs': sum(_int(r['jobs']) for r in _rows(hist / 'mart_source_country.csv')
                                    if r['run_date'] == run),
     })
+    # The path table and the certificate count: two figures the pages quote that nothing compared. The path rows are in
+    # the stored day; the certificate count is read from the published catalogue, the only committed place a course's
+    # certificate column survives, so it re-derives what publish.py computes by a second route.
+    path = [r for r in _rows(hist / 'fact_family_path.csv') if r['run_date'] == run]
+    catalogue = _rows(root / 'data' / 'published' / 'stg_course.csv')
+    certificates = [r for r in catalogue if str(r.get('certificate') or '').strip().lower()
+                    not in ('', 'no certificate', 'none', 'no', 'n/a', 'not stated', 'false', '0')]
+    m.update({
+        'path_rows': len(path),
+        'path_families': len({r['role_family'] for r in path}),
+        'path_run': run,
+        'cert_count': len(certificates),
+        'cert_pct': round(100 * len(certificates) / m['courses'], 1),
+    })
     cross(m, page1)
     return m
 
