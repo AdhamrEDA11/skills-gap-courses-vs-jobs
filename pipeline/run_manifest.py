@@ -19,6 +19,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'pipeline'))
+import publish                                        # the same absence list and the same publish switch, so the
+                                                      # count the documents quote is the one publish.py will write
 RECORD = ROOT / 'data' / 'history' / 'run_manifest.json'
 REASONS = ('multiple_countries', 'unrecognised', 'region_only', 'remote_only', 'no_text', 'region_and_country')
 
@@ -167,12 +170,17 @@ def build(root=ROOT):
                                    if r['run_date'] == run),
     })
     # The path table and the certificate count: two figures the pages quote that nothing compared. The path rows are in
-    # the stored day; the certificate count is read from the published catalogue, the only committed place a course's
-    # certificate column survives, so it re-derives what publish.py computes by a second route.
+    # the stored day. The certificate count is counted here from this run's own export, filtered by the same switch and
+    # judged by the same absence list publish.py uses, so the figure in the documents is this run's catalogue and not
+    # the copy publish wrote yesterday: this file runs in the documents step, before publish.py has rewritten
+    # data/published.
     path = [r for r in _rows(hist / 'fact_family_path.csv') if r['run_date'] == run]
-    catalogue = _rows(root / 'data' / 'published' / 'stg_course.csv')
-    certificates = [r for r in catalogue if str(r.get('certificate') or '').strip().lower()
-                    not in ('', 'no certificate', 'none', 'no', 'n/a', 'not stated', 'false', '0')]
+    export = root / 'data' / 'exports' / 'stg_course.csv'
+    if not export.exists():
+        raise SystemExit(f'run_manifest: {export} is missing, so the certificate count the documents quote cannot be '
+                         'counted for this run')
+    catalogue = [r for r in _rows(export) if publish.PROVIDER_PUBLISH.get(r.get('source', ''), False)]
+    certificates = [r for r in catalogue if publish.has_certificate(r.get('certificate'))]
     m.update({
         'path_rows': len(path),
         'path_families': len({r['role_family'] for r in path}),

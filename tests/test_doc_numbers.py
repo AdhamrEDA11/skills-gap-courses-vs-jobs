@@ -71,8 +71,15 @@ def fixture(tmp):
     (root / 'data' / 'history').mkdir(parents=True, exist_ok=True)
     for src in sorted((ROOT / 'data' / 'history').glob('*.csv')):      # every history file the manifest reads
         shutil.copy(src, root / 'data' / 'history' / src.name)
-    (root / 'data' / 'published').mkdir(parents=True, exist_ok=True)
-    shutil.copy(ROOT / 'data' / 'published' / 'stg_course.csv', root / 'data' / 'published' / 'stg_course.csv')
+    # the run's own catalogue export: two certificates among the publishable providers, and one from a provider whose
+    # rows may not be published, which must not be counted
+    (root / 'data' / 'exports').mkdir(parents=True, exist_ok=True)
+    (root / 'data' / 'exports' / 'stg_course.csv').write_text(
+        'course_key,source,provider,certificate\n'
+        'a:1,mit_ocw,MIT OpenCourseWare,No Certificate\n'
+        'a:2,mit_ocw,MIT OpenCourseWare,Certificate of Completion\n'
+        'b:1,mitx_online,MITx Online,Certificate of Completion\n'
+        'c:1,ms_learn,Microsoft Learn,Certificate of Completion\n', encoding='utf-8')
     shutil.copy(ROOT / 'docs' / 'Page1-Numbers.md', root / 'docs' / 'Page1-Numbers.md')
     for doc, lines in STALE.items():
         (root / doc).write_text('\n'.join(lines) + '\n', encoding='utf-8')
