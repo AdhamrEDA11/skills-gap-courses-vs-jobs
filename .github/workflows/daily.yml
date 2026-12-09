@@ -147,7 +147,7 @@ jobs:
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
           python tests/test_pipeline.py
-          for t in test_history test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity; do python tests/$t.py; done
+          for t in test_history test_readme_run test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity; do python tests/$t.py; done
       - name: Tests (the documents are what the builders draw now)
         # A separate step on purpose: these only mean anything when the documents were rebuilt in this run, and a stale
         # or missing PDF is a documents fault, not a reason to lose the day's data. They still fail the run when the
@@ -256,12 +256,21 @@ jobs:
         # already held 12-07. Built here from the numbers the mirror just proved, so the next sync cannot leave it stale.
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.sheet.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
         run: python pipeline/sheet_title.py --live --sha "${GITHUB_SHA:0:7}"
+      - name: Stamp the README with the run it describes
+        # The README's run line names the run whose figures the repository carries, so a reader can tell current from
+        # history without opening anything. It runs here, after the data commit and after publish, because the line
+        # quotes the published manifest's generated_at and that file only belongs to this run once publish has written
+        # it. One line changes; when it already names this run's date nothing is written, so a quiet day commits nothing.
+        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+        env:
+          RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
+        run: python pipeline/readme_run.py
       - name: Commit the site and notebooks every day, docs when they were rebuilt (after the data)
         # No continue-on-error: a push that fails here would leave the site showing yesterday under a green run. The
         # retries below are the answer to a push race, and a failure after them is a failure of the run.
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
         run: |
-          git add site notebooks dashboard
+          git add site notebooks dashboard README.md
           # written by the mirror step just above, so it is staged here: the earlier data commit runs before the sync and
           # would carry the previous day's copy, leaving the committed state file dated a day behind the Sheet
           git add reference/sheet_state.json
