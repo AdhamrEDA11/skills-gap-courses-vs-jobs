@@ -35,15 +35,22 @@ def test_diagram_counts_equal_exports():
 
 
 def test_mockup_facts_equal_exports():
+    """Page 3's facts are read from the mart, never typed: the top skill, the hard-skill leader and the soft share are
+    each a column of mart_skill_gap, and the numbers this test recomputes from the export are the ones headline.py
+    reports. A fact that stops being drawn from the mart fails here even when the page still renders."""
     ms = list(csv.DictReader(open(ROOT / 'data' / 'exports' / 'mart_skill_gap.csv')))
-    top = max((r for r in ms if r['is_soft_skill'] == '0'), key=lambda r: float(r['demand_share']))
+    leader = max((r for r in ms if r['is_soft_skill'] == '0'), key=lambda r: int(r['jobs']))
     src = (ROOT / 'pipeline' / 'build_powerbi.py').read_text()
-    assert "'Most asked hard skill', TOP_HARD.skill" in src and "'Soft skills, share of mentions', pct(headline.soft_share_of_mentions())" in src
-    assert "headline.skill('Collaboration')" in src and "fg.is_soft_skill == 0" in src
+    assert "('Top skill named', pct(ms.jobs.max() / JOBS), ms.loc[ms.jobs.idxmax(), 'skill']" in src
+    assert "('Hard skill leader', pct(ms[ms.is_soft_skill == 0].jobs.max() / JOBS)" in src
+    assert "ms[ms.is_soft_skill == 0].loc[ms[ms.is_soft_skill == 0].jobs.idxmax(), 'skill']" in src
+    assert "('Soft skills', pct(SOFT_MENTIONS / ALL_MENTIONS)" in src
+    assert "SOFT_MENTIONS = float(ms.loc[ms.is_soft_skill == 1, 'jobs'].sum())" in src
+    assert "ALL_MENTIONS = float(ms.jobs.sum())" in src
     tot = sum(int(r['jobs']) for r in ms)
     assert abs(H.soft_share_of_mentions() - sum(int(r['jobs']) for r in ms if r['is_soft_skill'] == '1') / tot) < 1e-12
-    assert H.skill('Collaboration')[0] == int(next(r for r in ms if r['skill'] == 'Collaboration')['jobs'])
-    assert top['skill']
+    assert H.skill(leader['skill'])[0] == int(leader['jobs'])
+    assert leader['skill']
 
 
 def test_figures_match_the_marts():

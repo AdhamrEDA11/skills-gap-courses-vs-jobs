@@ -190,6 +190,7 @@ BY_SOURCE, BY_SOURCE_TOTAL = _postings_by_source()
 POSTINGS_BY_SOURCE = [(n, v) for n, v, _ in BY_SOURCE]
 PROVIDER_ROWS = [(p, int(n)) for p, n in cp.groupby('provider').courses.sum().sort_values(ascending=False).items()]
 MIT_OCW = int(cp.loc[cp.provider == 'MIT OpenCourseWare', 'courses'].sum())
+MIT_ITEMS = int(cp.loc[cp.provider.astype(str).str.startswith('MIT'), 'courses'].sum())   # the only rows with per-course metadata
 
 REGION_LABEL = {'Europe': 'Europe', 'North America': 'N America', 'Other / mixed': 'Other',
                 'Worldwide': 'Worldwide', 'Europe + North America': 'Eur + NA'}
@@ -546,7 +547,7 @@ def p4():
                           widths=[1.6, 1.2, .8], aligns=['start', 'start', 'end'], fs=9.5))
     x, y, w, h = slot(5)
     panels.append(K.listcard(x, y, w, h, 'What this page cannot see', [
-        'Only the MIT rows publish per-course metadata: 3,262 of 8,024',
+        f'Only the MIT rows publish per-course metadata: {kfmt(MIT_ITEMS)} of {kfmt(COURSES)}',
         'Microsoft Learn and freeCodeCamp publish counts, not courses',
         'No course description is republished anywhere in this project',
         'Length is missing for MIT entirely, so its median is blank, never zero',

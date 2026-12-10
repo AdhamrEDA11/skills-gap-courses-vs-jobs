@@ -1,10 +1,10 @@
 """Compares the figures the hand-written documents quote with the run's manifest, and rewrites them.
 
 `check_assets.py` checks what the builders draw. Nothing compared the four documents that describe the run, so each run
-left them further behind: on 9 Dec 2026 `docs/Dashboard-Page-Spec.md` still said "21,626 current postings against 8,007
-courses" while the run held 24,261 and 8,024, and `docs/Page1-Build-Steps.md`'s check query carried 20,928 placed
-postings against the run's 21,410. The figures are typed by hand in prose, so a comparison is the only thing that can
-catch them.
+left them further behind: on 9 Dec 2026 `docs/Dashboard-Page-Spec.md` still quoted an earlier run's current-postings
+and course figures while the run held larger ones, and `docs/Page1-Build-Steps.md`'s check query carried a
+placed-postings figure two runs old. The figures are typed by hand in prose, so a comparison is the only thing that
+can catch them.
 
   python pipeline/doc_numbers.py           compare every figure with the manifest; exit 1 on any that is not the run's
   python pipeline/doc_numbers.py --write   rewrite the figure lines from the manifest, printing every change

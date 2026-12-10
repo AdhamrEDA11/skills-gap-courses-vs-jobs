@@ -2,7 +2,7 @@
 
 Headless Chrome writes a 24-bit PNG, and the three model diagrams are 1.9 MB of every daily commit: docs/assets is the
 second heaviest folder the run rewrites. They are flat-colour diagrams with one gradient bar, so a 256-colour palette
-holds them and the file comes out 60-68% smaller at the same pixel size (measured on the 9 Dec 2026 drawings: 1,069 KB
+holds them and the file comes out 60-68% smaller at the same pixel size (measured on the 9 Dec 2026 drawings: 1.07 MB
 to 342 KB, 518 to 200, 316 to 109).
 
 The stamp has to be written after this: `check_diagram.stamp` splices a tEXt chunk into the PNG bytes, and re-saving with

@@ -1,8 +1,8 @@
 """The run's figures in one place: what the documents quote, and what the checks compare them against.
 
 The four documents that describe the run quote its totals in prose, typed by hand, so each run left them further
-behind: on 9 Dec 2026 `docs/Dashboard-Page-Spec.md` still said "21,626 current postings against 8,007 courses" while
-the run held 24,261 and 8,024, and nothing compared the two. This module is the other side of that comparison. Every
+behind: on 9 Dec 2026 `docs/Dashboard-Page-Spec.md` still quoted an earlier run's current-postings and course
+figures while the run held larger ones, and nothing compared the two. This module is the other side of that comparison. Every
 figure is read from a file the run writes (data/history/ and docs/Page1-Numbers.md), so no figure is typed twice.
 
   python pipeline/run_manifest.py            print the manifest as JSON
@@ -36,7 +36,7 @@ def _int(value):
 
 
 def _page1(path):
-    """{('KPI 1.1', 'Current postings'): '24,261'} from the table Page1-Numbers.md carries, which the run writes."""
+    """{('KPI 1.1', 'Current postings'): '<the run's figure>'} from the table Page1-Numbers.md carries, which the run writes."""
     rows = {}
     for line in Path(path).read_text(encoding='utf-8').splitlines():
         line = line.strip()
