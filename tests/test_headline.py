@@ -7,6 +7,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
 import headline as H
+def flat(x):
+    """The source with every run of whitespace removed: an assertion about what a builder draws must not break on a
+    reformat, only on a change of what it draws."""
+    return re.sub(r'\s+', '', x)
+
+
 ALLOW = {  # (file, figure): reason. Series typed from posting-level data that is not published; to be replaced when that data is in the exports.
     ('build_powerbi.py', '1,236'): 'weekly Himalayas sample sizes (stg_job is not published)',
     ('build_powerbi.py', '3,980'): 'weekly Himalayas sample sizes (stg_job is not published)',
@@ -40,13 +46,14 @@ def test_mockup_facts_equal_exports():
     reports. A fact that stops being drawn from the mart fails here even when the page still renders."""
     ms = list(csv.DictReader(open(ROOT / 'data' / 'exports' / 'mart_skill_gap.csv')))
     leader = max((r for r in ms if r['is_soft_skill'] == '0'), key=lambda r: int(r['jobs']))
-    src = (ROOT / 'pipeline' / 'build_powerbi.py').read_text()
-    assert "('Top skill named', pct(ms.jobs.max() / JOBS), ms.loc[ms.jobs.idxmax(), 'skill']" in src
-    assert "('Hard skill leader', pct(ms[ms.is_soft_skill == 0].jobs.max() / JOBS)" in src
-    assert "ms[ms.is_soft_skill == 0].loc[ms[ms.is_soft_skill == 0].jobs.idxmax(), 'skill']" in src
-    assert "('Soft skills', pct(SOFT_MENTIONS / ALL_MENTIONS)" in src
-    assert "SOFT_MENTIONS = float(ms.loc[ms.is_soft_skill == 1, 'jobs'].sum())" in src
-    assert "ALL_MENTIONS = float(ms.jobs.sum())" in src
+    src = flat((ROOT / 'pipeline' / 'build_powerbi.py').read_text())
+    for code in ("('Top skill named', pct(ms.jobs.max() / JOBS), ms.loc[ms.jobs.idxmax(), 'skill']",
+                 "('Hard skill leader', pct(ms[ms.is_soft_skill == 0].jobs.max() / JOBS)",
+                 "ms[ms.is_soft_skill == 0].loc[ms[ms.is_soft_skill == 0].jobs.idxmax(), 'skill']",
+                 "('Soft skills', pct(SOFT_MENTIONS / ALL_MENTIONS)",
+                 "SOFT_MENTIONS = float(ms.loc[ms.is_soft_skill == 1, 'jobs'].sum())",
+                 "ALL_MENTIONS = float(ms.jobs.sum())"):
+        assert flat(code) in src, f'page 3 no longer draws this fact from the mart: {code[:60]}'
     tot = sum(int(r['jobs']) for r in ms)
     assert abs(H.soft_share_of_mentions() - sum(int(r['jobs']) for r in ms if r['is_soft_skill'] == '1') / tot) < 1e-12
     assert H.skill(leader['skill'])[0] == int(leader['jobs'])
