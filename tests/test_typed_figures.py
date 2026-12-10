@@ -122,7 +122,7 @@ allow(r'.', r'\b(order by|group by|then|else|end|when|where|desc|asc)\b|is_soft_
       'SQL: column ordinals in ORDER BY and 0/1 flags, in a query shown or run by the builder')
 allow(r'.', r'(?i)(section|page|block|blocks|notebook|figure|step) \d|\d (data model|build|numbers|with the measure|first|prove|tell|attach|has the table|means free)',
       'a reference to a numbered section, page, block or notebook, or the gap-index definition (above 1 means under-served)')
-allow(r'build_powerbi|06_site_and_docs', r'^\s*\d (Model|Market|Families|Demand|Supply|Gap|Coverage|Health|Countries|Time|Role|Skill|Course|Trends)',
+allow(r'build_powerbi|06_site_and_docs', r'^\s*\d (Model|Market|Families|Demand|Supply|Gap|Paths|Coverage|Health|Countries|Time|Role|Skill|Course|Trends)',
       'page and folder numbers in the navigation: the order of the pages, which the page list defines')
 allow(r'build_diagrams', r'4 calls a day', 'the call budget the collector for that source is written to; stated in its source note')
 allow(r'build_powerbi|build_load_docs', r'= 0 where', 'the 0/1 value of the metadata_published flag')
