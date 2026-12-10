@@ -69,6 +69,8 @@ def build(body):
             msg += f" Empty sources: {body['sources_empty']}."
     else:
         msg = 'The run failed. Open the run for the log.'
+    if body.get('failed_sources'):
+        msg += f" Sources with failed pulls: {body['failed_sources']}."
     # A documents failure no longer stops the day, so the message has to say the documents are behind: otherwise a run
     # that published its data while every PDF stayed at yesterday's would read as a clean green run.
     stale = ok and not skipped and (body.get('docs') or '').strip().lower() not in ('', 'success')
@@ -230,6 +232,7 @@ def main(argv=None):
             'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result,
             'docs': os.environ.get('DOCS_OUTCOME', ''), 'publish': os.environ.get('PUBLISH_OUTCOME', ''), 'sheet': os.environ.get('SHEET_OUTCOME', ''),
             'raw_ready': os.environ.get('RAW_READY', ''),
+            'failed_sources': os.environ.get('FAILED_SOURCES', ''),
             'repo_mb': repo_size_mb()}
     if result == 'success':
         try:

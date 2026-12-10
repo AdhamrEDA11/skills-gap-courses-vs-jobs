@@ -1,15 +1,15 @@
 """Thin entry point for the daily automation: executes the numbered notebooks in order and saves them with their outputs.
 The logic lives in notebooks/; this file only runs them. Usage: python pipeline/run.py [first [last]]  (notebook numbers)."""
-import sys,time,os,csv,re,datetime
+import sys,time,os,csv,re,json,urllib.request
 from pathlib import Path
-import nbformat
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from history import run_date
-from nbclient import NotebookClient
 ROOT=Path(__file__).resolve().parents[1]
 NB=ROOT/'notebooks'
 HISTORY=ROOT/'data'/'history'/'skill_daily.csv'
 SITE=ROOT/'site'/'index.html'
+PUBLISHED=ROOT/'data'/'published'/'manifest.json'
+PAGES_URL='https://adhamreda11.github.io/skills-gap-courses-vs-jobs/'
 SITE_DATE=re.compile(r'Data collected (\d{4}-\d{2}-\d{2})')
 def already_refreshed(today=None,history=HISTORY):
     """True when the history file already has rows for today's date (the run date the notebooks write)."""
@@ -33,6 +33,34 @@ def needs_rerun(today=None,history=HISTORY,site=SITE):
     if d is None:return False,f'rows for {today} exist but the site date cannot be read: running to republish'
     if d<today:return False,f'rows for {today} exist but the site shows {d}: running to republish'
     return True,f'{today} is already refreshed and the site shows {d}'
+def deployed_date(url=PAGES_URL):
+    request=urllib.request.Request(f'{url}?refresh-check={time.time_ns()}', headers={'Cache-Control': 'no-cache'})
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            match=SITE_DATE.search(response.read(2_000_000).decode('utf-8'))
+    except (OSError, ValueError):
+        return None
+    return match.group(1) if match else None
+
+
+def ci_preflight(today=None, history=HISTORY, published=PUBLISHED, live=deployed_date, forced=None):
+    today=today or run_date()
+    forced=bool(os.environ.get('FORCE_REFRESH')) if forced is None else forced
+    if forced:
+        return 0, f'REFRESH {today}: manual force requested; same-day check bypassed.'
+    has_history=already_refreshed(today, history)
+    try:
+        manifest=json.loads(Path(published).read_text(encoding='utf-8'))
+        manifest_day=manifest.get('run_date') if isinstance(manifest, dict) else None
+    except (OSError, ValueError):
+        manifest_day=None
+    live_day=live()
+    checked=(f'history {"has" if has_history else "has no"} rows for {today}; '
+             f'published manifest date {manifest_day or "unverified"}; deployed Pages date {live_day or "unverified"}.')
+    skip=has_history and manifest_day==today and live_day==today
+    return (3, f'NO REFRESH: {today}; {checked} No new data was published.') if skip else (0, f'REFRESH {today}: {checked}')
+
+
 def set_output(key,value):
     out=os.environ.get('GITHUB_OUTPUT')
     if out:
@@ -40,13 +68,15 @@ def set_output(key,value):
 def main(first=1,last=99):
     os.environ['RUN_DATE']=run_date()   # one run date for every notebook, fixed here before any of them starts
     set_output('run_date',os.environ['RUN_DATE'])   # the later steps (job store) load that same day, not the clock's
-    if first==1 and not os.environ.get('FORCE_REFRESH'):
+    if first==1 and not (os.environ.get('FORCE_REFRESH') or os.environ.get('REFRESH_PREFLIGHT_PASSED')):
         skip,why=needs_rerun()
         if skip:
             print(f'Skipped: {why}. Set FORCE_REFRESH=1 to run anyway.',flush=True)
             set_output('skipped','true');return
         print(f'Continuing: {why}.',flush=True)
     set_output('skipped','false')
+    import nbformat
+    from nbclient import NotebookClient
     for p in sorted(NB.glob('[0-9][0-9]_*.ipynb')):
         n=int(p.name[:2])
         if not first<=n<=last:continue
@@ -54,4 +84,11 @@ def main(first=1,last=99):
         NotebookClient(nb,timeout=7200,kernel_name='python3',resources={'metadata':{'path':str(NB)}}).execute()
         nbformat.write(nb,p);print(f'{p.name} ok in {time.time()-t:.0f}s',flush=True)
 if __name__=='__main__':
+    if sys.argv[1:]==['--ci-preflight']:
+        status,summary=ci_preflight()
+        print(summary)
+        if os.environ.get('GITHUB_STEP_SUMMARY'):
+            with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as handle:
+                handle.write(summary+'\n')
+        sys.exit(status)
     a=[int(x) for x in sys.argv[1:]];main(*a)

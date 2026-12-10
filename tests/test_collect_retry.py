@@ -43,7 +43,9 @@ class Fake:
                     break
         assert steps, 'unexpected request: %s' % url
         kind, val = steps.pop(0)
-        if kind in ('429', '403'):
+        if kind == 'timeout':
+            raise urllib.error.URLError(TimeoutError('secret transit detail'))
+        if kind != '200':
             hdrs = {'Retry-After': str(val)} if val is not None else {}
             raise urllib.error.HTTPError(url, int(kind), 'throttled' if kind == '429' else 'forbidden', hdrs, None)
         return _Resp(val)
@@ -381,6 +383,33 @@ def test_jobicy_follows_the_cursor_to_the_end():
     assert st == 'ok', st
     assert req == 3 and rec == 150, (req, rec)        # 10 pages of 50 was the cap this replaces
     assert 'cursor paged to the end' in note, note
+
+
+def test_mit_transient_http_and_timeout_recover_with_existing_budget():
+    url='https://api.learn.mit.edu/api/v1/learning_resources/?secret=never-print'
+    fake=Fake({url:[('502',None),('timeout',None),('200',{'results':[]})]})
+    ns,_=fresh(fake)
+    assert ns['get'](url)=={'results':[]}
+    assert len(fake.calls)==3 and _waits[-2:]==[10,20]
+    assert ns['_safe_failure'](urllib.error.URLError('hidden detail'))=='URLError (transport)'
+
+
+def test_mit_persistent_error_is_sanitized_and_records_failed_source():
+    url='https://api.learn.mit.edu/api/v1/learning_resources/?token=secret-value'
+    fake=Fake({url:[('502',None)]*4})
+    ns,tmp=fresh(fake)
+    saved={k:os.environ.get(k) for k in ('GITHUB_STEP_SUMMARY','GITHUB_OUTPUT')}
+    try:
+        for k in saved:os.environ[k]=str(tmp/k)
+        ns['run']('mit_ocw',lambda:ns['get'](url))
+        assert len(fake.calls)==4 and status_of(ns,'mit_ocw')[0]=='error'
+        summary=(tmp/'GITHUB_STEP_SUMMARY').read_text()
+        assert 'mit_ocw failed: HTTP 502' in summary and 'secret-value' not in summary
+        assert (tmp/'GITHUB_OUTPUT').read_text()=='failed_sources=mit_ocw\n'
+    finally:
+        for k,v in saved.items():
+            if v is None:os.environ.pop(k,None)
+            else:os.environ[k]=v
 
 
 if __name__ == '__main__':

@@ -53,12 +53,14 @@ def test_remoteok_keeps_its_legal_notice_and_lever_is_a_bare_list():
 def test_notebook_02_reader_screens_every_page():
     """Run notebook 02's real L() on a scratch raw store with a drifted page."""
     class T(HTMLParser): pass
-    raw = sqlite3.connect(':memory:'); raw.execute('create table raw(source,page_key,body)')
-    raw.execute('insert into raw values(?,?,?)', ('himalayas', 'p1', json.dumps({'jobs': [{'guid': 'a', 'title': 't'}, {'title': 'x'}]})))
-    g = dict(raw=raw, json=json, SC=SC, STATS={}, re=re, datetime=datetime, html=html, HTMLParser=HTMLParser, __import__=__import__)
+    raw = sqlite3.connect(':memory:'); raw.execute('create table raw(source,page_key,run_date,body)')
+    raw.execute('insert into raw values(?,?,?,?)', ('himalayas', 'p1', '2026-12-10', json.dumps({'jobs': [{'guid': 'a', 'title': 't'}, {'title': 'x'}]})))
+    raw.execute('insert into raw values(?,?,?,?)', ('himalayas', 'p0', '2026-12-09', json.dumps({'jobs': [{'guid': 'old', 'title': 't'}]})))
+    g = dict(RUN='2026-12-10', raw=raw, json=json, SC=SC, STATS={}, re=re, datetime=datetime, html=html, HTMLParser=HTMLParser, __import__=__import__)
     src = cell('02_clean_load.ipynb', 'def L(src):')
     exec(src.split('def iso')[0].split('def L(src):')[1].join(['def L(src):', '']), g)
     pages = list(g['L']('himalayas'))
+    assert len(pages) == 1, 'notebook read a page from a different run date'
     assert [r['guid'] for r in pages[0]['jobs']] == ['a'] and g['STATS']['himalayas']['dropped'] == 1
 
 
@@ -85,6 +87,13 @@ def test_gate_exempts_only_a_drifted_source():
     exec('\n'.join(lines[i:j + 1]), g)
     g['gate']('G1', 'jobicy', False, 'x'); g['gate']('G1', 'remotive', False, 'y')
     assert inserted[0][3] == 1 and inserted[0][4].startswith('EXEMPT') and inserted[1][3] == 0
+
+
+def test_notebook_02_scopes_every_raw_body_query_to_the_run():
+    cells=json.loads((ROOT/'notebooks'/'02_clean_load.ipynb').read_text())['cells']
+    reads=[line for c in cells if c['cell_type']=='code' for line in c['source']
+           if 'raw.execute(' in line and 'from raw where' in line]
+    assert len(reads)>=2 and all('run_date=?' in line and re.search(r'\bRUN,?\)',line) for line in reads), reads
 
 
 if __name__ == '__main__':

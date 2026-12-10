@@ -20,11 +20,27 @@ concurrency:
   group: daily-refresh
   cancel-in-progress: false
 jobs:
+  preflight:
+    name: Check whether a new refresh is needed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Compare history and manifest dates with deployed Pages
+        env:
+          FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '' }}
+        run: python3 pipeline/run.py --ci-preflight
   refresh:
+    needs: preflight
     runs-on: ubuntu-24.04
     outputs:
       skipped: ${{ steps.pipeline.outputs.skipped }}
       monday: ${{ steps.day.outputs.monday }}
+      failed_sources: ${{ steps.pipeline.outputs.failed_sources }}
       docs: ${{ steps.docs.outcome }}
       publish: ${{ steps.publish.outcome }}
       sheet: ${{ steps.sheet.outcome }}
@@ -64,10 +80,11 @@ jobs:
       - name: Wait until SQL Server accepts logins
         timeout-minutes: 5   # the wait gives up in 3; a hung login attempt must fail the job, not burn the slot
         run: python pipeline/wh.py wait
-      - name: Run notebooks 01 to 06 (collect, clean, skills, gates, marts, site); skips only when today is refreshed and the site shows it
+      - name: Run notebooks 01 to 06 (collect, clean, skills, gates, marts, site); preflight already checked the live site
         id: pipeline
         env:
           FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '' }}
+          REFRESH_PREFLIGHT_PASSED: '1'
           # raises the api.github.com limit for the freeCodeCamp pull (60/hour per IP unauthenticated); the collector sends
           # it to that host and no other
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -264,6 +281,9 @@ jobs:
             !data/exports/stg_job.csv
             !data/exports/fact_job_skill.csv
             !data/exports/fact_daily_snapshot.csv
+            !data/exports/fact_course_skill.csv
+            !data/history/fact_course_skill.csv
+            !data/exports/job_country.csv
           retention-days: 90
       - name: Commit the day's history first, with retries
         # green pipeline and green tests only: a run that dies after a notebook wrote part of a day must not commit it
@@ -431,6 +451,7 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           REFRESH_RESULT: ${{ needs.refresh.result }}
           SKIPPED: ${{ needs.refresh.outputs.skipped }}
+          FAILED_SOURCES: ${{ needs.refresh.outputs.failed_sources }}
           DOCS_OUTCOME: ${{ needs.refresh.outputs.docs }}
           PUBLISH_OUTCOME: ${{ needs.refresh.outputs.publish }}
           SHEET_OUTCOME: ${{ needs.refresh.outputs.sheet }}

@@ -3,7 +3,7 @@ import sys,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'pipeline'))
-from run import already_refreshed,needs_rerun,site_date
+from run import already_refreshed,needs_rerun,site_date,ci_preflight
 
 HIST='run_date,skill,jobs\n2026-12-02,SQL,5\n2026-12-05,SQL,7\n'
 TODAY="<div>Data collected 2026-12-05. Every row keeps its source.</div>"
@@ -49,6 +49,19 @@ def test_a_new_day_runs():
     skip,why=needs_rerun('2026-12-06',h,s)
     assert skip is False and 'no rows' in why,why
     assert already_refreshed('2026-12-05',h) is True and already_refreshed('2026-12-06',h) is False
+
+
+def test_ci_skip_requires_history_manifest_and_deployed_day():
+    h,s=files(TODAY)
+    m=h.parent/'manifest.json'
+    m.write_text('{"run_date":"2026-12-05"}')
+    status,msg=ci_preflight('2026-12-05',h,m,lambda:'2026-12-05',forced=False)
+    assert status==3 and msg.startswith('NO REFRESH: 2026-12-05') and 'No new data was published' in msg
+    for live in (None,'2026-12-04'):
+        assert ci_preflight('2026-12-05',h,m,lambda:live,forced=False)[0]==0
+    m.write_text('{"run_date":"2026-12-04"}')
+    assert ci_preflight('2026-12-05',h,m,lambda:'2026-12-05',forced=False)[0]==0
+    assert ci_preflight('2026-12-05',h,m,lambda:None,forced=True)[0]==0
 
 
 if __name__=='__main__':
