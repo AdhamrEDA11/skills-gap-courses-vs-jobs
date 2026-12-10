@@ -47,4 +47,24 @@ assert DS.main(['--check'], root=tree()) == 1
 
 # a stamp from a later run is not this run's either
 assert DS.main(['--check'], root=tree('2026-12-11T05:25:00Z')) == 1
-print('ok doc stamp: this run passes, an earlier or later one fails, and no stamp fails')
+# a partial write is the step that died partway: it names the run and says so, and the check fails on it
+root = tree()
+assert DS.main(['--write', '--partial'], root=root) == 0
+have = json.loads((root / 'docs' / 'run_stamp.json').read_text())
+assert have['complete'] is False and have['run_ts'] == '2026-12-10T16:12:00Z', have
+assert DS.main(['--check'], root=root) == 1
+
+# and the finished write clears it
+assert DS.main(['--write'], root=root) == 0
+assert DS.main(['--check'], root=root) == 0
+
+# the page says which of the two it is
+root = tree()
+(root / 'site').mkdir()
+(root / 'site' / 'p1.html').write_text('<span id="docstamp">documents were not rebuilt in this run</span>')
+assert DS.main(['--write', '--partial'], root=root) == 0
+assert 'step did not complete' in (root / 'site' / 'p1.html').read_text()
+assert DS.main(['--write'], root=root) == 0
+assert 'step did not complete' not in (root / 'site' / 'p1.html').read_text()
+print('ok doc stamp: this run passes, an earlier or later one fails, no stamp fails, and a partial rebuild is named '
+      'as one')

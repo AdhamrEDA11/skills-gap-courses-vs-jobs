@@ -161,6 +161,14 @@ jobs:
           build python pipeline/doc_numbers.py --write
           build python pipeline/build_load_docs.py
           build python pipeline/build_powerbi.py
+          # The stamp is written here, as soon as the documents and the PDFs have been rebuilt from this run's
+          # exports, and again at the end of the step when everything has finished. Written only at the end, as it
+          # was until 10 December 2026, it could never be written at all: every documents step failed before
+          # reaching that line, so the stamp was always missing and the documents job that checks for it could
+          # only ever report "missing" while the real fault was the order. Marked incomplete here, so a step that
+          # dies after this line still names its run and says the rebuild stopped partway, rather than leaving the
+          # page silent or falsely confident.
+          python pipeline/doc_stamp.py --write --partial
           # The other half of doc_numbers: not "is this figure right" but "is this figure the run's at all". Every figure
           # in the hand-written documents must be one run_manifest computes or one the site published this run, so a
           # number typed from an older run, or from a different file, stops the run instead of shipping beside a page
@@ -388,6 +396,10 @@ jobs:
           # written by the mirror step just above, so it is staged here: the earlier data commit runs before the sync and
           # would carry the previous day's copy, leaving the committed state file dated a day behind the Sheet
           git add reference/sheet_state.json
+          # The stamp is committed even when the documents step failed: it is what tells the next run, and the
+          # page, which run a partial rebuild belongs to. Everything else in docs/ stays gated on a step that
+          # finished, so a half-built document set cannot ship beside a current page.
+          if [ -f docs/run_stamp.json ]; then git add docs/run_stamp.json; fi
           if [ "${{ steps.docs.outcome }}" = "success" ] && [ "${{ steps.docs_tests.outcome }}" = "success" ]; then git add docs; fi
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "Daily site $(date -u +%F)"

@@ -7,8 +7,19 @@ stamp closes that: the documents step writes it as its last act, so a step that 
 check at the end of the run compares the stamp with the run log and fails the run; and the site prints the stamp, so a
 reader sees which run the documents belong to.
 
-  python pipeline/doc_stamp.py --write   write docs/run_stamp.json from data/history/pipeline_run.csv
-  python pipeline/doc_stamp.py --check   exit 1 when the documents are not this run's
+On 10 December 2026 run 48661415847 showed why the write cannot be the step's last act alone. The stamp was
+written only at the end, every documents step failed before reaching that line, so the stamp was always
+missing: the documents job, which reads committed files and can only report what it finds, could only ever say
+"missing" while the real fault was that the thing which creates the stamp ran after the thing which needs it.
+The write therefore happens twice: once as soon as the documents and PDFs have been rebuilt from this run's
+exports, marked incomplete, and once at the end, marked complete. A step that dies in between leaves a stamp
+that names its run and says the rebuild stopped partway, which is the honest reading of that state.
+
+  python pipeline/doc_stamp.py --write --partial   write the stamp as soon as the documents are rebuilt, marked
+                                                   incomplete, so a step that dies later still names its run
+  python pipeline/doc_stamp.py --write             write it again when the step has finished, marked complete
+  python pipeline/doc_stamp.py --check             exit 1 when the documents are not this run's, or are a
+                                                   partial rebuild of it
 """
 import csv
 import json
@@ -45,7 +56,9 @@ def stamp_site(root, stamp):
     The site is drawn before the documents are built, so the page cannot know the stamp at draw time. This runs as the
     documents step's last act, before the commit: a step that failed leaves the page saying the documents were not
     rebuilt in this run, which is true, and a step that succeeded names the run they came from."""
-    text = f'documents built from run {stamp["run_date"]} {stamp["run_ts"]}'
+    text = f'documents rebuilt from run {stamp["run_date"]} {stamp["run_ts"]}'
+    if not stamp.get('complete', True):
+        text += ', step did not complete'
     span = f'<span id="docstamp">{text}</span>'
     changed = []
     for page in sorted((Path(root) / 'site').glob('*.html')):
@@ -59,8 +72,9 @@ def stamp_site(root, stamp):
     return changed
 
 
-def write(root=ROOT):
+def write(root=ROOT, complete=True):
     stamp = current(root)
+    stamp['complete'] = bool(complete)
     (Path(root) / STAMP).write_text(json.dumps(stamp, indent=2) + '\n', encoding='utf-8')
     pages = stamp_site(root, stamp)
     if pages:
@@ -71,13 +85,20 @@ def write(root=ROOT):
 def main(argv=None, root=ROOT):
     argv = list(sys.argv[1:] if argv is None else argv)
     if '--write' in argv:
-        stamp = write(root)
-        print(f'run stamp written: {STAMP} is run {stamp["run_date"]} {stamp["run_ts"]}')
+        complete = '--partial' not in argv
+        stamp = write(root, complete=complete)
+        print(f'run stamp written: {STAMP} is run {stamp["run_date"]} {stamp["run_ts"]}'
+              + ('' if complete else ', marked incomplete until the step finishes'))
         return 0
     have, now = read(root), current(root)
     if have is None:
         print(f'::error::the documents carry no run stamp ({STAMP} is missing), so they cannot be shown to be this '
               "run's; docs/ and the PDFs are from an earlier run")
+        return 1
+    if have.get('complete') is False:
+        print(f'::error::the documents step did not complete: {STAMP} names run {have.get("run_date")} '
+              f'{have.get("run_ts")} but records that the rebuild stopped partway, so docs/ and the PDFs are a '
+              'partial rebuild of this run and must not be read as a finished one')
         return 1
     if str(have.get('run_ts') or '') != str(now['run_ts']):
         behind = ('behind the site' if str(have.get('run_ts') or '') < str(now['run_ts'])
