@@ -1,4 +1,5 @@
 """Tests for pipeline/schema_contract.py and its use in notebook 02 and 04. No warehouse needed. Run: python tests/test_schema_contract.py"""
+import re
 import sys, json, sqlite3, re, datetime, html
 from html.parser import HTMLParser
 from pathlib import Path
@@ -65,7 +66,9 @@ def test_every_json_load_of_raw_in_notebook_02_goes_through_screen():
     s = cell('02_clean_load.ipynb', "addj('greenhouse'")
     for src in ('remotive', 'greenhouse', 'lever', 'ashby'):
         i = s.index(f"where source='{src}'"); j = s.index('json.loads(b)', i)
-        assert s[j - 40:j].rstrip().endswith(f"SC.screen('{src}',"), src
+        k = s[:j].rfind('SC.screen(')          # the nearest screen call before this load, whatever the spacing
+        assert k > i, src
+        assert re.sub(r'\s+', '', s[k:j]).startswith(f"SC.screen('{src}',"), src
 
 
 def test_gate_exempts_only_a_drifted_source():
