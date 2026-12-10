@@ -94,6 +94,8 @@ Power BI Desktop is not available where the pipeline runs, so the DAX could not 
 | Salary coverage | reported share | 8.3% | `[Salary Coverage %]` |
 | Salary coverage | not reported share | 91.7% | `[Salary Not Stated Share]` |
 
+Lever covers one board from 10 Dec 2026. Spotify's Lever board stopped answering with postings (an empty list with HTTP 200, while SonarSource's board on the same system answered in the same run), so that employer left the curated list. Lever's count is one board's postings; the fall from two boards is the list getting smaller, not fewer jobs at the employers still covered.
+
 83 figures, computed from the exports. Not checked against a rendered page.
 
 Three values on the page are parameters, not measures: the minimum group size (10), the skill ranking threshold (30) and the gap signal bands (High above 15, Medium above 8). The blocked catalog list is text from the source register and has no numbers.
