@@ -1,5 +1,5 @@
 run_date,board,postings
-2026-12-10,ashby: Amplitude,52
+2026-12-10,ashby: Amplitude,53
 2026-12-10,ashby: Anyscale,24
 2026-12-10,ashby: Benchling,53
 2026-12-10,ashby: ClickUp,50
@@ -15,21 +15,21 @@ run_date,board,postings
 2026-12-10,ashby: Oyster,16
 2026-12-10,ashby: Pinecone,9
 2026-12-10,ashby: Plaid,141
-2026-12-10,ashby: Ramp,185
+2026-12-10,ashby: Ramp,184
 2026-12-10,ashby: Render,41
 2026-12-10,ashby: Sentry,39
 2026-12-10,ashby: Snowflake,406
 2026-12-10,ashby: Supabase,79
 2026-12-10,ashby: Temporal,97
-2026-12-10,greenhouse: Adyen,233
-2026-12-10,greenhouse: Affirm,224
+2026-12-10,greenhouse: Adyen,232
+2026-12-10,greenhouse: Affirm,220
 2026-12-10,greenhouse: Airbnb,178
 2026-12-10,greenhouse: Airtable,11
 2026-12-10,greenhouse: Anthropic,703
-2026-12-10,greenhouse: Asana,112
+2026-12-10,greenhouse: Asana,111
 2026-12-10,greenhouse: Attentive,33
-2026-12-10,greenhouse: Braze,386
-2026-12-10,greenhouse: Brex,274
+2026-12-10,greenhouse: Braze,387
+2026-12-10,greenhouse: Brex,276
 2026-12-10,greenhouse: Canonical,319
 2026-12-10,greenhouse: Carta,67
 2026-12-10,greenhouse: Celonis,245
@@ -44,18 +44,18 @@ run_date,board,postings
 2026-12-10,greenhouse: Databricks,817
 2026-12-10,greenhouse: Datadog,385
 2026-12-10,greenhouse: Discord,29
-2026-12-10,greenhouse: Dropbox,94
+2026-12-10,greenhouse: Dropbox,95
 2026-12-10,greenhouse: Duolingo,63
 2026-12-10,greenhouse: Elastic,338
 2026-12-10,greenhouse: Figma,149
 2026-12-10,greenhouse: Fivetran,178
 2026-12-10,greenhouse: Flexport,224
 2026-12-10,greenhouse: Gemini,6
-2026-12-10,greenhouse: GitLab,231
-2026-12-10,greenhouse: Grafana Labs,125
-2026-12-10,greenhouse: Gusto,81
+2026-12-10,greenhouse: GitLab,230
+2026-12-10,greenhouse: Grafana Labs,126
+2026-12-10,greenhouse: Gusto,84
 2026-12-10,greenhouse: HelloFresh,356
-2026-12-10,greenhouse: Instacart,109
+2026-12-10,greenhouse: Instacart,112
 2026-12-10,greenhouse: Intercom,136
 2026-12-10,greenhouse: JFrog,88
 2026-12-10,greenhouse: Klaviyo,126
@@ -68,19 +68,19 @@ run_date,board,postings
 2026-12-10,greenhouse: N26,27
 2026-12-10,greenhouse: New Relic,39
 2026-12-10,greenhouse: Nextdoor,26
-2026-12-10,greenhouse: Okta,343
+2026-12-10,greenhouse: Okta,342
 2026-12-10,greenhouse: PagerDuty,53
-2026-12-10,greenhouse: Peloton,49
-2026-12-10,greenhouse: Pinterest,132
+2026-12-10,greenhouse: Peloton,50
+2026-12-10,greenhouse: Pinterest,131
 2026-12-10,greenhouse: Reddit,175
 2026-12-10,greenhouse: Ripple,97
-2026-12-10,greenhouse: Robinhood,185
+2026-12-10,greenhouse: Robinhood,186
 2026-12-10,greenhouse: Samsara,307
 2026-12-10,greenhouse: Scale AI,161
 2026-12-10,greenhouse: SoFi,58
 2026-12-10,greenhouse: Squarespace,22
 2026-12-10,greenhouse: Stitch Fix,13
-2026-12-10,greenhouse: Stripe,728
+2026-12-10,greenhouse: Stripe,727
 2026-12-10,greenhouse: Toast,278
 2026-12-10,greenhouse: Twilio,107
 2026-12-10,greenhouse: Vercel,78
