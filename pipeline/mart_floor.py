@@ -44,14 +44,21 @@ def series(path):
     return out
 
 
-def judge(run, path=HISTORY, days=H.FLOOR_DAYS, min_days=H.FLOOR_MIN_DAYS):
-    """[(table, rows, median, share, verdict)] for every history table that carries a run_date."""
+def judge(run, path=HISTORY, days=H.FLOOR_DAYS, min_days=H.FLOOR_MIN_DAYS, changes=None):
+    """[(table, rows, median, share, verdict)] for every history table that carries a run_date.
+
+    A table whose coverage changed on a recorded date is compared only against days after that date, the way the source
+    collectors restart their own series: on 8 December 2026 the per-course publish switch narrowed to the two MIT
+    providers, fact_family_path fell from 42 rows to 10 because a path may only name a course it may publish, and
+    without the restart the floor would have flagged a healthy mart for a week instead of naming the change."""
+    changes = H.coverage_changes() if changes is None else changes
     out = []
     for path in sorted(Path(path).glob('*.csv')):
         by_day = series(path)
         if run not in by_day:
             continue
-        earlier = [n for d, n in sorted(by_day.items()) if d < run and n > 0]
+        since = changes.get(path.stem, '')
+        earlier = [n for d, n in sorted(by_day.items()) if since < d < run and n > 0]
         if len(earlier) < min_days:
             continue
         rows = by_day[run]
