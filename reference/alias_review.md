@@ -22,37 +22,43 @@ true ones, or when a false match credits a course or a posting with a tool it do
 when the ordinary sense is the skill itself (accounting, teaching, deadlines) or when the word is a proper noun
 with no ordinary sense (jira, trello, kubernetes).
 
-## Tightened in this change
+## Narrowed in this change
 
-Product names that are also ordinary words are now matched case-sensitively, which is how a job ad or a course
-description writes the product. Three aliases were narrowed rather than cased, because the word is the skill in one
-sense and something else in another.
+The word is the skill in one sense and something else in another, so the alias now asks for the sense that is the
+skill.
 
 | skill | was | now | the ordinary sense it was catching |
 | --- | --- | --- | --- |
-| Jira / Confluence | `notion` | `CS:\bNotion\b` | "the very notion of" |
-| Jira / Confluence | `confluence` | `CS:\bConfluence\b` | "a confluence of factors" |
-| Jira / Confluence | `asana` | `CS:\bAsana\b` | a yoga pose |
 | Financial Reporting | `audit(ing)?` | `(?:internal\|external\|statutory\|financial)\s+audit(?:s\|ing)?` and `audit(?:ing\|ed)?\s+(?:of\s+)?(?:the\s+)?(?:financial\|statements?\|accounts?\|standards?\|practices?)` | "audit the course" |
 | Therapy / Counseling | `therap(y\|ist)` | `\btherapist\b`, `(?:group\|family\|couples\|individual\|cognitive\|behaviou?ral\|play\|art\|music\|psycho)therap(?:y\|ist)` | "therapy selection", "drug therapy" |
 | Content Marketing | `blog(ging)?` | `blog(?:ging)?\s+(?:strategy\|content\|calendar\|posts?\|writing\|management)` | "a paper, a blog, software" |
 | Excel | `spreadsheets?` | `spreadsheets?\s+(?:model(?:ing\|ling)?\|analysis\|skills\|design)` | "applied via spreadsheets" |
-| Google Workspace | `slack` | `CS:\bSlack\b` | "pick up the slack" |
-| ERP / Finance Systems | `workday` | `CS:\bWorkday\b` | "a typical workday" |
-| Fintech / Payments | `stripe` | `CS:\bStripe\b` | "a stripe of colour" |
-| 3D / CAD | `blender` | `CS:\bBlender\b` | a kitchen blender |
-| Hadoop | `hive` | `CS:\bHive\b` | "a hive of activity" |
-| Customer Support | `intercom` | `CS:\bIntercom\b` | a door intercom |
-| Adobe Creative Suite | `premiere` | `CS:\bPremiere\b` | a premiere |
-| Adobe Creative Suite | `illustrator` | `adobe illustrator` | a person whose job is illustrating |
-| Blockchain | `solidity` | `CS:\bSolidity\b` | solidity as firmness |
-| Data Warehousing | `synapse` | `CS:\bSynapse\b` | a nerve synapse |
-| Ruby | `ruby` | `CS:\bRuby\b` | the gemstone |
-| Ruby | `rails` | `CS:\bRails\b` | "off the rails" |
-| React Native / Flutter | `flutter` | `CS:\bFlutter\b` | "a flutter of excitement" |
-| C# | `\.net` | `CS:(?:ASP\.NET\|(?<![\w.])\.NET\b)` | a `.net` domain suffix |
-| Public Relations | `\bpr\b` | `CS:\bPR\b` | a pull request |
 | Brand Strategy | `positioning` | dropped | the positioning of equipment |
+
+## Dropped from Jira / Confluence
+
+`notion`, `confluence` and `asana` are gone from the skill, which now matches `jira`, `trello`, `clickup` and
+`monday.com` only. Twelve course links went with them, all of them a lowercase "notion" in a description.
+
+The cost, written down because it is real: a posting that names Confluence or Asana and nothing else no longer
+credits Jira / Confluence, because that word cannot be separated from its ordinary sense without assuming
+capitalisation. It makes this skill's count sit slightly low, which is the direction to be wrong in.
+
+## Held, then restored: the case-sensitive product names
+
+Eighteen product names that are also ordinary words were first made case-sensitive: `slack`, `workday`, `stripe`,
+`blender`, `hive`, `intercom`, `premiere`, `illustrator`, `solidity`, `synapse`, `ruby`, `rails`, `flutter`,
+`.net`, `PR`, and `notion`, `confluence`, `asana` before the decision above.
+
+Fifteen of them are case-insensitive again, and the reason is measured: on the 2,981 courses with a description they
+moved **no link at all**. A change with a measured effect of zero, whose unmeasured effect can only remove real
+posting links, is not a precision fix. Case-sensitivity is a bet that postings capitalise the product, and
+"experience with notion", "we use slack" and "comfortable in excel" are all real and all still the product. The
+posting side cannot be measured in this repository, so that bet does not get taken on faith.
+
+The fault was never that `ruby` is case-insensitive. It was that a description-only match through an ordinary word
+could reach a page with nobody looking. The guard in notebook 03 makes somebody look, every run, with the string
+attached, and its list is where the next round of these edits comes from: one skill at a time, on evidence.
 
 ## Left alone, and why
 
@@ -85,12 +91,16 @@ counts below are links on those courses, before and after this change:
 
 | skill | links before | links after | removed |
 | --- | --- | --- | --- |
-| Jira / Confluence | 12 | 0 | 12 |
+| Jira / Confluence | 12 | 0 | 12 (the three dropped aliases) |
 | Financial Reporting | 6 | 2 | 4 |
 | Therapy / Counseling | 4 | 0 | 4 |
 | Content Marketing | 2 | 1 | 1 |
 | Excel | 4 | 2 | 2 |
-| all skills, same courses | 2,244 | 2,213 | 31 |
+| Brand Strategy | 6 | 1 | 5 |
+| all skills, same courses | 2,244 | 2,216 | 28 |
+
+Fintech / Payments is back to its eight links: its three came from a lowercase "stripe", and with the alias
+case-insensitive again they are kept rather than lost on an unmeasured bet.
 
 The five courses now carry: Writing About Race none, 7.03x Genetics none, Medical Artificial Intelligence
 Artificial Intelligence only, Climate Change Seminar none, Precision Machine Design Project Management only. The
