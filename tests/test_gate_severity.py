@@ -46,7 +46,7 @@ def test_the_assert_reads_blocking_rows_only():
 def test_the_advisory_and_blocking_gates_are_the_ones_we_mean():
     s = gate_src()
     for advisory in ("'G16 clean rows are no more than twice the source median of its last 7 runs',src,src not in _band,det,severity='advisory'",
-                     "'G17 median posting age is within 45 days',src,age_ok,f['why'],severity='advisory'"):
+                     "gate('G17 median listing age by board',_board,_ok,_why,severity=_severity)"):
         assert holds(s, advisory), advisory[:60]
     for blocking in ("'G18 clean rows are no more than 10x the source median of its last 7 runs',src,src not in _hard,det",
                      "'G19 posted_at is present and parses on at least 80% of a source postings',src,"):
@@ -132,6 +132,16 @@ def test_the_pipeline_test_filters_blocking_rows():
     s = (ROOT / 'tests' / 'test_pipeline.py').read_text(encoding='utf-8')
     assert "where passed=0 and coalesce(severity,'blocking')='blocking'" in s, \
         'test_pipeline counts advisory flags as failed gates again'
+
+
+def test_age_is_advisory_at_45_and_blocks_at_120_per_board():
+    import datetime
+    run=datetime.date.fromisoformat('2026-12-10')
+    pairs=[(f'greenhouse: Board {a}',(run-datetime.timedelta(days=a)).isoformat()) for a in (44,45,119,120)]
+    by={board:(ok,severity) for board,ok,_,severity in history.listing_age_rows(pairs,run.isoformat())}
+    assert by=={'greenhouse: Board 44':(True,'advisory'),'greenhouse: Board 45':(False,'advisory'),
+                'greenhouse: Board 119':(False,'advisory'),'greenhouse: Board 120':(False,'blocking')}
+    assert holds(gate_src(), "then concat(source, ': ', company) else source end, posted_at from stg_job")
 
 
 if __name__ == '__main__':

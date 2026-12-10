@@ -65,7 +65,30 @@ def stamp(readme=README, manifest=MANIFEST, run=None):
     return new, 'written'
 
 
+def stamp_test_count(readme=README, root=ROOT):
+    """Use the same workflow-script count as the run manifest, on same-day reruns too."""
+    from run_manifest import _tests
+    readme=Path(readme)
+    text=readme.read_text(encoding='utf-8')
+    _, count=_tests(Path(root))
+    if not count:
+        raise SystemExit('daily workflow test count is unavailable')
+    new, n=re.subn(r'^tests/ .*plain-script tests.*$', f'tests/ {count} distinct plain-script tests named by the daily workflow.', text, flags=re.M)
+    if n!=1:
+        raise SystemExit('README must have exactly one workflow test-count line')
+    if new!=text:
+        tmp=readme.with_suffix(readme.suffix + '.tmp')
+        tmp.write_text(new,encoding='utf-8')
+        os.replace(tmp,readme)
+    return count
+
+
 def main():
+    import sys
+    count=stamp_test_count()
+    print(f'Daily workflow names {count} distinct test scripts.')
+    if sys.argv[1:]==['--tests-only']:
+        return
     run = run_date()
     line, note = stamp(run=run)
     print({'written': f'README run line now names the run of {run}: {line}',

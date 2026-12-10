@@ -30,6 +30,7 @@ HARD_CEILING = 10.0  # the volume that still blocks. Over the 33 day-over-median
                      # source's own median is not more coverage: it is a feed that stopped filtering or a parser that
                      # started matching everything, and that must not publish.
 FRESH_MAX_DAYS = 45   # the median age, in days, of a source's postings above which its feed is stale
+FRESH_BLOCK_DAYS = 120  # a median at or above this age blocks publication
 FRESH_MISSING = 0.20  # the share of a source's postings with no posted_at above which the date field itself is broken
 
 
@@ -181,6 +182,20 @@ def freshness(pairs, run, max_days=FRESH_MAX_DAYS, missing=FRESH_MISSING):
                 why.append(f'older than {max_days} days')
         stale = bool(n) and ((share > missing) or (med is not None and med > max_days) or med is None)
         out[src] = {'n': n, 'median_age': med, 'missing_share': share, 'stale': stale, 'why': '; '.join(why)}
+    return out
+
+
+def listing_age_rows(pairs, run):
+    """G17 verdicts per named board; absent dates belong to the separate date-coverage gate."""
+    out=[]
+    for board, values in sorted(freshness(pairs, run).items()):
+        median=values['median_age']
+        blocking=median is not None and median >= FRESH_BLOCK_DAYS
+        ok=median is None or median < FRESH_MAX_DAYS
+        detail=values['why'] if median is not None else 'NOT CHECKED: no usable listing dates'
+        if blocking:
+            detail+=f'; blocking ceiling is {FRESH_BLOCK_DAYS} days'
+        out.append((board, ok, detail, 'blocking' if blocking else 'advisory'))
     return out
 
 

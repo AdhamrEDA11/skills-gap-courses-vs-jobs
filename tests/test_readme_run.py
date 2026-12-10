@@ -4,7 +4,7 @@ import json, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
-from readme_run import line_for, minutes, stamp
+from readme_run import line_for, minutes, stamp, stamp_test_count
 
 HEAD = '# Skills Gap: Courses vs Jobs\n\nWhat jobs ask for, against what free courses teach.\n\n'
 TAIL = '\n- Live site: https://example.test/\n\n## Folder map\n```\nREADME.md\n```\n'
@@ -91,8 +91,18 @@ def test_the_step_cannot_cost_the_day_its_site():
     assert 'git add site notebooks dashboard README.md' in site_commit[0], 'the README would never be committed'
 
 
+def test_workflow_count_uses_distinct_executed_scripts():
+    readme,_=repo()
+    readme.write_text('tests/ 39 plain-script tests; the daily workflow runs all 39 of them.\n')
+    wf=readme.parent/'.github/workflows/daily.yml'
+    wf.parent.mkdir(parents=True)
+    wf.write_text('python tests/test_a.py\nfor t in test_a test_b; do python tests/$t.py; done\n')
+    assert stamp_test_count(readme, readme.parent)==2
+    assert readme.read_text()=='tests/ 2 distinct plain-script tests named by the daily workflow.\n'
+
+
 if __name__ == '__main__':
     test_the_line_follows_the_run_and_touches_nothing_else(); test_the_same_date_leaves_the_file_alone()
     test_a_manifest_from_another_run_keeps_the_old_line(); test_a_missing_or_unreadable_manifest_keeps_the_old_line()
     test_a_missing_line_is_a_fault_not_a_rewrite(); test_the_timestamp_quotes_the_minute()
-    test_the_step_cannot_cost_the_day_its_site(); print('7 tests passed')
+    test_the_step_cannot_cost_the_day_its_site(); test_workflow_count_uses_distinct_executed_scripts(); print('8 tests passed')
