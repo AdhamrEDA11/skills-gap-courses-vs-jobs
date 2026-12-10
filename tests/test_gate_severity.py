@@ -38,7 +38,9 @@ def holds(s, code):
 
 def test_the_assert_reads_blocking_rows_only():
     s = gate_src()
-    assert holds(s, "res[(res.passed==0)&(res.severity=='blocking')]"), 'the failing cell does not filter on severity'
+    assert holds(s, "(res.passed==0)&(res.severity=='blocking')"), 'the failing cell does not filter on severity'
+    # a row that did not run (EXEMPT, NOT CHECKED) is not a failure either, so the cell excludes it too
+    assert holds(s, "~res.detail.fillna('').str.startswith(('NOT CHECKED','EXEMPT'))"), 'a row that did not run can still stop the run'
     assert not holds(s, 'failed=res[res.passed==0]'), 'a cell still fails on every failed row'
     assert holds(s, "severity='advisory'"), 'nothing is written as advisory'
 

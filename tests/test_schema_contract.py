@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
 import schema_contract as SC
+import gate_tally as gt      # notebook 04 imports it as gt in its setup cell; the slice this file runs needs it in scope
 
 
 def cell(nb, needle):
@@ -81,12 +82,18 @@ def test_gate_exempts_only_a_drifted_source():
         def execute(self, q, a=()):
             if q.startswith('insert'): inserted.append(a)
             return [('jobicy',)]
-    g.update(w=W(), RUN='2026-12-04', SRC_IDS={'jobicy', 'remotive'})
+    g.update(w=W(), RUN='2026-12-04', SRC_IDS={'jobicy', 'remotive'}, gt=gt)
     lines = s.split('\n'); i = next(k for k, l in enumerate(lines) if l.startswith('DRIFT='))
     j = next(k for k, l in enumerate(lines) if 'insert into gate_results' in l)
     exec('\n'.join(lines[i:j + 1]), g)
-    g['gate']('G1', 'jobicy', False, 'x'); g['gate']('G1', 'remotive', False, 'y')
-    assert inserted[0][3] == 1 and inserted[0][4].startswith('EXEMPT') and inserted[1][3] == 0
+    g['gate']('G1', 'jobicy', False, 'x'); g['gate']('G1', 'remotive', False, 'y'); g['gate']('G1', 'jobicy', True, 'ran')
+    # an EXEMPT row is a gate that did not run: it says so in the detail and it is not stored as a pass, which is how
+    # the site counts it (gate_tally.tally counts EXEMPT and NOT CHECKED as not checked, neither passed nor failed)
+    assert inserted[0][3] == 0 and inserted[0][4].startswith('EXEMPT'), inserted[0]
+    # a gate that ran and failed on a source that is not drifted is a failure
+    assert inserted[1][3] == 0 and not inserted[1][4].startswith('EXEMPT'), inserted[1]
+    # a gate that ran and passed is the only row stored as a pass
+    assert inserted[2][3] == 1, inserted[2]
 
 
 def test_notebook_02_scopes_every_raw_body_query_to_the_run():
