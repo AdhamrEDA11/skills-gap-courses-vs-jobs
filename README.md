@@ -58,7 +58,7 @@ docs/
   pdf/                      every document as a PDF, plus the combined bundle (generated)
 poster/                     poster.html, .png, .pdf (rebuilt by the daily run with pipeline/build_poster.py)
 scheduling/                 automation notes, optional n8n trigger
-tests/ 36 plain-script tests; the daily workflow runs all 36 of them.
+tests/ 37 plain-script tests; the daily workflow runs all 37 of them.
                             Each file runs on its own, and the workflow names every one: test_pipeline on its own
                             line, the rest in one loop. A test that is not named there never runs, which is how two
                             of them went unrun until 10 December 2026.
@@ -85,6 +85,37 @@ all before that day. A cron fire therefore cannot be relied on for a particular 
 backstop and not the only trigger. The audit record in
 [`docs/audit/2026-12-03-full-audit.md`](docs/audit/2026-12-03-full-audit.md) holds the evidence and the options for a
 fallback scheduler.
+
+## Recomputing a run from its raw snapshot
+
+The landing store, `data/raw.db`, is git-ignored and rebuilt by every run, so a clone has none. Since 10 December 2026
+every run archives it: `pipeline/raw_snapshot.py` copies the store with SQLite's backup API, gzips it, encrypts it with
+the `JOB_RAW_KEY` secret, and writes it beside a manifest holding the plaintext sha256, the byte sizes, the rows per
+source and the pull log's statuses for the day. Each snapshot is a release asset tagged `raw-<run_date>-<run_id>`, so it
+outlives the 90-day workflow artifact window and costs the repository nothing; the same file is also an artifact named
+`raw-snapshot-<run_id>`.
+
+Get one, check it, and recompute from it:
+
+```
+gh release download raw-2026-12-11-<run_id> --pattern '*.enc' --pattern '*.json'
+export JOB_RAW_KEY=...                      # the repository secret; without it the archive cannot be read
+python pipeline/raw_snapshot.py --verify 2026-12-11.db.gz.enc --out /tmp/restore
+cp /tmp/restore/2026-12-11.db.gz.enc-restored.db data/raw.db   # the verify step prints the restored path
+python pipeline/job_store_load.py           # replay the store from the raw day
+```
+
+`--verify` decrypts, recomputes the plaintext sha256 and refuses a file that does not match the manifest, so a restore
+proves it got the store that was archived rather than hoping.
+
+**What is not recoverable, plainly.** Every run up to and including 10 December 2026 has no landing-layer snapshot: the
+raw payloads were deleted with the runner. The 5 December collect-retry folders do not help, because the raw table in
+them is empty and their pull log records a blocked source and a 429 stop. What survives for those runs is the model
+layer (`data/history`, `data/published`) and, where `JOB_RAW_KEY` was set, the encrypted parsed job day; neither can
+show an ingestion error, because both are downstream of it. From the first run that carries a snapshot onward the raw
+day is recoverable, and that is the run a recompute check has to start from. Until a snapshot has been restored and its
+recompute matched the published figures, treat the pipeline as internally consistent and not yet independently
+verifiable.
 
 ## Run it
 ```
