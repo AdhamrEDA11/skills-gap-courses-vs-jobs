@@ -59,7 +59,11 @@ def build(body):
     ok = body['status'] == 'success'
     skipped = body['skipped']
     n = lambda v: '?' if v in (None, '') else v
-    if ok and skipped:
+    if ok and skipped and body.get('why'):
+        # nothing to do, and the preflight's own reason, so the message does not leave the reader to guess which of the
+        # three dates it compared decided it
+        msg = f"Run {n(body.get('run_id'))}: nothing to do today. {body['why']}"
+    elif ok and skipped:
         msg = (f"Run {n(body.get('run_id'))}: today is already refreshed, nothing was collected. The warehouse still holds "
                f"{n(body.get('postings'))} postings and {n(body.get('courses'))} courses.")
     elif ok:
@@ -230,12 +234,17 @@ def main(argv=None):
     topic = os.environ.get('NTFY_TOPIC', '').strip()
     result = (os.environ.get('REFRESH_RESULT') or 'unknown').strip()
     skipped = (os.environ.get('SKIPPED') or 'false').strip().lower() == 'true'
+    # The preflight can find nothing to do, in which case the refresh job never started and its own skipped output is
+    # empty. A run that correctly did nothing is not a failure: on 10 December 2026 run 48651351518 was reported as one.
+    preflight_skipped = (os.environ.get('PREFLIGHT_SKIPPED') or 'false').strip().lower() == 'true'
+    skipped = skipped or preflight_skipped
     if not topic:
         print('NTFY_TOPIC is empty, so there is nowhere to send the run result.', flush=True)
         print('::error::NTFY_TOPIC is not set, so the run result was not sent to ntfy and nobody was alerted')
         return 1
-    body = {'status': 'success' if result == 'success' else 'failure', 'skipped': skipped,
+    body = {'status': 'success' if (result == 'success' or preflight_skipped) else 'failure', 'skipped': skipped,
             'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result,
+            'why': ' '.join((os.environ.get('PREFLIGHT_WHY') or '').split()),
             'docs': os.environ.get('DOCS_OUTCOME', ''), 'publish': os.environ.get('PUBLISH_OUTCOME', ''), 'sheet': os.environ.get('SHEET_OUTCOME', ''),
             'raw_ready': os.environ.get('RAW_READY', ''),
             'failed_sources': os.environ.get('FAILED_SOURCES', ''),

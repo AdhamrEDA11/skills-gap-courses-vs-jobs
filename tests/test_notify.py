@@ -96,6 +96,19 @@ def test_a_documents_failure_is_named_and_does_not_pass_as_a_clean_run():
     assert 'DOCUMENTS STALE' not in skipped['message'], skipped['message']
 
 
+def test_a_run_with_nothing_to_do_says_so_and_is_not_a_failure():
+    """The preflight found the day already refreshed, so the refresh job never started: run 48651351518 read as a
+    failure for that on 10 December 2026. It is a green run that did nothing, and the message says why."""
+    why = ('NO REFRESH: 2026-12-10; history has rows for 2026-12-10; published manifest date 2026-12-10; '
+           'deployed Pages date 2026-12-10. No new data was published.')
+    b = notify.build({'status': 'success', 'skipped': True, 'why': why, 'run_id': '48651351518'})
+    assert b['title'] == 'Skills gap: already refreshed', b['title']
+    assert b['tags'] == ['white_check_mark'] and b['priority'] == 3, b
+    assert 'nothing to do today' in b['message'], b['message']
+    assert 'deployed Pages date 2026-12-10' in b['message'], b['message']   # the reason it compared, not just the verdict
+    assert '?' not in b['message'], b['message']    # no figures were collected, so it does not pretend to have any
+
+
 def test_a_publish_failure_is_named_and_does_not_pass_as_a_clean_run():
     """data/published/ is what the public model reads, so a day that did not rebuild it is a day the model is behind."""
     base = {'status': 'success', 'skipped': False, 'postings': 1, 'courses': 2, 'checks_passed': 1, 'checks_total': 1,

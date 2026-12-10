@@ -26,6 +26,12 @@ concurrency:
 jobs:
   preflight:
     name: Check whether a new refresh is needed
+    # Two outcomes, both green: refresh (skipped=false) and nothing to do (skipped=true, with the reason in why). A no-op
+    # used to exit 3 and turn the whole run red, so a run that correctly did nothing could not be told from a broken one:
+    # on 10 December 2026 run 48651351518 read as a failure for exactly this reason.
+    outputs:
+      skipped: ${{ steps.check.outputs.skipped }}
+      why: ${{ steps.check.outputs.why }}
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:
@@ -35,11 +41,14 @@ jobs:
         with:
           ref: main
       - name: Compare history and manifest dates with deployed Pages
+        id: check
         env:
           FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '' }}
         run: python3 pipeline/run.py --ci-preflight
   refresh:
     needs: preflight
+    # Nothing to do means nothing to run. The refresh job is skipped, not failed, and the notify job still reports it.
+    if: needs.preflight.outputs.skipped != 'true'
     runs-on: ubuntu-24.04
     outputs:
       skipped: ${{ steps.pipeline.outputs.skipped }}
@@ -393,8 +402,8 @@ jobs:
     # commit, the Sheet mirror and the deploy, and the site went a run behind because of the very condition the guard
     # exists to report. Here it depends on nothing downstream: refresh publishes, commits and deploys whatever the
     # documents did, and this job goes red on its own with the reason in its own log.
-    needs: [refresh]
-    if: always() && needs.refresh.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+    needs: [preflight, refresh]
+    if: always() && needs.preflight.outputs.skipped != 'true' && needs.refresh.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -468,7 +477,7 @@ jobs:
       contents: read
 
   notify:
-    needs: [refresh]
+    needs: [preflight, refresh]
     if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -484,6 +493,9 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           REFRESH_RESULT: ${{ needs.refresh.result }}
           SKIPPED: ${{ needs.refresh.outputs.skipped }}
+          # a run that found nothing to do: the refresh job never started, so its own skipped output is empty
+          PREFLIGHT_SKIPPED: ${{ needs.preflight.outputs.skipped }}
+          PREFLIGHT_WHY: ${{ needs.preflight.outputs.why }}
           FAILED_SOURCES: ${{ needs.refresh.outputs.failed_sources }}
           DOCS_OUTCOME: ${{ needs.refresh.outputs.docs }}
           PUBLISH_OUTCOME: ${{ needs.refresh.outputs.publish }}

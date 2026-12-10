@@ -87,8 +87,13 @@ if __name__=='__main__':
     if sys.argv[1:]==['--ci-preflight']:
         status,summary=ci_preflight()
         print(summary)
+        # 3 means there is nothing to do, which is not a fault. The step exits 0 and publishes the outcome, so the job
+        # that would have refreshed is skipped instead of failed: on 10 December 2026 run 48651351518 read as a broken
+        # run when all it had done was correctly nothing. The reason travels in `why` so the run can say why.
+        set_output('skipped','true' if status==3 else 'false')
+        set_output('why',' '.join(summary.split()))
         if os.environ.get('GITHUB_STEP_SUMMARY'):
             with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as handle:
                 handle.write(summary+'\n')
-        sys.exit(status)
+        sys.exit(0)
     a=[int(x) for x in sys.argv[1:]];main(*a)
