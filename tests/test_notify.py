@@ -96,6 +96,20 @@ def test_a_documents_failure_is_named_and_does_not_pass_as_a_clean_run():
     assert 'DOCUMENTS STALE' not in skipped['message'], skipped['message']
 
 
+def test_documents_that_fail_their_own_tests_are_held_back_and_said_so():
+    """The build succeeded and the checks then found the documents are not the run's: they stay out of both commits, so
+    the day lands and the committed documents stay at the last good build. That state has to be named, or a green run
+    reads as one whose documents are current."""
+    b = notify.build({'status': 'success', 'skipped': False, 'postings': 1, 'courses': 2, 'checks_passed': 1,
+                      'checks_total': 1, 'docs': 'success', 'docs_tests': 'failure', 'publish': 'success',
+                      'sheet': 'success'})
+    assert 'DOCUMENTS HELD BACK' in b['message'], b['message']
+    assert 'DOCUMENTS STALE' not in b['message'], b['message']
+    c = notify.build({'status': 'success', 'skipped': False, 'postings': 1, 'courses': 2,
+                      'docs': 'failure', 'docs_tests': 'skipped'})
+    assert 'DOCUMENTS STALE' in c['message'] and 'HELD BACK' not in c['message'], c['message']
+
+
 def test_a_run_with_nothing_to_do_says_so_and_is_not_a_failure():
     """The preflight found the day already refreshed, so the refresh job never started: run 48651351518 read as a
     failure for that on 10 December 2026. It is a green run that did nothing, and the message says why."""

@@ -84,6 +84,12 @@ def build(body):
         # 48644809210 said they went ahead while the run had committed nothing at all.
         msg += (' DOCUMENTS STALE: the builders did not finish this run, so docs/ and the PDFs are unchanged from the last '
                 'good build.')
+    # The documents built, then failed the checks that decide whether they are the run's. They are held out of both
+    # commits, so the day lands and the committed documents stay at the last good build, which is the state to say out
+    # loud: the documents job names what failed.
+    elif ok and not skipped and (body.get('docs_tests') or '').strip().lower() not in ('', 'success', 'skipped'):
+        msg += (' DOCUMENTS HELD BACK: the documents built but did not pass their own tests, so docs/ was not committed '
+                'and the PDFs stay at the last good build. The documents job names what failed.')
     # A backup that is off is the kind of silence this project treats as a fault: say it in the message, every run.
     if ok and not skipped and (body.get('raw_ready') or '').strip().lower() != 'true':
         msg += (' Raw job day NOT backed up: JOB_RAW_KEY is unset, so the replay input stays on the runner and is lost '
@@ -246,6 +252,7 @@ def main(argv=None):
             'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result,
             'why': ' '.join((os.environ.get('PREFLIGHT_WHY') or '').split()),
             'docs': os.environ.get('DOCS_OUTCOME', ''), 'publish': os.environ.get('PUBLISH_OUTCOME', ''), 'sheet': os.environ.get('SHEET_OUTCOME', ''),
+            'docs_tests': os.environ.get('DOCS_TESTS_OUTCOME', ''),
             'raw_ready': os.environ.get('RAW_READY', ''),
             'failed_sources': os.environ.get('FAILED_SOURCES', ''),
             'repo_mb': repo_size_mb()}

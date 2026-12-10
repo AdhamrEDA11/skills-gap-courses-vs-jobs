@@ -55,6 +55,7 @@ jobs:
       monday: ${{ steps.day.outputs.monday }}
       failed_sources: ${{ steps.pipeline.outputs.failed_sources }}
       docs: ${{ steps.docs.outcome }}
+      docs_tests: ${{ steps.docs_tests.outcome }}
       publish: ${{ steps.publish.outcome }}
       sheet: ${{ steps.sheet.outcome }}
       raw: ${{ steps.raw.outputs.ready }}
@@ -204,9 +205,13 @@ jobs:
           for t in test_history test_readme_run test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases; do python tests/$t.py; done
       - name: Tests (the documents are what the builders draw now)
         # A separate step on purpose: these only mean anything when the documents were rebuilt in this run, and a stale
-        # or missing PDF is a documents fault, not a reason to lose the day's data. They still fail the run when the
-        # documents did build, so drift cannot pass silently; the notification names the state either way.
+        # or missing PDF is a documents fault, not a reason to lose the day's data. continue-on-error for the same reason
+        # the build step above has it: on 10 December 2026 a documents fault stopped the data commit, the Sheet mirror and
+        # the deploy twice, which is the fault the documents job was created to report. The guarantee that a wrong
+        # document does not ship is held by the two things below, not by this step: a failing test here keeps docs/ out of
+        # both commits (see the staging conditions), and the documents job reads the committed documents and goes red.
         id: docs_tests
+        continue-on-error: true
         if: steps.pipeline.outputs.skipped != 'true' && steps.docs.outcome == 'success'
         run: |
           python pipeline/check_pdfs.py
@@ -319,7 +324,7 @@ jobs:
           # unmerged paths, the push still succeeded, the step exited 0, and the site commit that followed refused
           # the whole tree. A push that succeeds while the tree is broken is worse than a failed push.
           git add site notebooks dashboard
-          if [ "${{ steps.docs.outcome }}" = "success" ]; then git add docs; fi
+          if [ "${{ steps.docs.outcome }}" = "success" ] && [ "${{ steps.docs_tests.outcome }}" = "success" ]; then git add docs; fi
           if git diff --cached --quiet; then echo "no data changes"; exit 0; fi
           git commit -m "Daily data $(date -u +%F)"
           # anything still dirty is not ours to commit: it goes aside so the pull runs on a clean tree
@@ -383,7 +388,7 @@ jobs:
           # written by the mirror step just above, so it is staged here: the earlier data commit runs before the sync and
           # would carry the previous day's copy, leaving the committed state file dated a day behind the Sheet
           git add reference/sheet_state.json
-          if [ "${{ steps.docs.outcome }}" = "success" ]; then git add docs; fi
+          if [ "${{ steps.docs.outcome }}" = "success" ] && [ "${{ steps.docs_tests.outcome }}" = "success" ]; then git add docs; fi
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "Daily site $(date -u +%F)"
           stashed=0
@@ -498,6 +503,7 @@ jobs:
           PREFLIGHT_WHY: ${{ needs.preflight.outputs.why }}
           FAILED_SOURCES: ${{ needs.refresh.outputs.failed_sources }}
           DOCS_OUTCOME: ${{ needs.refresh.outputs.docs }}
+          DOCS_TESTS_OUTCOME: ${{ needs.refresh.outputs.docs_tests }}
           PUBLISH_OUTCOME: ${{ needs.refresh.outputs.publish }}
           SHEET_OUTCOME: ${{ needs.refresh.outputs.sheet }}
           RAW_READY: ${{ needs.refresh.outputs.raw }}
