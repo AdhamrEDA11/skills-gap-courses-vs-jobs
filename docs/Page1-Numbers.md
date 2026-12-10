@@ -10,7 +10,7 @@ Power BI Desktop is not available where the pipeline runs, so the DAX could not 
 
 | Area | Shown as | Value | Measure |
 |---|---|---:|---|
-| Header | Quality gates passed | 153/157 | `[Gates Passed] / [Gates Run]` |
+| Header | Quality gates passed | 148/157 | `[Gates Passed] / [Gates Run]` |
 | Header | RUN | 10 DEC 2026 | `[Last Run Date]` |
 | KPI 1.1 | Current postings | 23,615 | `[Total Jobs]` |
 | KPI 1.2 | Course items | 8,026 | `[Courses]` |
@@ -89,10 +89,10 @@ Power BI Desktop is not available where the pipeline runs, so the DAX could not 
 | Higher course representation | Teaching: jobs | 429 | `[Skill Job Count]` |
 | Higher course representation | Teaching: courses | 242 | `[Skill Course Count]` |
 | Higher course representation | ranked skills with a bigger share of courses | 5 | `[Over-Represented Skills]` |
-| Salary coverage | postings with annual USD pay | 1,950 | `[Salary Stated Jobs]` |
+| Salary coverage | postings with annual USD pay | 1,941 | `[Salary Stated Jobs]` |
 | Salary coverage | of postings (denominator) | 23,615 | `[Market Jobs]` |
-| Salary coverage | reported share | 8.3% | `[Salary Coverage %]` |
-| Salary coverage | not reported share | 91.7% | `[Salary Not Stated Share]` |
+| Salary coverage | reported share | 8.2% | `[Salary Coverage %]` |
+| Salary coverage | not reported share | 91.8% | `[Salary Not Stated Share]` |
 
 Lever covers one board from 10 Dec 2026. Spotify's Lever board stopped answering with postings (an empty list with HTTP 200, while SonarSource's board on the same system answered in the same run), so that employer left the curated list. Lever's count is one board's postings; the fall from two boards is the list getting smaller, not fewer jobs at the employers still covered.
 

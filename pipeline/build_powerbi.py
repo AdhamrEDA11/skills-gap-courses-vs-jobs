@@ -28,7 +28,9 @@ DOCS_DIR = B.DOCS_DIR
 # leave a stale number in these documents.
 import json as _json
 _MODEL = _json.loads((ROOT / 'reference' / 'model_contract.json').read_text(encoding='utf-8'))
-N_TABLES, N_RELS = _MODEL['expected_tables'], _MODEL['expected_relationships']
+# The model's own counts, not the export contract's: expected_tables/expected_relationships describe data/exports (28),
+# while the model also loads the four published course aggregates (32 tables, 33 relationships) and the Date table's 16.
+N_TABLES, N_RELS = _MODEL['model_tables'], _MODEL['model_relationships']
 PDF_DIR = B.PDF_DIR
 PAGES = DOCS_DIR / 'assets' / 'powerbi'
 EX = ROOT / 'data' / 'exports'
@@ -1061,7 +1063,7 @@ def dax_markdown():
       'that are not in the published set and live in `dashboard/measures-local.dax` and the rows marked (local run) below. '
       'Putting them in the main query would make it fail on the missing tables, so they are kept out.')
     a('')
-    a(f'There are {n} measures in the main query, in {len(FOLDERS)} display folders that follow the seven pages, plus one '
+    a(f'There are {n} measures in the main query, in {len(FOLDERS)} display folders that follow the eight pages, plus one '
       'for the model and one for time. Every one of them is defined on a single home table, `Measures`, and '
       'every one carries a format string, so a card never has to guess.')
     a('')
@@ -1084,7 +1086,7 @@ def dax_markdown():
     a('')
     a('### 2.2 Relationships')
     a('')
-    a(f'The model has {N_TABLES} tables and {N_RELS} relationships, plus the calculated `Date` table and its {DATE_REL_COUNT} relationships, one per history table. Every relationship joins a table whose key is unique '
+    a(f'The model has {N_TABLES} data tables and {N_RELS} relationships, plus the calculated `Date` table and its {DATE_REL_COUNT} relationships: {N_TABLES + DATE_REL_COUNT + 2} tables and {N_RELS + DATE_REL_COUNT} relationships in all. Every relationship joins a table whose key is unique '
       '(the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. '
       'The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").')
     a('')

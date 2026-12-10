@@ -25,7 +25,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_manifest as RM
 
 ROOT = Path(__file__).resolve().parents[1]
-INT, PCT1, PCT4, TEXT, GATES = 'int', 'pct1', 'pct4', 'text', 'gates'
+INT, PCT1, PCT4, TEXT, GATES, WORD = 'int', 'pct1', 'pct4', 'text', 'gates', 'word'
+WORDS = {n: w for n, w in zip(range(0, 21), 'zero one two three four five six seven eight nine ten eleven twelve '
+                                                     'thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split())}
 
 SPEC = [   # every figure the documents quote, with the sentence it lives in
     dict(doc='docs/Dashboard-Page-Spec.md', name='sample totals',
@@ -52,9 +54,11 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
          kinds=dict(placed=INT, postings=INT, placed_pct=PCT1, unplaced=INT, unplaced_pct=PCT1,
                     reason_multiple_countries=INT, reason_unrecognised=INT, reason_region_only=INT)),
     dict(doc='docs/Model-Slicers.md', name='family total',
-         pattern=r'in 15 of 15 families, (?P<postings>[\d,]+) in total',
-         template='in 15 of 15 families, {postings} in total',
-         kinds=dict(postings=INT)),
+         pattern=(r'in all (?P<families_rows>\d+) family rows \((?P<families_named>\d+) named plus the unclassified '
+                  r'bucket\), (?P<postings>[\d,]+) in total'),
+         template=('in all {families_rows} family rows ({families_named} named plus the unclassified bucket), '
+                   '{postings} in total'),
+         kinds=dict(families_rows=INT, families_named=INT, postings=INT)),
     dict(doc='docs/Model-Slicers.md', name='three totals',
          pattern=r'All three sum to (?P<postings>[\d,]+)',
          template='All three sum to {postings}',
@@ -136,6 +140,58 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
          pattern=r'(?P<cert_count>[\d,]+) items \((?P<cert_pct>[\d.]+)%\) end in a certificate of completion',
          template='{cert_count} items ({cert_pct}%) end in a certificate of completion',
          kinds=dict(cert_count=INT, cert_pct=PCT1)),
+    dict(doc='docs/Dashboard-Page-Spec.md', name='salary coverage',
+         pattern=(r'Only (?P<page1_salary>[\d,]+) postings state usable annual USD pay \((?P<page1_salary_pct>[\d.]+)% '
+                  r'of the sample\)'),
+         template='Only {page1_salary} postings state usable annual USD pay ({page1_salary_pct}% of the sample)',
+         kinds=dict(page1_salary=INT, page1_salary_pct=PCT1)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='gate tally on page 7',
+         pattern=(r'- (?P<gates_passed>\d+) of (?P<gates_run>\d+) quality gates pass and no blocking gate fails; the '
+                  r'(?P<gates_failed_advisory>\w+) advisory failures are named'),
+         template=('- {gates_passed} of {gates_run} quality gates pass and no blocking gate fails; the '
+                   '{gates_failed_advisory} advisory failures are named'),
+         kinds=dict(gates_passed=INT, gates_run=INT, gates_failed_advisory=WORD)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='gate tally in the reading table',
+         pattern=(r'\| (?P<gates_passed>\d+) of (?P<gates_run>\d+) gates pass and no blocking gate failed \| the '
+                  r'(?P<gates_failed_advisory>\w+) that fail are advisory and named, not hidden \|'),
+         template=('| {gates_passed} of {gates_run} gates pass and no blocking gate failed | the '
+                   '{gates_failed_advisory} that fail are advisory and named, not hidden |'),
+         kinds=dict(gates_passed=INT, gates_run=INT, gates_failed_advisory=WORD)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='model counts',
+         pattern=(r'The model has (?P<model_tables>\d+) data tables and (?P<model_relationships>\d+) relationships, plus '
+                  r'the calculated `Date` table and its (?P<model_date_relationships>\d+): (?P<model_tables_total>\d+) '
+                  r'tables and (?P<model_relationships_total>\d+) relationships in all\.'),
+         template=('The model has {model_tables} data tables and {model_relationships} relationships, plus the calculated '
+                   '`Date` table and its {model_date_relationships}: {model_tables_total} tables and '
+                   '{model_relationships_total} relationships in all.'),
+         kinds=dict(model_tables=INT, model_relationships=INT, model_date_relationships=INT, model_tables_total=INT,
+                    model_relationships_total=INT)),
+    dict(doc='docs/Page1-Build-Steps.md', name='model counts',
+         pattern=(r'and create the (?P<model_relationships_total>\d+) relationships listed in the model section of '
+                  r'`DAX-Measures`'),
+         template='and create the {model_relationships_total} relationships listed in the model section of `DAX-Measures`',
+         kinds=dict(model_relationships_total=INT)),
+    dict(doc='docs/Model-Slicers.md', name='model counts',
+         pattern=(r'Checked against the (?P<model_relationships_total>\d+) relationships \(and the Date table\'s '
+                  r'(?P<model_date_relationships>\w+)\)'),
+         template="Checked against the {model_relationships_total} relationships (and the Date table's "
+                  '{model_date_relationships})',
+         kinds=dict(model_relationships_total=INT, model_date_relationships=WORD)),
+    dict(doc='docs/README.md', name='model counts in the index',
+         pattern=(r'Loading all (?P<model_tables>\d+) tables from the public repository over the Web connector, one CSV '
+                  r'link per table, and setting the (?P<model_relationships_total>\d+) relationships\.'),
+         template=('Loading all {model_tables} tables from the public repository over the Web connector, one CSV link per '
+                   'table, and setting the {model_relationships_total} relationships.'),
+         kinds=dict(model_tables=INT, model_relationships_total=INT)),
+    dict(doc='docs/README.md', name='slicer map model counts',
+         pattern=r'checked against the (?P<model_relationships_total>\d+) relationships and the last run\'s exports',
+         template="checked against the {model_relationships_total} relationships and the last run's exports",
+         kinds=dict(model_relationships_total=INT)),
+    dict(doc='README.md', name='test count',
+         pattern=(r'tests/ +(?P<tests>\d+) plain-script tests; the daily workflow runs all (?P<tests_in_workflow>\d+) '
+                  r'of them'),
+         template=('tests/ {tests} plain-script tests; the daily workflow runs all {tests_in_workflow} of them'),
+         kinds=dict(tests=INT, tests_in_workflow=INT)),
 ]
 
 DAX_DOC = 'docs/Page1-Build-Steps.md'
@@ -165,6 +221,8 @@ def fmt(manifest, key, kind):
         return f'{float(value) / 100:.4f}'
     if kind == GATES:
         return f'Quality gates passed ({value})'
+    if kind == WORD:          # a document that spells the count out: "the four advisory failures"
+        return WORDS.get(int(value), f'{int(value):,}')
     return str(value)
 
 
@@ -204,6 +262,43 @@ def _dax(root, manifest, write, changes):
     return problems
 
 
+ROW_DOC = 'docs/Power-BI-Sheet-Load.md'
+ROW_LINE = re.compile(r'\*\*7\.\*\* Check the row counts in Data view:')
+ROW = re.compile(r'`(?P<table>[a-z_]+)` (?P<rows>[\d,]+)')
+
+
+def _table_rows(root, manifest, write, changes):
+    """The load guide's checklist against the manifest's own row counts.
+
+    Every count in that list is a table's row count, and the manifest reads those counts from the files the model loads.
+    On 10 Dec 2026 two of the 29 were typed from the wrong file: stg_course 8,026 (every catalogue row in the export)
+    where the model loads 3,261 (the published rows), and pipeline_run 12 (this run's export) where it loads 105 (the
+    stored history). The other 27 matched, which is why the two survived."""
+    path = Path(root) / ROW_DOC
+    text = path.read_text(encoding='utf-8')
+    line = next((l for l in text.splitlines() if ROW_LINE.search(l)), None)
+    if line is None:
+        return [f'{ROW_DOC}: the row-count checklist is gone, so the counts it lists cannot be checked']
+    problems, new, touched = [], line, False
+    for hit in ROW.finditer(line):
+        table, got = hit.group('table'), hit.group('rows')
+        if table not in manifest['table_rows']:
+            problems.append(f'{ROW_DOC}: the checklist counts `{table}`, which the manifest has no row count for')
+            continue
+        want = f"{manifest['table_rows'][table]:,}"
+        if got.replace(',', '') == want.replace(',', ''):
+            continue
+        if write:
+            new = new.replace(f'`{table}` {got}', f'`{table}` {want}', 1)
+            changes.append(f'{ROW_DOC}: {table} {got}  ->  {want}')
+            touched = True
+        else:
+            problems.append(f'{ROW_DOC}: `{table}` is {got} in the checklist and {want} in the files the model loads')
+    if touched:
+        path.write_text(text.replace(line, new, 1), encoding='utf-8')
+    return problems
+
+
 def check(root=ROOT, write=False):
     """(problems, changes). problems is what makes the run fail; changes is what --write rewrote."""
     root = Path(root)
@@ -231,6 +326,7 @@ def check(root=ROOT, write=False):
             problems.append(f"{entry['doc']}: {entry['name']} is not the run's: " + '; '.join(
                 f'{k} is {a} in the document, {b} in the manifest' for k, (a, b) in sorted(bad.items())))
     problems += _dax(root, manifest, write, changes)
+    problems += _table_rows(root, manifest, write, changes)
     return problems, changes
 
 

@@ -7,17 +7,20 @@ Every figure on the poster is read from data/exports of the current run, so the 
 import subprocess
 from pathlib import Path
 import pandas as pd
+import gate_tally as GT
 
 ROOT = Path(__file__).resolve().parents[1]
 EX = ROOT / 'data' / 'exports'
 fs = pd.read_csv(EX / 'mart_family_summary.csv')
 ds = pd.read_csv(EX / 'dim_source.csv')
+_G = GT.tally(pd.read_csv(EX / 'gate_results.csv').to_dict('records'))
 vals = {
     'COURSES': f"{len(pd.read_csv(EX / 'stg_course.csv')):,}",
     'JOBS': f"{int(fs.jobs_all_sources.sum()):,}",
     'NSK': str(len(pd.read_csv(ROOT / 'reference' / 'skill_dictionary.csv'))),
     'FAM': str(len(fs)),
-    'GATES': str(len(pd.read_csv(EX / 'gate_results.csv'))),
+    'GATES': str(_G['total']),
+    'GATES_PASSED': str(_G['passed']),
     'NSRC': str(len(ds)),
     'NJOB': str((ds.kind == 'job').sum()),
     'NCAT': str((ds.kind == 'course').sum()),

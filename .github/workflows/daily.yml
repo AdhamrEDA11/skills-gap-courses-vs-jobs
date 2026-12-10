@@ -130,6 +130,11 @@ jobs:
           build python pipeline/doc_numbers.py --write
           build python pipeline/build_load_docs.py
           build python pipeline/build_powerbi.py
+          # The other half of doc_numbers: not "is this figure right" but "is this figure the run's at all". Every figure
+          # in the hand-written documents must be one run_manifest computes or one the site published this run, so a
+          # number typed from an older run, or from a different file, stops the run instead of shipping beside a page
+          # that disagrees with it.
+          build python pipeline/doc_figures.py
           # Every picture is drawn from the contract, the model and this run's exports on every run, so none can be left
           # behind by a change nobody redrew by hand. They write the committed paths and are committed with docs/.
           # check_diagram and check_assets in the Tests step then assert that what is committed is what is drawn now.
@@ -175,7 +180,8 @@ jobs:
           # Nothing above reads the four hand-written documents. This does: a document that quotes a figure the run did
           # not produce fails the run, instead of shipping.
           python pipeline/doc_numbers.py
-          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_png_opt; do python tests/$t.py; done
+          python pipeline/doc_figures.py
+          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_png_opt; do python tests/$t.py; done
       - name: Publish the aggregate and catalogue exports the public model reads
         # Two allowlists in pipeline/publish.py: which tables, and which columns of each. Posting-level tables never
         # reach data/published/, and a course column is published only when it is catalogue metadata or a number, so a

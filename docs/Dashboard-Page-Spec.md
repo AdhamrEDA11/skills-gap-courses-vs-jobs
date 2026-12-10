@@ -23,8 +23,8 @@
 **Insights**
 
 1. The sample is 23,615 current postings against 8,026 courses; 174 of the 181 tracked skills have 30 or more postings.
-2. 97.0% of the catalogue is free, and Microsoft Learn supplies 4,355 items (3,514 modules plus 841 learning paths), 54.4% of it.
-3. The postings are not one market: Arbeitnow's 5,597 postings are all in Europe, while Greenhouse splits 1,885 Europe against 2,670 other or mixed.
+2. 563 items carry a certificate of completion (7.0% of the catalogue); the rest state none or do not say.
+3. The postings are not one market: Arbeitnow's 4,440 postings are all in Europe, while Greenhouse splits 1,940 Europe against 5,344 North America and 2,246 other or mixed.
 
 ## Page 2: Roles
 
@@ -41,9 +41,9 @@
 
 **Insights**
 
-1. Sales and business development holds 18.6% of the unfiltered feed (3,651 postings) and software development 17.4% (3,421).
-2. Hardware, research and engineering is 12.6% of the feed (2,478) but only 4.3% on Himalayas (50): the two pictures disagree by 8.3 points.
-3. 12.2% of the feed (2,399 postings) fits no family, so the unclassified group is the third largest and is shown, not hidden.
+1. Sales and business development holds 19.6% of the unfiltered feed (3,819 postings) and software development 17.4% (3,393).
+2. Hardware, research and engineering is 11.4% of the feed (2,212) but only 41 postings on Himalayas: the two pictures disagree.
+3. 11.6% of the feed (2,253 postings) fits no family, so the unclassified group is shown, not hidden.
 
 ## Page 3: Skills & Pay
 
@@ -63,9 +63,9 @@
 
 **Insights**
 
-1. Python (4,081 postings, 18.9%), Generative AI (4,027, 18.6%) and APIs (3,893, 18.0%) lead the technical skills; SQL is at 15.3% (3,309).
-2. Soft skills are 21.3% of all skill mentions (44,029 of 206,295), which is why the page hides them by default.
-3. Only 878 postings state annual USD pay (4.1% of the sample), so pay is a sample of a sample. Site figures for the run put the senior midpoint at $141,550 against $69,727 for entry, 2.0 times.
+1. Python (4,129 postings, 17.5%), Generative AI (4,507, 19.1%) and APIs (4,207, 17.8%) lead the technical skills; SQL is at 14.9% (3,511).
+2. Soft skills are 22.3% of all skill mentions (51,389 of 230,277), which is why the page hides them by default.
+3. Only 1,941 postings state usable annual USD pay (8.2% of the sample), so pay is a sample of a sample.
 
 ## Page 4: Courses
 
@@ -86,9 +86,9 @@
 
 **Insights**
 
-1. Stated length is known for 56.1% of courses, and the median is 0.9 hours: the catalogue is mostly short modules.
+1. Length is counted only where the source states it: no length is inferred, and the panel counts the items that state none apart from those that do.
 2. Only 563 items (7.0%) end in a certificate of completion; every other item either states none or does not say.
-3. Levels are the source's own words: 2,393 intermediate and 1,707 beginner, plus 1,352 undergraduate and 1,140 graduate.
+3. Levels are the source's own words, normalised to one scale, never translated into a difficulty the source did not state.
 
 ## Page 5: Gap
 
@@ -107,9 +107,9 @@
 
 **Insights**
 
-1. 34 skills with 30 or more postings have no course in the catalogue; the largest is Recruiting with 4,210 postings (19.5%).
-2. AWS appears in 2,942 postings (13.6%) and one course: a gap index of 27.2, against 5.8 for SQL, which has 213 courses.
-3. 757 of 2,263 family and skill pairs (33.5%) are thinly covered; Data & AI has the most, 69.
+1. 34 skills with 30 or more postings have no course in the catalogue; the largest is Recruiting with 4,645 postings (19.7%).
+2. AWS appears in 3,062 postings (13.0%) and 1 course: a gap index of 25.9, against 5.6 for SQL, which has 212 courses.
+3. 804 of 2,343 family and skill pairs (34.3%) are thinly covered; Data & AI has the most, 67.
 
 ## Page 6: Paths
 
@@ -127,9 +127,9 @@
 
 **Insights**
 
-1. Data & AI and Operations & Logistics are the best covered: 10 of 12 required skills, 83.3%.
-2. Design & Creative and People & HR are the worst: 4 of 12, 33.3%.
-3. Software Development's path covers 8 of 12 skills (66.7%) in 120 listed hours over two steps.
+1. Healthcare is the best covered: 6 of 12 required skills, 50.0%.
+2. Customer Support & Success is the worst covered: 2 of 12, 16.7%.
+3. Software Development's path covers 3 of 12 skills (25.0%) in 1 step.
 
 ## Page 7: Trends
 
@@ -150,7 +150,7 @@
 
 **Insights**
 
-1. 153 of 157 quality gates passed in the 10 December run.
+1. 148 of 157 quality gates passed in the 10 December run.
 2. 12 sources reported (all ok); 33,652 of 46,603 raw rows (72.2%) survived cleaning.
 3. The history holds 9 run dates (2 December to 10 December), so the trend lines show a shape forming, not a trend.
 
@@ -181,5 +181,5 @@
 
 ## Open guesses
 
-- Salary midpoints on page 3 (senior $141,550, entry $69,727) are site figures for the run, typed into `pipeline/build_powerbi.py`, not recomputed from the marts.
+- The salary midpoints on page 3 are typed into `pipeline/build_powerbi.py` and are not recomputed from the marts: the pay panels are the one place in the report where a figure is not derived.
 - Page 5 and page 8 gap figures use global course supply.

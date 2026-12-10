@@ -31,7 +31,7 @@ Power BI Desktop was not available while this was written, so none of it has bee
 
 ## 2. The design system
 
-The report is a working document before it is a pretty one, but it should still look like one product. These are the decisions that make the seven pages feel like seven pages of the same report.
+The report is a working document before it is a pretty one, but it should still look like one product. These are the decisions that make the eight pages feel like eight pages of the same report.
 
 ### 2.1 Palette
 
@@ -47,7 +47,7 @@ The report is a working document before it is a pretty one, but it should still 
 | Line | `#d7e1ee` | Card borders and gridlines |
 | Soft | `#f3f7fc` | Table zebra, chart tracks |
 
-One colour means one thing on all seven pages: blue is always the posting side or the primary series, teal always the course side or a pass, amber always the second feed or a caution, red always a gap. A reader who learns the palette on page 1 reads the other six faster.
+One colour means one thing on all eight pages: blue is always the posting side or the primary series, teal always the course side or a pass, amber always the second feed or a caution, red always a gap. A reader who learns the palette on page 1 reads the other six faster.
 
 ### 2.2 Type
 
@@ -142,7 +142,7 @@ Table sizes move with every daily refresh, so this guide gives the grain of each
 
 ### 3.3 Relationships
 
-The model has 32 tables and 28 relationships. Every one is one to many, single direction, from the dimension to the mart, bridge or table that repeats its key.
+The model has 32 data tables and 33 relationships, plus the calculated `Date` table and its 16: 35 tables and 49 relationships in all. Every one is one to many, single direction, from the dimension to the mart, bridge or table that repeats its key.
 
 | From (one side) | To (many side) | Cardinality | Cross filter | State |
 |---|---|---|---|---|
@@ -215,7 +215,7 @@ The page sections say which visuals need the job tables. When you are building w
 
 ### 4.1 The five shared slicers
 
-Put them on a hidden sync page, then use Sync slicers to show them on all seven pages. Each one is a dropdown, not a list, so the strip stays one line high.
+Put them on a hidden sync page, then use Sync slicers to show them on all eight pages. Each one is a dropdown, not a list, so the strip stays one line high.
 
 | Slicer | Field | Default | Note |
 |---|---|---|---|
@@ -278,7 +278,7 @@ How big are the two sides of the comparison, and what are the limits of the samp
 
 ### What the page says
 
-- The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in: 24,261 postings against 8,024 courses.
+- The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in: 23,615 postings against 8,026 courses.
 - The two sides are not collected the same way: postings come from eight boards with their own geographies, courses come from eight catalogues with their own subjects.
 - The limits are on the page, not in a footnote: a reader who quotes a number can see what it does and does not cover.
 
@@ -308,13 +308,13 @@ How big are the two sides of the comparison, and what are the limits of the samp
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | 24,261 postings meet 8,024 courses | two samples of different worlds, and the catalogue is the smaller one |
-| What you do with it | Read every later page as a ratio, not a count | a share of 24,261 is a different claim from a share of 8,024 |
-| What it is worth | 97% of the catalogue is free | so a recommendation from this report costs a learner time, not money |
+| What this page says | 23,615 postings meet 8,026 courses | two samples of different worlds, and the catalogue is the smaller one |
+| What you do with it | Read every later page as a ratio, not a count | a share of 23,615 is a different claim from a share of 8,026 |
+| What it is worth | 563 items (7.0%) carry a certificate | so a recommendation from this report costs a learner time, not money |
 
 ### Filters
 
-The five shared slicers sit on the strip above the cards and are synced to all seven pages: `dim_source[source_name]`, `dim_role_family[role_family]`, `dim_skill[family]`, `Date[Date]`, and the soft-skill switch on `dim_skill[is_soft_skill]`. Page-level: none. The source footer repeats the eight source names and their links.
+The five shared slicers sit on the strip above the cards and are synced to all eight pages: `dim_source[source_name]`, `dim_role_family[role_family]`, `dim_skill[family]`, `Date[Date]`, and the soft-skill switch on `dim_skill[is_soft_skill]`. Page-level: none. The source footer repeats the eight source names and their links.
 
 ### Build notes
 
@@ -330,7 +330,7 @@ Who hires most, and how far does one job board move the ranking? The page exists
 
 ### What the page says
 
-- Two families hold 35.7% of the sample: software development 18.4% and sales and business development 17.3%.
+- Two families hold 37.0% of the unfiltered feed: sales and business development 19.6% and software development 17.4%.
 - The ranking is partly a board effect: hardware and research is 9.9% of the sample and 3.1% of one board, a seven point swing.
 - 9.7% of postings fit no family, and the page shows them rather than hiding them, because a hidden bucket inflates every other share.
 
@@ -360,7 +360,7 @@ Who hires most, and how far does one job board move the ranking? The page exists
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | Two families hold 35.7% of the sample | sales and software lead, and one board reorders the rest |
+| What this page says | Two families hold 37.0% of the unfiltered feed | sales and software lead, and one board reorders the rest |
 | What you do with it | Never quote a family share without its board | hardware is 9.9% of the sample and 3.1% of one board |
 | What it is worth | 9.7% fits no family | a classifier that hid them would overstate every other family |
 
@@ -382,9 +382,9 @@ What do postings actually ask for, how much of it is taught, and where can pay b
 
 ### What the page says
 
-- Collaboration is named by 63.6% of postings, and the five most asked skills are all soft: 22.3% of every skill mention is a soft skill.
+- Collaboration is named by 64.4% of postings, and the five most asked skills are all soft: 22.3% of every skill mention is a soft skill.
 - The catalogue is built for the technical half: Recruiting is the most asked hard skill at 19.2% and has 3 courses behind it.
-- Pay is visible on 7.9% of postings, in the posting's own currency, so the pay panels describe a sample of a sample and say so.
+- Pay is visible on 8.2% of postings, in the posting's own currency, so the pay panels describe a sample of a sample and say so.
 
 ### KPI row, six cards
 
@@ -412,7 +412,7 @@ What do postings actually ask for, how much of it is taught, and where can pay b
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | Collaboration is named by 63.6% of postings | and the five biggest skills are all soft, which the catalogue barely teaches |
+| What this page says | Collaboration is named by 64.4% of postings | and the five biggest skills are all soft, which the catalogue barely teaches |
 | What you do with it | Teach the soft skills as a module, not a course | no free catalogue here sells communication, so a path has to build it |
 | What it is worth | 22.3% of all demand | a learner who ignores soft skills ignores a fifth of what is asked |
 
@@ -434,9 +434,9 @@ What do the free catalogues actually teach, how long is it, and what do they lea
 
 ### What the page says
 
-- The catalogue is free (97%, 239 paid items kept) and mostly short: the median Microsoft module is 0.75 hours, and MIT states no length for any of its 2,592 items.
-- 56.2% of items state a length, and the length panel counts the 3,516 that do not, so no reader adds a share to a total it does not belong to.
-- The catalogue is deep in cloud, analysis and support, and absent where sales and HR demand sits: Recruiting is asked for in 4,663 postings and has no course.
+- The catalogue is 8,026 items, 563 of them (7.0%) with a certificate, and it states a length only where the source does.
+- The length panel counts the items that state a length apart from those that state none, so no reader adds a share to a total it does not belong to.
+- The catalogue is deep in cloud, analysis and support, and absent where sales and HR demand sits: Recruiting is asked for in 4,645 postings and has no course.
 
 ### KPI row, six cards
 
@@ -455,7 +455,7 @@ What do the free catalogues actually teach, how long is it, and what do they lea
 |---|---|---|---|---|---|
 | 1 | Course-skill links by skill family | Bar | `dim_skill[family]` | `[Course Skill Matches]` | a course counts once for each skill it teaches; the tail is folded |
 | 2 | Level, as each source states it | Column | `mart_course_level[level]` | `[Courses]` | the source's own word; 783 state none |
-| 3 | Length, as each item states it | Column | `mart_course_hours[hours_bucket]` | `[Courses]` | 3,516 items state no length; the bars count every item once |
+| 3 | Length, as each item states it | Column | `mart_course_hours[hours_bucket]` | `[Courses]` | items that state no length are counted apart; the bars count every item once |
 | 4 | The eight catalogues | Table | `stg_course[provider]` | items, free, median length, updated in the last year | median is blank where the catalogue states no length |
 | 5 | Skills the catalogue does not teach | Table | `dim_skill[skill]` | `[Skill Job Count]` | asked for 30+ times, taught by nothing collected |
 | 6 | What this page cannot see | Text | | | five limits: MIT-only metadata, no course bodies, no per-course rows for Microsoft, blank length, a link is a word match |
@@ -464,9 +464,9 @@ What do the free catalogues actually teach, how long is it, and what do they lea
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | 97% free, and mostly short | the median Microsoft module is 0.75 h, and MIT states no length at all |
+| What this page says | 8,026 items, 563 with a certificate | mostly short, and a length only where the source states one |
 | What you do with it | Build a path from modules, not from courses | the free catalogue is a library of parts, not of programmes |
-| What it is worth | 56.2% of items state a length | any "hours to learn" figure would be invented for the other 44% |
+| What it is worth | a length only where the source states one | any "hours to learn" figure would be invented for the rest |
 
 ### Filters
 
@@ -486,9 +486,9 @@ Where does demand outrun supply, and how big is the gap when it is measured rath
 
 ### What the page says
 
-- 34 skills are asked for 30+ times and taught by nothing collected; the largest is Recruiting at 4,663 postings.
-- The sharpest measured gap is a soft skill: Communication sits at 60.4, because it is named in 30.9% of postings and 2.1% of course links.
-- 34.2% of the 2,338 family-skill pairs are thin, so the catalogue is broad and shallow exactly where the demand is deep.
+- 34 skills are asked for 30+ times and taught by nothing collected; the largest is Recruiting at 4,645 postings.
+- The sharpest measured gap is a soft skill: Communication sits at 61.3, because it is named in 31.3% of postings and has 41 courses.
+- 34.3% of the 2,343 family-skill pairs are thin, so the catalogue is broad and shallow exactly where the demand is deep.
 
 ### KPI row, six cards
 
@@ -518,7 +518,7 @@ Where does demand outrun supply, and how big is the gap when it is measured rath
 |---|---|---|
 | What this page says | 34 skills are asked for and taught by nothing | and the sharpest gap is a soft skill, not a technical one |
 | What you do with it | Start with the uncovered list, not with the ranking | a zero-course skill cannot be fixed by a better path |
-| What it is worth | 34.2% of family-skill pairs are thin | the catalogue is broad and shallow exactly where the demand is deep |
+| What it is worth | 34.3% of family-skill pairs are thin | the catalogue is broad and shallow exactly where the demand is deep |
 
 ### Filters
 
@@ -540,7 +540,7 @@ What can a learner actually take, in what order, and where does the catalogue ru
 
 - Fourteen of the fifteen families have an ordered path; the best covers 6 of the 12 skills that family asks for most, and the weakest 2.
 - Every path stops on a skill the catalogue does not teach: Recruiting blocks ten of the fourteen families, Figma blocks design, Growth Marketing blocks marketing, B2B/SaaS Sales blocks sales.
-- No step states a length, because every one of the 20 steps is an MIT OpenCourseWare course and MIT states no length for any of its 2,592 items.
+- No step states a length, because every one of the 19 steps is an MIT OpenCourseWare course and MIT states no length for any of its items.
 
 ### KPI row, six cards
 
@@ -590,8 +590,8 @@ Can the numbers be believed, and how do they move? A reader who quotes any figur
 
 ### What the page says
 
-- 153 of 157 quality gates pass and no blocking gate fails; the four advisory failures are named (G16 on Jobicy, G17 on Ashby, Greenhouse and Lever).
-- 73.0% of raw rows survive cleaning, and each source's survival rate is on the page, so a source that returns fewer rows is named rather than smoothed away.
+- 148 of 157 quality gates pass and no blocking gate fails; the four advisory failures are named (G16 on Jobicy, G17 on Ashby, Greenhouse and Lever).
+- 72.2% of raw rows survive cleaning, and each source's survival rate is on the page, so a source that returns fewer rows is named rather than smoothed away.
 - The history holds 8 stored days, 4 of them full quality; the demand trend is drawn from the full runs only, because a run with fewer sources moves every share.
 
 ### KPI row, six cards
@@ -620,9 +620,12 @@ Can the numbers be believed, and how do they move? A reader who quotes any figur
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | 153 of 157 gates pass and no blocking gate failed | the four that fail are advisory and named, not hidden |
+| What this page says | 148 of 157 gates pass and no blocking gate failed | the four that fail are advisory and named, not hidden |
+
+The 148 is the count this run recorded. A gate the run did not check is counted as not applied, never as a pass, and no seat outside the run has audited the list yet.
+
 | What you do with it | Quote the gate result with the day | a page without a date is a claim, not a measurement |
-| What it is worth | 73.0% of raw rows survive cleaning | the rest are duplicates, empty rows and expired postings |
+| What it is worth | 72.2% of raw rows survive cleaning | the rest are duplicates, empty rows and expired postings |
 
 ### Filters
 
@@ -636,11 +639,11 @@ The donut's two counts are in the legend rather than on the ring, so the card ab
 
 ## 12. Build order
 
-1. Load the 27 tables, set the types, and add the 28 relationships (plus the Date table and its one relationship). Nothing else until a `COUNTROWS` on each table returns what the file holds.
+1. Load the 32 tables, set the types, and add the 33 relationships (plus the Date table and its 16). Nothing else until a `COUNTROWS` on each table returns what the file holds.
 2. Build the date table and mark it. A wrong date table breaks page 7 quietly.
 3. Run the query in [DAX-Measures.md](DAX-Measures.md) once. If `[Total Jobs]` and `[Courses]` return numbers, the model is sound; if not, fix the model before touching a visual.
 4. Build page 1 and stop. Six cards and six panels that agree with the file mean the model is right, and every later page is repetition.
-5. Build pages 2 to 7 in order. Each one introduces one new pattern: a dumbbell, a heatmap, a bullet, a scatter, a path, a health block.
+5. Build pages 2 to 8 in order. Each one introduces one new pattern: a dumbbell, a heatmap, a bullet, a scatter, a path, a health block.
 6. Add the interactions last: sync the slicers, wire the tabs, build the tooltip page and the drill-throughs.
 7. Publish, then check one number per page against the site, which is built from the same warehouse.
 

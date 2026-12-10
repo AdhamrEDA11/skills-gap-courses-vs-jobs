@@ -7,6 +7,7 @@ Run `python pipeline/measure_values.py` to print every value and the cross-check
 """
 from pathlib import Path
 import pandas as pd
+import gate_tally as GT
 
 EX = Path(__file__).resolve().parents[1] / 'data' / 'exports'
 _t = {n: pd.read_csv(EX / f'{n}.csv') for n in ['mart_family_summary', 'mart_skill_gap', 'mart_family_skill_gap', 'stg_course',
@@ -30,7 +31,9 @@ def market_jobs(): return total_jobs()                                          
 def courses(): return int(sc.course_key.nunique())                              # DISTINCTCOUNT(stg_course[course_key])
 def free_share(): return float((sc.is_free == 1).sum() / courses())             # [Free Courses] / [Courses]
 def skills_tracked(): return int(_t['dim_skill'].skill.nunique())               # DISTINCTCOUNT(dim_skill[skill])
-def role_families(): return int((fs.jobs_all_sources > 0).sum())                # COUNTROWS(FILTER(.., jobs_all_sources > 0))
+def role_families(): return int(((fs.jobs_all_sources > 0) & (fs.role_family != 'Other / unclassified')).sum())
+                                                                               # named families only: the unclassified bucket is
+                                                                               # counted by [Unassigned Share], not here
 def last_run_date(): return str(pr.run_date.max())                              # MAX(pipeline_run[run_date])
 def catalogs_collected(): return int(sc.source.nunique())                       # DISTINCTCOUNT(stg_course[source])
 def unassigned_share(): return float(fs.loc[fs.role_family == 'Other / unclassified', 'jobs_all_sources'].sum() / market_jobs())
@@ -74,7 +77,10 @@ def unknown_share(col):                                                         
     return float(m.loc[m[col] == 'unknown', 'jobs'].sum() / m.jobs.sum())
 def work_mode_stated(): return 1 - unknown_share('work_mode')
 def employment_stated(): return 1 - unknown_share('employment_type_std')
-def gates(): return int(gr.passed.sum()), len(gr)
+def gates():
+    """Passed and run, by the site's rule: a gate that was not checked is not a pass (pipeline/gate_tally.py)."""
+    t = GT.tally(gr.to_dict('records'))
+    return t['passed'], t['total']
 def sources_in_error(): return list(pr.loc[pr.status.str.contains('error'), 'source'])
 def sources_partial(): return list(pr.loc[pr.status.str.contains('partial'), 'source'])
 

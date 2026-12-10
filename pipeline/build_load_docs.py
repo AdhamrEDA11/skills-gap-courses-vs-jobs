@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]; EX = ROOT / 'data' / 'exports'
 sys.path.insert(0, str(ROOT / 'pipeline'))
 from model_rels import RELS, UNRELATED, CALC_RELS, AGG_RELS
 import measures_lib as K
+import publish
 FORCE_TEXT = {'source_id', 'detail', 'title', 'course_key', 'topics', 'source_url', 'instructors', 'description', 'country_iso2', 'source', 'skill_id_text'}
 DATES = {'run_date', 'collected_at', 'last_modified'}
 ORDER = ['dim_source', 'dim_catalog', 'dim_skill', 'dim_role_family', 'dim_country_region', 'dim_source_region', 'dim_country', 'dim_employment_type', 'dim_work_mode',
@@ -14,7 +15,9 @@ ORDER = ['dim_source', 'dim_catalog', 'dim_skill', 'dim_role_family', 'dim_count
          'mart_country_summary', 'mart_country_skill_gap', 'mart_country_coverage', 'mart_country_reach', 'mart_job_mix', 'gate_results', 'pipeline_run', 'skill_daily']
 def FOLDER(t): return 'history' if t in HIST else 'exports'
 from model_rels import HISTORY_TABLES
-HIST = set(HISTORY_TABLES) | {'skill_daily'}   # the tables the model reads from data/history: one block of rows per run date
+HIST = set(HISTORY_TABLES) | {'skill_daily', 'pipeline_run'}   # the tables the model reads from data/history: one block of
+# rows per run date. pipeline_run has no Date relationship (it is the stand-alone run log) but its file is a history file,
+# which is where the model reads it: the checklist below must count that file, not this run's 12-row export.
 # Files that sit in data/exports and are not tables the model loads: the outputs of the checks that run before the guides,
 # and the posting-level files the job API terms keep out of the model. A file in neither list is not silently skipped: it is
 # named in the failure below, because a table that reaches the exports with no guide is a gap in the guides.
@@ -44,7 +47,11 @@ for t in ORDER:
         elif v and all(re.fullmatch(r'-?\d+(\.\d+)?([eE]-?\d+)?', x) for x in v): k = 'num'
         else: k = 'text'
         types[c] = k
-    info[t] = dict(n=len(rows), cols=h, types=types)
+    # stg_course is the one published table whose rows are filtered by the publish switch, so the count the model loads is
+    # the publishable rows of this run's export, not every catalogue row in it (3,261 of 8,026 on 10 Dec 2026).
+    n = (sum(1 for r in rows if publish.PROVIDER_PUBLISH.get(r[h.index('source')] if 'source' in h else '', False))
+         if t == 'stg_course' else len(rows))
+    info[t] = dict(n=n, cols=h, types=types)
 # The four aggregates are derived by pipeline/publish.py, so no export file describes them: their columns and types come from
 # the contract, which is where the model reads them too. They have no row count here; published_manifest carries it.
 _AGGSPEC = json.loads((ROOT / 'reference' / 'model_contract.json').read_text())['published_aggregates']
@@ -152,7 +159,7 @@ Power BI reads each file with the Web connector. Two functions hold the two base
 
 **6.** Paste the last block, `published_manifest`, and rename it exactly that. Right-click `fnGet` and turn **Enable load** off. Home > **Close & Apply** (`stg_course` is the slow one).
 
-**7.** Check the row counts in Data view: {counts}. These are the counts of the last local export run; the `published_manifest` table is the authority on what the files carry now, and `stg_course` carries the providers on the publish switch only, so its count is smaller than a full market run, and `dim_course` carries every course key with `metadata_published` = 0 where the attributes are not published. The four course aggregates ({counts_agg}) are built by the publisher, not exported, so their counts are not typed here: `published_manifest` lists them with the rows they arrived with, and a zero there is a half-written day.
+**7.** Check the row counts in Data view: {counts}. These are the row counts of the files the model loads, counted from this run's own output: the published files in `data/published` and the stored history in `data/history`, which is why a history table's count is every stored day and not this run's rows; the `published_manifest` table is the authority on what the files carry now, and `stg_course` carries the providers on the publish switch only, so its count is smaller than a full market run, and `dim_course` carries every course key with `metadata_published` = 0 where the attributes are not published. The four course aggregates ({counts_agg}) are built by the publisher, not exported, so their counts are not typed here: `published_manifest` lists them with the rows they arrived with, and a zero there is a half-written day.
 
 **8.** Create the `Measures` table (Home > Enter data, name `Measures`). Then Model view > Manage relationships, delete every automatic one, and create:
 
@@ -169,12 +176,15 @@ The M code has not been run in Power BI Desktop (no Power Query engine here), an
 # dashboard doc patches
 p = ROOT / 'docs' / 'Power-BI-Dashboard.md'; s = p.read_text()
 a = s.index('### 3.3 Relationships'); b = s.index('### 3.4 The date table')
-s = s[:a] + f"### 3.3 Relationships\n\nThe model has {N} tables and {len(RELS)} relationships. Every one is one to many, single direction, from the dimension to the mart, bridge or table that repeats its key.\n\n" + REL + """
+s = s[:a] + f"### 3.3 Relationships\n\nThe model has {N} data tables and {len(RELS) + len(AGG_RELS)} relationships, plus the calculated `Date` table and its {len(CALC_RELS)}: {N + 3} tables and {len(RELS) + len(AGG_RELS) + len(CALC_RELS)} relationships in all. Every one is one to many, single direction, from the dimension to the mart, bridge or table that repeats its key.\n\n" + REL + """
 
 Only if you also load the unpublished posting-level tables for the local measures: `dim_skill[skill_id]` to `fact_job_skill[skill_id]`, `stg_job[job_key]` to `fact_job_skill[job_key]`, `dim_source[source]` to `stg_job[source]`, `dim_country[country_iso2]` to `stg_job[country_iso2]`, `Date[Date]` to `stg_job[posted_at]`, all one to many, single direction.
 
 """ + s[b:]
-s = s.replace('1. Load the twenty tables, set the types, and add the relationships.', f'1. Load the {N} tables, set the types, and add the {len(RELS)} relationships.')
+# The build order's first line is rewritten whatever it said before: it drifted silently once already, when the string
+# this used to replace no longer matched and the document kept an older run's count.
+s = re.sub(r'1\. Load the [\w\- ]+ tables, set the types, and add the [\w\- ]+ relationships \(plus the Date table and its [\w\- ]+\)',
+           f'1. Load the {N} tables, set the types, and add the {len(RELS) + len(AGG_RELS)} relationships (plus the Date table and its {len(CALC_RELS)})', s)
 ADD_ROWS = ['| `dim_catalog.csv` as `dim_catalog` | One row per course source | The 4 catalogs; filters `stg_course` only |',
             '| `dim_role_family.csv` as `dim_role_family` | One row per role family | Includes the unassigned bucket, flagged `is_unclassified` |',
             '| `dim_country_region.csv` as `dim_country_region` | One row per region group of countries (3) | Filters `dim_country` only |',

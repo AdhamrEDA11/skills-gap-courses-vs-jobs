@@ -1,16 +1,16 @@
 # Slicer map: which slicer reaches which numbers
 
-Checked against the 28 relationships (and the Date table's one) in `pipeline/model_rels.py` and the 10 Dec 2026 exports. The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
+Checked against the 49 relationships (and the Date table's sixteen) in `pipeline/model_rels.py` and the 10 Dec 2026 exports. The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
 
 ## Fixed
 
 | Slicer | Reaches | How | Evidence |
 |---|---|---|---|
-| Role family | Total Jobs, family summary, source mix | Total Jobs reads `mart_source_family` (source x family), filtered by `dim_role_family` | Per family it equals `mart_family_summary[jobs_all_sources]` in 15 of 15 families, 23,615 in total |
+| Role family | Total Jobs, family summary, source mix | Total Jobs reads `mart_source_family` (source x family), filtered by `dim_role_family` | Per family it equals `mart_family_summary[jobs_all_sources]` in all 15 family rows (14 named plus the unclassified bucket), 23,615 in total |
 | Role family | Skill-level numbers | Skill Job Count reads `mart_family_skill_gap`, which carries role_family and skill_id | Summed over all families it equals `mart_skill_gap[jobs]` for 181 of 181 skills, so the unfiltered figure does not change |
 | Role family | Skill demand share and gap index | Demand Share divides by Total Jobs, so it is the family demand share when a family is selected | Matches the mart's own family gap_index by construction (same demand and supply formula) |
 | Job source | Total Jobs, source mix, region, coverage | `dim_source` filters `mart_source_family`, `mart_source_region`, `mart_country_coverage` | All three sum to 23,615 |
-| Country, region group | Country totals, reach, country skill numbers | `dim_country_region` to `dim_country` to the country marts | Country skill numbers cover the 34 countries with 30 or more placed postings (191,258 skill mentions) |
+| Country, region group | Country totals, reach, country skill numbers | `dim_country_region` to `dim_country` to the country marts | Country skill numbers cover the 32 countries with 30 or more placed postings (199,050 skill mentions) |
 
 ## History (skill_daily, the only table kept across runs)
 

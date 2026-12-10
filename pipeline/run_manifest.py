@@ -22,7 +22,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
 import publish                                        # the same absence list and the same publish switch, so the
                                                       # count the documents quote is the one publish.py will write
+import gate_tally as GT                               # one definition of a gate that passed, shared with the site
 RECORD = ROOT / 'data' / 'history' / 'run_manifest.json'
+FIGURES = __import__('re').compile(r'\b\d{1,3}(?:,\d{3})+\b|\b\d+(?:\.\d+)?%')   # the shape of a figure a document quotes
+WORDS = {n: w for n, w in zip(range(0, 21), 'zero one two three four five six seven eight nine ten eleven twelve '
+                                  'thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split())}
 REASONS = ('multiple_countries', 'unrecognised', 'region_only', 'remote_only', 'no_text', 'region_and_country')
 
 
@@ -46,6 +50,67 @@ def _page1(path):
         if len(cells) >= 3:
             rows[(cells[0], cells[1])] = cells[2]
     return rows
+
+
+def _model(root):
+    """The model's own counts, read from the .bim the run builds. A document that says how many tables or measures the
+    model has is describing this file, so this file is where the number comes from."""
+    import json as _json
+    path = root / 'dashboard' / 'model.bim'
+    m = _json.loads(path.read_text(encoding='utf-8'))['model']
+    date = sum(1 for r in m['relationships'] if 'Date' in (r.get('fromTable'), r.get('toTable')))
+    return dict(model_tables=len(m['tables']) - 3,          # less Date, Measures and published_manifest
+                model_tables_total=len(m['tables']),
+                model_relationships=len(m['relationships']) - date,
+                model_date_relationships=date,
+                model_relationships_total=len(m['relationships']),
+                model_measures=sum(len(t.get('measures', [])) for t in m['tables']))
+
+
+def _pages(root):
+    return len(sorted((root / 'site').glob('p[0-9]*.html')))
+
+
+def _tests(root):
+    """How many plain-script tests the repository holds, and how many the workflow names."""
+    import re as _re
+    held = len(sorted((root / 'tests').glob('test_*.py')))
+    wf = root / '.github' / 'workflows' / 'daily.yml'
+    named = set()
+    if wf.exists():
+        text = wf.read_text(encoding='utf-8')
+        named = set(_re.findall(r'tests/(test_[a-z0-9_]+)\.py', text))       # a test named on its own line
+        for line in text.splitlines():
+            hit = _re.search(r'for t in ([^;]+);', line)                     # or one the loop runs
+            if hit:
+                named.update(_re.findall(r'\b(test_[a-z0-9_]+)\b', hit.group(1)))
+    return held, len(named)
+
+
+def _families(root):
+    """The role families the rules name, and the rows the dimension carries (named plus the unclassified bucket)."""
+    rows = _rows(root / 'reference' / 'role_families.csv')
+    names = {r['family'] for r in rows}
+    return len(names - {'Other / unclassified'}), len(names)
+
+
+def _table_rows(root):
+    """Every table's row count: the published files and the stored history files, which is what the model loads."""
+    out = {}
+    for folder in ('published', 'history'):
+        for path in sorted((root / 'data' / folder).glob('*.csv')):
+            with open(path, encoding='utf-8') as fh:
+                out[path.stem] = sum(1 for _ in fh) - 1
+    return out
+
+
+def _site_figures(root):
+    """Every figure the site published this run, as it printed it. The site is drawn from the warehouse in the same run,
+    so this is the set a document describing that run may quote from without owning a second copy of the arithmetic."""
+    seen = set()
+    for path in sorted((root / 'site').glob('*.html')):
+        seen.update(FIGURES.findall(path.read_text(encoding='utf-8', errors='replace')))
+    return sorted(seen)
 
 
 def build(root=ROOT):
@@ -83,6 +148,7 @@ def build(root=ROOT):
         raise SystemExit(f'run_manifest: run {run} has no rows in run_daily.csv or gate_results.csv, so the run log '
                          'the documents quote cannot be read')
     dates = sorted({r['run_date'] for r in skills})
+    _tally = GT.tally(gates)
 
     def clean_status(status):
         return all(part.strip() == 'ok' for part in str(status).split(','))
@@ -115,9 +181,13 @@ def build(root=ROOT):
         'page1_several': _int(p1('Map strip', 'SEVERAL COUNTRIES')),
         'page1_not_placeable': _int(p1('Map strip', 'NOT PLACEABLE')),
         'page1_salary': _int(p1('Salary coverage', 'postings with annual USD pay')),
+        'page1_salary_pct': 0.0,      # filled below, once postings is known
         'gates': p1('Header', 'Quality gates passed'),
-        'gates_passed': sum(1 for r in gates if str(r['passed']).strip().lower() in ('true', '1')),
-        'gates_run': len(gates),
+        'gates_passed': _tally['passed'],
+        'gates_run': _tally['total'],
+        'gates_failed_blocking': _tally['failed_blocking'],
+        'gates_failed_advisory': _tally['failed_advisory'],
+        'gates_not_checked': _tally['not_checked'],
         'sources_reported': len({r['source'] for r in runs}),
         'sources_ok': len(ok_sources),
         'sources_flagged': len({r['source'] for r in runs} - ok_sources),
@@ -188,6 +258,76 @@ def build(root=ROOT):
         'cert_count': len(certificates),
         'cert_pct': round(100 * len(certificates) / m['courses'], 1),
     })
+    # The figures pages 2, 3, 5 and 6 quote, computed from the stored day the way the pages are drawn from the warehouse.
+    # They were typed into the page spec by hand and had drifted three runs behind, which is the whole reason a document
+    # may not state a figure the run does not own (pipeline/doc_figures.py).
+    m['page1_salary_pct'] = round(100 * m['page1_salary'] / m['postings'], 1)
+    feed = sum(_int(r['jobs_unfiltered_feed']) for r in [x for x in _rows(hist / 'mart_family_summary.csv')
+                                                         if x['run_date'] == run])
+    m['family_feed_total'] = feed
+    top2 = sorted((_int(r['jobs_unfiltered_feed']) for r in _rows(hist / 'mart_family_summary.csv')
+                   if r['run_date'] == run), reverse=True)[:2]
+    m['family_feed_top2_pct'] = round(100 * sum(top2) / feed, 1)
+    csg = [r for r in _rows(hist / 'mart_country_skill_gap.csv') if r['run_date'] == run]
+    m['country_skill_mentions'] = sum(_int(r['jobs']) for r in csg)
+    m['countries_ranked'] = len({r['country_iso2'] for r in csg})
+    m['family_feed'] = {r['role_family']: {'feed_jobs': _int(r['jobs_unfiltered_feed']),
+                                           'feed_share_pct': round(100 * _int(r['jobs_unfiltered_feed']) / feed, 1),
+                                           'himalayas_feed_jobs': _int(r['jobs_himalayas_feed'])}
+                        for r in [x for x in _rows(hist / 'mart_family_summary.csv') if x['run_date'] == run]}
+    skill_rows = [r for r in _rows(hist / 'mart_skill_gap.csv') if r['run_date'] == run]
+    m['mentions_total'] = sum(_int(r['jobs']) for r in skill_rows)
+    soft = [r for r in skill_rows if r['is_soft_skill'] == '1']
+    m['soft_mentions'] = sum(_int(r['jobs']) for r in soft)
+    m['soft_mention_pct'] = round(100 * m['soft_mentions'] / m['mentions_total'], 1)
+    hard = sorted((r for r in skill_rows if r['is_soft_skill'] == '0'), key=lambda r: -_int(r['jobs']))
+    ranked = sorted(skill_rows, key=lambda r: -_int(r['jobs']))[:20]
+    m['top_skills'] = {r['skill']: {'jobs': _int(r['jobs']), 'demand_share_pct': round(100 * float(r['demand_share']), 1),
+                                    'courses': _int(r['courses']), 'gap_index': round(float(r['gap_index']), 1),
+                                    'is_soft_skill': _int(r['is_soft_skill'])}
+                       for r in ranked}
+    regions = {}
+    for r in [x for x in _rows(hist / 'mart_source_region.csv') if x['run_date'] == run]:
+        regions.setdefault(r['source'], {})[r['region_group']] = _int(r['jobs'])
+    m['source_region'] = regions
+    uncovered = [r for r in hard if _int(r['courses']) == 0 and _int(r['jobs']) >= 30]
+    m['uncovered_skills'] = len(uncovered)
+    if uncovered:
+        big = uncovered[0]
+        m['largest_uncovered'] = {'skill': big['skill'], 'jobs': _int(big['jobs']),
+                                  'demand_share_pct': round(100 * float(big['demand_share']), 1)}
+    thin = [r for r in _rows(hist / 'mart_family_skill_gap.csv') if r['run_date'] == run and r['thin_coverage'] == '1']
+    m['thin_pairs'] = len(thin)
+    m['thin_pairs_pct'] = round(100 * len(thin) / m['family_skill_pairs'], 1) if m.get('family_skill_pairs') else 0.0
+    by_family = {}
+    for r in thin:
+        by_family[r['role_family']] = by_family.get(r['role_family'], 0) + 1
+    if by_family:
+        fam, count = max(by_family.items(), key=lambda kv: kv[1])
+        m['thin_family'] = {'role_family': fam, 'thin_pairs': count}
+    paths = [r for r in _rows(hist / 'fact_family_path.csv') if r['run_date'] == run]
+    per = {}
+    for r in paths:
+        d = per.setdefault(r['role_family'], {'steps': 0, 'covered': 0, 'required': _int(r['required']), 'hours': 0.0})
+        d['steps'] += 1
+        d['covered'] = max(d['covered'], _int(r['covered_after']))
+        d['hours'] += float(r['hours'] or 0)
+    m['path_by_family'] = {k: {'steps': v['steps'], 'covered': v['covered'], 'required': v['required'],
+                              'coverage_pct': round(100 * v['covered'] / v['required'], 1) if v['required'] else 0.0,
+                              'hours': round(v['hours'], 1)} for k, v in per.items()}
+    held, named = _tests(root)
+    named_families, family_rows = _families(root)
+    m.update(_model(root))
+    m.update({
+        'pages': _pages(root),
+        'tests': held,
+        'tests_in_workflow': named,
+        'families_named': named_families,
+        'families_rows': family_rows,
+        'table_rows': _table_rows(root),
+        'site_figures': _site_figures(root),
+        'pages_word': WORDS.get(_pages(root), str(_pages(root))),
+    })
     cross(m, page1)
     return m
 
@@ -211,6 +351,9 @@ def cross(m, page1):
     same('ranked skills', m['skills_30plus'], m['page1_ranked'])
     same('several countries + not placeable', m['page1_several'] + m['page1_not_placeable'], m['unplaced'])
     same('quality gates', f"{m['gates_passed']}/{m['gates_run']}", m['gates'])
+    if m['gates_failed_blocking']:
+        raise SystemExit(f"run_manifest: {m['gates_failed_blocking']} blocking gate(s) failed in run {m['run_date']}, "
+                         'so nothing should have been published from it')
     for shown, key in (('United States share of placed postings', 'us_share'),
                        ('Germany share of placed postings', 'de_share'),
                        ('United Kingdom share of placed postings', 'gb_share'),

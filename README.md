@@ -1,6 +1,6 @@
 [![The cover of the Skills Gap case study](images/00-cover.png)](docs/case-study.pdf)
 
-**[Read the case study (PDF)](docs/case-study.pdf)** · 7 pages, with the pipeline, the numbers and the limits
+**[Read the case study (PDF)](docs/case-study.pdf)** · 7 pages, written for the 9 December 2026 run, with the pipeline, the numbers and the limits. The site is the current run; this PDF is a dated edition.
 
 # Skills Gap: Courses vs Jobs
 
@@ -31,8 +31,9 @@ reference/                  skill_dictionary.csv, role_families.csv, mined_skill
                             employment_type_dim.csv, employment_type_rules.csv, work_mode_dim.csv (employment fields); employers.csv (curated employer list);
                             model_contract.json (the model the exports must match)
 data/
-  exports/                  CSVs for Power BI, rebuilt by every run and not committed (they are mirrored into the
-                            private Sheet, which is what Power BI reads); job-level files are never published
+  exports/                  CSVs the publisher reads, rebuilt by every run and not committed; Power BI reads the
+                            committed data/published and data/history files over the Web connector, not the Sheet,
+                            which is a mirror kept for reading; job-level files are never published
   history/                  skill_daily.csv, one set of rows per run
 site/                       the one static site (GitHub Pages deploys this folder)
 dashboard/                  measures.dax, build-guide.md (Power BI, not run in Desktop)
@@ -45,7 +46,7 @@ pipeline/                   run.py (runs the notebooks in order), wh.py (the SQL
                             measures_lib.py, measure_values.py, powerbi_kit.py (documents, diagrams and Power BI)
 docs/
   README.md                 index of the documents, one line each
-  case-study.pdf            the written case study, 7 pages
+  case-study.pdf            the written case study, 7 pages, written for the 9 December 2026 run and not rebuilt by the pipeline
   project/                   00 summary to 11 operations (definition, requirements, KPIs, glossary)
   analysis-design/          01 system concept, 02 target question, 03 source register, 04 dashboard pages,
                             05 architecture, 06 data model
@@ -57,9 +58,10 @@ docs/
   pdf/                      every document as a PDF, plus the combined bundle (generated)
 poster/                     poster.html, .png, .pdf (rebuilt by the daily run with pipeline/build_poster.py)
 scheduling/                 automation notes, optional n8n trigger
-tests/                      ten plain-script tests: test_pipeline, test_model_guard, test_history, test_schema_contract,
-                            test_pins, test_headline, test_collect_retry, test_model_diagram, test_notify, test_watchdog.
-                            The daily workflow runs all ten: test_pipeline on its own line, the other nine in a loop.
+tests/ 36 plain-script tests; the daily workflow runs all 36 of them.
+                            Each file runs on its own, and the workflow names every one: test_pipeline on its own
+                            line, the rest in one loop. A test that is not named there never runs, which is how two
+                            of them went unrun until 10 December 2026.
 .github/workflows/          daily.yml (refresh), pages.yml (deploy), docs.yml (PDF build check)
 ```
 `data/raw.db` is rebuilt by every run and git-ignored, and the SQL Server warehouse lives only inside the run, because the job APIs do not allow republishing postings.

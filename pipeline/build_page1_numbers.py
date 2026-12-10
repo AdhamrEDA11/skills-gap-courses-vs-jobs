@@ -21,7 +21,8 @@ CN = {'ms_learn': 'Microsoft Learn', 'mit_ocw': 'MIT Learn', 'mitx_online': 'MIT
 rows = []   # (area, shown on the page, value, measure, value as text on the page)
 A = lambda area, shown, val, measure: rows.append((area, shown, val, measure))
 
-A('Header', 'Quality gates passed', f'{MV.gates()[0]}/{MV.gates()[1]}', '[Gates Passed] / [Gates Run]')
+A('Header', 'Quality gates passed', f'{MV.gates()[0]}/{MV.gates()[1]} (counted by the run, not audited)',
+  '[Gates Passed] / [Gates Run]')
 A('Header', 'RUN', pd.Timestamp(MV.last_run_date()).strftime('%d %b %Y').upper(), '[Last Run Date]')
 A('KPI 1.1', 'Current postings', f(J), '[Total Jobs]')
 A('KPI 1.2', 'Course items', f(C), '[Courses]')

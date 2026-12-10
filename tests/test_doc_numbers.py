@@ -29,9 +29,11 @@ STALE = {
         '5 countries appear only inside postings that list several countries; work mode is stated for 6.0% of postings '
         'and employment type for 7.0%.',
         '2. Only 1 items (9.9%) end in a certificate of completion; every other item either states none or does not say.',
+        'Only 1 postings state usable annual USD pay (9.9% of the sample)',
     ],
     'docs/Model-Slicers.md': [
-        'Per family it equals `mart_family_summary[jobs_all_sources]` in 15 of 15 families, 1 in total',
+        'Per family it equals `mart_family_summary[jobs_all_sources]` in all 1 family rows (2 named plus the '
+        'unclassified bucket), 3 in total',
         'All three sum to 1',
         'Supply is market-wide by design (the same 2 courses in the denominator).',
         'only `single_jobs` sums to postings (1 of 2). The listed mentions sum to 3, which is not a posting count.',
@@ -47,6 +49,10 @@ STALE = {
     'docs/Power-BI-Dashboard.md': [
         'Panel 2 was added after checking the table: `fact_family_path` holds 1 rows across 2 families on the 2020-01-01 '
         'run, and for most families only the last steps.',
+        '- 1 of 2 quality gates pass and no blocking gate fails; the three advisory failures are named',
+        '| 1 of 2 gates pass and no blocking gate failed | the three that fail are advisory and named, not hidden |',
+        'The model has 1 data tables and 2 relationships, plus the calculated `Date` table and its 3: 4 tables and 5 '
+        'relationships in all.',
     ],
     'docs/Page1-Build-Steps.md': [
         '    "Total Jobs",            [Total Jobs],            -- 1',
@@ -60,9 +66,24 @@ STALE = {
         '    "Not Placeable",         [Not Placeable Jobs],    -- 8',
         '    "Salary Stated",         [Salary Stated Jobs],    -- 9',
         '    "Gates",                 [Gates Passed Text]      -- Quality gates passed (1/2)',
+        'and create the 6 relationships listed in the model section of `DAX-Measures`',
+    ],
+    'docs/README.md': [
+        '| Load the model into Power BI | Loading all 1 tables from the public repository over the Web connector, one CSV '
+        'link per table, and setting the 2 relationships. |',
+        "checked against the 3 relationships and the last run's exports",
+    ],
+    'README.md': [
+        'tests/ 1 plain-script tests; the daily workflow runs all 2 of them',
     ],
 }
-EXPECTED = sum(len(v) for v in STALE.values())     # one problem per figure line: 9 + 9 + 11 + 1
+
+# The load guide's checklist states one row count per table; two of them, typed from the wrong file, are two problems.
+ROW_LINE = '**7.** Check the row counts in Data view: `dim_source` 1, `stg_course` 2.'
+ROW_EXPECTED = 2
+EXPECTED = sum(len(v) for v in STALE.values()) + ROW_EXPECTED + 1
+# one problem per planted line, plus the Model-Slicers line that carries both a dated run label and the relationship
+# count (two checks read it), plus the two row counts in the load guide's checklist: 10 + 9 + 1 + 4 + 12 + 2 + 1 + 2
 
 
 def fixture(tmp):
@@ -72,6 +93,13 @@ def fixture(tmp):
     (root / 'data' / 'history').mkdir(parents=True, exist_ok=True)
     for src in sorted((ROOT / 'data' / 'history').glob('*.csv')):      # every history file the manifest reads
         shutil.copy(src, root / 'data' / 'history' / src.name)
+    (root / 'data' / 'published').mkdir(parents=True, exist_ok=True)     # the files the model loads, for the checklist
+    for src in sorted((ROOT / 'data' / 'published').glob('*.csv')):
+        shutil.copy(src, root / 'data' / 'published' / src.name)
+    (root / 'reference').mkdir(parents=True, exist_ok=True)             # the role families the manifest counts
+    shutil.copy(ROOT / 'reference' / 'role_families.csv', root / 'reference' / 'role_families.csv')
+    (root / 'dashboard').mkdir(parents=True, exist_ok=True)             # the model the manifest counts tables in
+    shutil.copy(ROOT / 'dashboard' / 'model.bim', root / 'dashboard' / 'model.bim')
     # the run's own catalogue export: two certificates among the publishable providers, and one from a provider whose
     # rows may not be published, which must not be counted
     (root / 'data' / 'exports').mkdir(parents=True, exist_ok=True)
@@ -84,6 +112,7 @@ def fixture(tmp):
     shutil.copy(ROOT / 'docs' / 'Page1-Numbers.md', root / 'docs' / 'Page1-Numbers.md')
     for doc, lines in STALE.items():
         (root / doc).write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    (root / 'docs' / 'Power-BI-Sheet-Load.md').write_text(ROW_LINE + '\n', encoding='utf-8')
     return root
 
 

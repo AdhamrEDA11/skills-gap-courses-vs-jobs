@@ -6,7 +6,7 @@ Not tested in Power BI yet: the DAX below is written against the published table
 
 ## 1. Model before you start
 
-Load the tables from the private Sheet (`Power-BI-Sheet-Load.md`) and create the 28 relationships listed in the model section of `DAX-Measures` (the same list as `pipeline/model_rels.py` and the model diagram). Every one is one-to-many, single direction. `pipeline_run` is a stand-alone run log with no relationship. This page needs these tables only: `dim_source`, `dim_country`, `stg_course`, `mart_country_summary`, `mart_country_coverage`, `mart_skill_gap`, `mart_source_region`, `mart_family_summary`, `pipeline_run`, `gate_results`, plus the dimensions they relate to: `dim_catalog` (course sources, for `stg_course`), `dim_country_region` (3 values, for `dim_country`) and `dim_source_region` (5 values, for `mart_source_region`).
+Load the tables from the public repository over the Web connector (`Power-BI-Sheet-Load.md`) and create the 49 relationships listed in the model section of `DAX-Measures` (the same list as `pipeline/model_rels.py` and the model diagram). Every one is one-to-many, single direction. `pipeline_run` is a stand-alone run log with no relationship. This page needs these tables only: `dim_source`, `dim_country`, `stg_course`, `mart_country_summary`, `mart_country_coverage`, `mart_skill_gap`, `mart_source_region`, `mart_family_summary`, `pipeline_run`, `gate_results`, plus the dimensions they relate to: `dim_catalog` (course sources, for `stg_course`), `dim_country_region` (3 values, for `dim_country`) and `dim_source_region` (5 values, for `mart_source_region`).
 
 Add three small tables (Modeling, New table):
 
@@ -85,9 +85,9 @@ ROW (
     "Placed Jobs",           [Placed Jobs],           -- 20,865
     "Several Countries",     [Several Countries Jobs], -- 1,022
     "Not Placeable",         [Not Placeable Jobs],    -- 1,728
-    "Salary Stated",         [Salary Stated Jobs],    -- 1,950
+    "Salary Stated",         [Salary Stated Jobs],    -- 1,941
     "Top Source Share",      [Top Source Share],      -- 0.4433
-    "Gates",                 [Gates Passed Text]      -- Quality gates passed (153/157)
+    "Gates",                 [Gates Passed Text]      -- Quality gates passed (148/157)
 )
 ```
 
