@@ -132,7 +132,7 @@ def flow():
        "marts","mart_skill_gap · mart_family_summary · mart_family_skill_gap",
        "fact_family_path, fact_daily_snapshot: shares, gap index, paths, trends"),
      (504,"06","Site and docs","notebooks/06_site_and_docs.ipynb",
-       "what the reader gets","site/: 7 dashboard pages + Sources  →  GitHub Pages",
+       "what the reader gets","site/: the dashboard pages + Sources  →  GitHub Pages",
        "docs/: markdown and PDFs  ·  data/exports/: CSVs for Power BI"),
     ]:
         c.rect(0,y,SC,60,fill=NAVY)
@@ -148,7 +148,7 @@ def flow():
     c.text(16,600,"Automation — no one at the keyboard",14.5,NAVY,"bold")
     c.text(16,616,"GitHub Actions runs the whole pipeline; n8n can start the same run from outside",11.2,MUTE)
     chips=["cron 01:17 UTC","daily.yml","pipeline/run.py","tests","document PDFs","commit and push","pages.yml deploy"]
-    subs=["05:47 / 13:07","starts the run","notebooks 1 to 6","46 gates pass","markdown to PDF","one a day","publishes site/"]
+    subs=["05:47 / 13:07","starts the run","notebooks 1 to 6","gates must pass","markdown to PDF","one a day","publishes site/"]
     cw,gap=112,12
     for i,(ch,sub) in enumerate(zip(chips,subs)):
         x=16+i*(cw+gap)
@@ -213,7 +213,7 @@ def target_question():
        ["each posting: one role family, then its skills",
         "demand share = postings with the skill / current postings",
         "hiring volume read only from unfiltered feeds"]),
-      (470,"#e9f7f4",TEAL,"Supply · 4 course catalogs",
+      (470,"#e9f7f4",TEAL,"Supply · course catalogs",
        ["each course is scanned for the same skills",
         "supply share = courses with the skill / courses",
         "soft skills flagged, and can be hidden"]),
@@ -448,7 +448,7 @@ def architecture():
              ("marts","mart_skill_gap, mart_family_*, mart_country_*, mart_job_mix, mart_source_*, fact_family_path","05"),
              ("operations","gate_results, pipeline_run","")]),
           dict(x=660,w=226,title="Presentation",sub="published or exported",col=TEAL,boxes=[
-             ("site/","7 dashboard pages, GitHub Pages","06"),
+             ("site/","the dashboard pages, GitHub Pages","06"),
              ("data/exports/","CSV for Power BI","06"),
              ("docs/pdf/","generated from the markdown","06"),
              ("docs/reference/","the data dictionary","06")])]
@@ -465,7 +465,7 @@ def architecture():
     c.rect(0,0,900,50,fill=BG,stroke=LINE,sw=1.3)
     c.text(16,21,"Public sources",12.4,NAVY,"bold")
     c.text(16,37,"read politely, one collector per source, responses stored verbatim",10.2,MUTE)
-    for x,label,col in [(420,"8 job feeds",BLUE),(548,"4 course catalogs",TEAL),(706,"6 probed, blocked",MUTE)]:
+    for x,label,col in [(420,"job feeds",BLUE),(548,"course catalogs",TEAL),(706,"probed, blocked",MUTE)]:
         c.rect(x,13,118,23,fill=WHITE,stroke=col,sw=1.1,rx=12)
         c.text(x+59,28.5,label,9.6,col,"bold","middle")
     c.vline(110,50,72,NAVY,1.8)

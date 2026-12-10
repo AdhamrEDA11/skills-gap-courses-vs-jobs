@@ -333,7 +333,7 @@ def fold(rows, n, label):
 P1_LIMITS = [
     'Eight boards and four open catalogues: a sample, not the labour market',
     'A skill is a word match in the text: a mention, not a level of skill',
-    'Pay is stated by 7.9% of postings, in its own currency, and never converted',
+    'Pay is stated by only some postings, in its own currency, and never converted',
     'The catalogues are technical, so the gap is widest outside IT',
     'No posting text is published: the pages show counts, never wording',
 ]
@@ -364,7 +364,7 @@ def p1():
                          label_w=170))
     x, y, w, h = slot(4)
     panels.append(K.vbar(x, y, w, h, LEVELS, 'Level, as each source states it',
-                         'a course is one level; 783 state none', color=K.TEAL))
+                         'a course is one level; some state none', color=K.TEAL))
     x, y, w, h = slot(5)
     panels.append(K.listcard(x, y, w, h, 'Read this page with its limits', P1_LIMITS,
                              'every limit has a measured size on a later page', K.RED, fs=10.5, pitch=26))
@@ -534,7 +534,7 @@ def p4():
                          'a course counts once for each skill it teaches', label_w=190, gap=6))
     x, y, w, h = slot(1)
     panels.append(K.vbar(x, y, w, h, LEVELS, 'Level, as each source states it',
-                         'the source\'s own word: 783 state none', color=K.TEAL))
+                         'the source\'s own word: some state none', color=K.TEAL))
     x, y, w, h = slot(2)
     panels.append(K.vbar(x, y, w, h, HOURS, 'Length, as each item states it',
                          f'{kfmt(COURSES - HOURS_STATED)} items state no length; the bars count every item once',
@@ -561,7 +561,7 @@ def p4():
             ('Course-skill links', kfmt(LINKS), 'one row per course and skill', K.ACCENT, 'links'),
             ('Skill families', kfmt(len(LINKS_BY_FAMILY)), 'the dictionary\'s groupings', K.AMBER, 'ranked')]
     cells = [('What this page says', f'{pct(FREE / COURSES, 0)} free, and mostly short',
-              f'the median Microsoft module is 0.75 h, and MIT states no length at all'),
+              f'MIT states no length at all'),
              ('What you do with it', 'Build a path from modules, not from courses',
               'the free catalogue is a library of parts, not of programmes'),
              ('What it is worth', f'{pct(HOURS_STATED / COURSES)} of items state a length',
@@ -839,7 +839,7 @@ TABLES = [('dim_skill', 'the skill dictionary'), ('dim_source', 'the job and cou
           ('mart_job_mix', 'source kind by employment type and work mode'),
           ('mart_source_region', 'postings by source and region group'),
           ('mart_source_family', 'postings by source and role family'),
-          ('dim_role_family', 'the role family list'), ('dim_country_region', 'the 3 region groups of countries'), ('dim_source_region', 'the 5 region groups of postings'),
+          ('dim_role_family', 'the role family list'), ('dim_country_region', 'the region groups of countries'), ('dim_source_region', 'the region groups of postings'),
           ('dim_employment_type', 'employment type list'), ('dim_work_mode', 'work mode list')]
 
 FOLDERS = ['0 Model', '1 Market', '2 Families', '3 Demand', '4 Supply', '5 Gap', '6 Paths', '7 Health',
@@ -996,7 +996,7 @@ def rules_markdown():
       'an average would mix denominators; each measure reads one mart row and returns blank when more than one skill or '
       'group is in context.')
     a('')
-    a('**The three indexes are not comparable with each other.** The market index divides market demand by market supply. A family or country index divides that family\'s or country\'s OWN demand share by the SAME market-wide supply share (courses are not family or country specific). So a family index of 3.0 and a market index of 3.0 do not mean the same thing; compare skills inside one view, never across views. The floor (0.5% of courses, 40 courses on this run) applies in all three. `[Gap Index Basis]` returns a text that says which one is in context.')
+    a('**The three indexes are not comparable with each other.** The market index divides market demand by market supply. A family or country index divides that family\'s or country\'s OWN demand share by the SAME market-wide supply share (courses are not family or country specific). So a family index of 3.0 and a market index of 3.0 do not mean the same thing; compare skills inside one view, never across views. The floor (0.5% of courses) applies in all three. `[Gap Index Basis]` returns a text that says which one is in context.')
     a('')
     CC = country_coverage()
     a(f'**Country coverage.** `mart_country_skill_gap` holds only the {CC["COUNTRIES"]} countries with {CC["THRESHOLD"]} or more placed postings. Other countries (Egypt has {CC["EGYPT_JOBS"]}) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the {CC["THRESHOLD"]} and `[Country Skill Coverage]` says whether the selected country is inside it.')

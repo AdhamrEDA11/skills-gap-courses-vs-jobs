@@ -73,7 +73,7 @@ REL = f"""| From (one side) | To (many side) | Cardinality | Cross filter | Stat
 
 That is {len(RELS) + len(AGG_RELS)} relationships between the {N} data tables, plus the {len(CALC_RELS)} the Date table adds, {len(RELS) + len(AGG_RELS) + len(CALC_RELS)} in all, each one to many, single direction, all active. The four course aggregates take no Date relationship: they are rebuilt every run and carry no `run_date`. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
 
-**Related on purpose:** region is two dimensions. `dim_country_region` (3 values) filters `dim_country` only; `dim_source_region` (5 values, including Worldwide) filters `mart_source_region` only. `dim_catalog` (the 4 course sources) filters `stg_course`; `dim_source` (job and course sources) filters the job marts and `gate_results`.
+**Related on purpose:** region is two dimensions. `dim_country_region` filters `dim_country` only; `dim_source_region` (including Worldwide) filters `mart_source_region` only. `dim_catalog` (the course sources) filters `stg_course`; `dim_source` (job and course sources) filters the job marts and `gate_results`.
 
 **Not related on purpose:** `pipeline_run` is a stand-alone run log with its own `source` column. A slicer on it cannot filter `dim_source` or anything else. Delete any relationship Power BI created that is not in the table above (it auto-detects by column name, and `source`, `region_group` and `role_family` appear in many tables).
 
@@ -185,7 +185,7 @@ Only if you also load the unpublished posting-level tables for the local measure
 # this used to replace no longer matched and the document kept an older run's count.
 s = re.sub(r'1\. Load the [\w\- ]+ tables, set the types, and add the [\w\- ]+ relationships \(plus the Date table and its [\w\- ]+\)',
            f'1. Load the {N} tables, set the types, and add the {len(RELS) + len(AGG_RELS)} relationships (plus the Date table and its {len(CALC_RELS)})', s)
-ADD_ROWS = ['| `dim_catalog.csv` as `dim_catalog` | One row per course source | The 4 catalogs; filters `stg_course` only |',
+ADD_ROWS = ['| `dim_catalog.csv` as `dim_catalog` | One row per course source | The course catalogs; filters `stg_course` only |',
             '| `dim_role_family.csv` as `dim_role_family` | One row per role family | Includes the unassigned bucket, flagged `is_unclassified` |',
             '| `dim_country_region.csv` as `dim_country_region` | One row per region group of countries (3) | Filters `dim_country` only |',
             '| `dim_source_region.csv` as `dim_source_region` | One row per region group of postings (5, incl. Worldwide) | Filters `mart_source_region` only |',

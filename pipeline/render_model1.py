@@ -39,7 +39,7 @@ card('mart_family_summary', 1050, 510, [('role_family', ''), ('jobs_all_sources'
 card('gate_results', 1470, 190, [('run_date', ''), ('gate', ''), ('scope', ''), ('passed', ''), ('detail', '')], 'mart', 'N rows · quality', w=380)
 card('pipeline_run', 1470, 390, [('run_date', ''), ('source', ''), ('records_clean', ''), ('status', ''), ('+ 3 more columns', '')], 'mart', 'N rows · run log', w=380)
 card('Measures', 1050, 800, [('Jobs · Courses · Free Share', ''), ('Skills Tracked · Role Families', ''), ('Placed / Unplaced / Several Country Jobs', ''), ('Skill Job / Course Mentions · Gap Signal', ''), ('Over-represented Skills · Ranked Skills', ''), ('Source Share · Salary Coverage % · Insights', '')], 'measure', 'measures only · no data columns', w=380)
-card('Blocked Catalogs', 1470, 800, [('catalog · reason · status', '')], 'free', 'DAX table · 6 rows · no relationships', w=380)
+card('Blocked Catalogs', 1470, 800, [('catalog · reason · status', '')], 'free', 'DAX table · no relationships', w=380)
 card('Top N / Metric', 1470, 900, [('Top N value · Metric field parameter', '')], 'free', 'DAX parameters · no relationships', w=380)
 rels = [('dim_country', 'country_iso2', 'mart_country_summary', 'country_iso2'),
         ('dim_source', 'source', 'mart_country_coverage', 'source'),
@@ -55,6 +55,8 @@ for a, ak, b, bk in rels:
     px = (mx + x2) / 2
     svg += f'<rect x="{px-46}" y="{y2-12}" width="84" height="22" rx="11" fill="#fff" stroke="{BLUE}"/><text x="{px-4}" y="{y2+3}" font-size="11.5" font-weight="700" fill="{NAVY}" text-anchor="middle">1:* Single</text>'
 svg += f'<circle cx="{trunk["dim_source"]}" cy="{rowy("dim_source","source")}" r="4" fill="{BLUE}"/>'
+N_LOADED = sum(1 for c in cards.values() if c['kind'] in ('dim', 'mart'))
+N_MEASURES = sum(1 for c in cards.values() if c['kind'] == 'measure')
 H = f'''<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{{font-family:InterV;src:url('file:///home/sandbox/fonts/inter.ttf');font-weight:100 900}}
 *{{box-sizing:border-box;margin:0;padding:0}}html,body{{width:1920px;height:1080px;overflow:hidden;font-family:InterV,sans-serif;color:#0F2447}}
@@ -70,7 +72,7 @@ body{{background-color:#EFF4FB;background-image:linear-gradient(rgba(11,87,208,.
 .leg{{position:absolute;left:60px;top:945px;width:520px;background:#fff;border:1px solid #D3DEEE;border-radius:8px;padding:12px 16px;font-size:12.5px;line-height:1.9}}.leg b{{font-size:11px;letter-spacing:1.4px;color:#51658A}}
 .sw{{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:7px;vertical-align:middle}}
 .cap{{position:absolute;left:620px;bottom:18px;font-size:12.5px;color:#51658A;width:1250px}}.cap b{{color:#0F2447}}
-</style></head><body><div class="bar"><h1>Data model · Page 1 (Overview)</h1><span>11 tables loaded · 4 relationships · 1 measures table</span></div>
+</style></head><body><div class="bar"><h1>Data model · Page 1 (Overview)</h1><span>{N_LOADED} tables loaded · {len(rels)} relationships · {N_MEASURES} measures table</span></div>
 <div class="g" style="left:60px;top:120px">DIMENSIONS · FILTER THE TABLES ON THEIR RIGHT</div>
 <div class="g" style="left:620px;top:120px">FACT AND MART TABLES · FILTERED BY A DIMENSION</div>
 <div class="g" style="left:1050px;top:120px">STAND-ALONE MARTS · NO RELATIONSHIPS</div>
