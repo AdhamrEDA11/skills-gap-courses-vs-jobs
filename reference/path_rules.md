@@ -1,8 +1,16 @@
 # The coverage-path builder's rules, frozen before the replay
 
+**State of this document (read this first).** The sections up to "The independent optimum" describe the **baseline**
+rules, the ones that built the table up to and including the 10 December 2026 run: a step had to add **two** uncovered
+target skills. That is no longer what the code does. Variant 1 below (a step adds **one**) is **committed** in
+`notebooks/05_marts.ipynb` (commit cc7e553) and is what the next run applies, followed by a leave-one-out post-pass (see the
+last section). The historical export `data/history/fact_family_path.csv` has **not** been regenerated: it still holds the
+baseline 19-row table for 2026-12-10 until a run rebuilds it, and the structural check on path totals fails on that old
+table by design. Variant 2 is a measurement only and is not in the code.
+
 These are the rules `notebooks/05_marts.ipynb` cell 11 actually applies when it builds `fact_family_path`, written down
 before any replay runs so the independent optimum is measured against the same rules rather than against a different
-question. Nothing here is a proposal: each line is read from that cell.
+question. Nothing in the baseline sections is a proposal: each line was read from that cell as it stood before cc7e553.
 
 **Which families.** `mart_family_summary` rows with `jobs_all_sources >= 30`, excluding `Other / unclassified`.
 
@@ -22,7 +30,7 @@ skills; ties go to the shorter `duration_hours` (a null hour count sorts as 9999
 course in sorted `course_key` order, which is what Python's `max(sorted(...), key=...)` returns. The objective is
 therefore **coverage per step, not total coverage and not step count**. There is no lookahead and no backtracking.
 
-**When it stops.** When the best eligible course brings fewer than two still-uncovered target skills, or when there is no
+**When it stops (baseline; superseded by Variant 1).** When the best eligible course brings fewer than two still-uncovered target skills, or when there is no
 eligible course at all. So each step adds at least two new target skills, which bounds a path at `required / 2` steps.
 
 **Maximum steps per family.** None is coded. The bound above is the only limit.
@@ -45,7 +53,7 @@ work left on the table even though its own stop rule allowed it to.
 
 ## Variant 1: the stop rule relaxed to one new skill per step
 
-Measured, not committed. The rules are unchanged except the stop rule: a step is taken when its course brings at least
+**Committed in cc7e553**, and the rule the code applies now. The rules are unchanged except the stop rule: a step is taken when its course brings at least
 **one** still-uncovered target skill, and the pick stays greedy (largest gain, ties by hours, then course key).
 
 Result on run 2026-12-10: 83 rows instead of 19, target skills covered 109 of 162 instead of 45, and **0** eligible
@@ -69,7 +77,10 @@ course pool, not in the path.
 
 The table grows from 19 rows to 83 (variant 1) or 81 (variant 2), against 40-42 before the course-pool change. The row
 floor only blocks a table that falls **below** its own median, so an improvement cannot trip it; the floor will judge the
-new series from three days after the change is recorded, exactly as it did for the 8 December change.
+new series again once three positive post-change history dates exist (`judge()` counts dates with
+`change_date < history_date < run_date`, so with consecutive complete runs from 11 December the first run it can judge
+again is 15 December), exactly as it did for the 8 December change. Until then the structural checks, including the
+path-totals check, are what stands behind the table.
 
 ## The frozen required-skill set, per family
 
