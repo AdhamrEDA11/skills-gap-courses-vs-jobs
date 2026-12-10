@@ -134,14 +134,44 @@ def test_the_pipeline_test_filters_blocking_rows():
         'test_pipeline counts advisory flags as failed gates again'
 
 
-def test_age_is_advisory_at_45_and_blocks_at_120_per_board():
+def test_the_median_age_is_advisory_at_every_age():
+    """The median measures inventory mix, not liveness: Canonical on 10 December 2026 had an 878-day median and a
+    three-day-old posting. So no median age blocks anything; liveness is judged by the newest posting instead."""
     import datetime
-    run=datetime.date.fromisoformat('2026-12-10')
-    pairs=[(f'greenhouse: Board {a}',(run-datetime.timedelta(days=a)).isoformat()) for a in (44,45,119,120)]
-    by={board:(ok,severity) for board,ok,_,severity in history.listing_age_rows(pairs,run.isoformat())}
-    assert by=={'greenhouse: Board 44':(True,'advisory'),'greenhouse: Board 45':(False,'advisory'),
-                'greenhouse: Board 119':(False,'advisory'),'greenhouse: Board 120':(False,'blocking')}
+    run = datetime.date.fromisoformat('2026-12-10')
+    pairs = [(f'greenhouse: Board {a}', (run - datetime.timedelta(days=a)).isoformat()) for a in (0, 44, 45, 119, 878)]
+    by = {board: (ok, severity) for board, ok, _, severity in history.listing_age_rows(pairs, run.isoformat())}
+    assert by == {'greenhouse: Board 0': (True, 'advisory'), 'greenhouse: Board 44': (True, 'advisory'),
+                  'greenhouse: Board 45': (False, 'advisory'), 'greenhouse: Board 119': (False, 'advisory'),
+                  'greenhouse: Board 878': (False, 'advisory')}, by
     assert holds(gate_src(), "then concat(source, ': ', company) else source end, posted_at from stg_job")
+
+
+def test_liveness_is_the_newest_posting_and_a_dead_board_is_dropped():
+    import datetime
+    run = datetime.date.fromisoformat('2026-12-10')
+    iso = lambda d: (run - datetime.timedelta(days=d)).isoformat()
+    assert history.drop_boards({'greenhouse: Canonical': [iso(3), iso(878), iso(400)]}, run.isoformat()) == [], \
+        'a board with an old median and a posting from this week was dropped'
+    assert history.drop_boards({'greenhouse: B': [iso(30)]}, run.isoformat()) == [], '30 days is inside the window'
+    dropped = history.drop_boards({'greenhouse: B': [iso(31), iso(400)]}, run.isoformat())
+    assert dropped == [dict(board='greenhouse: B', source='greenhouse', employer='B', newest=iso(31), postings=2, age=31)], dropped
+    assert history.drop_boards({'ashby: C': ['']}, run.isoformat())[0]['age'] is None, \
+        'a board with no usable date cannot be shown to be alive'
+    s = gate_src()
+    assert holds(s, "severity='advisory')"), 'the dropped-board row is not advisory'
+    assert holds(s, 'dropped_boards.csv'), 'the gate record never learns which boards were dropped'
+
+
+def test_the_board_volume_floor_is_advisory_and_needs_three_runs():
+    d = Path(tempfile.mkdtemp()) / 'board_volume.csv'
+    with open(d, 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f, lineterminator='\n'); w.writerow(['run_date', 'board', 'postings'])
+        for day, n in (('2026-12-07', 100), ('2026-12-08', 100), ('2026-12-09', 100)):
+            w.writerow([day, 'greenhouse: A', n])
+    flags = {b: ok for b, ok, _ in history.board_volume_flags([('greenhouse: A', 20), ('greenhouse: New', 5)],
+                                                             '2026-12-10', path=d)}
+    assert flags == {'greenhouse: A': False, 'greenhouse: New': True}, flags
 
 
 if __name__ == '__main__':

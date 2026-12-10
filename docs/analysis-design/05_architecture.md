@@ -96,7 +96,7 @@ Any failed gate raises an error, so the daily run stops before the site is rebui
 | G14 | Every served row was collected in this run. |
 | G15 | A source's clean rows are at least 60% of the median of its last 7 runs that returned rows. It needs 3 earlier runs before it judges anything, so a new project passes with that stated. |
 | G16 | A source's clean rows are no more than twice the median of its last 7 runs that returned rows, so a feed that starts returning several times its normal volume is caught. It needs 3 earlier runs, exactly like G15. |
-| G17 | A job source's postings are dated within the last 45 days, and at most 20% of them carry no `posted_at`. A feed that stopped updating, or a date field that broke, looks like a quiet week until it is measured. |
+| G17 | Per employer board: the newest posting must be within 30 days (a board that has stopped producing is dropped from the run and named on the site), the median listing age is reported as an advisory figure next to the count, and the board's row count is compared with its own recent median as an advisory volume floor. A median age alone cannot separate a dead board from an employer that keeps evergreen listings, so it never blocks. |
 | R1 | Rows dropped for an empty title are counted and logged. |
 
 

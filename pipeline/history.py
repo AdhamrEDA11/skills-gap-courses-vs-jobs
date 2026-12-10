@@ -29,8 +29,9 @@ HARD_CEILING = 10.0  # the volume that still blocks. Over the 33 day-over-median
                      # (2026-12-02 to 2026-12-07) the largest ratio is 3.38x and none has passed 5x, so ten times a
                      # source's own median is not more coverage: it is a feed that stopped filtering or a parser that
                      # started matching everything, and that must not publish.
-FRESH_MAX_DAYS = 45   # the median age, in days, of a source's postings above which its feed is stale
-FRESH_BLOCK_DAYS = 120  # a median at or above this age blocks publication
+FRESH_MAX_DAYS = 45   # the median age, in days, of a board's postings above which it is flagged (advisory)
+LIVE_MAX_DAYS = 30    # a board whose newest posting is older than this has stopped producing: dropped from the run
+BOARD_VOLUME = ROOT / 'data' / 'history' / 'board_volume.csv'   # per-board rows, one block per run date
 FRESH_MISSING = 0.20  # the share of a source's postings with no posted_at above which the date field itself is broken
 
 
@@ -181,22 +182,94 @@ def freshness(pairs, run, max_days=FRESH_MAX_DAYS, missing=FRESH_MISSING):
             if med is not None and med > max_days:
                 why.append(f'older than {max_days} days')
         stale = bool(n) and ((share > missing) or (med is not None and med > max_days) or med is None)
-        out[src] = {'n': n, 'median_age': med, 'missing_share': share, 'stale': stale, 'why': '; '.join(why)}
+        out[src] = {'n': n, 'median_age': med, 'newest_age': min(a) if a else None, 'missing_share': share,
+                    'stale': stale, 'why': '; '.join(why)}
     return out
 
 
 def listing_age_rows(pairs, run):
-    """G17 verdicts per named board; absent dates belong to the separate date-coverage gate."""
+    """G17 verdicts per named board, advisory only; absent dates belong to the separate date-coverage gate.
+
+    The median age is reported next to the count and never blocks. A median measures the mix of old and new listings, not
+    whether a board is alive: on 10 December 2026 greenhouse: Canonical showed an 878-day median with a posting three days
+    old and a listing updated the day before, because the employer keeps evergreen postings. Blocking on that stopped the
+    whole pipeline over a property that does not indicate a problem. Liveness is judged by the newest posting instead, in
+    drop_boards below."""
     out=[]
     for board, values in sorted(freshness(pairs, run).items()):
-        median=values['median_age']
-        blocking=median is not None and median >= FRESH_BLOCK_DAYS
+        median=values['median_age']; newest=values.get('newest_age')
         ok=median is None or median < FRESH_MAX_DAYS
         detail=values['why'] if median is not None else 'NOT CHECKED: no usable listing dates'
-        if blocking:
-            detail+=f'; blocking ceiling is {FRESH_BLOCK_DAYS} days'
-        out.append((board, ok, detail, 'blocking' if blocking else 'advisory'))
+        if newest is not None:
+            detail+=f'; newest posting {newest} days before the run'
+        out.append((board, ok, detail, 'advisory'))
     return out
+
+
+def drop_boards(dates_by_board, run, live_days=LIVE_MAX_DAYS):
+    """The boards that have stopped producing, from {board: [posted dates]} to a list of dicts.
+
+    Liveness is the one blocking property and it does not stop the run: the board is dropped from this run's sources and
+    named on the site with the date of its newest posting. A pipeline that goes dark because one board died is worse than
+    one that publishes and says which board is missing, and a source that silently disappears is the same lie as one that
+    silently appears healthy."""
+    today=datetime.date.fromisoformat(run)
+    out=[]
+    for board, dates in sorted(dates_by_board.items()):
+        parsed=[]
+        for d in dates:
+            try: parsed.append(datetime.date.fromisoformat(str(d)[:10]))
+            except (TypeError, ValueError): pass
+        newest=max(parsed) if parsed else None
+        age=(today-newest).days if newest else None
+        if age is None or age > live_days:
+            src, _, employer = board.partition(': ')
+            out.append(dict(board=board, source=src, employer=employer or board, newest=newest.isoformat() if newest else '',
+                            postings=len(dates), age=age))
+    return out
+
+
+def board_volume_flags(counts, run, path=BOARD_VOLUME, days=7, min_days=3, ratio=0.6):
+    """Advisory volume floor per board: today's rows against the median of that board's own last runs that had rows.
+
+    This is a volume floor, not a completeness check. No feed used here publishes an independent total to compare
+    against (Greenhouse's meta.total equals exactly what it returned, and Ashby and Lever publish none), so a board
+    serving a fraction of its usual rows is flagged for a look and the day still publishes."""
+    import statistics
+    hist={}
+    path=Path(path)
+    if path.exists():
+        with open(path, newline='', encoding='utf-8') as f:
+            for r in csv.DictReader(f):
+                if r['run_date'] < run:
+                    hist.setdefault(r['board'], {})[r['run_date']]=int(r['postings'] or 0)
+    out=[]
+    for board, n in sorted(counts):
+        days_with=[v for d, v in sorted(hist.get(board, {}).items())][-days:]
+        days_with=[v for v in days_with if v]
+        if len(days_with) < min_days:
+            out.append((board, True, f'{n} postings; not judged yet, {len(days_with)} earlier run(s) with rows'))
+            continue
+        med=statistics.median(days_with)
+        share=(n/med) if med else 1.0
+        ok=share >= ratio
+        out.append((board, ok, f'{n} postings against a median of {med:,.0f} over its last {len(days_with)} runs '
+                               f'({share:.0%})' + ('' if ok else f'; under the {ratio:.0%} volume floor')))
+    return out
+
+
+def append_board_volume(counts, run, path=BOARD_VOLUME):
+    """One block per run date, a rerun replacing its own rows, like every other history file."""
+    path=Path(path)
+    old=[]
+    if path.exists():
+        with open(path, newline='', encoding='utf-8') as f:
+            old=[r for r in csv.DictReader(f) if r['run_date'] != run]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, 'w', newline='', encoding='utf-8') as f:
+        w=csv.DictWriter(f, ['run_date', 'board', 'postings'], lineterminator='\n'); w.writeheader()
+        w.writerows(old)
+        w.writerows({'run_date': run, 'board': b, 'postings': n} for b, n in sorted(counts))
 
 
 def append_run_day(run, rows, path=RUN_HISTORY, flagged=()):
