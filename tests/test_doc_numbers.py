@@ -4,6 +4,7 @@ The check exists because nothing compared them: on 9 Dec 2026 the documents stil
 postings, courses and coverage while every generated figure was current. These tests prove the comparison bites, that
 --write makes a stale document current, and that a figure the check cannot find is a failure rather than a pass.
 """
+import re
 import shutil
 import sys
 import tempfile
@@ -114,8 +115,12 @@ assert any('cannot be found' in p for p in problems), problems
 # the manifest refuses to choose between two files that disagree
 root2 = fixture(tempfile.mkdtemp())
 page1 = root2 / 'docs' / 'Page1-Numbers.md'
-page1.write_text(page1.read_text(encoding='utf-8').replace('| KPI 1.1 | Current postings | 24,261 |',
-                                                          '| KPI 1.1 | Current postings | 24,000 |'), encoding='utf-8')
+# the figure is whatever the run wrote: read it and move it by one, so this stays a test of the disagreement
+text = page1.read_text(encoding='utf-8')
+m = re.search(r'(\| KPI 1\.1 \| Current postings \| )([\d,]+)( \|)', text)
+assert m, 'Page1-Numbers.md has no KPI 1.1 current-postings row to disagree with'
+moved = f'{int(m.group(2).replace(",", "")) + 1:,}'
+page1.write_text(text[:m.start(2)] + moved + text[m.end(2):], encoding='utf-8')
 try:
     RM.build(root2)
 except SystemExit as exc:
