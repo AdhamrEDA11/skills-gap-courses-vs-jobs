@@ -69,6 +69,83 @@ def judge(run, path=HISTORY, days=H.FLOOR_DAYS, min_days=H.FLOOR_MIN_DAYS, chang
     return out
 
 
+
+# --- the structural checks: not statistical, so a recorded coverage change does not suspend them -------------------
+#
+# The row floor compares a table with its own past, which is why a recorded denominator change restarts it. That restart
+# left fact_family_path unjudged for three days after the 8 December course-pool change, and in those three days a
+# builder that stopped early would have looked exactly like a healthy day. These checks look at the table itself and run
+# every day, grace window or not.
+FAMILY_PATH = 'fact_family_path'
+MIN_JOBS = 30          # a family the path builder is asked to cover at all: mart_family_summary.jobs_all_sources >= 30
+MIN_NEW_SKILLS = 2     # the builder adds a step only when it brings at least this many uncovered required skills
+
+
+def _rows(path):
+    with open(path, newline='', encoding='utf-8') as f:
+        return list(csv.DictReader(f))
+
+
+def structure(root=ROOT, run=None):
+    """[(check, ok, detail)] for fact_family_path on one run. Cheap, structural, and independent of any median."""
+    root = Path(root)
+    hist = root / 'data' / 'history'
+    pub = root / 'data' / 'published'
+    out = []
+    path = hist / f'{FAMILY_PATH}.csv'
+    if not path.exists():
+        return [('table exists', False, f'{path.name} is not in data/history')]
+    rows = _rows(path)
+    run = run or max((r['run_date'] for r in rows), default=None)
+    if not rows or not run:
+        return [('non-empty', False, f'{len(rows)} rows in {path.name}: a table with no rows has no path to check')]
+    rows = [r for r in rows if r['run_date'] == run]
+
+    out.append(('non-empty', bool(rows), f'{len(rows)} rows for {run}'))
+
+    publishable = {r['course_key']: r for r in _rows(pub / 'stg_course.csv')} if (pub / 'stg_course.csv').exists() else {}
+    known = {r['course_key'] for r in _rows(pub / 'dim_course.csv')} if (pub / 'dim_course.csv').exists() else set()
+    unknown = sorted({r['course_key'] for r in rows} - known)
+    unpublished = sorted({r['course_key'] for r in rows if publishable and r['course_key'] not in publishable})
+    out.append(('every course reference resolves', not unknown and not unpublished,
+                f'{len(unknown)} keys the published dim_course does not hold, {len(unpublished)} keys whose provider is '
+                'off the publish switch' + (f': {unknown[:3] + unpublished[:3]}' if unknown or unpublished else '')))
+
+    seen, dupes = set(), []
+    for r in rows:
+        key = (r['role_family'], r['step'])
+        if key in seen:
+            dupes.append(key)
+        seen.add(key)
+    out.append(('no duplicate family-step rows', not dupes, f'{len(dupes)} duplicate (role_family, step) pairs'))
+
+    fams = set()
+    summary = hist / 'mart_family_summary.csv'
+    if summary.exists():
+        srows = [r for r in _rows(summary) if r['run_date'] == run]
+        fams = {r['role_family'] for r in srows
+                if int(float(r.get('jobs_all_sources') or 0)) >= MIN_JOBS and r['role_family'] != 'Other / unclassified'}
+    have = {r['role_family'] for r in rows}
+    missing = sorted(fams - have)
+    out.append(('expected family coverage present', not missing,
+                f'{len(have)} of {len(fams)} families with {MIN_JOBS}+ postings have a path'
+                + (f'; missing: {missing}' if missing else '')))
+
+    # a step adds at least MIN_NEW_SKILLS uncovered required skills, so a path can never be longer than half its target
+    over, bad_steps = [], []
+    for rf in sorted(have):
+        steps = sorted(int(r['step']) for r in rows if r['role_family'] == rf)
+        required = max(int(float(r['required'] or 0)) for r in rows if r['role_family'] == rf)
+        if steps != list(range(1, len(steps) + 1)):
+            bad_steps.append((rf, steps))
+        if required and len(steps) > required // MIN_NEW_SKILLS:
+            over.append((rf, len(steps), required))
+    out.append(('no family exceeding the step limit', not over and not bad_steps,
+                f'the builder has no fixed limit, so the limit is what its own rule allows: steps <= required / '
+                f'{MIN_NEW_SKILLS} and step numbers contiguous from 1; {len(over)} over, {len(bad_steps)} misnumbered'
+                + (f' {over + bad_steps}' if over or bad_steps else '')))
+    return out
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     run = max(d for p in Path(HISTORY).glob('*.csv') for d in series(p))     # the newest day any history file carries
@@ -77,7 +154,14 @@ def main(argv=None):
         for table, n, med, share, verdict in rows:
             print(f'{table:28s} {n:>8,} rows  median {med:>10,.0f}  {share * 100:5.1f}%  {verdict}')
         return 0
+    struct = structure()
+    for check, ok, detail in struct:
+        print(f'{"ok  " if ok else "FAIL"} structure: {check}: {detail}')
     bad = [r for r in rows if r[4] == 'blocking']
+    if [c for c in struct if not c[1]]:
+        print(f'{len([c for c in struct if not c[1]])} structural check(s) failed on {run}: the row-count floor may be '
+              'in its grace window, these are not')
+        return 1
     for table, n, med, share, verdict in rows:
         if verdict == 'blocking':
             print(f'BELOW FLOOR: {table} has {n:,} rows for {run}, under {BLOCK:.0%} of the median of its last '
