@@ -110,7 +110,10 @@ PROVIDER_PUBLISH = {
     'mit_ocw': True,        # CC BY-NC-SA: attribution and non-commercial, credited on the Sources page
     'mitx_online': True,    # metadata only, per the register
     'ms_learn': False,      # API terms forbid copying or redistributing its data: aggregates only
-    'freecodecamp': False,  # BSD-3-Clause would allow it; kept off by decision, one line turns it on
+    'freecodecamp': False,  # BSD-3-Clause would allow it; kept off deliberately. Turning it on adds 101 courses to the
+                            # 8,026-item catalogue and would re-open every figure reconciled across the site, the model,
+                            # the documents and the DAX for about 3% more per-course rows: not worth the churn. One line
+                            # to change if that trade is ever worth making.
 }
 PER_COURSE = ('dim_course', 'stg_course')
 
