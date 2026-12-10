@@ -60,3 +60,13 @@ assert shortfall == required - covered, f'{shortfall} unreachable family-skill p
 print(f'ok: the cell applies a one-skill stop rule; from the committed inputs it covers {covered} of {required} required '
       f'skills in {rows} steps, no family is below the {EXPECT_COVERED} the rules allow, and the {len(unreachable)} '
       'skills left over have no eligible course in the pool')
+
+
+# page 6 must never print a sum over courses that state no duration as if it were 0.0 h, or a total over a partial set
+import json as _json
+_nb6 = ''.join(''.join(c['source']) for c in _json.load(open(ROOT / 'notebooks' / '06_site_and_docs.ipynb'))['cells'])
+_flat = ''.join(_nb6.split())
+assert 'Durationunavailable' in _flat, 'page 6 lost its "Duration unavailable" state'
+assert 'or0forsinsteps' not in _flat and 'or0forxinsteps' not in _flat, 'page 6 sums missing durations as zero again'
+assert 'noCollectedcourse'.lower() not in _flat.lower().replace('nocollectedcourseteaches', ''), 'page 6 says the whole collected catalogue was tested'
+print('ok: page 6 shows "Duration unavailable" when no course states hours, and no total over a partial set')

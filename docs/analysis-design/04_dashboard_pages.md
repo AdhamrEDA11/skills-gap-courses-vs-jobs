@@ -70,7 +70,7 @@ The static site has eight pages (`site/p1.html` to `p8.html`). The Power BI buil
 ## 7. Page 6: Coverage paths per role family
 
 - **Insight:** for each family, how much of its required skill set the publishable courses can cover. A coverage path under a restricted publishable-course pool, not a recommended curriculum: the order is greedy marginal gain, not prerequisites; effort is not totalled because no course states hours; the pool is limited by licence to courses whose rows may be published; a one-skill step buys a skill from the family's demand-threshold set, so it is a core requirement.
-- **Visuals:** path table (step, course, provider, hours, skills added, link); coverage card (covered of the top 12 required skills); the required skills no collected course adds.
+- **Visuals:** path table (step, course, provider, hours, skills added, link); coverage card (covered of the top 12 required skills); the required skills no course in the eligible published pool adds.
 - **Measures:** `Path Coverage %`, `Path Hours`.
 
 ## 8. Page 7: Trends and pipeline health
