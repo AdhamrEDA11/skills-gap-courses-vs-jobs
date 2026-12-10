@@ -49,7 +49,8 @@ def row_label(table, text):
     """Replace the leading 'N rows' of a diagram label with the real row count of the table's export (label text kept)."""
     import re
     if not _path(table).exists():
-        return text
+        # no export to count: say nothing rather than print a count typed into the diagram source
+        return re.sub(r'^(?:[\d,]+|N) rows?(?: · )?', '', text)
     return re.sub(r'^(?:[\d,]+|N) rows?', lambda m: f'{rows(table):,} row' + ('' if rows(table) == 1 else 's'), text)
 
 
