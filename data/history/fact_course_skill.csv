@@ -61357,7 +61357,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:13963,3
 2026-12-10,mit_ocw:13963,58
 2026-12-10,mit_ocw:14022,141
-2026-12-10,mit_ocw:14022,168
 2026-12-10,mit_ocw:14022,172
 2026-12-10,mit_ocw:14022,60
 2026-12-10,mit_ocw:14047,128
@@ -61399,7 +61398,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:16404,49
 2026-12-10,mit_ocw:16593,58
 2026-12-10,mit_ocw:16647,58
-2026-12-10,mit_ocw:16670,168
 2026-12-10,mit_ocw:16676,128
 2026-12-10,mit_ocw:16686,170
 2026-12-10,mit_ocw:16687,178
@@ -61562,7 +61560,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:3326,82
 2026-12-10,mit_ocw:3327,14
 2026-12-10,mit_ocw:3331,15
-2026-12-10,mit_ocw:3331,168
 2026-12-10,mit_ocw:3331,169
 2026-12-10,mit_ocw:3331,58
 2026-12-10,mit_ocw:3331,60
@@ -61573,7 +61570,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:3336,161
 2026-12-10,mit_ocw:3336,169
 2026-12-10,mit_ocw:3338,48
-2026-12-10,mit_ocw:3340,168
 2026-12-10,mit_ocw:3340,176
 2026-12-10,mit_ocw:3343,169
 2026-12-10,mit_ocw:3344,49
@@ -61623,7 +61619,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:3384,58
 2026-12-10,mit_ocw:3384,87
 2026-12-10,mit_ocw:3385,172
-2026-12-10,mit_ocw:3388,168
 2026-12-10,mit_ocw:3388,60
 2026-12-10,mit_ocw:3390,161
 2026-12-10,mit_ocw:3390,169
@@ -61666,7 +61661,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:3438,176
 2026-12-10,mit_ocw:3445,172
 2026-12-10,mit_ocw:3445,173
-2026-12-10,mit_ocw:3446,168
 2026-12-10,mit_ocw:3446,170
 2026-12-10,mit_ocw:3448,14
 2026-12-10,mit_ocw:3448,157
@@ -61697,7 +61691,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:3484,58
 2026-12-10,mit_ocw:3488,58
 2026-12-10,mit_ocw:3490,70
-2026-12-10,mit_ocw:3492,168
 2026-12-10,mit_ocw:3493,14
 2026-12-10,mit_ocw:3495,169
 2026-12-10,mit_ocw:3497,58
@@ -61751,7 +61744,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:3571,58
 2026-12-10,mit_ocw:3574,173
 2026-12-10,mit_ocw:3576,169
-2026-12-10,mit_ocw:3578,168
 2026-12-10,mit_ocw:3578,169
 2026-12-10,mit_ocw:3582,169
 2026-12-10,mit_ocw:3588,15
@@ -61782,10 +61774,8 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:3617,55
 2026-12-10,mit_ocw:3618,55
 2026-12-10,mit_ocw:3618,58
-2026-12-10,mit_ocw:3619,168
 2026-12-10,mit_ocw:3621,153
 2026-12-10,mit_ocw:3621,172
-2026-12-10,mit_ocw:3623,168
 2026-12-10,mit_ocw:3624,58
 2026-12-10,mit_ocw:3625,161
 2026-12-10,mit_ocw:3625,170
@@ -61794,7 +61784,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:3636,170
 2026-12-10,mit_ocw:3639,172
 2026-12-10,mit_ocw:3642,169
-2026-12-10,mit_ocw:3643,168
 2026-12-10,mit_ocw:3647,143
 2026-12-10,mit_ocw:3649,128
 2026-12-10,mit_ocw:3651,15
@@ -61815,7 +61804,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:3668,60
 2026-12-10,mit_ocw:3671,174
 2026-12-10,mit_ocw:3674,48
-2026-12-10,mit_ocw:3677,168
 2026-12-10,mit_ocw:3677,169
 2026-12-10,mit_ocw:3684,170
 2026-12-10,mit_ocw:3684,2
@@ -61845,7 +61833,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:3713,151
 2026-12-10,mit_ocw:3716,172
 2026-12-10,mit_ocw:3720,15
-2026-12-10,mit_ocw:3720,168
 2026-12-10,mit_ocw:3720,58
 2026-12-10,mit_ocw:3723,157
 2026-12-10,mit_ocw:3725,174
@@ -61892,13 +61879,11 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:3781,58
 2026-12-10,mit_ocw:3781,88
 2026-12-10,mit_ocw:3782,15
-2026-12-10,mit_ocw:3782,168
 2026-12-10,mit_ocw:3782,58
 2026-12-10,mit_ocw:3784,14
 2026-12-10,mit_ocw:3785,15
 2026-12-10,mit_ocw:3788,169
 2026-12-10,mit_ocw:3789,55
-2026-12-10,mit_ocw:3796,168
 2026-12-10,mit_ocw:3797,165
 2026-12-10,mit_ocw:3797,169
 2026-12-10,mit_ocw:3803,14
@@ -62015,13 +62000,11 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:3947,55
 2026-12-10,mit_ocw:3947,58
 2026-12-10,mit_ocw:3948,176
-2026-12-10,mit_ocw:3949,168
 2026-12-10,mit_ocw:3949,170
 2026-12-10,mit_ocw:3949,58
 2026-12-10,mit_ocw:3950,172
 2026-12-10,mit_ocw:3952,170
 2026-12-10,mit_ocw:3955,58
-2026-12-10,mit_ocw:3961,168
 2026-12-10,mit_ocw:3962,174
 2026-12-10,mit_ocw:3962,48
 2026-12-10,mit_ocw:3966,48
@@ -62033,7 +62016,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:3990,141
 2026-12-10,mit_ocw:3998,2
 2026-12-10,mit_ocw:3998,58
-2026-12-10,mit_ocw:4005,168
 2026-12-10,mit_ocw:4007,15
 2026-12-10,mit_ocw:4007,174
 2026-12-10,mit_ocw:4007,58
@@ -62059,7 +62041,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4027,169
 2026-12-10,mit_ocw:4027,58
 2026-12-10,mit_ocw:4028,58
-2026-12-10,mit_ocw:4031,168
 2026-12-10,mit_ocw:4031,170
 2026-12-10,mit_ocw:4031,172
 2026-12-10,mit_ocw:4035,165
@@ -62126,7 +62107,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4104,173
 2026-12-10,mit_ocw:4105,169
 2026-12-10,mit_ocw:4107,146
-2026-12-10,mit_ocw:4108,168
 2026-12-10,mit_ocw:4108,58
 2026-12-10,mit_ocw:4109,141
 2026-12-10,mit_ocw:4109,144
@@ -62136,7 +62116,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4113,146
 2026-12-10,mit_ocw:4113,156
 2026-12-10,mit_ocw:4114,131
-2026-12-10,mit_ocw:4119,168
 2026-12-10,mit_ocw:4119,172
 2026-12-10,mit_ocw:4120,170
 2026-12-10,mit_ocw:4122,55
@@ -62148,7 +62127,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4132,14
 2026-12-10,mit_ocw:4132,55
 2026-12-10,mit_ocw:4132,58
-2026-12-10,mit_ocw:4133,168
 2026-12-10,mit_ocw:4134,14
 2026-12-10,mit_ocw:4134,15
 2026-12-10,mit_ocw:4134,55
@@ -62191,7 +62169,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4196,58
 2026-12-10,mit_ocw:4196,60
 2026-12-10,mit_ocw:4197,146
-2026-12-10,mit_ocw:4198,168
 2026-12-10,mit_ocw:4198,172
 2026-12-10,mit_ocw:4199,141
 2026-12-10,mit_ocw:4200,172
@@ -62243,7 +62220,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4241,48
 2026-12-10,mit_ocw:4242,173
 2026-12-10,mit_ocw:4242,55
-2026-12-10,mit_ocw:4246,168
 2026-12-10,mit_ocw:4246,169
 2026-12-10,mit_ocw:4246,172
 2026-12-10,mit_ocw:4246,59
@@ -62278,7 +62254,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4285,55
 2026-12-10,mit_ocw:4285,56
 2026-12-10,mit_ocw:4285,58
-2026-12-10,mit_ocw:4288,168
 2026-12-10,mit_ocw:4289,172
 2026-12-10,mit_ocw:4289,173
 2026-12-10,mit_ocw:4291,174
@@ -62290,7 +62265,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4300,14
 2026-12-10,mit_ocw:4301,174
 2026-12-10,mit_ocw:4302,172
-2026-12-10,mit_ocw:4304,168
 2026-12-10,mit_ocw:4304,169
 2026-12-10,mit_ocw:4305,169
 2026-12-10,mit_ocw:4305,58
@@ -62299,7 +62273,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4312,14
 2026-12-10,mit_ocw:4312,58
 2026-12-10,mit_ocw:4312,88
-2026-12-10,mit_ocw:4313,168
 2026-12-10,mit_ocw:4313,58
 2026-12-10,mit_ocw:4314,2
 2026-12-10,mit_ocw:4315,55
@@ -62324,7 +62297,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4334,91
 2026-12-10,mit_ocw:4335,14
 2026-12-10,mit_ocw:4339,15
-2026-12-10,mit_ocw:4339,168
 2026-12-10,mit_ocw:4339,58
 2026-12-10,mit_ocw:4342,150
 2026-12-10,mit_ocw:4344,170
@@ -62355,7 +62327,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4386,132
 2026-12-10,mit_ocw:4386,170
 2026-12-10,mit_ocw:4387,15
-2026-12-10,mit_ocw:4387,168
 2026-12-10,mit_ocw:4387,58
 2026-12-10,mit_ocw:4388,106
 2026-12-10,mit_ocw:4388,170
@@ -62429,10 +62400,8 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4493,48
 2026-12-10,mit_ocw:4494,170
 2026-12-10,mit_ocw:4495,161
-2026-12-10,mit_ocw:4495,168
 2026-12-10,mit_ocw:4495,170
 2026-12-10,mit_ocw:4496,14
-2026-12-10,mit_ocw:4500,168
 2026-12-10,mit_ocw:4504,58
 2026-12-10,mit_ocw:4504,88
 2026-12-10,mit_ocw:4505,55
@@ -62458,11 +62427,9 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4522,58
 2026-12-10,mit_ocw:4522,91
 2026-12-10,mit_ocw:4523,173
-2026-12-10,mit_ocw:4524,168
 2026-12-10,mit_ocw:4526,141
 2026-12-10,mit_ocw:4526,173
 2026-12-10,mit_ocw:4526,58
-2026-12-10,mit_ocw:4527,168
 2026-12-10,mit_ocw:4528,14
 2026-12-10,mit_ocw:4530,106
 2026-12-10,mit_ocw:4533,58
@@ -62472,7 +62439,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4541,172
 2026-12-10,mit_ocw:4551,48
 2026-12-10,mit_ocw:4555,16
-2026-12-10,mit_ocw:4555,168
 2026-12-10,mit_ocw:4556,55
 2026-12-10,mit_ocw:4563,146
 2026-12-10,mit_ocw:4563,161
@@ -62527,7 +62493,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4597,154
 2026-12-10,mit_ocw:4597,55
 2026-12-10,mit_ocw:4597,56
-2026-12-10,mit_ocw:4600,168
 2026-12-10,mit_ocw:4601,15
 2026-12-10,mit_ocw:4601,161
 2026-12-10,mit_ocw:4601,170
@@ -62551,7 +62516,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4626,55
 2026-12-10,mit_ocw:4626,58
 2026-12-10,mit_ocw:4627,88
-2026-12-10,mit_ocw:4631,168
 2026-12-10,mit_ocw:4637,161
 2026-12-10,mit_ocw:4638,161
 2026-12-10,mit_ocw:4641,169
@@ -62563,7 +62527,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4647,167
 2026-12-10,mit_ocw:4648,128
 2026-12-10,mit_ocw:4651,161
-2026-12-10,mit_ocw:4651,168
 2026-12-10,mit_ocw:4651,174
 2026-12-10,mit_ocw:4652,14
 2026-12-10,mit_ocw:4652,49
@@ -62600,7 +62563,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4712,174
 2026-12-10,mit_ocw:4713,14
 2026-12-10,mit_ocw:4714,15
-2026-12-10,mit_ocw:4714,168
 2026-12-10,mit_ocw:4714,58
 2026-12-10,mit_ocw:4714,60
 2026-12-10,mit_ocw:4715,55
@@ -62611,10 +62573,8 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4716,172
 2026-12-10,mit_ocw:4717,161
 2026-12-10,mit_ocw:4718,60
-2026-12-10,mit_ocw:4727,168
 2026-12-10,mit_ocw:4728,143
 2026-12-10,mit_ocw:4729,58
-2026-12-10,mit_ocw:4730,168
 2026-12-10,mit_ocw:4730,169
 2026-12-10,mit_ocw:4730,172
 2026-12-10,mit_ocw:4735,2
@@ -62649,7 +62609,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4754,55
 2026-12-10,mit_ocw:4754,58
 2026-12-10,mit_ocw:4757,58
-2026-12-10,mit_ocw:4758,168
 2026-12-10,mit_ocw:4758,172
 2026-12-10,mit_ocw:4761,172
 2026-12-10,mit_ocw:4762,144
@@ -62660,13 +62619,11 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4775,14
 2026-12-10,mit_ocw:4776,55
 2026-12-10,mit_ocw:4776,58
-2026-12-10,mit_ocw:4778,168
 2026-12-10,mit_ocw:4779,55
 2026-12-10,mit_ocw:4779,58
 2026-12-10,mit_ocw:4780,169
 2026-12-10,mit_ocw:4781,170
 2026-12-10,mit_ocw:4781,48
-2026-12-10,mit_ocw:4782,168
 2026-12-10,mit_ocw:4784,161
 2026-12-10,mit_ocw:4784,169
 2026-12-10,mit_ocw:4784,170
@@ -62699,7 +62656,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4816,169
 2026-12-10,mit_ocw:4820,58
 2026-12-10,mit_ocw:4823,146
-2026-12-10,mit_ocw:4823,8
 2026-12-10,mit_ocw:4824,128
 2026-12-10,mit_ocw:4825,173
 2026-12-10,mit_ocw:4827,150
@@ -62707,7 +62663,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4836,169
 2026-12-10,mit_ocw:4837,14
 2026-12-10,mit_ocw:4839,172
-2026-12-10,mit_ocw:4841,168
 2026-12-10,mit_ocw:4841,169
 2026-12-10,mit_ocw:4842,170
 2026-12-10,mit_ocw:4846,170
@@ -62722,7 +62677,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4859,58
 2026-12-10,mit_ocw:4860,169
 2026-12-10,mit_ocw:4862,14
-2026-12-10,mit_ocw:4863,168
 2026-12-10,mit_ocw:4865,132
 2026-12-10,mit_ocw:4866,49
 2026-12-10,mit_ocw:4871,161
@@ -62743,7 +62697,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4898,169
 2026-12-10,mit_ocw:4900,132
 2026-12-10,mit_ocw:4900,170
-2026-12-10,mit_ocw:4903,168
 2026-12-10,mit_ocw:4903,170
 2026-12-10,mit_ocw:4904,142
 2026-12-10,mit_ocw:4904,8
@@ -62754,7 +62707,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4915,152
 2026-12-10,mit_ocw:4915,153
 2026-12-10,mit_ocw:4916,170
-2026-12-10,mit_ocw:4920,168
 2026-12-10,mit_ocw:4921,55
 2026-12-10,mit_ocw:4921,58
 2026-12-10,mit_ocw:4923,174
@@ -62787,7 +62739,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4961,169
 2026-12-10,mit_ocw:4966,128
 2026-12-10,mit_ocw:4968,14
-2026-12-10,mit_ocw:4969,168
 2026-12-10,mit_ocw:4971,170
 2026-12-10,mit_ocw:4972,172
 2026-12-10,mit_ocw:4972,173
@@ -62803,9 +62754,7 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:4989,131
 2026-12-10,mit_ocw:4989,172
 2026-12-10,mit_ocw:4989,48
-2026-12-10,mit_ocw:4992,168
 2026-12-10,mit_ocw:4993,172
-2026-12-10,mit_ocw:4995,168
 2026-12-10,mit_ocw:5001,14
 2026-12-10,mit_ocw:5002,128
 2026-12-10,mit_ocw:5002,143
@@ -62813,7 +62762,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5004,172
 2026-12-10,mit_ocw:5005,165
 2026-12-10,mit_ocw:5005,169
-2026-12-10,mit_ocw:5007,168
 2026-12-10,mit_ocw:5013,15
 2026-12-10,mit_ocw:5013,58
 2026-12-10,mit_ocw:5017,172
@@ -62831,7 +62779,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5036,161
 2026-12-10,mit_ocw:5036,170
 2026-12-10,mit_ocw:5036,172
-2026-12-10,mit_ocw:5038,168
 2026-12-10,mit_ocw:5041,143
 2026-12-10,mit_ocw:5042,147
 2026-12-10,mit_ocw:5043,14
@@ -62857,7 +62804,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5065,58
 2026-12-10,mit_ocw:5066,55
 2026-12-10,mit_ocw:5066,56
-2026-12-10,mit_ocw:5071,168
 2026-12-10,mit_ocw:5071,172
 2026-12-10,mit_ocw:5072,55
 2026-12-10,mit_ocw:5072,58
@@ -62868,7 +62814,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5085,58
 2026-12-10,mit_ocw:5086,172
 2026-12-10,mit_ocw:5088,161
-2026-12-10,mit_ocw:5088,168
 2026-12-10,mit_ocw:5090,55
 2026-12-10,mit_ocw:5090,58
 2026-12-10,mit_ocw:5092,169
@@ -63003,7 +62948,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5285,172
 2026-12-10,mit_ocw:5286,169
 2026-12-10,mit_ocw:5286,59
-2026-12-10,mit_ocw:5288,168
 2026-12-10,mit_ocw:5291,128
 2026-12-10,mit_ocw:5300,15
 2026-12-10,mit_ocw:5300,58
@@ -63035,7 +62979,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5323,55
 2026-12-10,mit_ocw:5323,58
 2026-12-10,mit_ocw:5325,169
-2026-12-10,mit_ocw:5326,168
 2026-12-10,mit_ocw:5330,58
 2026-12-10,mit_ocw:5330,88
 2026-12-10,mit_ocw:5331,58
@@ -63044,7 +62987,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5338,58
 2026-12-10,mit_ocw:5341,169
 2026-12-10,mit_ocw:5341,170
-2026-12-10,mit_ocw:5342,168
 2026-12-10,mit_ocw:5343,161
 2026-12-10,mit_ocw:5343,169
 2026-12-10,mit_ocw:5343,170
@@ -63083,7 +63025,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5384,94
 2026-12-10,mit_ocw:5387,169
 2026-12-10,mit_ocw:5392,172
-2026-12-10,mit_ocw:5394,168
 2026-12-10,mit_ocw:5398,173
 2026-12-10,mit_ocw:5401,58
 2026-12-10,mit_ocw:5406,14
@@ -63102,9 +63043,7 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5421,123
 2026-12-10,mit_ocw:5421,153
 2026-12-10,mit_ocw:5423,15
-2026-12-10,mit_ocw:5423,168
 2026-12-10,mit_ocw:5423,58
-2026-12-10,mit_ocw:5425,168
 2026-12-10,mit_ocw:5425,60
 2026-12-10,mit_ocw:5426,165
 2026-12-10,mit_ocw:5426,172
@@ -63116,7 +63055,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5429,58
 2026-12-10,mit_ocw:5432,55
 2026-12-10,mit_ocw:5432,58
-2026-12-10,mit_ocw:5434,168
 2026-12-10,mit_ocw:5437,70
 2026-12-10,mit_ocw:5443,58
 2026-12-10,mit_ocw:5447,172
@@ -63127,7 +63065,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5457,170
 2026-12-10,mit_ocw:5457,173
 2026-12-10,mit_ocw:5457,48
-2026-12-10,mit_ocw:5458,168
 2026-12-10,mit_ocw:5460,1
 2026-12-10,mit_ocw:5460,58
 2026-12-10,mit_ocw:5462,128
@@ -63175,7 +63112,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5525,58
 2026-12-10,mit_ocw:5531,169
 2026-12-10,mit_ocw:5532,14
-2026-12-10,mit_ocw:5533,168
 2026-12-10,mit_ocw:5535,141
 2026-12-10,mit_ocw:5535,142
 2026-12-10,mit_ocw:5538,174
@@ -63204,7 +63140,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5561,176
 2026-12-10,mit_ocw:5562,58
 2026-12-10,mit_ocw:5563,169
-2026-12-10,mit_ocw:5564,168
 2026-12-10,mit_ocw:5564,176
 2026-12-10,mit_ocw:5565,165
 2026-12-10,mit_ocw:5566,153
@@ -63218,7 +63153,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5587,14
 2026-12-10,mit_ocw:5587,15
 2026-12-10,mit_ocw:5587,19
-2026-12-10,mit_ocw:5588,168
 2026-12-10,mit_ocw:5590,170
 2026-12-10,mit_ocw:5590,49
 2026-12-10,mit_ocw:5590,55
@@ -63226,7 +63160,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5593,141
 2026-12-10,mit_ocw:5593,142
 2026-12-10,mit_ocw:5593,172
-2026-12-10,mit_ocw:5601,168
 2026-12-10,mit_ocw:5603,169
 2026-12-10,mit_ocw:5605,169
 2026-12-10,mit_ocw:5605,55
@@ -63238,10 +63171,8 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5627,58
 2026-12-10,mit_ocw:5627,91
 2026-12-10,mit_ocw:5630,170
-2026-12-10,mit_ocw:5633,168
 2026-12-10,mit_ocw:5634,175
 2026-12-10,mit_ocw:5634,48
-2026-12-10,mit_ocw:5635,168
 2026-12-10,mit_ocw:5637,173
 2026-12-10,mit_ocw:5643,2
 2026-12-10,mit_ocw:5643,58
@@ -63290,7 +63221,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5711,58
 2026-12-10,mit_ocw:5714,14
 2026-12-10,mit_ocw:5715,110
-2026-12-10,mit_ocw:5716,168
 2026-12-10,mit_ocw:5720,154
 2026-12-10,mit_ocw:5720,175
 2026-12-10,mit_ocw:5722,14
@@ -63308,7 +63238,6 @@ run_date,course_key,skill_id
 2026-12-10,mit_ocw:5731,170
 2026-12-10,mit_ocw:5731,172
 2026-12-10,mit_ocw:5734,153
-2026-12-10,mit_ocw:5735,168
 2026-12-10,mit_ocw:5736,19
 2026-12-10,mit_ocw:5742,153
 2026-12-10,mit_ocw:5742,154
@@ -64012,10 +63941,8 @@ run_date,course_key,skill_id
 2026-12-10,ms_learn:course.edu.flipped-instruction-powerpoint-recorder,179
 2026-12-10,ms_learn:course.edu.get-started-microsoft-365-copilot-1hr,140
 2026-12-10,ms_learn:course.edu.get-started-microsoft-365-copilot-1hr,173
-2026-12-10,ms_learn:course.edu.get-started-microsoft-365-copilot-1hr,8
 2026-12-10,ms_learn:course.edu.get-started-microsoft-365-copilot-3hr,140
 2026-12-10,ms_learn:course.edu.get-started-microsoft-365-copilot-3hr,173
-2026-12-10,ms_learn:course.edu.get-started-microsoft-365-copilot-3hr,8
 2026-12-10,ms_learn:course.edu.get-started-microsoft-teams-education,173
 2026-12-10,ms_learn:course.edu.get-started-with-onenote,173
 2026-12-10,ms_learn:course.edu.improve-communication-skills-21cld,48
@@ -64130,7 +64057,6 @@ run_date,course_key,skill_id
 2026-12-10,ms_learn:learn-bizapps.access-cloud-sustainability,39
 2026-12-10,ms_learn:learn-bizapps.access-cloud-sustainability,45
 2026-12-10,ms_learn:learn-bizapps.access-prepare-power-bi,9
-2026-12-10,ms_learn:learn-bizapps.accident-tracking-app,8
 2026-12-10,ms_learn:learn-bizapps.agents-copilot-chat,140
 2026-12-10,ms_learn:learn-bizapps.applying-goal-management,136
 2026-12-10,ms_learn:learn-bizapps.architect-analytics,62
@@ -64161,7 +64087,6 @@ run_date,course_key,skill_id
 2026-12-10,ms_learn:learn-bizapps.customer-service-cases,136
 2026-12-10,ms_learn:learn-bizapps.customer-service-get-started,136
 2026-12-10,ms_learn:learn-bizapps.customer-service-hub-cases-slas,136
-2026-12-10,ms_learn:learn-bizapps.customize-view-forms,8
 2026-12-10,ms_learn:learn-bizapps.dashboard-in-a-day,13
 2026-12-10,ms_learn:learn-bizapps.dashboard-in-a-day,9
 2026-12-10,ms_learn:learn-bizapps.data-preparation-in-power-bi,66
@@ -64241,7 +64166,6 @@ run_date,course_key,skill_id
 2026-12-10,ms_learn:learn-bizapps.manage-secure-power-bi,9
 2026-12-10,ms_learn:learn-bizapps.manage-workspaces-power-bi-service,173
 2026-12-10,ms_learn:learn-bizapps.manage-workspaces-power-bi-service,9
-2026-12-10,ms_learn:learn-bizapps.model-driven-app-solution,8
 2026-12-10,ms_learn:learn-bizapps.mpower-clinical-analytics-administrator-manage-system,156
 2026-12-10,ms_learn:learn-bizapps.mpower-clinical-analytics-administrator-workflow-foundations,156
 2026-12-10,ms_learn:learn-bizapps.mpower-clinical-analytics-provider-workflow-foundations,13
@@ -64989,7 +64913,6 @@ run_date,course_key,skill_id
 2026-12-10,ms_learn:learn-m365.wwl.purview-ai-data-compliance,140
 2026-12-10,ms_learn:learn-m365.wwl.transform-business-workflows-with-ai,173
 2026-12-10,ms_learn:learn-m365.wwl.transform-business-workflows-with-ai,179
-2026-12-10,ms_learn:learn-m365.wwl.transform-business-workflows-with-ai,8
 2026-12-10,ms_learn:learn-windows.introduction-to-web-development,5
 2026-12-10,ms_learn:learn-windows.introduction-to-web-development,72
 2026-12-10,ms_learn:learn-wwl.build-ai-solutions-sql-server,1
@@ -65471,6 +65394,7 @@ run_date,course_key,skill_id
 2026-12-10,ms_learn:learn.devrel.certificate-autoenrollment,132
 2026-12-10,ms_learn:learn.devrel.certificate-autoenrollment,140
 2026-12-10,ms_learn:learn.devrel.certificate-services-post-quantum-certificate-chain,140
+2026-12-10,ms_learn:learn.devrel.certificate-services-post-quantum-heirarchy,140
 2026-12-10,ms_learn:learn.devrel.certificate-services-post-quantum-readiness,140
 2026-12-10,ms_learn:learn.devrel.deploy-configure-internet-information-services,140
 2026-12-10,ms_learn:learn.devrel.design-multi-domain-active-directory-forest,140
@@ -66005,7 +65929,6 @@ run_date,course_key,skill_id
 2026-12-10,ms_learn:learn.mec.innovate-learning-21cld,170
 2026-12-10,ms_learn:learn.mec.innovate-learning-21cld,174
 2026-12-10,ms_learn:learn.mec.introduce-ai-data-science-stem-farmbeats-students,58
-2026-12-10,ms_learn:learn.mec.introduce-ai-data-science-stem-farmbeats-students,8
 2026-12-10,ms_learn:learn.mec.introduction-partner-success-series,161
 2026-12-10,ms_learn:learn.mec.introduction-student-security-operations-centers,54
 2026-12-10,ms_learn:learn.mec.know-where-leverage-ai-classroom,170
@@ -67125,7 +67048,6 @@ run_date,course_key,skill_id
 2026-12-10,ms_learn:learn.wwl.eliminate-public-exposure-paas-private-link,98
 2026-12-10,ms_learn:learn.wwl.embrace-responsible-ai-principles-practices,39
 2026-12-10,ms_learn:learn.wwl.empower-workforce-copilot-use-cases,179
-2026-12-10,ms_learn:learn.wwl.empower-workforce-copilot-use-cases,8
 2026-12-10,ms_learn:learn.wwl.empower-workforce-microsoft-365-copilot-customer-service-use-case,136
 2026-12-10,ms_learn:learn.wwl.empower-workforce-microsoft-365-copilot-legal-use-case,146
 2026-12-10,ms_learn:learn.wwl.empower-workforce-microsoft-365-copilot-legal-use-case,163
@@ -67335,6 +67257,7 @@ run_date,course_key,skill_id
 2026-12-10,ms_learn:learn.wwl.explore-sovereign-landing-zone,39
 2026-12-10,ms_learn:learn.wwl.explore-sovereign-private-cloud,140
 2026-12-10,ms_learn:learn.wwl.explore-sovereign-private-cloud,39
+2026-12-10,ms_learn:learn.wwl.explore-sovereign-public-cloud,39
 2026-12-10,ms_learn:learn.wwl.explore-sql-server-capabilities,1
 2026-12-10,ms_learn:learn.wwl.explore-threat-intelligence-microsoft-365-defender,140
 2026-12-10,ms_learn:learn.wwl.explore-windows-365-cloud-pc-management,39
@@ -67403,10 +67326,8 @@ run_date,course_key,skill_id
 2026-12-10,ms_learn:learn.wwl.get-started-copilot-fabric-data-warehouse,65
 2026-12-10,ms_learn:learn.wwl.get-started-data-analytics,1
 2026-12-10,ms_learn:learn.wwl.get-started-data-analytics,59
-2026-12-10,ms_learn:learn.wwl.get-started-data-analytics,8
 2026-12-10,ms_learn:learn.wwl.get-started-data-concepts,1
 2026-12-10,ms_learn:learn.wwl.get-started-data-concepts,154
-2026-12-10,ms_learn:learn.wwl.get-started-data-concepts,8
 2026-12-10,ms_learn:learn.wwl.get-started-data-engineering,39
 2026-12-10,ms_learn:learn.wwl.get-started-data-science-fabric,20
 2026-12-10,ms_learn:learn.wwl.get-started-data-science-fabric,43
@@ -68687,10 +68608,8 @@ run_date,course_key,skill_id
 2026-12-10,ms_learn:learn.wwl.understand-data-concepts,1
 2026-12-10,ms_learn:learn.wwl.understand-data-concepts,154
 2026-12-10,ms_learn:learn.wwl.understand-data-concepts,59
-2026-12-10,ms_learn:learn.wwl.understand-data-concepts,8
 2026-12-10,ms_learn:learn.wwl.understand-data-roles-services-products,1
 2026-12-10,ms_learn:learn.wwl.understand-data-roles-services-products,39
-2026-12-10,ms_learn:learn.wwl.understand-data-roles-services-products,8
 2026-12-10,ms_learn:learn.wwl.understand-economics-usage-based-ai,140
 2026-12-10,ms_learn:learn.wwl.understand-economics-usage-based-ai,141
 2026-12-10,ms_learn:learn.wwl.understand-fabric-iq-fundamentals,65
