@@ -178,13 +178,16 @@ def a_gap_index(t, broken=()):
 
 
 def a_gates(t, broken=()):
-    """[Gates Run] = the blocking rows of gate_results on the newest run; [Gates Passed] = those where passed.
-    An advisory row is recorded and shown on the health page, and it is not a check that had to pass, so the poster and this
-    audit both leave it out. A row written before the column existed has no severity and counts as blocking."""
+    """[Gates Passed] = the rows that ran and passed on the newest run, by gate_tally's one definition, and the route it is
+    checked against is the stored passed flag itself. Those two agreeing is the point: on 10 December the five NOT CHECKED
+    rows were stored with passed = 1, so a model counting the flag said 279 while the site said 274. The flag now carries 1
+    only for a row that ran and passed, and this audit fails if it ever drifts from the tally again."""
+    import gate_tally as GT
     newest = max(r['run_date'] for r in t['gate_results'])
-    rows = [r for r in t['gate_results'] if r['run_date'] == newest and (r.get('severity') or 'blocking') == 'blocking']
-    passed = sum(1 for r in rows if str(r['passed']).lower() in ('1', 'true'))
-    return 'Gates Passed', passed, [('blocking rows in the newest run of gate_results', len(rows))]
+    rows = [r for r in t['gate_results'] if r['run_date'] == newest]
+    passed = GT.tally(rows)['passed']
+    stored = sum(1 for r in rows if str(r['passed']).lower() in ('1', 'true'))
+    return 'Gates Passed', passed, [('rows whose stored passed flag is 1', stored)]
 
 
 def a_days_since_pull(t, broken=()):
