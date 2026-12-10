@@ -13,9 +13,9 @@ def flat(x):
     return re.sub(r'\s+', '', x)
 
 
-ALLOW = {  # (file, figure): reason. Series typed from posting-level data that is not published; to be replaced when that data is in the exports.
-    ('build_powerbi.py', '1,236'): 'weekly Himalayas sample sizes (stg_job is not published)',
-    ('build_powerbi.py', '3,980'): 'weekly Himalayas sample sizes (stg_job is not published)',
+ALLOW = {  # (file, figure): reason. Empty: every figure the pipeline draws now comes from an export. An entry that no
+             # longer matches anything would silently let its figure back in, so test_the_allowlist_does_not_outlive_its_figure
+             # fails on a stale one.
 }
 
 
@@ -31,6 +31,13 @@ def test_no_typed_figures_in_strings():
                         if (name, m.group()) not in ALLOW:
                             bad.append((name, t.start[0], m.group()))
     assert not bad, bad
+
+
+def test_the_allowlist_does_not_outlive_its_figure():
+    """A stale entry is a hole in the guard: it would let a typed figure return without the test saying so."""
+    for name, figure in ALLOW:
+        assert figure in (ROOT / 'pipeline' / name).read_text(encoding='utf-8'), \
+            f'{name} no longer holds {figure}, so its allowlist entry is a hole: drop it'
 
 
 def test_diagram_counts_equal_exports():
