@@ -2,7 +2,7 @@
  1. no pipeline script holds a typed figure of 1,000 or more inside a string (daily runs change them), except the allowlist below;
  2. diagram row counts equal the export row counts;
  3. the dashboard mock-up facts (top hard skill, soft share, Collaboration postings, Data & AI top skills) equal the exports."""
-import sys, re, tokenize, glob, csv
+import ast, sys, re, tokenize, glob, csv
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
@@ -19,18 +19,43 @@ ALLOW = {  # (file, figure): reason. Empty: every figure the pipeline draws now 
 }
 
 
+def typed_figures(source, name):
+    """Scan string tokens except real Python docstrings; comments are never string tokens."""
+    tree = ast.parse(source, filename=name)
+    docstrings = []
+    for scope in ast.walk(tree):
+        if isinstance(scope, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and ast.get_docstring(scope) is not None:
+            node = scope.body[0]
+            docstrings.append(((node.lineno, node.col_offset), (node.end_lineno, node.end_col_offset)))
+    import io
+    bad = []
+    for token in tokenize.tokenize(io.BytesIO(source).readline):
+        if token.type != tokenize.STRING:
+            continue
+        # Token offsets are characters, AST offsets are bytes.
+        start = token.start[0], len(token.line[:token.start[1]].encode('utf-8'))
+        if any(lo <= start < hi for lo, hi in docstrings):
+            continue
+        for m in re.finditer(r'(?<![\d,.])\d{1,3}(?:,\d{3})+(?![\d,])', token.string):
+            if (name, m.group()) not in ALLOW:
+                bad.append((name, token.start[0], m.group()))
+    return bad
+
+
 def test_no_typed_figures_in_strings():
     bad = []
     for f in sorted(glob.glob(str(ROOT / 'pipeline' / '*.py'))):
-        name = Path(f).name
-        if name == 'headline.py': continue
-        with open(f, 'rb') as fh:
-            for t in tokenize.tokenize(fh.readline):
-                if t.type == tokenize.STRING:
-                    for m in re.finditer(r'(?<![\d,.])\d{1,3}(?:,\d{3})+(?![\d,])', t.string):
-                        if (name, m.group()) not in ALLOW:
-                            bad.append((name, t.start[0], m.group()))
+        p = Path(f)
+        if p.name != 'headline.py':
+            bad.extend(typed_figures(p.read_bytes(), p.name))
     assert not bad, bad
+
+
+def test_doc_checker_rendering_path_is_still_scanned():
+    p = ROOT / 'pipeline' / 'doc_numbers.py'
+    planted = p.read_bytes() + b'\ndef render_regression():\n    "Ignore docstring example 4,321."\n    # Ignore comment example 5,432.\n    return "<p>6,543 postings</p>"\n'
+    assert not typed_figures(p.read_bytes(), p.name)
+    assert [figure for _, _, figure in typed_figures(planted, p.name)] == ['6,543']
 
 
 def test_the_allowlist_does_not_outlive_its_figure():
@@ -44,7 +69,7 @@ def test_diagram_counts_equal_exports():
     for f in ('render_model1.py', 'render_model_full.py'):
         assert 'headline.row_label(name' in (ROOT / 'pipeline' / f).read_text(), f
     assert H.row_label('stg_course', 'N rows · x').startswith(f"{H.rows('stg_course'):,} rows")
-    assert H.row_label('dim_source', '99 rows · x').startswith('12 rows')
+    assert H.row_label('dim_source', '99 rows · x') == f"{H.rows('dim_source'):,} rows · x"
 
 
 def test_mockup_facts_equal_exports():

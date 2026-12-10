@@ -26,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_manifest as RM
+from salary_policy import ANNUAL_USD_MIN, ANNUAL_USD_MAX
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -52,12 +53,12 @@ WORD_CLAIMS = (
 # run's belongs in the manifest instead: this list is for what is not a measurement of the run.
 LITERALS = {
     'docs/Page1-Build-Steps.md': {
-        '1,000,000': 'the usable salary range the page states as its own rule',
-        '10,000': 'the usable salary range the page states as its own rule',
+        f'{ANNUAL_USD_MAX:,}': 'the usable salary range the page states as its own rule',
+        f'{ANNUAL_USD_MIN:,}': 'the usable salary range the page states as its own rule',
     },
     'docs/Power-BI-Dashboard.md': {
-        '1,000,000': 'the usable salary range the page states as its own rule',
-        '10,000': 'the usable salary range the page states as its own rule',
+        f'{ANNUAL_USD_MAX:,}': 'the usable salary range the page states as its own rule',
+        f'{ANNUAL_USD_MIN:,}': 'the usable salary range the page states as its own rule',
         '1920': 'the canvas size, a setting the reader types into Power BI',
         '1080': 'the canvas size, a setting the reader types into Power BI',
     },
