@@ -1,4 +1,4 @@
--- Builds: fact tables linking postings and courses to skills, the daily snapshot, the per-family learning paths and the job-country bridge (T-SQL).
+-- Builds: fact tables linking postings and courses to skills, the daily snapshot, the per-family coverage paths and the job-country bridge (T-SQL).
 -- Depends on: stg_course, stg_job, dim_skill. Run by: notebooks/03_skills.ipynb (fact_*_skill), 02 (snapshot, bridge), 05_marts.ipynb (paths).
 create table fact_job_skill(job_key nvarchar(450) not null, skill_id int not null,
   constraint pk_fact_job_skill primary key nonclustered(job_key, skill_id) with (ignore_dup_key = on));

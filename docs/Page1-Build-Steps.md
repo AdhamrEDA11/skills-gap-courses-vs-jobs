@@ -44,7 +44,7 @@ Theme: navy `#0A2A55` rail and bar, blue `#0B57D0` accent, page background `#EFF
 
 | Block | Visual | Build |
 |---|---|---|
-| Rail | Rectangle plus 8 page-navigator buttons | Rectangle 262 px wide, navy. Insert, Buttons, Navigator, Page navigator. Order and labels: MARKET Overview (01), Role families (02); SKILLS Demand & pay (03), Course supply (04), Gap analysis (05); GEOGRAPHY Where the jobs are (08); ACTION & QUALITY Learning paths (06), Trends & health (07). Rename each page to its label. |
+| Rail | Rectangle plus 8 page-navigator buttons | Rectangle 262 px wide, navy. Insert, Buttons, Navigator, Page navigator. Order and labels: MARKET Overview (01), Role families (02); SKILLS Demand & pay (03), Course supply (04), Gap analysis (05); GEOGRAPHY Where the jobs are (08); ACTION & QUALITY Coverage paths (06), Trends & health (07). Rename each page to its label. |
 | Top bar | Rectangle, text boxes, card | Navy bar 94 px high with the wave image. Title text box "Market overview". Status chip: card, Values `[Gates Passed Text]`. Run chip: card, Values `[Run Label]`. |
 | Slicers | 3 dropdown slicers | Role family: field `mart_family_summary[role_family]`. Skill: `dim_skill[skill]` (hide if the job tables are not loaded). Job source: `dim_source[source_name]`, visual filter `dim_source[kind]` is `job`. |
 | KPI 1 Current postings | Card (new) | Fields: `[Total Jobs]`. Subtitle text box "Deduplicated · job side". `[Total Jobs]` reads `mart_family_summary`, so it needs no job table; `[Coverage Jobs]` gives the same count by another route. |

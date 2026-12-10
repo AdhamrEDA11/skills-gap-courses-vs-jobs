@@ -389,7 +389,7 @@
   "dim_course.course_key -> fact_course_skill.course_key": "courses with no matched skill have no row in the bridge (42% of the catalogue)",
   "dim_skill.skill_id -> mart_family_skill_gap.skill_id": "a skill no family posting mentions has no row",
   "dim_skill.skill_id -> mart_country_skill_gap.skill_id": "a skill no posting in the 30 covered countries mentions has no row",
-  "dim_role_family.role_family -> fact_family_path.role_family": "Other / unclassified has no learning path by design",
+  "dim_role_family.role_family -> fact_family_path.role_family": "Other / unclassified has no coverage path by design",
   "dim_course.course_key -> fact_family_path.course_key": "a path holds a few courses per family, not the catalogue",
   "dim_source.source -> mart_source_family.source": "dim_source also lists the 4 course catalogues, which post no jobs",
   "dim_source.source -> mart_source_region.source": "dim_source also lists the 4 course catalogues, which post no jobs",
