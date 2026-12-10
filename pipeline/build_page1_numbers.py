@@ -107,7 +107,17 @@ out = ['# Page 1: every number and the measure behind it', '',
        '| Area | Shown as | Value | Measure |', '|---|---|---:|---|']
 for a, s, v, m in rows:
     out.append(f'| {a} | {s} | {v} | `{m}` |')
-out += ['', FOUND, '',
+# A count that fell because a board left the curated list is not fewer jobs. Say which board, next to the table, so the
+# drop is read as the list getting smaller rather than the employers covered posting less.
+LEVER_NOTE = ("Lever covers one board from 10 Dec 2026. Spotify's Lever board stopped answering with postings (an empty "
+              "list with HTTP 200, while SonarSource's board on the same system answered in the same run), so that "
+              "employer left the curated list. Lever's count is one board's postings; the fall from two boards is the "
+              "list getting smaller, not fewer jobs at the employers still covered.")
+
+out += ['']
+if 'lever' in bys.index:
+    out += [LEVER_NOTE, '']
+out += [FOUND, '', 
         'Three values on the page are parameters, not measures: the minimum group size (10), the skill ranking threshold (30) and the gap signal bands (High above 15, Medium above 8). '
         'The blocked catalog list is text from the source register and has no numbers.', '',
         '## 3. Cross-checks', '', '| Check | Route A | Route B | Result |', '|---|---:|---:|---|']
