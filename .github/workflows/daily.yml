@@ -166,7 +166,7 @@ jobs:
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
           python tests/test_pipeline.py
-          for t in test_history test_readme_run test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot; do python tests/$t.py; done
+          for t in test_history test_readme_run test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor; do python tests/$t.py; done
       - name: Tests (the documents are what the builders draw now)
         # A separate step on purpose: these only mean anything when the documents were rebuilt in this run, and a stale
         # or missing PDF is a documents fault, not a reason to lose the day's data. They still fail the run when the
@@ -255,6 +255,13 @@ jobs:
           name: raw-snapshot-${{ github.run_id }}
           path: data/raw_snapshots
           retention-days: 90
+      - name: A table that lost most of its rows stops the run here
+        # fact_family_path.csv held 19 rows on 10 December against 40, 41 and 42 the three days before it, and every gate
+        # passed: nothing compared a table with its own recent size, so a mart that lost two thirds of its rows looked
+        # exactly like a good day. Blocking under 60% of the table's own median (the same floor the source collectors
+        # use), advisory between 60% and 80%, and nothing judged until three earlier days exist.
+        if: steps.pipeline.outputs.skipped != 'true'
+        run: python pipeline/mart_floor.py
       - name: Commit the day's history first, with retries
         # green pipeline and green tests only: a run that dies after a notebook wrote part of a day must not commit it
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
