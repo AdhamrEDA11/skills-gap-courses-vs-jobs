@@ -202,6 +202,95 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
          pattern=(r'tests/ +(?P<tests_in_workflow>\d+) distinct plain-script tests named by the daily workflow\.'),
          template=('tests/ {tests_in_workflow} distinct plain-script tests named by the daily workflow.'),
          kinds=dict(tests_in_workflow=INT)),
+    # The prose figures. Every one of these is a figure the manifest already computes; none of the sentences had a rule,
+    # so each was written once by hand and then silently went stale, which is what doc_figures caught on 10 December
+    # 2026 when twenty figures in the two hand-written documents were no longer the run's. A rule here means the sentence
+    # is rewritten from the manifest every run instead of being remembered.
+    dict(doc='docs/Dashboard-Page-Spec.md', name='feed family leaders',
+         pattern=(r'1\. Sales and business development holds (?P<sales_share>[\d.]+)% of the unfiltered feed '
+                  r'\((?P<sales_jobs>[\d,]+) postings\) and software development (?P<software_share>[\d.]+)% '
+                  r'\((?P<software_jobs>[\d,]+)\)\.'),
+         template=('1. Sales and business development holds {sales_share}% of the unfiltered feed ({sales_jobs} '
+                   'postings) and software development {software_share}% ({software_jobs}).'),
+         kinds=dict(sales_share=PCT1, sales_jobs=INT, software_share=PCT1, software_jobs=INT)),
+    dict(doc='docs/Dashboard-Page-Spec.md', name='top technical skills',
+         pattern=(r'1\. Python \((?P<python_jobs>[\d,]+) postings, (?P<python_share>[\d.]+)%\), Generative AI '
+                  r'\((?P<genai_jobs>[\d,]+), (?P<genai_share>[\d.]+)%\) and APIs \((?P<apis_jobs>[\d,]+), '
+                  r'(?P<apis_share>[\d.]+)%\) lead the technical skills; SQL is at (?P<sql_share>[\d.]+)% '
+                  r'\((?P<sql_jobs>[\d,]+)\)\.'),
+         template=('1. Python ({python_jobs} postings, {python_share}%), Generative AI ({genai_jobs}, {genai_share}%) '
+                   'and APIs ({apis_jobs}, {apis_share}%) lead the technical skills; SQL is at {sql_share}% '
+                   '({sql_jobs}).'),
+         kinds=dict(python_jobs=INT, python_share=PCT1, genai_jobs=INT, genai_share=PCT1, apis_jobs=INT,
+                    apis_share=PCT1, sql_share=PCT1, sql_jobs=INT)),
+    dict(doc='docs/Dashboard-Page-Spec.md', name='soft skill share of mentions',
+         pattern=r'2\. Soft skills are (?P<soft_mention_pct>[\d.]+)% of all skill mentions, which is why the page hides them by default\.',
+         template=('2. Soft skills are {soft_mention_pct}% of all skill mentions, which is why the page hides them by '
+                   'default.'),
+         kinds=dict(soft_mention_pct=PCT1)),
+    dict(doc='docs/Dashboard-Page-Spec.md', name='aws against sql',
+         pattern=(r'2\. AWS appears in (?P<aws_jobs>[\d,]+) postings \((?P<aws_share>[\d.]+)%\) and '
+                  r'(?P<aws_courses>\d+) course(?P<aws_courses_plural>s?): a gap index of (?P<aws_gap>[\d.]+), '
+                  r'against (?P<sql_gap>[\d.]+) for SQL, which has (?P<sql_courses>\d+) courses\.'),
+         template=('2. AWS appears in {aws_jobs} postings ({aws_share}%) and {aws_courses} '
+                   'course{aws_courses_plural}: a gap index of {aws_gap}, against {sql_gap} for SQL, which has '
+                   '{sql_courses} courses.'),
+         kinds=dict(aws_jobs=INT, aws_share=PCT1, aws_courses=INT, aws_courses_plural=TEXT, aws_gap=PCT1,
+                    sql_gap=PCT1, sql_courses=INT)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='sample size',
+         pattern=(r'which is the tension the rest of the report lives in: (?P<postings>[\d,]+) postings against '
+                  r'(?P<courses>[\d,]+) courses\.'),
+         template=('which is the tension the rest of the report lives in: {postings} postings against {courses} '
+                   'courses.'),
+         kinds=dict(postings=INT, courses=INT)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='sample size row',
+         pattern=r'\| What this page says \| (?P<postings>[\d,]+) postings meet (?P<courses>[\d,]+) courses \|',
+         template='| What this page says | {postings} postings meet {courses} courses |',
+         kinds=dict(postings=INT, courses=INT)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='sample size ratio row',
+         pattern=r'a share of (?P<postings>[\d,]+) is a different claim from a share of (?P<courses>[\d,]+)',
+         template='a share of {postings} is a different claim from a share of {courses}',
+         kinds=dict(postings=INT, courses=INT)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='two families hold the feed',
+         pattern=(r'Two families hold (?P<family_feed_top2_pct>[\d.]+)% of the unfiltered feed: sales and business '
+                  r'development (?P<sales_share>[\d.]+)% and software development (?P<software_share>[\d.]+)%\.'),
+         template=('Two families hold {family_feed_top2_pct}% of the unfiltered feed: sales and business development '
+                   '{sales_share}% and software development {software_share}%.'),
+         kinds=dict(family_feed_top2_pct=PCT1, sales_share=PCT1, software_share=PCT1)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='two families hold the feed row',
+         pattern=r'Two families hold (?P<family_feed_top2_pct>[\d.]+)% of the unfiltered feed \|',
+         template='Two families hold {family_feed_top2_pct}% of the unfiltered feed |',
+         kinds=dict(family_feed_top2_pct=PCT1)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='collaboration and the soft share',
+         pattern=(r'Collaboration is named by (?P<collab_share>[\d.]+)% of postings, and the five most asked skills '
+                  r'are all soft: (?P<soft_mention_pct>[\d.]+)% of every skill mention is a soft skill\.'),
+         template=('Collaboration is named by {collab_share}% of postings, and the five most asked skills are all '
+                   'soft: {soft_mention_pct}% of every skill mention is a soft skill.'),
+         kinds=dict(collab_share=PCT1, soft_mention_pct=PCT1)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='collaboration row',
+         pattern=r'Collaboration is named by (?P<collab_share>[\d.]+)% of postings \|',
+         template='Collaboration is named by {collab_share}% of postings |',
+         kinds=dict(collab_share=PCT1)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='soft share row',
+         pattern=r'\| (?P<soft_mention_pct>[\d.]+)% of all demand \|',
+         template='| {soft_mention_pct}% of all demand |',
+         kinds=dict(soft_mention_pct=PCT1)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='catalogue size and certificates',
+         pattern=(r'The catalogue is (?P<courses>[\d,]+) items, (?P<cert_count>[\d,]+) of them '
+                  r'\((?P<cert_pct>[\d.]+)%\) with a certificate, and it states a length only where the source does\.'),
+         template=('The catalogue is {courses} items, {cert_count} of them ({cert_pct}%) with a certificate, and it '
+                   'states a length only where the source does.'),
+         kinds=dict(courses=INT, cert_count=INT, cert_pct=PCT1)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='catalogue size row',
+         pattern=r'\| (?P<courses>[\d,]+) items, (?P<cert_count>[\d,]+) with a certificate \|',
+         template='| {courses} items, {cert_count} with a certificate |',
+         kinds=dict(courses=INT, cert_count=INT)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='communication gap',
+         pattern=(r'Communication sits at (?P<comm_gap>[\d.]+), because it is named in (?P<comm_share>[\d.]+)% of '
+                  r'postings and has (?P<comm_courses>\d+) courses\.'),
+         template=('Communication sits at {comm_gap}, because it is named in {comm_share}% of postings and has '
+                   '{comm_courses} courses.'),
+         kinds=dict(comm_gap=PCT1, comm_share=PCT1, comm_courses=INT)),
 ]
 
 DAX_DOC = 'docs/Page1-Build-Steps.md'
@@ -221,8 +310,49 @@ DAX = {   # the check query's comment lines: measure label -> the manifest figur
 DAX_LINE = re.compile(r'^(?P<prefix>\s*"(?P<label>[^"]+)",\s+\[[^\]]+\],?\s+-- )(?P<value>.*)$')
 
 
+# Figures the manifest holds inside a table rather than at the top level. A rule names the figure by the key below and
+# reads it from the manifest's own table, so the document and the manifest cannot drift apart by being written twice.
+def _skill(name, field):
+    return lambda m: m['top_skills'][name][field]
+
+
+def _family(name, field):
+    return lambda m: m['family_feed'][name][field]
+
+
+def _plural(count_key):
+    return lambda m: '' if int(DERIVED[count_key](m)) == 1 else 's'
+
+
+DERIVED = {
+    'sales_share': _family('Sales & Business Development', 'feed_share_pct'),
+    'sales_jobs': _family('Sales & Business Development', 'feed_jobs'),
+    'software_share': _family('Software Development', 'feed_share_pct'),
+    'software_jobs': _family('Software Development', 'feed_jobs'),
+    'python_jobs': _skill('Python', 'jobs'),
+    'python_share': _skill('Python', 'demand_share_pct'),
+    'genai_jobs': _skill('Generative AI', 'jobs'),
+    'genai_share': _skill('Generative AI', 'demand_share_pct'),
+    'apis_jobs': _skill('APIs', 'jobs'),
+    'apis_share': _skill('APIs', 'demand_share_pct'),
+    'sql_jobs': _skill('SQL', 'jobs'),
+    'sql_share': _skill('SQL', 'demand_share_pct'),
+    'sql_gap': _skill('SQL', 'gap_index'),
+    'sql_courses': _skill('SQL', 'courses'),
+    'aws_jobs': _skill('AWS', 'jobs'),
+    'aws_share': _skill('AWS', 'demand_share_pct'),
+    'aws_gap': _skill('AWS', 'gap_index'),
+    'aws_courses': _skill('AWS', 'courses'),
+    'collab_share': _skill('Collaboration', 'demand_share_pct'),
+    'comm_share': _skill('Communication', 'demand_share_pct'),
+    'comm_gap': _skill('Communication', 'gap_index'),
+    'comm_courses': _skill('Communication', 'courses'),
+}
+DERIVED['aws_courses_plural'] = _plural('aws_courses')
+
+
 def fmt(manifest, key, kind):
-    value = manifest[key]
+    value = DERIVED[key](manifest) if key in DERIVED else manifest[key]
     if kind == INT:
         return f'{int(value):,}'
     if kind == PCT1:

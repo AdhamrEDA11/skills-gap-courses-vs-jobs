@@ -32,6 +32,12 @@ STALE = {
         'Only 1 postings state usable annual USD pay (9.9% of the sample)',
         'The path does not close the gap: it covers 1 of the 2 required skills, and the other 3 have no course in the '
         'publishable pool at all',
+        '1. Sales and business development holds 1.0% of the unfiltered feed (1 postings) and software development 2.0% '
+        '(2).',
+        '1. Python (1 postings, 1.0%), Generative AI (2, 2.0%) and APIs (3, 3.0%) lead the technical skills; SQL is at '
+        '4.0% (4).',
+        '2. Soft skills are 1.0% of all skill mentions, which is why the page hides them by default.',
+        '2. AWS appears in 1 postings (1.0%) and 2 courses: a gap index of 1.0, against 2.0 for SQL, which has 3 courses.',
     ],
     'docs/Model-Slicers.md': [
         'Per family it equals `mart_family_summary[jobs_all_sources]` in all 1 family rows (2 named plus the '
@@ -41,8 +47,8 @@ STALE = {
         'only `single_jobs` sums to postings (1 of 2). The listed mentions sum to 3, which is not a posting count.',
         "Checked against the 28 relationships (and the Date table's one) in `pipeline/model_rels.py` and the 4 December "
         '2026 exports.',
-        '`mart_source_family_skill` (source x family x skill, 1 rows in the 4 December 2026 export, 2 job sources) is '
-        'kept as history',
+        '`mart_source_family_skill` (source x family x skill, one row per pair per source in the 4 December 2026 '
+        'export, 2 job sources) is kept as history',
         'for every one of the 3 family and skill pairs.',
         '`mart_source_country` (source x country, 4 rows in the 4 December 2026 export, 5 job sources, 6 countries). Its '
         'jobs sum to 7, the same as `mart_country_summary[jobs]`.',
@@ -55,6 +61,20 @@ STALE = {
         '| 1 of 2 gates pass and no blocking gate failed | the three that fail are advisory and named, not hidden |',
         'The model has 1 data tables and 2 relationships, plus the calculated `Date` table and its 3: 4 tables and 5 '
         'relationships in all.',
+        'which is the tension the rest of the report lives in: 1 postings against 2 courses.',
+        '| What this page says | 1 postings meet 2 courses |',
+        'a share of 1 is a different claim from a share of 2',
+        'Two families hold 1.0% of the unfiltered feed: sales and business development 2.0% and software development '
+        '3.0%.',
+        'Two families hold 4.0% of the unfiltered feed |',
+        'Collaboration is named by 1.0% of postings, and the five most asked skills are all soft: 2.0% of every skill '
+        'mention is a soft skill.',
+        'Collaboration is named by 3.0% of postings |',
+        '| 4.0% of all demand |',
+        'The catalogue is 1 items, 2 of them (3.0%) with a certificate, and it states a length only where the source '
+        'does.',
+        '| 3 items, 4 with a certificate |',
+        'Communication sits at 1.0, because it is named in 2.0% of postings and has 3 courses.',
     ],
     'docs/Page1-Build-Steps.md': [
         '    "Total Jobs",            [Total Jobs],            -- 1',
