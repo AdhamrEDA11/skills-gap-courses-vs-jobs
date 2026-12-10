@@ -10,6 +10,10 @@ on:
         description: "Refresh even if today is already loaded (sets FORCE_REFRESH=1)"
         type: boolean
         default: false
+      refresh_only:
+        description: "Verify the refresh without rebuilding the poster"
+        type: boolean
+        default: false
   repository_dispatch:
     types: [daily-refresh]
 permissions:
@@ -383,7 +387,7 @@ jobs:
     # already committed its data and pages, and the poster is drawn from those committed exports. Weekly, or on a
     # manual run. No continue-on-error: a poster that failed used to look like one that was never due.
     needs: refresh
-    if: needs.refresh.result == 'success' && needs.refresh.outputs.skipped != 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || needs.refresh.outputs.monday == '1')
+    if: needs.refresh.result == 'success' && needs.refresh.outputs.skipped != 'true' && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && !inputs.refresh_only) || (github.event_name != 'workflow_dispatch' && needs.refresh.outputs.monday == '1'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
