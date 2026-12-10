@@ -208,7 +208,10 @@ def build(root=ROOT):
         'page1_not_placeable': _int(p1('Map strip', 'NOT PLACEABLE')),
         'page1_salary': _int(p1('Salary coverage', 'postings with annual USD pay')),
         'page1_salary_pct': 0.0,      # filled below, once postings is known
-        'gates': p1('Header', 'Quality gates passed').removesuffix(' (counted by the run, not audited)'),
+        # The tally the site prints, counted from gate_results by gate_tally's one definition. It used to be read
+        # out of docs/Page1-Numbers.md, which made the manifest inherit the document's figures and then compare
+        # documents against them: a stale page passed every check. The document is now checked against this.
+        'gates': f"{_tally['passed']}/{_tally['total']}",
         'gates_passed': _tally['passed'],
         'gates_run': _tally['total'],
         'gates_failed_blocking': _tally['failed_blocking'],

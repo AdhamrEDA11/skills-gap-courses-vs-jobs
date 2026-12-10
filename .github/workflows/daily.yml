@@ -165,6 +165,11 @@ jobs:
           build python pipeline/render_model_mock.py
           build python pipeline/build_pipeline_canvas.py
           build python pipeline/build_drawio.py
+          # Last, and only when every builder above succeeded: the stamp says which run docs/ and the PDFs are
+          # from. A step that failed leaves the previous stamp, the check at the end of the run compares it with
+          # the run log and fails the run, and the site prints it, so a stale document set cannot sit silently
+          # beside a current page.
+          python pipeline/doc_stamp.py --write
       - name: Model definition (.bim) built from the contract, parsed and counted by pbi-tools
         # It reads this run's exports (through measures_lib's headline figures), so a day the pipeline skipped has
         # nothing to build it from: without this the step ran anyway and turned a no-op run red.
@@ -187,7 +192,7 @@ jobs:
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
           python tests/test_pipeline.py
-          for t in test_history test_readme_run test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases; do python tests/$t.py; done
+          for t in test_doc_stamp test_history test_readme_run test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases; do python tests/$t.py; done
       - name: Tests (the documents are what the builders draw now)
         # A separate step on purpose: these only mean anything when the documents were rebuilt in this run, and a stale
         # or missing PDF is a documents fault, not a reason to lose the day's data. They still fail the run when the
@@ -382,6 +387,15 @@ jobs:
           if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
           if [ "$pushed" != 1 ]; then echo "::error::the site commit could not be pushed after 3 attempts"; exit 1; fi
           if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
+      - name: The documents must be this run's (fatal, and it cannot be skipped)
+        # After both commits, whatever the documents step did, so a documents fault is red in the run while the
+        # day's data and site are already committed. On 10 December the only document checks lived inside the
+        # documents-tests step, which a documents failure skips, so a green run hid a documents set a run behind.
+        if: always() && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+        run: |
+          python pipeline/doc_stamp.py --check
+          python pipeline/doc_numbers.py
+          python pipeline/doc_figures.py
   poster:
     # Its own job so a poster that will not render is red in the run without holding back the site deploy: the refresh
     # already committed its data and pages, and the poster is drawn from those committed exports. Weekly, or on a
