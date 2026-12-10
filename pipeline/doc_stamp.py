@@ -30,7 +30,8 @@ def current(root=ROOT):
         raise SystemExit(f'doc_stamp: {path} has no rows, so the run the documents belong to cannot be named')
     run = max(r['run_date'] for r in rows)
     stamp = max(r['run_ts'] for r in rows if r['run_date'] == run)
-    return dict(run_date=run, run_ts=stamp, run_id=os.environ.get('GITHUB_RUN_ID', ''))
+    return dict(run_date=run, run_ts=stamp, run_id=os.environ.get('GITHUB_RUN_ID', ''),
+                sha=os.environ.get('GITHUB_SHA', ''))
 
 
 def read(root=ROOT):

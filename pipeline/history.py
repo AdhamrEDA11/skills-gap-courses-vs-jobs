@@ -30,7 +30,7 @@ HARD_CEILING = 10.0  # the volume that still blocks. Over the 33 day-over-median
                      # source's own median is not more coverage: it is a feed that stopped filtering or a parser that
                      # started matching everything, and that must not publish.
 FRESH_MAX_DAYS = 45   # the median age, in days, of a board's postings above which it is flagged (advisory)
-LIVE_MAX_DAYS = 30    # a board whose newest posting is older than this has stopped producing: dropped from the run
+LIVE_MAX_DAYS = 30    # a board with nothing newly published in this many days is left out of the run and named on the page
 BOARD_VOLUME = ROOT / 'data' / 'history' / 'board_volume.csv'   # per-board rows, one block per run date
 FRESH_MISSING = 0.20  # the share of a source's postings with no posted_at above which the date field itself is broken
 
@@ -207,10 +207,12 @@ def listing_age_rows(pairs, run):
 
 
 def drop_boards(dates_by_board, run, live_days=LIVE_MAX_DAYS):
-    """The boards that have stopped producing, from {board: [posted dates]} to a list of dicts.
+    """The boards with nothing newly published lately, from {board: [posted dates]} to a list of dicts.
 
-    Liveness is the one blocking property and it does not stop the run: the board is dropped from this run's sources and
-    named on the site with the date of its newest posting. A pipeline that goes dark because one board died is worse than
+    The date compared is the first publication the board lists, which is what `posted_at` carries, so this says "no new
+    role since then", not "the board is dead": on 10 December three boards were dropped whose APIs still answered and
+    still listed roles, and a reader was told they had "stopped producing", which was false. Liveness does not stop the
+    run: the board is left out of this run's sources and named on the site with the date of its newest first publication. A pipeline that goes dark because one board died is worse than
     one that publishes and says which board is missing, and a source that silently disappears is the same lie as one that
     silently appears healthy."""
     today=datetime.date.fromisoformat(run)
