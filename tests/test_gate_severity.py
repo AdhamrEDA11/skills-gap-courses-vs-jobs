@@ -12,6 +12,7 @@ blocking rather than to advisory.
 """
 import csv
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -29,28 +30,34 @@ def gate_src():
     return '\n'.join(''.join(c['source']) for c in nb['cells'])
 
 
+def holds(s, code):
+    """True when the notebook still carries this code, whatever the spacing around it: a reformat is not a regression,
+    a change of what the cell does is. Both sides lose their whitespace, so line breaks inside a call do not matter."""
+    return re.sub(r'\s+', '', code) in re.sub(r'\s+', '', s)
+
+
 def test_the_assert_reads_blocking_rows_only():
     s = gate_src()
-    assert "res[(res.passed==0)&(res.severity=='blocking')]" in s, 'the failing cell does not filter on severity'
-    assert 'failed=res[res.passed==0]' not in s, 'a cell still fails on every failed row'
-    assert "severity='advisory'" in s, 'nothing is written as advisory'
+    assert holds(s, "res[(res.passed==0)&(res.severity=='blocking')]"), 'the failing cell does not filter on severity'
+    assert not holds(s, 'failed=res[res.passed==0]'), 'a cell still fails on every failed row'
+    assert holds(s, "severity='advisory'"), 'nothing is written as advisory'
 
 
 def test_the_advisory_and_blocking_gates_are_the_ones_we_mean():
     s = gate_src()
     for advisory in ("'G16 clean rows are no more than twice the source median of its last 7 runs',src,src not in _band,det,severity='advisory'",
                      "'G17 median posting age is within 45 days',src,age_ok,f['why'],severity='advisory'"):
-        assert advisory in s, advisory[:60]
+        assert holds(s, advisory), advisory[:60]
     for blocking in ("'G18 clean rows are no more than 10x the source median of its last 7 runs',src,src not in _hard,det",
                      "'G19 posted_at is present and parses on at least 80% of a source postings',src,"):
-        assert blocking in s, blocking[:60]
-    assert "history.band_flags(_rows,RUN,ratio=history.HARD_CEILING)" in s, 'the hard ceiling is not read from history.py'
+        assert holds(s, blocking), blocking[:60]
+    assert holds(s, "history.band_flags(_rows,RUN,ratio=history.HARD_CEILING)"), 'the hard ceiling is not read from history.py'
 
 
 def test_the_gate_helper_writes_severity_and_defaults_to_blocking():
     s = gate_src()
-    assert "def gate(g,scope,ok,det='',severity='blocking')" in s, 'gate() has no severity argument'
-    assert 'detail,source,severity) values(' in s, 'gate() does not write the severity column'
+    assert holds(s, "def gate(g,scope,ok,det='',severity='blocking')"), 'gate() has no severity argument'
+    assert holds(s, 'detail,source,severity) values('), 'gate() does not write the severity column'
 
 
 def test_the_hard_ceiling_is_well_above_anything_the_history_shows():
