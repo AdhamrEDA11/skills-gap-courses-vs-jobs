@@ -278,7 +278,7 @@ How big are the two sides of the comparison, and what are the limits of the samp
 
 ### What the page says
 
-- The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in: 23,615 postings against 8,026 courses.
+- The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in: 23,774 postings against 8,028 courses.
 - The two sides are not collected the same way: postings come from eight boards with their own geographies, courses come from eight catalogues with their own subjects.
 - The limits are on the page, not in a footnote: a reader who quotes a number can see what it does and does not cover.
 
@@ -308,8 +308,8 @@ How big are the two sides of the comparison, and what are the limits of the samp
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | 23,615 postings meet 8,026 courses | two samples of different worlds, and the catalogue is the smaller one |
-| What you do with it | Read every later page as a ratio, not a count | a share of 23,615 is a different claim from a share of 8,026 |
+| What this page says | 23,774 postings meet 8,028 courses | two samples of different worlds, and the catalogue is the smaller one |
+| What you do with it | Read every later page as a ratio, not a count | a share of 23,774 is a different claim from a share of 8,028 |
 | What it is worth | 563 items (7.0%) carry a certificate | so a recommendation from this report costs a learner time, not money |
 
 ### Filters
@@ -384,7 +384,7 @@ What do postings actually ask for, how much of it is taught, and where can pay b
 
 - Collaboration is named by 64.4% of postings, and the five most asked skills are all soft: 22.3% of every skill mention is a soft skill.
 - The catalogue is built for the technical half: Recruiting is the most asked hard skill at 19.2% and has 3 courses behind it.
-- Pay is visible on 8.2% of postings, in the posting's own currency, so the pay panels describe a sample of a sample and say so.
+- Pay is visible on 8.8% of postings, in the posting's own currency, so the pay panels describe a sample of a sample and say so.
 
 ### KPI row, six cards
 
@@ -434,7 +434,7 @@ What do the free catalogues actually teach, how long is it, and what do they lea
 
 ### What the page says
 
-- The catalogue is 8,026 items, 563 of them (7.0%) with a certificate, and it states a length only where the source does.
+- The catalogue is 8,028 items, 563 of them (7.0%) with a certificate, and it states a length only where the source does.
 - The length panel counts the items that state a length apart from those that state none, so no reader adds a share to a total it does not belong to.
 - The catalogue is deep in cloud, analysis and support, and absent where sales and HR demand sits: Recruiting is asked for in 4,645 postings and has no course.
 
@@ -464,7 +464,7 @@ What do the free catalogues actually teach, how long is it, and what do they lea
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | 8,026 items, 563 with a certificate | mostly short, and a length only where the source states one |
+| What this page says | 8,028 items, 563 with a certificate | mostly short, and a length only where the source states one |
 | What you do with it | Build a path from modules, not from courses | the free catalogue is a library of parts, not of programmes |
 | What it is worth | a length only where the source states one | any "hours to learn" figure would be invented for the rest |
 
@@ -487,8 +487,8 @@ Where does demand outrun supply, and how big is the gap when it is measured rath
 ### What the page says
 
 - 34 skills are asked for 30+ times and taught by nothing collected; the largest is Recruiting at 4,645 postings.
-- The sharpest measured gap is a soft skill: Communication sits at 61.3, because it is named in 31.3% of postings and has 41 courses.
-- 34.3% of the 2,343 family-skill pairs are thin, so the catalogue is broad and shallow exactly where the demand is deep.
+- The sharpest measured gap is a soft skill: Communication sits at 62.0, because it is named in 31.7% of postings and has 41 courses.
+- 793 of the 2,331 family-skill pairs are thin, so the catalogue is broad and shallow exactly where the demand is deep.
 
 ### KPI row, six cards
 
@@ -518,7 +518,7 @@ Where does demand outrun supply, and how big is the gap when it is measured rath
 |---|---|---|
 | What this page says | 34 skills are asked for and taught by nothing | and the sharpest gap is a soft skill, not a technical one |
 | What you do with it | Start with the uncovered list, not with the ranking | a zero-course skill cannot be fixed by a better path |
-| What it is worth | 34.3% of family-skill pairs are thin | the catalogue is broad and shallow exactly where the demand is deep |
+| What it is worth | 793 of the 2,331 family-skill pairs are thin | the catalogue is broad and shallow exactly where the demand is deep |
 
 ### Filters
 
@@ -595,7 +595,7 @@ Can the numbers be believed, and how do they move? A reader who quotes any figur
 ### What the page says
 
 - 148 of 157 quality gates pass and no blocking gate fails; the four advisory failures are named (G16 on Jobicy, G17 on Ashby, Greenhouse and Lever).
-- 72.2% of raw rows survive cleaning, and each source's survival rate is on the page, so a source that returns fewer rows is named rather than smoothed away.
+- Each source's survival rate through cleaning is on the page, so a source that returns fewer rows is named rather than smoothed away.
 - The history holds 8 stored days, 4 of them full quality; the demand trend is drawn from the full runs only, because a run with fewer sources moves every share.
 
 ### KPI row, six cards
@@ -629,7 +629,7 @@ Can the numbers be believed, and how do they move? A reader who quotes any figur
 The 148 is the count this run recorded. A gate the run did not check is counted as not applied, never as a pass, and no seat outside the run has audited the list yet.
 
 | What you do with it | Quote the gate result with the day | a page without a date is a claim, not a measurement |
-| What it is worth | 72.2% of raw rows survive cleaning | the rest are duplicates, empty rows and expired postings |
+| What it is worth | the rows that survive cleaning are counted per source | the rest are duplicates, empty rows and expired postings |
 
 ### Filters
 

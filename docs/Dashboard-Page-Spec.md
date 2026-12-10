@@ -24,7 +24,7 @@
 
 1. The sample is 23,615 current postings against 8,026 courses; 174 of the 181 tracked skills have 30 or more postings.
 2. 563 items carry a certificate of completion (7.0% of the catalogue); the rest state none or do not say.
-3. The postings are not one market: Arbeitnow's 4,440 postings are all in Europe, while Greenhouse splits 1,940 Europe against 5,344 North America and 2,246 other or mixed.
+3. The postings are not one market: Arbeitnow's 4,317 postings are all in Europe, while Greenhouse's 5,340 North American postings are its largest block and 2,234 of its postings are other or mixed.
 
 ## Page 2: Roles
 
@@ -41,9 +41,9 @@
 
 **Insights**
 
-1. Sales and business development holds 19.6% of the unfiltered feed (3,819 postings) and software development 17.4% (3,393).
+1. Sales and business development holds 19.8% of the unfiltered feed (3,835 postings) and software development 17.3% (3,349).
 2. Hardware, research and engineering is 11.4% of the feed (2,212) but only 41 postings on Himalayas: the two pictures disagree.
-3. 11.6% of the feed (2,253 postings) fits no family, so the unclassified group is shown, not hidden.
+3. 11.3% of the feed (2,185 postings) fits no family, so the unclassified group is shown, not hidden.
 
 ## Page 3: Skills & Pay
 
@@ -63,8 +63,8 @@
 
 **Insights**
 
-1. Python (4,129 postings, 17.5%), Generative AI (4,507, 19.1%) and APIs (4,207, 17.8%) lead the technical skills; SQL is at 14.9% (3,511).
-2. Soft skills are 22.3% of all skill mentions (51,389 of 230,277), which is why the page hides them by default.
+1. Python (4,159 postings, 17.5%), Generative AI (4,530, 19.1%) and APIs (4,177, 17.6%) lead the technical skills; SQL is at 14.9% (3,536).
+2. Soft skills are 22.3% of all skill mentions, which is why the page hides them by default.
 3. Only 1,941 postings state usable annual USD pay (8.2% of the sample), so pay is a sample of a sample.
 
 ## Page 4: Courses
@@ -108,8 +108,8 @@
 **Insights**
 
 1. 34 skills with 30 or more postings have no course in the catalogue; the largest is Recruiting with 4,645 postings (19.7%).
-2. AWS appears in 3,062 postings (13.0%) and 1 course: a gap index of 25.9, against 5.6 for SQL, which has 212 courses.
-3. 804 of 2,343 family and skill pairs (34.3%) are thinly covered; Data & AI has the most, 67.
+2. AWS appears in 3,083 postings (13.0%) and 1 course: a gap index of 25.9, against 5.6 for SQL, which has 212 courses.
+3. 793 of the 2,331 family and skill pairs are thinly covered; Data & AI has the most, 68.
 
 ## Page 6: Coverage paths per role family
 
