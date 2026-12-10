@@ -128,6 +128,28 @@ def test_the_committed_reasons_file_explains_every_day_it_names():
         assert len(r['run_date']) == 10 and len(r['reason']) > 40, r
 
 
+def test_a_recorded_coverage_change_restarts_the_floor_series():
+    """A board that stops publishing halves its source. The source is healthy, so the floor must not flag it for a week:
+    the change is written down, and the series it is judged against starts again from that day."""
+    d = Path(tempfile.mkdtemp()); p = d / 'run_daily.csv'
+    with open(p, 'w', newline='') as f:
+        w = csv.writer(f); w.writerow(h.RUN_COLS)
+        for day, clean in (('2026-12-07', 220), ('2026-12-08', 213), ('2026-12-09', 213)):
+            w.writerow([day, 'lever', 'job', 'ok', 2, clean, clean, 0])
+    today = [('lever', 'job', 'ok', 2, 111, 110)]
+    assert h.floor_flags(today, '2026-12-10', p, changes={}) == ['lever']   # nothing recorded: 110 is under 60% of 213
+    why = d / 'reasons.csv'
+    why.write_text('run_date,source,reason\n2026-12-10,lever,the second board stopped answering with postings at all\n',
+                   encoding='utf-8')
+    ch = h.coverage_changes(why)
+    assert ch == {'lever': '2026-12-10'}, ch
+    assert h.previous_clean('2026-12-10', p, changes=ch) == {}   # the series restarts at the recorded change
+    assert h.floor_flags(today, '2026-12-10', p, changes=ch) == []
+    assert h.band_flags([('lever', 'job', 'ok', 2, 4000, 4000)], '2026-12-10', p, changes=ch) == []
+    # a row with no source is a whole-run change and restarts nobody's series
+    why.write_text('run_date,source,reason\n2026-12-10,,a collector started reading a whole board this day\n', encoding='utf-8')
+    assert h.coverage_changes(why) == {} and h.floor_flags(today, '2026-12-10', p, changes={}) == ['lever']
+
 if __name__ == '__main__':
     n = 0
     for k, v in sorted(globals().items()):

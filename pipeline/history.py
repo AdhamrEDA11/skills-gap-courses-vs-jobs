@@ -83,23 +83,44 @@ def append_skill_day(run, new, quality, ok, total, path=HISTORY, ids=None):
     return len({r['run_date'] for r in old}), len(add)
 
 
-def previous_clean(run, path=RUN_HISTORY, days=FLOOR_DAYS):
+def coverage_changes(path=REASONS):
+    """{source: the run_date on which its coverage last changed}, from the same hand-written file that explains the job
+    denominator. A row with no `source` is a whole-run change and restarts nobody's series."""
+    out = {}
+    if not Path(path).exists():
+        return out
+    with open(path, newline='', encoding='utf-8') as f:
+        for r in csv.DictReader(f):
+            src, day = (r.get('source') or '').strip(), (r.get('run_date') or '').strip()
+            if src and day:
+                out[src] = max(out.get(src, ''), day)
+    return out
+
+
+def previous_clean(run, path=RUN_HISTORY, days=FLOOR_DAYS, changes=None):
     """{source: [records_clean of its last `days` runs before `run` that returned rows]} - the series the floor compares against.
-    Runs that returned nothing are left out so one bad day cannot drag the median down with it."""
+    Runs that returned nothing are left out so one bad day cannot drag the median down with it. A source whose coverage
+    changed on a recorded date is compared only against runs after that date: its volume moved because what it covers
+    moved, and the old median would either flag a healthy source or hide a real break. With fewer than FLOOR_MIN_DAYS
+    runs since the change the floor judges nothing, which is what it already does for a new source."""
+    changes = coverage_changes() if changes is None else changes
     prev = {}
     if Path(path).exists():
         with open(path, newline='', encoding='utf-8') as f:
             for r in csv.DictReader(f):
+                src = r['source']
+                if src in changes and r['run_date'] <= changes[src]:
+                    continue
                 if r['run_date'] < run and int(r['records_clean'] or 0) > 0:
-                    prev.setdefault(r['source'], {})[r['run_date']] = int(r['records_clean'])
+                    prev.setdefault(src, {})[r['run_date']] = int(r['records_clean'])
     return {s: [v[d] for d in sorted(v)[-days:]] for s, v in prev.items()}
 
 
-def floor_flags(rows, run, path=RUN_HISTORY, ratio=FLOOR, days=FLOOR_DAYS, min_days=FLOOR_MIN_DAYS):
+def floor_flags(rows, run, path=RUN_HISTORY, ratio=FLOOR, days=FLOOR_DAYS, min_days=FLOOR_MIN_DAYS, changes=None):
     """Sources whose records_clean today is under `ratio` of the median of their last `days` earlier runs that had rows.
     rows: (source, kind, status, requests, records_raw, records_clean). Needs `min_days` earlier days, else nothing is flagged."""
     import statistics
-    prev = previous_clean(run, path, days)
+    prev = previous_clean(run, path, days, changes)
     out = []
     for r in rows:
         hist = prev.get(r[0], [])
@@ -108,12 +129,12 @@ def floor_flags(rows, run, path=RUN_HISTORY, ratio=FLOOR, days=FLOOR_DAYS, min_d
     return out
 
 
-def band_flags(rows, run, path=RUN_HISTORY, ratio=CEILING, days=FLOOR_DAYS, min_days=FLOOR_MIN_DAYS):
+def band_flags(rows, run, path=RUN_HISTORY, ratio=CEILING, days=FLOOR_DAYS, min_days=FLOOR_MIN_DAYS, changes=None):
     """Sources whose records_clean today is more than `ratio` times the median of their last `days` earlier runs that had rows.
     The other direction from floor_flags: nothing used to catch a source that started returning several times its own normal
     volume. rows: (source, kind, status, requests, records_raw, records_clean). Needs `min_days` earlier days."""
     import statistics
-    prev = previous_clean(run, path, days)
+    prev = previous_clean(run, path, days, changes)
     out = []
     for r in rows:
         hist = prev.get(r[0], [])
