@@ -195,10 +195,9 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
                    'skills, and the other {path_uncovered_total} have no course in the publishable pool at all'),
          kinds=dict(path_covered_total=INT, path_required_total=INT, path_uncovered_total=INT)),
     dict(doc='README.md', name='test count',
-         pattern=(r'tests/ +(?P<tests>\d+) plain-script tests; the daily workflow runs all (?P<tests_in_workflow>\d+) '
-                  r'of them'),
-         template=('tests/ {tests} plain-script tests; the daily workflow runs all {tests_in_workflow} of them'),
-         kinds=dict(tests=INT, tests_in_workflow=INT)),
+         pattern=(r'tests/ +(?P<tests_in_workflow>\d+) distinct plain-script tests named by the daily workflow\.'),
+         template=('tests/ {tests_in_workflow} distinct plain-script tests named by the daily workflow.'),
+         kinds=dict(tests_in_workflow=INT)),
 ]
 
 DAX_DOC = 'docs/Page1-Build-Steps.md'

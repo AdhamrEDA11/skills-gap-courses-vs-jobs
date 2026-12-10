@@ -15,6 +15,7 @@ files that disagree is worse than no manifest, because every document would then
 import csv
 import datetime
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -207,7 +208,7 @@ def build(root=ROOT):
         'page1_not_placeable': _int(p1('Map strip', 'NOT PLACEABLE')),
         'page1_salary': _int(p1('Salary coverage', 'postings with annual USD pay')),
         'page1_salary_pct': 0.0,      # filled below, once postings is known
-        'gates': p1('Header', 'Quality gates passed'),
+        'gates': p1('Header', 'Quality gates passed').removesuffix(' (counted by the run, not audited)'),
         'gates_passed': _tally['passed'],
         'gates_run': _tally['total'],
         'gates_failed_blocking': _tally['failed_blocking'],
@@ -346,7 +347,7 @@ def build(root=ROOT):
     m.update({
         # The coverage path: what the page 6 note and the build guide state. Required is the same top-12 target the
         # builder uses; covered is what the built path reaches; the rest have no course in the publishable pool at all.
-        'path_required_total': sum(len(v[:12]) for v in _path_required(hist, run).values()),
+        'path_required_total': sum(min(12, len(v)) for v in _path_required(hist, run).values()),
         'path_covered_total': _path_covered(hist, run),
         'path_uncovered_total': sum(len(v[:12]) for v in _path_required(hist, run).values()) - _path_covered(hist, run),
         'pages': _pages(root),
@@ -380,7 +381,8 @@ def cross(m, page1):
          _int(page1[('Insight', 'postings with unrecognised location text')]))
     same('ranked skills', m['skills_30plus'], m['page1_ranked'])
     same('several countries + not placeable', m['page1_several'] + m['page1_not_placeable'], m['unplaced'])
-    same('quality gates', f"{m['gates_passed']}/{m['gates_run']}", m['gates'])
+    gate_pair=re.fullmatch(r"(\d+)/(\d+)(?: \(counted by the run, not audited\))?",m["gates"])
+    same("quality gates", (m["gates_passed"],m["gates_run"]), tuple(map(int,gate_pair.groups())) if gate_pair else m["gates"])
     if m['gates_failed_blocking']:
         raise SystemExit(f"run_manifest: {m['gates_failed_blocking']} blocking gate(s) failed in run {m['run_date']}, "
                          'so nothing should have been published from it')

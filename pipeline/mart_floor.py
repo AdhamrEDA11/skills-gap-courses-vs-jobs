@@ -17,6 +17,7 @@ Tables are the committed history files that carry a run_date column. A table who
 not judged, which is how a new table starts.
 """
 import argparse
+import collections
 import csv
 import json
 import statistics
@@ -165,6 +166,14 @@ def structure(root=ROOT, run=None):
         out.append((name, False, f'could not replay the rules from the committed inputs: {why_not}'))
     else:
         bad = []
+        # the table carries skill NAMES (the page shows them) while the replay keys on skill_id: the two can only be
+        # compared while a family's target names are unique, so that is checked here rather than assumed
+        dupes = {fam: sorted(n for n, c in collections.Counter(e['names'].get(s, s) for s in e['want']).items() if c > 1)
+                 for fam, e in exp.items()}
+        dupes = {fam: names for fam, names in dupes.items() if names}
+        if dupes:
+            bad.append('target skill names are not unique within a family, so a name-keyed table cannot be compared to '
+                       f'a skill_id replay: {dupes}')
         tot_cov = tot_req = tot_steps = 0
         for fam in sorted(have & set(exp)):
             e = exp[fam]
@@ -180,21 +189,21 @@ def structure(root=ROOT, run=None):
                 if not gain:
                     bad.append(f'{fam} step {r["step"]}: {k} adds no uncovered required skill')
                 if e['names'] and listed != {e['names'].get(x, x) for x in gain}:
-                    bad.append(f'{fam} step {r["step"]}: new_skills does not match what {k} adds')
+                    bad.append(f'{fam} step {r["step"]}: new_skills {sorted(listed)!r} != {sorted(e["names"].get(x, x) for x in gain)!r} for {k}')
                 cov |= gain
                 if int(float(r['covered_after'] or -1)) != len(cov):
                     bad.append(f'{fam} step {r["step"]}: covered_after {r["covered_after"]} but the rows so far cover {len(cov)}')
                 if int(float(r['required'] or -1)) != len(e['want']):
                     bad.append(f'{fam} step {r["step"]}: required {r["required"]} but the family has {len(e["want"])}')
-            if len(cov) != e['covered']:
-                bad.append(f'{fam}: rows cover {len(cov)} required skills, the rules reach {e["covered"]}')
+            if cov != e['got']:
+                bad.append(f'{fam}: covered skill IDs missing {sorted(e["got"]-cov)}, extra {sorted(cov-e["got"])}')
             if len(frows) < e['steps']:
                 bad.append(f'{fam}: {len(frows)} steps, fewer than the {e["steps"]} the rules produce')
             tot_cov, tot_req, tot_steps = tot_cov + len(cov), tot_req + len(e['want']), tot_steps + len(frows)
         out.append((name, not bad,
                     f'{len(have)} families, {tot_steps} rows cover {tot_cov} of {tot_req} required skills; the rules give '
                     f'{sum(e["covered"] for e in exp.values())} covered in {sum(e["steps"] for e in exp.values())} steps'
-                    + (f'; {len(bad)} faults: {bad[:4]}' if bad else '')))
+                    + (f'; {len(bad)} faults:\n' + '\n'.join(f'  {fault}' for fault in bad) if bad else '')))
     return out
 
 def _expected(root, run, hist, pub):
@@ -209,7 +218,8 @@ def _expected(root, run, hist, pub):
         out = {}
         for fam in fam_list:
             r = PR.build(fam, want[fam], skills, hours, pool, 1, 'greedy+prune')
-            out[fam] = dict(covered=r['covered'], steps=r['steps'], want=want[fam], skills=skills, pool=pool, names=names)
+            got=set().union(*(skills[k] & want[fam] for k in r['path']))
+            out[fam] = dict(covered=r['covered'], got=got, steps=r['steps'], want=want[fam], skills=skills, pool=pool, names=names)
         return out, None
     except (OSError, KeyError, ValueError) as e:
         return None, repr(e)

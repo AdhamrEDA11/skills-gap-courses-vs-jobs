@@ -76,7 +76,7 @@ STALE = {
         "checked against the 3 relationships and the last run's exports",
     ],
     'README.md': [
-        'tests/ 1 plain-script tests; the daily workflow runs all 2 of them',
+        'tests/ 2 distinct plain-script tests named by the daily workflow.',
     ],
 }
 
@@ -159,5 +159,28 @@ except SystemExit as exc:
 else:
     raise AssertionError('a manifest built from two files that disagree must stop the run')
 
+# the gate tally: the approved reader caveat is accepted, a different count pair and a malformed tally are not
+def with_gates(root3, line):
+    page = root3 / 'docs' / 'Page1-Numbers.md'
+    text = page.read_text(encoding='utf-8')
+    m = re.search(r'(\| Header \| Quality gates passed \| )([^|]+)( \|)', text)
+    assert m, 'Page1-Numbers.md has no quality-gates row'
+    page.write_text(text[:m.start(2)] + line + text[m.end(2):], encoding='utf-8')
+    try:
+        RM.build(root3)
+    except SystemExit as exc:
+        return str(exc)
+    return None
+
+root3 = fixture(tempfile.mkdtemp())
+_g = RM.build(root3)
+pair = f"{_g['gates_passed']}/{_g['gates_run']}"
+assert with_gates(root3, pair) is None, 'a bare count pair that matches the run must be accepted'
+assert with_gates(root3, f'{pair} (counted by the run, not audited)') is None, 'the approved caveat must be accepted'
+assert 'quality gates' in (with_gates(root3, f"{_g['gates_passed'] + 1}/{_g['gates_run']}") or ''), \
+    'a count pair that disagrees with the run must stop it'
+assert 'quality gates' in (with_gates(root3, f'{pair} (audited)') or ''), \
+    'an unrecognised suffix must not be read as a tally of the run'
+
 print(f'ok: {EXPECTED} stale figures are reported, --write makes them current, a missing sentence fails, '
-      'and a manifest whose two sources disagree stops the run')
+      'a manifest whose two sources disagree stops the run, and the gate tally accepts the approved caveat and nothing else')

@@ -7,9 +7,12 @@ asked for are recorded there as variants rather than only in commits.
 
 Three builds, all on the same run's committed files:
 
-  current            greedy pick, a step must bring two uncovered target skills (what the notebook does today)
-  relaxed stop       greedy pick, a step must bring one uncovered target skill
-  relaxed + search   the exact search under the relaxed stop rule: maximum coverage, then fewest steps
+  current            greedy pick, a step must bring two uncovered target skills (the baseline that built the table up
+                     to 10 December 2026; the notebook no longer applies it)
+  relaxed stop       greedy pick, a step must bring one uncovered target skill, then the leave-one-out post-pass
+                     (what notebooks/05_marts.ipynb applies today, and the only build the gate compares against)
+  relaxed + search   the exact search under the relaxed stop rule: maximum coverage, then fewest steps (a yardstick
+                     for step count, never an expectation: the shipped builder does not minimise steps)
 
   python pipeline/path_replay.py            the comparison table
   python pipeline/path_replay.py --json     the same numbers
@@ -19,6 +22,7 @@ import csv
 import json
 import sys
 from collections import defaultdict
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,28 +51,37 @@ def run_date():
     return max(days)
 
 
+def ranked_targets(targets, limit=TOP_REQUIRED):
+    # SQL uses BIN2 on skill names, so both sides use ordinal order, not a locale-specific collation or numeric ID.
+    return {sid for _, _, sid in sorted(targets, key=lambda t: (-t[0], t[1]))[:limit]}
+
+
 def snapshot(run):
     """Everything the builder reads, from one run: families, targets, course skills, hours, and the publish switch."""
-    fams = [r['role_family'] for r in rows(HIST / 'mart_family_summary.csv')
-            if r['run_date'] == run and int(float(r['jobs_all_sources'] or 0)) >= MIN_JOBS
-            and r['role_family'] != 'Other / unclassified']
+    # ordinal order, the same sequence the notebook's "order by role_family" produces for these ASCII names: it only
+    # fixes the order families are reported in, and nothing downstream reads a position
+    fams = sorted({r['role_family'] for r in rows(HIST / 'mart_family_summary.csv')
+                   if r['run_date'] == run and int(float(r['jobs_all_sources'] or 0)) >= MIN_JOBS
+                   and r['role_family'] != 'Other / unclassified'})
+    dim = {r["skill_id"]: r for r in rows(PUB / "dim_skill.csv")}
     targets = defaultdict(list)
     for r in rows(HIST / 'mart_family_skill_gap.csv'):
         if r['run_date'] != run or str(r['is_soft_skill']) not in ('0', '0.0'):
             continue
-        if float(r['demand_share'] or 0) < MIN_DEMAND_SHARE or int(float(r['jobs'] or 0)) < MIN_SKILL_JOBS:
+        demand = Decimal(r['demand_share'] or '0')
+        if demand < Decimal(str(MIN_DEMAND_SHARE)) or int(float(r['jobs'] or 0)) < MIN_SKILL_JOBS:
             continue
-        targets[r['role_family']].append((float(r['demand_share']), r['skill_id']))
+        sid = r['skill_id']
+        targets[r['role_family']].append((demand, r.get('skill') or dim[sid]['skill'], sid))
     want = {}
     for fam in fams:
-        ranked = sorted(targets[fam], key=lambda x: (-x[0], x[1]))[:TOP_REQUIRED]
-        want[fam] = {sid for _, sid in ranked}
-    soft = {r['skill_id'] for r in rows(PUB / 'dim_skill.csv') if str(r['is_soft_skill']) in ('1', '1.0')}
+        want[fam] = ranked_targets(targets[fam])
+    soft = {r['skill_id'] for r in dim.values() if str(r['is_soft_skill']) in ('1', '1.0')}
     skills = defaultdict(set)
     for r in rows(HIST / 'fact_course_skill.csv'):
         if r['run_date'] == run and r['skill_id'] not in soft:
             skills[r['course_key']].add(r['skill_id'])
-    hours = {r['course_key']: float(r['duration_hours']) if r['duration_hours'] else NO_HOURS
+    hours = {r['course_key']: (float(r['duration_hours']) or NO_HOURS) if r['duration_hours'] else NO_HOURS
              for r in rows(PUB / 'stg_course.csv')}
     provider = {r['course_key']: r['source'] for r in rows(PUB / 'stg_course.csv')}
     for key in skills:

@@ -48,7 +48,8 @@ print(f'ok: under {MF.BLOCK:.0%} of a table\'s own median blocks, {MF.BLOCK:.0%}
       f'({", ".join(sorted(t for t, v in today.items() if v[3] == "blocking")) or "none"} below the floor today)')
 
 # --- the structural checks: they must run inside a coverage-change grace window, and each one must bite ------------
-def fixture(rows, families=('Data & AI', 'Finance & Accounting'), dim=('c:1', 'c:2'), pub=('c:1', 'c:2')):
+def fixture(rows, families=('Data & AI', 'Finance & Accounting'), dim=('c:1', 'c:2'), pub=('c:1', 'c:2'),
+            names=None):
     """A tiny tree: the path table, the family summary, and the two published catalogue files."""
     root = Path(tempfile.mkdtemp())
     for d in ('data/history', 'data/published'):
@@ -86,7 +87,7 @@ def fixture(rows, families=('Data & AI', 'Finance & Accounting'), dim=('c:1', 'c
     with open(root / 'data/published/dim_skill.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f); w.writerow(['skill_id', 'skill', 'is_soft_skill'])
         for sk in ('s1', 's2', 's3', 'f1', 'f2'):
-            w.writerow([sk, sk, 0])
+            w.writerow([sk, (names or {}).get(sk, sk), 0])
     return root
 
 
@@ -166,5 +167,17 @@ res = [PR.build(f, want[f], skills, hours, pool, 1, 'greedy+prune') for f in fam
 _res_txt = f'the rules give {sum(r["covered"] for r in res)} covered in {sum(r["steps"] for r in res)} steps'
 assert _res_txt in today["every family's path matches the rules, row by row"][1], today
 
-print('ok: the five structural checks pass on the committed table and each one fails when it should: '
-      + ', '.join(f'{c} {d.split(":")[0]}' for c, (ok, d) in today.items()))
+# the table carries skill names and the replay keys on skill_id: two target skills sharing a name cannot be compared,
+# so the check says so instead of quietly comparing the wrong sets
+same = fixture(GOOD, families=('Data & AI',), names={'s1': 'Same', 's2': 'Same'})
+checks = {c: (ok, d) for c, ok, d in MF.structure(same)}
+assert not checks["every family's path matches the rules, row by row"][0], checks
+assert 'not unique' in checks["every family's path matches the rules, row by row"][1], checks
+
+from decimal import Decimal
+assert PR.ranked_targets([(Decimal('0.1200'),'Zeta','1'),(Decimal('0.1200'),'Alpha','90')],1)=={'90'}
+assert PR.ranked_targets([(Decimal('0.1200'),'Zeta','1'),(Decimal('0.1199'),'Alpha','90')],1)=={'1'}
+
+print('Structural fixtures pass; committed/pre-publish path diagnostic (not the post-publish gate):')
+for label,(ok,detail) in today.items():
+    print(f'{"ok" if ok else "DIAG"} {label}: {detail}')

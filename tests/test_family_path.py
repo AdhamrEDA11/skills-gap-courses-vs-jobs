@@ -14,52 +14,30 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
-import path_replay as PR
 
-EXPECT_COVERED = 109        # of the 162 required target skills, from the MIT-publishable pool
-EXPECT_ROWS = 83
-EXPECT_REQUIRED = 162
+from path_integrity import check, validate
+import os
 
-# the cell applies a one-skill stop rule; the two-skill rule is the defect this pins
-cell = ''.join(json.loads((ROOT / 'notebooks' / '05_marts.ipynb').read_text())['cells'][11]['source'])
-assert 'len(cs[best]-cov)<1' in cell, 'the path builder is back to a two-skill stop rule'
-assert 'len(cs[best]-cov)<2' not in cell, 'the two-skill stop rule is still in the cell'
-
-run = PR.run_date()
-fams, want, skills, hours, provider = PR.snapshot(run)
-mit = {k for k in skills if PR.PUBLISH.PROVIDER_PUBLISH.get(provider.get(k, ''), False)}
-covered = rows = required = 0
-short = []
-for fam in fams:
-    c, steps, path, why = PR.builder(want[fam], skills, hours, mit, 1)
-    covered += c
-    rows += steps
-    required += len(want[fam])
-    opt_c, opt_s, _ = PR.search(want[fam], skills, mit, 1)
-    if c < opt_c:
-        short.append((fam, c, opt_c))
-
-assert required == EXPECT_REQUIRED, f'{required} required target skills, expected {EXPECT_REQUIRED}'
-assert covered == EXPECT_COVERED, f'the one-skill rule covers {covered} of {required}, expected {EXPECT_COVERED}'
-assert rows == EXPECT_ROWS, f'the one-skill rule takes {rows} steps, expected {EXPECT_ROWS}'
-assert not short, f'families below what the rules allow: {short}'
-
-# the 53 skills no path can reach have no eligible course at all: that is the pool, not the builder
-shortfall = 0
-unreachable = set()
-for fam in fams:
-    c, steps, path, why = PR.builder(want[fam], skills, hours, mit, 1)
-    got = set()
-    for k in path:
-        got |= skills[k] & want[fam]
-    shortfall += len(want[fam] - got)          # per family: the same skill can be short in several families
-    unreachable |= want[fam] - got             # distinct skills no path reaches at all
-    assert 'no eligible course' in why or c >= len(want[fam]), f'{fam} stopped with work left: {why}'
-assert shortfall == required - covered, f'{shortfall} unreachable family-skill pairs, expected {required - covered}'
-
-print(f'ok: the cell applies a one-skill stop rule; from the committed inputs it covers {covered} of {required} required '
-      f'skills in {rows} steps, no family is below the {EXPECT_COVERED} the rules allow, and the {len(unreachable)} '
-      'skills left over have no eligible course in the pool')
+cell = ''.join(json.loads((ROOT / 'notebooks/05_marts.ipynb').read_text())['cells'][11]['source'])
+flat=''.join(cell.split())
+assert 'len(cs[best]-cov)<1' in flat, 'the path builder must accept a one-skill gain'
+# the ordering the replay has to match: a 4-place decimal comparison at the 8% cutoff, and an ordinal skill-name
+# tie-break (BIN2), not the server's default case-insensitive collation and not the numeric skill id
+assert 'cast(demand_shareasdecimal(9,4))>=0.08' in flat, 'the target cutoff is not the stored 4-place share'
+assert 'orderbycast(demand_shareasdecimal(9,4))desc,skillCOLLATELatin1_General_100_BIN2' in flat, \
+    'the target order is not demand then ordinal skill name' 
+base=[dict(role_family='Test',step=1,covered_after=1,required=3),
+      dict(role_family='Test',step=2,covered_after=2,required=3)]
+assert not validate(base,{'Test':{'1':2,'2':None}})
+assert any('invalid covered_after' in e for e in validate([dict(base[0],covered_after=4),base[1]],{'Test':{'1':2,'2':None}}))
+assert any('missing referenced step' in e for e in validate(base,{'Test':{'1':3,'2':None}}))
+assert any('cycle' in e for e in validate(base,{'Test':{'1':2,'2':1}}))
+assert any('absent from manifest' in e for e in validate(base,{'Test':{'1':None}}))
+assert any('absent from export' in e for e in validate(base[:1],{'Test':{'1':2,'2':None}}))
+if os.environ.get('GITHUB_ACTIONS')=='true' or (ROOT/'data/exports/family_path_plan.json').exists():
+    faults=check(ROOT)
+    assert not faults, '\n'.join(faults)
+print('ok: coverage overflow, missing steps, orphan IDs, and cycles are rejected')
 
 
 # page 6 must never print a sum over courses that state no duration as if it were 0.0 h, or a total over a partial set

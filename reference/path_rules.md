@@ -119,11 +119,57 @@ and `jobs >= 5`. A step is only legitimate if the skill it uniquely contributes 
 - **Required skills are the demand threshold.** Every required skill is in its family's top 12 by demand share, at 8% or
   more and in at least 5 postings, so a one-skill step buys a core requirement, not a long-tail skill.
 
+## Where the replay and the notebook could diverge (audited 10 December 2026)
+
+A replay is only a check if it applies the notebook's rules. Every place the two can part company is listed here; each is
+either aligned in code or written down as intentional. The notebook is the source of truth for the shipped rule, so where
+they disagreed the replay moved.
+
+| where | notebook (source of truth) | replay before | now |
+|---|---|---|---|
+| the order of a family's target skills at the 12-skill cutoff | `order by demand_share desc, skill` | `-demand, skill_id` | `-demand, skill` (ordinal) |
+| the comparison at the 8% demand cutoff | `cast(demand_share as decimal(9,4)) >= 0.08` | `float(...) < 0.08` | `Decimal(row) >= Decimal('0.08')` |
+| the collation of the skill-name tie-break | the server default, which ignores case and accents | Python code-point order | `COLLATE Latin1_General_100_BIN2` in the notebook, so both sides are ordinal |
+| a course stating 0 hours | `float(num_std(hours)) or 9999`, so 0 sorts as unknown | 0 sorted as 0, first | both treat 0 as unknown |
+| the hour value itself | raw warehouse decimal | the published file, already normalised to 4 places | the notebook now normalises with `export_types.num_std`, the same function |
+| the pick's tie-break | `max(sorted(keys), key=(gain, -hours))`: largest gain, then fewest hours, then smallest `course_key` | the same expression | unchanged, identical |
+| the candidate set | every publishable course that brings a target skill; stop when the best remaining gain is under 1 | only courses with a remaining gain | same stopping set, different shape, no effect on the path |
+| the post-pass | leave-one-out from index 0, restart after each removal, compare the union's size with the pre-pass coverage | the same | unchanged, identical |
+| the skill key | skill name (`v_course_skill.skill`, `mart_family_skill_gap.skill`), because `new_skills` carries names for the page | `skill_id` | still ID-keyed; the gate now fails if a family's target names are not unique, so comparing names to ids is sound |
+| the order of families | `order by role_family` | CSV order | sorted ordinally; only the order families are reported in |
+| set iteration order | nothing is written from an unordered set: `new_skills` is `', '.join(sorted(...))`, and comparisons are between sorted lists | the same | unchanged |
+| where the facts come from | the warehouse views for this run | the committed history and published exports for the same run | the same run and the same filters (publish switch, soft skills); the gate runs after publish, so both see one day's catalogue |
+
+Two differences are intentional and are not inputs to the gate:
+
+- **The exact search minimises steps.** The shipped builder does not, so the search's step count is a yardstick for "did
+  the builder stop early", never an expectation the gate asserts.
+- **`current` (the two-skill stop rule) describes the table as it stood before cc7e553.** It is kept because the history
+  still holds that table; it is not what the notebook applies.
+
+What this leaves: the gate compares the notebook's own output against the notebook's own rules, so a rule changed in one
+place and not the other now fails there instead of passing quietly. What it cannot tell you is whether the rule is a good
+rule. That is the replay report's question.
+
 ## What the structural check proves (mart_floor, "every family's path matches the rules, row by row")
 
 From the run's own committed inputs it recomputes, per family, the target set and the eligible published pool, then checks
 every row: the course is eligible, it adds at least one still-uncovered target skill, `new_skills` is exactly that set,
-`covered_after` and `required` are what the rows add up to; the family's final covered set equals what the rules reach,
-the step count is not below what the rules produce, and no family the rules do not cover has rows. A family the rules give
-no path to may legitimately have none. It does not prove the builder's pick is the best path (that is the replay's job),
-and it fails on a table that predates a rule change, which is intended.
+`covered_after` and `required` are what the rows add up to; the family's final covered set equals what the rules reach by
+skill id, not only by count; the step count is not below what the rules produce; and no family the rules do not cover has
+rows. A family the rules give no path to may legitimately have none. Every fault is printed with its family, step and
+field, because a check that reports a number and hides the reason is worse than no check. It does not prove the builder's
+pick is the best path (that is the replay's job), and it fails on a table that predates a rule change, which is intended.
+
+## What `tests/test_family_path.py` proves, and what it does not
+
+It validates the shape of the exported path against the step graph the notebook emits for the same run: every step id in
+the table appears in the graph and every graph id appears in the table, no duplicate step, no cycle, every path
+terminates, coverage and gap are non-negative and account for the total, coverage never exceeds the total, and coverage
+strictly rises at each step. It also pins the two notebook rules the replay has to mirror (the 4-place decimal cutoff with
+the BIN2 name tie-break, and the one-skill stop rule) by reading them from the cell.
+
+It does not pin a coverage number. A live-data test that remembers yesterday's total either stops a good run or, worse,
+would have passed a broken one, and the exact figures belong in the manifest and in `data/history`, where the run owns
+them. Its fixtures prove the check can fail: a step claiming more coverage than its total, a step pointing at an id that
+does not exist, a cycle, an id in the graph but not the table and the reverse, each produce a fault.
