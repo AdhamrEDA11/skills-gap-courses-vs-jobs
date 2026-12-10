@@ -195,18 +195,6 @@ jobs:
         run: |
           python pipeline/publish.py
           python pipeline/publish.py --check
-      - name: Keep a second copy of the day's data (workflow artifact, 90 days)
-        if: steps.pipeline.outputs.skipped != 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: daily-data-${{ github.run_id }}
-          path: |
-            data/history
-            data/exports
-            !data/exports/stg_job.csv
-            !data/exports/fact_job_skill.csv
-            !data/exports/fact_daily_snapshot.csv
-          retention-days: 90
       - name: Encrypt the raw job day (the replay input for the job store)
         # data/job_store/raw holds job-level rows: it cannot be committed to a public repository and it must not sit in a
         # public artifact in the clear. Encrypted with a repository secret and uploaded as its own artifact, the day can
@@ -262,6 +250,21 @@ jobs:
         # use), advisory between 60% and 80%, and nothing judged until three earlier days exist.
         if: steps.pipeline.outputs.skipped != 'true'
         run: python pipeline/mart_floor.py
+      - name: Keep a second copy of the day's data (workflow artifact, 90 days), only after the gate has passed
+        # Uploaded after mart_floor on purpose: this artifact is the validated day (the poster job draws from it), so a
+        # day the gate stopped never leaves the runner. The raw job day and the raw snapshot above are different: they
+        # are replay inputs kept from the run whatever the gate says, and they are not validated outputs.
+        if: steps.pipeline.outputs.skipped != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-data-${{ github.run_id }}
+          path: |
+            data/history
+            data/exports
+            !data/exports/stg_job.csv
+            !data/exports/fact_job_skill.csv
+            !data/exports/fact_daily_snapshot.csv
+          retention-days: 90
       - name: Commit the day's history first, with retries
         # green pipeline and green tests only: a run that dies after a notebook wrote part of a day must not commit it
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
