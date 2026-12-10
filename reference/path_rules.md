@@ -70,3 +70,28 @@ course pool, not in the path.
 The table grows from 19 rows to 83 (variant 1) or 81 (variant 2), against 40-42 before the course-pool change. The row
 floor only blocks a table that falls **below** its own median, so an improvement cannot trip it; the floor will judge the
 new series from three days after the change is recorded, exactly as it did for the 8 December change.
+
+## The frozen required-skill set, per family
+
+Run 2026-12-10. This is the target each family is measured against: the top 12 skills of `mart_family_skill_gap` for
+that family by `demand_share` descending then skill ascending, with `is_soft_skill = 0`, `demand_share >= 0.08`
+and `jobs >= 5`. A step is only legitimate if the skill it uniquely contributes is in this set.
+
+| family | required skills | count |
+|---|---|---|
+| Customer Support & Success | CRM, Account Management, Customer Support, Customer Success, Technical Support, Jira / Confluence, Project Management, Process Improvement, Recruiting, Generative AI, APIs, Excel | 12 |
+| Data & AI | SQL, Statistics, Machine Learning, Recruiting, NLP, Generative AI, Python, ETL / ELT, AWS, APIs, Data Science, Artificial Intelligence | 12 |
+| Design & Creative | Figma, Adobe Creative Suite, UX Research, UI Design, Wireframing / Prototyping, Branding, Accessibility, Editing / Proofreading, Product Management, Recruiting, Generative AI, HTML / CSS | 12 |
+| Education | Project Management, Process Improvement, Learning & Development, Teaching, EdTech, Generative AI | 6 |
+| Finance & Accounting | Accounting, Financial Modeling, Financial Reporting, Tax, ERP / Finance Systems, Risk / Investment, CPA / CFA, Process Improvement, Generative AI, Forecasting, Reporting, Excel | 12 |
+| Hardware, Research & Engineering | SQL, Recruiting, NLP, Generative AI, Python, AWS, Azure, GCP, APIs, JavaScript, System Design, Monitoring / Observability | 12 |
+| Healthcare | Customer Support, Financial Reporting, Project Management, Process Improvement, Supply Chain / Logistics, Administrative / Office, Recruiting, Clinical / Patient Care, Therapy / Counseling, Pharma / Biotech, Microsoft Office, Excel | 12 |
+| Legal & Compliance | Negotiation / Closing, Financial Reporting, Risk / Investment, Fintech / Payments, Supply Chain / Logistics, Recruiting, Contract Law, Privacy / GDPR, Intellectual Property, Regulatory Compliance, Therapy / Counseling, Generative AI | 12 |
+| Marketing & Content | SEO, SEM / Paid Ads, Content Marketing, Social Media, Email Marketing, Growth Marketing, Brand Strategy, Copywriting, Editing / Proofreading, CRM, Project Management, Generative AI | 12 |
+| Operations & Logistics | Data Visualization, Customer Support, ERP / Finance Systems, Jira / Confluence, Project Management, Process Improvement, Supply Chain / Logistics, Operations Management, Administrative / Office, Recruiting, Generative AI, Excel | 12 |
+| People & HR | ERP / Finance Systems, Jira / Confluence, Project Management, Process Improvement, Supply Chain / Logistics, Administrative / Office, Recruiting, HR Operations, Therapy / Counseling, Microsoft Office, Generative AI, Excel | 12 |
+| Product & Project Management | Brand Strategy, Customer Success, Fintech / Payments, Product Management, Jira / Confluence, Project Management, Supply Chain / Logistics, Recruiting, Therapy / Counseling, Generative AI, APIs, Agile | 12 |
+| Sales & Business Development | Brand Strategy, CRM, Lead Generation / Prospecting, Negotiation / Closing, Account Management, B2B / SaaS Sales, Sales Operations, Customer Success, Supply Chain / Logistics, Recruiting, Generative AI, Forecasting | 12 |
+| Software Development | SQL, Python, Kubernetes, CI/CD, AWS, Java, APIs, JavaScript, System Design, Code Review, Monitoring / Observability, Site Reliability | 12 |
+
+162 target skills across 14 families.

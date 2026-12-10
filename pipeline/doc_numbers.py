@@ -187,6 +187,13 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
          pattern=r'checked against the (?P<model_relationships_total>\d+) relationships and the last run\'s exports',
          template="checked against the {model_relationships_total} relationships and the last run's exports",
          kinds=dict(model_relationships_total=INT)),
+    dict(doc='docs/Dashboard-Page-Spec.md', name='path gap',
+         pattern=(r'The path does not close the gap: it covers (?P<path_covered_total>[\d,]+) of the '
+                  r'(?P<path_required_total>[\d,]+) required skills, and the other (?P<path_uncovered_total>[\d,]+) have no '
+                  r'course in the publishable pool at all'),
+         template=('The path does not close the gap: it covers {path_covered_total} of the {path_required_total} required '
+                   'skills, and the other {path_uncovered_total} have no course in the publishable pool at all'),
+         kinds=dict(path_covered_total=INT, path_required_total=INT, path_uncovered_total=INT)),
     dict(doc='README.md', name='test count',
          pattern=(r'tests/ +(?P<tests>\d+) plain-script tests; the daily workflow runs all (?P<tests_in_workflow>\d+) '
                   r'of them'),

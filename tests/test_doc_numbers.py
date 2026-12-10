@@ -30,6 +30,8 @@ STALE = {
         'and employment type for 7.0%.',
         '2. Only 1 items (9.9%) end in a certificate of completion; every other item either states none or does not say.',
         'Only 1 postings state usable annual USD pay (9.9% of the sample)',
+        'The path does not close the gap: it covers 1 of the 2 required skills, and the other 3 have no course in the '
+        'publishable pool at all',
     ],
     'docs/Model-Slicers.md': [
         'Per family it equals `mart_family_summary[jobs_all_sources]` in all 1 family rows (2 named plus the '

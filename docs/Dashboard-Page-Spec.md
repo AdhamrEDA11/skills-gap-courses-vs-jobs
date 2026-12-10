@@ -113,6 +113,8 @@
 
 ## Page 6: Paths
 
+
+The path does not close the gap: it covers 45 of the 162 required skills, and the other 117 have no course in the publishable pool at all. The pool is the courses whose licence allows their per-course rows to be published, which today is the two MIT sources only, so no arrangement of those courses teaches those skills. A reader must not have to count the gap out of the table to find it.
 **Question:** For one family, how much of its required skills can free courses cover, and in what order?
 
 | # | Visual | Type | Fields |

@@ -113,6 +113,31 @@ def _site_figures(root):
     return sorted(seen)
 
 
+def _path_required(hist, run):
+    """{family: [skill_id]} - the same top-12 target the path builder uses, from the stored day."""
+    fam = {r['role_family'] for r in _rows(hist / 'mart_family_summary.csv')
+           if r['run_date'] == run and int(float(r['jobs_all_sources'] or 0)) >= 30
+           and r['role_family'] != 'Other / unclassified'}
+    out = {}
+    for r in _rows(hist / 'mart_family_skill_gap.csv'):
+        if r['run_date'] != run or str(r['is_soft_skill']) not in ('0', '0.0'):
+            continue
+        if r['role_family'] not in fam or float(r['demand_share'] or 0) < 0.08 or int(float(r['jobs'] or 0)) < 5:
+            continue
+        out.setdefault(r['role_family'], []).append(r['skill_id'])
+    return out
+
+
+def _path_covered(hist, run):
+    """Target skills the built path actually covers, summed over families: the highest covered_after in each path."""
+    best = {}
+    for r in _rows(hist / 'fact_family_path.csv'):
+        if r['run_date'] != run:
+            continue
+        best[r['role_family']] = max(best.get(r['role_family'], 0), int(float(r['covered_after'] or 0)))
+    return sum(best.values())
+
+
 def build(root=ROOT):
     """Every figure the documents quote, from the run's own files. Stops when two files disagree."""
     root = Path(root)
@@ -319,6 +344,11 @@ def build(root=ROOT):
     named_families, family_rows = _families(root)
     m.update(_model(root))
     m.update({
+        # The learning path: what the page 6 note and the build guide state. Required is the same top-12 target the
+        # builder uses; covered is what the built path reaches; the rest have no course in the publishable pool at all.
+        'path_required_total': sum(len(v[:12]) for v in _path_required(hist, run).values()),
+        'path_covered_total': _path_covered(hist, run),
+        'path_uncovered_total': sum(len(v[:12]) for v in _path_required(hist, run).values()) - _path_covered(hist, run),
         'pages': _pages(root),
         'tests': held,
         'tests_in_workflow': named,
