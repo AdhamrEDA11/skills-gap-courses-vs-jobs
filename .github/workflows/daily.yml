@@ -192,7 +192,7 @@ jobs:
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
           python tests/test_pipeline.py
-          for t in test_doc_stamp test_history test_readme_run test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases; do python tests/$t.py; done
+          for t in test_history test_readme_run test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases; do python tests/$t.py; done
       - name: Tests (the documents are what the builders draw now)
         # A separate step on purpose: these only mean anything when the documents were rebuilt in this run, and a stale
         # or missing PDF is a documents fault, not a reason to lose the day's data. They still fail the run when the
@@ -387,15 +387,30 @@ jobs:
           if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
           if [ "$pushed" != 1 ]; then echo "::error::the site commit could not be pushed after 3 attempts"; exit 1; fi
           if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
-      - name: The documents must be this run's (fatal, and it cannot be skipped)
-        # After both commits, whatever the documents step did, so a documents fault is red in the run while the
-        # day's data and site are already committed. On 10 December the only document checks lived inside the
-        # documents-tests step, which a documents failure skips, so a green run hid a documents set a run behind.
-        if: always() && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+  documents:
+    # A documents fault must be red in the run and must not cost the day. On 10 December run 96 proved the first half
+    # and broke the second: the guard sat at the end of the refresh job, so a failed documents step stopped the data
+    # commit, the Sheet mirror and the deploy, and the site went a run behind because of the very condition the guard
+    # exists to report. Here it depends on nothing downstream: refresh publishes, commits and deploys whatever the
+    # documents did, and this job goes red on its own with the reason in its own log.
+    needs: [refresh]
+    if: always() && needs.refresh.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.3"
+      - name: Are the documents this run's?
+        # Only committed files are read here, on purpose: the run's exports are not committed, so the stamp is the one
+        # thing that can tie docs/ to a run from outside the runner. doc_numbers and doc_figures run inside the
+        # documents step, where the exports exist.
         run: |
           python pipeline/doc_stamp.py --check
-          python pipeline/doc_numbers.py
-          python pipeline/doc_figures.py
+          python tests/test_doc_stamp.py
   poster:
     # Its own job so a poster that will not render is red in the run without holding back the site deploy: the refresh
     # already committed its data and pages, and the poster is drawn from those committed exports. Weekly, or on a

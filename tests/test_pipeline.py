@@ -10,8 +10,11 @@ def test_every_row_has_source():
         assert w.execute(f"select count(*) from {t} where source_url is null or source_name is null").fetchone()[0]==0
 def test_no_failed_gates():
     # A blocking gate that failed is a broken day. An advisory row (volume against the source's own median, median posting
-    # age) is recorded and shown and does not stop the run, so it is not a failed gate here either.
-    assert w.execute("select count(*) from gate_results where passed=0 and coalesce(severity,'blocking')='blocking'").fetchone()[0]==0
+    # age) is recorded and shown and does not stop the run, so it is not a failed gate here either. A row recorded as not
+    # checked or exempt covers nothing in that run: it is stored with passed=0 because it did not pass, and it is not a
+    # failure, so it is left out here by the same rule pipeline/gate_tally.py applies everywhere else.
+    assert w.execute("select count(*) from gate_results where passed=0 and coalesce(severity,'blocking')='blocking' "
+                     "and detail not like 'NOT CHECKED%' and detail not like 'EXEMPT%'").fetchone()[0]==0
 def test_shares_in_range():
     assert w.execute("select count(*) from mart_skill_gap where demand_share<0 or demand_share>1 or supply_share<0 or supply_share>1").fetchone()[0]==0
     assert w.execute("select count(*) from mart_family_skill_gap where demand_share<0 or demand_share>1").fetchone()[0]==0
