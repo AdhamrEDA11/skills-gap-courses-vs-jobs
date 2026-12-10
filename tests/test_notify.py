@@ -238,7 +238,11 @@ def test_the_docs_stale_alert_names_the_command():
     b = notify.docs_stale('python pipeline/build_powerbi.py')
     assert b['title'] == 'Skills gap: DOCUMENTS STALE', b['title']
     assert 'python pipeline/build_powerbi.py' in b['message'], b['message']
-    assert 'unaffected' in b['message'], b['message']
+    # sent the moment a builder fails, before the steps that commit the data or mirror the Sheet have run: it may say
+    # the run carries on, it may not say what happened to them (run 48644809210 committed nothing and the message had
+    # already called the data and the Sheet unaffected)
+    assert 'unaffected' not in b['message'], b['message']
+    assert 'the steps after it decide' in b['message'], b['message']
     assert b['tags'] == ['warning'] and b['priority'] == 4, b
 
 

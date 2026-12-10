@@ -75,8 +75,11 @@ def build(body):
     # that published its data while every PDF stayed at yesterday's would read as a clean green run.
     stale = ok and not skipped and (body.get('docs') or '').strip().lower() not in ('', 'success')
     if stale:
+        # No claim about the data commit or the Sheet mirror: this is one message, and each of those surfaces reports its
+        # own outcome in the lines below (the Sheet line follows this one when the mirror failed). On 10 December run
+        # 48644809210 said they went ahead while the run had committed nothing at all.
         msg += (' DOCUMENTS STALE: the builders did not finish this run, so docs/ and the PDFs are unchanged from the last '
-                'good build. The data, the history commit and the Sheet mirror went ahead.')
+                'good build.')
     # A backup that is off is the kind of silence this project treats as a fault: say it in the message, every run.
     if ok and not skipped and (body.get('raw_ready') or '').strip().lower() != 'true':
         msg += (' Raw job day NOT backed up: JOB_RAW_KEY is unset, so the replay input stays on the runner and is lost '
@@ -115,8 +118,11 @@ def docs_stale(command):
     truth was "documents stale, data fine". The command is in the message because the next fix is then one line.
     """
     return {'title': 'Skills gap: DOCUMENTS STALE',
+            # Sent the moment a builder fails, before the steps that commit the data, mirror the Sheet or deploy have
+            # run: it may say the run carries on, it may not say what happened to them.
             'message': (f'The documents step stopped at {command}, so docs/ and the PDFs stay at the last good build. '
-                        f'The data, the history commit and the Sheet mirror are unaffected. Open the run for the log.'),
+                        f'This step is not a gate: the run carries on, and the steps after it decide whether the data '
+                        f'commit, the Sheet mirror and the deploy land. Open the run for the log.'),
             'tags': ['warning'],
             'priority': 4,
             'click': RUN_URL}

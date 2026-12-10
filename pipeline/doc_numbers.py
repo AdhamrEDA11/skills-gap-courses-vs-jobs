@@ -107,12 +107,16 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
          pattern=r'and the (?P<run_label_short>[^.]+) exports\.',
          template='and the {run_label_short} exports.',
          kinds=dict(run_label_short=TEXT)),
-    dict(doc='docs/Model-Slicers.md', name='source family skill rows',
-         pattern=(r'source x family x skill, (?P<source_family_skill_rows>[\d,]+) rows in the '
+    # The sentence states the run label and how many job sources the table covers; it no longer states a row count, so
+    # this rule checks the two figures that are there. Its row count is still checked, in Power-BI-Sheet-Load.md, where
+    # the load page names mart_source_family_skill's rows. A rule that demands a figure the document stopped carrying can
+    # only ever report that it cannot find it, which is what stopped run 48644809210 on 10 December 2026.
+    dict(doc='docs/Model-Slicers.md', name='source family skill sources',
+         pattern=(r'source x family x skill, one row per pair per source in the '
                   r'(?P<run_label_short>[^.]+) export, (?P<source_family_skill_sources>\d+) job sources'),
-         template=('source x family x skill, {source_family_skill_rows} rows in the {run_label_short} export, '
+         template=('source x family x skill, one row per pair per source in the {run_label_short} export, '
                    '{source_family_skill_sources} job sources'),
-         kinds=dict(source_family_skill_rows=INT, run_label_short=TEXT, source_family_skill_sources=INT)),
+         kinds=dict(run_label_short=TEXT, source_family_skill_sources=INT)),
     dict(doc='docs/Model-Slicers.md', name='family and skill pairs',
          pattern=r'for every one of the (?P<family_skill_pairs>[\d,]+) family and skill pairs',
          template='for every one of the {family_skill_pairs} family and skill pairs',
