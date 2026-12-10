@@ -18,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FLOOR = 0.005          # [Gap Floor]: supply floor in the gap index
+HALF_CENT = 0.005 + 1e-9   # the widest gap between two roundings of the same number to two decimals
 TOL = 1e-6
 
 
@@ -164,17 +165,25 @@ def a_skill_job_count(t, broken=()):
 
 
 def a_gap_index(t, broken=()):
-    """[Gap Index] = DIVIDE([Demand Share], MAX([Supply Share], [Gap Floor])), recomputed from its inputs"""
-    bad = 0
+    """[Gap Index] = DIVIDE([Demand Share], MAX([Supply Share], [Gap Floor])), recomputed from its inputs.
+
+    Compared as numbers, not as two strings rounded to two decimals. The stored value is SQL's ROUND(..., 2), which
+    rounds a half away from zero; the recomputation here is a Python float formatted to two places, which rounds a half
+    to even and cannot hold every hundredth exactly. On 10 December 2026 run 48637236355 that difference alone failed the
+    run at notebook 06: one skill sat on the boundary, the two strings differed by one cent, and both sides had computed
+    the same formula. A real disagreement is a whole cent or more, so half a cent still fails it, and the skills that
+    disagree are named so the next reader does not have to guess which one moved."""
+    bad = []
     for r in t['mart_skill_gap']:
         d, c = num(r['denominator_jobs']), num(r['denominator_courses'])
         if not d or not c:
             continue
         demand, supply = num(r['jobs']) / d, num(r['courses']) / c
         recomputed = demand / max(supply, FLOOR)
-        if f'{recomputed:.2f}' != f'{num(r["gap_index"]):.2f}':
-            bad += 1
-    return 'Gap Index', bad, [('skills where the recomputation disagrees (must be 0)', 0)]
+        if abs(recomputed - num(r['gap_index'])) > HALF_CENT:
+            bad.append(f'{r["skill"]} {num(r["gap_index"]):.2f} stored, {recomputed:.4f} recomputed')
+    route = ', '.join(bad) if bad else 'skills where the recomputation disagrees (must be 0)'
+    return 'Gap Index', len(bad), [(route, 0)]
 
 
 def a_gates(t, broken=()):
