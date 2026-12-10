@@ -42,3 +42,31 @@ steps. That is the strongest path these rules permit, so it is the right yardsti
 A second, separate question the replay answers without changing the rules: at the point the builder stopped, was there
 still an eligible course bringing at least one uncovered target skill? If yes for any family, the builder stopped with
 work left on the table even though its own stop rule allowed it to.
+
+## Variant 1: the stop rule relaxed to one new skill per step
+
+Measured, not committed. The rules are unchanged except the stop rule: a step is taken when its course brings at least
+**one** still-uncovered target skill, and the pick stays greedy (largest gain, ties by hours, then course key).
+
+Result on run 2026-12-10: 83 rows instead of 19, target skills covered 109 of 162 instead of 45, and **0** eligible
+courses left unused at the stop. Every family reaches the same coverage the exact search reaches under this rule, so the
+greedy pick is not the constraint once the stop rule allows single-skill steps.
+
+## Variant 2: the stop rule relaxed, and the greedy pick replaced by the exact search
+
+Same rules, with the pick replaced by an exact search over covered-skill subsets: maximum coverage, then the fewest
+steps. Result on run 2026-12-10: 81 rows, the same 109 of 162 covered, 0 eligible courses unused, and no step that can be
+dropped without losing coverage, so no path is padded. Against variant 1 it saves two rows and shortens two families'
+paths by a step; it does not cover anything variant 1 misses.
+
+## What neither variant can reach
+
+109 of the 162 target skills are covered and 53 are not, with no eligible course left at the stop. Those 53 are skills no
+course on the publish switch teaches at all, so no rule change inside this builder reaches them: that is a gap in the
+course pool, not in the path.
+
+## Row counts and the row floor
+
+The table grows from 19 rows to 83 (variant 1) or 81 (variant 2), against 40-42 before the course-pool change. The row
+floor only blocks a table that falls **below** its own median, so an improvement cannot trip it; the floor will judge the
+new series from three days after the change is recorded, exactly as it did for the 8 December change.
