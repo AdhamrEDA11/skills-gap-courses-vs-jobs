@@ -1,0 +1,44 @@
+# The learning-path builder's rules, frozen before the replay
+
+These are the rules `notebooks/05_marts.ipynb` cell 11 actually applies when it builds `fact_family_path`, written down
+before any replay runs so the independent optimum is measured against the same rules rather than against a different
+question. Nothing here is a proposal: each line is read from that cell.
+
+**Which families.** `mart_family_summary` rows with `jobs_all_sources >= 30`, excluding `Other / unclassified`.
+
+**Which skills count for a family.** The top 12 skills of `mart_family_skill_gap` for that family, ordered by
+`demand_share` descending then `skill` ascending, where `is_soft_skill = 0`, `demand_share >= 0.08` and `jobs >= 5`.
+That set is the family's *target*; coverage is measured against it and nothing else.
+
+**Which skills a course brings.** `v_course_skill` rows with `is_soft_skill = 0`. A course may bring skills outside the
+family's target; those are ignored for coverage but do not disqualify the course.
+
+**What makes a course eligible.** Two conditions: its source is on the per-course publish switch
+(`publish.PROVIDER_PUBLISH[source]` true, which today means `mit_ocw` and `mitx_online`), and it brings at least one
+still-uncovered skill from the family's target. A course whose provider is off the switch is not a candidate at all.
+
+**The objective.** Greedy, one step at a time: pick the eligible course with the largest number of still-uncovered target
+skills; ties go to the shorter `duration_hours` (a null hour count sorts as 9999); any remaining tie goes to the first
+course in sorted `course_key` order, which is what Python's `max(sorted(...), key=...)` returns. The objective is
+therefore **coverage per step, not total coverage and not step count**. There is no lookahead and no backtracking.
+
+**When it stops.** When the best eligible course brings fewer than two still-uncovered target skills, or when there is no
+eligible course at all. So each step adds at least two new target skills, which bounds a path at `required / 2` steps.
+
+**Maximum steps per family.** None is coded. The bound above is the only limit.
+
+**Repeating a course.** Not forbidden. It cannot happen in practice, because a course's contribution to the target is
+fixed, so once its skills are covered it can never bring two new ones again.
+
+**Ordering, level, prerequisites, hours limits.** None are applied. `level`, `has_prerequisites` and `duration_hours` are
+carried into the table and hours is used only as a tie-break; no rule reads level or prerequisites.
+
+## The independent optimum, under exactly these rules
+
+Maximise the number of target skills covered by a sequence of courses in which every step's course brings at least two
+still-uncovered target skills, with no step limit beyond that; among solutions with the maximum coverage, take the fewest
+steps. That is the strongest path these rules permit, so it is the right yardstick for "did the builder stop early".
+
+A second, separate question the replay answers without changing the rules: at the point the builder stopped, was there
+still an eligible course bringing at least one uncovered target skill? If yes for any family, the builder stopped with
+work left on the table even though its own stop rule allowed it to.
