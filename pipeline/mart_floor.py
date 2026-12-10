@@ -120,6 +120,9 @@ def structure(root=ROOT, run=None):
         seen.add(key)
     out.append(('no duplicate family-step rows', not dupes, f'{len(dupes)} duplicate (role_family, step) pairs'))
 
+    # What the rules produce for these inputs, per family (None when the inputs cannot be replayed).
+    exp, why_not = _expected(root, run, hist, pub)
+
     fams = set()
     summary = hist / 'mart_family_summary.csv'
     if summary.exists():
@@ -127,10 +130,17 @@ def structure(root=ROOT, run=None):
         fams = {r['role_family'] for r in srows
                 if int(float(r.get('jobs_all_sources') or 0)) >= MIN_JOBS and r['role_family'] != 'Other / unclassified'}
     have = {r['role_family'] for r in rows}
-    missing = sorted(fams - have)
-    out.append(('expected family coverage present', not missing,
-                f'{len(have)} of {len(fams)} families with {MIN_JOBS}+ postings have a path'
-                + (f'; missing: {missing}' if missing else '')))
+    # a family may legitimately have no path (no eligible course brings any required skill): only a family the rules give
+    # a path to must have rows, and a family the rules do not know must not
+    if exp is not None:
+        owed = {f for f, e in exp.items() if e['steps'] > 0}
+        missing, extra = sorted(owed - have), sorted(have - set(exp))
+    else:
+        missing, extra = sorted(fams - have), sorted(have - fams) if fams else []
+    out.append(('expected family coverage present', not missing and not extra,
+                f'{len(have)} families with rows; {len(missing)} the rules give a path to have none, {len(extra)} have rows '
+                'without being a family the rules cover'
+                + (f'; missing: {missing}' if missing else '') + (f'; extra: {extra}' if extra else '')))
 
     # a step adds at least MIN_NEW_SKILLS uncovered required skills, so a path can never be longer than its target divided by that
     over, bad_steps = [], []
@@ -146,27 +156,64 @@ def structure(root=ROOT, run=None):
                 f'{MIN_NEW_SKILLS} and step numbers contiguous from 1; {len(over)} over, {len(bad_steps)} misnumbered'
                 + (f' {over + bad_steps}' if over or bad_steps else '')))
 
-    # path totals against the rules, from the run's own committed inputs (not a hardcoded figure). The grace window of the
-    # row floor cannot hide a coverage drop or a shrinking table, because this does not read any history median.
+    # every family's path against the rules, row by row, from the run's own committed inputs (no hardcoded figure, no
+    # history median, so the row floor's grace window cannot hide a coverage drop). Per family: each row's course is an
+    # eligible published course; each row adds at least one still-uncovered required skill, and exactly the skills it
+    # lists; covered_after and required are what those rows add up to; and the covered set equals what the rules reach.
+    name = "every family's path matches the rules, row by row"
+    if exp is None:
+        out.append((name, False, f'could not replay the rules from the committed inputs: {why_not}'))
+    else:
+        bad = []
+        tot_cov = tot_req = tot_steps = 0
+        for fam in sorted(have & set(exp)):
+            e = exp[fam]
+            frows = sorted((r for r in rows if r['role_family'] == fam), key=lambda r: int(r['step']))
+            cov = set()
+            for r in frows:
+                k = r['course_key']
+                if k not in e['pool']:
+                    bad.append(f'{fam} step {r["step"]}: {k} is not an eligible published course')
+                    continue
+                gain = (e['skills'].get(k, set()) & e['want']) - cov
+                listed = {x for x in (r['new_skills'] or '').split(', ') if x}
+                if not gain:
+                    bad.append(f'{fam} step {r["step"]}: {k} adds no uncovered required skill')
+                if e['names'] and listed != {e['names'].get(x, x) for x in gain}:
+                    bad.append(f'{fam} step {r["step"]}: new_skills does not match what {k} adds')
+                cov |= gain
+                if int(float(r['covered_after'] or -1)) != len(cov):
+                    bad.append(f'{fam} step {r["step"]}: covered_after {r["covered_after"]} but the rows so far cover {len(cov)}')
+                if int(float(r['required'] or -1)) != len(e['want']):
+                    bad.append(f'{fam} step {r["step"]}: required {r["required"]} but the family has {len(e["want"])}')
+            if len(cov) != e['covered']:
+                bad.append(f'{fam}: rows cover {len(cov)} required skills, the rules reach {e["covered"]}')
+            if len(frows) < e['steps']:
+                bad.append(f'{fam}: {len(frows)} steps, fewer than the {e["steps"]} the rules produce')
+            tot_cov, tot_req, tot_steps = tot_cov + len(cov), tot_req + len(e['want']), tot_steps + len(frows)
+        out.append((name, not bad,
+                    f'{len(have)} families, {tot_steps} rows cover {tot_cov} of {tot_req} required skills; the rules give '
+                    f'{sum(e["covered"] for e in exp.values())} covered in {sum(e["steps"] for e in exp.values())} steps'
+                    + (f'; {len(bad)} faults: {bad[:4]}' if bad else '')))
+    return out
+
+def _expected(root, run, hist, pub):
+    """({family: {'covered', 'steps', 'want', 'skills', 'pool', 'names'}}, None) from the rules on the committed inputs,
+    or (None, reason). The rules are the builder's own (pipeline/path_replay.py), pointed at the tree under check."""
     try:
         import path_replay as PR
-        pr_run = run
-        PR.HIST, PR.PUB = hist, pub          # the rules read the tree under check, not whichever one the module sits in
-        fam_list, want, skills, hours, provider = PR.snapshot(pr_run)
+        PR.HIST, PR.PUB = hist, pub
+        fam_list, want, skills, hours, provider = PR.snapshot(run)
         pool = {k for k in skills if PR.PUBLISH.PROVIDER_PUBLISH.get(provider.get(k, ''), False)}
-        exp_cov = exp_steps = exp_req = 0
+        names = {r['skill_id']: r['skill'] for r in PR.rows(pub / 'dim_skill.csv') if r.get('skill')}
+        out = {}
         for fam in fam_list:
             r = PR.build(fam, want[fam], skills, hours, pool, 1, 'greedy+prune')
-            exp_cov, exp_steps, exp_req = exp_cov + r['covered'], exp_steps + r['steps'], exp_req + r['required']
-        got_cov = sum(max(int(float(r['covered_after'] or 0)) for r in rows if r['role_family'] == f) for f in have)
-        got_req = sum(max(int(float(r['required'] or 0)) for r in rows if r['role_family'] == f) for f in have)
-        ok = got_cov == exp_cov and got_req == exp_req and len(rows) >= exp_steps
-        detail = (f'run: covered {got_cov} of {got_req} required in {len(rows)} steps; the rules on the committed inputs '
-                  f'give {exp_cov} of {exp_req} in {exp_steps}; covered must equal and steps must not fall below')
-        out.append(('path totals equal what the rules produce', ok, detail))
+            out[fam] = dict(covered=r['covered'], steps=r['steps'], want=want[fam], skills=skills, pool=pool, names=names)
+        return out, None
     except (OSError, KeyError, ValueError) as e:
-        out.append(('path totals equal what the rules produce', False, f'could not replay the rules from the committed inputs: {e!r}'))
-    return out
+        return None, repr(e)
+
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)

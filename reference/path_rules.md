@@ -118,3 +118,12 @@ and `jobs >= 5`. A step is only legitimate if the skill it uniquely contributes 
   because the search finds a different path with the same coverage, not because the greedy path carries a redundant step.
 - **Required skills are the demand threshold.** Every required skill is in its family's top 12 by demand share, at 8% or
   more and in at least 5 postings, so a one-skill step buys a core requirement, not a long-tail skill.
+
+## What the structural check proves (mart_floor, "every family's path matches the rules, row by row")
+
+From the run's own committed inputs it recomputes, per family, the target set and the eligible published pool, then checks
+every row: the course is eligible, it adds at least one still-uncovered target skill, `new_skills` is exactly that set,
+`covered_after` and `required` are what the rows add up to; the family's final covered set equals what the rules reach,
+the step count is not below what the rules produce, and no family the rules do not cover has rows. A family the rules give
+no path to may legitimately have none. It does not prove the builder's pick is the best path (that is the replay's job),
+and it fails on a table that predates a rule change, which is intended.
