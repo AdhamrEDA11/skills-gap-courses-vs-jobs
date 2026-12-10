@@ -110,9 +110,9 @@ let
         {"popularity_score", type number},
         {"last_modified", type date},
         {"year_taught", Int64.Type},
-        {"next_run_year", Int64.Type},
         {"has_prerequisites", Int64.Type},
-        {"collected_at", type date}
+        {"collected_at", type date},
+        {"next_run_year", Int64.Type}
     }, "en-US")
 in
     Typed

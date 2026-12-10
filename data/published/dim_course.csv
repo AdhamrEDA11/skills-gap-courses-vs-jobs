@@ -5430,7 +5430,7 @@ ms_learn:learn.devrel.azure-virtual-machine-scale-set-recovery,ms_learn,learn.de
 ms_learn:learn.devrel.azure-virtual-machine-update-strategy,ms_learn,learn.devrel.azure-virtual-machine-update-strategy,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
 ms_learn:learn.devrel.certificate-autoenrollment,ms_learn,learn.devrel.certificate-autoenrollment,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
 ms_learn:learn.devrel.certificate-services-post-quantum-certificate-chain,ms_learn,learn.devrel.certificate-services-post-quantum-certificate-chain,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
-ms_learn:learn.devrel.certificate-services-post-quantum-heirarchy,ms_learn,learn.devrel.certificate-services-post-quantum-heirarchy,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
+ms_learn:learn.devrel.certificate-services-post-quantum-heirarchy,ms_learn,learn.devrel.certificate-services-post-quantum-heirarchy,,,,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,0,0
 ms_learn:learn.devrel.certificate-services-post-quantum-readiness,ms_learn,learn.devrel.certificate-services-post-quantum-readiness,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
 ms_learn:learn.devrel.deploy-configure-internet-information-services,ms_learn,learn.devrel.deploy-configure-internet-information-services,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
 ms_learn:learn.devrel.design-multi-domain-active-directory-forest,ms_learn,learn.devrel.design-multi-domain-active-directory-forest,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
@@ -6941,7 +6941,7 @@ ms_learn:learn.wwl.explore-self-service-capabilities,ms_learn,learn.wwl.explore-
 ms_learn:learn.wwl.explore-sensitivity-labels-microsoft-365,ms_learn,learn.wwl.explore-sensitivity-labels-microsoft-365,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
 ms_learn:learn.wwl.explore-sovereign-landing-zone,ms_learn,learn.wwl.explore-sovereign-landing-zone,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
 ms_learn:learn.wwl.explore-sovereign-private-cloud,ms_learn,learn.wwl.explore-sovereign-private-cloud,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
-ms_learn:learn.wwl.explore-sovereign-public-cloud,ms_learn,learn.wwl.explore-sovereign-public-cloud,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
+ms_learn:learn.wwl.explore-sovereign-public-cloud,ms_learn,learn.wwl.explore-sovereign-public-cloud,,,,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,0,0
 ms_learn:learn.wwl.explore-sql-server-capabilities,ms_learn,learn.wwl.explore-sql-server-capabilities,,Microsoft Learn (learning path),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
 ms_learn:learn.wwl.explore-surface-cloud-management-scenarios,ms_learn,learn.wwl.explore-surface-cloud-management-scenarios,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
 ms_learn:learn.wwl.explore-surface-it-toolkit-scenarios,ms_learn,learn.wwl.explore-surface-it-toolkit-scenarios,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
@@ -7868,7 +7868,7 @@ ms_learn:learn.wwl.sovereignty-dimensions,ms_learn,learn.wwl.sovereignty-dimensi
 ms_learn:learn.wwl.sovereignty-encryption-confidential-computing,ms_learn,learn.wwl.sovereignty-encryption-confidential-computing,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
 ms_learn:learn.wwl.sovereignty-key-management,ms_learn,learn.wwl.sovereignty-key-management,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
 ms_learn:learn.wwl.sovereignty-open-source-portability,ms_learn,learn.wwl.sovereignty-open-source-portability,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
-ms_learn:learn.wwl.sovereignty-operational-resilience,ms_learn,learn.wwl.sovereignty-operational-resilience,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
+ms_learn:learn.wwl.sovereignty-operational-resilience,ms_learn,learn.wwl.sovereignty-operational-resilience,,,,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,0,0
 ms_learn:learn.wwl.sovereignty-overview,ms_learn,learn.wwl.sovereignty-overview,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
 ms_learn:learn.wwl.sovereignty-policy-compliance-mapping,ms_learn,learn.wwl.sovereignty-policy-compliance-mapping,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0
 ms_learn:learn.wwl.sovereignty-policy-initiatives,ms_learn,learn.wwl.sovereignty-policy-initiatives,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-10,1,0

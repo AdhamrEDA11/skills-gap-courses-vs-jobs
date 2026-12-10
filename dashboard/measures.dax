@@ -1,4 +1,4 @@
-// Model: import the 28 tables. 11 come from data/published/ (the dimensions, dim_catalog, dim_course and stg_course, plus manifest.json as published_manifest); 17 come from data/history/ (skill_daily, pipeline_run and 15 marts and facts), one block of rows per run date. stg_job, fact_job_skill, fact_daily_snapshot and job_country are posting-level, never published, and not in this model.
+// Model: import the 32 tables. 15 come from data/published/ (the dimensions, dim_catalog, dim_course and stg_course, plus manifest.json as published_manifest); 17 come from data/history/ (skill_daily, pipeline_run and 15 marts and facts), one block of rows per run date. stg_job, fact_job_skill, fact_daily_snapshot and job_country are posting-level, never published, and not in this model.
 // Relationships (one side first; every one-side key is unique, checked by verify_model.py):
 //   dim_skill[skill_id] 1-* mart_skill_gap[skill_id]
 //   dim_skill[skill_id] 1-* fact_course_skill[skill_id]
@@ -85,8 +85,8 @@ Skills Tracked = DISTINCTCOUNT(dim_skill[skill])
 Skill Families = DISTINCTCOUNT(dim_skill[family])
 // Skills flagged as behavioural rather than technical
 Soft Skills = CALCULATE(DISTINCTCOUNT(dim_skill[skill]), dim_skill[is_soft_skill] = 1)
-// Role families with any posting
-Role Families = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_all_sources] > 0)), 'Date'[Date] = _asof)
+// Named role families with any posting; the unclassified bucket is counted by [Unassigned Share]
+Role Families = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_all_sources] > 0 && mart_family_summary[role_family] <> "Other / unclassified")), 'Date'[Date] = _asof)
 // Families with enough postings to compare
 Role Families Ranked = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_unfiltered_feed] >= 30)), 'Date'[Date] = _asof)
 // Sources in the register
@@ -280,8 +280,10 @@ Gates Passed Text = "Quality gates passed (" & [Gates Passed] & "/" & [Gates Run
 Run Label = "RUN · " & UPPER(FORMAT([Last Run Date], "DD MMM YYYY"))
 // Share of quality checks that passed
 Gate Pass Rate = DIVIDE([Gates Passed], [Gates Run])
-// Checks that passed in the latest run
-Gates Passed = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[passed] = 1), 'Date'[Date] = _asof)
+// Checks that ran and passed in the latest run; a gate recorded as not checked or exempt is not a pass
+Gates Passed = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(gate_results, gate_results[passed] = 1 && NOT CONTAINSSTRING(gate_results[detail], "NOT CHECKED") && NOT CONTAINSSTRING(gate_results[detail], "EXEMPT"))), 'Date'[Date] = _asof)
+// Gates the run recorded as not checked or exempt: they cover nothing in that run
+Gates Not Checked = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(gate_results, CONTAINSSTRING(gate_results[detail], "NOT CHECKED") || CONTAINSSTRING(gate_results[detail], "EXEMPT"))), 'Date'[Date] = _asof)
 // Checks recorded in the latest run
 Gates Run = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(gate_results), 'Date'[Date] = _asof)
 // Sources that returned rows this run
@@ -351,7 +353,7 @@ Top Country Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(MAXX(VALUES(m
 Top Five Countries Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(SUMX(TOPN(5, VALUES(mart_country_summary[country]), [Country Jobs], DESC), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary))), 'Date'[Date] = _asof)
 // Postings placed in the country, from the reach table
 Single Country Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[single_jobs]), 'Date'[Date] = _asof)
-// Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,865 of 23,615). Single plus listed (38,957) is NOT a posting count and no total may add them
+// Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (21,215 of 24,013). Single plus listed (40,788) is NOT a posting count and no total may add them
 Listed Country Mentions = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[listed_country_mentions]), 'Date'[Date] = _asof)
 // Countries named by any posting, alone or in a list
 Countries Reached = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_country_mentions] > 0)), 'Date'[Date] = _asof)

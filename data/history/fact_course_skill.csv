@@ -65394,7 +65394,6 @@ run_date,course_key,skill_id
 2026-12-10,ms_learn:learn.devrel.certificate-autoenrollment,132
 2026-12-10,ms_learn:learn.devrel.certificate-autoenrollment,140
 2026-12-10,ms_learn:learn.devrel.certificate-services-post-quantum-certificate-chain,140
-2026-12-10,ms_learn:learn.devrel.certificate-services-post-quantum-heirarchy,140
 2026-12-10,ms_learn:learn.devrel.certificate-services-post-quantum-readiness,140
 2026-12-10,ms_learn:learn.devrel.deploy-configure-internet-information-services,140
 2026-12-10,ms_learn:learn.devrel.design-multi-domain-active-directory-forest,140
@@ -67257,7 +67256,6 @@ run_date,course_key,skill_id
 2026-12-10,ms_learn:learn.wwl.explore-sovereign-landing-zone,39
 2026-12-10,ms_learn:learn.wwl.explore-sovereign-private-cloud,140
 2026-12-10,ms_learn:learn.wwl.explore-sovereign-private-cloud,39
-2026-12-10,ms_learn:learn.wwl.explore-sovereign-public-cloud,39
 2026-12-10,ms_learn:learn.wwl.explore-sql-server-capabilities,1
 2026-12-10,ms_learn:learn.wwl.explore-threat-intelligence-microsoft-365-defender,140
 2026-12-10,ms_learn:learn.wwl.explore-windows-365-cloud-pc-management,39
@@ -68498,9 +68496,6 @@ run_date,course_key,skill_id
 2026-12-10,ms_learn:learn.wwl.sovereignty-key-management,100
 2026-12-10,ms_learn:learn.wwl.sovereignty-key-management,39
 2026-12-10,ms_learn:learn.wwl.sovereignty-open-source-portability,39
-2026-12-10,ms_learn:learn.wwl.sovereignty-operational-resilience,146
-2026-12-10,ms_learn:learn.wwl.sovereignty-operational-resilience,39
-2026-12-10,ms_learn:learn.wwl.sovereignty-operational-resilience,99
 2026-12-10,ms_learn:learn.wwl.sovereignty-overview,39
 2026-12-10,ms_learn:learn.wwl.sovereignty-policy-compliance-mapping,39
 2026-12-10,ms_learn:learn.wwl.sovereignty-policy-initiatives,39

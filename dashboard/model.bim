@@ -1976,7 +1976,7 @@
           },
           {
             "name": "Role Families",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_all_sources] > 0)), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_all_sources] > 0 && mart_family_summary[role_family] <> \"Other / unclassified\")), 'Date'[Date] = _asof)"
           },
           {
             "name": "Role Families Ranked",
@@ -2352,7 +2352,11 @@
           },
           {
             "name": "Gates Passed",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[passed] = 1), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(gate_results, gate_results[passed] = 1 && NOT CONTAINSSTRING(gate_results[detail], \"NOT CHECKED\") && NOT CONTAINSSTRING(gate_results[detail], \"EXEMPT\"))), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Gates Not Checked",
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(gate_results, CONTAINSSTRING(gate_results[detail], \"NOT CHECKED\") || CONTAINSSTRING(gate_results[detail], \"EXEMPT\"))), 'Date'[Date] = _asof)"
           },
           {
             "name": "Gates Run",
