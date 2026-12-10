@@ -582,7 +582,7 @@ Same five shared slicers. The page reads one family at a time in the panels that
 
 ### Build notes
 
-Panel 2 draws the full sequence for the family with the most steps (the family with the most steps), so the order is visible rather than described. Panel 3 is the honest close of the story and the reason the page is worth building: every path ends at a named skill the catalogue does not teach. `fact_family_path` holds 19 rows across 14 families on the 2026-12-10 run, one row per step, and it is built only from courses whose provider may be republished, so a path never recommends a course the repo cannot show. Hours stay blank rather than zero throughout, including in `[Path Hours]`, so no reader reads a missing length as an instant course.
+Panel 2 draws the full sequence for the family with the most steps, so the order is visible rather than described. Panel 3 is the honest close of the story and the reason the page is worth building: every path ends at a named skill the catalogue does not teach. `fact_family_path` holds 19 rows across 14 families on the 2026-12-10 run, one row per step, and it is built only from courses whose provider may be republished, so a path never recommends a course the repo cannot show. Hours stay blank rather than zero throughout, including in `[Path Hours]`, so no reader reads a missing length as an instant course.
 
 <div class="pg"><img src="assets/powerbi/p6.svg" alt="Page 6 design: six cards, skills covered per family, the path for the largest family, where every path stops, where the paths are thinnest, the skills the steps add, and why the hours column is blank"></div>
 
