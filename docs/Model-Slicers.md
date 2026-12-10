@@ -1,15 +1,15 @@
 # Slicer map: which slicer reaches which numbers
 
-Checked against the 28 relationships (and the Date table's one) in `pipeline/model_rels.py` and the 9 Dec 2026 exports. The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
+Checked against the 28 relationships (and the Date table's one) in `pipeline/model_rels.py` and the 10 Dec 2026 exports. The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
 
 ## Fixed
 
 | Slicer | Reaches | How | Evidence |
 |---|---|---|---|
-| Role family | Total Jobs, family summary, source mix | Total Jobs reads `mart_source_family` (source x family), filtered by `dim_role_family` | Per family it equals `mart_family_summary[jobs_all_sources]` in 15 of 15 families, 24,261 in total |
+| Role family | Total Jobs, family summary, source mix | Total Jobs reads `mart_source_family` (source x family), filtered by `dim_role_family` | Per family it equals `mart_family_summary[jobs_all_sources]` in 15 of 15 families, 23,615 in total |
 | Role family | Skill-level numbers | Skill Job Count reads `mart_family_skill_gap`, which carries role_family and skill_id | Summed over all families it equals `mart_skill_gap[jobs]` for 181 of 181 skills, so the unfiltered figure does not change |
 | Role family | Skill demand share and gap index | Demand Share divides by Total Jobs, so it is the family demand share when a family is selected | Matches the mart's own family gap_index by construction (same demand and supply formula) |
-| Job source | Total Jobs, source mix, region, coverage | `dim_source` filters `mart_source_family`, `mart_source_region`, `mart_country_coverage` | All three sum to 24,261 |
+| Job source | Total Jobs, source mix, region, coverage | `dim_source` filters `mart_source_family`, `mart_source_region`, `mart_country_coverage` | All three sum to 23,615 |
 | Country, region group | Country totals, reach, country skill numbers | `dim_country_region` to `dim_country` to the country marts | Country skill numbers cover the 34 countries with 30 or more placed postings (191,258 skill mentions) |
 
 ## History (skill_daily, the only table kept across runs)
@@ -25,12 +25,12 @@ Trend measures use only days whose `run_quality` is `full` (every job source pul
 
 | Slicer | Visual | Why |
 |---|---|---|
-| Job source | Skill counts, demand share, gap index | `mart_source_family_skill` (source x family x skill, 9,142 rows in the 9 Dec 2026 export, 8 job sources) is kept as history like the other drill tables: one block of rows per run date, related to the Date table on `run_date`, so a date filter returns that day. Summed over source it equals `mart_family_skill_gap[jobs]` for every one of the 2,338 family and skill pairs. `Source Skill Signature Jobs` reads it, so the source slicer now moves the skill number. |
-| Job source | Country numbers | The table now exists: `mart_source_country` (source x country, 278 rows in the 9 Dec 2026 export, 8 job sources, 119 countries). Its jobs sum to 21,410, the same as `mart_country_summary[jobs]`. The relationships from `dim_source` and `dim_country` are in the model, but no measure reads the table yet, so the source slicer still changes nothing on the country visuals. |
+| Job source | Skill counts, demand share, gap index | `mart_source_family_skill` (source x family x skill, 9,044 rows in the 10 Dec 2026 export, 8 job sources) is kept as history like the other drill tables: one block of rows per run date, related to the Date table on `run_date`, so a date filter returns that day. Summed over source it equals `mart_family_skill_gap[jobs]` for every one of the 2,343 family and skill pairs. `Source Skill Signature Jobs` reads it, so the source slicer now moves the skill number. |
+| Job source | Country numbers | The table now exists: `mart_source_country` (source x country, 279 rows in the 10 Dec 2026 export, 8 job sources, 119 countries). Its jobs sum to 20,865, the same as `mart_country_summary[jobs]`. The relationships from `dim_source` and `dim_country` are in the model, but no measure reads the table yet, so the source slicer still changes nothing on the country visuals. |
 | Role family | Country numbers | No family x country table. A family x country x skill table would be large and thin (many cells under 30 postings). Not planned. |
 | Role family and country together | Skill numbers | Same: blank, with Scope Note. |
 | Role family | Salary, feed counts by source | `usd_salary_jobs` and the feed counts exist per family only, not per source. |
-| Role family | Course counts, supply share | A course belongs to a skill, not to a family. Supply is market-wide by design (the same 8,024 courses in the denominator). |
+| Role family | Course counts, supply share | A course belongs to a skill, not to a family. Supply is market-wide by design (the same 8,026 courses in the denominator). |
 | Employment type, work mode | Everything except `mart_job_mix` | Only that mart carries them (source_kind x type x mode). The posting-level table is unpublished. |
 | Job source | Course measures | **Fixed.** `stg_course[source]` now relates to `dim_catalog` (the 4 course sources, `sql/marts/35_dim_catalog.sql`), so a job source never filters courses and a catalog never filters jobs. `dim_source` stays for the job marts, `pipeline_run` and `gate_results`. Use `dim_source` as the job source slicer and `dim_catalog` as the catalog slicer. |
 
@@ -46,6 +46,6 @@ Trend measures use only days whose `run_quality` is `full` (every job source pul
 
 ## Second audit notes
 * **Job mix is market-wide.** `mart_job_mix` is source kind x employment type x work mode. It has no source, country or family column, and a single source cannot be derived from source kind (remote_board and company_board each hold several sources), so those slicers cannot apply. `[Job Mix Scope]` shows a warning label when one is applied. Adding source needs `v_job_current`, so it waits for the warehouse run.
-* **Unknown is explicit.** Employment type and work mode already have an explicit member (`unknown`, labelled "Not stated") in `dim_employment_type` and `dim_work_mode`, with no blanks: 37.3% and 46.8% are the shares of that member and the columns sum to 100%.
-* **Posting-country mentions.** `listed_jobs` is renamed `listed_country_mentions`, and `mart_country_reach` keeps the two apart: only `single_jobs` sums to postings (21,410 of 24,261). The listed mentions sum to 24,363, which is not a posting count.
+* **Unknown is explicit.** Employment type and work mode already have an explicit member (`unknown`, labelled "Not stated") in `dim_employment_type` and `dim_work_mode`, with no blanks: 38.3% and 46.8% are the shares of that member and the columns sum to 100%.
+* **Posting-country mentions.** `listed_jobs` is renamed `listed_country_mentions`, and `mart_country_reach` keeps the two apart: only `single_jobs` sums to postings (20,865 of 23,615). The listed mentions sum to 18,092, which is not a posting count.
 * **Gap index comparability, country threshold, catalog slicer vs mart columns:** see the measure library, section 3.4.

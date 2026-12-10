@@ -1,6 +1,6 @@
 # Dashboard page spec
 
-> Eight pages. For each: the question, the visuals with the field or measure in each well, and three insights with numbers from the 9 December 2026 run.
+> Eight pages. For each: the question, the visuals with the field or measure in each well, and three insights with numbers from the 10 December 2026 run.
 >
 > **A date filter answers for that day.** Every table the pages read keeps every stored day, and each is related to `Date[Date]`. Put `Date[Date]` on a slicer and pick an earlier day: the cards, bars and tables return that day's rows. With no date selected the pages show the newest stored run, never the sum of every stored day, because every measure that reads a history table is pinned to `[Run Date]`. `Date` carries `Week` and `Week Start` for a weekly axis. Days before the current schema was in force are not stored, so a date with no run returns blank rather than a guess.
 
@@ -22,7 +22,7 @@
 
 **Insights**
 
-1. The sample is 24,261 current postings against 8,024 courses; 174 of the 181 tracked skills have 30 or more postings.
+1. The sample is 23,615 current postings against 8,026 courses; 174 of the 181 tracked skills have 30 or more postings.
 2. 97.0% of the catalogue is free, and Microsoft Learn supplies 4,355 items (3,514 modules plus 841 learning paths), 54.4% of it.
 3. The postings are not one market: Arbeitnow's 5,597 postings are all in Europe, while Greenhouse splits 1,885 Europe against 2,670 other or mixed.
 
@@ -150,9 +150,9 @@
 
 **Insights**
 
-1. 153 of 157 quality gates passed in the 9 December run.
-2. 12 sources reported (all ok); 34,365 of 47,072 raw rows (73.0%) survived cleaning.
-3. The history holds 8 run dates (2 December to 9 December), so the trend lines show a shape forming, not a trend.
+1. 153 of 157 quality gates passed in the 10 December run.
+2. 12 sources reported (all ok); 33,652 of 46,603 raw rows (72.2%) survived cleaning.
+3. The history holds 9 run dates (2 December to 10 December), so the trend lines show a shape forming, not a trend.
 
 ## Page 8: Countries
 
@@ -175,9 +175,9 @@
 
 **Insights**
 
-1. 21,410 of 24,261 postings (88.2%) are placed in one country; 2,851 (11.8%) are not, mostly a location naming several countries (1,114), text no country could be read from (599) and region-only phrases (551).
-2. The United States holds 43.0% of placed postings, Germany 10.6%, the United Kingdom 9.3%; the top five hold 71.1%.
-3. 114 countries appear only inside postings that list several countries; work mode is stated for 53.2% of postings and employment type for 62.7%.
+1. 20,865 of 23,615 postings (88.4%) are placed in one country; 2,750 (11.6%) are not, mostly a location naming several countries (1,022), text no country could be read from (601) and region-only phrases (553).
+2. The United States holds 44.4% of placed postings, Germany 10.2%, the United Kingdom 9.2%; the top five hold 71.5%.
+3. 114 countries appear only inside postings that list several countries; work mode is stated for 53.2% of postings and employment type for 61.7%.
 
 ## Open guesses
 

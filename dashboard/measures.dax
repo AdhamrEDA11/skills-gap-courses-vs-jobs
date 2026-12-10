@@ -351,7 +351,7 @@ Top Country Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(MAXX(VALUES(m
 Top Five Countries Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(SUMX(TOPN(5, VALUES(mart_country_summary[country]), [Country Jobs], DESC), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary))), 'Date'[Date] = _asof)
 // Postings placed in the country, from the reach table
 Single Country Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[single_jobs]), 'Date'[Date] = _asof)
-// Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (21,410 of 24,261). Single plus listed (45,773) is NOT a posting count and no total may add them
+// Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,865 of 23,615). Single plus listed (38,957) is NOT a posting count and no total may add them
 Listed Country Mentions = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[listed_country_mentions]), 'Date'[Date] = _asof)
 // Countries named by any posting, alone or in a list
 Countries Reached = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_country_mentions] > 0)), 'Date'[Date] = _asof)
