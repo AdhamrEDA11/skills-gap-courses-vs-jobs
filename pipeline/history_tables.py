@@ -66,7 +66,7 @@ HISTORY = [
     'mart_source_region',        #  1.1 KB  postings per source and region
     'mart_source_country',       #  3.9 KB  postings per source and country
     'mart_job_mix',              #  1.3 KB  employment type and work mode
-    'fact_family_path',          # 12.7 KB  learning paths
+    'fact_family_path',          # 12.7 KB  coverage paths
     'fact_course_skill',         # 361 KB   course to skill links (supply shares)
     'gate_results',              # 10.1 KB  one row per gate per source per run
     'pipeline_run',              #  0.5 KB  one row per source per run

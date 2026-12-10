@@ -14,7 +14,7 @@
 - [7. Page 3: Skill demand and pay](#7-page-3-skill-demand-and-pay)
 - [8. Page 4: Course supply](#8-page-4-course-supply)
 - [9. Page 5: Gap analysis](#9-page-5-gap-analysis)
-- [10. Page 6: Learning paths per family](#10-page-6-learning-paths-per-family)
+- [10. Page 6: Coverage paths per role family](#10-page-6-coverage-paths-per-role-family)
 - [11. Page 7: Trust and trends](#11-page-7-trust-and-trends)
 - [12. Build order](#12-build-order)
 - [13. Checklist before you publish](#13-checklist-before-you-publish)
@@ -530,17 +530,21 @@ Panel 1 carries no labels on the points, so the axes are the message and panel 2
 
 <div class="pg"><img src="assets/powerbi/p5.svg" alt="Page 5 design: six cards, supply against demand, the ranked gap index, thin coverage by family, skills with no course, where the gap is sharpest, and how to read a gap index"></div>
 
-## 10. Page 6: Learning paths per family
+## 10. Page 6: Coverage paths per role family
 
 ### The question
 
-What can a learner actually take, in what order, and where does the catalogue run out? The page is honest about both halves: what a path covers, and what it cannot.
+Which publishable courses cover the most of the skills a role family asks for most, and where does the catalogue run out? This is a coverage path under a restricted publishable-course pool. It is not a recommended curriculum and the page never says it is.
 
 ### What the page says
 
-- Fourteen of the fifteen families have an ordered path; the best covers 6 of the 12 skills that family asks for most, and the weakest 2.
+- Framing, stated on the page and here: the order is greedy marginal gain (each step is the course that adds the most required skills not yet covered), not a prerequisite order. No step depends on the one before it.
+- The pool is restricted by licence: a course appears only when its provider's terms allow its per-course rows to be published, which today is MIT OpenCourseWare and MITx Online.
+- Effort is not totalled: duration is available for none of the courses in the path, so a reliable total cannot be calculated. Step count is not a proxy for effort. Nothing is estimated.
+- A one-skill step is a core requirement, not a long-tail one: every required skill is in its family's top 12 by demand share, at 8% or more of the family's postings and in at least five postings.
+- Most families have a path that covers part of what they ask for, and the rest has no course in the publishable pool. The covered and uncovered totals are in the run manifest, not in this text.
 - Every path stops on a skill the catalogue does not teach: Recruiting blocks ten of the fourteen families, Figma blocks design, Growth Marketing blocks marketing, B2B/SaaS Sales blocks sales.
-- No step states a length, because every one of the 19 steps is an MIT OpenCourseWare course and MIT states no length for any of its items.
+- No step states a length, because every step is an MIT course and MIT publishes no length for these items.
 
 ### KPI row, six cards
 
@@ -549,8 +553,8 @@ What can a learner actually take, in what order, and where does the catalogue ru
 | 1 | Families with a path | `[Families With a Path]` | `built` | of `[Role Families]` in the sample |
 | 2 | Best covered | `[Path Coverage %]` at its maximum | `[Best Covered Family]` | of the twelve most asked skills |
 | 3 | Worst covered | `[Path Coverage %]` at its minimum | the family name | |
-| 4 | Steps built | `[Path Steps]` | `steps` | one row per step, fourteen families |
-| 5 | Hours stated | steps whose course states a length | `blank` | of 20 steps, the rest are MIT |
+| 4 | Steps built | `[Path Steps]` | `steps` | one row per step, in the order greedy marginal gain gives |
+| 5 | Hours stated | steps whose course states a length | `blank` | none do, so no total is shown |
 | 6 | No path | families without a path | `missing` | families with no ordered set of courses |
 
 ### Visuals, six panels
@@ -560,17 +564,17 @@ What can a learner actually take, in what order, and where does the catalogue ru
 | 1 | Skills covered, of the twelve most asked | Bar | `fact_family_path[role_family]` | `[Path Coverage %]` | the greedy path adds the course that covers most of what is missing |
 | 2 | The path for Healthcare | Table | `fact_family_path[role_family]` | step, course, hours, adds, `[Path Coverage %]` | one step per row, in order, from step 1 |
 | 3 | Where every path stops | Table | `fact_family_path[role_family]` | `[Path Coverage %]`, the largest skill with no course | the skill the catalogue cannot supply |
-| 4 | Where the paths are thinnest | List | `dim_role_family[role_family]` | | the five families whose path covers 2 of 12; `Other / unclassified` has no path at all |
-| 5 | The skills the steps add | List | `fact_family_path[new_skills]` | | 31 skills in all, across the 20 steps |
-| 6 | Why the hours column is blank | Text | | | five lines: MIT states no length, 20 of the 20 steps are MIT, blank is not zero, a path is ordered by coverage not time, a mixed path could state hours |
+| 4 | Where the paths are thinnest | List | `dim_role_family[role_family]` | | the families with the lowest coverage; `Other / unclassified` has no path at all |
+| 5 | The skills the steps add | List | `fact_family_path[new_skills]` | | the skills the steps add, one list per family |
+| 6 | Why the hours column is blank | Text | | | five lines: MIT states no length, every step is MIT, blank is not zero, a path is ordered by coverage not time, step count is not a proxy for effort |
 
 ### Insight strip
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | Fourteen of the fifteen families have a free path | the best covers 6 of 12, the weakest 2 of 12 |
+| What this page says | Families have a coverage path under the publishable pool | the figures are in the run manifest |
 | What you do with it | Show the missing list with the path | a path that hides its gaps teaches a learner to trust it |
-| What it is worth | 6 of 12 at best | the honest promise is a start, not a qualification |
+| What it is worth | Coverage, not a curriculum | the honest promise is a map of what the pool covers, not a qualification |
 
 ### Filters
 
@@ -578,7 +582,7 @@ Same five shared slicers. The page reads one family at a time in the panels that
 
 ### Build notes
 
-Panel 2 draws the full sequence for the family with the most steps (Healthcare, three), so the order is visible rather than described. Panel 3 is the honest close of the story and the reason the page is worth building: every path ends at a named skill the catalogue does not teach. `fact_family_path` holds 19 rows across 14 families on the 2026-12-10 run, one row per step, and it is built only from courses whose provider may be republished, so a path never recommends a course the repo cannot show. Hours stay blank rather than zero throughout, including in `[Path Hours]`, so no reader reads a missing length as an instant course.
+Panel 2 draws the full sequence for the family with the most steps (the family with the most steps), so the order is visible rather than described. Panel 3 is the honest close of the story and the reason the page is worth building: every path ends at a named skill the catalogue does not teach. `fact_family_path` holds 19 rows across 14 families on the 2026-12-10 run, one row per step, and it is built only from courses whose provider may be republished, so a path never recommends a course the repo cannot show. Hours stay blank rather than zero throughout, including in `[Path Hours]`, so no reader reads a missing length as an instant course.
 
 <div class="pg"><img src="assets/powerbi/p6.svg" alt="Page 6 design: six cards, skills covered per family, the path for the largest family, where every path stops, where the paths are thinnest, the skills the steps add, and why the hours column is blank"></div>
 

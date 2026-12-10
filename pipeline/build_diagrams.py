@@ -235,7 +235,7 @@ def target_question():
     c.line(450,368,450,392,NAVY,1.8)
     c.line(84,392,816,392,NAVY,1.8)
     for i,(big,small) in enumerate([("Pages 2-3","families and pay"),("Page 4","course supply"),("Page 5","gap analysis"),
-                        ("Page 6","learning paths"),("Page 7","trends and health"),("Page 8","countries")]):
+                        ("Page 6","coverage paths"),("Page 7","trends and health"),("Page 8","countries")]):
         x=14+146*i
         c.line(x+70,392,x+70,404,NAVY,1.6)
         c.rect(x,404,140,52,fill=SOFT,stroke=LINE,sw=1.2)
@@ -313,7 +313,7 @@ def wireframes():
      (3,"Skill demand and pay",["bars","matrix","table"]),
      (4,"Course supply",["donut","bars","table"]),
      (5,"Gap analysis",["scatter","bars","table"]),
-     (6,"Learning paths",["cards","ring"]),
+     (6,"Coverage paths",["cards","ring"]),
      (7,"Trends and health",["line","health"]),
      (8,"Countries",["map","table","note8"]),
     ]

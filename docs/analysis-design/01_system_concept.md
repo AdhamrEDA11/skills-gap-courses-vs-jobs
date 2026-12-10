@@ -6,6 +6,6 @@
 
 <p class="cap">The system in context. Eight job feeds and four course catalogs feed one process; the reader receives pages and exports, the maintainer receives the gate report and the documents, and a cron or an n8n dispatch starts a run and reads back its status. The note at the left records the sources that refused automated access.</p>
 
-<b>How it runs.</b> One collector per source stores the response verbatim, so every number later can be traced back to it. The later stages clean and classify the rows, match them against one skill dictionary and write the warehouse; the marts turn those tables into shares, a gap index, learning paths, country aggregates and trend rows.
+<b>How it runs.</b> One collector per source stores the response verbatim, so every number later can be traced back to it. The later stages clean and classify the rows, match them against one skill dictionary and write the warehouse; the marts turn those tables into shares, a gap index, coverage paths, country aggregates and trend rows.
 
 The gates sit between the facts and the marts: Checks on row counts, duplicates, dates, salary bounds, family coverage, the data dictionary, country fields and the country tables. After the marts, a final set of model checks verifies keys, references and totals. A failure stops the run before a mart, a page or a commit exists. `daily.yml` runs the notebooks once a day (with two fallback times), then the tests, then these PDFs, then the commit; `pages.yml` publishes `site/`. n8n can start the same run through `repository_dispatch`.

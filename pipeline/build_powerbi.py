@@ -710,7 +710,7 @@ def p6():
               'a path that hides its gaps teaches a learner to trust it'),
              ('What it is worth', f'{best} of 12 at best',
               'the honest promise is a start, not a qualification')]
-    return page(6, 'Learning paths', 'What a learner can actually take, family by family, and where it stops', kpis,
+    return page(6, 'Coverage paths', 'What a learner can actually take, family by family, and where it stops', kpis,
                 panels, cells, TABS_SOURCES)
 
 
@@ -828,7 +828,7 @@ TABLES = [('dim_skill', 'the skill dictionary'), ('dim_source', 'the job and cou
           ('stg_course', 'catalogue items'), ('stg_job', 'postings, not published'),
           ('fact_job_skill', 'posting to skill, not published'), ('fact_course_skill', 'course to skill'),
           ('mart_skill_gap', 'demand and supply per skill'), ('mart_family_summary', 'postings per family'),
-          ('mart_family_skill_gap', 'family by skill pairs'), ('fact_family_path', 'learning paths'),
+          ('mart_family_skill_gap', 'family by skill pairs'), ('fact_family_path', 'coverage paths'),
           ('gate_results', 'quality gates'), ('pipeline_run', 'one row per source per run'),
           ('skill_daily', 'one row per skill per run'),
           ('dim_country', 'one row per country, with continent and region group'),

@@ -45,7 +45,7 @@ The library reads these tables. Load them first, with the query name in the midd
 | `mart_skill_gap` | demand and supply per skill | yes, in `data/published/` |
 | `mart_family_summary` | postings per family | yes, in `data/published/` |
 | `mart_family_skill_gap` | family by skill pairs | yes, in `data/published/` |
-| `fact_family_path` | learning paths | yes, in `data/published/` |
+| `fact_family_path` | coverage paths | yes, in `data/published/` |
 | `gate_results` | quality gates | yes, in `data/published/` |
 | `pipeline_run` | one row per source per run | yes, in `data/published/` |
 | `skill_daily` | one row per skill per run | yes, in `data/published/` |

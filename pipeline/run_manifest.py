@@ -344,7 +344,7 @@ def build(root=ROOT):
     named_families, family_rows = _families(root)
     m.update(_model(root))
     m.update({
-        # The learning path: what the page 6 note and the build guide state. Required is the same top-12 target the
+        # The coverage path: what the page 6 note and the build guide state. Required is the same top-12 target the
         # builder uses; covered is what the built path reaches; the rest have no course in the publishable pool at all.
         'path_required_total': sum(len(v[:12]) for v in _path_required(hist, run).values()),
         'path_covered_total': _path_covered(hist, run),

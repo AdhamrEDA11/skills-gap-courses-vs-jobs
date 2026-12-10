@@ -11,7 +11,7 @@
 - [4. Page 3: Skill demand and pay](#4-page-3-skill-demand-and-pay)
 - [5. Page 4: Course supply](#5-page-4-course-supply)
 - [6. Page 5: Gap analysis](#6-page-5-gap-analysis)
-- [7. Page 6: Learning paths per family](#7-page-6-learning-paths-per-family)
+- [7. Page 6: Coverage paths per role family](#7-page-6-coverage-paths-per-role-family)
 - [8. Page 7: Trends and pipeline health](#8-page-7-trends-and-pipeline-health)
 - [9. Page 8: Countries](#9-page-8-countries)
 - [10. Model behind the pages](#10-model-behind-the-pages)
@@ -29,7 +29,7 @@ The static site has eight pages (`site/p1.html` to `p8.html`). The Power BI buil
 | 3 | Skill demand and pay | Which skills are asked for most, and what is paid? | `mart_skill_gap`, `stg_job` |
 | 4 | Course supply | What do free courses teach? | `stg_course`, `fact_course_skill` |
 | 5 | Gap analysis | Which skills are under-served or oversupplied? | `mart_skill_gap`, `mart_family_skill_gap` |
-| 6 | Learning paths per family | Which courses cover the most required skills? | `fact_family_path` |
+| 6 | Coverage paths per role family | Which publishable courses cover the most required skills? | `fact_family_path` |
 | 7 | Trends and pipeline health | How does the picture move, and can the data be trusted? | `skill_daily.csv`, `gate_results`, `pipeline_run` |
 | 8 | Countries | Where are the postings placed, how much of the total is not placed, and which skills lead in the larger countries? | `dim_country`, `mart_country_reach`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_source_region`, `job_country` |
 
@@ -67,9 +67,9 @@ The static site has eight pages (`site/p1.html` to `p8.html`). The Power BI buil
 - **Visuals:** scatter of supply share against demand share; ranked gap index; oversupplied table; per-family tables with a thin-coverage flag. A skill needs at least 30 postings to be ranked.
 - **Measures:** `Gap Index`, `Gap Quadrant`, `Uncovered Skills`, `Thin Coverage Skills`.
 
-## 7. Page 6: Learning paths per family
+## 7. Page 6: Coverage paths per role family
 
-- **Insight:** for each family, how much of its required skill set free courses can cover, and in what order.
+- **Insight:** for each family, how much of its required skill set the publishable courses can cover. A coverage path under a restricted publishable-course pool, not a recommended curriculum: the order is greedy marginal gain, not prerequisites; effort is not totalled because no course states hours; the pool is limited by licence to courses whose rows may be published; a one-skill step buys a skill from the family's demand-threshold set, so it is a core requirement.
 - **Visuals:** path table (step, course, provider, hours, skills added, link); coverage card (covered of the top 12 required skills); the required skills no collected course adds.
 - **Measures:** `Path Coverage %`, `Path Hours`.
 

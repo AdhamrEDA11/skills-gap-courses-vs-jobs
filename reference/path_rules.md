@@ -1,4 +1,4 @@
-# The learning-path builder's rules, frozen before the replay
+# The coverage-path builder's rules, frozen before the replay
 
 These are the rules `notebooks/05_marts.ipynb` cell 11 actually applies when it builds `fact_family_path`, written down
 before any replay runs so the independent optimum is measured against the same rules rather than against a different
@@ -95,3 +95,15 @@ and `jobs >= 5`. A step is only legitimate if the skill it uniquely contributes 
 | Software Development | SQL, Python, Kubernetes, CI/CD, AWS, Java, APIs, JavaScript, System Design, Code Review, Monitoring / Observability, Site Reliability | 12 |
 
 162 target skills across 14 families.
+
+## Post-pass and the hours tie-break (added with the rename)
+
+- **Hours tie-break is inert today.** `duration_hours` is empty for every published course (0 of 3,261), so every course
+  sorts as 9999 and ties are decided by course key. It is not a working rule; it only starts to matter if a provider
+  publishes hours.
+- **Leave-one-out post-pass.** After the greedy build, any step whose removal leaves coverage unchanged is dropped, repeated
+  until none can go. The greedy objective is untouched. On the committed inputs it removes nothing: the greedy path has no
+  padding. Finance & Accounting (7 steps against 6) and Legal & Compliance (8 against 7) remain dominated by the exact search
+  because the search finds a different path with the same coverage, not because the greedy path carries a redundant step.
+- **Required skills are the demand threshold.** Every required skill is in its family's top 12 by demand share, at 8% or
+  more and in at least 5 postings, so a one-skill step buys a core requirement, not a long-tail skill.

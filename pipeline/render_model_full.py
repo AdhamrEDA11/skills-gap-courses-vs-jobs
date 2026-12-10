@@ -51,7 +51,7 @@ card('fact_course_skill', 'r', 'bridge', 'N rows · bridge', [('run_date', FK), 
 card('mart_skill_gap', 'r', 'mart', '181 rows · mart (one row per skill)', [('run_date', FK), ('skill_id', FK), ('skill', ''), ('jobs', ''), ('courses', ''), ('gap_index', ''), ('+ 5 more columns', '')])
 card('mart_family_skill_gap', 'r', 'mart', 'N rows · mart', [('run_date', FK), ('role_family', FK), ('skill_id', FK), ('skill', ''), ('jobs', ''), ('gap_index', ''), ('+ 6 more columns', '')])
 card('mart_family_summary', 'r', 'mart', '15 rows · mart (one row per family)', [('run_date', FK), ('role_family', FK), ('jobs_all_sources', ''), ('jobs_unfiltered_feed', ''), ('+ 3 more columns', '')])
-card('fact_family_path', 'r', 'mart', '36 rows · learning path', [('run_date', FK), ('role_family', FK), ('course_key', FK), ('step', ''), ('title', ''), ('+ 6 more columns', '')])
+card('fact_family_path', 'r', 'mart', '36 rows · coverage path', [('run_date', FK), ('role_family', FK), ('course_key', FK), ('step', ''), ('title', ''), ('+ 6 more columns', '')])
 card('mart_country_skill_gap', 'r', 'mart', 'N rows · mart', [('run_date', FK), ('country_iso2', FK), ('skill_id', FK), ('skill', ''), ('jobs', ''), ('gap_index', ''), ('+ 7 more columns', '')])
 from model_rels import RELS, CALC_RELS, AGG_RELS, HISTORY_TABLES
 import csv as _csv, datetime as _dt

@@ -24,7 +24,7 @@
 | Staging | The cleaned tables that keep one row per posting or course, with provenance |
 | Warehouse | The SQL Server database holding staging, dimensions, facts, views and marts; rebuilt by every run |
 | Dimension | A table of the things being counted: `dim_skill`, `dim_source`, `dim_country`, `dim_employment_type`, `dim_work_mode` |
-| Fact | A table of links or measures: postings to skills, courses to skills, postings to countries (`job_country`), the daily snapshot, learning paths |
+| Fact | A table of links or measures: postings to skills, courses to skills, postings to countries (`job_country`), the daily snapshot, coverage paths |
 | View | A named query over staging, such as `v_job_current` |
 | Mart | A table built for one question, such as `mart_family_skill_gap` |
 | Snapshot | The set of rows seen on one run date, in `fact_daily_snapshot` |
@@ -41,7 +41,7 @@
 | Thin coverage | A flag on a family and skill pair when fewer than 5 courses in all catalogs mention the skill |
 | Hiring volume | Postings per family counted only from unfiltered feeds |
 | New skills added | Skills a course teaches that the earlier courses in its family path do not |
-| Learning path | Up to 12 courses for one family, ordered so each step adds the most new skills |
+| Coverage path | Up to 12 courses for one family, ordered so each step adds the most new skills |
 
 ## 3. Classification terms
 

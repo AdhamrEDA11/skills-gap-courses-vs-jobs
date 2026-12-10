@@ -22,7 +22,7 @@
 | Role family classification | Fifteen families, rules held as data, per-source labels first then title and tag patterns | `reference/role_families.csv`, `stg_job.role_family` |
 | Countries | Country of each posting from its location text, the country dimension and the job-country bridge, aggregates with the unplaced share, a world map | `pipeline/geo.py`, `dim_country`, `job_country`, `mart_country_*` |
 | Demand and supply measures | Demand share, supply share, gap index, thin coverage, per skill and per family | `mart_skill_gap`, `mart_family_skill_gap` |
-| Learning paths | Up to 12 courses per family, ranked by new skills added | `fact_family_path` |
+| Coverage paths | Up to 12 courses per family, ranked by new skills added | `fact_family_path` |
 | Quality control | Gate checks and model checks that stop a run before publication | `notebooks/04_quality_gates.ipynb`, `gate_results` |
 | Publication | 8 site pages (the eighth is the country page) plus a sources page, the PDFs, the poster, and the private Sheet the pipeline fills for Power BI | `site/`, `docs/pdf/`, the private Google Sheet |
 | Automation | Daily collection, tests, PDF build, commit, deploy, one notification message | `.github/workflows/daily.yml`, `docs.yml`, `pages.yml` |

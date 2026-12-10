@@ -39,7 +39,7 @@ The run needs Python 3 and the seven packages in `requirements.txt`. WeasyPrint 
 | 2 Clean and load | Rebuilds the SQL Server warehouse from scratch | The run stops: there is no warehouse to check |
 | 3 Skills | Writes `fact_job_skill` and `fact_course_skill` | The run stops |
 | 4 Gates | Writes one `gate_results` row per check, then raises if any failed | The run stops before anything is published |
-| 5 Marts | Builds the views and every mart, the learning paths, the history block and `data/exports/`, then runs the model checks | The run stops, and the model checks name the failing check |
+| 5 Marts | Builds the views and every mart, the coverage paths, the history block and `data/exports/`, then runs the model checks | The run stops, and the model checks name the failing check |
 | 6 Site and docs | Writes `site/` (eight pages and Sources), the data dictionary and the gate report | The site keeps its previous version, which is dated, so the staleness is visible |
 
 ## 3. One run, from trigger to published page

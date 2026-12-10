@@ -998,7 +998,7 @@ def usecase():
     left = [('u1', 120, 'Read the market overview'), ('u2', 185, 'Compare role families'),
             ('u3', 250, 'See skill demand and pay'), ('u4', 315, 'See course supply'),
             ('u5', 380, 'Read the gap analysis')]
-    right = [('u6', 120, 'Follow a learning path'), ('u7', 185, 'Watch the trend'),
+    right = [('u6', 120, 'See a coverage path'), ('u7', 185, 'Watch the trend'),
              ('u8', 250, 'Check the data health'), ('u9', 315, 'Review the quality gates'),
              ('u10', 380, 'Edit the skill dictionary, the sources and the code')]
     for uid, y, label in left:

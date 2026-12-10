@@ -111,11 +111,13 @@
 2. AWS appears in 3,062 postings (13.0%) and 1 course: a gap index of 25.9, against 5.6 for SQL, which has 212 courses.
 3. 804 of 2,343 family and skill pairs (34.3%) are thinly covered; Data & AI has the most, 67.
 
-## Page 6: Paths
+## Page 6: Coverage paths per role family
 
 
 The path does not close the gap: it covers 45 of the 162 required skills, and the other 117 have no course in the publishable pool at all. The pool is the courses whose licence allows their per-course rows to be published, which today is the two MIT sources only, so no arrangement of those courses teaches those skills. A reader must not have to count the gap out of the table to find it.
-**Question:** For one family, how much of its required skills can free courses cover, and in what order?
+**What this is:** a coverage path under a restricted publishable-course pool. It is not a recommended curriculum. The order is greedy marginal gain (each step adds the most required skills not yet covered), not a prerequisite order. Effort is not totalled: duration is available for none of the courses in the path, so a reliable total cannot be calculated, and step count is not a proxy for effort. The pool is restricted by licence: a course appears only when its provider's terms allow its per-course rows to be published. A one-skill step is a core requirement: every required skill is in its family's top 12 by demand share, at 8% or more of the family's postings.
+
+**Question:** For one family, how much of its required skills can the publishable courses cover, and in what order does greedy marginal gain take them?
 
 | # | Visual | Type | Fields |
 |---|---|---|---|
@@ -129,9 +131,7 @@ The path does not close the gap: it covers 45 of the 162 required skills, and th
 
 **Insights**
 
-1. Healthcare is the best covered: 6 of 12 required skills, 50.0%.
-2. Customer Support & Success is the worst covered: 2 of 12, 16.7%.
-3. Software Development's path covers 3 of 12 skills (25.0%) in 1 step.
+The per-family coverage and step counts are in the run manifest (`path_by_family`), not in this text.
 
 ## Page 7: Trends
 

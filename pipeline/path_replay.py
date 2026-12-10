@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay the learning-path builder, and the two proposed changes, from one frozen snapshot.
+"""Replay the coverage-path builder, and the two proposed changes, from one frozen snapshot.
 
 The question: fact_family_path's 19 rows and 45 covered target skills are not the best the MIT-only pool allows. The
 rules are frozen in reference/path_rules.md; every build here uses exactly those rules, and the two changes the parent
@@ -93,6 +93,27 @@ def builder(want, skills, hours, pool, min_new):
         path.append(best)
 
 
+def prune(path, skills, want):
+    """Leave-one-out on the builder's own output: drop any step whose removal leaves coverage unchanged, repeat until
+    none can go. Coverage and the objective are untouched; only padding leaves. Order of the kept steps is preserved."""
+    path = list(path)
+    def cover(ks):
+        got = set()
+        for k in ks:
+            got |= skills[k] & want
+        return got
+    full = len(cover(path))
+    changed = True
+    while changed:
+        changed = False
+        for i in range(len(path)):
+            rest = path[:i] + path[i + 1:]
+            if len(cover(rest)) == full:
+                path, changed = rest, True
+                break
+    return path
+
+
 def search(want, skills, pool, min_new):
     """Exact: maximum coverage where every step adds >= min_new uncovered target skills, then fewest steps.
 
@@ -127,8 +148,11 @@ def search(want, skills, pool, min_new):
 
 
 def build(fam, want, skills, hours, pool, min_new, pick):
-    if pick == 'greedy':
+    if pick in ('greedy', 'greedy+prune'):
         covered, steps, path, why = builder(want, skills, hours, pool, min_new)
+        if pick == 'greedy+prune':
+            path = prune(path, skills, want)
+            steps = len(path)
     else:
         covered, steps, path = search(want, skills, pool, min_new)
         why = f'the search reached {covered} of {len(want)} target skills in {steps} step(s)'

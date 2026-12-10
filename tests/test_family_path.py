@@ -1,4 +1,4 @@
-"""The learning path must keep the coverage it was rebuilt to reach (notebooks/05_marts.ipynb cell 11).
+"""The coverage path must keep the coverage it was rebuilt to reach (notebooks/05_marts.ipynb cell 11).
 
 The builder used to take a step only when its course brought two uncovered target skills. Greedy took the largest gain
 first, which left only single-skill gains behind and then refused them, so the table covered 45 of 162 required skills in

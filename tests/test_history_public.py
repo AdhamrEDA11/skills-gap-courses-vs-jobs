@@ -71,7 +71,7 @@ def test_the_site_queries_keep_the_switch_filter():
     src = '\n'.join(''.join(c['source']) for c in nb['cells'])
     assert "c.course_key like 'mit_%'" in src, 'the course list on page 5 lost its source filter'
     assert "from fact_family_path where role_family=? and course_key like 'mit_%'" in src, \
-        'the learning path on page 6 lost its source filter'
+        'the coverage path on page 6 lost its source filter'
 
 
 if __name__ == '__main__':

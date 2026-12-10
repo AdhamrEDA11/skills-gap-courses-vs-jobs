@@ -18,6 +18,7 @@ not judged, which is how a new table starts.
 """
 import argparse
 import csv
+import json
 import statistics
 import sys
 from pathlib import Path
@@ -78,7 +79,7 @@ def judge(run, path=HISTORY, days=H.FLOOR_DAYS, min_days=H.FLOOR_MIN_DAYS, chang
 # every day, grace window or not.
 FAMILY_PATH = 'fact_family_path'
 MIN_JOBS = 30          # a family the path builder is asked to cover at all: mart_family_summary.jobs_all_sources >= 30
-MIN_NEW_SKILLS = 2     # the builder adds a step only when it brings at least this many uncovered required skills
+MIN_NEW_SKILLS = 1     # the builder adds a step only when it brings at least this many uncovered required skills (reference/path_rules.md, variant 1)
 
 
 def _rows(path):
@@ -131,7 +132,7 @@ def structure(root=ROOT, run=None):
                 f'{len(have)} of {len(fams)} families with {MIN_JOBS}+ postings have a path'
                 + (f'; missing: {missing}' if missing else '')))
 
-    # a step adds at least MIN_NEW_SKILLS uncovered required skills, so a path can never be longer than half its target
+    # a step adds at least MIN_NEW_SKILLS uncovered required skills, so a path can never be longer than its target divided by that
     over, bad_steps = [], []
     for rf in sorted(have):
         steps = sorted(int(r['step']) for r in rows if r['role_family'] == rf)
@@ -144,6 +145,27 @@ def structure(root=ROOT, run=None):
                 f'the builder has no fixed limit, so the limit is what its own rule allows: steps <= required / '
                 f'{MIN_NEW_SKILLS} and step numbers contiguous from 1; {len(over)} over, {len(bad_steps)} misnumbered'
                 + (f' {over + bad_steps}' if over or bad_steps else '')))
+
+    # path totals against the rules, from the run's own committed inputs (not a hardcoded figure). The grace window of the
+    # row floor cannot hide a coverage drop or a shrinking table, because this does not read any history median.
+    try:
+        import path_replay as PR
+        pr_run = run
+        PR.HIST, PR.PUB = hist, pub          # the rules read the tree under check, not whichever one the module sits in
+        fam_list, want, skills, hours, provider = PR.snapshot(pr_run)
+        pool = {k for k in skills if PR.PUBLISH.PROVIDER_PUBLISH.get(provider.get(k, ''), False)}
+        exp_cov = exp_steps = exp_req = 0
+        for fam in fam_list:
+            r = PR.build(fam, want[fam], skills, hours, pool, 1, 'greedy+prune')
+            exp_cov, exp_steps, exp_req = exp_cov + r['covered'], exp_steps + r['steps'], exp_req + r['required']
+        got_cov = sum(max(int(float(r['covered_after'] or 0)) for r in rows if r['role_family'] == f) for f in have)
+        got_req = sum(max(int(float(r['required'] or 0)) for r in rows if r['role_family'] == f) for f in have)
+        ok = got_cov == exp_cov and got_req == exp_req and len(rows) >= exp_steps
+        detail = (f'run: covered {got_cov} of {got_req} required in {len(rows)} steps; the rules on the committed inputs '
+                  f'give {exp_cov} of {exp_req} in {exp_steps}; covered must equal and steps must not fall below')
+        out.append(('path totals equal what the rules produce', ok, detail))
+    except (OSError, KeyError, ValueError) as e:
+        out.append(('path totals equal what the rules produce', False, f'could not replay the rules from the committed inputs: {e!r}'))
     return out
 
 def main(argv=None):

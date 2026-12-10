@@ -69,16 +69,31 @@ def fixture(rows, families=('Data & AI', 'Finance & Accounting'), dim=('c:1', 'c
         for k in dim:
             w.writerow([k])
     with open(root / 'data/published/stg_course.csv', 'w', newline='', encoding='utf-8') as f:
-        w = csv.writer(f); w.writerow(['course_key', 'source'])
+        w = csv.writer(f); w.writerow(['course_key', 'source', 'duration_hours'])
         for k in pub:
-            w.writerow([k, k.split(':')[0].replace('c', 'mit_ocw')])
+            w.writerow([k, k.split(':')[0].replace('c', 'mit_ocw'), ''])
+    # the inputs the rules read: required skills per family, course skills, and which skills are soft
+    need = {'Data & AI': ['s1', 's2', 's3'], 'Finance & Accounting': ['f1', 'f2']}
+    with open(root / 'data/history/mart_family_skill_gap.csv', 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f); w.writerow(['run_date', 'role_family', 'skill_id', 'is_soft_skill', 'demand_share', 'jobs'])
+        for fam in families:
+            for sk in need.get(fam, []):
+                w.writerow(['2026-12-10', fam, sk, 0, 0.5, 50])
+    with open(root / 'data/history/fact_course_skill.csv', 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f); w.writerow(['run_date', 'course_key', 'skill_id'])
+        for k, sk in (('c:1', 's1'), ('c:1', 's2'), ('c:1', 'f1'), ('c:2', 's3')):
+            w.writerow(['2026-12-10', k, sk])
+    with open(root / 'data/published/dim_skill.csv', 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f); w.writerow(['skill_id', 'is_soft_skill'])
+        for sk in ('s1', 's2', 's3', 'f1', 'f2'):
+            w.writerow([sk, 0])
     return root
 
 
 GOOD = [
-    {'role_family': 'Data & AI', 'step': 1, 'course_key': 'c:1', 'required': 6},
-    {'role_family': 'Data & AI', 'step': 2, 'course_key': 'c:2', 'required': 6},
-    {'role_family': 'Finance & Accounting', 'step': 1, 'course_key': 'c:1', 'required': 4},
+    {'role_family': 'Data & AI', 'step': 1, 'course_key': 'c:1', 'required': 3, 'covered_after': 2},
+    {'role_family': 'Data & AI', 'step': 2, 'course_key': 'c:2', 'required': 3, 'covered_after': 3},
+    {'role_family': 'Finance & Accounting', 'step': 1, 'course_key': 'c:1', 'required': 2, 'covered_after': 1},
 ]
 for r in GOOD:
     r['run_date'] = '2026-12-10'
@@ -86,7 +101,7 @@ for r in GOOD:
 base = fixture(GOOD)
 checks = {c: (ok, d) for c, ok, d in MF.structure(base)}
 assert all(ok for ok, _ in checks.values()), checks
-assert len(checks) == 5, checks
+assert len(checks) == 6, checks
 
 # a structural fault is reported even when the row-count floor would be in its grace window
 broken = [
@@ -101,14 +116,35 @@ assert not checks['expected family coverage present'][0], checks
 checks = {c: (ok, d) for c, ok, d in MF.structure(fixture([]))}
 assert not checks['non-empty'][0], checks
 
-# a path longer than its own rule allows: three steps for a 4-skill target, where each step must add two
+# a path longer than its own rule allows: three steps for a 2-skill target, where each step must add one
 long = [dict(GOOD[2], step=n) for n in (1, 2, 3)] + GOOD[:2]
 checks = {c: (ok, d) for c, ok, d in MF.structure(fixture(long))}
 assert not checks['no family exceeding the step limit'][0], checks
 
-# and the committed table passes every structural check today
+# the totals check bites: a table that covers less than the rules give on the same inputs, however it got there
+short = [r for r in GOOD if r['course_key'] != 'c:2']            # the Data & AI path stops a step early
+checks = {c: (ok, d) for c, ok, d in MF.structure(fixture(short))}
+assert not checks['path totals equal what the rules produce'][0], checks
+shrunk = [dict(r, covered_after=1) if r['step'] == 2 else r for r in GOOD]   # same steps, lower coverage
+checks = {c: (ok, d) for c, ok, d in MF.structure(fixture(shrunk))}
+assert not checks['path totals equal what the rules produce'][0], checks
+# no inputs to replay is a failure, not a pass
+nofiles = fixture(GOOD); (nofiles / 'data/history/fact_course_skill.csv').unlink()
+checks = {c: (ok, d) for c, ok, d in MF.structure(nofiles)}
+assert not checks['path totals equal what the rules produce'][0], checks
+
+# the committed table: the five shape checks pass; the totals check reports the rules' own numbers from the committed
+# inputs, and passes once the table is the one those rules build (a table that predates a rule change fails it, which
+# is what it is for: the nightly run rebuilds the table before this step)
+import path_replay as PR
 today = {c: (ok, d) for c, ok, d in MF.structure(ROOT)}
-assert all(ok for ok, _ in today.values()), today
+assert all(ok for c, (ok, d) in today.items() if not c.startswith('path totals')), today
+run = max(r['run_date'] for r in PR.rows(PR.HIST / 'fact_family_path.csv'))
+fams, want, skills, hours, prov = PR.snapshot(run)
+pool = {k for k in skills if PR.PUBLISH.PROVIDER_PUBLISH.get(prov.get(k, ''), False)}
+res = [PR.build(f, want[f], skills, hours, pool, 1, 'greedy+prune') for f in fams]
+assert f'give {sum(r["covered"] for r in res)} of {sum(r["required"] for r in res)} in {sum(r["steps"] for r in res)}' \
+    in today['path totals equal what the rules produce'][1], today
 
 print('ok: the five structural checks pass on the committed table and each one fails when it should: '
       + ', '.join(f'{c} {d.split(":")[0]}' for c, (ok, d) in today.items()))
