@@ -91,7 +91,12 @@ def snapshot_problem(pdf):
     Its builder is pipeline/build_snapshot.py, which renders the site rather than a markdown file, so the document-hash
     comparison above cannot speak for it. What can be checked cheaply is what makes it honest: one sheet per site page,
     and the label carrying the run the data belongs to."""
-    import pymupdf
+    try:
+        import pymupdf
+    except ModuleNotFoundError:
+        raise SystemExit('check_pdfs: pymupdf is not installed, so the static snapshot cannot be read and this check '
+                         'cannot say the PDFs are current. It is in requirements.txt; a check that cannot run must not '
+                         'report a pass.') from None
     import build_snapshot as S
     if not pdf.exists():return 'is missing: build it with python pipeline/build_snapshot.py'
     doc=pymupdf.open(pdf)

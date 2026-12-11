@@ -7,6 +7,10 @@ markdown==3.10.3
 weasyprint==70.0
 pyodbc==5.3.0
 cairosvg==2.9.1
+# the PDF checks and the report snapshots: check_pdfs reads a snapshot's page count, build_snapshot and
+# build_capture_snapshot write the files. Without it the check could not run at all, which on 11 December 2026 it
+# did silently, inside a continue-on-error step, and stayed green while checking nothing.
+pymupdf==1.26.0
 # the job store step only: pipeline/job_snapshot.py writes the day's parquet, pipeline/job_store_load.py loads it
 duckdb==1.5.6
 psycopg==3.3.9
