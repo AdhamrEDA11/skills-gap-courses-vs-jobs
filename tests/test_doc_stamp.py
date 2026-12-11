@@ -92,6 +92,7 @@ page = (root / 'site' / 'p1.html').read_text(encoding='utf-8')
 assert '2026-12-10T16:12:00Z' in page, page
 assert '18:22:00Z' not in page, 'the page still names the rebuild this commit did not carry'
 assert 'did not commit them' in page, page
+assert 'dashboard snapshot in dashboard/ is this run' in page, page
 
 print('ok doc stamp: this run passes, an earlier or later one fails, no stamp fails, a partial rebuild is named '
       'as one, and a document set that did not land beside the stamp fails by name')

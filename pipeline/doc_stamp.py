@@ -150,8 +150,12 @@ def stamp_site_from_committed(root=ROOT):
     if stamp is None:
         text = 'The documents carry no run stamp in this commit, so the run they came from cannot be named.'
     else:
-        text = (f'Documents are from run {stamp.get("run_date")} {stamp.get("run_ts")}: this run rebuilt them but did '
-                'not commit them, so the pages name the run the repository holds.')
+        # True of the bytes a reader gets, which are not one set: the documents in docs/ are the repository's, because
+        # this run's rebuild was not committed, while the dashboard snapshot in dashboard/ is committed every run and so
+        # is this run's. A sentence naming one run for both would be wrong about one of them.
+        text = (f'The documents in docs/ are from run {stamp.get("run_date")} {stamp.get("run_ts")}: this run rebuilt '
+                'them and did not commit them, so the repository keeps that run\'s. The dashboard snapshot in dashboard/ '
+                'is this run\'s.')
     span = f'<span id="docstamp">{text}</span>'
     changed = []
     for page in sorted((Path(root) / 'site').glob('*.html')):
