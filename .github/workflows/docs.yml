@@ -2,13 +2,14 @@ name: docs-pdf
 # Builds every document PDF from the markdown on a clean machine, to prove the build works outside the developer's box,
 # and commits them, so a docs edit is published without anyone running the builder or waiting for the daily refresh.
 #
-# The Power BI guide is the exception and is built by the daily refresh only. build_powerbi reads
-# fact_course_skill.csv, which is one of the exports this repository deliberately does not publish, and a data
-# artifact on a public repository is downloadable by any account, so carrying that file here would publish what we
-# keep out. On 10 December 2026 this workflow went red for seven hours at that step, and nobody saw it, while the
-# refresh kept rebuilding the same PDF in its own tree. One builder per document is the answer: the guide's inputs
-# are checked below, and a push that changes them fails with the reason instead of committing a PDF that no longer
-# matches its markdown.
+# The Power BI guide is the exception and is committed by the daily refresh, not here. Until 11 December 2026 this
+# workflow could not build it at all: build_powerbi read the run's working set in data/exports, which is not committed,
+# so the only thing available was a guess about whether a push had touched the guide's inputs. That guess went red on a
+# push that had rebuilt everything correctly, and it would have stayed green on a guide that was stale for a reason it
+# did not list. The builders now fall back to data/history and data/published, so this workflow rebuilds the guide and
+# compares it with the committed copy (pipeline/check_guide_rebuild.py): a stale PDF, a stale source and a changed
+# builder all fail, and the file that differs is named. The commit itself still belongs to the refresh, so there is one
+# builder per document.
 # It commits docs/pdf only: the markdown and the assets are the inputs, and committing those here would retrigger this
 # workflow on its own push.
 on:
@@ -22,6 +23,8 @@ on:
       - "pipeline/build_powerbi.py"
       - "pipeline/powerbi_kit.py"
       - "pipeline/measures_lib.py"
+      - "pipeline/headline.py"
+      - "pipeline/check_guide_rebuild.py"
       - "docs/Power-BI-Dashboard.md"
       - "docs/DAX-Measures.md"
       - "requirements.txt"
@@ -53,27 +56,15 @@ jobs:
         run: python pipeline/build_docs.py --force
       - name: Build the one-document master
         run: python pipeline/build_master.py --force
-      - name: The Power BI guide is built by the refresh only
-        # Nothing here builds it: build_powerbi needs fact_course_skill.csv, and that export is not in the data
-        # artifact on purpose. So this step answers the only question that matters for it, which is whether this push
-        # changed something the guide is built from. If it did, the PDF in docs/pdf is now behind its markdown and the
-        # person who made the change has to know that the refresh is what rebuilds it, not a green tick here.
+      - name: The committed Power BI guide is what this repository builds
+        # The guide is rebuilt here and compared with the committed copy. Until 11 December 2026 this step only asked
+        # whether one of the guide's inputs had changed in the push, which is a proxy: it fired on a push that had
+        # rebuilt everything correctly, and it would have stayed quiet about a guide that went stale for a reason it
+        # did not list. Rebuilding and comparing catches a stale PDF, a stale source and a changed builder in one
+        # test. If the rebuild cannot run, the step fails saying so rather than passing quietly.
         run: |
-          base="${{ github.event.before }}"
-          case "$base" in
-            ""|0000000000000000000000000000000000000000)
-              echo "manual run: the Power BI guide is not built here, only by the daily refresh"; exit 0;;
-          esac
-          git fetch --quiet --depth=1 origin "$base" || echo "could not fetch $base, so the comparison is limited to the checkout"
-          changed=$(git diff --name-only "$base" HEAD -- docs/Power-BI-Dashboard.md docs/DAX-Measures.md dashboard \
-            pipeline/build_powerbi.py pipeline/powerbi_kit.py pipeline/measures_lib.py || true)
-          if [ -n "$changed" ]; then
-            echo "these files feed the Power BI guide and changed in this push:"
-            echo "$changed"
-            echo "::error::this document is built by the refresh only; run the daily refresh to rebuild it"
-            exit 1
-          fi
-          echo "the Power BI guide's inputs did not change in this push"
+          sudo apt-get install -y -qq poppler-utils
+          python pipeline/check_guide_rebuild.py
       - name: Check that every document produced a PDF with pages
         run: |
           python - <<'PY'
