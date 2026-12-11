@@ -71,9 +71,10 @@ def aggregate_records(path=None):
 def record_aggregate(name,keyword,authored=None,today=None,path=None):
     """Write one aggregate's entry: which run and commit built it, from what data, when, and the keywords it carries.
 
-    A date alone is not a build. On 11 December 2026 this record held built_on "2026-12-11" for a PDF rebuilt from the
-    previous day's data, so a reader checking whether the file was current had nothing to check it against. The date
-    stays, second and clearly labelled, because it is the one field a person can compare with a calendar."""
+    A date alone is not a build. The record used to hold the build's date and nothing else, so a PDF rebuilt from the
+    previous day's data read as current, and a reader checking whether the file was current had nothing to check it
+    against. The date stays, second and clearly labelled, because it is the one field a person can compare with a
+    calendar."""
     import doc_stamp
     prov=doc_stamp.provenance()
     rec=aggregate_records(path)
