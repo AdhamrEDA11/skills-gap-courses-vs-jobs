@@ -186,7 +186,12 @@ def test_namibia_code_survives_and_map_geometry_matches():
     wc={c['iso2'] for c in json.load(open(ROOT/'reference'/'world_countries.json',encoding='utf-8'))['countries']}
     assert 'NA' in wc
     codes={r[0] for r in w.execute("select country_iso2 from mart_country_reach where single_jobs>0")}
-    assert codes<=wc|{'XK'}-set() or len(codes-wc)<=2, codes-wc
+    # Every code the reach table places a posting in must be drawable: a country the map cannot draw is a gap to fill
+    # with geometry, not a rounding error to allow. Run 48880896544 placed postings in Gibraltar, Martinique and
+    # Guadeloupe and the 1:50m layer the map was cut from had none of them; the geometry now comes from
+    # pipeline/build_world_countries.py, which fills every territory that layer omits, and tests/test_map_geometry.py
+    # reads the committed geometry and the committed reach table so the gap is caught before a run needs the warehouse.
+    assert codes<=wc, codes-wc
     site=(ROOT/'site'/'p8.html')
     if site.exists():
         h=site.read_text(encoding='utf-8')
