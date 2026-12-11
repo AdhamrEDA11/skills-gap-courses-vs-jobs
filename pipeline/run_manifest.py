@@ -106,34 +106,72 @@ def _count(path):
         return sum(1 for _ in fh) - 1
 
 
-def table_rows(root):
-    """Every table's row count, counted from the file the model loads this run.
+CONTRACT = ROOT / 'reference' / 'model_contract.json'
 
-    The stored history file for a history table (every stored day, not this run's rows), this run's export for every
-    other table, and the committed published file only for a table this run did not export.
 
-    Counted from data/exports and not from data/published on purpose. data/published is committed, so on a fresh
-    checkout it is the PREVIOUS run's set, and counting it made the manifest describe yesterday's files while the
-    guides, which count the exports, described today's. That is how docs/Power-BI-Sheet-Load.md came to print 8,029
-    rows for dim_course in a run whose manifest owned 8,031: two builders, two files, one line, and whichever ran
-    last won. build_load_docs now reads this function instead of counting for itself, so the guide, doc_numbers and
-    doc_figures cannot disagree about a table.
+def _declared(root):
+    """The tables a document may quote a row count for, from the one declaration of the model.
+
+    reference/model_contract.json is where the model is defined; build_load_docs reads it for the columns, the diagram and
+    the guard read it too. Reading it here is what makes the key set declared instead of discovered: before 11 December
+    2026 this function globbed data/published and data/history, so any file that appeared on either path became a figure a
+    document was allowed to state, with nobody having decided that it should be one.
     """
-    out = {}
-    for folder in ('published', 'history'):
-        for path in sorted((root / 'data' / folder).glob('*.csv')):
-            out[path.stem] = _count(path)
-    known = set(out)          # a count that exists keeps its key: the exports may not widen what a document may quote
-    for path in sorted((root / 'data' / 'exports').glob('*.csv')):
-        if path.stem not in known or path.stem in HISTORY:
+    contract = json.loads((root / 'reference' / 'model_contract.json').read_text(encoding='utf-8'))
+    return list(contract['tables']), list(contract.get('published_aggregates', ()))
+
+
+def _source(root, table):
+    """The file the model loads this run: the stored history for a history table, this run's export for everything else."""
+    folder = 'history' if table in HISTORY else 'exports'
+    return root / 'data' / folder / f'{table}.csv'
+
+
+def table_rows(root):
+    """Every declared table's row count, counted from the file the model loads this run.
+
+    Declared, not discovered. The 28 model tables are required: build_load_docs already stops a run whose exports and
+    history do not cover exactly those tables, so a missing one here is a real fault and stops the run by name rather
+    than leaving a guide to state a count nobody can check.
+
+    The four course aggregates are the exception, and it is written here because this is where the exception lives: the
+    publisher builds them, they are never exported, and their files exist only once a publish has run, so before one they
+    are EXPECTED-ABSENT, not missing. They are counted when the committed published file is there and left out when it is
+    not; the load guide says published_manifest is their authority.
+
+    Counted from data/exports and not from data/published for the rest, because data/published is committed: on a fresh
+    checkout it is the PREVIOUS run's set. Counting it made the manifest describe yesterday's files while the guides, which
+    counted the exports, described today's, which is how docs/Power-BI-Sheet-Load.md came to print 8,029 rows for
+    dim_course in a run whose manifest owned 8,031. Two builders, two files, one line, and whichever ran last won.
+    """
+    tables, aggregates = _declared(root)
+    out, missing = {}, []
+    for table in tables:
+        path = _source(root, table)
+        if not path.exists():
+            missing.append(f'{table} ({path.relative_to(root).as_posix()})')
             continue
-        if path.stem == 'stg_course':
+        if table == 'stg_course':
             # the model loads the rows the publish switch allows, not every catalogue row in the export
             with open(path, newline='', encoding='utf-8') as fh:
-                out[path.stem] = sum(1 for r in csv.DictReader(fh)
-                                     if publish.PROVIDER_PUBLISH.get(r.get('source', ''), False))
+                out[table] = sum(1 for r in csv.DictReader(fh)
+                                 if publish.PROVIDER_PUBLISH.get(r.get('source', ''), False))
         else:
-            out[path.stem] = _count(path)
+            out[table] = _count(path)
+    if missing:
+        raise SystemExit(f'run_manifest: the model loads {missing} and this run has no file for them, so no guide can '
+                         'state their row counts. A declared table is not optional: either the run did not produce it or '
+                         'it is missing from the export set the documents step runs on.')
+    for table in aggregates:
+        path = root / 'data' / 'published' / f'{table}.csv'
+        if path.exists():
+            out[table] = _count(path)
+    undeclared = sorted({p.stem for folder in ('published', 'history', 'exports')
+                         for p in (root / 'data' / folder).glob('*.csv')}
+                        - set(tables) - set(aggregates))
+    if undeclared:
+        print(f'run_manifest: {undeclared} are on disk and not in reference/model_contract.json, so they are not tables '
+              'the model loads and no document may state their counts')
     return out
 
 
