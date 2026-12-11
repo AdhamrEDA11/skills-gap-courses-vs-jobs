@@ -54,6 +54,8 @@ def record_attempt(result, skipped):
         'run': os.environ.get('GITHUB_RUN_ID', ''),
         'run_url': RUN_URL,
         'outcome': outcome,
+        # the pages carry this too: while JOB_RAW_KEY is unset the replay input stays on the runner and is lost
+        'raw_backup': 'kept' if (os.environ.get('JOB_RAW_KEY') or '').strip() else 'not running',
     })
 
 

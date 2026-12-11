@@ -33,6 +33,24 @@ def read(path=None):
     return data if isinstance(data, dict) else None
 
 
+def backup_note(path=None):
+    """What to say about the encrypted raw-day backup. Silence only when the record says it ran.
+
+    JOB_RAW_KEY is a repository secret. While it is unset the raw job day stays on the runner and is lost, which is the
+    replay input for a recompute; the run already says so in its own summary, and the pages have to say it too rather
+    than leave it invisible."""
+    record = read(path)
+    if not record:
+        return ''
+    state = (record.get('raw_backup') or '').strip()
+    if state == 'kept':
+        return ''
+    if state == 'not running':
+        return ("The encrypted raw-day backup did not run: JOB_RAW_KEY is not set, so this day's replay input was not "
+                'kept off the runner.')
+    return ''
+
+
 def sentence(data_through, path=None):
     """The sentence that follows 'Data collected <date>.' on every page. Empty when the outcome is not known."""
     record = read(path)

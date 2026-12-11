@@ -52,3 +52,18 @@ written = LA.write({'outcome': 'failure', 'attempted_at_display': '11 December 2
 assert LA.sentence('2026-12-10', written).startswith('Last refresh attempt: 11 December 2026, 09:11 UTC, failed')
 
 print('ok: the footer states a failed attempt and a successful one, and stays silent when the outcome is unknown')
+
+# --- the raw-day backup, which is off while JOB_RAW_KEY is unset ------------------------------------------------
+not_kept = rec('nokept', {'outcome': 'failure', 'attempted_at_display': '11 December 2026, 09:11 UTC',
+                          'raw_backup': 'not running'})
+note = LA.backup_note(not_kept)
+assert note.startswith('The encrypted raw-day backup did not run'), note
+assert 'JOB_RAW_KEY' in note
+
+kept = rec('kept', {'outcome': 'success', 'attempted_at_display': '11 December 2026, 11:40 UTC', 'raw_backup': 'kept'})
+assert LA.backup_note(kept) == '', 'a backup that ran must not be announced as missing'
+
+assert LA.backup_note(d / 'missing.json') == '', 'no record is not evidence that the backup failed'
+assert LA.backup_note(rec('unstated', {'outcome': 'failure'})) == '', 'an unstated backup state claims nothing'
+
+print('ok: the raw-day backup is named on the page when it did not run, and stays quiet when it did')

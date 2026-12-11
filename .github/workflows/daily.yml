@@ -221,7 +221,7 @@ jobs:
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
           python tests/test_pipeline.py
-          for t in test_history test_readme_run test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates; do python tests/$t.py; done
+          for t in test_history test_readme_run test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_pull_status test_attempt_commit test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates; do python tests/$t.py; done
       - name: Tests (the documents are what the builders draw now)
         # A separate step on purpose: these only mean anything when the documents were rebuilt in this run, and a stale
         # or missing PDF is a documents fault, not a reason to lose the day's data. continue-on-error for the same reason
@@ -545,18 +545,30 @@ jobs:
       - name: Record the attempt so the site can say why its data stops where it does
         # A failed run commits no data, so without this the pages keep a date with no sign that a refresh was tried.
         # notify.py writes site/last_attempt.json on both outcomes; committing it here triggers the pages workflow,
-        # which redeploys the site with the new footer line. Retried: a push that loses a race must not lose the record.
+        # which redeploys the site with the new footer line. Same shape as the day's data commit, for the same reason:
+        # a clean tree before the pull, no autostash, retries, and a check that the pull left no unmerged path.
+        # Run 48760778074 failed this step with exit 128, so it now says what it could not find instead of dying on a
+        # bare git error, and a missing record warns rather than failing a job whose alert has already gone out.
         if: always() && github.ref == 'refs/heads/main'
         run: |
           git config user.name "daily-refresh"
           git config user.email "actions@users.noreply.github.com"
+          if [ ! -f site/last_attempt.json ]; then
+            echo "::warning::notify.py did not write site/last_attempt.json, so the pages keep the data date alone"
+            exit 0
+          fi
           git add site/last_attempt.json
           if git diff --cached --quiet; then echo "the attempt record did not change"; exit 0; fi
           git commit -q -m "Record refresh attempt ${{ github.run_id }}: ${{ needs.refresh.result }}"
-          for i in 1 2 3; do
-            git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && echo "attempt record pushed" && exit 0
-            sleep 5
+          stashed=0
+          if ! git diff --quiet; then git stash push -m "leftovers before the pull" >/dev/null && stashed=1; fi
+          pushed=0
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then pushed=1; break; fi
+            echo "push attempt $i failed, retrying"; git rebase --abort 2>/dev/null || true; sleep $((i*10))
           done
-          echo "::error::the attempt record could not be pushed, so the site cannot say when the last refresh was tried"
-          exit 1
+          if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
+          if [ "$pushed" != 1 ]; then echo "::error::the attempt record could not be pushed, so the site cannot say when the last refresh was tried"; exit 1; fi
+          if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
+          echo "attempt record pushed"
 
