@@ -27,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
 import history as H     # FLOOR, FLOOR_DAYS, FLOOR_MIN_DAYS: the source floor's own thresholds
+import publish as P     # PROVIDER_PUBLISH: the per-course switch, one home for it
 
 HISTORY = ROOT / 'data' / 'history'
 
@@ -133,6 +134,7 @@ def structure(root=ROOT, run=None):
     root = Path(root)
     hist = root / 'data' / 'history'
     pub = root / 'data' / 'published'
+    exp = root / 'data' / 'exports'
     out = []
     path = hist / f'{FAMILY_PATH}.csv'
     if not path.exists():
@@ -145,13 +147,50 @@ def structure(root=ROOT, run=None):
 
     out.append(('non-empty', bool(rows), f'{len(rows)} rows for {run}'))
 
-    publishable = {r['course_key']: r for r in _rows(pub / 'stg_course.csv')} if (pub / 'stg_course.csv').exists() else {}
-    known = {r['course_key'] for r in _rows(pub / 'dim_course.csv')} if (pub / 'dim_course.csv').exists() else set()
-    unknown = sorted({r['course_key'] for r in rows} - known)
-    unpublished = sorted({r['course_key'] for r in rows if publishable and r['course_key'] not in publishable})
-    out.append(('every course reference resolves', not unknown and not unpublished,
-                f'{len(unknown)} keys the published dim_course does not hold, {len(unpublished)} keys whose provider is '
-                'off the publish switch' + (f': {unknown[:3] + unpublished[:3]}' if unknown or unpublished else '')))
+    # The catalogue a course reference has to resolve in is the one this run will publish, and at the moment the tests
+    # run that catalogue is in data/exports: the publish step copies stg_course from there, and notebook 05 merges this
+    # run's snapshot into data/exports/dim_course.csv. The files in data/published are the previous run's until that
+    # step has run, so they cannot hold a course this run has just discovered. On 11 December 2026 run 48854749219
+    # stopped on exactly that: the path named mitx_online:493, a course that run's snapshot held for the first time,
+    # and the check called it a provider off the publish switch only because the pre-publish stg_course did not list it.
+    # The run's own snapshot is read first; the published files answer for a checkout that has no exports.
+    def catalogue(name):
+        for d in (exp, pub):
+            if (d / name).exists():
+                return d / name
+        return None
+    stg_path, dim_path = catalogue('stg_course.csv'), catalogue('dim_course.csv')
+    refs = sorted({r['course_key'] for r in rows})
+    missing = [n for n, p in (('stg_course.csv', stg_path), ('dim_course.csv', dim_path)) if p is None]
+    if missing:
+        out.append(('every course reference resolves', False,
+                    f'no catalogue to resolve {len(refs)} course references against: {", ".join(missing)} is in neither '
+                    'data/exports nor data/published, so this check has not passed'))
+    else:
+        snapshot = {r['course_key']: (r.get('source') or r['course_key'].split(':')[0]) for r in _rows(stg_path)}
+        stored = {r['course_key'] for r in _rows(dim_path)}
+        # dim_course never drops a key and merges this run's snapshot into what it already held, so a key this run's
+        # snapshot carries is in the dimension once this run publishes, whether or not the pre-publish file has it yet
+        known = stored | set(snapshot)
+
+        def _named(keys):
+            shown = ', '.join(f'{k} ({snapshot.get(k) or k.split(":")[0]})' for k in keys[:5])
+            return shown + (f' and {len(keys) - 5} more' if len(keys) > 5 else '')
+
+        orphan = [k for k in refs if k not in known]
+        dropped = [k for k in refs if k in stored and k not in snapshot]
+        off = [k for k in refs if k in snapshot and not P.PROVIDER_PUBLISH.get(snapshot[k], False)]
+        parts = []
+        if orphan:
+            parts.append(f"{len(orphan)} in neither dim_course nor this run's stg_course: {_named(orphan)}")
+        if dropped:
+            parts.append(f"{len(dropped)} dim_course holds but this run's stg_course does not: {_named(dropped)}")
+        if off:
+            parts.append(f'{len(off)} from a provider off the publish switch: {_named(off)}')
+        out.append(('every course reference resolves', not parts,
+                    '; '.join(parts) if parts else
+                    f'all {len(refs)} course references resolve, each one in the catalogue this run publishes '
+                    f'({stg_path.parent.name}/stg_course.csv) and in the dimension it merges into'))
 
     seen, dupes = set(), []
     for r in rows:

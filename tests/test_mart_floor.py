@@ -49,7 +49,7 @@ print(f'ok: under {MF.BLOCK:.0%} of a table\'s own median blocks, {MF.BLOCK:.0%}
 
 # --- the structural checks: they must run inside a coverage-change grace window, and each one must bite ------------
 def fixture(rows, families=('Data & AI', 'Finance & Accounting'), dim=('c:1', 'c:2'), pub=('c:1', 'c:2'),
-            names=None):
+            names=None, exports_pub=None):
     """A tiny tree: the path table, the family summary, and the two published catalogue files."""
     root = Path(tempfile.mkdtemp())
     for d in ('data/history', 'data/published'):
@@ -102,7 +102,9 @@ def fixture(rows, families=('Data & AI', 'Finance & Accounting'), dim=('c:1', 'c
     (root / 'data/exports').mkdir(parents=True, exist_ok=True)
     with open(root / 'data/exports/stg_course.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f); w.writerow(['course_key', 'source', 'duration_hours', 'title'])
-        for k in pub:
+        # exports_pub is the catalogue the run itself is publishing; data/published is the previous run's until the
+        # publish step has run, which is the gap run 48854749219 fell into
+        for k in (pub if exports_pub is None else exports_pub):
             w.writerow([k, k.split(':')[0].replace('c', 'mit_ocw'), '', ' '.join(carries.get(k, [])) + ' course'])
     with open(root / 'data/exports/path_evidence.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f); w.writerow(['course_key', 'skill_id'])
@@ -131,8 +133,32 @@ broken = [
 ]
 checks = {c: (ok, d) for c, ok, d in MF.structure(fixture(broken))}
 assert not checks['every course reference resolves'][0], checks
+# and the message names the key and its provider, so the next run does not have to be opened to find out which one
+assert 'c:missing' in checks['every course reference resolves'][1], checks
+
 assert not checks['no duplicate family-step rows'][0], checks
 assert not checks['expected family coverage present'][0], checks
+
+# A course this run's own snapshot holds for the first time, while the pre-publish files in data/published are still
+# the previous run's. Run 48854749219 stopped on exactly this: the path named mitx_online:493, the run's snapshot held
+# it, and the published dim_course could not have, because the publish step had not run yet.
+new_course = fixture(GOOD, dim=('c:1',), pub=('c:1',), exports_pub=('c:1', 'c:2'))
+checks = {c: (ok, d) for c, ok, d in MF.structure(new_course)}
+assert checks['every course reference resolves'][0], checks
+# the same row is still a fault when the run's own catalogue does not carry it either
+gone = fixture(GOOD, dim=('c:1',), pub=('c:1',), exports_pub=('c:1',))
+checks = {c: (ok, d) for c, ok, d in MF.structure(gone)}
+assert not checks['every course reference resolves'][0], checks
+assert 'c:2' in checks['every course reference resolves'][1], checks
+
+# the switch is read from the provider, not inferred from a file that happens not to list the key: a course from a
+# provider off the switch is a fault even when both catalogues carry it, and the message says which provider
+off_switch = fixture([dict(GOOD[0], course_key='ms_learn:9')] + GOOD[1:],
+                     dim=('c:1', 'c:2', 'ms_learn:9'), pub=('c:1', 'c:2', 'ms_learn:9'))
+checks = {c: (ok, d) for c, ok, d in MF.structure(off_switch)}
+detail = checks['every course reference resolves'][1]
+assert not checks['every course reference resolves'][0], checks
+assert 'ms_learn:9' in detail and 'off the publish switch' in detail, checks
 
 checks = {c: (ok, d) for c, ok, d in MF.structure(fixture([]))}
 assert not checks['non-empty'][0], checks
