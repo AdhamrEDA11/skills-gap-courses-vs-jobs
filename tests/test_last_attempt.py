@@ -1,0 +1,54 @@
+"""A page must say when a refresh was last attempted, and must never claim an outcome it does not know.
+
+A failed run commits no data, so the site kept publishing a date with no sign that the pipeline was failing: the served
+pages read "Data collected 2026-12-10" while every refresh run after 10 December stopped before the commit. This proves
+the footer sentence for a failed attempt, for a successful one, and the three cases where it must stay silent.
+"""
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'pipeline'))
+import last_attempt as LA
+
+
+d = Path(tempfile.mkdtemp())
+
+
+def rec(name, body):
+    p = d / f'{name}.json'
+    p.write_text(json.dumps(body), encoding='utf-8')
+    return p
+
+
+failed = rec('failed', {'outcome': 'failure', 'attempted_at_display': '11 December 2026, 09:11 UTC'})
+assert LA.sentence('2026-12-10', failed) == \
+    'Last refresh attempt: 11 December 2026, 09:11 UTC, failed, so nothing newer is published.', LA.sentence('2026-12-10', failed)
+
+ok = rec('ok', {'outcome': 'success', 'attempted_at_display': '11 December 2026, 11:40 UTC'})
+assert LA.sentence('2026-12-11', ok) == 'Last refresh attempt: 11 December 2026, 11:40 UTC, succeeded.', LA.sentence('2026-12-11', ok)
+
+# a run that correctly found nothing to do is not an attempt, and says nothing
+skipped = rec('skipped', {'outcome': 'skipped', 'attempted_at_display': '11 December 2026, 11:40 UTC'})
+assert LA.sentence('2026-12-10', skipped) == '', LA.sentence('2026-12-10', skipped)
+
+# no time, no sentence: the page cannot say when it happened
+assert LA.sentence('2026-12-10', rec('notime', {'outcome': 'failure'})) == ''
+
+# no record at all, no sentence: the page keeps the data date alone
+assert LA.sentence('2026-12-10', d / 'missing.json') == ''
+
+# unreadable record, no sentence rather than a wrong one
+broken = d / 'broken.json'
+broken.write_text('{not json', encoding='utf-8')
+assert LA.sentence('2026-12-10', broken) == ''
+
+# what notify.py writes reads back as the same sentence
+written = LA.write({'outcome': 'failure', 'attempted_at_display': '11 December 2026, 09:11 UTC',
+                    'attempted_at': '2026-12-11T09:11:00Z', 'run': '48751731857', 'data_through': '2026-12-10'},
+                   d / 'written.json')
+assert LA.sentence('2026-12-10', written).startswith('Last refresh attempt: 11 December 2026, 09:11 UTC, failed')
+
+print('ok: the footer states a failed attempt and a successful one, and stays silent when the outcome is unknown')
