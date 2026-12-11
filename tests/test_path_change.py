@@ -29,6 +29,18 @@ def main():
     # the threshold is a parameter, so a caller can be stricter without a second implementation
     assert path_change.note(95, 109, '2026-12-10'), 'a 13% fall is over the default 10% and must be explained'
     assert path_change.note(95, 109, '2026-12-10', drop=0.20) == '', '13% is under a 20% threshold'
+    # the counts must come from the history file: fact_family_path is the current-state mart and carries no run_date.
+    # Run 114 failed inside notebook 06 with "Invalid column name 'run_date'" because the note queried it there.
+    import json as _json
+    import re as _re
+    nb = _json.loads((ROOT / 'notebooks' / '06_site_and_docs.ipynb').read_text(encoding='utf-8'))
+    src = '\n'.join(''.join(c['source']) for c in nb['cells'])
+    assert "_hfp=pd.read_csv(ROOT/'data'/'history'/'fact_family_path.csv'" in src, (
+        'the p6 note no longer counts steps from data/history/fact_family_path.csv, so it is reading a table that has no '
+        'run_date')
+    assert not _re.search(r"fact_family_path\s+where\s+run_date", src), (
+        'a notebook filters run_date on fact_family_path, which has no such column: the counts must come from the history '
+        'file')
     print('ok: the page says how many steps it lost and why, and stays silent on a wobble, a rise or no earlier count')
 
 
