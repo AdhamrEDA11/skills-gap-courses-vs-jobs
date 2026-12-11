@@ -66,5 +66,19 @@ assert DS.main(['--write', '--partial'], root=root) == 0
 assert 'step did not complete' in (root / 'site' / 'p1.html').read_text()
 assert DS.main(['--write'], root=root) == 0
 assert 'step did not complete' not in (root / 'site' / 'p1.html').read_text()
-print('ok doc stamp: this run passes, an earlier or later one fails, no stamp fails, and a partial rebuild is named '
-      'as one')
+
+# the stamp names the run, but the documents beside it are what it must vouch for: on 11 December 2026 the stamp was
+# committed while docs/ was left out (the tests gate the docs/ add), so the job went green on a set two runs old
+root = tree()
+(root / 'docs' / 'Page1-Numbers.md').write_text('276/333\n', encoding='utf-8')
+assert DS.main(['--write'], root=root) == 0
+assert DS.main(['--check'], root=root) == 0
+(root / 'docs' / 'Page1-Numbers.md').write_text('148/157\n', encoding='utf-8')
+assert DS.main(['--check'], root=root) == 1, 'a document changed after the stamp must fail the check'
+# a document that arrives after the stamp is the same fault as one that changed
+root = tree()
+assert DS.main(['--write'], root=root) == 0
+(root / 'docs' / 'late.md').write_text('a document this run did not build\n', encoding='utf-8')
+assert DS.main(['--check'], root=root) == 1
+print('ok doc stamp: this run passes, an earlier or later one fails, no stamp fails, a partial rebuild is named '
+      'as one, and a document set that did not land beside the stamp fails by name')

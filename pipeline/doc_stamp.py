@@ -22,6 +22,7 @@ that names its run and says the rebuild stopped partway, which is the honest rea
                                                    partial rebuild of it
 """
 import csv
+import hashlib
 import json
 import os
 import re
@@ -72,9 +73,28 @@ def stamp_site(root, stamp):
     return changed
 
 
+def digest(root=ROOT):
+    """A fingerprint of the document set the stamp is written beside: every file under docs/, path and bytes.
+
+    The run stamp names a run, but a name is not evidence that the documents carrying it are the ones that run built.
+    On 11 December 2026 the stamp was staged and committed while docs/ was left out of the commit (the documents tests
+    gate the docs/ add and the stamp is added separately), so the documents job went green on a document set two runs
+    old and the site's footer named a run the documents did not belong to. That is worse than a red run, because it is
+    a lie that looks like a pass. The digest makes the two inseparable: written with the stamp, recomputed by --check
+    from the committed tree, and a set that did not land fails by name."""
+    base = Path(root) / 'docs'
+    h = hashlib.sha256()
+    files = sorted(p for p in base.rglob('*') if p.is_file() and p.name != STAMP.name)
+    for p in files:
+        h.update(p.relative_to(base).as_posix().encode('utf-8') + b'\0')
+        h.update(p.read_bytes() + b'\0')
+    return {'sha256': h.hexdigest(), 'files': len(files)}
+
+
 def write(root=ROOT, complete=True):
     stamp = current(root)
     stamp['complete'] = bool(complete)
+    stamp['documents'] = digest(root)
     (Path(root) / STAMP).write_text(json.dumps(stamp, indent=2) + '\n', encoding='utf-8')
     pages = stamp_site(root, stamp)
     if pages:
@@ -107,6 +127,16 @@ def main(argv=None, root=ROOT):
               f'run is {now["run_date"]} {now["run_ts"]}. docs/ and the PDFs were not rebuilt by this run, so they '
               'are an earlier run\'s and must not be read as this one\'s')
         return 1
+    recorded = have.get('documents') or {}
+    if recorded.get('sha256'):
+        now_docs = digest(root)
+        if now_docs['sha256'] != recorded['sha256']:
+            print('::error::the stamp names this run but the documents committed beside it are not the set it was '
+                  f'written with: {STAMP} records {recorded.get("files")} file(s) hashing {recorded["sha256"][:12]}, '
+                  f'the committed docs/ holds {now_docs["files"]} file(s) hashing {now_docs["sha256"][:12]}. The '
+                  'documents step built a set that did not land in the commit, so the documents are an earlier '
+                  "run's whatever the stamp says")
+            return 1
     print(f'ok documents: {STAMP} is this run, {have["run_date"]} {have["run_ts"]}')
     return 0
 
