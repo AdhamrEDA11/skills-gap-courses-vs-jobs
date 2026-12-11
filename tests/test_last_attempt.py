@@ -170,8 +170,10 @@ print('ok: the footer states a failed attempt and a successful one, and stays si
 not_kept = rec('nokept', {'outcome': 'failure', 'attempted_at_display': '11 December 2026, 09:11 UTC',
                           'raw_backup': 'not running'})
 note = LA.backup_note(not_kept)
-assert note.startswith('The encrypted raw-day backup did not run'), note
-assert 'JOB_RAW_KEY' in note
+assert note.startswith('The encrypted raw-day backup was not kept'), note
+# the note says what happened, not why: it said "JOB_RAW_KEY is not set" for every day since 7 December 2026, when the
+# key was set and the backup ran, because it read the notify step's environment instead of the refresh's outcome
+assert 'JOB_RAW_KEY' not in note, note
 
 kept = rec('kept', {'outcome': 'success', 'attempted_at_display': '11 December 2026, 11:40 UTC', 'raw_backup': 'kept'})
 assert LA.backup_note(kept) == '', 'a backup that ran must not be announced as missing'

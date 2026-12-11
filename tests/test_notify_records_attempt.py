@@ -29,7 +29,7 @@ def run_notify(env_extra):
     hist = root / 'data' / 'history'
     hist.mkdir(parents=True)
     (hist / 'run_daily.csv').write_text('run_date,rows\n2026-12-08,40\n2026-12-10,42\n', encoding='utf-8')
-    drop = ('NTFY_', 'GITHUB_', 'JOB_RAW', 'REFRESH_', 'SKIPPED', 'PREFLIGHT_')
+    drop = ('NTFY_', 'GITHUB_', 'JOB_RAW', 'REFRESH_', 'SKIPPED', 'PREFLIGHT_', 'RAW_READY')
     env = {k: v for k, v in os.environ.items() if not k.startswith(drop)}
     env.update(env_extra)
     proc = subprocess.run([sys.executable, 'pipeline/notify.py'], cwd=root, env=env, capture_output=True, text=True)
@@ -88,6 +88,15 @@ def nothing_to_do_is_recorded_as_skipped():
     assert record(root)['outcome'] == 'skipped', record(root)
 
 
+def the_raw_backup_field_comes_from_the_refresh_outcome():
+    # the notify job does not receive JOB_RAW_KEY, so reading it there said "not running" on every page while the
+    # encrypted day was being written and uploaded every run
+    root, _ = run_notify({'REFRESH_RESULT': 'success', 'RAW_READY': 'true'})
+    assert record(root)['raw_backup'] == 'kept', record(root)
+    root, _ = run_notify({'REFRESH_RESULT': 'success'})
+    assert record(root)['raw_backup'] == 'not running', record(root)
+
+
 def the_record_produces_the_sentence_every_page_carries():
     root, _ = run_notify({'REFRESH_RESULT': 'failure'})
     out = subprocess.run([sys.executable, '-c',
@@ -103,7 +112,7 @@ def the_record_produces_the_sentence_every_page_carries():
 
 def main():
     for name, fn in sorted(globals().items()):
-        if name.startswith(('failed_', 'nothing_', 'the_record_')) and callable(fn):
+        if name.startswith(('failed_', 'nothing_', 'the_record_', 'the_raw_')) and callable(fn):
             fn()
             print('ok', name)
     print('ok: a failed run and a skipped run both leave a record, and the record yields the sentence on every page')

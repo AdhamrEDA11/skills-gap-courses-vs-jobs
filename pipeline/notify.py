@@ -61,8 +61,11 @@ def record_attempt(result, skipped):
         'run': os.environ.get('GITHUB_RUN_ID', ''),
         'run_url': RUN_URL,
         'outcome': outcome,
-        # the pages carry this too: while JOB_RAW_KEY is unset the replay input stays on the runner and is lost
-        'raw_backup': 'kept' if (os.environ.get('JOB_RAW_KEY') or '').strip() else 'not running',
+        # The pages carry this too, and it comes from the refresh's own outcome: the raw step sets ready=true only when
+        # it wrote the encrypted file. Reading JOB_RAW_KEY here said the opposite of the truth on every page - the
+        # secret has been set since 7 December 2026 and the backup has run every day, while the notify job's step does
+        # not receive the key, so the footer announced that it did not run.
+        'raw_backup': 'kept' if (os.environ.get('RAW_READY') or '').strip() == 'true' else 'not running',
     })
 
 

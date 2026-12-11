@@ -39,9 +39,8 @@ def read(path=None):
 def backup_note(path=None):
     """What to say about the encrypted raw-day backup. Silence only when the record says it ran.
 
-    JOB_RAW_KEY is a repository secret. While it is unset the raw job day stays on the runner and is lost, which is the
-    replay input for a recompute; the run already says so in its own summary, and the pages have to say it too rather
-    than leave it invisible."""
+    JOB_RAW_KEY is a repository secret and it is set; the raw step writes the encrypted day whenever it runs, and the
+    refresh job reports that as its raw output. This note speaks only when that output says the day was not kept."""
     record = read(path)
     if not record:
         return ''
@@ -49,8 +48,10 @@ def backup_note(path=None):
     if state == 'kept':
         return ''
     if state == 'not running':
-        return ("The encrypted raw-day backup did not run: JOB_RAW_KEY is not set, so this day's replay input was not "
-                'kept off the runner.')
+        # No cause is named: the record says the backup was not kept, and the run's own log is where the reason lives.
+        # It said "JOB_RAW_KEY is not set" for every day since 7 December 2026, when the key was set and the backup ran.
+        return ("The encrypted raw-day backup was not kept for this run, so the day's replay input is on the runner "
+                "only.")
     return ''
 
 
