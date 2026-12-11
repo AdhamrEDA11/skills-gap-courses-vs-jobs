@@ -164,7 +164,7 @@ def test_build_publishes_the_allowlist_without_ms_learn_rows():
     assert set(m['tables']['dim_skill']) == {'rows', 'sha256'}, sorted(m['tables']['dim_skill'])
     assert set(m['history']) == set(publish.HISTORY_PUBLISHED), 'the manifest must point at every history file'
     assert m['history']['gate_results']['path'] == 'data/history/gate_results.csv'
-    assert publish.check(out, root=root) == [], publish.check(out, root=root)
+    assert publish.check(out, root=root, run='2026-12-07') == [], publish.check(out, root=root, run='2026-12-07')
 
 
 def test_a_source_with_no_publish_decision_refuses_the_table():
@@ -210,20 +210,56 @@ def test_a_cell_that_is_content_rather_than_a_label_is_refused():
 
 def test_a_history_file_with_content_in_it_fails_the_check():
     tables, problems, out, root, ex = built()
-    assert publish.check(out, root=root) == [], publish.check(out, root=root)
+    assert publish.check(out, root=root, run='2026-12-07') == [], publish.check(out, root=root, run='2026-12-07')
     p = root / publish.HISTORY_PUBLISHED['gate_results']
     p.write_text('run_date,gate,description\n2026-12-07,g1,the catalogue wrote this about the course\n', encoding='utf-8')
-    problems = publish.check(out, root=root)
+    problems = publish.check(out, root=root, run='2026-12-07')
     assert any('gate_results' in x for x in problems), problems
 
 
 def test_check_catches_a_stray_file_an_edited_file_and_a_foreign_row():
     tables, problems, out, root, ex = built()
     (out / 'stg_job.csv').write_text('job_key\n1\n', encoding='utf-8')
-    assert any('stg_job.csv' in p for p in publish.check(out, root=root)), publish.check(out, root=root)
+    assert any('stg_job.csv' in p for p in publish.check(out, root=root, run='2026-12-07')), publish.check(out, root=root, run='2026-12-07')
     (out / 'stg_job.csv').unlink()
     (out / 'dim_skill.csv').write_text('skill_id,skill\n1,a\n2,b\n3,c\n', encoding='utf-8')
-    assert any('dim_skill.csv' in p for p in publish.check(out, root=root)), publish.check(out, root=root)
+    assert any('dim_skill.csv' in p for p in publish.check(out, root=root, run='2026-12-07')), publish.check(out, root=root, run='2026-12-07')
+
+
+def test_a_manifest_from_another_day_cannot_pass_the_check():
+    """Power BI reads manifest.json, so a manifest that names a different day than the folder it sits in is worse than no
+    manifest: every other check compares it with the files beside it, and a whole folder from an older run agrees with
+    itself. This is the check that a stale folder cannot pass as this run's."""
+    tables, problems, out, root, ex = built()
+    assert publish.check(out, root=root, run='2026-12-07') == [], publish.check(out, root=root, run='2026-12-07')
+    problems = publish.check(out, root=root, run='2026-12-11')
+    assert any('2026-12-07' in p and '2026-12-11' in p for p in problems), problems
+
+
+def test_a_hand_written_manifest_cannot_cover_a_missing_table():
+    """A manifest is a claim about the whole set. One written by hand to match a folder someone deleted a table from
+    agrees with everything that is left, so the allowlist has to be checked against the folder, not only the folder
+    against the manifest."""
+    tables, problems, out, root, ex = built()
+    assert publish.check(out, root=root, run='2026-12-07') == [], publish.check(out, root=root, run='2026-12-07')
+    gone = 'dim_work_mode'
+    (out / f'{gone}.csv').unlink()
+    m = json.loads((out / 'manifest.json').read_text(encoding='utf-8'))
+    del m['tables'][gone]
+    (out / 'manifest.json').write_text(json.dumps(m, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+    problems = publish.check(out, root=root, run='2026-12-07')
+    assert any(gone in p and 'missing' in p for p in problems), problems
+
+
+def test_a_hand_written_manifest_with_a_fabricated_hash_cannot_pass():
+    tables, problems, out, root, ex = built()
+    m = json.loads((out / 'manifest.json').read_text(encoding='utf-8'))
+    m['tables']['dim_skill']['sha256'] = '0' * 64
+    m['tables']['dim_skill']['rows'] = 1
+    (out / 'manifest.json').write_text(json.dumps(m, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+    problems = publish.check(out, root=root, run='2026-12-07')
+    assert any('dim_skill.csv does not match the sha256' in p for p in problems), problems
+    assert any('dim_skill.csv holds' in p for p in problems), problems
 
 
 def test_a_table_dropped_from_the_list_is_removed_by_the_next_build():
@@ -235,7 +271,7 @@ def test_a_table_dropped_from_the_list_is_removed_by_the_next_build():
     try:
         publish.build(exports=ex, out=out, run='2026-12-08')
         assert not (out / 'dim_source_region.csv').exists(), 'a dropped table stayed in the published folder'
-        assert publish.check(out, root=root) == [], publish.check(out, root=root)
+        assert publish.check(out, root=root, run='2026-12-08') == [], publish.check(out, root=root, run='2026-12-08')
     finally:
         publish.PUBLISHED = keep
         publish.ROOT = old_root

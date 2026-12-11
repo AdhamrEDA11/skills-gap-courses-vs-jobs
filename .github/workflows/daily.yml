@@ -261,6 +261,10 @@ jobs:
         id: publish
         continue-on-error: true
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
+        env:
+          # the manifest is dated by the run, not by the wall clock: a run that starts before midnight UTC and publishes
+          # after it would otherwise stamp the manifest with a day its data does not belong to
+          RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
         run: |
           python pipeline/publish.py
           python pipeline/publish.py --check

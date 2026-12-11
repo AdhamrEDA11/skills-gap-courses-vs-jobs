@@ -395,11 +395,17 @@ def build(exports=EXPORTS, out=OUT, run=None, root=None):
     return tables, problems
 
 
-def check(out=OUT, root=None):
+def check(out=OUT, root=None, run=None):
     """Problems with the folder and the history it points at: a file the allowlists do not carry, a manifest entry that
-    disagrees with its file, a content column or a content-shaped cell, a row from a provider that may not be published."""
+    disagrees with its file, a content column or a content-shaped cell, a row from a provider that may not be published,
+    an allowlisted table the folder does not carry at all, and a manifest that describes a different day than this run.
+
+    The last two close the gap that let a stale manifest sit inside a fresh commit: every other check here compares the
+    manifest with the files beside it, so a whole folder from an older day - or a folder missing a table, with a manifest
+    hand-written to match - agreed with itself and passed, while Power BI read a manifest that was not this run's."""
     out = Path(out)
     root = Path(root) if root is not None else ROOT
+    run = run or run_date()
     if not out.exists():
         return [f'{out} does not exist']
     mpath = out / MANIFEST
@@ -456,6 +462,10 @@ def check(out=OUT, root=None):
     for name in HISTORY_PUBLISHED:
         if name not in (manifest.get('history') or {}):
             problems.append(f'the manifest does not point at the history file for {name}')
+    for name in PUBLISHED:
+        if not (out / f'{name}.csv').exists():
+            problems.append(f'{name}.csv is missing: the allowlist says this run publishes it, and a folder without it '
+                            "is not this run's")
     for name, entry in (manifest.get('history') or {}).items():
         p = root / (entry.get('path') or '')
         if not entry.get('path'):
@@ -474,6 +484,9 @@ def check(out=OUT, root=None):
                 problems.append(f'{entry["path"]} carries content rather than a label: {why[0]}')
     if not manifest.get('run_date'):
         problems.append('the manifest has no run_date')
+    elif manifest['run_date'] != run:
+        problems.append(f'the manifest says the published set is for {manifest["run_date"]}, but this run is {run}: a '
+                        'manifest from another day describes files from another day')
     if not manifest.get('generated_at'):
         problems.append('the manifest has no generated_at')
     return problems
