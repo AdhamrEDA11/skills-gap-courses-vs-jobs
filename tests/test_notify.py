@@ -5,6 +5,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
 import notify
+import last_attempt
+
+# main() writes the last-attempt record, and these tests call main() in-process. Point it at a temp file: a test that
+# wrote into the checkout would leave site/last_attempt.json behind for the commit step to publish as a run's own
+# record, with no run id and an outcome taken from the test's environment. Run 110 was dispatched on the patch that did
+# exactly this.
+last_attempt.RECORD = Path(tempfile.mkdtemp()) / 'last_attempt.json'
+
+
+def test_a_test_run_cannot_leave_a_record_in_the_checkout():
+    assert not str(last_attempt.RECORD).startswith(str(ROOT)), (
+        f'a test run writes its last-attempt record to {last_attempt.RECORD}, inside the checkout, where the commit '
+        "step would publish it as a run's own record")
 
 
 def tmp_exports(files):
