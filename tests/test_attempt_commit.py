@@ -12,7 +12,6 @@ import os
 import re
 import subprocess
 import tempfile
-import yaml
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,10 +20,31 @@ STEP = 'Record the attempt so the site can say why its data stops where it does'
 
 
 def step():
-    wf = yaml.safe_load(WORKFLOW.read_text(encoding='utf-8'))
-    for s in wf['jobs']['notify']['steps']:
-        if s.get('name') == STEP:
-            return s
+    """The named step's `run:` block, read out of daily.yml without a YAML library.
+
+    This file used to import a YAML parser. requirements.txt installs none, so in CI the import raised
+    ModuleNotFoundError and the step-14 loop died before a single assertion ran: run 48796310833 failed its data tests on
+    a missing parser, not on data, while the same file passed on a machine that happened to have one installed. The
+    block is found by indentation, which is all this test needs, and the result cannot differ between machines."""
+    lines = WORKFLOW.read_text(encoding='utf-8').splitlines()
+    for i, line in enumerate(lines):
+        if line.strip() == f'- name: {STEP}':
+            indent = len(line) - len(line.lstrip())
+            block = []
+            for nxt in lines[i + 1:]:
+                if nxt.strip() and len(nxt) - len(nxt.lstrip()) <= indent:
+                    break
+                block.append(nxt)
+            for j, l in enumerate(block):
+                if l.strip() == 'run: |':
+                    run_indent = len(l) - len(l.lstrip())
+                    out = []
+                    for l2 in block[j + 1:]:
+                        if l2.strip() and len(l2) - len(l2.lstrip()) <= run_indent:
+                            break
+                        out.append(l2[run_indent + 2:] if len(l2) > run_indent else '')
+                    return {'run': chr(10).join(out)}
+            raise AssertionError(f'the step {STEP!r} has no run block')
     raise AssertionError(f'no step named {STEP!r} in the notify job')
 
 

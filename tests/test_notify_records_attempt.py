@@ -1,0 +1,83 @@
+"""notify.py must leave site/last_attempt.json behind: that file is the only thing that lets a page say a refresh was
+attempted and how it went.
+
+Run 48796310833 is the reason this exists. The record call was in send_docs_stale(), where `result` and `skipped` do not
+exist, so the notify job never wrote the file (its step warned and stayed green) and the documents step raised NameError
+inside the guard. Nothing in the tree said so: the function was there, the step was green, and the site kept a data date
+with no sign of a failed refresh. A function nothing calls looks exactly like a working one from outside, so this runs
+the real script the way the workflow does instead of importing it.
+
+Run: python tests/test_notify_records_attempt.py
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run_notify(env_extra):
+    """Run pipeline/notify.py in a throwaway tree shaped like the repo, with no ntfy topic, as the failure path does."""
+    root = Path(tempfile.mkdtemp())
+    (root / 'pipeline').mkdir()
+    for name in ('notify.py', 'last_attempt.py'):
+        shutil.copy(ROOT / 'pipeline' / name, root / 'pipeline' / name)
+    hist = root / 'data' / 'history'
+    hist.mkdir(parents=True)
+    (hist / 'run_daily.csv').write_text('run_date,rows\n2026-12-08,40\n2026-12-10,42\n', encoding='utf-8')
+    drop = ('NTFY_', 'GITHUB_', 'JOB_RAW', 'REFRESH_', 'SKIPPED', 'PREFLIGHT_')
+    env = {k: v for k, v in os.environ.items() if not k.startswith(drop)}
+    env.update(env_extra)
+    proc = subprocess.run([sys.executable, 'pipeline/notify.py'], cwd=root, env=env, capture_output=True, text=True)
+    return root, proc
+
+
+def record(root):
+    path = root / 'site' / 'last_attempt.json'
+    assert path.is_file(), f'notify.py left no record at {path}, so no page can say a refresh failed'
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def failed_run_records_the_attempt():
+    root, proc = run_notify({'REFRESH_RESULT': 'failure', 'GITHUB_RUN_ID': '48796310833',
+                             'GITHUB_REPOSITORY': 'AdhamrEDA11/skills-gap-courses-vs-jobs'})
+    data = record(root)
+    assert data['outcome'] == 'failure', data
+    assert data['data_through'] == '2026-12-10', data
+    assert data['run'] == '48796310833', data
+    assert data['run_url'].endswith('/actions/runs/48796310833'), data
+    assert data['attempted_at_display'], data
+    assert 'Traceback' not in proc.stdout + proc.stderr, proc.stdout + proc.stderr
+
+
+def nothing_to_do_is_recorded_as_skipped():
+    # the refresh job reports 'skipped' when the same-day guard sends it home; a success that found nothing new stays a
+    # success, which is why the two inputs are separate
+    root, _ = run_notify({'REFRESH_RESULT': 'skipped', 'SKIPPED': 'true'})
+    assert record(root)['outcome'] == 'skipped', record(root)
+
+
+def the_record_produces_the_sentence_every_page_carries():
+    root, _ = run_notify({'REFRESH_RESULT': 'failure'})
+    out = subprocess.run([sys.executable, '-c',
+                          'import last_attempt,sys;sys.stdout.write(last_attempt.sentence("2026-12-10"))'],
+                         cwd=root / 'pipeline', capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.startswith('Last refresh attempt: '), out.stdout
+    assert out.stdout.rstrip().endswith('failed, so nothing newer is published.'), out.stdout
+
+
+def main():
+    for name, fn in sorted(globals().items()):
+        if name.startswith(('failed_', 'nothing_', 'the_record_')) and callable(fn):
+            fn()
+            print('ok', name)
+    print('ok: a failed run and a skipped run both leave a record, and the record yields the sentence on every page')
+
+
+if __name__ == '__main__':
+    main()

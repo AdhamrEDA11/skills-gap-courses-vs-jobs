@@ -246,12 +246,6 @@ def landed(topic, mid, when, opener=None, tries=3):
 
 def send_docs_stale(command):
     """Send the stale-docs alert. Exit 0 sent and verified, 1 no topic, 3 send or verification failed."""
-    # Written before anything can fail: the record is what tells a reader why the site's data stops where it does.
-    try:
-        print('last attempt recorded:', record_attempt(result, skipped), flush=True)
-    except Exception as e:
-        print(f'::warning::the last-attempt record could not be written ({type(e).__name__}: {e}); the pages will '
-              'keep the data date alone')
     topic = os.environ.get('NTFY_TOPIC', '').strip()
     if not topic:
         print('::error::NTFY_TOPIC is not set, so the stale-docs alert was not sent')
@@ -282,6 +276,15 @@ def main(argv=None):
     # empty. A run that correctly did nothing is not a failure: on 10 December 2026 run 48651351518 was reported as one.
     preflight_skipped = (os.environ.get('PREFLIGHT_SKIPPED') or 'false').strip().lower() == 'true'
     skipped = skipped or preflight_skipped
+    # Written here, in main(), after the outcome is known and before anything can fail. It used to sit in
+    # send_docs_stale(), where result and skipped do not exist: the notify job never called it, so the step found no
+    # record and warned, and the documents step raised NameError inside this guard. Run 48796310833 shows both halves in
+    # one log, which is why tests/test_notify_records_attempt.py runs the real script instead of importing the function.
+    try:
+        print('last attempt recorded:', record_attempt(result, skipped), flush=True)
+    except Exception as e:
+        print(f'::warning::the last-attempt record could not be written ({type(e).__name__}: {e}); the pages will '
+              'keep the data date alone')
     if not topic:
         print('NTFY_TOPIC is empty, so there is nowhere to send the run result.', flush=True)
         print('::error::NTFY_TOPIC is not set, so the run result was not sent to ntfy and nobody was alerted')
