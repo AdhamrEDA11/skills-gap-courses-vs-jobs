@@ -1,4 +1,13 @@
 """check_assets.py must catch a committed picture that its builder no longer produces.
+
+# every picture the check judges must be drawn by the run, or it can drift unnoticed: on 11 December 2026 nine committed
+# files were not what their builders write now (model-full, model-page1, model-mock, pipeline-canvas, 06-use-case) because
+# no workflow called those builders. The documents step calls them; this pins that it keeps doing so.
+WF = Path(__file__).resolve().parents[1] / '.github' / 'workflows' / 'daily.yml'
+wf = WF.read_text()
+for builder in ('render_model_full.py', 'render_model1.py', 'render_model_mock.py', 'build_pipeline_canvas.py',
+                'build_drawio.py'):
+    assert f'python pipeline/{builder}' in wf, f'nothing in the workflow draws {builder}, so the picture it makes can drift'
 Run: python tests/test_check_assets.py
 No Chrome and no real picture: a stand-in builder writes an HTML file and a stamped PNG, so every failure mode can be
 produced on purpose and the test stays fast."""

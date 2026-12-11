@@ -184,11 +184,21 @@ jobs:
           # vouches for is exactly what the currency check cannot tell from a current one. Chrome is not on every
           # runner, so when it is missing the snapshot is recorded as not rebuilt this run rather than left silently
           # stale, and the check says so instead of calling it current.
+          # The model pictures are documents too, and nothing drew them: nine committed files were not what their
+          # builders write now on 11 December 2026 (model-full, model-page1, model-mock, pipeline-canvas and the use-case
+          # diagram). The run draws them here, before the stamp, and check_assets compares them afterwards.
+          # pipeline-canvas needs no browser, so it is drawn either way
+          python pipeline/build_pipeline_canvas.py
           if python pipeline/build_snapshot.py --have-browser; then
+            python pipeline/render_model_full.py
+            python pipeline/render_model1.py
+            python pipeline/render_model_mock.py
+            python pipeline/build_drawio.py
             python pipeline/build_snapshot.py
             python pipeline/build_snapshot.py --check
           else
             python pipeline/build_snapshot.py --not-rebuilt
+            echo "::warning::no browser on this runner, so the model pictures, the use-case diagram and the dashboard snapshot were not drawn this run"
           fi
           python pipeline/doc_stamp.py --write --partial
           # The other half of doc_numbers: not "is this figure right" but "is this figure the run's at all". Every figure

@@ -238,6 +238,16 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
     # so each was written once by hand and then silently went stale, which is what doc_figures caught on 10 December
     # 2026 when twenty figures in the two hand-written documents were no longer the run's. A rule here means the sentence
     # is rewritten from the manifest every run instead of being remembered.
+    dict(doc='docs/Dashboard-Page-Spec.md', name='largest uncovered skill',
+         # typed until 11 December 2026: the count was right and the share had drifted, because a share of the sample
+         # moves every time the sample does and nothing generated it. Every number here is the manifest's own.
+         pattern=(r'(?P<uncovered_skills>\d+) skills with 30 or more postings have no course in the catalogue; the '
+                  r'largest is (?P<largest_uncovered_skill>[^ ]+) with (?P<largest_uncovered_jobs>[\d,]+) postings '
+                  r'\((?P<largest_uncovered_share>[\d.]+)%\)'),
+         template=('{uncovered_skills} skills with 30 or more postings have no course in the catalogue; the largest is '
+                   '{largest_uncovered_skill} with {largest_uncovered_jobs} postings ({largest_uncovered_share}%)'),
+         kinds=dict(uncovered_skills=INT, largest_uncovered_skill=TEXT, largest_uncovered_jobs=INT,
+                    largest_uncovered_share=PCT1)),
     dict(doc='docs/Dashboard-Page-Spec.md', name='feed family leaders',
          pattern=(r'1\. Sales and business development holds (?P<sales_share>[\d.]+)% of the unfiltered feed '
                   r'\((?P<sales_jobs>[\d,]+) postings\) and software development (?P<software_share>[\d.]+)% '
@@ -392,6 +402,10 @@ DERIVED = {
     'unclassified_jobs': _family('Other / unclassified', 'feed_jobs'),
 }
 DERIVED['aws_courses_plural'] = _plural('aws_courses')
+# The largest uncovered skill's own numbers: the sentence used to type them, and a typed share moves with the sample.
+DERIVED['largest_uncovered_skill'] = lambda m: (m.get('largest_uncovered') or {}).get('skill', '')
+DERIVED['largest_uncovered_jobs'] = lambda m: (m.get('largest_uncovered') or {}).get('jobs', 0)
+DERIVED['largest_uncovered_share'] = lambda m: (m.get('largest_uncovered') or {}).get('demand_share_pct', 0.0)
 
 
 def fmt(manifest, key, kind):
