@@ -120,11 +120,18 @@ def fixture(tmp):
         shutil.copy(src, root / 'data' / 'published' / src.name)
     (root / 'reference').mkdir(parents=True, exist_ok=True)             # the role families the manifest counts
     shutil.copy(ROOT / 'reference' / 'role_families.csv', root / 'reference' / 'role_families.csv')
+    # and the contract: since 01dc80c the manifest takes the tables a document may quote from it, not from whatever
+    # is on disk, so a fixture without it has no declared key set and every count fails to resolve
+    shutil.copy(ROOT / 'reference' / 'model_contract.json', root / 'reference' / 'model_contract.json')
     (root / 'dashboard').mkdir(parents=True, exist_ok=True)             # the model the manifest counts tables in
     shutil.copy(ROOT / 'dashboard' / 'model.bim', root / 'dashboard' / 'model.bim')
     # the run's own catalogue export: two certificates among the publishable providers, and one from a provider whose
     # rows may not be published, which must not be counted
     (root / 'data' / 'exports').mkdir(parents=True, exist_ok=True)
+    # the declared set needs a file for every table the model loads, counted from the exports: the ten dimensions the
+    # run publishes are the same files, so the fixture gives them an export copy instead of leaving them missing
+    for src in sorted((root / 'data' / 'published').glob('dim_*.csv')):
+        shutil.copy(src, root / 'data' / 'exports' / src.name)
     (root / 'data' / 'exports' / 'stg_course.csv').write_text(
         'course_key,source,provider,certificate\n'
         'a:1,mit_ocw,MIT OpenCourseWare,No Certificate\n'

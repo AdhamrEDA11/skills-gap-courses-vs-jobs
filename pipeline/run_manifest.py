@@ -454,8 +454,13 @@ def cross(m, page1):
          _int(page1[('Insight', 'postings with unrecognised location text')]))
     same('ranked skills', m['skills_30plus'], m['page1_ranked'])
     same('several countries + not placeable', m['page1_several'] + m['page1_not_placeable'], m['unplaced'])
-    gate_pair=re.fullmatch(r"(\d+)/(\d+)(?: \(counted by the run, not audited\))?",m["gates"])
-    same("quality gates", (m["gates_passed"],m["gates_run"]), tuple(map(int,gate_pair.groups())) if gate_pair else m["gates"])
+    # the page's cell, not the manifest's own string: until 11 December 2026 this read m["gates"], which is the
+    # manifest's own figure, so the pair was compared with itself and a document quoting a different one passed. The
+    # suffix "(counted by the run, not audited)" is part of the cell the builder writes, so it is allowed here.
+    gate_cell = page1.get(('Header', 'Quality gates passed'), '')
+    gate_pair = re.fullmatch(r"(\d+)/(\d+)(?: \(counted by the run, not audited\))?", gate_cell.strip())
+    same("quality gates", (m["gates_passed"], m["gates_run"]),
+         tuple(map(int, gate_pair.groups())) if gate_pair else gate_cell)
     if m['gates_failed_blocking']:
         raise SystemExit(f"run_manifest: {m['gates_failed_blocking']} blocking gate(s) failed in run {m['run_date']}, "
                          'so nothing should have been published from it')
