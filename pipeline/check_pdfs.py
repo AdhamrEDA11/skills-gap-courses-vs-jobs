@@ -30,7 +30,9 @@ EX=ROOT/'data'/'exports'
 BUNDLES={'Skills-Gap-Project-Docs.pdf':[k for k,_g in B.DOCS],
          'Analysis-and-Design.pdf':[k for k,g in B.DOCS if g=='analysis-design']}
 # the static snapshot of the web dashboard: built by build_snapshot.py from site/*.html, not from a markdown file
-SNAPSHOT='Skills-Gap-Static-Snapshot.pdf'
+# The dashboard snapshots live in dashboard/, beside the model source, not in docs/pdf/
+DASH=ROOT/'dashboard'
+SNAPSHOT='Skills-Gap-Dashboard.pdf'
 
 
 def powerbi_outputs():
@@ -112,7 +114,7 @@ def check(today=None):
         why=aggregate_problem(name,pdf,today)
         if why:bad.append((name,why))
     known={pdf.name for _md,pdf,_h in documents()}|set(BUNDLES)
-    snap=B.PDF_DIR/SNAPSHOT
+    snap=DASH/SNAPSHOT
     if snap.exists():
         why=snapshot_problem(snap)
         if why:bad.append((snap.name,why))
@@ -121,7 +123,7 @@ def check(today=None):
     # be checked is that the file is there and has the sheets its spec keeps
     import build_capture_snapshot as C
     for key,rep in C.REPORTS.items():
-        f=B.PDF_DIR/rep['out']
+        f=DASH/rep['out']
         if not f.exists():
             bad.append((rep['out'],'is missing: build it with python pipeline/build_capture_snapshot.py'))
             continue
@@ -135,6 +137,9 @@ def check(today=None):
             bad.append((rep['out'],f'has {n} sheet(s), its spec keeps {len(rep["pages"])}'))
     for pdf in sorted(B.PDF_DIR.glob('*.pdf')):
         if pdf.name not in known:bad.append((pdf.name,'no builder in the repository produces this PDF, so it cannot be checked: add it to build_docs.py, build_master.py or build_powerbi.py'))
+    # and the same sweep over dashboard/, so a snapshot that loses its builder cannot sit there unnoticed
+    for pdf in sorted(DASH.glob('*.pdf')):
+        if pdf.name not in known:bad.append((f'dashboard/{pdf.name}','no builder in the repository produces this PDF, so it cannot be checked: add it to build_snapshot.py or build_capture_snapshot.py'))
     return bad
 
 if __name__=='__main__':

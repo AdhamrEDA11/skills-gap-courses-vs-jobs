@@ -13,7 +13,7 @@ Three rules, and each is here because the alternative is a PDF that lies about w
   * the export date and the data cutoff are separate statements. The export is today; the cutoff is the run the data
     belongs to, read from data/history/run_manifest.json. A page rendered in December from a September run says both.
 
-  python pipeline/build_snapshot.py            write docs/pdf/Skills-Gap-Static-Snapshot.pdf
+  python pipeline/build_snapshot.py            write dashboard/Skills-Gap-Dashboard.pdf
   python pipeline/build_snapshot.py --check    exit 1 when the committed PDF is not what this builds now
 """
 import datetime
@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
-OUT = ROOT / 'docs' / 'pdf' / 'Skills-Gap-Static-Snapshot.pdf'
+OUT = ROOT / 'dashboard' / 'Skills-Gap-Dashboard.pdf'
 WIDTH = 1440                                    # the width every page is laid out at, in CSS pixels
 CHROME = ('google-chrome', 'chromium', 'chromium-browser')
 

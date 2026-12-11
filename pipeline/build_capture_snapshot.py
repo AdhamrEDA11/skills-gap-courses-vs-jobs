@@ -29,11 +29,13 @@ ROOT = Path(__file__).resolve().parents[1]
 # Set SNAPSHOT_CAPTURES to point elsewhere; the default is a git-ignored folder at the repository root.
 # Where the exports live, and why they are not in the repository: each service export is 0.6 to 9 MB and the
 # deliverable is the wrapped PDF, so committing the raw exports would double the repository's weight for files
-# nothing reads after the build. They sit in .captures/ (git-ignored) and the PDFs in docs/pdf/ are committed.
+# nothing reads after the build. They sit in .captures/ (git-ignored) and the PDFs in dashboard/ are committed.
 # A fresh clone can rebuild every PDF from a new export; it cannot rebuild these three, because the exports they
 # came from were made on 11 December 2026 and are not in the history. Move the folder with SNAPSHOT_CAPTURES.
 CAPTURES = Path(os.environ.get('SNAPSHOT_CAPTURES') or (ROOT / '.captures'))
-OUTDIR = ROOT / 'docs' / 'pdf'
+# The snapshot PDFs live with the model source, in dashboard/, so a stranger who opens the repository sees the
+# dashboard without hunting through a documents folder. One copy each: the builders write here and nothing is mirrored.
+OUTDIR = ROOT / 'dashboard'
 
 # One entry per report. `pages` is the original page numbers to keep, in order: a page left out is named with the reason,
 # because a reader comparing the sheet count with the report must be able to see that it was a decision.
@@ -41,7 +43,7 @@ REPORTS = {
     'services-branch': dict(
         title='Services Branch',
         capture='services-branch-power-bi-capture-2026-12-11-97fd464c.pdf',
-        out='Services-Branch-Static-Snapshot.pdf',
+        out='Services-Branch-Dashboard.pdf',
         exported='11 December 2026 08:55 EET',
         cutoff='not recorded in the report',
         state='Region: All; quarter: All; Month: All',
@@ -55,7 +57,7 @@ REPORTS = {
     'sales': dict(
         title='Sales Analytics',
         capture='sales-analytics-power-bi-capture-2026-12-11-5f215d3d.pdf',
-        out='Sales-Analytics-Static-Snapshot.pdf',
+        out='Sales-Analytics-Dashboard.pdf',
         exported='11 December 2026 08:58 EET',
         cutoff='not recorded in the report',
         state='Year, Quarter, Month, ProductCategory, Territory, Status and ShipMethod: All',
@@ -73,7 +75,7 @@ REPORTS = {
     'space-tourism': dict(
         title='Space Tourism',
         capture='space-tourism-power-bi-capture-2026-12-11-4544c479.pdf',
-        out='Space-Tourism-Static-Snapshot.pdf',
+        out='Space-Tourism-Dashboard.pdf',
         exported='11 December 2026 09:01 EET',
         cutoff='not recorded in the report',
         state='Year: All; nationality: All; Launch Site: All',
