@@ -1,5 +1,5 @@
-// Model: import the 32 tables. 15 come from data/published/ (the dimensions, dim_catalog, dim_course and stg_course, plus manifest.json as published_manifest); 17 come from data/history/ (skill_daily, pipeline_run and 15 marts and facts), one block of rows per run date. stg_job, fact_job_skill, fact_daily_snapshot and job_country are posting-level, never published, and not in this model.
-// Relationships (one side first; every one-side key is unique, checked by verify_model.py):
+// Model: import the 33 tables. 16 come from data/published/ (the dimensions, the course aggregates, stg_course and manifest.json as published_manifest); 17 come from data/history/ (skill_daily, pipeline_run and 15 marts and facts), one block of rows per run date. stg_job, fact_job_skill, fact_daily_snapshot and job_country are posting-level, never published, and not in this model.
+// Relationships (49, one side first; every one-side key is unique, checked by verify_model.py):
 //   dim_skill[skill_id] 1-* mart_skill_gap[skill_id]
 //   dim_skill[skill_id] 1-* fact_course_skill[skill_id]
 //   dim_course[course_key] 1-* fact_course_skill[course_key]
@@ -28,6 +28,11 @@
 //   dim_skill[skill_id] 1-* mart_source_family_skill[skill_id]
 //   dim_source[source] 1-* mart_source_country[source]
 //   dim_country[country_iso2] 1-* mart_source_country[country_iso2]
+//   dim_source[source] 1-* mart_course_provider[source]
+//   dim_source[source] 1-* mart_course_level[source]
+//   dim_source[source] 1-* mart_course_hours[source]
+//   dim_source[source] 1-* mart_course_provider_skill[source]
+//   dim_skill[skill_id] 1-* mart_course_provider_skill[skill_id]
 //   Date[Date] 1-* skill_daily[run_date]
 //   Date[Date] 1-* mart_skill_gap[run_date]
 //   Date[Date] 1-* mart_family_summary[run_date]
@@ -48,7 +53,7 @@
 // pipeline_run[run_date] is not related to the date table: one run date, nothing to slice.
 // NEVER SUM: mart_skill_gap[jobs, courses], mart_family_skill_gap[jobs, courses], mart_country_skill_gap[jobs, courses],
 //   denominator_jobs, denominator_courses, family_jobs, country_jobs, any *_share or gap_index. Use [Total Jobs] and [Courses].
-// This file holds the measures that need only the {N_TABLES} published tables. The job-level ones are in measures-local.dax.
+// This file holds the measures that need only the 16 published tables. The job-level ones are in measures-local.dax.
 // A measure that reads a history table is pinned to [Run Date] (the selected date, or the newest stored run), so a page with no date filter shows one day, not every stored day.
 // Every measure lives on the table Measures. Generated from pipeline/measures_lib.py.
 

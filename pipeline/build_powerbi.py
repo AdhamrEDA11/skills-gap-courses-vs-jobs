@@ -1344,17 +1344,38 @@ def dax_markdown():
 
 def write_measure_files():
     (DOCS_DIR / 'DAX-Measures.md').write_text(dax_markdown(), encoding='utf-8')
-    from model_rels import RELS
-    lines = [f'// Model: import the {N_TABLES} tables. {N_TABLES - len(HISTORY_TABLES) - 2} come from data/published/ (the dimensions, dim_catalog, dim_course and stg_course, plus manifest.json as published_manifest); {len(HISTORY_TABLES) + 2} come from data/history/ (skill_daily, pipeline_run and {len(HISTORY_TABLES)} marts and facts), one block of rows per run date. stg_job, fact_job_skill, fact_daily_snapshot and job_country are posting-level, never published, and not in this model.',
-             '// Relationships (one side first; every one-side key is unique, checked by verify_model.py):']
-    from model_rels import CALC_RELS
-    lines += [f'//   {a}[{ak}] {"1-1" if c == "1" else "1-*"} {b_}[{bk}]' for a, ak, b_, bk, c in RELS + CALC_RELS]
+    # Read the shape from the model the build writes, so this header cannot describe a model that no longer exists.
+    # reference/model_contract.json's model_tables/model_relationships lagged the four mart_course_* tables and the
+    # five relationships that touch them, and model_rels.RELS + CALC_RELS left out model_rels.AGG_RELS. Falls back to
+    # the old constants when dashboard/model.bim is not there yet, so a clean checkout still builds.
+    _bim_path = ROOT / 'dashboard' / 'model.bim'
+    _rels = None
+    if _bim_path.exists():
+        _bim = _json.loads(_bim_path.read_text(encoding='utf-8-sig'))['model']
+        _data = [t['name'] for t in _bim['tables'] if t['name'] not in ('Date', 'Measures')]
+        _published = [t for t in _data if t.startswith('dim_') or t.startswith('mart_course_')
+                      or t in ('stg_course', 'published_manifest')]
+        _rels = _bim['relationships']
+        _n_tables, _n_pub = len(_data), len(_published)
+        _n_hist, _n_rels = len(_data) - len(_published), len(_rels)
+        _rel_lines = [f'//   {r["toTable"]}[{r["toColumn"]}] '
+                      f'{"1-1" if r.get("fromCardinality") == "one" and r.get("toCardinality") == "one" else "1-*"} '
+                      f'{r["fromTable"]}[{r["fromColumn"]}]' for r in _rels]
+    if _rels is None:
+        from model_rels import RELS, AGG_RELS, CALC_RELS
+        _all = RELS + AGG_RELS + CALC_RELS
+        _rel_lines = [f'//   {a}[{ak}] {"1-1" if c == "1" else "1-*"} {b_}[{bk}]' for a, ak, b_, bk, c in _all]
+        _n_tables, _n_rels = N_TABLES, len(_all)
+        _n_pub, _n_hist = N_TABLES - len(HISTORY_TABLES) - 2, len(HISTORY_TABLES) + 2
+    lines = [f'// Model: import the {_n_tables} tables. {_n_pub} come from data/published/ (the dimensions, the course aggregates, stg_course and manifest.json as published_manifest); {_n_hist} come from data/history/ (skill_daily, pipeline_run and {_n_hist - 2} marts and facts), one block of rows per run date. stg_job, fact_job_skill, fact_daily_snapshot and job_country are posting-level, never published, and not in this model.',
+             f'// Relationships ({_n_rels}, one side first; every one-side key is unique, checked by verify_model.py):']
+    lines += _rel_lines
     lines += ['// The Date table is a calculated table: dashboard/date-table.dax. Mark it as the date table, then relate Date[Date] to the run_date column of every history table (skill_daily and the ones listed above).']
     (ROOT / 'dashboard' / 'date-table.dax').write_text('// Calculated table. New table, paste, then Table tools > Mark as date table > Date.\n' + DATE_TABLE_DAX + '\n', encoding='utf-8')
     lines += ['// pipeline_run[run_date] is not related to the date table: one run date, nothing to slice.',
              '// NEVER SUM: mart_skill_gap[jobs, courses], mart_family_skill_gap[jobs, courses], mart_country_skill_gap[jobs, courses],',
              '//   denominator_jobs, denominator_courses, family_jobs, country_jobs, any *_share or gap_index. Use [Total Jobs] and [Courses].',
-             '// This file holds the measures that need only the {N_TABLES} published tables. The job-level ones are in measures-local.dax.',
+             f'// This file holds the measures that need only the {_n_pub} published tables. The job-level ones are in measures-local.dax.',
              '// A measure that reads a history table is pinned to [Run Date] (the selected date, or the newest stored run), so a page with no date filter shows one day, not every stored day.',
              '// Every measure lives on the table Measures. Generated from pipeline/measures_lib.py.',
              '']
