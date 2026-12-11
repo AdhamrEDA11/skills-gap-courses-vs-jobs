@@ -1,5 +1,6 @@
 {
  "comment": "Declared contract for pipeline/model_guard.py. The relationships and the unrelated tables come from pipeline/model_rels.py (the single source of truth); the types of columns that export_types.py names come from export_types.py. This file holds only what neither declares: file locations, column lists and types of the other columns, and the declared exceptions.",
+ "counts_comment": "Three counts live in this file and they are not interchangeable. expected_tables and expected_relationships count what data/exports holds and the relationships between those tables, which is what the model renderers assert on. model_tables and model_relationships count the model's data tables, which add the four publisher-built aggregates in published_aggregates, and the relationships between them. The .bim adds the three tables that carry no rows of their own (Date, Measures, published_manifest) and the Date relationships, one per history table, which is why the built model is larger than either pair. On 11 December 2026 a document printed 28 tables for a model of 35 because a reader took the first pair for the second; pipeline/model_guard.py now checks each pair against the thing it names and the .bim against both.",
  "expected_tables": 28,
  "expected_relationships": 28,
  "tables": {

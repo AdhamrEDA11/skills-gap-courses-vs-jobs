@@ -90,6 +90,47 @@ def load(root, contract):
     return d, missing, derived, days, full
 
 
+
+def _bim_counts(root):
+    """The built model's own counts, or (None, None) when the .bim has not been built yet."""
+    path = root / 'dashboard' / 'model.bim'
+    if not path.exists():
+        return None, None
+    m = json.loads(path.read_text(encoding='utf-8'))['model']
+    return len(m['tables']), len(m['relationships'])
+
+
+def count_conflicts(contract, rels, agg_rels, calc_rels, bim_tables=None, bim_rels=None):
+    """Every count in the contract against the thing it names. Empty when they all agree.
+
+    Three counts live in the contract and they are not interchangeable: the export contract's tables and relationships,
+    the model's data tables (which add the publisher-built aggregates) and their relationships, and the built model, which
+    is the second plus Date, Measures and published_manifest and Date's own relationships. On 11 December 2026 a document
+    printed 28 tables for a model of 35 because nothing tied any of the three to what it counted, so each number was right
+    on its own and wrong in the sentence.
+    """
+    out = []
+
+    def same(name, got, want, what):
+        if got is not None and got != want:
+            out.append(f'{name} says {got} and {what} is {want}')
+
+    same('expected_tables', contract['expected_tables'], len(contract['tables']),
+         'the number of tables the contract lists, which are what data/exports holds')
+    same('expected_relationships', contract['expected_relationships'], len(rels),
+         'the number of relationships model_rels.py declares between those tables')
+    same('model_tables', contract['model_tables'],
+         len(contract['tables']) + len(contract.get('published_aggregates', {})),
+         'the contract tables plus the published aggregates the publisher builds')
+    same('model_relationships', contract['model_relationships'], len(rels) + len(agg_rels),
+         'the relationships between those tables, the aggregate ones included')
+    same('the .bim table count', bim_tables, contract['model_tables'] + 3,
+         'the model tables plus Date, Measures and published_manifest')
+    same('the .bim relationship count', bim_rels, contract['model_relationships'] + len(calc_rels),
+         "the model relationships plus Date's, one per history table")
+    return out
+
+
 def run(root=ROOT, expect_jobs=None):
     root = Path(root)
     contract = json.loads((root / 'reference' / 'model_contract.json').read_text(encoding='utf-8'))
@@ -105,6 +146,13 @@ def run(root=ROOT, expect_jobs=None):
     chk(G, f'model_rels.py declares {contract["model_relationships"]} relationships, all one-to-many single direction', len(RELS) == contract['model_relationships'] and all(r[4] == '*' for r in RELS),
         f'{len(RELS)} relationships, {sum(r[4] == "*" for r in RELS)} one-to-many')
     chk(G, f'model_rels.py names {contract["model_tables"]} tables', len(tabs) == contract['model_tables'], f'{len(tabs)} tables')
+    bim_tables, bim_rels = _bim_counts(root)
+    conflicts = count_conflicts(contract, model_rels.RELS, model_rels.AGG_RELS, model_rels.CALC_RELS, bim_tables, bim_rels)
+    chk(G, 'every count in the contract is the count of what it names', not conflicts,
+        '; '.join(conflicts) or f'{contract["expected_tables"]} export tables and their {contract["expected_relationships"]} '
+                                f'relationships, {contract["model_tables"]} model tables and their '
+                                f'{contract["model_relationships"]} relationships, {bim_tables} tables and {bim_rels} '
+                                'relationships in the .bim')
     declared = set(contract['tables']) | set(contract.get('published_aggregates', {}))
     chk(G, 'the contract lists exactly the tables model_rels.py names',
         tabs == declared, f'in model only {sorted(tabs - declared)}; in contract only {sorted(declared - tabs)}')
