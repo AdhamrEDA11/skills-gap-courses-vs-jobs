@@ -29,6 +29,8 @@ import build_docs as B          # parse(), DOCS, DOCS_DIR, PDF_DIR: the markdown
 EX=ROOT/'data'/'exports'
 BUNDLES={'Skills-Gap-Project-Docs.pdf':[k for k,_g in B.DOCS],
          'Analysis-and-Design.pdf':[k for k,g in B.DOCS if g=='analysis-design']}
+# the static snapshot of the web dashboard: built by build_snapshot.py from site/*.html, not from a markdown file
+SNAPSHOT='Skills-Gap-Static-Snapshot.pdf'
 
 
 def powerbi_outputs():
@@ -81,6 +83,22 @@ def aggregate_problem(name,pdf,today=None):
     if missing:return f'was not rebuilt after a hand-written document changed: {len(missing)} of {len(hashes)} document hash(es) are not in it'
     return None
 
+def snapshot_problem(pdf):
+    """None when the static snapshot is the site's pages for this run, or why it is not.
+
+    Its builder is pipeline/build_snapshot.py, which renders the site rather than a markdown file, so the document-hash
+    comparison above cannot speak for it. What can be checked cheaply is what makes it honest: one sheet per site page,
+    and the label carrying the run the data belongs to."""
+    import pymupdf
+    import build_snapshot as S
+    if not pdf.exists():return 'is missing: build it with python pipeline/build_snapshot.py'
+    doc=pymupdf.open(pdf)
+    if doc.page_count!=len(S.PAGES):return f'has {doc.page_count} sheet(s), the site has {len(S.PAGES)} page(s)'
+    cutoff,_ts=S.run_date()
+    if f'Data through {cutoff}' not in doc[0].get_text():
+        return f'was not built from this run: no page says "Data through {cutoff}"'
+    return None
+
 def check(today=None):
     """[(pdf name, why)] for every committed PDF that is not current, or has no builder in the repository."""
     bad=[]
@@ -94,6 +112,11 @@ def check(today=None):
         why=aggregate_problem(name,pdf,today)
         if why:bad.append((name,why))
     known={pdf.name for _md,pdf,_h in documents()}|set(BUNDLES)
+    snap=B.PDF_DIR/SNAPSHOT
+    if snap.exists():
+        why=snapshot_problem(snap)
+        if why:bad.append((snap.name,why))
+        known.add(snap.name)
     for pdf in sorted(B.PDF_DIR.glob('*.pdf')):
         if pdf.name not in known:bad.append((pdf.name,'no builder in the repository produces this PDF, so it cannot be checked: add it to build_docs.py, build_master.py or build_powerbi.py'))
     return bad
