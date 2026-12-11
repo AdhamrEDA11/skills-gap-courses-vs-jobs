@@ -54,6 +54,33 @@ def failed_run_records_the_attempt():
     assert 'Traceback' not in proc.stdout + proc.stderr, proc.stdout + proc.stderr
 
 
+def failed_documents_still_published_the_data():
+    # run 112 published its data, deployed the site, and then failed its documents job and its poster job. The record
+    # must say the data landed: the footer sits beside that data and may not claim nothing newer was published.
+    root, _ = run_notify({'REFRESH_RESULT': 'success', 'PUBLISH_OUTCOME': 'success', 'DOCS_OUTCOME': 'failure',
+                          'RUN_DATE': '2026-12-10'})
+    data = record(root)
+    assert data['outcome'] == 'success', data
+    out = subprocess.run([sys.executable, '-c',
+                          'import last_attempt,sys;sys.stdout.write(last_attempt.sentence("2026-12-10"))'],
+                         cwd=root / 'pipeline', capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.rstrip().endswith('succeeded.'), out.stdout
+    assert 'nothing newer' not in out.stdout, out.stdout
+
+
+def failed_after_the_commit_still_published():
+    # the refresh job can go red after the data commit (the site commit, the sheet, the raw backup). The data is on
+    # disk and deployed, so the record must not call that run a failure: the footer would then sit beside the run's own
+    # data and say nothing newer was published.
+    root, _ = run_notify({'REFRESH_RESULT': 'failure', 'PUBLISH_OUTCOME': 'success', 'RUN_DATE': '2026-12-10'})
+    data = record(root)
+    assert data['outcome'] == 'success', data
+    # and the same run before its data reached the history is a failure
+    root, _ = run_notify({'REFRESH_RESULT': 'failure', 'PUBLISH_OUTCOME': 'skipped', 'RUN_DATE': '2026-12-11'})
+    assert record(root)['outcome'] == 'failure', record(root)
+
+
 def nothing_to_do_is_recorded_as_skipped():
     # the refresh job reports 'skipped' when the same-day guard sends it home; a success that found nothing new stays a
     # success, which is why the two inputs are separate

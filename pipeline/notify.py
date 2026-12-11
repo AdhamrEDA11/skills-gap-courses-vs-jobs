@@ -46,7 +46,14 @@ def record_attempt(result, skipped):
                 if d > day:
                     day = d
     now = time.gmtime()
-    outcome = 'success' if result == 'success' else 'skipped' if skipped else 'failure'
+    # The outcome is about the data, not about the rest of the run: a run whose documents or poster job failed still
+    # published its data, and the page must not tell a reader beside that data that nothing newer is published. So a
+    # refresh that completed counts as a success, and a refresh that failed after its data commit does too - the data
+    # on disk is the run's own day. Anything else is a failure.
+    run_day = (os.environ.get('RUN_DATE') or '').strip()
+    published = result == 'success' or (
+        (os.environ.get('PUBLISH_OUTCOME') or '').strip() == 'success' and run_day and day >= run_day)
+    outcome = 'success' if published else 'skipped' if skipped else 'failure'
     return last_attempt.write({
         'data_through': day,
         'attempted_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', now),

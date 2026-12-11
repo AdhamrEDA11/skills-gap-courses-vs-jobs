@@ -59,6 +59,7 @@ jobs:
       publish: ${{ steps.publish.outcome }}
       sheet: ${{ steps.sheet.outcome }}
       raw: ${{ steps.raw.outputs.ready }}
+      run_date: ${{ steps.pipeline.outputs.run_date }}
     timeout-minutes: 150
     env:
       MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_SA_PASSWORD }}
@@ -251,7 +252,7 @@ jobs:
           # not produce fails the run, instead of shipping.
           python pipeline/doc_numbers.py
           python pipeline/doc_figures.py
-          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_site_footer test_site_cutoff test_site_free_claim test_png_opt; do python tests/$t.py; done
+          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_load_docs_classify test_site_footer test_site_cutoff test_site_free_claim test_png_opt; do python tests/$t.py; done
       - name: Publish the aggregate and catalogue exports the public model reads
         # Two allowlists in pipeline/publish.py: which tables, and which columns of each. Posting-level tables never
         # reach data/published/, and a course column is published only when it is catalogue metadata or a number, so a
@@ -545,6 +546,7 @@ jobs:
           PUBLISH_OUTCOME: ${{ needs.refresh.outputs.publish }}
           SHEET_OUTCOME: ${{ needs.refresh.outputs.sheet }}
           RAW_READY: ${{ needs.refresh.outputs.raw }}
+          RUN_DATE: ${{ needs.refresh.outputs.run_date }}   # the day the run fixed, so the record can say whose data landed
           GH_TOKEN: ${{ github.token }}   # read the repository size, so the message says what the history costs
         run: python pipeline/notify.py
       - name: Record the attempt so the site can say why its data stops where it does

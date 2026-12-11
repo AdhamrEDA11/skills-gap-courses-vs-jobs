@@ -23,8 +23,11 @@ HIST = set(HISTORY_TABLES) | {'skill_daily', 'pipeline_run'}   # the tables the 
 # and the posting-level files the job API terms keep out of the model. A file in neither list is not silently skipped: it is
 # named in the failure below, because a table that reaches the exports with no guide is a gap in the guides.
 REPORTS = ('model_verification', 'model_guard_report', 'execution_audit',
-           'dropped_boards')   # written by notebook 02: which employer boards stopped producing and were left out of
-# the run. A run report, not a table the model loads, so the load guides do not need a section for it.
+           'dropped_boards',   # written by notebook 02: which employer boards stopped producing and were left out of
+           # the run. A run report, not a table the model loads, so the load guides do not need a section for it.
+           'path_evidence')   # written by notebook 05: the evidenced course-to-skill map the path builder used, which
+# travels with the run because the stg_course export drops the course description the evidence can sit in. A run report
+# too: no model table and no guide section, but the replay reads it, so it has to be classified rather than skipped.
 JOB_LEVEL = ('stg_job', 'fact_job_skill', 'fact_daily_snapshot')
 have = sorted(set([p.stem for p in EX.glob('*.csv') if p.stem not in REPORTS + JOB_LEVEL] + sorted(HIST)))
 if sorted(ORDER) != have:

@@ -62,4 +62,11 @@ def sentence(data_through, path=None):
         return ''
     if outcome == OK:
         return f'Last refresh attempt: {when}, succeeded.'
+    # "nothing newer is published" is a claim about the date the sentence sits next to, so it is only made when the
+    # record says what the failed attempt reached and the page is not past it. On 11 December 2026 a site carrying the
+    # 11 December run's data printed the previous run's failure line beside it, which is a contradiction a reader cannot
+    # resolve. A page whose data is newer than the failed attempt was published by a later run, and says so.
+    reached = (record.get('data_through') or '').strip()
+    if reached and str(data_through or '').strip() > reached:
+        return (f'Last refresh attempt: {when}, failed; the data on this page was published after that attempt.')
     return f'Last refresh attempt: {when}, failed, so nothing newer is published.'

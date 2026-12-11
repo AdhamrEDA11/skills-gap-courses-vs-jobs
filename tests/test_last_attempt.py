@@ -30,6 +30,19 @@ assert LA.sentence('2026-12-10', failed) == \
 ok = rec('ok', {'outcome': 'success', 'attempted_at_display': '11 December 2026, 11:40 UTC'})
 assert LA.sentence('2026-12-11', ok) == 'Last refresh attempt: 11 December 2026, 11:40 UTC, succeeded.', LA.sentence('2026-12-11', ok)
 
+# a page whose data is newer than the failed attempt must not say nothing newer is published: on 11 December 2026 the
+# served site carried the 11 December run's data and printed the previous run's failure line beside it, which a reader
+# cannot resolve
+older = rec('older', {'outcome': 'failure', 'attempted_at_display': '11 December 2026, 15:20 UTC',
+                      'data_through': '2026-12-10'})
+newer_page = LA.sentence('2026-12-11', older)
+assert newer_page == ('Last refresh attempt: 11 December 2026, 15:20 UTC, failed; the data on this page was published '
+                      'after that attempt.'), newer_page
+assert 'nothing newer is published' not in newer_page, newer_page
+# and a page that stops where the failed attempt stopped still says why
+assert LA.sentence('2026-12-10', older) == \
+    'Last refresh attempt: 11 December 2026, 15:20 UTC, failed, so nothing newer is published.', LA.sentence('2026-12-10', older)
+
 # a run that correctly found nothing to do is not an attempt, and says nothing
 skipped = rec('skipped', {'outcome': 'skipped', 'attempted_at_display': '11 December 2026, 11:40 UTC'})
 assert LA.sentence('2026-12-10', skipped) == '', LA.sentence('2026-12-10', skipped)
