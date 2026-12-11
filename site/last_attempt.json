@@ -1,9 +1,9 @@
 {
- "attempted_at": "2026-12-11T17:39:09Z",
- "attempted_at_display": "11 December 2026, 17:39 UTC",
+ "attempted_at": "2026-12-11T18:19:08Z",
+ "attempted_at_display": "11 December 2026, 18:19 UTC",
  "data_through": "2026-12-11",
  "outcome": "success",
  "raw_backup": "not running",
- "run": "48831413027",
- "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/48831413027"
+ "run": "48831956883",
+ "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/48831956883"
 }
