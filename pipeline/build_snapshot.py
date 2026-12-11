@@ -90,8 +90,22 @@ def footer(pinned, number, total):
 <div id="snapfoot" style="border-top:1px solid #c9d3e0;margin-top:18px;padding:10px 24px 16px;font-family:Segoe UI,Arial,sans-serif;font-size:11px;color:#556">
   Source: the Skills Gap site, page rendered from the repository at commit {pinned or 'unrecorded'} (adhamreda11.github.io/skills-gap-courses-vs-jobs).
   Method: headless render of the published page at {WIDTH}px, one site page per PDF page, no retouching.
+  Pinned deliberately: this is the site as one run published it, not the live site, so it will differ from
+  adhamreda11.github.io/skills-gap-courses-vs-jobs as soon as a later run deploys. For a newer snapshot, run
+  <code>python pipeline/build_snapshot.py</code> on a later commit.
   Limitations: the page is a fixed view; nothing on it can be filtered, drilled or hovered.
   &nbsp;&nbsp;Page {number} of {total}
+</div>"""
+
+
+def contents(total):
+    """The sheets in this snapshot, numbered, generated from PAGES so the list and the sheets cannot disagree."""
+    rows = ''.join(f'<tr><td style="padding:2px 10px 2px 0;color:#556">{i}</td><td>{t}</td></tr>'
+                   for i, (_p, t, _n) in enumerate(PAGES, start=1))
+    return f"""
+<div style="margin:14px 24px 0;padding:12px 16px;background:#eef3f9;border-left:4px solid #1f5f99;font-family:Segoe UI,Arial,sans-serif;font-size:12.5px;color:#1b2a3a">
+  <b>This snapshot is {total} sheets:</b> this introduction and the {total - 1} dashboard pages, in the site's own order.
+  <table style="border-collapse:collapse;margin-top:6px;font-size:12px">{rows}</table>
 </div>"""
 
 
@@ -109,7 +123,10 @@ def prepared(page, export_day, cutoff, cutoff_ts, pinned, number, total):
     body_open = re.search(r'<body[^>]*>', src)
     if not body_open:
         raise SystemExit(f'build_snapshot: {page} has no <body>')
-    src = src[:body_open.end()] + banner(title, export_day, cutoff, cutoff_ts, pinned, number, total) + src[body_open.end():]
+    # the contents box sits between the banner and the page's own content, on the introduction only
+    extra = contents(total) if page == 'index.html' else ''
+    src = (src[:body_open.end()] + banner(title, export_day, cutoff, cutoff_ts, pinned, number, total) + extra
+           + src[body_open.end():])
     # an instruction to click is a control by another name: the site tells a reader to use its menu, which a PDF
     # cannot do, so the line goes rather than pointing at pages only reachable by turning the sheet
     src = re.sub(r'<p>Use the menu:[^<]*</p>', '', src)
