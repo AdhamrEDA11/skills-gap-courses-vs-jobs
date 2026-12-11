@@ -112,7 +112,13 @@ jobs:
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}   # the day the pipeline fixed, not the clock at this step
         run: |
           if [ -z "$NEON_DATABASE_URL" ]; then
-            echo "NEON_DATABASE_URL is not set, so the day's postings would not reach the job store"; exit 1
+            # The store is the change-history copy, not what the site publishes from: the day's postings are in
+            # data/history and the marts either way. So a missing secret is NOT CHECKED, recorded as a gate row with
+            # passed=0 (the site prints it as not checked and no tally can count it as a pass), and the run goes on to
+            # publish the day. Until 11 December 2026 this exited 1, which killed the run before it published anything.
+            echo "::warning::NEON_DATABASE_URL is not set: the job store is NOT CHECKED this run, so the day's change history is not in it; the postings are in data/history and the marts, which is what the site and the model read"
+            python pipeline/job_store_state.py --reason "NEON_DATABASE_URL is not set"
+            exit 0
           fi
           python pipeline/job_snapshot.py
           python pipeline/job_store_load.py
