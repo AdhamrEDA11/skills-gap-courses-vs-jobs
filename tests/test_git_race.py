@@ -24,6 +24,62 @@ def block(text, start):
     return '\n'.join(out)
 
 
+def test_an_untracked_file_the_remote_carries_does_not_block_the_pull():
+    """Run 117's real fault: a deterministic collision, not a race.
+
+    The run wrote docs/run_stamp.json, the documents were not staged, so the stamp stayed untracked while origin/main
+    already carried that path. Every pull attempt died on "untracked working tree files would be overwritten by
+    checkout", then "could not detach HEAD", and the day's data was never published. No amount of retrying clears that,
+    so the step deletes the untracked files the remote carries before it pulls, and nothing else."""
+    import subprocess
+    import tempfile
+    root = Path(tempfile.mkdtemp())
+    origin, work, other = root / 'origin.git', root / 'work', root / 'other'
+    subprocess.run(['git', 'init', '--bare', '-q', str(origin)], check=True)
+    subprocess.run(['git', 'clone', '-q', str(origin), str(work)], check=True)
+    env = dict(subprocess.os.environ, GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@t', GIT_COMMITTER_NAME='t',
+               GIT_COMMITTER_EMAIL='t@t')
+
+    def run(args, cwd=work):
+        return subprocess.run(['git', *args], cwd=cwd, capture_output=True, text=True, env=env)
+
+    (work / 'README.md').write_text('first', encoding='utf-8')
+    assert run(['add', '.']).returncode == 0
+    assert run(['commit', '-qm', 'first']).returncode == 0
+    assert run(['push', '-q', 'origin', 'HEAD:main']).returncode == 0
+
+    # the remote gains the stamp from another run, so this checkout does not track it
+    subprocess.run(['git', 'clone', '-q', '-b', 'main', str(origin), str(other)], check=True)
+    (other / 'docs').mkdir()
+    (other / 'docs' / 'run_stamp.json').write_text('{"run_date": "2026-12-11", "run_ts": "x"}', encoding='utf-8')
+    assert run(['add', '.'], cwd=other).returncode == 0
+    assert run(['commit', '-qam', 'second'], cwd=other).returncode == 0
+    assert run(['push', '-q', 'origin', 'HEAD:main'], cwd=other).returncode == 0
+
+    # the run's tree holds an untracked copy of a path the remote carries, which is what blocked 117
+    (work / 'docs').mkdir()
+    (work / 'docs' / 'run_stamp.json').write_text('{"run_date": "2026-12-11", "local": true}', encoding='utf-8')
+    blocked = run(['pull', '--rebase', 'origin', 'main'])
+    assert blocked.returncode != 0, 'the collision did not reproduce, so this test proves nothing'
+    assert 'untracked' in (blocked.stdout + blocked.stderr).lower(), blocked.stdout + blocked.stderr
+
+    # the clearing the step runs, taken from the workflow itself
+    text = (WF / 'daily.yml').read_text()
+    step = block(text, "Commit the day's history first")
+    start = step.index('clear_untracked_carried_by_remote() {')
+    end = step.index('          }', start) + len('          }')
+    script = step[start:end] + '\nclear_untracked_carried_by_remote\n'
+    (work / 'docs' / 'local_only.txt').write_text('not on the remote', encoding='utf-8')
+    cleared = subprocess.run(['bash', '-c', script], cwd=work, capture_output=True, text=True, env=env)
+    assert cleared.returncode == 0, cleared.stdout + cleared.stderr
+    assert not (work / 'docs' / 'run_stamp.json').exists(), 'the blocking untracked file was left in place'
+    assert (work / 'docs' / 'local_only.txt').exists(), 'a file the remote does not carry was deleted'
+
+    pulled = run(['pull', '--rebase', 'origin', 'main'])
+    assert pulled.returncode == 0, pulled.stdout + pulled.stderr
+    assert 'run_ts' in (work / 'docs' / 'run_stamp.json').read_text(encoding='utf-8'), 'the pull did not restore it'
+
+
 def test_every_commit_fetches_and_rebases_before_it_pushes():
     """A rejected push means the remote moved, not that the commit is wrong.
 

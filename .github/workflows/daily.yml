@@ -380,15 +380,24 @@ jobs:
           # the commit is wrong. So every attempt fetches the remote tip first and rebases onto it, and a rejection
           # backs off and tries again with more room each time. Only the last attempt failing is a failure, and then
           # the run says what is actually wrong.
+          # An untracked file that origin/main already carries blocks the checkout, and retrying never clears it: run 117
+          # lost the day to this, all five attempts failing at the pull with "untracked working tree files would be
+          # overwritten by checkout". The run writes docs/run_stamp.json, and when the documents are not staged the file
+          # stays untracked while the remote carries that path. So before the pull, delete only the untracked files the
+          # remote carries - those are the only ones that can block it - and never a file the remote does not have.
+          clear_untracked_carried_by_remote() {
+            git fetch --quiet origin main
+            comm -12 <(git ls-files --others --exclude-standard | sort) <(git ls-tree -r --name-only origin/main | sort) \
+              | while read -r f; do echo "removing untracked $f: origin/main carries that path"; rm -f "$f"; done
+          }
           pushed=0
           for i in 1 2 3 4 5 6 7 8; do
-            git fetch --quiet origin main
+            clear_untracked_carried_by_remote
             if ! git rebase origin/main; then
               echo "rebase onto origin/main failed on attempt $i"; git rebase --abort 2>/dev/null || true
             fi
             if git push origin HEAD:main; then pushed=1; break; fi
             echo "push attempt $i rejected: the remote moved, retrying after backoff"
-            git fetch --quiet origin main
             sleep $((i*10))
           done
           if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
@@ -455,15 +464,24 @@ jobs:
           if ! git diff --quiet; then git stash push -m "leftovers before the pull" >/dev/null && stashed=1; fi
           # Same rule as the data commit: fetch the remote tip, rebase onto it, and back off on a rejection. The site
           # commit is the one that publishes, so it gets the most room rather than the least.
+          # An untracked file that origin/main already carries blocks the checkout, and retrying never clears it: run 117
+          # lost the day to this, all five attempts failing at the pull with "untracked working tree files would be
+          # overwritten by checkout". The run writes docs/run_stamp.json, and when the documents are not staged the file
+          # stays untracked while the remote carries that path. So before the pull, delete only the untracked files the
+          # remote carries - those are the only ones that can block it - and never a file the remote does not have.
+          clear_untracked_carried_by_remote() {
+            git fetch --quiet origin main
+            comm -12 <(git ls-files --others --exclude-standard | sort) <(git ls-tree -r --name-only origin/main | sort) \
+              | while read -r f; do echo "removing untracked $f: origin/main carries that path"; rm -f "$f"; done
+          }
           pushed=0
           for i in 1 2 3 4 5 6 7 8; do
-            git fetch --quiet origin main
+            clear_untracked_carried_by_remote
             if ! git rebase origin/main; then
               echo "rebase onto origin/main failed on attempt $i"; git rebase --abort 2>/dev/null || true
             fi
             if git push origin HEAD:main; then pushed=1; break; fi
             echo "site push attempt $i rejected: the remote moved, retrying after backoff"
-            git fetch --quiet origin main
             sleep $((i*10))
           done
           if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
