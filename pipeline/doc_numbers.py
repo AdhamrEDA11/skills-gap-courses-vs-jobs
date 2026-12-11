@@ -241,8 +241,11 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
     dict(doc='docs/Dashboard-Page-Spec.md', name='largest uncovered skill',
          # typed until 11 December 2026: the count was right and the share had drifted, because a share of the sample
          # moves every time the sample does and nothing generated it. Every number here is the manifest's own.
+         # `.+?`, not `[^ ]+`: a skill name can hold a space ("B2B / SaaS Sales" is the second largest uncovered
+         # today), and a single-word group would find no line on the day that one ranked first, which fails the
+         # documents step for a reason that has nothing to do with the figures.
          pattern=(r'(?P<uncovered_skills>\d+) skills with 30 or more postings have no course in the catalogue; the '
-                  r'largest is (?P<largest_uncovered_skill>[^ ]+) with (?P<largest_uncovered_jobs>[\d,]+) postings '
+                  r'largest is (?P<largest_uncovered_skill>.+?) with (?P<largest_uncovered_jobs>[\d,]+) postings '
                   r'\((?P<largest_uncovered_share>[\d.]+)%\)'),
          template=('{uncovered_skills} skills with 30 or more postings have no course in the catalogue; the largest is '
                    '{largest_uncovered_skill} with {largest_uncovered_jobs} postings ({largest_uncovered_share}%)'),

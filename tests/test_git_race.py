@@ -105,8 +105,7 @@ def test_no_workflow_autostashes_a_pull():
 def test_every_push_step_clears_the_tree_and_fails_on_unmerged_paths():
     for name, step in (('daily.yml', "Commit the day's history first"),
                        ('daily.yml', 'Commit the site and notebooks every day'),
-                       ('daily.yml', 'Commit the poster'),
-                       ('docs.yml', 'Commit the PDFs')):
+                       ('daily.yml', 'Commit the poster')):
         b = block((WF / name).read_text(), step)
         assert 'git stash push' in b, f'{step} pulls over a tree it never cleared'
         assert 'pushed=0' in b and 'pushed" != 1' in b, f'{step} can exit 0 without a push having landed'
@@ -120,9 +119,13 @@ def test_the_documents_step_alerts_with_the_failing_command():
     assert '\n          false\n' not in b, 'the sentinel false is still in the workflow'
 
 
-def test_the_docs_workflow_stays_out_while_a_refresh_is_in_flight():
-    b = block((WF / 'docs.yml').read_text(), 'Commit the PDFs')
-    assert 'daily.yml/runs?status=in_progress' in b, 'the docs workflow can still push during a refresh run'
+def test_the_docs_workflow_cannot_push_over_a_refresh():
+    """docs.yml has nothing to push: since 7f31ac6 the PDFs are release assets, not repository files, so the step that
+    committed docs/pdf and had to wait for a refresh is gone. The guard is now the absence of a push rather than a
+    check that one is safe, and this holds it to that."""
+    t = (WF / 'docs.yml').read_text()
+    assert 'git push' not in t and 'git commit' not in t, 'the docs workflow can push during a refresh run again'
+    assert 'gh release upload' in t, 'the docs workflow no longer publishes the PDFs anywhere'
 
 
 if __name__ == '__main__':

@@ -18,7 +18,11 @@ def test_python_patch_is_pinned():
 
 def test_workflow_does_not_float():
     t = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text()
-    assert '-latest' not in t.replace('github-pages', ''), 'a floating image or runner tag is back'
+    # Only the places a tag can float are read: the runner image and the container image. A bare
+    # '-latest' search also caught `gh release create --latest=false`, which is the flag that keeps the document PDFs
+    # from becoming the repository's latest release, so the release step failed a pin test it had nothing to do with.
+    for value in re.findall(r'(?:runs-on|image):\s*(\S+)', t):
+        assert not value.endswith('-latest'), f'a floating image or runner tag is back: {value}'
     assert re.search(r'mssql/server:2022-CU\d+', t)
     assert 'runs-on: ubuntu-24.04' in t
 

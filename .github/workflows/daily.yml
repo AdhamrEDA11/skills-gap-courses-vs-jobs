@@ -287,6 +287,12 @@ jobs:
             --notes "The current build of every document PDF. The tag is fixed on purpose: these download URLs are stable, so a link printed in a document still resolves after a rebuild."
           gh release upload "$TAG" docs/pdf/*.pdf --clobber
           echo "published $(ls docs/pdf/*.pdf | wc -l) PDFs to the $TAG release"
+          # The release says which run these PDFs are, read from the stamp this run wrote rather than from the workflow:
+          # one source, and the same record the documents job compares. The asset names cannot carry the date, because a
+          # document prints a stable URL and a dated name would break it, so the run belongs in the body.
+          RUN_DATE=$(python -c "import json;print(json.load(open('docs/run_stamp.json'))['run_date'])")
+          RUN_ID=$(python -c "import json;print(json.load(open('docs/run_stamp.json'))['run_id'])")
+          gh release edit "$TAG" --notes "The current build of every document PDF, built by the $RUN_DATE refresh (run $RUN_ID). The tag is fixed on purpose: these download URLs are stable, so a link printed in a document still resolves after a rebuild."
           python pipeline/pdf_release.py --verify docs/pdf
       - name: Publish the aggregate and catalogue exports the public model reads
         # Two allowlists in pipeline/publish.py: which tables, and which columns of each. Posting-level tables never
