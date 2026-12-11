@@ -31,6 +31,10 @@ _MODEL = _json.loads((ROOT / 'reference' / 'model_contract.json').read_text(enco
 # The model's own counts, not the export contract's: expected_tables/expected_relationships describe data/exports (28),
 # while the model also loads the four published course aggregates (32 tables, 33 relationships) and the Date table's 16.
 N_TABLES, N_RELS = _MODEL['model_tables'], _MODEL['model_relationships']
+# The built model adds three tables that carry no rows of their own: Date, Measures and published_manifest. This
+# sentence used to add DATE_REL_COUNT to the table count as well, so it printed 50 tables for a model of 35 (the
+# relationships half was right, 33 + 16 = 49). build_bim.check_tmdl counts the same three, which is why the TMDL check
+# never caught it: only the prose was wrong.
 PDF_DIR = B.PDF_DIR
 PAGES = DOCS_DIR / 'assets' / 'powerbi'
 EX = ROOT / 'data' / 'exports'
@@ -1086,7 +1090,7 @@ def dax_markdown():
     a('')
     a('### 2.2 Relationships')
     a('')
-    a(f'The model has {N_TABLES} data tables and {N_RELS} relationships, plus the calculated `Date` table and its {DATE_REL_COUNT} relationships: {N_TABLES + DATE_REL_COUNT + 2} tables and {N_RELS + DATE_REL_COUNT} relationships in all. Every relationship joins a table whose key is unique '
+    a(f'The model has {N_TABLES} data tables and {N_RELS} relationships, plus the calculated `Date` table and its {DATE_REL_COUNT} relationships: {N_TABLES + 3} tables and {N_RELS + DATE_REL_COUNT} relationships in all. Every relationship joins a table whose key is unique '
       '(the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. '
       'The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").')
     a('')
