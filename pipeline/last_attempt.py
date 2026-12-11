@@ -72,8 +72,9 @@ def sentence(data_through, path=None):
         if page > reached:
             # the page carries data newer than the failed attempt reached, so something newer was published
             return f'Last refresh attempt: {when}, failed; the data on this page was published after that attempt.'
-        # the record's data reaches the page's own date, or past it: the page is not behind this attempt, so the
-        # sentence names the failure and stops. It does not claim that nothing newer is published beside a date that
-        # says otherwise, which is what a reader cannot resolve.
+        if page == reached:
+            # the page stops exactly where the failed attempt stopped, which is the case this sentence exists for
+            return f'Last refresh attempt: {when}, failed, so nothing newer is published.'
+        # the page is behind what the attempt reached: newer data exists, so it is not claimed that none does
         return f'Last refresh attempt: {when}, failed.'
     return f'Last refresh attempt: {when}, failed, so nothing newer is published.'

@@ -39,10 +39,9 @@ newer_page = LA.sentence('2026-12-11', older)
 assert newer_page == ('Last refresh attempt: 11 December 2026, 15:20 UTC, failed; the data on this page was published '
                       'after that attempt.'), newer_page
 assert 'nothing newer is published' not in newer_page, newer_page
-# a page whose data reaches the attempt's own date is not behind it: the sentence names the failure and stops
-same = LA.sentence('2026-12-10', older)
-assert same == 'Last refresh attempt: 11 December 2026, 15:20 UTC, failed.', same
-assert 'nothing newer' not in same, same
+# a page that stops exactly where the failed attempt stopped is the case the clause exists for
+assert LA.sentence('2026-12-10', older) == \
+    'Last refresh attempt: 11 December 2026, 15:20 UTC, failed, so nothing newer is published.', LA.sentence('2026-12-10', older)
 # and a page that is behind what the attempt reached does not claim nothing newer either
 ahead = rec('ahead', {'outcome': 'failure', 'attempted_at_display': '11 December 2026, 15:20 UTC',
                       'data_through': '2026-12-11'})
