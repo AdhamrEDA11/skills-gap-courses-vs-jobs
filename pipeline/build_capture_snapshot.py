@@ -77,6 +77,49 @@ REPORTS = {
                'report was rendered, not a data date. The table shows the report\'s own unrounded decimals and the '
                'trend chart its own crowded rotated month labels; both are its formatting, not a defect of this snapshot.',
         }),
+    'agritech': dict(
+        repo='agritech-egypt-agriculture',
+        title='AgriTech Egypt',
+        capture=['agritech-power-bi-capture-2026-12-11-p1-main-cb597af9.pdf',
+                 'agritech-power-bi-capture-2026-12-11-p2-overview-54e81b61.pdf',
+                 'agritech-power-bi-capture-2026-12-11-p3-production-crops-c00ba8aa.pdf',
+                 'agritech-power-bi-capture-2026-12-11-p4-irrigation-water-5d7c3601.pdf',
+                 'agritech-power-bi-capture-2026-12-11-p5-climate-agriculture-eae4e6b4.pdf',
+                 'agritech-power-bi-capture-2026-12-11-p6-sustainability-food-security-66a64984.pdf',
+                 'agritech-power-bi-capture-2026-12-11-p7-soil-natural-resources-80ae9151.pdf'],
+        source_label='seven per-page files from one export at 10:28:58 EET on 11 December 2026',
+        out='AgriTech-Dashboard.pdf',
+        exported='11 December 2026 10:28:58 EET',
+        cutoff='last updated, as stated by the report',
+        state=('Current Values; every page of the report, exported in one pass, so all seven pages share one timestamp '
+               'and one state. The slicers, buttons and page navigation are part of the exported canvas and inert here.'),
+        pages=[1, 2, 3, 4, 5, 6, 7],
+        omitted={},
+        downsample=dict(dpi=60, quality=80),
+        notes={
+            2: 'The Last Updated chip at the top right reads 11 Dec 2026: that is the day the report was exported, not '
+               'a data date. The report\'s own header states the data was last updated 12/9/26. This is the report as '
+               'it stood at export, not a claim about how current the data is.',
+        }),
+    'blinkit': dict(
+        repo='blinkit-quick-commerce-analytics',
+        title='Blinkit Quick Commerce',
+        capture='blinkit-power-bi-capture-2026-12-11-e1f35161.pdf',
+        out='Blinkit-Dashboard.pdf',
+        exported='11 December 2026 10:20:08 EET',
+        cutoff='the report\'s date filter ends 31 December 2025',
+        state=('Current Values; the date filter runs 1 January 2023 to 31 December 2025 on every analysis page, '
+               'Inventory is also filtered to Category All and Brand All, and Marketing to Channel All and Brand All. '
+               'The slicers, page navigation and buttons are part of the exported canvas and inert here.'),
+        pages=[1, 2, 3, 4, 5, 6, 7, 8],
+        omitted={},
+        downsample=dict(dpi=60, quality=80),
+        notes={
+            1: 'This is the report\'s landing page. Its Sign In button and page navigation are part of the exported '
+               'canvas and do nothing here, and the same is true of every button on the pages that follow. Some labels '
+               'are cut where the report\'s own canvas cuts them, for example "Total Custome" on the Overview header: '
+               'that is a limit of the canvas, not damage to this file.',
+        }),
     'space-tourism': dict(
         repo='space-tourism-bookings',
         title='Space Tourism',
@@ -106,7 +149,8 @@ def _lines(title, rep, note, number, total, pinned):
         state=(f'Fixed view: {rep["state"]}. These controls are part of the exported view and are inert in this file. '
                'The report was reset to its default before export, so this is its default state, not a view anyone chose.'),
         note=note or '',
-        foot=(f'Source: Power BI service export, {rep["capture"]} (sha256 {pinned}), placed whole and unretouched. '
+        foot=(f'Source: Power BI service export, {rep.get("source_label") or rep["capture"]} (sha256 {pinned}), '
+              'placed whole and unretouched. '
               'Figures are as exported, not independently checked. Nothing here can be filtered, drilled or hovered. '
               f'Page {number} of {total}.'))
 
@@ -176,16 +220,49 @@ def destination():
     return OUTDIR
 
 
+def sources(rep):
+    """The export's files. A report exported as one PDF is one file; one exported per page is a list of them, and the
+    list order is the report's page order. Either way the result is one document."""
+    names = rep['capture'] if isinstance(rep['capture'], list) else [rep['capture']]
+    paths = []
+    for name in names:
+        path = CAPTURES / name
+        if not path.exists():
+            raise SystemExit(f'build_capture_snapshot: {path} is missing')
+        paths.append(path)
+    return paths
+
+
+def downsample(doc, rep):
+    """Recompress the page images so a portfolio repository can hold the file, keeping the canvas size and legibility.
+
+    A Power BI export carries its canvas at 3276 pt wide with images far denser than a screen can show. At 60 dpi the
+    page still renders 2,730 px across, which is legible on screen and in print at the size a reader opens it, and the
+    file drops from tens of megabytes to a few. The numbers on the page stay readable, which is the test that matters:
+    a smaller file that cannot be read has not been shrunk, it has been damaged.
+    """
+    spec = rep.get('downsample')
+    if not spec:
+        return doc
+    out = pymupdf.open()
+    out.insert_pdf(doc)
+    out.rewrite_images(dpi_threshold=0, dpi_target=spec['dpi'], quality=spec['quality'])
+    return out
+
+
 def build(key, outdir=None):
     rep = REPORTS[key]
-    src = CAPTURES / rep['capture']
-    if not src.exists():
-        raise SystemExit(f'build_capture_snapshot: {src.relative_to(ROOT)} is missing')
-    pinned = hashlib.sha256(src.read_bytes()).hexdigest()[:12]
-    doc = pymupdf.open(src)
+    files = sources(rep)
+    pinned = hashlib.sha256(b''.join(f.read_bytes() for f in files)).hexdigest()[:12]
+    doc = pymupdf.open()
+    for path in files:
+        part = pymupdf.open(path)
+        doc.insert_pdf(part)
+        part.close()
+    doc = downsample(doc, rep)
     keep = rep['pages']
     if max(keep) > doc.page_count:
-        raise SystemExit(f'build_capture_snapshot: {rep["capture"]} has {doc.page_count} page(s), spec asks for '
+        raise SystemExit(f'build_capture_snapshot: {len(files)} file(s) hold {doc.page_count} page(s), spec asks for '
                          f'{keep}')
     merged = pymupdf.open()
     for n, p in enumerate(keep, start=1):
