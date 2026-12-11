@@ -141,9 +141,9 @@ mit_ocw,MITx,55,9
 mit_ocw,MITx,58,52
 mit_ocw,MITx,59,10
 mit_ocw,MITx,60,1
-mitx_online,MITx Online,106,1
+mitx_online,MITx Online,106,2
 mitx_online,MITx Online,128,4
-mitx_online,MITx Online,131,4
+mitx_online,MITx Online,131,5
 mitx_online,MITx Online,14,23
 mitx_online,MITx Online,141,13
 mitx_online,MITx Online,142,4
@@ -160,9 +160,9 @@ mitx_online,MITx Online,167,1
 mitx_online,MITx Online,168,1
 mitx_online,MITx Online,17,2
 mitx_online,MITx Online,170,8
-mitx_online,MITx Online,172,6
+mitx_online,MITx Online,172,12
 mitx_online,MITx Online,173,2
-mitx_online,MITx Online,174,1
+mitx_online,MITx Online,174,2
 mitx_online,MITx Online,177,1
 mitx_online,MITx Online,18,8
 mitx_online,MITx Online,19,2
@@ -179,6 +179,7 @@ mitx_online,MITx Online,58,46
 mitx_online,MITx Online,59,22
 mitx_online,MITx Online,60,3
 mitx_online,MITx Online,61,1
+mitx_online,MITx Online,63,1
 mitx_online,MITx Online,70,1
 mitx_online,MITx Online,88,3
 ms_learn,Microsoft Learn (certification),1,5
