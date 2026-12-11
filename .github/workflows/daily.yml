@@ -252,7 +252,7 @@ jobs:
           # not produce fails the run, instead of shipping.
           python pipeline/doc_numbers.py
           python pipeline/doc_figures.py
-          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_load_docs_classify test_site_footer test_site_cutoff test_site_free_claim test_png_opt; do python tests/$t.py; done
+          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_load_docs_classify test_denominator_changes test_site_footer test_site_cutoff test_site_free_claim test_png_opt; do python tests/$t.py; done
       - name: Publish the aggregate and catalogue exports the public model reads
         # Two allowlists in pipeline/publish.py: which tables, and which columns of each. Posting-level tables never
         # reach data/published/, and a course column is published only when it is catalogue metadata or a number, so a

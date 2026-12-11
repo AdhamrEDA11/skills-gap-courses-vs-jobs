@@ -56,6 +56,22 @@ for page in sorted((ROOT / 'site').glob('*.html')):
 assert cards, 'no cards were found on any page, so this check cannot pass'
 assert saw_total, 'no page carries the catalogue card, so the free claim was never checked'
 
+# the card must say what the free share rests on: the share counts an item free unless it is marked paid, and a reader
+# who is not told that will assume every item was price-checked (auditor, 11 December 2026)
+CARD_DIV = re.compile(r'<div class="card">(.*?)</div>', re.S)
+noted = 0
+for page in sorted((ROOT / 'site').glob('*.html')):
+    for div in CARD_DIV.findall(page.read_text(encoding='utf-8')):
+        spans = re.findall(r'<span>(.*?)</span>', div, re.S)
+        if not spans or 'free' not in spans[0].lower():
+            continue
+        assert len(spans) >= 2, (f'{page.name}: the course card states a free share and no note says what it rests on')
+        note = spans[1].lower()
+        assert 'paid' in note and 'free at source' in note, (
+            f'{page.name}: the course card note does not say what the share rests on: {spans[2]!r}')
+        noted += 1
+assert noted, 'no card stating a free share was found, so this check proves nothing'
+
 # the published model carries the same two numbers, so the page, the model Power BI reads and the docs agree
 provider = ROOT / 'data' / 'published' / 'mart_course_provider.csv'
 assert provider.exists(), f'{provider} is missing, so the published model cannot be checked against the card'

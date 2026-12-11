@@ -25,7 +25,10 @@ def note(current, previous, previous_date, drop=0.10):
     if current > previous * (1 - drop):
         return ''
     lost = previous - current
-    return (f'This page carried {previous:,} skill steps for the {previous_date} run and carries {current:,} now, '
-            f'{lost:,} fewer. The path builder no longer counts a course for a skill unless the course\'s own text '
-            'supports it: a single ordinary word in a description used to be enough, and it no longer is. The drop is '
-            'the correction, not a regression.')
+    # counted in the unit a reader can count on the page: one numbered row is one step, and each family's card totals
+    # those rows. The step-to-skill pairs inside the "Adds skills" column are a different number, and a note that quoted
+    # them would not match what the table shows.
+    return (f'This page carried {previous:,} path steps for the {previous_date} run and carries {current:,} now, '
+            f'{lost:,} fewer. One numbered row is one step. The path builder no longer counts a course for a skill '
+            'unless the course\'s own text supports it: a single ordinary word in a description used to be enough, and '
+            'it no longer is. The drop is the correction, not a regression.')
