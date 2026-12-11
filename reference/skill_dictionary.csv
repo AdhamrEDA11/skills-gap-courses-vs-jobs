@@ -166,7 +166,7 @@ skill_id,skill,family,is_soft_skill,origin,alias_patterns_json
 165,Intellectual Property,legal,0,curated_market_v2,"[""intellectual property"", ""trademarks?"", ""patents?""]"
 166,Regulatory Compliance,legal,0,curated_market_v2,"[""regulatory compliance"", ""corporate compliance"", ""sanctions""]"
 167,Clinical / Patient Care,health,0,curated_market_v2,"[""patient care"", ""clinical (experience|practice|research|skills|setting|settings)"", ""nursing"", ""registered nurse"", ""\\bemr\\b"", ""\\behr\\b"", ""hipaa""]"
-168,Therapy / Counseling,health,0,curated_market_v2,"[""\\btherapist\\b"", ""(?:group|family|couples|individual|cognitive|behaviou?ral|play|art|music|psycho)therap(?:y|ist)"", ""counsel(l)?ing"", ""clinical psychologist"", ""licensed psychologist""]"
+168,Therapy / Counseling,health,0,curated_market_v2,"[""therap(y|ist)"", ""counsel(l)?ing"", ""clinical psychologist"", ""licensed psychologist""]"
 169,Pharma / Biotech,health,0,curated_market_v2,"[""pharma(ceutical)?"", ""biotech"", ""clinical trials?"", ""laboratory"", ""bioinformatics""]"
 170,Teaching,education,0,curated_market_v2,"[""teaching"", ""tutoring"", ""lesson plans?"", ""classroom"", ""esl"", ""tefl"", ""online instruction"", ""curriculum development""]"
 171,EdTech,education,0,curated_market_v2,"[""edtech"", ""learning management system"", ""\\blms\\b"", ""moodle""]"

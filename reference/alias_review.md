@@ -113,3 +113,13 @@ The posting side of every tightened alias is not measured in this note: the job 
 The case-sensitive product aliases change job links too, and the next run's own counts are where that shows. The
 course counts above cover the 2,981 courses with a description, not all 8,025 published courses, so they are a
 floor on the effect rather than the whole of it.
+
+## 11 December 2026: therap(y|ist) goes back
+
+The narrowing of `therap(y|ist)` to `\btherapist\b` plus a prefixed form is reverted. It was measured on the course side
+only, where it removed four wrong links (Therapy / Counseling 4 to 0), and never on the job side, which is the side that
+decides whether a posting is credited to the skill. On 11 December the run proved the cost: a posting that says "deliver
+therapy" stopped matching, which is real work lost to an edit justified by four course links. The entry is back to
+`therap(y|ist)`, `counsel(l)?ing`, `clinical psychologist`, `licensed psychologist`, and the four course links come back
+with it. The other four narrowing edits (audit, blog, spreadsheets, positioning) stay: each was measured on both sides of
+the text it matches.
