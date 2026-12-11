@@ -9,6 +9,7 @@ A page must never claim an outcome it does not know. If the record is missing, u
 failure, the footer keeps the data date alone and says nothing about an attempt.
 """
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -62,8 +63,10 @@ def sentence(data_through, path=None):
     when = (record.get('attempted_at_display') or '').strip()
     if outcome not in (OK, FAILED) or not when:
         return ''
+    run = (record.get('run') or '').strip()
+    tail = f' (run {run})' if run else ''
     if outcome == OK:
-        return f'Last refresh attempt: {when}, succeeded.'
+        return f'Last refresh attempt: {when}, succeeded{tail}.'
     # "nothing newer is published" is a claim about the date the sentence sits next to, so it is only made when the
     # record says what the failed attempt reached and the page is not past it. On 11 December 2026 a site carrying the
     # 11 December run's data printed the previous run's failure line beside it, which is a contradiction a reader cannot
@@ -73,13 +76,13 @@ def sentence(data_through, path=None):
     if reached and page:
         if page > reached:
             # the page carries data newer than the failed attempt reached, so something newer was published
-            return f'Last refresh attempt: {when}, failed; the data on this page was published after that attempt.'
+            return f'Last refresh attempt: {when}, failed{tail}; the data on this page was published after that attempt.'
         if page == reached:
             # the page stops exactly where the failed attempt stopped, which is the case this sentence exists for
-            return f'Last refresh attempt: {when}, failed, so nothing newer is published.'
+            return f'Last refresh attempt: {when}, failed{tail}, so nothing newer is published.'
         # the page is behind what the attempt reached: newer data exists, so it is not claimed that none does
-        return f'Last refresh attempt: {when}, failed.'
-    return f'Last refresh attempt: {when}, failed, so nothing newer is published.'
+        return f'Last refresh attempt: {when}, failed{tail}.'
+    return f'Last refresh attempt: {when}, failed{tail}, so nothing newer is published.'
 
 
 DATA = re.compile(r'Data collected (\d{4}-\d{2}-\d{2})')
@@ -112,6 +115,13 @@ def stamp_site(root=ROOT, path=None):
 def main(argv=None, root=ROOT):
     argv = list(sys.argv[1:] if argv is None else argv)
     if '--stamp-site' in argv:
+        expect = (os.environ.get('GITHUB_RUN_ID') or '').strip()
+        record = read()
+        named = ((record or {}).get('run') or '').strip()
+        if expect and named and named != expect:
+            print(f'::error::the attempt record names run {named} but this run is {expect}, so a page rewritten from it '
+                  'would print another run\'s outcome beside this run\'s data')
+            return 1
         changed = stamp_site(root)
         print(f'attempt sentence written into {len(changed)} page(s) from {RECORD}')
         return 0

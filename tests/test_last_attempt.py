@@ -89,6 +89,29 @@ assert '18:55 UTC' in stamped, stamped
 assert '18:19 UTC' not in stamped, 'the page kept a sentence the record does not support'
 assert stamped.count('<span id="attempt">') == 1, stamped
 
+# a record that names a different run than the one being restamped is a refusal, not a page: on 11 December 2026 a page
+# printed "succeeded" while the committed record for the same attempt said failure
+import os
+cli = Path(tempfile.mkdtemp())
+(cli / 'site').mkdir()
+(cli / 'site' / 'p1.html').write_text("<div class='src'>Data collected 2026-12-10. <span id='attempt'>old</span></div>",
+                                      encoding='utf-8')
+(cli / 'site' / 'last_attempt.json').write_text(json.dumps({'outcome': 'failure', 'run': '48840856581',
+                                                            'attempted_at_display': '11 December 2026, 18:55 UTC',
+                                                            'data_through': '2026-12-10'}), encoding='utf-8')
+keep = LA.RECORD
+LA.RECORD = cli / 'site' / 'last_attempt.json'
+try:
+    os.environ['GITHUB_RUN_ID'] = '48846103429'
+    assert LA.main(['--stamp-site'], root=cli) == 1, 'a record naming another run was accepted'
+    os.environ['GITHUB_RUN_ID'] = '48840856581'
+    assert LA.main(['--stamp-site'], root=cli) == 0
+    assert 'failed' in (cli / 'site' / 'p1.html').read_text(encoding='utf-8')
+    assert 'succeeded' not in (cli / 'site' / 'p1.html').read_text(encoding='utf-8')
+finally:
+    LA.RECORD = keep
+    os.environ.pop('GITHUB_RUN_ID', None)
+
 print('ok: the footer states a failed attempt and a successful one, and stays silent when the outcome is unknown')
 
 # --- the raw-day backup, which is off while JOB_RAW_KEY is unset ------------------------------------------------

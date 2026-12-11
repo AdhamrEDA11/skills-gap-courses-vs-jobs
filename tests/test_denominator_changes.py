@@ -86,7 +86,8 @@ misplaced = []
 for entry in reasons:
     quantity = (entry.get('quantity') or 'postings').strip().lower()
     text = entry.get('reason') or ''
-    describes_path = bool(FALL.search(text) or COVER.search(text))
+    describes_path = bool(re.search(r'path builder|path table', text, re.I) or FALL.search(text)
+                        or COVER.search(text))
     if quantity not in ('postings', 'path'):
         misplaced.append(f"{entry['run_date']}: quantity {quantity!r} is neither postings nor path")
     if describes_path and quantity != 'path':
@@ -104,5 +105,11 @@ assert "if (r.get('quantity') or 'postings').strip().lower()=='postings'" in nb,
     'posting count again')
 
 assert not problems, 'a change reason does not match the run it is filed under: ' + '; '.join(problems)
-assert checked >= 1, f'no reason quoting the path table was checked ({checked}), so this test proves nothing'
+# and no reason may type the path table's numbers at all. They move inside a single day - the 12-11 reason said 81 rows
+# to 70 when it was written at 17:02 and the same commit's history said 69 by 18:22 - so a typed number is stale by
+# construction. The numbers are generated on the Paths page from fact_family_path.csv; a reason states the cause.
+typed = [f"{e['run_date']}: {m.group(0)!r}" for e in reasons
+         for m in (FALL.search(e.get('reason') or ''), COVER.search(e.get('reason') or '')) if m]
+assert not typed, ('a change reason types numbers that the run generates, and they go stale inside the same day: '
+                   + '; '.join(typed))
 print(f'ok: {checked} change reasons quote the numbers of the day they are filed under, against the run before it')
