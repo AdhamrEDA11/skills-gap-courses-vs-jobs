@@ -1,6 +1,14 @@
 name: docs-pdf
 # Builds every document PDF from the markdown on a clean machine, to prove the build works outside the developer's box,
 # and commits them, so a docs edit is published without anyone running the builder or waiting for the daily refresh.
+#
+# The Power BI guide is the exception and is built by the daily refresh only. build_powerbi reads
+# fact_course_skill.csv, which is one of the exports this repository deliberately does not publish, and a data
+# artifact on a public repository is downloadable by any account, so carrying that file here would publish what we
+# keep out. On 10 December 2026 this workflow went red for seven hours at that step, and nobody saw it, while the
+# refresh kept rebuilding the same PDF in its own tree. One builder per document is the answer: the guide's inputs
+# are checked below, and a push that changes them fails with the reason instead of committing a PDF that no longer
+# matches its markdown.
 # It commits docs/pdf only: the markdown and the assets are the inputs, and committing those here would retrigger this
 # workflow on its own push.
 on:
@@ -45,27 +53,27 @@ jobs:
         run: python pipeline/build_docs.py --force
       - name: Build the one-document master
         run: python pipeline/build_master.py --force
-      - name: The exports the Power BI pages draw (from the newest daily run's data artifact)
-        # The exports are not committed: they are rebuilt by every run and mirrored into the private Sheet. This takes
-        # the newest unexpired daily-data artifact, which is the only thing that proves the run got as far as writing
-        # them, and fails loudly when there is none. A run that skipped the refresh uploads no artifact, so picking the
-        # newest successful run is not enough: its artifact is what is wanted.
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: The Power BI guide is built by the refresh only
+        # Nothing here builds it: build_powerbi needs fact_course_skill.csv, and that export is not in the data
+        # artifact on purpose. So this step answers the only question that matters for it, which is whether this push
+        # changed something the guide is built from. If it did, the PDF in docs/pdf is now behind its markdown and the
+        # person who made the change has to know that the refresh is what rebuilds it, not a green tick here.
         run: |
-          name=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
-            --jq '[.artifacts[]|select(.expired|not)|select(.name|startswith("daily-data-"))]|sort_by(.created_at)|last|.name')
-          if [ -z "$name" ] || [ "$name" = "null" ]; then echo "no daily-data artifact to take the exports from"; exit 1; fi
-          rid=${name#daily-data-}
-          echo "exports from $name (run $rid)"
-          # extract somewhere empty: the artifact also carries data/history, and gh refuses to overwrite a file that is
-          # already in the checkout. Only the exports are needed here; the history in the checkout is the same or newer.
-          gh run download "$rid" -n "$name" -D "$RUNNER_TEMP/daily-data"
-          mkdir -p data/exports
-          cp "$RUNNER_TEMP"/daily-data/exports/*.csv data/exports/
-          ls data/exports | head -3
-      - name: Build the Power BI dashboard guide
-        run: python pipeline/build_powerbi.py --force
+          base="${{ github.event.before }}"
+          case "$base" in
+            ""|0000000000000000000000000000000000000000)
+              echo "manual run: the Power BI guide is not built here, only by the daily refresh"; exit 0;;
+          esac
+          git fetch --quiet --depth=1 origin "$base" || echo "could not fetch $base, so the comparison is limited to the checkout"
+          changed=$(git diff --name-only "$base" HEAD -- docs/Power-BI-Dashboard.md docs/DAX-Measures.md dashboard \
+            pipeline/build_powerbi.py pipeline/powerbi_kit.py pipeline/measures_lib.py || true)
+          if [ -n "$changed" ]; then
+            echo "these files feed the Power BI guide and changed in this push:"
+            echo "$changed"
+            echo "::error::this document is built by the refresh only; run the daily refresh to rebuild it"
+            exit 1
+          fi
+          echo "the Power BI guide's inputs did not change in this push"
       - name: Check that every document produced a PDF with pages
         run: |
           python - <<'PY'
