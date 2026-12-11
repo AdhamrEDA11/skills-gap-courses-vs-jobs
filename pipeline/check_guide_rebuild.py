@@ -77,30 +77,31 @@ def main(argv=None):
     built = run([sys.executable, 'pipeline/build_powerbi.py'])
     if built.returncode != 0:
         tail = (built.stderr or built.stdout).strip().splitlines()[-3:]
-        raise SystemExit('check_guide_rebuild: the guide could not be rebuilt from the repository, so whether the '
+        raise SystemExit('check_guide_rebuild: the guide could not be rebuilt from the run\'s exports, so whether the '
                          'committed copy is current is unknown. The builder said:\n  ' + '\n  '.join(tail))
 
     problems = []
-    for rel in GUIDE_MD:
+    # The sources are text the builder writes, so they compare exactly: a changed builder, a changed model or a run
+    # that moved a figure all show up here, and no two machines disagree about them.
+    for rel in GUIDE_MD + tuple(str(p.relative_to(ROOT)) for p in sorted((ROOT / 'docs' / 'assets' / 'powerbi').glob('*'))
+                                if p.suffix in ('.svg', '.png')):
         old = committed(rel)
         if old is None:
             problems.append(f'{rel} is not in the repository at all')
             continue
         if old != (ROOT / rel).read_bytes():
             problems.append(f'{rel} is stale: the committed source is not what the builder writes from this run')
-    for rel in GUIDE_PDF:
-        old = committed(rel)
-        if old is None:
-            problems.append(f'{rel} is not in the repository at all')
-            continue
-        new = (ROOT / rel).read_bytes()
-        was, now = normalise(text_of(old)), normalise(text_of(new))
-        if was != now:
-            problems.append(f'{rel} is stale: the committed PDF does not say what the builder draws from this run. '
-                            + diff_hint(was, now))
+
+    # The PDFs are checked by the thing that already knows how: check_pdfs hashes each document into its PDF, so a PDF
+    # that was not rebuilt after its source changed fails there, with the document named. Comparing rendered PDF text
+    # here would compare two PDF renderers instead of two documents: on 11 December 2026 the same source rendered by the
+    # workflow's weasyprint and by the build machine's differed in how a caption's words were ordered, which is not a
+    # difference a reader would call a difference.
+    pdfs = run([sys.executable, 'pipeline/check_pdfs.py'])
+    if pdfs.returncode != 0:
+        problems += [line for line in pdfs.stdout.splitlines() if line.startswith('STALE')]
 
     if '--keep' not in argv:
-        # Only the files this rebuilt: the rest of docs/ was built by the steps before this one and is theirs to commit.
         run(['git', 'checkout', '--', *GUIDE_MD, *GUIDE_PDF])
 
     if problems:
@@ -109,8 +110,8 @@ def main(argv=None):
         print(f'{len(problems)} file(s) of the Power BI guide are not what this repository builds. Rebuild the guide '
               'with `python pipeline/build_powerbi.py` and commit the result.')
         return 1
-    print(f'the committed Power BI guide is what the repository builds: {len(GUIDE_MD)} documents, '
-          f'{len(GUIDE_PDF)} PDFs')
+    print(f'the committed Power BI guide is what the repository builds from the run: {len(GUIDE_MD)} documents, '
+          f'{len(GUIDE_PDF)} PDFs, and every PDF current against its source')
     return 0
 
 
