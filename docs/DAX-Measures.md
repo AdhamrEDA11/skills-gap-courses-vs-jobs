@@ -72,7 +72,7 @@ The library reads these tables. Load them first, with the query name in the midd
 
 ### 2.2 Relationships
 
-The model has 32 data tables and 33 relationships, plus the calculated `Date` table and its 16 relationships: 35 tables and 49 relationships in all. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
+The model has 33 data tables and 49 relationships, plus the calculated `Date` table and `Measures`, to make 35 tables in all. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
 
 | From (unique key) | To | Cardinality | Cross filter |
 |---|---|---|---|
