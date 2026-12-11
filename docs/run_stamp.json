@@ -1,0 +1,13 @@
+{
+  "run_id": "48831413027",
+  "commit": "177fafae2ef6f20ba4f82f94fdd461dcf9b107cc",
+  "data_cutoff": "2026-12-11",
+  "built_at": "2026-12-11T17:36:55Z",
+  "run_date": "2026-12-11",
+  "run_ts": "2026-12-11T17:02:16Z",
+  "complete": true,
+  "documents": {
+    "sha256": "be2ebec1b04dbedf11c8a56f0e9d33955fe4b57b14ad19bd04daf08d535dc719",
+    "files": 108
+  }
+}
