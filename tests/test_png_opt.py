@@ -23,8 +23,14 @@ d = Path(tempfile.mkdtemp())
 png = d / 'diagram.png'
 # a real diagram, not a synthetic one: the palette only pays on a drawing Chrome wrote in 24 bits
 shutil.copy(ROOT / 'docs' / 'assets' / 'powerbi' / 'new' / 'model-page1.png', png)
+# The committed copy is the renderer's output, which shrinks it before committing: it is already a palette PNG, so
+# shrinking it again saves nothing and the assertion below would fail on a correct file. Put it back in the shape
+# headless Chrome writes it (24-bit) first, which is the input this test is about.
 with Image.open(png) as im:
-    size, mode = im.size, im.mode
+    size = im.size
+    im.convert('RGB').save(png, format='PNG')
+with Image.open(png) as im:
+    mode = im.mode
 before = png.stat().st_size
 saved = png_opt.shrink(png)
 assert saved > 0 and png.stat().st_size < before, (saved, before, png.stat().st_size)
