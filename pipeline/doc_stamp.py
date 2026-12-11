@@ -138,8 +138,38 @@ def write(root=ROOT, complete=True):
     return stamp
 
 
+
+def stamp_site_from_committed(root=ROOT):
+    """Write the footer span from the stamp the repository actually holds, not the one this run failed to commit.
+
+    Run 119 rebuilt the documents, their tests failed, docs/ was not committed - and the pages still said "Documents
+    rebuilt from run <this run>", because the span was written before the commit decision. A reader comparing the page
+    with docs/run_stamp.json at that commit got two different runs. So when the documents are not staged, the site commit
+    puts back the committed stamp and the pages are restamped from it: the page names the run the repository holds."""
+    stamp = read(root)
+    if stamp is None:
+        text = 'The documents carry no run stamp in this commit, so the run they came from cannot be named.'
+    else:
+        text = (f'Documents are from run {stamp.get("run_date")} {stamp.get("run_ts")}: this run rebuilt them but did '
+                'not commit them, so the pages name the run the repository holds.')
+    span = f'<span id="docstamp">{text}</span>'
+    changed = []
+    for page in sorted((Path(root) / 'site').glob('*.html')):
+        body = page.read_text(encoding='utf-8')
+        if not SITE_SPAN.search(body):
+            continue
+        new = SITE_SPAN.sub(span, body, count=1)
+        if new != body:
+            page.write_text(new, encoding='utf-8')
+            changed.append(page.name)
+    print(f'restamped {len(changed)} page(s) from the committed run stamp: {text}')
+    return 0
+
+
 def main(argv=None, root=ROOT):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if '--stamp-site-committed' in argv:
+        return stamp_site_from_committed(root)
     if '--write' in argv:
         complete = '--partial' not in argv
         stamp = write(root, complete=complete)

@@ -457,7 +457,17 @@ jobs:
           # docs/run_stamp.json on its own line while docs/ was gated out by a failing documents test, so the stamp
           # asserted a run for a set that was an earlier run's, and the documents job said so. A stamp without its set
           # is worse than no stamp: the commit keeps the previous run's stamp and documents, which are a matched pair.
-          if [ "${{ steps.docs.outcome }}" = "success" ] && [ "${{ steps.docs_tests.outcome }}" = "success" ]; then git add docs; fi
+          if [ "${{ steps.docs.outcome }}" = "success" ] && [ "${{ steps.docs_tests.outcome }}" = "success" ]; then
+            git add docs
+          else
+            # The documents were rebuilt but not committed, so the pages must not name this run: the footer is restamped
+            # from the stamp the repository holds, and the run's own stamp is put back, so the deployed site and
+            # docs/run_stamp.json at this commit say the same run. Run 119 shipped a page naming 18:22 beside a committed
+            # stamp of 17:02.
+            git checkout HEAD -- docs/run_stamp.json 2>/dev/null || rm -f docs/run_stamp.json
+            python pipeline/doc_stamp.py --stamp-site-committed
+            git add site
+          fi
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "Daily site $(date -u +%F)"
           stashed=0

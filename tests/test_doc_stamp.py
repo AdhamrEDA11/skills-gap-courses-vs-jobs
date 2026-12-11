@@ -80,5 +80,18 @@ root = tree()
 assert DS.main(['--write'], root=root) == 0
 (root / 'docs' / 'late.md').write_text('a document this run did not build\n', encoding='utf-8')
 assert DS.main(['--check'], root=root) == 1
+# the site commit restamps from the committed stamp when the documents are not committed: run 119 shipped a page naming
+# its own 18:22 rebuild beside a committed stamp of 17:02, and a reader comparing them gets two different runs
+root = tree(('2026-12-10', '2026-12-10T16:12:00Z')[1])
+(root / 'site').mkdir()
+(root / 'site' / 'p1.html').write_text("<div class='src'>Data collected 2026-12-10. <span id='docstamp'>Documents "
+                                        "rebuilt from run 2026-12-10 2026-12-10T18:22:00Z.</span> Every row.</div>",
+                                        encoding='utf-8')
+assert DS.stamp_site_from_committed(root) == 0
+page = (root / 'site' / 'p1.html').read_text(encoding='utf-8')
+assert '2026-12-10T16:12:00Z' in page, page
+assert '18:22:00Z' not in page, 'the page still names the rebuild this commit did not carry'
+assert 'did not commit them' in page, page
+
 print('ok doc stamp: this run passes, an earlier or later one fails, no stamp fails, a partial rebuild is named '
       'as one, and a document set that did not land beside the stamp fails by name')
