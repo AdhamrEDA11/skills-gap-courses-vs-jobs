@@ -1051,6 +1051,23 @@ def bim_table_names():
 PUBLISHED_TABLES = frozenset(p.stem for p in (ROOT / 'data' / 'published').glob('*.csv'))
 
 
+def bim_counts():
+    """(data tables, relationships, tables in all) from dashboard/model.bim, the file Power BI opens.
+
+    The guide states these numbers in its first section and dashboard/measures.dax states them in its header. Both read
+    this file, so they cannot disagree, and a build without the file stops here rather than falling back to a constant
+    that only one of the two would use. reference/model_contract.json is not the truth for this: it lags the model.
+    """
+    path = ROOT / 'dashboard' / 'model.bim'
+    if not path.exists():
+        raise SystemExit(f'build_powerbi: {path} is missing. The guide states the model\'s table and relationship '
+                         'counts and will not state a constant instead; build the model first (pipeline/build_bim.py).')
+    model = _json.loads(path.read_text(encoding='utf-8-sig'))['model']
+    tables = [t['name'] for t in model['tables']]
+    data = [t for t in tables if t not in ('Date', 'Measures')]
+    return len(data), len(model['relationships']), len(tables)
+
+
 def dax_markdown():
     n = len(CORE)
     out = []
@@ -1117,7 +1134,8 @@ def dax_markdown():
     a('')
     a('### 2.2 Relationships')
     a('')
-    a(f'The model has {N_TABLES} data tables and {N_RELS} relationships, plus the calculated `Date` table and its {DATE_REL_COUNT} relationships: {N_TABLES + 3} tables and {N_RELS + DATE_REL_COUNT} relationships in all. Every relationship joins a table whose key is unique '
+    _n_data, _n_rels, _n_all = bim_counts()
+    a(f'The model has {_n_data} data tables and {_n_rels} relationships, plus the calculated `Date` table and `Measures`, to make {_n_all} tables in all. Every relationship joins a table whose key is unique '
       '(the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. '
       'The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").')
     a('')

@@ -66,7 +66,8 @@ def _model(root):
     path = root / 'dashboard' / 'model.bim'
     m = _json.loads(path.read_text(encoding='utf-8'))['model']
     date = sum(1 for r in m['relationships'] if 'Date' in (r.get('fromTable'), r.get('toTable')))
-    return dict(model_tables=len(m['tables']) - 3,          # less Date, Measures and published_manifest
+    return dict(model_data_tables=len(m['tables']) - 2,     # less the calculated Date table and Measures
+                model_tables=len(m['tables']) - 3,          # less Date, Measures and published_manifest
                 model_tables_total=len(m['tables']),
                 model_relationships=len(m['relationships']) - date,
                 model_date_relationships=date,

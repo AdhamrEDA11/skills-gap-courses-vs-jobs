@@ -184,15 +184,16 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
          template=('| {gates_passed} of {gates_run} gates pass and no blocking gate failed | the '
                    '{gates_failed_advisory} that fail are advisory and named, not hidden |'),
          kinds=dict(gates_passed=INT, gates_run=INT, gates_failed_advisory=WORD)),
+    # Until 11 December 2026 this sentence counted from reference/model_contract.json, which lagged the model: it said
+    # 32 data tables where dashboard/model.bim holds 33, while dashboard/measures.dax (patched the same day) counted the
+    # file. The guide now counts the same file, so the two cannot disagree.
     dict(doc='docs/Power-BI-Dashboard.md', name='model counts',
-         pattern=(r'The model has (?P<model_tables>\d+) data tables and (?P<model_relationships>\d+) relationships, plus '
-                  r'the calculated `Date` table and its (?P<model_date_relationships>\d+): (?P<model_tables_total>\d+) '
-                  r'tables and (?P<model_relationships_total>\d+) relationships in all\.'),
-         template=('The model has {model_tables} data tables and {model_relationships} relationships, plus the calculated '
-                   '`Date` table and its {model_date_relationships}: {model_tables_total} tables and '
-                   '{model_relationships_total} relationships in all.'),
-         kinds=dict(model_tables=INT, model_relationships=INT, model_date_relationships=INT, model_tables_total=INT,
-                    model_relationships_total=INT)),
+         pattern=(r'The model has (?P<model_data_tables>\d+) data tables and (?P<model_relationships_total>\d+) '
+                  r'relationships, plus the calculated `Date` table and `Measures`, to make (?P<model_tables_total>\d+) '
+                  r'tables in all\.'),
+         template=('The model has {model_data_tables} data tables and {model_relationships_total} relationships, plus the '
+                   'calculated `Date` table and `Measures`, to make {model_tables_total} tables in all.'),
+         kinds=dict(model_data_tables=INT, model_relationships_total=INT, model_tables_total=INT)),
     dict(doc='docs/Page1-Build-Steps.md', name='model counts',
          pattern=(r'and create the (?P<model_relationships_total>\d+) relationships listed in the model section of '
                   r'`DAX-Measures`'),
