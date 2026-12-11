@@ -9,6 +9,7 @@ So this is the other half: not "is this figure right" but "does the run own this
 owner. A figure a document states passes when
 
   * it is a figure the manifest computes (a total, a share, a gate tally, a table's row count, the model's counts), or
+    the sentence it sits in is one doc_numbers binds to a named key, in which case that key is the only owner it has:
   * it is a figure the site published this run (the site is drawn from the warehouse in the same run, so every figure it
     prints is the run's), or
   * it is listed here with the reason it is not the run's to own: a structural constant, a stated parameter, or a dated
@@ -129,6 +130,30 @@ GENERATED = {
 COUNT_CELL = re.compile(r'`([a-z_][a-z0-9_]*)`\s+(\d{1,3}(?:,\d{3})*|\d+)')
 
 
+def bound(doc, text, manifest):
+    """[(start, end, {figure})] for every sentence in `doc` that doc_numbers binds to a named manifest key.
+
+    A figure inside one of these spans is owned by that sentence's key and by nothing else: it passes when it is the
+    figure the key computes now, and fails when it is not, even if the same digits appear somewhere else in the run.
+    """
+    import doc_numbers as DN
+    out = []
+    for spec in DN.SPEC:
+        if spec['doc'] != doc:
+            continue
+        for hit in re.finditer(spec['pattern'], text, re.DOTALL):
+            try:
+                rendered = spec['template'].format(**{key: DN.fmt(manifest, key, kind)
+                                                      for key, kind in spec['kinds'].items()})
+            except KeyError:
+                # The run does not compute a key this sentence names, so this sentence has no owner here. doc_numbers
+                # fails on the same missing key, so the run cannot be green while it is missing; the figure then falls
+                # back to the digit-set test rather than being reported against a key that does not exist.
+                continue
+            out.append((hit.start(), hit.end(), set(FIGURE.findall(rendered))))
+    return out
+
+
 def scan(root=ROOT, manifest=None):
     """[(document, line number, figure)] for every figure the run does not own."""
     root = Path(root)
@@ -141,11 +166,27 @@ def scan(root=ROOT, manifest=None):
             problems.append((doc, 0, 'the document is missing'))
             continue
         allowed = LITERALS.get(doc, {})
-        for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
-            for figure in FIGURE.findall(line):
-                if figure in have or figure in allowed:
+        text = path.read_text(encoding='utf-8')
+        spans = bound(doc, text, manifest)
+        for hit in FIGURE.finditer(text):
+            figure = hit.group(0)
+            number = text.count('\n', 0, hit.start()) + 1
+            if figure in allowed:
+                continue
+            inside = [figs for start, end, figs in spans if start <= hit.start() < end]
+            if inside:
+                # The sentence is bound to a key. Until 11 December 2026 this figure only had to be digits the manifest
+                # printed somewhere: on 10 December the unclassified sentence said 11.3% while the run put 11.1% in that
+                # row, and it passed because an unrelated value printed 11.3. A sentence with a named owner is now
+                # checked against its owner.
+                if figure in inside[0]:
                     continue
-                problems.append((doc, number, figure))
+                problems.append((doc, number, f'{figure} in a sentence bound to a named key, which now computes '
+                                               f'{sorted(inside[0])[:4]}'))
+                continue
+            if figure in have:
+                continue
+            problems.append((doc, number, figure))
     return problems, manifest
 
 

@@ -93,6 +93,22 @@ assert 'pipeline/build_load_docs.py' in message, message
 assert DF.generated_counts(fixture(['**7.** `stg_course` 3,261, `dim_course` 8,031.'],
                                    doc='docs/Power-BI-Sheet-Load.md'), rows) == []
 
+# A sentence doc_numbers binds to a named key is checked against that key, not against the set of digits the run prints
+# somewhere. This is 10 December 2026: the unclassified sentence said 11.3% of the feed while the run put 11.1% in that
+# row, and it passed because an unrelated value in the same run printed 11.3. The collision is still in the manifest
+# below, and the stale sentence must fail anyway.
+bound_manifest = {'de_share': 11.3,
+                  'family_feed': {'Other / unclassified': {'feed_jobs': 2153, 'feed_share_pct': 11.1}}}
+assert '11.3%' in DF.owned(bound_manifest), 'the digit set has to own 11.3% for this test to mean anything'
+sentence = '3. {}% of the feed (2,153 postings) fits no family, so the unclassified group is shown, not hidden.'
+root = fixture([sentence.format('11.3')], doc='docs/Dashboard-Page-Spec.md')
+problems, _ = DF.scan(root, bound_manifest)
+assert len(problems) == 1, problems
+doc, line, text = problems[0]
+assert doc == 'docs/Dashboard-Page-Spec.md' and line == 1, problems
+assert '11.3%' in text and '11.1' in text, text
+assert DF.scan(fixture([sentence.format('11.1')], doc='docs/Dashboard-Page-Spec.md'), bound_manifest)[0] == []
+
 # and the documents as committed are clean
 problems, _ = DF.check(ROOT)
 assert problems == [], '\n'.join(map(str, problems))
