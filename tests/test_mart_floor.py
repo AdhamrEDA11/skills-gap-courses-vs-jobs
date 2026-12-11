@@ -69,10 +69,19 @@ def fixture(rows, families=('Data & AI', 'Finance & Accounting'), dim=('c:1', 'c
         w = csv.writer(f); w.writerow(['course_key'])
         for k in dim:
             w.writerow([k])
+    # A course carries a skill only when its own words evidence it (pipeline/path_evidence.py, the rule the builder and
+    # the replay now share), so the fixture's courses state the skills they are meant to carry. Without that text the
+    # replay drops them as ineligible and the table is reported inconsistent with a rule it never had a chance to meet.
+    course_skills = [('c:1', 's1'), ('c:1', 's2'), ('c:1', 'f1'), ('c:2', 's3')]
+    carries = {}
+    for k, sk in course_skills:
+        carries.setdefault(k, []).append(sk)
     with open(root / 'data/published/stg_course.csv', 'w', newline='', encoding='utf-8') as f:
-        w = csv.writer(f); w.writerow(['course_key', 'source', 'duration_hours'])
+        w = csv.writer(f); w.writerow(['course_key', 'source', 'duration_hours', 'title', 'description'])
         for k in pub:
-            w.writerow([k, k.split(':')[0].replace('c', 'mit_ocw'), ''])
+            w.writerow([k, k.split(':')[0].replace('c', 'mit_ocw'), '',
+                        ' '.join(carries.get(k, [])) + ' course',
+                        'covers ' + ', '.join(carries.get(k, []))])
     # the inputs the rules read: required skills per family, course skills, and which skills are soft
     need = {'Data & AI': ['s1', 's2', 's3'], 'Finance & Accounting': ['f1', 'f2']}
     with open(root / 'data/history/mart_family_skill_gap.csv', 'w', newline='', encoding='utf-8') as f:
@@ -82,7 +91,7 @@ def fixture(rows, families=('Data & AI', 'Finance & Accounting'), dim=('c:1', 'c
                 w.writerow(['2026-12-10', fam, sk, 0, 0.5, 50])
     with open(root / 'data/history/fact_course_skill.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f); w.writerow(['run_date', 'course_key', 'skill_id'])
-        for k, sk in (('c:1', 's1'), ('c:1', 's2'), ('c:1', 'f1'), ('c:2', 's3')):
+        for k, sk in course_skills:
             w.writerow(['2026-12-10', k, sk])
     with open(root / 'data/published/dim_skill.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f); w.writerow(['skill_id', 'skill', 'is_soft_skill'])

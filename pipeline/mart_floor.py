@@ -35,18 +35,50 @@ BLOCK = H.FLOOR                 # the same 0.5 the collectors use for a source
 ADVISORY = 0.8
 
 
-def series(path):
-    """{run_date: rows} for one history file, from its own run_date column."""
+def series(path, drop=()):
+    """{run_date: rows} for one history file, from its own run_date column.
+
+    `drop` holds the sources that did not return a response in the run under test. They are left out of both today's
+    count and the history it is compared against, so a table is judged only on the sources that actually delivered."""
     out = {}
     with open(path, newline='', encoding='utf-8') as f:
-        for row in csv.DictReader(f):
+        reader = csv.DictReader(f)
+        by_source = 'source' in (reader.fieldnames or [])
+        for row in reader:
             day = row.get('run_date') or ''
-            if day:
-                out[day] = out.get(day, 0) + 1
+            if not day:
+                continue
+            if by_source and drop and (row.get('source') or '') in drop:
+                continue
+            out[day] = out.get(day, 0) + 1
     return out
 
 
-def judge(run, path=HISTORY, days=H.FLOOR_DAYS, min_days=H.FLOOR_MIN_DAYS, changes=None):
+def failed_sources(run, path=None):
+    """{source: status} for the sources that did not return a response in this run.
+
+    A source whose recorded status is an error, a cap or a rate limit never delivered its rows, so a table that is short
+    because of it is not evidence of data loss and must not stop the run. A source that returns an empty success page
+    keeps status 'ok' and is deliberately absent from this set: that is still data loss and still trips the floor.
+    A source whose fields changed ('schema drift: ...') did return rows, so it is absent too."""
+    path = H.RUN_HISTORY if path is None else path
+    out = {}
+    if not Path(path).exists():
+        return out
+    with open(path, newline='', encoding='utf-8') as f:
+        for row in csv.DictReader(f):
+            if row.get('run_date') != run:
+                continue
+            status = (row.get('status') or '').strip()
+            # a source that collects several kinds writes one status per kind, joined: 'ok,ok' means it answered
+            parts = [x.strip() for x in status.split(',') if x.strip()]
+            bad = [x for x in parts if x != 'ok' and not x.startswith('schema drift')]
+            if bad:
+                out[row.get('source') or ''] = status
+    return out
+
+
+def judge(run, path=HISTORY, days=H.FLOOR_DAYS, min_days=H.FLOOR_MIN_DAYS, changes=None, failed=None):
     """[(table, rows, median, share, verdict)] for every history table that carries a run_date.
 
     A table whose coverage changed on a recorded date is compared only against days after that date, the way the source
@@ -54,9 +86,12 @@ def judge(run, path=HISTORY, days=H.FLOOR_DAYS, min_days=H.FLOOR_MIN_DAYS, chang
     providers, fact_family_path fell from 42 rows to 10 because a path may only name a course it may publish, and
     without the restart the floor would have flagged a healthy mart for a week instead of naming the change."""
     changes = H.coverage_changes() if changes is None else changes
+    failed = failed_sources(run, Path(path) / 'run_daily.csv') if failed is None else failed
     out = []
     for path in sorted(Path(path).glob('*.csv')):
-        by_day = series(path)
+        with open(path, newline='', encoding='utf-8') as f:
+            by_source = 'source' in (csv.DictReader(f).fieldnames or [])
+        by_day = series(path, drop=set(failed) if by_source else ())
         if run not in by_day:
             continue
         since = changes.get(path.stem, '')
@@ -67,6 +102,11 @@ def judge(run, path=HISTORY, days=H.FLOOR_DAYS, min_days=H.FLOOR_MIN_DAYS, chang
         med = statistics.median(earlier[-days:])
         share = rows / med if med else 1.0
         verdict = 'blocking' if share < BLOCK else 'advisory' if share < ADVISORY else 'ok'
+        # A table with no source column cannot be split by source, so on a run where a source did not answer a shortfall
+        # cannot be attributed to data loss. It is named as unattributable instead of stopping the run; a run with no
+        # failed source is judged exactly as before, which is what keeps an empty success page tripping the floor.
+        if verdict == 'blocking' and failed and not by_source:
+            verdict = 'unattributable'
         out.append((path.stem, rows, med, share, verdict))
     return out
 
@@ -236,6 +276,15 @@ def main(argv=None):
     struct = structure()
     for check, ok, detail in struct:
         print(f'{"ok  " if ok else "FAIL"} structure: {check}: {detail}')
+    failed = failed_sources(run, HISTORY / 'run_daily.csv')
+    if failed:
+        print('sources that did not return a response this run, so their rows are not counted as data loss: '
+              + ', '.join(f'{s} ({st})' for s, st in sorted(failed.items())))
+    for table, n, med, share, verdict in rows:
+        if verdict == 'unattributable':
+            print(f'not attributed: {table} has {n:,} rows for {run}, {share:.0%} of the median of its last '
+                  f'{H.FLOOR_DAYS} days, but {len(failed)} source(s) did not answer and this table has no source column '
+                  'to tell their rows apart: recorded, not blocking')
     bad = [r for r in rows if r[4] == 'blocking']
     if [c for c in struct if not c[1]]:
         print(f'{len([c for c in struct if not c[1]])} structural check(s) failed on {run}: the row-count floor may be '

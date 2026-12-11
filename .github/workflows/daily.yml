@@ -542,3 +542,21 @@ jobs:
           RAW_READY: ${{ needs.refresh.outputs.raw }}
           GH_TOKEN: ${{ github.token }}   # read the repository size, so the message says what the history costs
         run: python pipeline/notify.py
+      - name: Record the attempt so the site can say why its data stops where it does
+        # A failed run commits no data, so without this the pages keep a date with no sign that a refresh was tried.
+        # notify.py writes site/last_attempt.json on both outcomes; committing it here triggers the pages workflow,
+        # which redeploys the site with the new footer line. Retried: a push that loses a race must not lose the record.
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "daily-refresh"
+          git config user.email "actions@users.noreply.github.com"
+          git add site/last_attempt.json
+          if git diff --cached --quiet; then echo "the attempt record did not change"; exit 0; fi
+          git commit -q -m "Record refresh attempt ${{ github.run_id }}: ${{ needs.refresh.result }}"
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && echo "attempt record pushed" && exit 0
+            sleep 5
+          done
+          echo "::error::the attempt record could not be pushed, so the site cannot say when the last refresh was tried"
+          exit 1
+

@@ -27,6 +27,36 @@ RUN_URL = (f"https://github.com/{os.environ.get('GITHUB_REPOSITORY', 'AdhamrEDA1
            f"/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}")
 
 
+def record_attempt(result, skipped):
+    """Write site/last_attempt.json so every page can say when a refresh was last attempted and how it went.
+
+    This runs on both outcomes, which is the point: a failed run commits no data, so without this the pages keep a date
+    with nothing to show that anything was tried. The data date comes from the committed history, not from the working
+    tree, because a failed run's tree is not the published one. A run that correctly found nothing to do records
+    'skipped', and the page then says nothing about an attempt rather than claiming one."""
+    import last_attempt
+    day = ''
+    for path in sorted((ROOT / 'data' / 'history').glob('*.csv')):
+        with open(path, newline='', encoding='utf-8') as f:
+            reader = csv.DictReader(f)
+            if 'run_date' not in (reader.fieldnames or []):
+                continue
+            for row in reader:
+                d = (row.get('run_date') or '').strip()
+                if d > day:
+                    day = d
+    now = time.gmtime()
+    outcome = 'success' if result == 'success' else 'skipped' if skipped else 'failure'
+    return last_attempt.write({
+        'data_through': day,
+        'attempted_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', now),
+        'attempted_at_display': time.strftime('%d %B %Y, %H:%M UTC', now).lstrip('0'),
+        'run': os.environ.get('GITHUB_RUN_ID', ''),
+        'run_url': RUN_URL,
+        'outcome': outcome,
+    })
+
+
 def rows(name):
     p = EX / name
     if not p.exists():
@@ -214,6 +244,12 @@ def landed(topic, mid, when, opener=None, tries=3):
 
 def send_docs_stale(command):
     """Send the stale-docs alert. Exit 0 sent and verified, 1 no topic, 3 send or verification failed."""
+    # Written before anything can fail: the record is what tells a reader why the site's data stops where it does.
+    try:
+        print('last attempt recorded:', record_attempt(result, skipped), flush=True)
+    except Exception as e:
+        print(f'::warning::the last-attempt record could not be written ({type(e).__name__}: {e}); the pages will '
+              'keep the data date alone')
     topic = os.environ.get('NTFY_TOPIC', '').strip()
     if not topic:
         print('::error::NTFY_TOPIC is not set, so the stale-docs alert was not sent')

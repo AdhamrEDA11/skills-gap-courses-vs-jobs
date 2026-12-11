@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""The last refresh attempt, written on both outcomes so a page can say why its data stops where it does.
+
+A failed run never commits its data, so the site kept publishing a date with nothing to show that the pipeline was
+failing. The notify job runs on success and on failure, so it writes site/last_attempt.json and commits it; every page
+then states two things, the day the data reaches and the last time a refresh was attempted and how it went.
+
+A page must never claim an outcome it does not know. If the record is missing, unreadable, or does not say success or
+failure, the footer keeps the data date alone and says nothing about an attempt.
+"""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RECORD = ROOT / 'site' / 'last_attempt.json'
+OK, FAILED = 'success', 'failure'
+
+
+def write(record, path=None):
+    """Write the record the notify job commits. Kept tiny and stable: the site reads it on every build."""
+    path = RECORD if path is None else Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+    return path
+
+
+def read(path=None):
+    path = RECORD if path is None else Path(path)
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def sentence(data_through, path=None):
+    """The sentence that follows 'Data collected <date>.' on every page. Empty when the outcome is not known."""
+    record = read(path)
+    if not record:
+        return ''
+    outcome = (record.get('outcome') or '').strip()
+    when = (record.get('attempted_at_display') or '').strip()
+    if outcome not in (OK, FAILED) or not when:
+        return ''
+    if outcome == OK:
+        return f'Last refresh attempt: {when}, succeeded.'
+    return f'Last refresh attempt: {when}, failed, so nothing newer is published.'
