@@ -15,6 +15,13 @@ it prints each line it changed, so a change is in the log and in the commit inst
 
 A pattern that matches no line is a failure too: if a figure cannot be found, this cannot vouch for it, and a sentence
 that was rewritten must be given a pattern here rather than quietly dropping out of the check.
+
+Patterns are for the HAND-WRITTEN documents only, and this is the reason: a rule has to know what a figure means before
+it can rewrite it, so it is written as a sentence with named parts, and coverage is therefore an enumeration. A sentence
+nobody added a rule for is invisible, which is how docs/DAX-Measures.md carried "28 tables and 28 relationships" for a
+model of 35 through runs that rewrote every other figure. A generated document does not need a pattern: its builder owns
+its text, and doc_stamp's digest proves the built text is what landed in the commit. Add a pattern here only for prose a
+person typed.
 """
 import json
 import re
