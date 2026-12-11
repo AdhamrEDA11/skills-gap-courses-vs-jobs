@@ -17,6 +17,7 @@ Three rules, and each is here because the alternative is a PDF that misleads:
 """
 import datetime
 import hashlib
+import os
 import json
 import sys
 from pathlib import Path
@@ -24,7 +25,14 @@ from pathlib import Path
 import pymupdf
 
 ROOT = Path(__file__).resolve().parents[1]
-CAPTURES = ROOT / 'docs' / 'captures'
+# The service exports are local inputs, not repository files: they are large, and the deliverable is the wrapped PDF.
+# Set SNAPSHOT_CAPTURES to point elsewhere; the default is a git-ignored folder at the repository root.
+# Where the exports live, and why they are not in the repository: each service export is 0.6 to 9 MB and the
+# deliverable is the wrapped PDF, so committing the raw exports would double the repository's weight for files
+# nothing reads after the build. They sit in .captures/ (git-ignored) and the PDFs in docs/pdf/ are committed.
+# A fresh clone can rebuild every PDF from a new export; it cannot rebuild these three, because the exports they
+# came from were made on 11 December 2026 and are not in the history. Move the folder with SNAPSHOT_CAPTURES.
+CAPTURES = Path(os.environ.get('SNAPSHOT_CAPTURES') or (ROOT / '.captures'))
 OUTDIR = ROOT / 'docs' / 'pdf'
 
 # One entry per report. `pages` is the original page numbers to keep, in order: a page left out is named with the reason,

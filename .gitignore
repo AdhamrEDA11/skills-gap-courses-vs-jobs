@@ -24,3 +24,6 @@ bimtmdl/
 bimproj/
 pbi-tools/
 pbi-tools.zip
+
+# the Power BI service exports the snapshot builder reads: local inputs, never committed (the PDFs are)
+.captures/

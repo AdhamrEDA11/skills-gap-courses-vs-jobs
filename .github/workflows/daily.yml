@@ -231,7 +231,11 @@ jobs:
         # reported nothing about them. A check that only runs when everything before it worked says nothing about the
         # case it was built for. The step is continue-on-error, and docs/ is still staged only when the build and these
         # both pass, so this reports without changing what ships.
-        if: steps.pipeline.outputs.skipped != 'true'
+        # always(), because on 11 December 2026 run 102 failed a DATA test (the job store, NEON_DATABASE_URL unset) and
+        # every later step was skipped, including this one: the documents were built, no document check reported, and
+        # the documents job could only say "no stamp". A step that only runs when the data is healthy cannot speak about
+        # a run whose data was not.
+        if: always() && steps.pipeline.outputs.skipped != 'true'
         run: |
           python pipeline/check_pdfs.py
           python pipeline/check_diagram.py
