@@ -24,6 +24,21 @@ def block(text, start):
     return '\n'.join(out)
 
 
+def test_every_commit_fetches_and_rebases_before_it_pushes():
+    """A rejected push means the remote moved, not that the commit is wrong.
+
+    Run 117 lost the day's data to this: the data commit lost five pushes in a row to other runs and the step exited 1,
+    so a good day was never published. Each attempt now fetches the remote tip and rebases onto it before pushing, and a
+    rejection backs off instead of ending the run."""
+    text = (WF / 'daily.yml').read_text()
+    for start in ("Commit the day's history first", 'Commit the site and notebooks every day'):
+        step = block(text, start)
+        assert 'git fetch --quiet origin main' in step, f'{start}: the step pushes without fetching the remote tip'
+        assert 'git rebase origin/main' in step, f'{start}: the step does not rebase onto the remote tip before pushing'
+        assert 'sleep $((i*10))' in step, f'{start}: a rejected push is not retried with a backoff'
+        assert 'for i in 1 2 3 4 5 6 7 8; do' in step, f'{start}: the retry loop has no room for a busy remote'
+
+
 def test_no_workflow_autostashes_a_pull():
     """A stash reapply is a merge with no strategy and no conflict resolution: nothing in these workflows can fix one."""
     for p in sorted(WF.glob('*.yml')):

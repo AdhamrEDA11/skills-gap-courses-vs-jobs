@@ -375,13 +375,24 @@ jobs:
           # anything still dirty is not ours to commit: it goes aside so the pull runs on a clean tree
           stashed=0
           if ! git diff --quiet; then git stash push -m "leftovers before the pull" >/dev/null && stashed=1; fi
+          # A race is not a way for the day to be lost. Run 117 gave up after five pushes that lost to other runs and
+          # the day's data never landed, even though the data was good: a rejected push says the remote moved, not that
+          # the commit is wrong. So every attempt fetches the remote tip first and rebases onto it, and a rejection
+          # backs off and tries again with more room each time. Only the last attempt failing is a failure, and then
+          # the run says what is actually wrong.
           pushed=0
-          for i in 1 2 3 4 5; do
-            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then pushed=1; break; fi
-            echo "push attempt $i failed, retrying"; git rebase --abort 2>/dev/null || true; sleep $((i*15))
+          for i in 1 2 3 4 5 6 7 8; do
+            git fetch --quiet origin main
+            if ! git rebase origin/main; then
+              echo "rebase onto origin/main failed on attempt $i"; git rebase --abort 2>/dev/null || true
+            fi
+            if git push origin HEAD:main; then pushed=1; break; fi
+            echo "push attempt $i rejected: the remote moved, retrying after backoff"
+            git fetch --quiet origin main
+            sleep $((i*10))
           done
           if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
-          if [ "$pushed" != 1 ]; then echo "::error::data commit could not be pushed after 5 attempts; the artifact holds today's data"; exit 1; fi
+          if [ "$pushed" != 1 ]; then echo "::error::data commit could not be pushed after 8 attempts of fetch, rebase and backoff; the artifact holds today's data"; exit 1; fi
           if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
       - name: Which weekday is the run (UTC)
         id: day
@@ -442,13 +453,21 @@ jobs:
           git commit -m "Daily site $(date -u +%F)"
           stashed=0
           if ! git diff --quiet; then git stash push -m "leftovers before the pull" >/dev/null && stashed=1; fi
+          # Same rule as the data commit: fetch the remote tip, rebase onto it, and back off on a rejection. The site
+          # commit is the one that publishes, so it gets the most room rather than the least.
           pushed=0
-          for i in 1 2 3; do
-            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then pushed=1; break; fi
-            echo "site push attempt $i failed, retrying"; git rebase --abort 2>/dev/null || true; sleep $((i*15))
+          for i in 1 2 3 4 5 6 7 8; do
+            git fetch --quiet origin main
+            if ! git rebase origin/main; then
+              echo "rebase onto origin/main failed on attempt $i"; git rebase --abort 2>/dev/null || true
+            fi
+            if git push origin HEAD:main; then pushed=1; break; fi
+            echo "site push attempt $i rejected: the remote moved, retrying after backoff"
+            git fetch --quiet origin main
+            sleep $((i*10))
           done
           if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
-          if [ "$pushed" != 1 ]; then echo "::error::the site commit could not be pushed after 3 attempts"; exit 1; fi
+          if [ "$pushed" != 1 ]; then echo "::error::the site commit could not be pushed after 8 attempts of fetch, rebase and backoff"; exit 1; fi
           if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
   documents:
     # A documents fault must be red in the run and must not cost the day. On 10 December run 96 proved the first half
