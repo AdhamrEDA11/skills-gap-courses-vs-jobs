@@ -1,8 +1,8 @@
 source,provider,hours_bucket,courses
 freecodecamp,freeCodeCamp,not stated,100
-mit_ocw,MIT OpenCourseWare,not stated,2592
+mit_ocw,MIT OpenCourseWare,not stated,2593
 mit_ocw,MITx,not stated,187
-mitx_online,MITx Online,not stated,482
+mitx_online,MITx Online,not stated,483
 ms_learn,Microsoft Learn (certification),not stated,153
 ms_learn,Microsoft Learn (course),1 to 2,34
 ms_learn,Microsoft Learn (course),2 to 5,6
@@ -10,13 +10,13 @@ ms_learn,Microsoft Learn (course),20 to 40,49
 ms_learn,Microsoft Learn (course),40 or more,44
 ms_learn,Microsoft Learn (course),5 to 10,3
 ms_learn,Microsoft Learn (learning path),1 to 2,175
-ms_learn,Microsoft Learn (learning path),10 to 20,28
+ms_learn,Microsoft Learn (learning path),10 to 20,29
 ms_learn,Microsoft Learn (learning path),2 to 5,426
 ms_learn,Microsoft Learn (learning path),20 to 40,2
 ms_learn,Microsoft Learn (learning path),40 or more,1
-ms_learn,Microsoft Learn (learning path),5 to 10,182
+ms_learn,Microsoft Learn (learning path),5 to 10,181
 ms_learn,Microsoft Learn (learning path),under 1,33
 ms_learn,Microsoft Learn (module),1 to 2,905
 ms_learn,Microsoft Learn (module),2 to 5,112
 ms_learn,Microsoft Learn (module),5 to 10,5
-ms_learn,Microsoft Learn (module),under 1,2509
+ms_learn,Microsoft Learn (module),under 1,2510

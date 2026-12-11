@@ -71124,6 +71124,7 @@ run_date,course_key,skill_id
 2026-12-11,mitx_online:478,54
 2026-12-11,mitx_online:485,128
 2026-12-11,mitx_online:486,128
+2026-12-11,mitx_online:491,172
 2026-12-11,mitx_online:5,58
 2026-12-11,mitx_online:54,141
 2026-12-11,mitx_online:55,161
@@ -73642,6 +73643,7 @@ run_date,course_key,skill_id
 2026-12-11,ms_learn:learn.quantum.choose-the-best-azure-quantum,39
 2026-12-11,ms_learn:learn.quantum.estimate-resources-quantum-algorithms,39
 2026-12-11,ms_learn:learn.quantum.estimate-resources-quantum-algorithms,55
+2026-12-11,ms_learn:learn.quantum.explain-foundations-quantum-computing,39
 2026-12-11,ms_learn:learn.quantum.explore-entanglement,39
 2026-12-11,ms_learn:learn.quantum.explore-superposition,39
 2026-12-11,ms_learn:learn.quantum.intro-to-azure-quantum,39
@@ -74879,6 +74881,7 @@ run_date,course_key,skill_id
 2026-12-11,ms_learn:learn.wwl.get-started-mongodb-api-azure-cosmos-db,45
 2026-12-11,ms_learn:learn.wwl.get-started-querying-with-transact-sql,1
 2026-12-11,ms_learn:learn.wwl.get-started-querying-with-transact-sql,39
+2026-12-11,ms_learn:learn.wwl.get-started-sovereignty,100
 2026-12-11,ms_learn:learn.wwl.get-started-sovereignty,39
 2026-12-11,ms_learn:learn.wwl.get-started-transact-sql-programming,1
 2026-12-11,ms_learn:learn.wwl.get-started-transact-sql-programming,39

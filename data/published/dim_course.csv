@@ -161,6 +161,7 @@ mit_ocw:117335,mit_ocw,117335,Building Serious System Dynamics Models from Scrat
 mit_ocw:117350,mit_ocw,117350,"Technofascism, Feminism, and Democracy",MIT OpenCourseWare,Not stated,Non-Credit,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/res-11-006-technofascism-fall-2026/,2026-12-11,2026-12-11,1,1
 mit_ocw:117358,mit_ocw,117358,The Engineering Student’s Guide to Effective Technical Communication,MIT OpenCourseWare,Not stated,,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/res-16-9960-the-engineering-students-guide-to-effective-technical-communication-spring-2026/,2026-12-11,2026-12-11,1,1
 mit_ocw:117389,mit_ocw,117389,Amorphous Materials,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/3-071-amorphous-materials-spring-2025/,2026-12-11,2026-12-11,1,1
+mit_ocw:117452,mit_ocw,117452,Classics of Western Philosophy,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/24-01-classics-of-western-philosophy-fall-2025/,2026-12-11,2026-12-11,1,1
 mit_ocw:13886,mit_ocw,13886,Introduction to Women's and Gender Studies,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/wgs-101-introduction-to-womens-and-gender-studies-spring-2023/,2026-12-11,2026-12-11,1,1
 mit_ocw:13888,mit_ocw,13888,Algebra II Student Notes,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/res-18-012-algebra-ii-student-notes-spring-2022/,2026-12-11,2026-12-11,1,1
 mit_ocw:13889,mit_ocw,13889,Indian Institutes of Technology Joint Entrance Exam,MIT OpenCourseWare,Beginner,High School,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/res-tll-009-iit-joint-entrance-exam-preparation-fall-2022/,2026-12-11,2026-12-11,1,1
@@ -3307,6 +3308,7 @@ mitx_online:488,mitx_online,488,Optimization (2x): Online Learning,MITx Online,N
 mitx_online:489,mitx_online,489,Optimization (3x): Dynamic Optimization,MITx Online,Not stated,,1,en,MITx Online,https://mitxonline.mit.edu/,2026-12-11,2026-12-11,1,1
 mitx_online:49,mitx_online,49,Analysis of Transport Phenomena: Fluid Mechanics,MITx Online,Not stated,,0,en,MITx Online,https://learn.mit.edu/courses/course-v1:MITxT+10.50.CH06x,2026-12-11,2026-12-11,1,1
 mitx_online:490,mitx_online,490,Optimization (4x): Game Theory,MITx Online,Not stated,,1,en,MITx Online,https://mitxonline.mit.edu/,2026-12-11,2026-12-11,1,1
+mitx_online:491,mitx_online,491,Leading Teams,MITx Online,Not stated,,0,en,MITx Online,https://learn.mit.edu/courses/course-v1:PRO+LASERxE3,2026-12-11,2026-12-11,1,1
 mitx_online:5,mitx_online,5,Foundations of Development Policy,MITx Online,Not stated,,0,en,MITx Online,https://learn.mit.edu/courses/course-v1:MITxT+14.740x,2026-12-11,2026-12-11,1,1
 mitx_online:50,mitx_online,50,Analysis of Transport Phenomena: Convection,MITx Online,Not stated,,0,en,MITx Online,https://learn.mit.edu/courses/course-v1:MITxT+10.50.CH07x,2026-12-11,2026-12-11,1,1
 mitx_online:51,mitx_online,51,Analysis of Transport Phenomena: Nonequilibrium Thermodynamics,MITx Online,Not stated,,0,en,MITx Online,https://learn.mit.edu/courses/course-v1:MITxT+10.50.CH08x,2026-12-11,2026-12-11,1,1
@@ -6052,6 +6054,7 @@ ms_learn:learn.python-advanced-pytest,ms_learn,learn.python-advanced-pytest,,Mic
 ms_learn:learn.quantum-computing-fundamentals,ms_learn,learn.quantum-computing-fundamentals,,Microsoft Learn (learning path),,,,,Microsoft Learn Catalog,,2026-12-11,2026-12-11,1,0
 ms_learn:learn.quantum.choose-the-best-azure-quantum,ms_learn,learn.quantum.choose-the-best-azure-quantum,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-11,2026-12-11,1,0
 ms_learn:learn.quantum.estimate-resources-quantum-algorithms,ms_learn,learn.quantum.estimate-resources-quantum-algorithms,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-11,2026-12-11,1,0
+ms_learn:learn.quantum.explain-foundations-quantum-computing,ms_learn,learn.quantum.explain-foundations-quantum-computing,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-11,2026-12-11,1,0
 ms_learn:learn.quantum.explore-entanglement,ms_learn,learn.quantum.explore-entanglement,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-11,2026-12-11,1,0
 ms_learn:learn.quantum.explore-superposition,ms_learn,learn.quantum.explore-superposition,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-11,2026-12-11,1,0
 ms_learn:learn.quantum.intro-to-azure-quantum,ms_learn,learn.quantum.intro-to-azure-quantum,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-11,2026-12-11,1,0

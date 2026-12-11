@@ -1,14 +1,14 @@
 source,provider,level,courses,share
 freecodecamp,freeCodeCamp,Not stated,100,1.0
-mit_ocw,MIT OpenCourseWare,Advanced,1129,0.4356
+mit_ocw,MIT OpenCourseWare,Advanced,1129,0.4354
 mit_ocw,MIT OpenCourseWare,Beginner,11,0.0042
-mit_ocw,MIT OpenCourseWare,Intermediate,1382,0.5332
+mit_ocw,MIT OpenCourseWare,Intermediate,1383,0.5334
 mit_ocw,MIT OpenCourseWare,Not stated,70,0.027
 mit_ocw,MITx,Advanced,13,0.0695
 mit_ocw,MITx,Beginner,3,0.016
 mit_ocw,MITx,Intermediate,42,0.2246
 mit_ocw,MITx,Not stated,129,0.6898
-mitx_online,MITx Online,Not stated,482,1.0
+mitx_online,MITx Online,Not stated,483,1.0
 ms_learn,Microsoft Learn (certification),Advanced,29,0.1895
 ms_learn,Microsoft Learn (certification),Beginner,27,0.1765
 ms_learn,Microsoft Learn (certification),Intermediate,97,0.634
@@ -19,5 +19,5 @@ ms_learn,Microsoft Learn (learning path),Advanced,65,0.0767
 ms_learn,Microsoft Learn (learning path),Beginner,317,0.3743
 ms_learn,Microsoft Learn (learning path),Intermediate,465,0.549
 ms_learn,Microsoft Learn (module),Advanced,334,0.0946
-ms_learn,Microsoft Learn (module),Beginner,1363,0.386
-ms_learn,Microsoft Learn (module),Intermediate,1834,0.5194
+ms_learn,Microsoft Learn (module),Beginner,1364,0.3862
+ms_learn,Microsoft Learn (module),Intermediate,1834,0.5193
