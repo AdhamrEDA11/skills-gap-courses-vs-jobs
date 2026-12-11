@@ -31,6 +31,7 @@ import publish as PUBLISH
 
 HIST = ROOT / 'data' / 'history'
 PUB = ROOT / 'data' / 'published'
+EXP = ROOT / 'data' / 'exports'   # carries the course text; the published copy drops description
 MIN_JOBS = 30
 TOP_REQUIRED = 12
 MIN_DEMAND_SHARE = 0.08
@@ -77,10 +78,25 @@ def snapshot(run):
     for fam in fams:
         want[fam] = ranked_targets(targets[fam])
     soft = {r['skill_id'] for r in dim.values() if str(r['is_soft_skill']) in ('1', '1.0')}
+    # A course may only carry a skill its own words evidence (pipeline/path_evidence.py), which is the rule the builder
+    # applies. Without it here the replay and the table disagree about which courses are eligible, and the structure check
+    # reports the table as internally inconsistent when it is the replay that is reading a different rule: on 11 December
+    # 2026 that stopped a run at the row-loss gate with 28 faults whose covered_after lagged the rows by one or two.
+    import path_evidence as _PE
+    _AL, _ORD = _PE.aliases(), _PE.ordinary()
+    _text = {}
+    for _folder in (EXP, PUB):
+        _p = _folder / 'stg_course.csv'
+        if _p.exists():
+            for _r in rows(_p):
+                _text.setdefault(_r['course_key'], (_r.get('title') or '',
+                                                    ' '.join(x for x in (_r.get('description'), _r.get('topics')) if x)))
     skills = defaultdict(set)
     for r in rows(HIST / 'fact_course_skill.csv'):
         if r['run_date'] == run and r['skill_id'] not in soft:
-            skills[r['course_key']].add(r['skill_id'])
+            _t, _b = _text.get(r['course_key'], ('', ''))
+            if _PE.evidences(dim[r['skill_id']]['skill'], _t, f'{_t}. {_b}', _AL, _ORD):
+                skills[r['course_key']].add(r['skill_id'])
     hours = {r['course_key']: (float(r['duration_hours']) or NO_HOURS) if r['duration_hours'] else NO_HOURS
              for r in rows(PUB / 'stg_course.csv')}
     provider = {r['course_key']: r['source'] for r in rows(PUB / 'stg_course.csv')}
