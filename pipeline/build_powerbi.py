@@ -792,19 +792,15 @@ LANDSCAPE_CSS = """
 
 
 def _tab(name, **kw):
-    """A table for the guide, from the exports when this machine has them and from the repository when it does not.
-
-    data/exports is the run's working set and is not committed. Reading only it meant the guide could not be rebuilt
-    from a clone, which is why the docs workflow could not check the committed PDF against its own source.
-    """
+    """A table for the guide, from the run's exports (pipeline/fetch_run_exports.py puts them there)."""
     import headline
-    return pd.read_csv(headline.table_path(name), keep_default_na=False, **kw)
+    return pd.read_csv(headline._path(name), keep_default_na=False, **kw)
 
 
 def fill_rows(text):
     def sub(m):
         import headline
-        f = headline.table_path(m.group(1))
+        f = headline._path(m.group(1))
         if not f.exists():
             return m.group(2)
         with open(f, encoding='utf-8') as fh:
@@ -921,7 +917,7 @@ def catalogue_query():
 def rules_markdown():
     """Section 3: the rules that keep totals honest. Every figure is read from the exports, none is typed."""
     cs = _tab('mart_country_summary'); cg = _tab('mart_country_skill_gap')
-    cr = _tab('mart_country_reach'); sc = pd.read_csv(headline.table_path('stg_course'))
+    cr = _tab('mart_country_reach'); sc = pd.read_csv(headline._path('stg_course'))
     fcs = _tab('fact_course_skill')
     total = int(fs.jobs_all_sources.sum()); placed = int(cs.jobs.sum()); feed = int(fs.jobs_unfiltered_feed.sum())
     him = int(fs.jobs_himalayas_feed.sum()); ncourse = sc.course_key.nunique()

@@ -4,44 +4,25 @@ Use these instead of writing a number into a string. tests/test_headline.py fail
 figure of 1,000 or more (a daily run changes them), and when a diagram row count disagrees with its export.
 """
 import csv
-import json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EX = ROOT / 'data' / 'exports'
 HIST = EX.parent / 'history'      # skill_daily, the history table, is kept here
-PUB = EX.parent / 'published'
-
-
-def run_date():
-    """The run of record: the date data/published/manifest.json was built for."""
-    return str(json.loads((PUB / 'manifest.json').read_text(encoding='utf-8'))['run_date'])
-
-
-def table_path(table):
-    """Where a table lives, in the order a clone of the repository can actually follow it.
-
-    data/exports is the run's own working set and is not committed, so a clone has only the history blocks and the
-    published files. Until 11 December 2026 every builder read data/exports first and stopped, which meant the Power BI
-    guide could not be rebuilt from the repository at all, and the docs workflow could only guess whether it was stale.
-    """
-    for path in (EX / f'{table}.csv', HIST / f'{table}.csv', PUB / f'{table}.csv'):
-        if path.exists():
-            return path
-    raise FileNotFoundError(f'headline: no {table}.csv in data/exports, data/history or data/published')
 
 
 def _path(table):
-    return table_path(table)
+    """Where the table is. data/exports is the run's own working set: without it the guide cannot be built, and this
+    says so rather than reading a different table that would put different numbers in the document."""
+    path = (HIST if table == 'skill_daily' else EX) / f'{table}.csv'
+    if not path.exists():
+        raise SystemExit(f'headline: {path} is missing. The documents state this run\'s figures, so they are built '
+                         'from the run\'s exports; fetch them with pipeline/fetch_run_exports.py.')
+    return path
 
 
 def _rows(table):
-    path = table_path(table)
-    with open(path, newline='', encoding='utf-8') as f:
-        rows = list(csv.DictReader(f))
-    if path.parent == HIST and rows and 'run_date' in rows[0]:
-        run = run_date()
-        rows = [r for r in rows if str(r['run_date']) == run]
-    return rows
+    with open(_path(table), newline='', encoding='utf-8') as f:
+        return list(csv.DictReader(f))
 
 
 def rows(table):

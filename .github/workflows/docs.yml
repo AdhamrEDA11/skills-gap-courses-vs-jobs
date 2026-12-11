@@ -62,8 +62,11 @@ jobs:
         # rebuilt everything correctly, and it would have stayed quiet about a guide that went stale for a reason it
         # did not list. Rebuilding and comparing catches a stale PDF, a stale source and a changed builder in one
         # test. If the rebuild cannot run, the step fails saying so rather than passing quietly.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           sudo apt-get install -y -qq poppler-utils
+          python pipeline/fetch_run_exports.py
           python pipeline/check_guide_rebuild.py
       - name: Check that every document produced a PDF with pages
         run: |
