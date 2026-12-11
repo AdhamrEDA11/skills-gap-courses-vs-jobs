@@ -262,6 +262,8 @@ def cover_svg():
             o.append(f'<path d="M{x+sw_+1} {py+4.5} h{gp-2.4}" stroke="#f08a24" stroke-width=".4"/><path d="M{x+sw_+gp-1.8} {py+3.2} l1.4 1.3 l-1.4 1.3" fill="none" stroke="#f08a24" stroke-width=".4"/>')
     o.append(f'<text x="18" y="278" font-size="2.7" fill="#b7cbe4">One pipeline, run daily, with every fact traced to its source.</text>')
     o.append('<rect x="18" y="283" width="174" height=".3" fill="#6f8fb8" fill-opacity=".7"/>')
+    # the run this bundle describes, on the cover: a reader who is handed the PDF alone has only this page to place it
+    o.append(f'<text x="18" y="282.5" font-size="2.5" fill="#c3d6ea">{html.escape(B.run_stamp())}</text>')
     o.append('<text x="18" y="288" font-size="2.5" fill="#9fb6d3">adhamreda11.github.io/skills-gap-courses-vs-jobs</text>')
     o.append('<text x="192" y="288" font-size="2.5" fill="#5aa2f0" text-anchor="end">github.com/AdhamrEDA11/skills-gap-courses-vs-jobs</text>')
     o.append('</svg>')
@@ -329,8 +331,8 @@ def main(force=False):
         for key in keys:
             sec,pc=B.section(nums[key],docs[key],key,f'Document {nums[key]}',label,color)
             body.append(sec); csss.append(pc)
-    kw='master '+' '.join(f'{d["hash"]}' for d in docs.values())+sumdoc['hash']+f' style:{style_hash}'
-    authkw='master '+' '.join(f'{d["hash"]}' for k,d in docs.items() if k not in B.GENERATED)+sumdoc['hash']+f' style:{style_hash}'
+    kw='master '+' '.join(f'{d["hash"]}' for d in docs.values())+sumdoc['hash']+f' style:{style_hash} through:{B.run_date()}'
+    authkw='master '+' '.join(f'{d["hash"]}' for k,d in docs.items() if k not in B.GENERATED)+sumdoc['hash']+f' style:{style_hash} through:{B.run_date()}'
     action,why=B.aggregate_plan(OUT.name,OUT,kw,authkw,force)
     if action=='refresh': B.record_refresh(OUT.name,authkw)
     if action!='build':

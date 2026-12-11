@@ -824,8 +824,7 @@ def build_doc(src_name, out_name, label, color, keyword, force=False, css_extra=
     style = hashlib.sha256(B.CSS.read_bytes() + Path(__file__).read_bytes()).hexdigest()[:12]
     import doc_stamp
     prov = doc_stamp.provenance()
-    stamp = (f'Run {prov["run_id"]} · commit {prov["commit"][:7]} · data through {prov["data_cutoff"]} · '
-             f'built {prov["built_at"]}')
+    stamp = B.run_stamp()
     kw = f'{keyword}:{h} style:{style} stamp:{prov["run_id"]}:{prov["commit"][:7]}:{prov["data_cutoff"]}'
     if not force and out.exists() and B.has_keyword(out,kw):
         print(out.name, 'up to date')

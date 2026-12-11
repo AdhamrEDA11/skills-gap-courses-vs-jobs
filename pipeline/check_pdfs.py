@@ -106,6 +106,31 @@ def snapshot_problem(pdf):
         return f'was not built from this run: no page says "Data through {cutoff}"'
     return None
 
+def stamp_problem(pdf, cutoff=None):
+    """None when the PDF's first page says which run it describes, or why it does not.
+
+    A released PDF is forwarded on its own, so a reader signed out has only the file. Until 11 December 2026 the
+    documents carried no run at all: 00_summary.pdf held no run date, and the 74-page bundle held only the two exclusion
+    dates, so neither could be placed in time or traced to the data it quotes. Every builder writes the line now
+    (build_docs.run_stamp, used by all three), and this asserts it on every asset in the release."""
+    try:
+        import pymupdf
+    except ModuleNotFoundError:
+        raise SystemExit('check_pdfs: pymupdf is not installed, so the run line on each PDF cannot be read and this '
+                         'check cannot say the PDFs are current. It is in requirements.txt; a check that cannot run '
+                         'must not report a pass.') from None
+    cutoff=cutoff or B.run_date()
+    if not Path(pdf).exists():return 'is missing'
+    try:
+        doc=pymupdf.open(pdf)
+        first=doc[0].get_text() if doc.page_count else ''
+    except Exception as e:
+        return f'could not be opened to read its run line ({type(e).__name__}: {e})'
+    if f'Data through {cutoff}' not in first:
+        return f'does not say which run it describes: no "Data through {cutoff}" on its first page'
+    return None
+
+
 def check(today=None):
     """[(pdf name, why)] for every committed PDF that is not current, or has no builder in the repository."""
     bad=[]
@@ -144,6 +169,10 @@ def check(today=None):
     # build_capture_snapshot.py writes them there through SNAPSHOT_OUT.
     for pdf in sorted(B.PDF_DIR.glob('*.pdf')):
         if pdf.name not in known:bad.append((pdf.name,'no builder in the repository produces this PDF, so it cannot be checked: add it to build_docs.py, build_master.py or build_powerbi.py'))
+    # and every PDF in the release states the run it was built from, on its first page
+    for pdf in sorted(B.PDF_DIR.glob('*.pdf')):
+        why=stamp_problem(pdf)
+        if why:bad.append((pdf.name,why))
     # and the same sweep over dashboard/, so a snapshot that loses its builder cannot sit there unnoticed
     for pdf in sorted(DASH.glob('*.pdf')):
         if pdf.name not in known:bad.append((f'dashboard/{pdf.name}','no builder in the repository produces this PDF, so it cannot be checked: add it to build_snapshot.py or build_capture_snapshot.py'))

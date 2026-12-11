@@ -274,6 +274,13 @@ def send_docs_stale(command):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ['--record-attempt']:
+        # The refresh job calls this before it commits the site, so the deployed page carries its own run's attempt
+        # instead of the previous run's: run 122 served a footer naming run 121's failure beside data run 122 published.
+        # The notify job still writes the record on every outcome; this is the same function, earlier.
+        path = record_attempt(argv[1] if len(argv) > 1 else 'success', False)
+        print(f'wrote {path} for this run before the site commit')
+        return 0
     if argv[:1] == ['--docs-stale']:
         return send_docs_stale(argv[1] if len(argv) > 1 else 'an unnamed command')
     topic = os.environ.get('NTFY_TOPIC', '').strip()

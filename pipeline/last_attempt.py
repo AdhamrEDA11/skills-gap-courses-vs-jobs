@@ -67,29 +67,25 @@ def sentence(data_through, path=None):
     tail = f' (run {run})' if run else ''
     if outcome == OK:
         return f'Last refresh attempt: {when}, succeeded{tail}.'
-    # "nothing newer is published" is a claim about the date the sentence sits next to, so it is only made when the
-    # record says what the failed attempt reached and the page is not past it. On 11 December 2026 a site carrying the
-    # 11 December run's data printed the previous run's failure line beside it, which is a contradiction a reader cannot
-    # resolve. A page whose data is newer than the failed attempt was published by a later run, and says so.
+    # No clause here about what is or is not published. On 11 December 2026 a page carrying run 122's data printed
+    # "failed (run 48863552966), so nothing newer is published": the record's data date matched the page's, so the
+    # sentence concluded nothing newer existed while the page beside it carried exactly that. A record that names an
+    # attempt cannot say what a later run published, so the only thing said about publishing is the one two committed
+    # facts support: the page's own data date being past the day the failed attempt reached.
     reached = (record.get('data_through') or '').strip()
     page = str(data_through or '').strip()
-    if reached and page:
-        if page > reached:
-            # the page carries data newer than the failed attempt reached, so something newer was published
-            return f'Last refresh attempt: {when}, failed{tail}; the data on this page was published after that attempt.'
-        if page == reached:
-            # the page stops exactly where the failed attempt stopped, which is the case this sentence exists for
-            return f'Last refresh attempt: {when}, failed{tail}, so nothing newer is published.'
-        # the page is behind what the attempt reached: newer data exists, so it is not claimed that none does
-        return f'Last refresh attempt: {when}, failed{tail}.'
-    return f'Last refresh attempt: {when}, failed{tail}, so nothing newer is published.'
+    if reached and page and page > reached:
+        return f'Last refresh attempt: {when}, failed{tail}; the data on this page was published after that attempt.'
+    return f'Last refresh attempt: {when}, failed{tail}.'
 
 
 DATA = re.compile(r'Data collected (\d{4}-\d{2}-\d{2})')
 SPAN = re.compile(r"<span id=['\"]attempt['\"]>.*?</span>", re.S)
-# The site builder writes the sentence as plain text in the footer, with no span around it, so a restamp that only
-# rewrote a span changed nothing: the served footer kept the previous run's attempt ("18:19 UTC") beside a record that
-# said the attempt had just happened. The sentence is matched by its own shape, which is the only anchor the page has.
+# The builder wraps the sentence in `<span id='attempt'>`, and this file had no entry point, so every
+# `python pipeline/last_attempt.py --stamp-site` in the workflow defined a function and exited 0 without touching a page:
+# on 11 December 2026 run 122 committed a record naming its own attempt beside a footer still carrying run 121's. The
+# entry point below is the fix; matching the plain sentence as well is a fallback for a builder that stops writing the
+# span, so the restamp cannot go quiet again if the markup changes.
 PLAIN = re.compile(r'Last refresh attempt: [^<]*?\.\s*')     # with the space after it, so a restamp is idempotent
 DATA_DOT = re.compile(r'Data collected \d{4}-\d{2}-\d{2}\.')
 
@@ -125,6 +121,27 @@ def stamp_site(root=ROOT, path=None):
     return changed
 
 
+def check_site(root=ROOT, path=None):
+    """[(page, what it says, what the record says)] for every page whose sentence is not the record's.
+
+    The restamp above is silent when it finds nothing to rewrite, and on 11 December 2026 that is exactly what happened:
+    run 122 committed a record naming its own attempt beside a page still carrying run 121's, and nothing failed. A
+    restamp that changes nothing must be told apart from one that had nothing to change, so this reads the pages back."""
+    record = read(path)
+    bad = []
+    for page in sorted((Path(root) / 'site').glob('*.html')):
+        body = page.read_text(encoding='utf-8')
+        found = DATA.search(body)
+        if not found:
+            continue
+        want = sentence(found.group(1), path)
+        hit = SPAN.search(body) or PLAIN.search(body)
+        got = re.sub(r'<[^>]+>', '', hit.group(0)).strip() if hit else ''
+        if got != want.strip():
+            bad.append((page.name, got, want))
+    return bad
+
+
 def main(argv=None, root=ROOT):
     argv = list(sys.argv[1:] if argv is None else argv)
     if '--stamp-site' in argv:
@@ -137,6 +154,17 @@ def main(argv=None, root=ROOT):
             return 1
         changed = stamp_site(root)
         print(f'attempt sentence written into {len(changed)} page(s) from {RECORD}')
+        if '--check' in argv:
+            bad = check_site(root)
+            for page, got, want in bad:
+                print(f'::error::{page} says {got!r} and the record says {want!r}')
+            if bad:
+                return 1
+            print(f'every page carries the sentence in {RECORD}')
         return 0
     print(__doc__)
     return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

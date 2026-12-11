@@ -95,9 +95,10 @@ def the_record_produces_the_sentence_every_page_carries():
                          cwd=root / 'pipeline', capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     assert out.stdout.startswith('Last refresh attempt: '), out.stdout
-    # the record's data_through is the page's own date, so the page stops where the attempt stopped and the sentence
-    # says why
-    assert out.stdout.rstrip().endswith('failed, so nothing newer is published.'), out.stdout
+    # the sentence states the attempt and stops there: a record cannot say what a later run published, and on
+    # 11 December 2026 a page carrying run 122's data printed "so nothing newer is published" beside it
+    assert out.stdout.rstrip().endswith('failed.'), out.stdout
+    assert 'published' not in out.stdout, out.stdout
 
 
 def main():

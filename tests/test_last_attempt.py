@@ -25,7 +25,10 @@ def rec(name, body):
 
 failed = rec('failed', {'outcome': 'failure', 'attempted_at_display': '11 December 2026, 09:11 UTC'})
 assert LA.sentence('2026-12-10', failed) == \
-    'Last refresh attempt: 11 December 2026, 09:11 UTC, failed, so nothing newer is published.', LA.sentence('2026-12-10', failed)
+    'Last refresh attempt: 11 December 2026, 09:11 UTC, failed.', LA.sentence('2026-12-10', failed)
+# no sentence claims what is or is not published: a record that names an attempt cannot say what a later run published,
+# and on 11 December 2026 a page carrying run 122's data printed "so nothing newer is published" beside it
+assert 'published' not in LA.sentence('2026-12-10', failed), LA.sentence('2026-12-10', failed)
 
 ok = rec('ok', {'outcome': 'success', 'attempted_at_display': '11 December 2026, 11:40 UTC'})
 assert LA.sentence('2026-12-11', ok) == 'Last refresh attempt: 11 December 2026, 11:40 UTC, succeeded.', LA.sentence('2026-12-11', ok)
@@ -39,9 +42,9 @@ newer_page = LA.sentence('2026-12-11', older)
 assert newer_page == ('Last refresh attempt: 11 December 2026, 15:20 UTC, failed; the data on this page was published '
                       'after that attempt.'), newer_page
 assert 'nothing newer is published' not in newer_page, newer_page
-# a page that stops exactly where the failed attempt stopped is the case the clause exists for
+# a page that stops exactly where the failed attempt stopped says nothing about publishing either
 assert LA.sentence('2026-12-10', older) == \
-    'Last refresh attempt: 11 December 2026, 15:20 UTC, failed, so nothing newer is published.', LA.sentence('2026-12-10', older)
+    'Last refresh attempt: 11 December 2026, 15:20 UTC, failed.', LA.sentence('2026-12-10', older)
 # and a page that is behind what the attempt reached does not claim nothing newer either
 ahead = rec('ahead', {'outcome': 'failure', 'attempted_at_display': '11 December 2026, 15:20 UTC',
                       'data_through': '2026-12-11'})
@@ -50,7 +53,7 @@ assert 'nothing newer' not in behind, behind
 # a record that does not say what it reached keeps the original sentence, which is the only one it can support
 assert LA.sentence('2026-12-10', rec('noreach', {'outcome': 'failure',
                                                  'attempted_at_display': '11 December 2026, 15:20 UTC'})) == \
-    'Last refresh attempt: 11 December 2026, 15:20 UTC, failed, so nothing newer is published.'
+    'Last refresh attempt: 11 December 2026, 15:20 UTC, failed.'
 
 # a run that correctly found nothing to do is not an attempt, and says nothing
 skipped = rec('skipped', {'outcome': 'skipped', 'attempted_at_display': '11 December 2026, 11:40 UTC'})
@@ -89,9 +92,8 @@ assert '18:55 UTC' in stamped, stamped
 assert '18:19 UTC' not in stamped, 'the page kept a sentence the record does not support'
 assert stamped.count('<span id="attempt">') == 1, stamped
 
-# the shape the site builder actually writes: the sentence is plain text in the footer with no span, so a restamp that
-# only knew about spans changed nothing and the served page kept the previous attempt (run 122 served "18:19 UTC" beside
-# a record written minutes earlier). The sentence is found by its own shape.
+# a builder that stops writing the span must not make the restamp go quiet: the sentence is found by its own shape too
+# (the footer's sentence was plain text in an earlier build, and a restamp that only knew spans would have changed nothing)
 plain = Path(tempfile.mkdtemp())
 (plain / 'site').mkdir()
 plain_page = plain / 'site' / 'p1.html'
@@ -103,6 +105,28 @@ assert '18:55 UTC' in stamped, stamped
 assert '18:19 UTC' not in stamped, 'the plain sentence the builder writes was left saying the previous attempt'
 assert "<span id='docstamp'>Documents.</span>" in stamped, 'the restamp disturbed the documents span beside it'
 assert LA.stamp_site(plain, fresh) == [], 'a second restamp changed a page that was already the record\'s'
+
+# the script is run as a program by the workflow, so it must have an entry point: until 11 December 2026 it had none,
+# and every `python pipeline/last_attempt.py --stamp-site` defined a function and exited 0 without touching a page. Run
+# 122 committed a record naming its own attempt beside a footer still carrying run 121's, and nothing failed. This runs
+# it the way the workflow does, from a copy of the repository.
+import os
+import shutil
+import subprocess
+prog = Path(tempfile.mkdtemp())
+(prog / 'site').mkdir()
+(prog / 'pipeline').mkdir()
+shutil.copy(ROOT / 'pipeline' / 'last_attempt.py', prog / 'pipeline' / 'last_attempt.py')
+(prog / 'site' / 'p1.html').write_text('<div>Data collected 2026-12-10. <span id="attempt">Last refresh attempt: 1 '
+                                       'January 2026, 00:00 UTC, failed.</span></div>', encoding='utf-8')
+(prog / 'site' / 'last_attempt.json').write_text(json.dumps({'outcome': 'failure', 'run': '123',
+                                                             'attempted_at_display': '11 December 2026, 18:55 UTC',
+                                                             'data_through': '2026-12-10'}), encoding='utf-8')
+ran = subprocess.run([sys.executable, 'pipeline/last_attempt.py', '--stamp-site', '--check'], cwd=prog,
+                     capture_output=True, text=True, env=dict(os.environ, GITHUB_RUN_ID='123'))
+assert ran.returncode == 0, ran.stdout + ran.stderr
+assert '18:55 UTC' in (prog / 'site' / 'p1.html').read_text(encoding='utf-8'), \
+    'the script did not rewrite the page when run as a program, so the workflow restamps nothing: ' + ran.stdout
 
 # a page built before any record existed says nothing about an attempt; once there is a record the sentence is added
 # after the data date, and only once

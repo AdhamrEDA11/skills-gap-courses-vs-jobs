@@ -145,6 +145,23 @@ def keep_short_tables(html):
 def to_html(body):
     md=markdown.Markdown(extensions=['tables','fenced_code','sane_lists','attr_list','toc'],extension_configs={'toc':{'permalink':False}})
     return keep_short_tables(md.convert(body)),[(t['id'],t['name']) for t in md.toc_tokens]
+def run_date():
+    """The day the documents are built for: the newest day in the run log the pipeline writes."""
+    import doc_stamp
+    return doc_stamp.current()['run_date']
+
+
+def run_stamp():
+    """The provenance line every released PDF carries on its first page.
+
+    A reader who is forwarded one PDF, signed out, has only that file. Without this line the file cannot say which run
+    it describes: on 11 December 2026 the released 00_summary.pdf held no run date at all and the 74-page bundle held
+    only the two exclusion dates, so neither could be placed in time or traced to the data it quotes."""
+    import doc_stamp
+    prov = doc_stamp.provenance()
+    return f'Data through {prov["data_cutoff"]} · run {prov["run_id"]} · commit {prov["commit"][:7]}'
+
+
 def section(i,doc,path_key,number_label,label=None,color=None,stamp=None):
     if label is None: label,color=GROUPS[doc['group']]
     h,_toc=to_html(doc['body']); sid=f's{i}'
@@ -183,13 +200,15 @@ def main(force=False,diagrams=True):
                        hash=hashlib.sha256((body+title+purpose).encode()).hexdigest()[:12])
     built=[]; sections=[]; csss=[]
     for i,(key,d) in enumerate(docs.items(),1):
-        sec,pcss=section(i,d,key,number_label(key)); sections.append((key,sec)); csss.append(pcss)
-        out=PDF_DIR/(Path(key).stem+'.pdf'); kw=f'src:{d["hash"]} style:{style_hash}'
+        sec,pcss=section(i,d,key,number_label(key),stamp=run_stamp()); sections.append((key,sec)); csss.append(pcss)
+        # the run date is part of the keyword: a document whose text did not change still has to say which day it
+        # describes, or a release assembled on 12 December ships a page stamped "Data through 2026-12-11"
+        out=PDF_DIR/(Path(key).stem+'.pdf'); kw=f'src:{d["hash"]} style:{style_hash} through:{run_date()}'
         if not force and out.exists() and has_keyword(out,kw): continue
         HTML(string=page_html([sec],[pcss],kw),base_url=str(DOCS_DIR)).write_pdf(out); built.append(out.name)
     # all documents in one file: cover, one contents page, then every document
-    allkw='bundle '+' '.join(f'{d["hash"]}' for d in docs.values())+f' style:{style_hash}'
-    authkw='bundle '+' '.join(d['hash'] for k,d in docs.items() if k not in GENERATED)+f' style:{style_hash}'
+    allkw='bundle '+' '.join(f'{d["hash"]}' for d in docs.values())+f' style:{style_hash} through:{run_date()}'
+    authkw='bundle '+' '.join(d['hash'] for k,d in docs.items() if k not in GENERATED)+f' style:{style_hash} through:{run_date()}'
     bundle=PDF_DIR/'Skills-Gap-Project-Docs.pdf'
     action,why=aggregate_plan(bundle.name,bundle,allkw,authkw,force)
     if action=='refresh': record_refresh(bundle.name,authkw)
@@ -203,6 +222,7 @@ def main(force=False,diagrams=True):
                '<p>What jobs across the market ask for, against what free online courses teach, per role family. '
                'Analysis, design, build phases and reference for the data pipeline and dashboard.</p>'
                f'<div class="chips">{chips}</div>'
+               f'<p class="stamp" style="margin:4mm 0 0;font-size:8.5pt;color:#5a6b7d">{html.escape(run_stamp())}</p>'
                '<div class="note">Every fact keeps its source name and URL. Nothing is invented, estimated or currency-converted. '
                'The markdown is the source of truth and every PDF here is generated from it.</div>'
                f'<div class="list"><div class="lbl">Inside</div>{rows}</div>'

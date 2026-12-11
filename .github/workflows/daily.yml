@@ -488,6 +488,13 @@ jobs:
         # retries below are the answer to a push race, and a failure after them is a failure of the run.
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
         run: |
+          # The attempt record goes into this commit, not only into the notify job's: the deploy publishes this tree,
+          # and a page built before the run started carries the previous run's attempt beside this run's data. The
+          # sentence is restamped from the record being committed, so the two cannot disagree.
+          python pipeline/notify.py --record-attempt success
+          # and the pages are read back: a restamp that finds nothing to rewrite is silent, so the commit must fail
+          # rather than publish a footer naming another run beside this run's data
+          python pipeline/last_attempt.py --stamp-site --check
           git add site notebooks dashboard README.md
           # written by the mirror step just above, so it is staged here: the earlier data commit runs before the sync and
           # would carry the previous day's copy, leaving the committed state file dated a day behind the Sheet
