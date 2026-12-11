@@ -220,7 +220,13 @@ jobs:
         # both commits (see the staging conditions), and the documents job reads the committed documents and goes red.
         id: docs_tests
         continue-on-error: true
-        if: steps.pipeline.outputs.skipped != 'true' && steps.docs.outcome == 'success'
+        # Runs whether or not the build above succeeded. Until 11 December 2026 this was gated on
+        # steps.docs.outcome == 'success', so on 10 December a build that stopped at doc_figures took all three checks
+        # with it: test_check_pdfs, test_png_opt and test_check_diagram were skipped, and the run that needed them most
+        # reported nothing about them. A check that only runs when everything before it worked says nothing about the
+        # case it was built for. The step is continue-on-error, and docs/ is still staged only when the build and these
+        # both pass, so this reports without changing what ships.
+        if: steps.pipeline.outputs.skipped != 'true'
         run: |
           python pipeline/check_pdfs.py
           python pipeline/check_diagram.py

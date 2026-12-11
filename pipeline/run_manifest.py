@@ -23,7 +23,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
 import publish                                        # the same absence list and the same publish switch, so the
                                                       # count the documents quote is the one publish.py will write
+import model_rels                                     # HISTORY_TABLES: which files the model reads from data/history
 import gate_tally as GT                               # one definition of a gate that passed, shared with the site
+
+# The tables the model reads from data/history: one block of rows per run date. skill_daily and pipeline_run take no
+# Date relationship, so they are not in model_rels.HISTORY_TABLES, but their files are history files and that is
+# where the model reads them, so their row count is every stored day too.
+HISTORY = set(model_rels.HISTORY_TABLES) | {'skill_daily', 'pipeline_run'}
 RECORD = ROOT / 'data' / 'history' / 'run_manifest.json'
 FIGURES = __import__('re').compile(r'\b\d{1,3}(?:,\d{3})+\b|\b\d+(?:\.\d+)?%')   # the shape of a figure a document quotes
 WORDS = {n: w for n, w in zip(range(0, 21), 'zero one two three four five six seven eight nine ten eleven twelve '
@@ -95,13 +101,39 @@ def _families(root):
     return len(names - {'Other / unclassified'}), len(names)
 
 
-def _table_rows(root):
-    """Every table's row count: the published files and the stored history files, which is what the model loads."""
+def _count(path):
+    with open(path, encoding='utf-8') as fh:
+        return sum(1 for _ in fh) - 1
+
+
+def table_rows(root):
+    """Every table's row count, counted from the file the model loads this run.
+
+    The stored history file for a history table (every stored day, not this run's rows), this run's export for every
+    other table, and the committed published file only for a table this run did not export.
+
+    Counted from data/exports and not from data/published on purpose. data/published is committed, so on a fresh
+    checkout it is the PREVIOUS run's set, and counting it made the manifest describe yesterday's files while the
+    guides, which count the exports, described today's. That is how docs/Power-BI-Sheet-Load.md came to print 8,029
+    rows for dim_course in a run whose manifest owned 8,031: two builders, two files, one line, and whichever ran
+    last won. build_load_docs now reads this function instead of counting for itself, so the guide, doc_numbers and
+    doc_figures cannot disagree about a table.
+    """
     out = {}
     for folder in ('published', 'history'):
         for path in sorted((root / 'data' / folder).glob('*.csv')):
-            with open(path, encoding='utf-8') as fh:
-                out[path.stem] = sum(1 for _ in fh) - 1
+            out[path.stem] = _count(path)
+    known = set(out)          # a count that exists keeps its key: the exports may not widen what a document may quote
+    for path in sorted((root / 'data' / 'exports').glob('*.csv')):
+        if path.stem not in known or path.stem in HISTORY:
+            continue
+        if path.stem == 'stg_course':
+            # the model loads the rows the publish switch allows, not every catalogue row in the export
+            with open(path, newline='', encoding='utf-8') as fh:
+                out[path.stem] = sum(1 for r in csv.DictReader(fh)
+                                     if publish.PROVIDER_PUBLISH.get(r.get('source', ''), False))
+        else:
+            out[path.stem] = _count(path)
     return out
 
 
@@ -358,7 +390,7 @@ def build(root=ROOT):
         'tests_in_workflow': named,
         'families_named': named_families,
         'families_rows': family_rows,
-        'table_rows': _table_rows(root),
+        'table_rows': table_rows(root),
         'site_figures': _site_figures(root),
         'pages_word': WORDS.get(_pages(root), str(_pages(root))),
     })

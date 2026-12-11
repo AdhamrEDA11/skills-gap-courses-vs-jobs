@@ -8,6 +8,7 @@ sys.path.insert(0, str(ROOT / 'pipeline'))
 from model_rels import RELS, UNRELATED, CALC_RELS, AGG_RELS
 import measures_lib as K
 import publish
+import run_manifest as RM
 FORCE_TEXT = {'source_id', 'detail', 'title', 'course_key', 'topics', 'source_url', 'instructors', 'description', 'country_iso2', 'source', 'skill_id_text'}
 DATES = {'run_date', 'collected_at', 'last_modified'}
 ORDER = ['dim_source', 'dim_catalog', 'dim_skill', 'dim_role_family', 'dim_country_region', 'dim_source_region', 'dim_country', 'dim_employment_type', 'dim_work_mode',
@@ -34,6 +35,15 @@ def src(t): return (ROOT / 'data' / 'history' if t in HIST else EX) / f'{t}.csv'
 AGG = ('mart_course_provider', 'mart_course_level', 'mart_course_hours', 'mart_course_provider_skill')
 MODEL = ORDER + list(AGG)
 N = len(MODEL)
+# One owner for every row count these guides print: run_manifest.table_rows counts the file the model loads, and
+# doc_numbers and doc_figures read the same answer. Counting the export here as well is how this guide came to print
+# 8,029 rows for dim_course in a run whose manifest owned 8,031 (10 December 2026): two builders, two files, one line,
+# and whichever ran last won.
+ROWS = RM.table_rows(ROOT)
+_MISSING = [t for t in ORDER if t not in ROWS]
+if _MISSING:
+    raise SystemExit(f'build_load_docs: run_manifest.table_rows has no count for {_MISSING}, so the guides cannot state '
+                     'one; the file the model loads is missing from data/published, data/history and data/exports')
 import json
 CT = {t: v['columns'] for t, v in json.loads((ROOT / 'reference' / 'model_contract.json').read_text())['tables'].items()}
 info = {}
@@ -49,11 +59,9 @@ for t in ORDER:
         elif v and all(re.fullmatch(r'-?\d+(\.\d+)?([eE]-?\d+)?', x) for x in v): k = 'num'
         else: k = 'text'
         types[c] = k
-    # stg_course is the one published table whose rows are filtered by the publish switch, so the count the model loads is
-    # the publishable rows of this run's export, not every catalogue row in it (3,261 of 8,026 on 10 Dec 2026).
-    n = (sum(1 for r in rows if publish.PROVIDER_PUBLISH.get(r[h.index('source')] if 'source' in h else '', False))
-         if t == 'stg_course' else len(rows))
-    info[t] = dict(n=n, cols=h, types=types)
+    # The count is the manifest's (see ROWS above), not a second count of this file. stg_course included: its count is the
+    # publishable rows of this run's export, which is what run_manifest.table_rows counts for it.
+    info[t] = dict(n=ROWS[t], cols=h, types=types)
 # The four aggregates are derived by pipeline/publish.py, so no export file describes them: their columns and types come from
 # the contract, which is where the model reads them too. They have no row count here; published_manifest carries it.
 _AGGSPEC = json.loads((ROOT / 'reference' / 'model_contract.json').read_text())['published_aggregates']
@@ -161,7 +169,7 @@ Power BI reads each file with the Web connector. Two functions hold the two base
 
 **6.** Paste the last block, `published_manifest`, and rename it exactly that. Right-click `fnGet` and turn **Enable load** off. Home > **Close & Apply** (`stg_course` is the slow one).
 
-**7.** Check the row counts in Data view: {counts}. These are the row counts of the files the model loads, counted from this run's own output: the published files in `data/published` and the stored history in `data/history`, which is why a history table's count is every stored day and not this run's rows; the `published_manifest` table is the authority on what the files carry now, and `stg_course` carries the providers on the publish switch only, so its count is smaller than a full market run, and `dim_course` carries every course key with `metadata_published` = 0 where the attributes are not published. The four course aggregates ({counts_agg}) are built by the publisher, not exported, so their counts are not typed here: `published_manifest` lists them with the rows they arrived with, and a zero there is a half-written day.
+**7.** Check the row counts in Data view: {counts}. These are the row counts of the files the model loads, counted from this run's own output: this run's exports in `data/exports`, which the publish step writes into `data/published`, and the stored history in `data/history`, which is why a history table's count is every stored day and not this run's rows; the `published_manifest` table is the authority on what the files carry now, and `stg_course` carries the providers on the publish switch only, so its count is smaller than a full market run, and `dim_course` carries every course key with `metadata_published` = 0 where the attributes are not published. The four course aggregates ({counts_agg}) are built by the publisher, not exported, so their counts are not typed here: `published_manifest` lists them with the rows they arrived with, and a zero there is a half-written day.
 
 **8.** Create the `Measures` table (Home > Enter data, name `Measures`). Then Model view > Manage relationships, delete every automatic one, and create:
 

@@ -72,39 +72,61 @@ LITERALS = {
 
 
 def owned(manifest):
-    """Every figure the run owns, in the forms a document would print it."""
-    out = set()
+    """{figure: who owns it} in the forms a document would print it.
 
-    def add(value):
+    The owner is the manifest key that computes the figure (``postings``, ``table_rows[dim_course]``) or the site that
+    printed it. Membership is what a document figure is checked against; the label is what makes a failure answerable.
+    On 10 December 2026 the load guide printed 8,029 rows for dim_course while the manifest owned 8,031, and the check
+    could only say the figure was nobody's: it could not say that two builders were counting two different files for the
+    same line. With the label, it can.
+    """
+    out = {}
+
+    def add(value, label):
         if isinstance(value, bool) or value is None:
             return
+        forms = ()
         if isinstance(value, int):
-            out.add(f'{value:,}')
-            out.add(str(value))
+            forms = (f'{value:,}', str(value))
         elif isinstance(value, float):
-            out.update({f'{value:g}', f'{value:.1f}', f'{value:.1f}%', f'{value * 100:.1f}%', f'{value:.4f}',
-                        f'{value * 100:.2f}%'})
+            forms = (f'{value:g}', f'{value:.1f}', f'{value:.1f}%', f'{value * 100:.1f}%', f'{value:.4f}',
+                     f'{value * 100:.2f}%')
         elif isinstance(value, str) and re.fullmatch(r'[\d.,/%]+', value.strip()):
-            out.add(value.strip())
+            forms = (value.strip(),)
+        for form in forms:
+            out.setdefault(form, label)
 
-    def walk(value):
+    def walk(value, label):
         if isinstance(value, dict):
-            for item in value.values():
-                walk(item)
+            for key, item in value.items():
+                walk(item, f'{label}.{key}' if label else str(key))
         elif isinstance(value, (list, tuple)):
-            for item in value:
-                walk(item)
+            for i, item in enumerate(value):
+                walk(item, f'{label}[{i}]')
         else:
-            add(value)
+            add(value, label)
 
     for key, value in manifest.items():
         if key in ('site_figures', 'table_rows'):
             continue
-        walk(value)
-    for rows in manifest.get('table_rows', {}).values():
-        add(rows)
-    out.update(manifest.get('site_figures', ()))
+        walk(value, key)
+    for table, rows in manifest.get('table_rows', {}).items():
+        add(rows, f'table_rows[{table}]')
+    for figure in manifest.get('site_figures', ()):
+        out.setdefault(figure, 'the site')
     return out
+
+
+# Documents a builder writes. A figure in one of these is the builder's to own, so a count that disagrees with the
+# manifest is reported as a conflict that names the builder and the key, instead of reading like a person typed a wrong
+# number. A generated document left out of this map is checked as if a person typed it, which is what happened to
+# docs/Power-BI-Sheet-Load.md: its row counts are written by build_load_docs, and the check could not tell.
+GENERATED = {
+    'docs/Power-BI-Sheet-Load.md': 'pipeline/build_load_docs.py',
+}
+
+# A table and the count a generated document prints for it: "`dim_course` 8,029".
+COUNT_CELL = re.compile(r'`([a-z_][a-z0-9_]*)`\s+(\d{1,3}(?:,\d{3})*|\d+)')
 
 
 def scan(root=ROOT, manifest=None):
@@ -143,22 +165,51 @@ def words(root=ROOT, manifest=None):
     return problems
 
 
+def generated_counts(root=ROOT, manifest=None):
+    """[(document, line, message)] for every row count a generated document prints that is not the manifest's.
+
+    This is the check that would have named 10 December's fault in one line: the guide printed 8,029 for dim_course, the
+    manifest owned 8,031, and the two numbers came from two files written by two scripts.
+    """
+    root = Path(root)
+    manifest = manifest or RM.build(root)
+    rows = manifest.get('table_rows', {})
+    problems = []
+    for doc, builder in GENERATED.items():
+        path = root / doc
+        if not path.exists():
+            continue
+        for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+            for table, figure in COUNT_CELL.findall(line):
+                if table not in rows:
+                    continue
+                want = f'{rows[table]:,}'
+                if figure != want:
+                    problems.append((doc, number,
+                                     f'{figure} for {table} where the manifest owns {want} (table_rows[{table}]); '
+                                     f'{builder} writes this line, so it and run_manifest.table_rows are counting '
+                                     f'different files'))
+    return problems
+
+
 def check(root=ROOT):
     problems, manifest = scan(root)
-    problems += words(root, manifest)
-    return problems, manifest
+    out = [('UNOWNED', doc, number, figure) for doc, number, figure in problems]
+    out += [('UNOWNED', doc, number, figure) for doc, number, figure in words(root, manifest)]
+    out += [('CONFLICT', doc, number, text) for doc, number, text in generated_counts(root, manifest)]
+    return out, manifest
 
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if '--show' in argv:
         _, manifest = scan()
-        for figure in sorted(owned(manifest)):
-            print(figure)
+        for figure, label in sorted(owned(manifest).items()):
+            print(f'{figure}  <-  {label}')
         return 0
     problems, manifest = check()
-    for doc, number, figure in problems:
-        print(f'UNOWNED: {doc}:{number}: {figure}')
+    for kind, doc, number, text in problems:
+        print(f'{kind}: {doc}:{number}: {text}')
     if problems:
         print(f'{len(problems)} figure(s) in the documents are not the run\'s (run {manifest["run_date"]}): the manifest '
               'computes a figure or the site publishes it; anything else needs a reason in pipeline/doc_figures.py')

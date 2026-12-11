@@ -72,6 +72,27 @@ root = fixture([])
 problems, _ = DF.scan(root, manifest)
 assert any('missing' in p[2] for p in problems), problems
 
+# every owned figure names its owner, so a failure can say which entry should have carried it
+labels = DF.owned({'postings': 24, 'table_rows': {'dim_course': 8031}, 'site_figures': ['4,321']})
+assert labels['24'] == 'postings', labels.get('24')
+assert labels['8,031'] == 'table_rows[dim_course]', labels.get('8,031')
+assert labels['4,321'] == 'the site', labels.get('4,321')
+
+# a generated document's row count must be the manifest's: a second builder counting its own file is a named conflict,
+# not an unowned figure. This is 10 December 2026 in one assertion: the load guide printed 8,029 for dim_course while the
+# manifest owned 8,031, and nothing said which script wrote which number.
+rows = {'table_rows': {'dim_course': 8031, 'stg_course': 3261}}
+root = fixture(['**7.** Check the row counts: `stg_course` 3,261, `dim_course` 8,029.'],
+               doc='docs/Power-BI-Sheet-Load.md')
+problems = DF.generated_counts(root, rows)
+assert len(problems) == 1, problems
+doc, line, message = problems[0]
+assert doc == 'docs/Power-BI-Sheet-Load.md' and line == 1, problems
+assert '8,029' in message and '8,031' in message and 'table_rows[dim_course]' in message, message
+assert 'pipeline/build_load_docs.py' in message, message
+assert DF.generated_counts(fixture(['**7.** `stg_course` 3,261, `dim_course` 8,031.'],
+                                   doc='docs/Power-BI-Sheet-Load.md'), rows) == []
+
 # and the documents as committed are clean
 problems, _ = DF.check(ROOT)
 assert problems == [], '\n'.join(map(str, problems))
