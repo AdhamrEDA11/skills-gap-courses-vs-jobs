@@ -38,15 +38,26 @@ def committed(path):
 
 
 def normalise(text):
-    """Text with the spacing flattened: two builds of the same page can lay the same words out a pixel apart, and that
-    is not a difference a reader would see."""
-    return '\n'.join(' '.join(line.split()) for line in text.splitlines() if line.strip())
+    """The words, with every run of whitespace flattened to one space.
+
+    Two builds of the same page lay the same words out differently when the fonts or the library version differ, and a
+    line break is not something a reader would call a difference. What matters is the sequence of words, so that is what
+    is compared.
+    """
+    return ' '.join(text.split())
 
 
-def diff_hint(old, new, limit=12):
+def diff_hint(old, new, limit=8):
+    """The first words that differ, as a plain sentence: a reviewer reading the log should not have to run the build."""
     import difflib
-    lines = [l for l in difflib.unified_diff(old.splitlines(), new.splitlines(), 'committed', 'rebuilt', n=1, lineterm='')]
-    return '\n    '.join(lines[:limit]) if lines else '(the two texts differ only in whitespace)'
+    was, now = old.split(), new.split()
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, was, now).get_opcodes():
+        if tag == 'equal':
+            continue
+        before = ' '.join(was[max(0, i1 - 6):i1])
+        return (f'after "{before}": the committed PDF says "{" ".join(was[i1:i2])[:limit * 12]}" and the rebuild says '
+                f'"{" ".join(now[j1:j2])[:limit * 12]}"')
+    return 'the two texts differ only in whitespace'
 
 
 def text_of(pdf_bytes):
@@ -85,8 +96,8 @@ def main(argv=None):
         new = (ROOT / rel).read_bytes()
         was, now = normalise(text_of(old)), normalise(text_of(new))
         if was != now:
-            problems.append(f'{rel} is stale: the committed PDF does not say what the builder draws from this run\n'
-                            f'    {diff_hint(was, now)}')
+            problems.append(f'{rel} is stale: the committed PDF does not say what the builder draws from this run. '
+                            + diff_hint(was, now))
 
     if '--keep' not in argv:
         # Only the files this rebuilt: the rest of docs/ was built by the steps before this one and is theirs to commit.
