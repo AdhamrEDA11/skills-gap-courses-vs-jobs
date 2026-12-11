@@ -6,7 +6,7 @@
 
 What jobs across the market ask for, against what free online courses teach, per role family.
 
-**The dashboard:** [`dashboard/`](dashboard/) holds the report as PDFs you can open without Power BI (`Skills-Gap-Dashboard.pdf` is the whole report), and the model source the Power BI files are built from.
+**The dashboard:** [`dashboard/`](dashboard/) holds this project's report as a PDF you can open without Power BI (`Skills-Gap-Dashboard.pdf`), and the model source the Power BI files are built from.
 
 **All figures below are from the run of 10 December 2026**. The project is live, so the next run will move them; that date is how to tell whether what you are reading is the current run or an earlier one.
 

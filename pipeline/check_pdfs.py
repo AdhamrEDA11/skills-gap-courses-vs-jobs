@@ -119,22 +119,10 @@ def check(today=None):
         why=snapshot_problem(snap)
         if why:bad.append((snap.name,why))
         known.add(snap.name)
-    # the static snapshots of the Power BI reports: built by build_capture_snapshot.py from a service export, so what can
-    # be checked is that the file is there and has the sheets its spec keeps
-    import build_capture_snapshot as C
-    for key,rep in C.REPORTS.items():
-        f=DASH/rep['out']
-        if not f.exists():
-            bad.append((rep['out'],'is missing: build it with python pipeline/build_capture_snapshot.py'))
-            continue
-        known.add(f.name)
-        try:
-            import pymupdf
-            n=pymupdf.open(f).page_count
-        except Exception:
-            n=None
-        if n!=len(rep['pages']):
-            bad.append((rep['out'],f'has {n} sheet(s), its spec keeps {len(rep["pages"])}'))
+    # The other Power BI reports are not here on purpose: their snapshots belong in the repository of the project
+    # they describe (services-branch-revenue-dashboard, sales-analytics-powerbi-dashboard,
+    # space-tourism-bookings, blinkit-quick-commerce-analytics, agritech-egypt-agriculture), and
+    # build_capture_snapshot.py writes them there through SNAPSHOT_OUT.
     for pdf in sorted(B.PDF_DIR.glob('*.pdf')):
         if pdf.name not in known:bad.append((pdf.name,'no builder in the repository produces this PDF, so it cannot be checked: add it to build_docs.py, build_master.py or build_powerbi.py'))
     # and the same sweep over dashboard/, so a snapshot that loses its builder cannot sit there unnoticed

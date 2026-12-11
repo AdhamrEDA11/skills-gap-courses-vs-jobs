@@ -33,14 +33,18 @@ ROOT = Path(__file__).resolve().parents[1]
 # A fresh clone can rebuild every PDF from a new export; it cannot rebuild these three, because the exports they
 # came from were made on 11 December 2026 and are not in the history. Move the folder with SNAPSHOT_CAPTURES.
 CAPTURES = Path(os.environ.get('SNAPSHOT_CAPTURES') or (ROOT / '.captures'))
-# The snapshot PDFs live with the model source, in dashboard/, so a stranger who opens the repository sees the
-# dashboard without hunting through a documents folder. One copy each: the builders write here and nothing is mirrored.
-OUTDIR = ROOT / 'dashboard'
+# Where a snapshot goes: the repository of the project the report belongs to, never this one. A portfolio PDF for Space
+# Tourism published inside the Skills Gap repository tells a reader the wrong story about both projects, so there is no
+# default here. Point SNAPSHOT_OUT at that project's dashboard/ folder:
+#   SNAPSHOT_OUT=~/src/space-tourism-bookings/dashboard python pipeline/build_capture_snapshot.py --report space-tourism
+# The builder and its .captures inputs stay here, because this is where the export pipeline lives; only the output moves.
+OUTDIR = Path(os.environ['SNAPSHOT_OUT']) if os.environ.get('SNAPSHOT_OUT') else None
 
 # One entry per report. `pages` is the original page numbers to keep, in order: a page left out is named with the reason,
 # because a reader comparing the sheet count with the report must be able to see that it was a decision.
 REPORTS = {
     'services-branch': dict(
+        repo='services-branch-revenue-dashboard',
         title='Services Branch',
         capture='services-branch-power-bi-capture-2026-12-11-97fd464c.pdf',
         out='Services-Branch-Dashboard.pdf',
@@ -55,6 +59,7 @@ REPORTS = {
                'column width the report uses, so those names are truncated on the canvas, not in the data.',
         }),
     'sales': dict(
+        repo='sales-analytics-powerbi-dashboard',
         title='Sales Analytics',
         capture='sales-analytics-power-bi-capture-2026-12-11-5f215d3d.pdf',
         out='Sales-Analytics-Dashboard.pdf',
@@ -73,6 +78,7 @@ REPORTS = {
                'trend chart its own crowded rotated month labels; both are its formatting, not a defect of this snapshot.',
         }),
     'space-tourism': dict(
+        repo='space-tourism-bookings',
         title='Space Tourism',
         capture='space-tourism-power-bi-capture-2026-12-11-4544c479.pdf',
         out='Space-Tourism-Dashboard.pdf',
@@ -160,7 +166,17 @@ def sheet(src_page, rep, note, number, total, pinned):
     return doc
 
 
-def build(key, outdir=OUTDIR):
+def destination():
+    """The project's dashboard/ folder, or a plain refusal: this repository does not hold other projects' reports."""
+    if OUTDIR is None:
+        raise SystemExit('build_capture_snapshot: set SNAPSHOT_OUT to the repository of the report you are building '
+                         f'({", ".join(sorted({r["repo"] for r in REPORTS.values()}))}). These snapshots belong to the '
+                         'project they describe, not to this repository, so there is no default output folder.')
+    OUTDIR.mkdir(parents=True, exist_ok=True)
+    return OUTDIR
+
+
+def build(key, outdir=None):
     rep = REPORTS[key]
     src = CAPTURES / rep['capture']
     if not src.exists():
@@ -183,10 +199,10 @@ def build(key, outdir=OUTDIR):
     merged.set_metadata({'title': f'{rep["title"]} - static snapshot',
                          'subject': f'Exported {rep["exported"]}; data through {rep["cutoff"]}',
                          'keywords': f'static snapshot; capture sha256 {pinned}; omitted: {omitted or "none"}'})
-    out = outdir / rep['out']
+    out = (outdir or destination()) / rep['out']
     out.parent.mkdir(parents=True, exist_ok=True)
     merged.save(out, garbage=3, deflate=True)
-    print(f'built {out.relative_to(ROOT)}: {merged.page_count} sheet(s) from {rep["capture"]}, export '
+    print(f'built {out}: {merged.page_count} sheet(s) from {rep["capture"]}, export '
           f'{rep["exported"]}, cutoff {rep["cutoff"]}' + (f', left out: {omitted}' if omitted else ''))
     return out
 
@@ -199,7 +215,7 @@ def main(argv=None):
     if '--check' in argv:
         bad = []
         for k in keys:
-            out = OUTDIR / REPORTS[k]['out']
+            out = destination() / REPORTS[k]['out']
             if not out.exists():
                 bad.append(f'{REPORTS[k]["out"]} is missing')
                 continue
