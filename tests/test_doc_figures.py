@@ -109,6 +109,19 @@ assert doc == 'docs/Dashboard-Page-Spec.md' and line == 1, problems
 assert '11.3%' in text and '11.1' in text, text
 assert DF.scan(fixture([sentence.format('11.1')], doc='docs/Dashboard-Page-Spec.md'), bound_manifest)[0] == []
 
+# Hardware's share of all postings and of the Himalayas feed. Page 2 draws both from mart_family_summary and the guide
+# repeats them; until 11 December 2026 the manifest computed neither, so doc_figures reported the guide's figures as
+# nobody's. They are the manifest's now, and this is the sentence that carried them.
+assert 'hardware_sample_share' in manifest and 'hardware_himalayas_share' in manifest, sorted(manifest)
+labels = DF.owned(manifest)
+for key in ('hardware_sample_share', 'hardware_himalayas_share'):
+    assert f'{manifest[key]:.1f}%' in labels, (key, labels.get(f'{manifest[key]:.1f}%'))
+swing = ('- The ranking is partly a board effect: hardware and research is {}% of the sample and {}% of one board, '
+         'a seven point swing.')
+root = fixture([swing.format(f"{manifest['hardware_sample_share']:.1f}",
+                             f"{manifest['hardware_himalayas_share']:.1f}")], doc='docs/Power-BI-Dashboard.md')
+assert DF.scan(root, manifest)[0] == [], DF.scan(root, manifest)[0]
+
 # and the documents as committed are clean
 problems, _ = DF.check(ROOT)
 assert problems == [], '\n'.join(map(str, problems))

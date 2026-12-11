@@ -374,6 +374,16 @@ def build(root=ROOT):
                                            'feed_share_pct': round(100 * _int(r['jobs_unfiltered_feed']) / feed, 1),
                                            'himalayas_feed_jobs': _int(r['jobs_himalayas_feed'])}
                         for r in [x for x in _rows(hist / 'mart_family_summary.csv') if x['run_date'] == run]}
+    # Hardware's share of all postings and of the Himalayas feed: the two figures page 2 draws in its KPI row
+    # (build_powerbi: jobs_all_sources / sum of jobs_all_sources, and share_of_himalayas_feed) and the guide repeats in
+    # prose. Until 11 December 2026 neither was in the manifest, so doc_figures, whose owner is the manifest, reported
+    # the guide's 9.9% and 3.1% as nobody's figure even though the builder had computed them from this same mart. The
+    # arithmetic here is the builder's, from the same file and the same run, so the page and the guide have one owner.
+    fam_rows = [x for x in _rows(hist / 'mart_family_summary.csv') if x['run_date'] == run]
+    fam_jobs = sum(_int(x['jobs_all_sources']) for x in fam_rows)
+    hw_row = next(x for x in fam_rows if x['role_family'] == 'Hardware, Research & Engineering')
+    m['hardware_sample_share'] = round(100 * _int(hw_row['jobs_all_sources']) / fam_jobs, 1)
+    m['hardware_himalayas_share'] = round(100 * float(hw_row['share_of_himalayas_feed']), 1)
     skill_rows = [r for r in _rows(hist / 'mart_skill_gap.csv') if r['run_date'] == run]
     m['mentions_total'] = sum(_int(r['jobs']) for r in skill_rows)
     soft = [r for r in skill_rows if r['is_soft_skill'] == '1']
