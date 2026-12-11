@@ -59,6 +59,25 @@ def test_every_committed_pdf_matches_its_markdown():
     bad=no_dispatch(C.check)
     assert not bad,bad
 
+# A run with no browser cannot draw the dashboard snapshot. That must be reported, not passed off as current, and it
+# must not fail the run either: the record the run writes is what makes the difference, so both states are checked here.
+import json as _json
+status = ROOT / 'data' / 'exports' / 'snapshot_status.json'
+try:
+    status.parent.mkdir(parents=True, exist_ok=True)
+    status.write_text(_json.dumps({'rebuilt': False, 'reason': 'no headless Chrome on this runner'}), encoding='utf-8')
+    with_status = C.check()
+    assert not [b for b in with_status if 'Skills-Gap-Dashboard' in b[0]], (
+        f'a snapshot the run recorded as not rebuilt was still reported as a failure: {with_status}')
+    status.unlink()
+    without = C.check()
+    assert [b for b in without if 'Skills-Gap-Dashboard' in b[0]], (
+        'a stale snapshot with no record of why was not reported: nothing would tell a reader it is old')
+finally:
+    if status.exists():
+        status.unlink()
+
+
 
 
 AGG='Skills-Gap-Project-Docs.pdf'

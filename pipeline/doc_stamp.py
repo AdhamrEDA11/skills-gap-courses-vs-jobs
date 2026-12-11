@@ -81,6 +81,17 @@ def stamp_site(root, stamp):
     documents step's last act, before the commit: a step that failed leaves the page saying the documents were not
     rebuilt in this run, which is true, and a step that succeeded names the run they came from."""
     text = f'Documents rebuilt from run {stamp["run_date"]} {stamp["run_ts"]}.'
+    # a document the run could not draw says so beside the ones it did: the dashboard snapshot needs a browser, and a
+    # reader must not read a stale snapshot as this run's
+    status = Path(root) / 'data' / 'exports' / 'snapshot_status.json'
+    if status.exists():
+        try:
+            record = json.loads(status.read_text(encoding='utf-8'))
+        except ValueError:
+            record = {}
+        if record.get('rebuilt') is False:
+            text += (' The dashboard snapshot was not rebuilt in this run: '
+                     + (record.get('reason') or 'the run recorded it as not rebuilt') + '.')
     if not stamp.get('complete', True):
         text += ' The documents step did not complete, so the rebuilt set may be partial.'
     span = f'<span id="docstamp">{text}</span>'

@@ -180,6 +180,16 @@ jobs:
           # only ever report "missing" while the real fault was the order. Marked incomplete here, so a step that
           # dies after this line still names its run and says the rebuild stopped partway, rather than leaving the
           # page silent or falsely confident.
+          # The dashboard snapshot is a document the run draws, not one a person drew: a hand-built PDF that a run then
+          # vouches for is exactly what the currency check cannot tell from a current one. Chrome is not on every
+          # runner, so when it is missing the snapshot is recorded as not rebuilt this run rather than left silently
+          # stale, and the check says so instead of calling it current.
+          if python pipeline/build_snapshot.py --have-browser; then
+            python pipeline/build_snapshot.py
+            python pipeline/build_snapshot.py --check
+          else
+            python pipeline/build_snapshot.py --not-rebuilt
+          fi
           python pipeline/doc_stamp.py --write --partial
           # The other half of doc_numbers: not "is this figure right" but "is this figure the run's at all". Every figure
           # in the hand-written documents must be one run_manifest computes or one the site published this run, so a
@@ -423,10 +433,10 @@ jobs:
           # written by the mirror step just above, so it is staged here: the earlier data commit runs before the sync and
           # would carry the previous day's copy, leaving the committed state file dated a day behind the Sheet
           git add reference/sheet_state.json
-          # The stamp is committed even when the documents step failed: it is what tells the next run, and the
-          # page, which run a partial rebuild belongs to. Everything else in docs/ stays gated on a step that
-          # finished, so a half-built document set cannot ship beside a current page.
-          if [ -f docs/run_stamp.json ]; then git add docs/run_stamp.json; fi
+          # The stamp and the documents it describes are one thing, staged by one test or not at all. Run 116 committed
+          # docs/run_stamp.json on its own line while docs/ was gated out by a failing documents test, so the stamp
+          # asserted a run for a set that was an earlier run's, and the documents job said so. A stamp without its set
+          # is worse than no stamp: the commit keeps the previous run's stamp and documents, which are a matched pair.
           if [ "${{ steps.docs.outcome }}" = "success" ] && [ "${{ steps.docs_tests.outcome }}" = "success" ]; then git add docs; fi
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "Daily site $(date -u +%F)"

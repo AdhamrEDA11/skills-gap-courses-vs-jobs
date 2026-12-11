@@ -19,7 +19,7 @@ A PDF that fails here was built from an older version of its markdown (or from n
 document that no longer matches its source. Rebuild it: python pipeline/build_docs.py --force (or build_master.py,
 build_powerbi.py for the aggregates and the Power BI guides).
 """
-import hashlib,re,sys
+import hashlib,json,re,sys
 from datetime import date
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -122,7 +122,21 @@ def check(today=None):
     snap=DASH/SNAPSHOT
     if snap.exists():
         why=snapshot_problem(snap)
-        if why:bad.append((snap.name,why))
+        if why:
+            # A run with no browser cannot draw the snapshot. That is not a stale document nobody noticed, it is a
+            # document the run says it did not rebuild, so it is reported and not counted as a failure.
+            status=Path(ROOT)/'data'/'exports'/'snapshot_status.json'
+            not_rebuilt=None
+            if status.exists():
+                try:
+                    rec=json.loads(status.read_text(encoding='utf-8'))
+                    if rec.get('rebuilt') is False:not_rebuilt=rec.get('reason') or 'the run recorded it as not rebuilt'
+                except ValueError:
+                    not_rebuilt=None
+            if not_rebuilt:
+                print(f'NOT REBUILT {snap.name} - {not_rebuilt}')
+            else:
+                bad.append((snap.name,why))
         known.add(snap.name)
     # The other Power BI reports are not here on purpose: their snapshots belong in the repository of the project
     # they describe (services-branch-revenue-dashboard, sales-analytics-powerbi-dashboard,

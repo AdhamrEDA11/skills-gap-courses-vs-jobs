@@ -189,8 +189,35 @@ def build(out=OUT, root=ROOT):
     return out
 
 
+STATUS = ROOT / 'data' / 'exports' / 'snapshot_status.json'
+
+
+def have_browser():
+    return any(subprocess.run(['which', name], capture_output=True).returncode == 0 for name in CHROME)
+
+
+def not_rebuilt(reason=None):
+    """Record that this run could not draw the snapshot, so no check can call the committed PDF current.
+
+    Chrome is not on every runner. The alternative to this file is a stale PDF that the currency check passes because
+    nobody looked, which is the fault this whole builder exists to prevent."""
+    reason = reason or ('no headless Chrome on this runner (' + ', '.join(CHROME) + '), so the snapshot was not drawn '
+                        'this run')
+    STATUS.parent.mkdir(parents=True, exist_ok=True)
+    day, ts = run_date()
+    STATUS.write_text(json.dumps({'rebuilt': False, 'reason': reason, 'run_date': day, 'run_ts': ts},
+                                 indent=1, sort_keys=True) + '\n', encoding='utf-8')
+    print(f'::warning::dashboard snapshot NOT REBUILT this run: {reason}. The currency check will say so rather than '
+          'call the committed PDF current.')
+    return 0
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if '--have-browser' in argv:
+        return 0 if have_browser() else 1
+    if '--not-rebuilt' in argv:
+        return not_rebuilt()
     if '--check' in argv:
         if not OUT.exists():
             print(f'::error::{OUT.relative_to(ROOT)} is missing')
@@ -201,8 +228,12 @@ def main(argv=None):
             print(f'::error::the snapshot has {doc.page_count} sheet(s), the site has {len(PAGES)} page(s)')
             return 1
         print(f'ok snapshot: {doc.page_count} sheet(s), one per site page')
+        if STATUS.exists():
+            STATUS.unlink()   # this run drew it, so the not-rebuilt record of an earlier run no longer applies
         return 0
     build()
+    if STATUS.exists():
+        STATUS.unlink()
     return 0
 
 
