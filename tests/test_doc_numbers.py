@@ -60,8 +60,8 @@ STALE = {
         'run, and for most families only the last steps.',
         '- 1 of 2 quality gates pass and no blocking gate fails; the three advisory failures are named',
         '| 1 of 2 gates pass and no blocking gate failed | the three that fail are advisory and named, not hidden |',
-        'The model has 1 data tables and 2 relationships, plus the calculated `Date` table and `Measures`, to make 4 '
-        'tables in all.',
+        'The model has 1 data tables and 2 relationships, plus the calculated `Date` table and its 3: 4 tables and 5 '
+        'relationships in all.',
         '- The ranking is partly a board effect: hardware and research is 9.9% of the sample and 3.1% of one board, a '
         'seven point swing.',
         '| What you do with it | Never quote a family share without its board | hardware is 9.9% of the sample and 3.1% '
@@ -213,6 +213,19 @@ assert 'quality gates' in (with_gates(root3, f"{_g['gates_passed'] + 1}/{_g['gat
     'a count pair that disagrees with the run must stop it'
 assert 'quality gates' in (with_gates(root3, f'{pair} (audited)') or ''), \
     'an unrecognised suffix must not be read as a tally of the run'
+
+# every rule must find its figure in the documents the repository actually carries: on 11 December 2026 the
+# model-counts sentence in docs/Power-BI-Dashboard.md was rewritten and the rule kept looking for the old wording, so
+# --write refused with "0 lines match the model counts pattern" and the documents step failed without a run stamp. The
+# tests above all ran on documents they wrote themselves, so none of them read the real ones.
+missing = []
+for entry in DN.SPEC:
+    text = (ROOT / entry['doc']).read_text(encoding='utf-8')
+    hits = list(re.compile(entry['pattern']).finditer(text))
+    if len(hits) != 1:
+        missing.append(f"{entry['doc']}: {len(hits)} match(es) for the {entry['name']} rule")
+assert not missing, ('a rule cannot find its figure in the document it belongs to, so the figure is unchecked: '
+                     + '; '.join(missing))
 
 print(f'ok: {EXPECTED} stale figures are reported, --write makes them current, a missing sentence fails, '
       'a manifest whose two sources disagree stops the run, and the gate tally accepts the approved caveat and nothing else')
