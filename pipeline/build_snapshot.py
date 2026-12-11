@@ -100,12 +100,17 @@ def footer(pinned, number, total):
 
 def contents(total):
     """The sheets in this snapshot, numbered, generated from PAGES so the list and the sheets cannot disagree."""
+    # two numbers, labelled, because they are not the same number: sheet 2 carries the site's page 1. The site's titles
+    # keep their own numbering verbatim, so a reader comparing the PDF with the site finds the same page by the same name
+    head = ('<tr><th style="text-align:left;padding:2px 10px 2px 0;font-size:11px;color:#556;font-weight:600;background:transparent;border:0">Sheet</th>'
+            '<th style="text-align:left;padding:2px 0;font-size:11px;color:#556;font-weight:600;background:transparent;border:0">Page on the site</th></tr>')
     rows = ''.join(f'<tr><td style="padding:2px 10px 2px 0;color:#556">{i}</td><td>{t}</td></tr>'
                    for i, (_p, t, _n) in enumerate(PAGES, start=1))
     return f"""
 <div style="margin:14px 24px 0;padding:12px 16px;background:#eef3f9;border-left:4px solid #1f5f99;font-family:Segoe UI,Arial,sans-serif;font-size:12.5px;color:#1b2a3a">
   <b>This snapshot is {total} sheets:</b> this introduction and the {total - 1} dashboard pages, in the site's own order.
-  <table style="border-collapse:collapse;margin-top:6px;font-size:12px">{rows}</table>
+  The sheet number is not the site's page number: the introduction is sheet 1, so sheet 2 is the site's page 1.
+  <table style="border-collapse:collapse;margin-top:6px;font-size:12px">{head}{rows}</table>
 </div>"""
 
 
