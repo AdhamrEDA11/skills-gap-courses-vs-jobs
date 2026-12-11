@@ -69,9 +69,16 @@ def aggregate_records(path=None):
     try: return json.loads(Path(path or AGGREGATE_RECORD).read_text(encoding='utf-8'))
     except (OSError,ValueError): return {}
 def record_aggregate(name,keyword,authored=None,today=None,path=None):
-    """Write one aggregate's entry: the day it was last built, the keyword the PDF carries over every document, and the
-    keyword over the hand-written ones, which is the one the rebuild decision compares."""
-    rec=aggregate_records(path); rec[name]={'built_on':str(today or utc_today()),'keyword':keyword}
+    """Write one aggregate's entry: which run and commit built it, from what data, when, and the keywords it carries.
+
+    A date alone is not a build. On 11 December 2026 this record held built_on "2026-12-11" for a PDF rebuilt from the
+    previous day's data, so a reader checking whether the file was current had nothing to check it against. The date
+    stays, second and clearly labelled, because it is the one field a person can compare with a calendar."""
+    import doc_stamp
+    prov=doc_stamp.provenance()
+    rec=aggregate_records(path)
+    rec[name]={'run_id':prov['run_id'],'commit':prov['commit'],'data_cutoff':prov['data_cutoff'],
+               'built_at':prov['built_at'],'build_date':str(today or utc_today()),'keyword':keyword}
     if authored is not None: rec[name]['authored']=authored
     p=Path(path or AGGREGATE_RECORD); p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(json.dumps(rec,indent=1,sort_keys=True)+'\n',encoding='utf-8')
@@ -137,15 +144,19 @@ def keep_short_tables(html):
 def to_html(body):
     md=markdown.Markdown(extensions=['tables','fenced_code','sane_lists','attr_list','toc'],extension_configs={'toc':{'permalink':False}})
     return keep_short_tables(md.convert(body)),[(t['id'],t['name']) for t in md.toc_tokens]
-def section(i,doc,path_key,number_label,label=None,color=None):
+def section(i,doc,path_key,number_label,label=None,color=None,stamp=None):
     if label is None: label,color=GROUPS[doc['group']]
     h,_toc=to_html(doc['body']); sid=f's{i}'
     h=re.sub(r'id="([^"]+)"',lambda m:f'id="{sid}-{m.group(1)}"',h)   # unique heading ids across the bundle
     kick=f'{label} &middot; {number_label}' if number_label else label
+    # The provenance line: which run built this page and from what data. A document that states figures has to say
+    # where they came from, or a reader has only the file's date to go on, and a date is not a build.
+    line=(f'<p class="stamp" style="margin:.35em 0 0;font-size:.78em;color:#5a6b7d">{html.escape(stamp)}</p>'
+          if stamp else '')
     head=(f'<div class="dochead"><div class="rule"></div>'
           f'<div class="kicker">{kick}</div>'
           f'<h1>{html.escape(doc["title"])}</h1>'
-          f'<p class="purpose">{html.escape(doc["purpose"])}</p></div>')
+          f'<p class="purpose">{html.escape(doc["purpose"])}</p>{line}</div>')
     page_css=''   # the first page of a document carries no running header (see string(...,first-except) in docs.css)
     return f'<section class="docsec" id="{sid}" style="page:{sid};--accent:{color}">{head}{h}</section>',page_css
 def page_html(parts,css_extra,keywords,body_prefix=''):

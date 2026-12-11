@@ -822,11 +822,15 @@ def build_doc(src_name, out_name, label, color, keyword, force=False, css_extra=
     doc = dict(group='master', title=title, purpose=purpose, body=body, heads=heads)
     h = hashlib.sha256((body + title + purpose).encode()).hexdigest()[:12]
     style = hashlib.sha256(B.CSS.read_bytes() + Path(__file__).read_bytes()).hexdigest()[:12]
-    kw = f'{keyword}:{h} style:{style}'
+    import doc_stamp
+    prov = doc_stamp.provenance()
+    stamp = (f'Run {prov["run_id"]} · commit {prov["commit"][:7]} · data through {prov["data_cutoff"]} · '
+             f'built {prov["built_at"]}')
+    kw = f'{keyword}:{h} style:{style} stamp:{prov["run_id"]}:{prov["commit"][:7]}:{prov["data_cutoff"]}'
     if not force and out.exists() and B.has_keyword(out,kw):
         print(out.name, 'up to date')
         return
-    sec, _pc = B.section(1, doc, src_name, '', label=label, color=color)
+    sec, _pc = B.section(1, doc, src_name, '', label=label, color=color, stamp=stamp)
     page = B.page_html([sec], [css_extra], kw)
     PDF_DIR.mkdir(parents=True, exist_ok=True)
     HTML(string=page, base_url=str(DOCS_DIR)).write_pdf(out)

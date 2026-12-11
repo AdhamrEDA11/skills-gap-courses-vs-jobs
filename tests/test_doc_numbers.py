@@ -38,6 +38,7 @@ STALE = {
         '4.0% (4).',
         '2. Soft skills are 1.0% of all skill mentions, which is why the page hides them by default.',
         '2. AWS appears in 1 postings (1.0%) and 2 courses: a gap index of 1.0, against 2.0 for SQL, which has 3 courses.',
+        '3. 11.3% of the feed (2,185 postings) fits no family, so the unclassified group is shown, not hidden.',
     ],
     'docs/Model-Slicers.md': [
         'Per family it equals `mart_family_summary[jobs_all_sources]` in all 1 family rows (2 named plus the '
@@ -59,8 +60,12 @@ STALE = {
         'run, and for most families only the last steps.',
         '- 1 of 2 quality gates pass and no blocking gate fails; the three advisory failures are named',
         '| 1 of 2 gates pass and no blocking gate failed | the three that fail are advisory and named, not hidden |',
-        'The model has 1 data tables and 2 relationships, plus the calculated `Date` table and its 3: 4 tables and 5 '
-        'relationships in all.',
+        'The model has 1 data tables and 2 relationships, plus the calculated `Date` table and `Measures`, to make 4 '
+        'tables in all.',
+        '- The ranking is partly a board effect: hardware and research is 9.9% of the sample and 3.1% of one board, a '
+        'seven point swing.',
+        '| What you do with it | Never quote a family share without its board | hardware is 9.9% of the sample and 3.1% '
+        'of one board |',
         'which is the tension the rest of the report lives in: 1 postings against 2 courses.',
         '| What this page says | 1 postings meet 2 courses |',
         'a share of 1 is a different claim from a share of 2',

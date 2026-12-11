@@ -26,7 +26,9 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +46,27 @@ def current(root=ROOT):
     stamp = max(r['run_ts'] for r in rows if r['run_date'] == run)
     return dict(run_date=run, run_ts=stamp, run_id=os.environ.get('GITHUB_RUN_ID', ''),
                 sha=os.environ.get('GITHUB_SHA', ''))
+
+
+def provenance(root=ROOT):
+    """Who built the documents and from what data, in the terms a reader can check.
+
+    A date on its own is not a build. On 11 December 2026 `built_on` held "2026-12-11" for a document rebuilt from the
+    previous day's data, so the record read as current when it was not. These four fields answer the question the date
+    was standing in for: which run, which commit, which data, and when.
+    """
+    run = current(root)
+    commit = run.get('sha') or ''
+    if not commit:
+        try:
+            commit = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True,
+                                    timeout=10).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            commit = ''
+    return {'run_id': run.get('run_id') or 'local',
+            'commit': commit,
+            'data_cutoff': run['run_date'],
+            'built_at': datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')}
 
 
 def read(root=ROOT):
@@ -92,9 +115,11 @@ def digest(root=ROOT):
 
 
 def write(root=ROOT, complete=True):
-    stamp = current(root)
-    stamp['complete'] = bool(complete)
-    stamp['documents'] = digest(root)
+    run = current(root)
+    prov = provenance(root)
+    stamp = {'run_id': prov['run_id'], 'commit': prov['commit'], 'data_cutoff': prov['data_cutoff'],
+             'built_at': prov['built_at'], 'run_date': run['run_date'], 'run_ts': run['run_ts'],
+             'complete': bool(complete), 'documents': digest(root)}
     (Path(root) / STAMP).write_text(json.dumps(stamp, indent=2) + '\n', encoding='utf-8')
     pages = stamp_site(root, stamp)
     if pages:
