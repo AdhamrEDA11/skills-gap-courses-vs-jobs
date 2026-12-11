@@ -159,6 +159,11 @@ jobs:
           # printing every figure it changes, before build_powerbi draws the PDFs from them.
           build python pipeline/run_manifest.py --write
           build python pipeline/doc_numbers.py --write
+          # ORDER MATTERS, and only here: build_load_docs writes last on every line it shares with doc_numbers
+          # (the guides' row counts, and the figures in Power-BI-Dashboard.md it regenerates). Run it before
+          # doc_numbers --write and doc_numbers rewrites those lines to the manifest's numbers, build_load_docs puts
+          # its own back, and doc_figures then reports about forty unowned figures in a run whose builders are all
+          # correct. One owner per line is what makes that visible; this order is what keeps it quiet.
           build python pipeline/build_load_docs.py
           build python pipeline/build_powerbi.py
           # The stamp is written here, as soon as the documents and the PDFs have been rebuilt from this run's
