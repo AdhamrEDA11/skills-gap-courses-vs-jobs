@@ -78,3 +78,35 @@ def evidences(skill, title, body, alias_map=None, ordinary_map=None):
         elif _search(pattern, title):
             return True
     return False
+
+def title_supports(skill, title, alias_map=None, ordinary_map=None):
+    """Does the course's TITLE carry the skill on its own? The same rules as evidences(), title only.
+
+    The exported evidence map carries pairs whose evidence sits in a description the export does not ship
+    (export_types.drop_course_description), so the replay cannot re-derive those. It can still check the title, and this
+    is that check: the skill's own name, or any alias this repository has not ruled out, in the title."""
+    alias_map = aliases() if alias_map is None else alias_map
+    ordinary_map = ordinary() if ordinary_map is None else ordinary_map
+    title = title or ''
+    banned = ordinary_map.get(skill, set())
+    if re.search(r'\b' + re.escape(skill) + r'\b', title, re.I):
+        return True
+    for pattern in alias_map.get(skill, ()):
+        if pattern.strip().lower() in banned:
+            continue
+        if _search(pattern, title):
+            return True
+    return False
+
+
+def contradicted_by_title(skill, title, alias_map=None, ordinary_map=None):
+    """The words in the title that are the only link to the skill, when every one of them is ruled out.
+
+    Empty when the title supports the skill or says nothing about it either way: a silent title is not a contradiction,
+    because the evidence may be in the description the export does not carry."""
+    alias_map = aliases() if alias_map is None else alias_map
+    ordinary_map = ordinary() if ordinary_map is None else ordinary_map
+    if title_supports(skill, title, alias_map, ordinary_map):
+        return []
+    banned = ordinary_map.get(skill, set())
+    return sorted(w for w in banned if _search(r'\b' + re.escape(w) + r'\b', title or ''))

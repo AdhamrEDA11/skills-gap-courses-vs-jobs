@@ -91,11 +91,22 @@ def snapshot(run):
             for _r in rows(_p):
                 _text.setdefault(_r['course_key'], (_r.get('title') or '',
                                                     ' '.join(x for x in (_r.get('description'), _r.get('topics')) if x)))
+    # The evidenced map this run's builder actually used, when it wrote one. It has to come from the run: stg_course's
+    # export drops description (pipeline/export_types.py drop_course_description), so a pair whose evidence is a
+    # multi-word alias in the description cannot be re-derived from the export, and re-deriving from what is left
+    # rejected 131 pairs across 14 families on 11 December 2026 and stopped the run at the row-loss gate. The title-level
+    # rule is still checked from outside, in evidence_faults().
+    _rec = EXP / 'path_evidence.csv'
+    recorded = {(r['course_key'], r['skill_id']) for r in rows(_rec)} if _rec.exists() else None
     skills = defaultdict(set)
     for r in rows(HIST / 'fact_course_skill.csv'):
         if r['run_date'] == run and r['skill_id'] not in soft:
             _t, _b = _text.get(r['course_key'], ('', ''))
-            if _PE.evidences(dim[r['skill_id']]['skill'], _t, f'{_t}. {_b}', _AL, _ORD):
+            if recorded is not None:
+                # the run's own map decides; this loop only narrows it to this run's rows and to non-soft skills
+                if (r['course_key'], r['skill_id']) in recorded:
+                    skills[r['course_key']].add(r['skill_id'])
+            elif _PE.evidences(dim[r['skill_id']]['skill'], _t, f'{_t}. {_b}', _AL, _ORD):
                 skills[r['course_key']].add(r['skill_id'])
     hours = {r['course_key']: (float(r['duration_hours']) or NO_HOURS) if r['duration_hours'] else NO_HOURS
              for r in rows(PUB / 'stg_course.csv')}
@@ -103,6 +114,42 @@ def snapshot(run):
     for key in skills:
         provider.setdefault(key, key.split(':')[0])
     return fams, want, dict(skills), hours, provider
+
+
+def evidence_faults(exp=None, pub=None):
+    """Faults in the exported evidence map that the course titles alone can still disprove.
+
+    The map comes from the run because the export cannot carry description, so its description-level evidence is
+    trusted. The title-level rule is not: for every pair the map claims, the title either carries the skill by the same
+    rules evidences() applies, or says nothing about it (not a contradiction - the evidence may be in the description),
+    or carries only words this repository has ruled out for that skill. That last case is the map claiming evidence the
+    title contradicts, and it is what stops a builder that over-reaches into a course title."""
+    exp = Path(exp or EXP)
+    pub = Path(pub or PUB)
+    path = exp / 'path_evidence.csv'
+    if not path.exists():
+        return []
+    import path_evidence as PE
+    am, om = PE.aliases(), PE.ordinary()
+    dim = {r['skill_id']: r['skill'] for r in rows(pub / 'dim_skill.csv') if r.get('skill')}
+    title = {}
+    for folder in (exp, pub):
+        f = folder / 'stg_course.csv'
+        if f.exists():
+            for r in rows(f):
+                title.setdefault(r['course_key'], r.get('title') or '')
+    faults = []
+    for r in rows(path):
+        key, sid = r['course_key'], r['skill_id']
+        skill = dim.get(sid)
+        if skill is None:
+            faults.append(f'{key}: the exported evidence map names skill {sid}, which the published dim_skill does not hold')
+            continue
+        banned = PE.contradicted_by_title(skill, title.get(key, ''), am, om)
+        if banned:
+            faults.append(f'{key}: the exported evidence map credits {skill!r} to a course whose title carries only '
+                          f'{banned!r}, a word this repository ruled out for that skill')
+    return faults
 
 
 def builder(want, skills, hours, pool, min_new):

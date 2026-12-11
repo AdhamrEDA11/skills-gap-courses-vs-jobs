@@ -162,7 +162,7 @@ def structure(root=ROOT, run=None):
     out.append(('no duplicate family-step rows', not dupes, f'{len(dupes)} duplicate (role_family, step) pairs'))
 
     # What the rules produce for these inputs, per family (None when the inputs cannot be replayed).
-    exp, why_not = _expected(root, run, hist, pub)
+    exp, why_not, ev_faults = _expected(root, run, hist, pub)
 
     fams = set()
     summary = hist / 'mart_family_summary.csv'
@@ -205,7 +205,9 @@ def structure(root=ROOT, run=None):
     if exp is None:
         out.append((name, False, f'could not replay the rules from the committed inputs: {why_not}'))
     else:
-        bad = []
+        # faults in the exported evidence map come first: they say the inputs the table was built from do not survive
+        # the title check, which no per-row comparison below can see
+        bad = list(ev_faults)
         # the table carries skill NAMES (the page shows them) while the replay keys on skill_id: the two can only be
         # compared while a family's target names are unique, so that is checked here rather than assumed
         dupes = {fam: sorted(n for n, c in collections.Counter(e['names'].get(s, s) for s in e['want']).items() if c > 1)
@@ -251,7 +253,8 @@ def _expected(root, run, hist, pub):
     or (None, reason). The rules are the builder's own (pipeline/path_replay.py), pointed at the tree under check."""
     try:
         import path_replay as PR
-        PR.HIST, PR.PUB = hist, pub
+        PR.HIST, PR.PUB, PR.EXP = hist, pub, root / 'data' / 'exports'
+        faults = PR.evidence_faults(exp=PR.EXP, pub=pub)
         fam_list, want, skills, hours, provider = PR.snapshot(run)
         pool = {k for k in skills if PR.PUBLISH.PROVIDER_PUBLISH.get(provider.get(k, ''), False)}
         names = {r['skill_id']: r['skill'] for r in PR.rows(pub / 'dim_skill.csv') if r.get('skill')}
@@ -260,9 +263,9 @@ def _expected(root, run, hist, pub):
             r = PR.build(fam, want[fam], skills, hours, pool, 1, 'greedy+prune')
             got=set().union(*(skills[k] & want[fam] for k in r['path']))
             out[fam] = dict(covered=r['covered'], got=got, steps=r['steps'], want=want[fam], skills=skills, pool=pool, names=names)
-        return out, None
+        return out, None, faults
     except (OSError, KeyError, ValueError) as e:
-        return None, repr(e)
+        return None, repr(e), []
 
 
 def main(argv=None):
