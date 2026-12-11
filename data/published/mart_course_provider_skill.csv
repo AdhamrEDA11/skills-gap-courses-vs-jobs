@@ -2,7 +2,6 @@ source,provider,skill_id,courses
 freecodecamp,freeCodeCamp,1,4
 freecodecamp,freeCodeCamp,107,2
 freecodecamp,freeCodeCamp,110,4
-freecodecamp,freeCodeCamp,119,2
 freecodecamp,freeCodeCamp,126,1
 freecodecamp,freeCodeCamp,13,1
 freecodecamp,freeCodeCamp,15,1
@@ -30,12 +29,12 @@ mit_ocw,MIT OpenCourseWare,107,1
 mit_ocw,MIT OpenCourseWare,108,1
 mit_ocw,MIT OpenCourseWare,109,10
 mit_ocw,MIT OpenCourseWare,110,2
-mit_ocw,MIT OpenCourseWare,113,3
+mit_ocw,MIT OpenCourseWare,113,1
 mit_ocw,MIT OpenCourseWare,114,4
 mit_ocw,MIT OpenCourseWare,115,1
 mit_ocw,MIT OpenCourseWare,116,1
 mit_ocw,MIT OpenCourseWare,117,1
-mit_ocw,MIT OpenCourseWare,119,6
+mit_ocw,MIT OpenCourseWare,119,1
 mit_ocw,MIT OpenCourseWare,120,2
 mit_ocw,MIT OpenCourseWare,123,6
 mit_ocw,MIT OpenCourseWare,126,3
@@ -48,13 +47,12 @@ mit_ocw,MIT OpenCourseWare,132,9
 mit_ocw,MIT OpenCourseWare,14,134
 mit_ocw,MIT OpenCourseWare,141,46
 mit_ocw,MIT OpenCourseWare,142,7
-mit_ocw,MIT OpenCourseWare,143,9
+mit_ocw,MIT OpenCourseWare,143,2
 mit_ocw,MIT OpenCourseWare,144,8
 mit_ocw,MIT OpenCourseWare,146,18
 mit_ocw,MIT OpenCourseWare,147,4
 mit_ocw,MIT OpenCourseWare,149,2
 mit_ocw,MIT OpenCourseWare,15,83
-mit_ocw,MIT OpenCourseWare,150,13
 mit_ocw,MIT OpenCourseWare,151,13
 mit_ocw,MIT OpenCourseWare,152,4
 mit_ocw,MIT OpenCourseWare,153,30
@@ -106,7 +104,7 @@ mit_ocw,MIT OpenCourseWare,69,1
 mit_ocw,MIT OpenCourseWare,7,2
 mit_ocw,MIT OpenCourseWare,70,7
 mit_ocw,MIT OpenCourseWare,79,10
-mit_ocw,MIT OpenCourseWare,8,4
+mit_ocw,MIT OpenCourseWare,8,2
 mit_ocw,MIT OpenCourseWare,80,1
 mit_ocw,MIT OpenCourseWare,82,2
 mit_ocw,MIT OpenCourseWare,87,1
@@ -286,7 +284,6 @@ ms_learn,Microsoft Learn (learning path),107,1
 ms_learn,Microsoft Learn (learning path),110,9
 ms_learn,Microsoft Learn (learning path),113,1
 ms_learn,Microsoft Learn (learning path),114,1
-ms_learn,Microsoft Learn (learning path),119,1
 ms_learn,Microsoft Learn (learning path),120,5
 ms_learn,Microsoft Learn (learning path),123,1
 ms_learn,Microsoft Learn (learning path),127,2
@@ -301,7 +298,6 @@ ms_learn,Microsoft Learn (learning path),14,1
 ms_learn,Microsoft Learn (learning path),140,82
 ms_learn,Microsoft Learn (learning path),141,46
 ms_learn,Microsoft Learn (learning path),142,1
-ms_learn,Microsoft Learn (learning path),143,7
 ms_learn,Microsoft Learn (learning path),144,3
 ms_learn,Microsoft Learn (learning path),145,9
 ms_learn,Microsoft Learn (learning path),146,2
@@ -391,10 +387,10 @@ ms_learn,Microsoft Learn (module),136,39
 ms_learn,Microsoft Learn (module),138,26
 ms_learn,Microsoft Learn (module),139,30
 ms_learn,Microsoft Learn (module),14,5
-ms_learn,Microsoft Learn (module),140,247
+ms_learn,Microsoft Learn (module),140,248
 ms_learn,Microsoft Learn (module),141,155
 ms_learn,Microsoft Learn (module),142,1
-ms_learn,Microsoft Learn (module),143,34
+ms_learn,Microsoft Learn (module),143,4
 ms_learn,Microsoft Learn (module),144,10
 ms_learn,Microsoft Learn (module),145,48
 ms_learn,Microsoft Learn (module),146,11
@@ -439,7 +435,7 @@ ms_learn,Microsoft Learn (module),35,189
 ms_learn,Microsoft Learn (module),36,21
 ms_learn,Microsoft Learn (module),37,18
 ms_learn,Microsoft Learn (module),38,1
-ms_learn,Microsoft Learn (module),39,1249
+ms_learn,Microsoft Learn (module),39,1250
 ms_learn,Microsoft Learn (module),4,15
 ms_learn,Microsoft Learn (module),40,1
 ms_learn,Microsoft Learn (module),41,64
@@ -469,7 +465,7 @@ ms_learn,Microsoft Learn (module),71,1
 ms_learn,Microsoft Learn (module),72,6
 ms_learn,Microsoft Learn (module),73,3
 ms_learn,Microsoft Learn (module),74,2
-ms_learn,Microsoft Learn (module),8,20
+ms_learn,Microsoft Learn (module),8,19
 ms_learn,Microsoft Learn (module),80,98
 ms_learn,Microsoft Learn (module),83,4
 ms_learn,Microsoft Learn (module),84,2
