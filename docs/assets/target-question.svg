@@ -16,7 +16,7 @@
 <text x="46" y="169" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.6" fill="#17263c" font-weight="normal" text-anchor="start">demand share = postings with the skill / current postings</text>
 <text x="46" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.6" fill="#17263c" font-weight="normal" text-anchor="start">hiring volume read only from unfiltered feeds</text>
 <rect x="470" y="110" width="400" height="96" rx="5" fill="#e9f7f4" stroke="#12a38f" stroke-width="1.4"/>
-<text x="486" y="132" font-family="DejaVu Sans, Arial, sans-serif" font-size="13.6" fill="#12a38f" font-weight="bold" text-anchor="start">Supply · 4 course catalogs</text>
+<text x="486" y="132" font-family="DejaVu Sans, Arial, sans-serif" font-size="13.6" fill="#12a38f" font-weight="bold" text-anchor="start">Supply · course catalogs</text>
 <text x="486" y="152" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.6" fill="#17263c" font-weight="normal" text-anchor="start">each course is scanned for the same skills</text>
 <text x="486" y="169" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.6" fill="#17263c" font-weight="normal" text-anchor="start">supply share = courses with the skill / courses</text>
 <text x="486" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.6" fill="#17263c" font-weight="normal" text-anchor="start">soft skills flagged, and can be hidden</text>
@@ -52,7 +52,7 @@
 <line x1="522" y1="392" x2="522" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
 <rect x="452" y="404" width="140" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
 <text x="522" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 6</text>
-<text x="522" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">learning paths</text>
+<text x="522" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">coverage paths</text>
 <line x1="668" y1="392" x2="668" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
 <rect x="598" y="404" width="140" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
 <text x="668" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 7</text>

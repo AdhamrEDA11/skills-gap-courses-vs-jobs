@@ -20,9 +20,9 @@
 
 One list of measures, written once and used four times: this document, the paste-ready `dashboard/measures.dax`, the single-query `dashboard/Measures.dax` that defines every measure on the table `Measures` and returns one row per measure with its value, and the query in section 4. The list lives in `pipeline/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
 
-The main query holds the 168 measures that need only the 28 published tables; 22 more read job-level tables that are not in the published set and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
+The main query holds the 169 measures that need only the 32 published tables; 22 more read job-level tables that are not in the published set and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
 
-There are 168 measures in the main query, in 10 display folders that follow the seven pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
+There are 169 measures in the main query, in 10 display folders that follow the eight pages, plus one for the model and one for time. Every one of them is defined on a single home table, `Measures`, and every one carries a format string, so a card never has to guess.
 
 No measure contains a literal figure except `[Gap Floor]`, the one stated parameter. Every other number comes from a column, from a threshold that the page states, or from another measure. That is what keeps the report honest when the pipeline reruns: nothing in the model is a number someone typed once.
 
@@ -35,37 +35,44 @@ The library reads these tables. Load them first, with the query name in the midd
 | Table | What it holds | Published |
 |---|---|---|
 | `Date` | the calendar, built in DAX below | built in the model (local run only) |
+| `dim_catalog` | the course sources only, for stg_course | yes, in `data/published/` |
+| `dim_country` | one row per country, with continent and region group | yes, in `data/published/` |
+| `dim_country_region` | the region groups of countries | yes, in `data/published/` |
+| `dim_employment_type` | employment type list | yes, in `data/published/` |
+| `dim_role_family` | the role family list | yes, in `data/published/` |
 | `dim_skill` | the skill dictionary | yes, in `data/published/` |
 | `dim_source` | the job and course source register | yes, in `data/published/` |
-| `dim_catalog` | the course sources only, for stg_course | yes, in `data/published/` |
-| `stg_course` | catalogue items | yes, in `data/published/` |
-| `stg_job` | postings, not published | no, run the pipeline locally |
-| `fact_job_skill` | posting to skill, not published | no, run the pipeline locally |
-| `fact_course_skill` | course to skill | yes, in `data/published/` |
-| `mart_skill_gap` | demand and supply per skill | yes, in `data/published/` |
-| `mart_family_summary` | postings per family | yes, in `data/published/` |
-| `mart_family_skill_gap` | family by skill pairs | yes, in `data/published/` |
-| `fact_family_path` | coverage paths | yes, in `data/published/` |
-| `gate_results` | quality gates | yes, in `data/published/` |
-| `pipeline_run` | one row per source per run | yes, in `data/published/` |
-| `skill_daily` | one row per skill per run | yes, in `data/published/` |
-| `dim_country` | one row per country, with continent and region group | yes, in `data/published/` |
-| `mart_country_summary` | postings placed in one country | yes, in `data/published/` |
-| `mart_country_skill_gap` | demand and supply per country and skill | yes, in `data/published/` |
-| `mart_country_coverage` | how each posting's location was handled, per source | yes, in `data/published/` |
-| `mart_country_reach` | placed and listed postings per country | yes, in `data/published/` |
-| `mart_job_mix` | source kind by employment type and work mode | yes, in `data/published/` |
-| `mart_source_region` | postings by source and region group | yes, in `data/published/` |
-| `mart_source_family` | postings by source and role family | yes, in `data/published/` |
-| `dim_role_family` | the role family list | yes, in `data/published/` |
-| `dim_country_region` | the 3 region groups of countries | yes, in `data/published/` |
-| `dim_source_region` | the 5 region groups of postings | yes, in `data/published/` |
-| `dim_employment_type` | employment type list | yes, in `data/published/` |
+| `dim_source_region` | the region groups of postings | yes, in `data/published/` |
 | `dim_work_mode` | work mode list | yes, in `data/published/` |
+| `fact_course_skill` | course to skill | built in the model (local run only) |
+| `fact_family_path` | coverage paths | built in the model (local run only) |
+| `gate_results` | quality gates | built in the model (local run only) |
+| `mart_country_coverage` | how each posting's location was handled, per source | built in the model (local run only) |
+| `mart_country_reach` | placed and listed postings per country | built in the model (local run only) |
+| `mart_country_skill_gap` | demand and supply per country and skill | built in the model (local run only) |
+| `mart_country_summary` | postings placed in one country | built in the model (local run only) |
+| `mart_family_skill_gap` | family by skill pairs | built in the model (local run only) |
+| `mart_family_summary` | postings per family | built in the model (local run only) |
+| `mart_job_mix` | source kind by employment type and work mode | built in the model (local run only) |
+| `mart_skill_gap` | demand and supply per skill | built in the model (local run only) |
+| `mart_source_country` | a table the model loads | built in the model (local run only) |
+| `mart_source_family` | postings by source and role family | built in the model (local run only) |
+| `mart_source_family_skill` | a table the model loads | built in the model (local run only) |
+| `mart_source_region` | postings by source and region group | built in the model (local run only) |
+| `pipeline_run` | one row per source per run | built in the model (local run only) |
+| `skill_daily` | one row per skill per run | built in the model (local run only) |
+| `stg_course` | catalogue items | yes, in `data/published/` |
+| `dim_course` | a table the model loads | yes, in `data/published/` |
+| `mart_course_provider` | a table the model loads | yes, in `data/published/` |
+| `mart_course_level` | a table the model loads | yes, in `data/published/` |
+| `mart_course_hours` | a table the model loads | yes, in `data/published/` |
+| `mart_course_provider_skill` | a table the model loads | yes, in `data/published/` |
+| `Measures` | a table the model loads | built in the model (local run only) |
+| `published_manifest` | a table the model loads | built in the model (local run only) |
 
 ### 2.2 Relationships
 
-The model has 28 tables and 28 relationships, plus the calculated `Date` table and its 16 relationships, one per history table. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
+The model has 32 data tables and 33 relationships, plus the calculated `Date` table and its 16 relationships: 35 tables and 49 relationships in all. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
 
 | From (unique key) | To | Cardinality | Cross filter |
 |---|---|---|---|
@@ -172,11 +179,11 @@ Nine columns, and each one is used by a page:
 
 ### 3.1 One day at a time
 
-The model keeps every stored day, not one snapshot: 15 tables are read from `data/history`, one block of rows per run date with `run_date` as the first column, and each is related to `Date[Date]`. A date filter therefore reaches the rows of that day. With no date selected the tables would hold every stored day at once, so every measure that reads one of them is pinned to the day in context: 72 of the 168 measures in this query are written to `dashboard/measures.dax` as `VAR _asof = [Run Date] RETURN CALCULATE(<the expression below>, 'Date'[Date] = _asof)`. `[Run Date]` is the selected date, or the newest stored run when nothing is selected, so a page with no date filter shows the latest day and never the sum of every day. Three measures keep their plain form because they mean to span days: `[Runs Recorded]`, `[Runs Not Comparable]` and `[Skill Share Change]`. The text below is the authored expression, without the wrapper.
+The model keeps every stored day, not one snapshot: 15 tables are read from `data/history`, one block of rows per run date with `run_date` as the first column, and each is related to `Date[Date]`. A date filter therefore reaches the rows of that day. With no date selected the tables would hold every stored day at once, so every measure that reads one of them is pinned to the day in context: 73 of the 169 measures in this query are written to `dashboard/measures.dax` as `VAR _asof = [Run Date] RETURN CALCULATE(<the expression below>, 'Date'[Date] = _asof)`. `[Run Date]` is the selected date, or the newest stored run when nothing is selected, so a page with no date filter shows the latest day and never the sum of every day. Three measures keep their plain form because they mean to span days: `[Runs Recorded]`, `[Runs Not Comparable]` and `[Skill Share Change]`. The text below is the authored expression, without the wrapper.
 
 ### 3.2 One total
 
-`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, **24,261** on the 10 Dec 2026 run. Every other total either is this measure or is checked against it: `[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, local runs only) must equal it, and `pipeline/verify_model.py` fails the run when they do not. A card that shows a posting total must use `[Total Jobs]`; no visual sums a column of a skill table to get one.
+`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, **23,668** on the 10 Dec 2026 run. Every other total either is this measure or is checked against it: `[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, local runs only) must equal it, and `pipeline/verify_model.py` fails the run when they do not. A card that shows a posting total must use `[Total Jobs]`; no visual sums a column of a skill table to get one.
 
 ### 3.2 Columns that must never be summed
 
@@ -184,34 +191,34 @@ A posting names several skills, so it sits in several skill rows. The skill tabl
 
 | Column | Sum of its rows | The true total | Why it is wrong to add |
 |---|---|---|---|
-| `mart_skill_gap[jobs]` | 233,259 | 24,261 postings | one posting counts once for every skill it names (9.6 on average) |
-| `mart_family_skill_gap[jobs]` | 233,259 | 24,261 postings | same reason, inside each role family |
-| `mart_country_skill_gap[jobs]` | 199,050 | 20,865 placed postings | same reason, inside each country |
-| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,657 (market table) | 8,026 courses | one course teaches several skills; the table counts it once per skill (7,661 course and skill pairs) |
-| `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 4,391,241 | 24,261 | a constant repeated on every row (181 rows) |
+| `mart_skill_gap[jobs]` | 227,290 | 23,668 postings | one posting counts once for every skill it names (9.6 on average) |
+| `mart_family_skill_gap[jobs]` | 227,290 | 23,668 postings | same reason, inside each role family |
+| `mart_country_skill_gap[jobs]` | 197,019 | 20,914 placed postings | same reason, inside each country |
+| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,578 (market table) | 8,026 courses | one course teaches several skills; the table counts it once per skill (7,578 course and skill pairs) |
+| `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 4,283,908 | 23,668 | a constant repeated on every row (181 rows) |
 | `family_jobs`, `country_jobs` | repeated per skill | the family or country total | a constant repeated on every skill row of that family or country |
-| `mart_country_reach[listed_country_mentions]` | 18,092 | n/a | a posting that lists several countries is counted in each |
+| `mart_country_reach[listed_country_mentions]` | 18,979 | n/a | a posting that lists several countries is counted in each |
 | every `*_share`, `demand_share`, `supply_share`, `gap_index` | n/a | n/a | rates: neither the sum nor the average of rows is a rate of the whole |
 
-The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,026). `fact_course_skill` has 7,661 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,637, the courses that teach at least one tracked skill (`[Published Courses Teaching a Skill]`).
+The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,026). `fact_course_skill` has 7,578 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,596, the courses that teach at least one tracked skill (`[Published Courses Teaching a Skill]`).
 
 ### 3.3 Denominators are in the names
 
 | Column or measure | Denominator | Value |
 |---|---|---|
-| `mart_skill_gap[demand_share]`, `[Demand Share]` | all current postings | 24,261 |
-| `mart_country_summary[share_of_all_jobs]`, `[Country Share of All Jobs]` | all current postings | 24,261 |
-| `mart_country_summary[share_of_placed_jobs]`, `[Country Share of Placed Jobs]` | postings placed in one country | 20,865 |
-| `mart_family_summary[share_of_unfiltered_feed]`, `[Family Share of Feed]` | postings from unfiltered feeds | 19,946 |
-| `mart_family_summary[share_of_himalayas_feed]`, `[Family Share of Himalayas Feed]` | the Himalayas unfiltered feed | 1,256 |
+| `mart_skill_gap[demand_share]`, `[Demand Share]` | all current postings | 23,668 |
+| `mart_country_summary[share_of_all_jobs]`, `[Country Share of All Jobs]` | all current postings | 23,668 |
+| `mart_country_summary[share_of_placed_jobs]`, `[Country Share of Placed Jobs]` | postings placed in one country | 20,914 |
+| `mart_family_summary[share_of_unfiltered_feed]`, `[Family Share of Feed]` | postings from unfiltered feeds | 19,321 |
+| `mart_family_summary[share_of_himalayas_feed]`, `[Family Share of Himalayas Feed]` | the Himalayas unfiltered feed | 1,290 |
 | `mart_family_skill_gap[demand_share]`, `[Family Demand Share]` | the family's postings | `[Total Jobs]` in that family |
 | `mart_skill_gap[supply_share]`, `[Supply Share]` | all courses | 8,026 |
 
-`jobs_all_sources` is the only family column that sums to the total (24,261). `jobs_unfiltered_feed` (19,946) is a subset, kept apart because the keyword sources would otherwise decide which family looks biggest. `[Total Jobs]` is the one canonical total; the other denominators are named and never mixed in one visual.
+`jobs_all_sources` is the only family column that sums to the total (23,668). `jobs_unfiltered_feed` (19,321) is a subset, kept apart because the keyword sources would otherwise decide which family looks biggest. `[Total Jobs]` is the one canonical total; the other denominators are named and never mixed in one visual.
 
 ### 3.4 The gap index and its 0.005 floor
 
-`gap_index = demand_share / max(supply_share, 0.005)`. The floor, `[Gap Floor]`, is 0.5% of the catalogue (40 courses). It does two things: a skill with no course would divide by zero, and a skill with one or two courses would otherwise score an enormous index from a tiny supply. Below the floor, every skill is treated as if 40 courses taught it. On this run 140 of 181 skills sit under the floor (37 have no course at all), so their index is demand share times 200 and the ranking among them follows demand alone. The index is a ratio of shares, not a count of anything: it has no unit and cannot be added.
+`gap_index = demand_share / max(supply_share, 0.005)`. The floor, `[Gap Floor]`, is 0.5% of the catalogue (40 courses). It does two things: a skill with no course would divide by zero, and a skill with one or two courses would otherwise score an enormous index from a tiny supply. Below the floor, every skill is treated as if 40 courses taught it. On this run 142 of 181 skills sit under the floor (37 have no course at all), so their index is demand share times 200 and the ranking among them follows demand alone. The index is a ratio of shares, not a count of anything: it has no unit and cannot be added.
 
 Where the index is shown:
 
@@ -223,15 +230,15 @@ Where the index is shown:
 
 A family or country page never averages the skill-level index. The three tables use different demand shares, so an average would mix denominators; each measure reads one mart row and returns blank when more than one skill or group is in context.
 
-**The three indexes are not comparable with each other.** The market index divides market demand by market supply. A family or country index divides that family's or country's OWN demand share by the SAME market-wide supply share (courses are not family or country specific). So a family index of 3.0 and a market index of 3.0 do not mean the same thing; compare skills inside one view, never across views. The floor (0.5% of courses, 40 courses on this run) applies in all three. `[Gap Index Basis]` returns a text that says which one is in context.
+**The three indexes are not comparable with each other.** The market index divides market demand by market supply. A family or country index divides that family's or country's OWN demand share by the SAME market-wide supply share (courses are not family or country specific). So a family index of 3.0 and a market index of 3.0 do not mean the same thing; compare skills inside one view, never across views. The floor (0.5% of courses) applies in all three. `[Gap Index Basis]` returns a text that says which one is in context.
 
-**Country coverage.** `mart_country_skill_gap` holds only the 36 countries with 30 or more placed postings. Other countries (Egypt has 0) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the 30 and `[Country Skill Coverage]` says whether the selected country is inside it.
+**Country coverage.** `mart_country_skill_gap` holds only the 35 countries with 30 or more placed postings. Other countries (Egypt has 0) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the 30 and `[Country Skill Coverage]` says whether the selected country is inside it.
 
 **Course supply and the catalog slicer.** The `courses` and `supply_share` columns in the skill marts count all catalogs and ignore the `dim_catalog` slicer, because a mart is a fixed snapshot. The measures (`[Skill Course Count]`, `[Supply Share]`, `[Courses In Skill Scope]`) respond to it. On a page with a catalog slicer use the measures and never the mart columns. The mart `gap_index` column is also all-catalog, so with a catalog selected use the `[Gap Index]` measure.
 
 **Which course figures are market-wide and which are per-course.** `stg_course` carries the providers on the publish switch only, so a figure counted from its rows is a published-row figure, not a market total: `[Published Courses Teaching a Skill]` (scoped by `dim_course[metadata_published] = 1`), `[Published Courses Teaching Nothing]`, and any visual that lists course titles from it. `dim_course` carries a row for every course key so the two facts resolve, with the attributes blanked and `metadata_published` = 0 where a provider may not publish them: filter that column before showing a title, or the list shows blank ones. The two course facts carry every source, so `[Course-Skill Links]`, `[Skill Course Count]`, `[Course Skill Matches]`, `[Supply Share]`, `[Catalogue Depth]` and the path measures are market-wide. The market figures from the four provider aggregates (`mart_course_provider`, `mart_course_level`, `mart_course_hours`, `mart_course_provider_skill`), which carry every source at provider and skill level only: `[Courses]`, `[Free Courses]`, `[Avg Hours]`, `[Median Hours Band]`, `[Certificate Share]`, `[Beginner Share]`, `[Courses In Skill Scope]`, `[Provider Share]`, `[Top Provider]`, `[Catalog Share]`, `[Top Catalog Share]`, `[Courses Updated Recently]`.
 
-**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (20,865 of 23,615). `single_jobs + listed_country_mentions` (38,957) is not a posting count and no total may add them.
+**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (20,914 of 23,668). `single_jobs + listed_country_mentions` (39,893) is not a posting count and no total may add them.
 
 ### 3.5 Column types in the exports
 
@@ -312,9 +319,9 @@ DEFINE
     // 0 Model · Skills flagged as behavioural rather than technical
     MEASURE 'Measures'[Soft Skills] =
         CALCULATE(DISTINCTCOUNT(dim_skill[skill]), dim_skill[is_soft_skill] = 1)
-    // 0 Model · Role families with any posting
+    // 0 Model · Named role families with any posting; the unclassified bucket is counted by [Unassigned Share]
     MEASURE 'Measures'[Role Families] =
-        VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_all_sources] > 0)), 'Date'[Date] = _asof)
+        VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_all_sources] > 0 && mart_family_summary[role_family] <> "Other / unclassified")), 'Date'[Date] = _asof)
     // 0 Model · Families with enough postings to compare
     MEASURE 'Measures'[Role Families Ranked] =
         VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_unfiltered_feed] >= 30)), 'Date'[Date] = _asof)
@@ -594,9 +601,12 @@ DEFINE
     // 7 Health · Share of quality checks that passed
     MEASURE 'Measures'[Gate Pass Rate] =
         DIVIDE([Gates Passed], [Gates Run])
-    // 7 Health · Checks that passed in the latest run
+    // 7 Health · Checks that ran and passed in the latest run; a gate recorded as not checked or exempt is not a pass
     MEASURE 'Measures'[Gates Passed] =
-        VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(gate_results), gate_results[passed] = 1), 'Date'[Date] = _asof)
+        VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(gate_results, gate_results[passed] = 1 && NOT CONTAINSSTRING(gate_results[detail], "NOT CHECKED") && NOT CONTAINSSTRING(gate_results[detail], "EXEMPT"))), 'Date'[Date] = _asof)
+    // 7 Health · Gates the run recorded as not checked or exempt: they cover nothing in that run
+    MEASURE 'Measures'[Gates Not Checked] =
+        VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(gate_results, CONTAINSSTRING(gate_results[detail], "NOT CHECKED") || CONTAINSSTRING(gate_results[detail], "EXEMPT"))), 'Date'[Date] = _asof)
     // 7 Health · Checks recorded in the latest run
     MEASURE 'Measures'[Gates Run] =
         VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(gate_results), 'Date'[Date] = _asof)
@@ -696,7 +706,7 @@ DEFINE
     // 8 Countries · Postings placed in the country, from the reach table
     MEASURE 'Measures'[Single Country Jobs] =
         VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[single_jobs]), 'Date'[Date] = _asof)
-    // 8 Countries · Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,865 of 23,615). Single plus listed (38,957) is NOT a posting count and no total may add them
+    // 8 Countries · Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,914 of 23,668). Single plus listed (39,893) is NOT a posting count and no total may add them
     MEASURE 'Measures'[Listed Country Mentions] =
         VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[listed_country_mentions]), 'Date'[Date] = _asof)
     // 8 Countries · Countries named by any posting, alone or in a list
@@ -821,18 +831,19 @@ ROW(
     [Average Coverage], "Average Path Hours", [Average Path Hours], "Best Covered Family",
     [Best Covered Family], "Coverage Rank", [Coverage Rank], "Hours per Step",
     [Hours per Step], "Gate Pass Rate", [Gate Pass Rate], "Gates Passed", [Gates Passed],
-    "Gates Run", [Gates Run], "Sources Reporting", [Sources Reporting], "Sources In Error",
-    [Sources In Error], "Sources Partial", [Sources Partial], "Records Clean", [Records Clean],
-    "Records Raw", [Records Raw], "Raw to Clean", [Raw to Clean], "Days Since Last Pull",
-    [Days Since Last Pull], "Freshness Flag", [Freshness Flag], "Runs Recorded",
-    [Runs Recorded], "Runs Not Comparable", [Runs Not Comparable], "Skill Share Change",
-    [Skill Share Change], "Coverage Jobs", [Coverage Jobs], "Placed Jobs", [Placed Jobs],
-    "Unplaced Jobs", [Unplaced Jobs], "Several Countries Jobs", [Several Countries Jobs],
-    "Not Placeable Jobs", [Not Placeable Jobs], "Several Countries Share",
-    [Several Countries Share], "Not Placeable Share", [Not Placeable Share],
-    "Unrecognised Location Jobs", [Unrecognised Location Jobs], "Placed Share", [Placed Share],
-    "Unplaced Share", [Unplaced Share], "Countries Placed", [Countries Placed], "Country Jobs",
-    [Country Jobs], "Country Share of Placed Jobs", [Country Share of Placed Jobs],
+    "Gates Not Checked", [Gates Not Checked], "Gates Run", [Gates Run], "Sources Reporting",
+    [Sources Reporting], "Sources In Error", [Sources In Error], "Sources Partial",
+    [Sources Partial], "Records Clean", [Records Clean], "Records Raw", [Records Raw],
+    "Raw to Clean", [Raw to Clean], "Days Since Last Pull", [Days Since Last Pull],
+    "Freshness Flag", [Freshness Flag], "Runs Recorded", [Runs Recorded],
+    "Runs Not Comparable", [Runs Not Comparable], "Skill Share Change", [Skill Share Change],
+    "Coverage Jobs", [Coverage Jobs], "Placed Jobs", [Placed Jobs], "Unplaced Jobs",
+    [Unplaced Jobs], "Several Countries Jobs", [Several Countries Jobs], "Not Placeable Jobs",
+    [Not Placeable Jobs], "Several Countries Share", [Several Countries Share],
+    "Not Placeable Share", [Not Placeable Share], "Unrecognised Location Jobs",
+    [Unrecognised Location Jobs], "Placed Share", [Placed Share], "Unplaced Share",
+    [Unplaced Share], "Countries Placed", [Countries Placed], "Country Jobs", [Country Jobs],
+    "Country Share of Placed Jobs", [Country Share of Placed Jobs],
     "Country Share of All Jobs", [Country Share of All Jobs], "Named Country Jobs",
     [Named Country Jobs], "Place Country Jobs", [Place Country Jobs], "Named Country Share",
     [Named Country Share], "Top Country", [Top Country], "Top Country Share",
@@ -903,7 +914,7 @@ DATATABLE(
             { "Skills Tracked", "0 Model", "#,##0", "Distinct skills the dictionary holds" },
             { "Skill Families", "0 Model", "#,##0", "Skill groupings in the dictionary" },
             { "Soft Skills", "0 Model", "#,##0", "Skills flagged as behavioural rather than technical" },
-            { "Role Families", "0 Model", "#,##0", "Role families with any posting" },
+            { "Role Families", "0 Model", "#,##0", "Named role families with any posting; the unclassified bucket is counted by [Unassigned Share]" },
             { "Role Families Ranked", "0 Model", "#,##0", "Families with enough postings to compare" },
             { "Sources", "0 Model", "#,##0", "Sources in the register" },
             { "Job Sources", "0 Model", "#,##0", "Sources that supply postings" },
@@ -997,7 +1008,8 @@ DATATABLE(
             { "Coverage Rank", "6 Paths", "#,##0", "Where the family sits by coverage" },
             { "Hours per Step", "6 Paths", "#,##0.0 "h"", "How long one course in the path runs" },
             { "Gate Pass Rate", "7 Health", "0.0%", "Share of quality checks that passed" },
-            { "Gates Passed", "7 Health", "#,##0", "Checks that passed in the latest run" },
+            { "Gates Passed", "7 Health", "#,##0", "Checks that ran and passed in the latest run; a gate recorded as not checked or exempt is not a pass" },
+            { "Gates Not Checked", "7 Health", "#,##0", "Gates the run recorded as not checked or exempt: they cover nothing in that run" },
             { "Gates Run", "7 Health", "#,##0", "Checks recorded in the latest run" },
             { "Sources Reporting", "7 Health", "#,##0", "Sources that returned rows this run" },
             { "Sources In Error", "7 Health", "#,##0", "Sources whose pull status is error" },
@@ -1031,7 +1043,7 @@ DATATABLE(
             { "Top Country Share", "8 Countries", "0.0%", "Share of placed postings the top country holds" },
             { "Top Five Countries Share", "8 Countries", "0.0%", "Share of placed postings the five largest countries hold" },
             { "Single Country Jobs", "8 Countries", "#,##0", "Postings placed in the country, from the reach table" },
-            { "Listed Country Mentions", "8 Countries", "#,##0", "Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,865 of 23,615). Single plus listed (38,957) is NOT a posting count and no total may add them" },
+            { "Listed Country Mentions", "8 Countries", "#,##0", "Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,914 of 23,668). Single plus listed (39,893) is NOT a posting count and no total may add them" },
             { "Countries Reached", "8 Countries", "#,##0", "Countries named by any posting, alone or in a list" },
             { "Countries Listed Only", "8 Countries", "#,##0", "Countries that appear only inside multi-country postings" },
             { "Listed to Single Ratio", "8 Countries", "0.00", "Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two)" },
@@ -1092,7 +1104,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Skills Tracked` | `#,##0` | Distinct skills the dictionary holds |
 | `Skill Families` | `#,##0` | Skill groupings in the dictionary |
 | `Soft Skills` | `#,##0` | Skills flagged as behavioural rather than technical |
-| `Role Families` | `#,##0` | Role families with any posting |
+| `Role Families` | `#,##0` | Named role families with any posting; the unclassified bucket is counted by [Unassigned Share] |
 | `Role Families Ranked` | `#,##0` | Families with enough postings to compare |
 | `Sources` | `#,##0` | Sources in the register |
 | `Job Sources` | `#,##0` | Sources that supply postings |
@@ -1232,7 +1244,8 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Run Label` | `text` | Header chip text for the run date |
 | `Postings by Date` (local run) | `#,##0` | Postings on the date axis, for trends |
 | `Gate Pass Rate` | `0.0%` | Share of quality checks that passed |
-| `Gates Passed` | `#,##0` | Checks that passed in the latest run |
+| `Gates Passed` | `#,##0` | Checks that ran and passed in the latest run; a gate recorded as not checked or exempt is not a pass |
+| `Gates Not Checked` | `#,##0` | Gates the run recorded as not checked or exempt: they cover nothing in that run |
 | `Gates Run` | `#,##0` | Checks recorded in the latest run |
 | `Sources Reporting` | `#,##0` | Sources that returned rows this run |
 | `Sources In Error` | `#,##0` | Sources whose pull status is error |
@@ -1273,7 +1286,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Top Country Share` | `0.0%` | Share of placed postings the top country holds |
 | `Top Five Countries Share` | `0.0%` | Share of placed postings the five largest countries hold |
 | `Single Country Jobs` | `#,##0` | Postings placed in the country, from the reach table |
-| `Listed Country Mentions` | `#,##0` | Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,865 of 23,615). Single plus listed (38,957) is NOT a posting count and no total may add them |
+| `Listed Country Mentions` | `#,##0` | Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,914 of 23,668). Single plus listed (39,893) is NOT a posting count and no total may add them |
 | `Countries Reached` | `#,##0` | Countries named by any posting, alone or in a list |
 | `Countries Listed Only` | `#,##0` | Countries that appear only inside multi-country postings |
 | `Listed to Single Ratio` | `0.00` | Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two) |

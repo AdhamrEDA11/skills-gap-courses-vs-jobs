@@ -1031,6 +1031,15 @@ def rules_markdown():
     return o
 
 
+def bim_table_names():
+    """The tables dashboard/model.bim holds, in the order the model lists them."""
+    bim = json.loads((ROOT / 'dashboard' / 'model.bim').read_text(encoding='utf-8'))
+    return [t['name'] for t in bim['model']['tables']]
+
+
+PUBLISHED_TABLES = frozenset(p.stem for p in (ROOT / 'data' / 'published').glob('*.csv'))
+
+
 def dax_markdown():
     n = len(CORE)
     out = []
@@ -1083,9 +1092,16 @@ def dax_markdown():
     a('')
     a('| Table | What it holds | Published |')
     a('|---|---|---|')
+    # Read from dashboard/model.bim, the file Power BI actually opens. Until 11 December 2026 this list was typed from
+    # the contract, so it named stg_job and fact_job_skill, which are not in the model at all, and left out the nine
+    # tables the model has grown since. A reader comparing the guide with the model saw two different models.
     a('| `Date` | the calendar, built in DAX below | built in the model (local run only) |')
-    for name, what in TABLES:
-        pub = 'no, run the pipeline locally' if name in ('stg_job', 'fact_job_skill') else 'yes, in `data/published/`'
+    what_of = dict(TABLES)
+    for name in bim_table_names():
+        if name == 'Date':
+            continue
+        what = what_of.get(name, 'a table the model loads')
+        pub = 'yes, in `data/published/`' if name in PUBLISHED_TABLES else 'built in the model (local run only)'
         a(f'| `{name}` | {what} | {pub} |')
     a('')
     a('### 2.2 Relationships')

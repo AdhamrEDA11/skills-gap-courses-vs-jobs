@@ -171,7 +171,7 @@
 <rect x="235" y="212" width="210" height="196" rx="4" fill="#ffffff" stroke="#1f6fd1" stroke-width="1.2"/>
 <rect x="235" y="212" width="210" height="24" rx="4" fill="#0f2a4a"/>
 <rect x="235" y="228" width="210" height="8" rx="0" fill="#0f2a4a"/>
-<text x="243" y="228" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#ffffff" font-weight="bold" text-anchor="start">6  Learning paths</text>
+<text x="243" y="228" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#ffffff" font-weight="bold" text-anchor="start">6  Coverage paths</text>
 <rect x="243" y="242" width="194" height="25" rx="3" fill="#fbfcfe" stroke="#c9d4e5" stroke-width="0.8"/>
 <circle cx="257" cy="254" r="7" fill="#12a38f"/>
 <text x="257" y="257" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#ffffff" font-weight="bold" text-anchor="middle">1</text>
