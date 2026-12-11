@@ -56,6 +56,17 @@ for page in sorted((ROOT / 'site').glob('*.html')):
 assert cards, 'no cards were found on any page, so this check cannot pass'
 assert saw_total, 'no page carries the catalogue card, so the free claim was never checked'
 
+# the published model carries the same two numbers, so the page, the model Power BI reads and the docs agree
+provider = ROOT / 'data' / 'published' / 'mart_course_provider.csv'
+assert provider.exists(), f'{provider} is missing, so the published model cannot be checked against the card'
+with provider.open(encoding='utf-8') as fh:
+    summary = list(csv.DictReader(fh))
+model_total = sum(int(r['courses']) for r in summary)
+model_free = round(sum(int(r['courses']) * float(r['free_share']) for r in summary))
+assert model_total == total, f'the published model counts {model_total:,} courses, the run\'s table holds {total:,}'
+assert model_free == free, f'the published model counts {model_free:,} free courses, the run\'s table holds {free:,}'
+assert f'{100 * model_free / model_total:.1f}%' == share, 'the published model\'s free share is not the table\'s'
+
 # the docs state the same two numbers, or the site and the documents disagree about the same run
 numbers = (ROOT / 'docs' / 'Page1-Numbers.md').read_text(encoding='utf-8')
 kpi = re.search(r'^\|\s*KPI 1\.2\s*\|\s*Course items\s*\|\s*([\d,]+)\s*\|', numbers, re.M)
