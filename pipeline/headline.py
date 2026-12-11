@@ -11,18 +11,23 @@ HIST = EX.parent / 'history'      # skill_daily, the history table, is kept here
 
 
 def _path(table):
-    """Where the table is. data/exports is the run's own working set: without it the guide cannot be built, and this
-    says so rather than reading a different table that would put different numbers in the document."""
-    path = (HIST if table == 'skill_daily' else EX) / f'{table}.csv'
-    if not path.exists():
-        raise SystemExit(f'headline: {path} is missing. The documents state this run\'s figures, so they are built '
-                         'from the run\'s exports; fetch them with pipeline/fetch_run_exports.py.')
-    return path
+    """Where the table is: the run's own working set in data/exports (skill_daily lives in data/history).
+
+    This only names the path. Whether it exists is the caller's question, because a caller that has an answer for a
+    missing table must be able to ask: row_label prints a diagram label without a count when there is no export to
+    count, and an existence check that raised here took that fallback away and failed test_diagram_labels on 11
+    December 2026."""
+    return (HIST if table == 'skill_daily' else EX) / f'{table}.csv'
 
 
 def _rows(table):
-    with open(_path(table), newline='', encoding='utf-8') as f:
-        return list(csv.DictReader(f))
+    path = _path(table)
+    try:
+        with open(path, newline='', encoding='utf-8') as f:
+            return list(csv.DictReader(f))
+    except FileNotFoundError:
+        raise FileNotFoundError(f'headline: {path} is missing. The documents state this run\'s figures, so they are '
+                                'built from the run\'s exports; fetch them with pipeline/fetch_run_exports.py.') from None
 
 
 def rows(table):
