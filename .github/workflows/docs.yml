@@ -66,18 +66,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sudo apt-get install -y -qq poppler-utils
-          # The exports come from the run the committed documents belong to, not from the newest run in the repository.
-          # A newest-run fetch rebuilds the guide from one run's working set and compares it with another run's guide,
-          # so a data commit that lands without its documents makes this step call a correct guide stale: run 131 on
-          # 11 December 2026 named docs/DAX-Measures.md and p1-p7.svg stale while the committed set was exactly what its
-          # own run writes. docs/run_stamp.json names that run; without it there is no run of record to rebuild from.
-          if [ ! -f docs/run_stamp.json ]; then
-            echo "::error::the committed documents carry no run stamp, so there is no run of record to rebuild the guide from"
-            exit 1
-          fi
-          RUN=$(python -c "import json;print(json.load(open('docs/run_stamp.json'))['run_id'])")
-          echo "rebuilding the guide from run $RUN, the run the committed documents belong to"
-          python pipeline/fetch_run_exports.py --run "$RUN"
+          python pipeline/fetch_run_exports.py
           python pipeline/check_guide_rebuild.py
       - name: Check that every document produced a PDF with pages
         run: |

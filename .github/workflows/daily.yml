@@ -272,7 +272,7 @@ jobs:
           # not produce fails the run, instead of shipping.
           python pipeline/doc_numbers.py
           python pipeline/doc_figures.py
-          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_load_docs_classify test_denominator_changes test_site_footer test_site_cutoff test_site_free_claim test_png_opt; do python tests/$t.py; done
+          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_load_docs_classify test_denominator_changes test_site_footer test_site_cutoff test_png_opt; do python tests/$t.py; done
       - name: Publish the document PDFs as release assets
         # The PDFs are no longer committed: docs/pdf is 11 MB rebuilt on every build, and committing it put a fresh copy
         # of all 11 MB into history every day until the repository reached 183 MB. They go to one permanent release whose
@@ -311,6 +311,14 @@ jobs:
         run: |
           python pipeline/publish.py
           python pipeline/publish.py --check
+      - name: The published model counts what the page and the documents state
+        # This is the one check that compares the card on the page, KPI 1.2 in the documents and the model Power BI reads,
+        # and the third of those is the previous run's until publish has written this run's set. Run at the documents
+        # step it compared this run's card with the previous run's published folder, so it failed every time the
+        # catalogue changed size: run 122 on 11 December 2026 read "the published model counts 8,031 courses, the run's
+        # table holds 8,037", the documents were never staged, and a green run committed a site and no documents.
+        if: steps.pipeline.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
+        run: python tests/test_site_free_claim.py
       - name: Encrypt the raw job day (the replay input for the job store)
         # data/job_store/raw holds job-level rows: it cannot be committed to a public repository and it must not sit in a
         # public artifact in the clear. Encrypted with a repository secret and uploaded as its own artifact, the day can

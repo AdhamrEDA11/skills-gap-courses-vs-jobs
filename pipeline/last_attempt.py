@@ -87,6 +87,11 @@ def sentence(data_through, path=None):
 
 DATA = re.compile(r'Data collected (\d{4}-\d{2}-\d{2})')
 SPAN = re.compile(r"<span id=['\"]attempt['\"]>.*?</span>", re.S)
+# The site builder writes the sentence as plain text in the footer, with no span around it, so a restamp that only
+# rewrote a span changed nothing: the served footer kept the previous run's attempt ("18:19 UTC") beside a record that
+# said the attempt had just happened. The sentence is matched by its own shape, which is the only anchor the page has.
+PLAIN = re.compile(r'Last refresh attempt: [^<]*?\.\s*')     # with the space after it, so a restamp is idempotent
+DATA_DOT = re.compile(r'Data collected \d{4}-\d{2}-\d{2}\.')
 
 
 def stamp_site(root=ROOT, path=None):
@@ -99,13 +104,21 @@ def stamp_site(root=ROOT, path=None):
     changed = []
     for page in sorted((Path(root) / 'site').glob('*.html')):
         body = page.read_text(encoding='utf-8')
-        if not SPAN.search(body):
-            continue
+        if not DATA.search(body):
+            continue          # a page with no data date has nothing to say about an attempt either
         # the sentence depends on the date the page carries, so it is computed per page rather than once
         found = DATA.search(body)
         text = sentence(found.group(1), path) if (record and found) else ''
-        span = f'<span id="attempt">{text + " " if text else ""}</span>'
-        new = SPAN.sub(span, body, count=1)
+        if SPAN.search(body):
+            span = f'<span id="attempt">{text + " " if text else ""}</span>'
+            new = SPAN.sub(span, body, count=1)
+        elif PLAIN.search(body):
+            new = PLAIN.sub(text + (' ' if text else ''), body, count=1)
+        elif text:
+            # a page built before any record existed carries the data date alone; the sentence goes after it, once
+            new = DATA_DOT.sub(lambda m: m.group(0) + ' ' + text, body, count=1)
+        else:
+            new = body
         if new != body:
             page.write_text(new, encoding='utf-8')
             changed.append(page.name)

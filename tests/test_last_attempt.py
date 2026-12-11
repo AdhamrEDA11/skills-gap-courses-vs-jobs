@@ -89,6 +89,34 @@ assert '18:55 UTC' in stamped, stamped
 assert '18:19 UTC' not in stamped, 'the page kept a sentence the record does not support'
 assert stamped.count('<span id="attempt">') == 1, stamped
 
+# the shape the site builder actually writes: the sentence is plain text in the footer with no span, so a restamp that
+# only knew about spans changed nothing and the served page kept the previous attempt (run 122 served "18:19 UTC" beside
+# a record written minutes earlier). The sentence is found by its own shape.
+plain = Path(tempfile.mkdtemp())
+(plain / 'site').mkdir()
+plain_page = plain / 'site' / 'p1.html'
+plain_page.write_text("<div class='src'>Data collected 2026-12-10. Last refresh attempt: 11 December 2026, 18:19 UTC, "
+                      "succeeded.  <span id='docstamp'>Documents.</span> Every row.</div>", encoding='utf-8')
+assert LA.stamp_site(plain, fresh) == ['p1.html']
+stamped = plain_page.read_text(encoding='utf-8')
+assert '18:55 UTC' in stamped, stamped
+assert '18:19 UTC' not in stamped, 'the plain sentence the builder writes was left saying the previous attempt'
+assert "<span id='docstamp'>Documents.</span>" in stamped, 'the restamp disturbed the documents span beside it'
+assert LA.stamp_site(plain, fresh) == [], 'a second restamp changed a page that was already the record\'s'
+
+# a page built before any record existed says nothing about an attempt; once there is a record the sentence is added
+# after the data date, and only once
+none = Path(tempfile.mkdtemp())
+(none / 'site').mkdir()
+none_page = none / 'site' / 'p1.html'
+none_page.write_text("<div class='src'>Data collected 2026-12-10. <span id='docstamp'>Documents.</span></div>",
+                     encoding='utf-8')
+assert LA.stamp_site(none, fresh) == ['p1.html']
+text = none_page.read_text(encoding='utf-8')
+assert 'Last refresh attempt: 11 December 2026, 18:55 UTC, failed' in text, text
+assert text.count('Last refresh attempt') == 1, text
+assert LA.stamp_site(none, fresh) == [], 'the sentence was added twice'
+
 # a record that names a different run than the one being restamped is a refusal, not a page: on 11 December 2026 a page
 # printed "succeeded" while the committed record for the same attempt said failure
 import os
