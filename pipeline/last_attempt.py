@@ -9,6 +9,8 @@ A page must never claim an outcome it does not know. If the record is missing, u
 failure, the footer keeps the data date alone and says nothing about an attempt.
 """
 import json
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,3 +80,40 @@ def sentence(data_through, path=None):
         # the page is behind what the attempt reached: newer data exists, so it is not claimed that none does
         return f'Last refresh attempt: {when}, failed.'
     return f'Last refresh attempt: {when}, failed, so nothing newer is published.'
+
+
+DATA = re.compile(r'Data collected (\d{4}-\d{2}-\d{2})')
+SPAN = re.compile(r"<span id=['\"]attempt['\"]>.*?</span>", re.S)
+
+
+def stamp_site(root=ROOT, path=None):
+    """Write the attempt sentence into every page from the record the repository holds.
+
+    The page is built before the notify job writes the record, so a page built at 18:22 and a record written at 18:55
+    disagreed about the same attempt - one event, two times, and no reader could tell which was right. The notify job
+    commits the record and then calls this, so the sentence a reader sees is the one in the file beside it."""
+    record = read(path)
+    changed = []
+    for page in sorted((Path(root) / 'site').glob('*.html')):
+        body = page.read_text(encoding='utf-8')
+        if not SPAN.search(body):
+            continue
+        # the sentence depends on the date the page carries, so it is computed per page rather than once
+        found = DATA.search(body)
+        text = sentence(found.group(1), path) if (record and found) else ''
+        span = f'<span id="attempt">{text + " " if text else ""}</span>'
+        new = SPAN.sub(span, body, count=1)
+        if new != body:
+            page.write_text(new, encoding='utf-8')
+            changed.append(page.name)
+    return changed
+
+
+def main(argv=None, root=ROOT):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if '--stamp-site' in argv:
+        changed = stamp_site(root)
+        print(f'attempt sentence written into {len(changed)} page(s) from {RECORD}')
+        return 0
+    print(__doc__)
+    return 0

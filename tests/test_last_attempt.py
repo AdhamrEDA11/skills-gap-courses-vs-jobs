@@ -73,6 +73,22 @@ written = LA.write({'outcome': 'failure', 'attempted_at_display': '11 December 2
                    d / 'written.json')
 assert LA.sentence('2026-12-10', written).startswith('Last refresh attempt: 11 December 2026, 09:11 UTC, failed')
 
+# the page is restamped from the record being committed, so the sentence and the file cannot disagree: on 11 December
+# 2026 the served footer said 18:19 while site/last_attempt.json at HEAD said 18:55 for the same attempt
+site = Path(tempfile.mkdtemp())
+(site / 'site').mkdir()
+page = site / 'site' / 'p1.html'
+page.write_text("<div class='src'>Data collected 2026-12-10. <span id='attempt'>Last refresh attempt: 11 December 2026, "
+                "18:19 UTC, succeeded. </span> <span id='docstamp'>Documents.</span> Every row.</div>", encoding='utf-8')
+fresh = site / 'last_attempt.json'
+fresh.write_text(json.dumps({'outcome': 'failure', 'attempted_at_display': '11 December 2026, 18:55 UTC',
+                             'data_through': '2026-12-10'}), encoding='utf-8')
+assert LA.stamp_site(site, fresh) == ['p1.html']
+stamped = page.read_text(encoding='utf-8')
+assert '18:55 UTC' in stamped, stamped
+assert '18:19 UTC' not in stamped, 'the page kept a sentence the record does not support'
+assert stamped.count('<span id="attempt">') == 1, stamped
+
 print('ok: the footer states a failed attempt and a successful one, and stays silent when the outcome is unknown')
 
 # --- the raw-day backup, which is off while JOB_RAW_KEY is unset ------------------------------------------------

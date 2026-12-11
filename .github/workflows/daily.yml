@@ -621,7 +621,11 @@ jobs:
             echo "::warning::notify.py did not write site/last_attempt.json, so the pages keep the data date alone"
             exit 0
           fi
-          git add site/last_attempt.json
+          # The page is built before this job runs, so a page built at 18:22 and a record written at 18:55 disagreed about
+          # the same attempt: one event, two times. The sentence is rewritten from the record being committed, so the
+          # page a reader sees and the file beside it are the same sentence from one source.
+          python pipeline/last_attempt.py --stamp-site
+          git add site
           if git diff --cached --quiet; then echo "the attempt record did not change"; exit 0; fi
           git commit -q -m "Record refresh attempt ${{ github.run_id }}: ${{ needs.refresh.result }}"
           stashed=0
