@@ -60,6 +60,11 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
                    'region-only phrases ({reason_region_only}).'),
          kinds=dict(placed=INT, postings=INT, placed_pct=PCT1, unplaced=INT, unplaced_pct=PCT1,
                     reason_multiple_countries=INT, reason_unrecognised=INT, reason_region_only=INT)),
+    dict(doc='docs/Dashboard-Page-Spec.md', name='unclassified bucket',
+         pattern=(r'(?P<unclassified_share>[\d.]+)% of the feed \((?P<unclassified_jobs>[\d,]+) postings\) '
+                  r'fits no family'),
+         template='{unclassified_share}% of the feed ({unclassified_jobs} postings) fits no family',
+         kinds=dict(unclassified_share=PCT1, unclassified_jobs=INT)),
     dict(doc='docs/Model-Slicers.md', name='family total',
          pattern=(r'in all (?P<families_rows>\d+) family rows \((?P<families_named>\d+) named plus the unclassified '
                   r'bucket\), (?P<postings>[\d,]+) in total'),
@@ -354,6 +359,11 @@ DERIVED = {
     'comm_share': _skill('Communication', 'demand_share_pct'),
     'comm_gap': _skill('Communication', 'gap_index'),
     'comm_courses': _skill('Communication', 'courses'),
+    # The unclassified bucket is a family row like any other, and until 11 December 2026 no pattern read it, so the
+    # sentence that names it kept whatever share it was written with: on 10 December it said 11.3% (2,185) while
+    # the run put 11.1% (2,153) in that row.
+    'unclassified_share': _family('Other / unclassified', 'feed_share_pct'),
+    'unclassified_jobs': _family('Other / unclassified', 'feed_jobs'),
 }
 DERIVED['aws_courses_plural'] = _plural('aws_courses')
 
