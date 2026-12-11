@@ -37,6 +37,18 @@ def committed(path):
     return r.stdout if r.returncode == 0 else None
 
 
+def normalise(text):
+    """Text with the spacing flattened: two builds of the same page can lay the same words out a pixel apart, and that
+    is not a difference a reader would see."""
+    return '\n'.join(' '.join(line.split()) for line in text.splitlines() if line.strip())
+
+
+def diff_hint(old, new, limit=12):
+    import difflib
+    lines = [l for l in difflib.unified_diff(old.splitlines(), new.splitlines(), 'committed', 'rebuilt', n=1, lineterm='')]
+    return '\n    '.join(lines[:limit]) if lines else '(the two texts differ only in whitespace)'
+
+
 def text_of(pdf_bytes):
     """The text of a PDF, through pdftotext. Text, not bytes: two builds of the same page differ in their streams."""
     with tempfile.NamedTemporaryFile(suffix='.pdf') as f:
@@ -71,8 +83,10 @@ def main(argv=None):
             problems.append(f'{rel} is not in the repository at all')
             continue
         new = (ROOT / rel).read_bytes()
-        if text_of(old) != text_of(new):
-            problems.append(f'{rel} is stale: the committed PDF does not say what the builder draws from this run')
+        was, now = normalise(text_of(old)), normalise(text_of(new))
+        if was != now:
+            problems.append(f'{rel} is stale: the committed PDF does not say what the builder draws from this run\n'
+                            f'    {diff_hint(was, now)}')
 
     if '--keep' not in argv:
         # Only the files this rebuilt: the rest of docs/ was built by the steps before this one and is theirs to commit.
