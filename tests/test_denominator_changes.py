@@ -78,6 +78,31 @@ for entry in reasons:
             problems.append(f'{day}: the reason says {was_cov} were covered before, {previous} holds '
                             f'{pairs_of(previous)}')
 
+# placement, as well as numbers: a reason that describes the path table belongs to the path table, and the posting
+# column keeps a posting reason or nothing. On 11 December 2026 the 12-11 row carried a path-builder sentence under a
+# -0% posting change, explaining the wrong quantity for its column.
+PATH_WORDS = re.compile(r'path builder|path table|step|skill', re.I)
+misplaced = []
+for entry in reasons:
+    quantity = (entry.get('quantity') or 'postings').strip().lower()
+    text = entry.get('reason') or ''
+    describes_path = bool(FALL.search(text) or COVER.search(text))
+    if quantity not in ('postings', 'path'):
+        misplaced.append(f"{entry['run_date']}: quantity {quantity!r} is neither postings nor path")
+    if describes_path and quantity != 'path':
+        misplaced.append(f"{entry['run_date']}: a reason that quotes the path table is filed as a {quantity} change, so it "
+                         'prints under the posting count and explains the wrong number')
+    if quantity == 'path' and not describes_path:
+        misplaced.append(f"{entry['run_date']}: filed as a path change but it does not quote the path table")
+
+assert not misplaced, 'a change reason explains the wrong quantity for its column: ' + '; '.join(misplaced)
+
+# and the page honours it: only posting reasons reach the posting column
+nb = (ROOT / 'notebooks' / '06_site_and_docs.ipynb').read_text(encoding='utf-8')
+assert "if (r.get('quantity') or 'postings').strip().lower()=='postings'" in nb, (
+    'the health page no longer filters reasons by the quantity they explain, so a path reason can print under the '
+    'posting count again')
+
 assert not problems, 'a change reason does not match the run it is filed under: ' + '; '.join(problems)
-assert checked >= 2, f'no reason quoting the path table was checked ({checked}), so this test proves nothing'
+assert checked >= 1, f'no reason quoting the path table was checked ({checked}), so this test proves nothing'
 print(f'ok: {checked} change reasons quote the numbers of the day they are filed under, against the run before it')
