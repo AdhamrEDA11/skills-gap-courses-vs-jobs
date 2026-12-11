@@ -131,10 +131,13 @@ COUNT_CELL = re.compile(r'`([a-z_][a-z0-9_]*)`\s+(\d{1,3}(?:,\d{3})*|\d+)')
 
 
 def bound(doc, text, manifest):
-    """[(start, end, {figure})] for every sentence in `doc` that doc_numbers binds to a named manifest key.
+    """[(start, end, sentence)] for every sentence in `doc` that doc_numbers binds to named manifest keys.
 
-    A figure inside one of these spans is owned by that sentence's key and by nothing else: it passes when it is the
-    figure the key computes now, and fails when it is not, even if the same digits appear somewhere else in the run.
+    `sentence` is what those keys render now. A sentence that no longer matches it is not the run's, whatever its
+    figures happen to be: until 11 December 2026 a figure only had to be digits the manifest printed somewhere, so on
+    10 December the unclassified sentence said 11.3% of the feed while the run put 11.1% in that row, and it passed
+    because an unrelated value printed 11.3. Comparing the sentence is what makes the owner checkable, and it covers the
+    counts a sentence spells in words, which no figure scan can see.
     """
     import doc_numbers as DN
     out = []
@@ -147,15 +150,14 @@ def bound(doc, text, manifest):
                                                       for key, kind in spec['kinds'].items()})
             except KeyError:
                 # The run does not compute a key this sentence names, so this sentence has no owner here. doc_numbers
-                # fails on the same missing key, so the run cannot be green while it is missing; the figure then falls
-                # back to the digit-set test rather than being reported against a key that does not exist.
+                # fails on the same missing key, so the run cannot be green while it is missing.
                 continue
-            out.append((hit.start(), hit.end(), set(FIGURE.findall(rendered))))
+            out.append((hit.start(), hit.end(), rendered))
     return out
 
 
 def scan(root=ROOT, manifest=None):
-    """[(document, line number, figure)] for every figure the run does not own."""
+    """[(document, line number, what is wrong)] for every figure the run does not own."""
     root = Path(root)
     manifest = manifest or RM.build(root)
     have = owned(manifest)
@@ -168,25 +170,19 @@ def scan(root=ROOT, manifest=None):
         allowed = LITERALS.get(doc, {})
         text = path.read_text(encoding='utf-8')
         spans = bound(doc, text, manifest)
+        for start, end, rendered in spans:
+            written = ' '.join(text[start:end].split())
+            if written != ' '.join(rendered.split()):
+                problems.append((doc, text.count('\n', 0, start) + 1,
+                                 f'the sentence is not what its keys render now. It says "{written}"; the run says '
+                                 f'"{rendered}"'))
         for hit in FIGURE.finditer(text):
+            if any(start <= hit.start() < end for start, end, _ in spans):
+                continue          # the sentence check above owns every figure in a bound sentence
             figure = hit.group(0)
-            number = text.count('\n', 0, hit.start()) + 1
-            if figure in allowed:
+            if figure in allowed or figure in have:
                 continue
-            inside = [figs for start, end, figs in spans if start <= hit.start() < end]
-            if inside:
-                # The sentence is bound to a key. Until 11 December 2026 this figure only had to be digits the manifest
-                # printed somewhere: on 10 December the unclassified sentence said 11.3% while the run put 11.1% in that
-                # row, and it passed because an unrelated value printed 11.3. A sentence with a named owner is now
-                # checked against its owner.
-                if figure in inside[0]:
-                    continue
-                problems.append((doc, number, f'{figure} in a sentence bound to a named key, which now computes '
-                                               f'{sorted(inside[0])[:4]}'))
-                continue
-            if figure in have:
-                continue
-            problems.append((doc, number, figure))
+            problems.append((doc, text.count('\n', 0, hit.start()) + 1, figure))
     return problems, manifest
 
 

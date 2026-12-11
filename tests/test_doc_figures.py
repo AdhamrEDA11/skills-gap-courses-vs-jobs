@@ -116,11 +116,20 @@ assert 'hardware_sample_share' in manifest and 'hardware_himalayas_share' in man
 labels = DF.owned(manifest)
 for key in ('hardware_sample_share', 'hardware_himalayas_share'):
     assert f'{manifest[key]:.1f}%' in labels, (key, labels.get(f'{manifest[key]:.1f}%'))
+import doc_numbers as DN
+swing_word = DN.WORDS[int(round(manifest['hardware_sample_share'] - manifest['hardware_himalayas_share']))]
 swing = ('- The ranking is partly a board effect: hardware and research is {}% of the sample and {}% of one board, '
-         'a seven point swing.')
+         'a {} point swing.')
 root = fixture([swing.format(f"{manifest['hardware_sample_share']:.1f}",
-                             f"{manifest['hardware_himalayas_share']:.1f}")], doc='docs/Power-BI-Dashboard.md')
+                             f"{manifest['hardware_himalayas_share']:.1f}", swing_word)],
+               doc='docs/Power-BI-Dashboard.md')
 assert DF.scan(root, manifest)[0] == [], DF.scan(root, manifest)[0]
+# and the swing in words is bound too: change the word alone and the sentence is no longer the run's
+wrong = swing_word == 'seven' and 'eight' or 'seven'
+root = fixture([swing.format(f"{manifest['hardware_sample_share']:.1f}",
+                             f"{manifest['hardware_himalayas_share']:.1f}", wrong)],
+               doc='docs/Power-BI-Dashboard.md')
+assert len(DF.scan(root, manifest)[0]) == 1, DF.scan(root, manifest)[0]
 
 # and the documents as committed are clean
 problems, _ = DF.check(ROOT)

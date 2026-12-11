@@ -60,6 +60,17 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
                    'region-only phrases ({reason_region_only}).'),
          kinds=dict(placed=INT, postings=INT, placed_pct=PCT1, unplaced=INT, unplaced_pct=PCT1,
                     reason_multiple_countries=INT, reason_unrecognised=INT, reason_region_only=INT)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='hardware share, prose',
+         pattern=(r'hardware and research is (?P<hardware_sample_share>[\d.]+)% of the sample and '
+                  r'(?P<hardware_himalayas_share>[\d.]+)% of one board, a (?P<hardware_swing>\w+) point swing'),
+         template=('hardware and research is {hardware_sample_share}% of the sample and '
+                   '{hardware_himalayas_share}% of one board, a {hardware_swing} point swing'),
+         kinds=dict(hardware_sample_share=PCT1, hardware_himalayas_share=PCT1, hardware_swing=WORD)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='hardware share, KPI cell',
+         pattern=(r'hardware is (?P<hardware_sample_share>[\d.]+)% of the sample and '
+                  r'(?P<hardware_himalayas_share>[\d.]+)% of one board'),
+         template='hardware is {hardware_sample_share}% of the sample and {hardware_himalayas_share}% of one board',
+         kinds=dict(hardware_sample_share=PCT1, hardware_himalayas_share=PCT1)),
     dict(doc='docs/Dashboard-Page-Spec.md', name='unclassified bucket',
          pattern=(r'(?P<unclassified_share>[\d.]+)% of the feed \((?P<unclassified_jobs>[\d,]+) postings\) '
                   r'fits no family'),
@@ -362,6 +373,12 @@ DERIVED = {
     # The unclassified bucket is a family row like any other, and until 11 December 2026 no pattern read it, so the
     # sentence that names it kept whatever share it was written with: on 10 December it said 11.3% (2,185) while
     # the run put 11.1% (2,153) in that row.
+    # Hardware's share of all postings, of the Himalayas feed, and the swing the guide states in words between them.
+    # run_manifest computes the first two from mart_family_summary with the builder's arithmetic, so the sentence and
+    # the KPI row on page 2 have one owner; the swing is their difference, spelled out the way the guide spells it.
+    'hardware_sample_share': lambda m: m['hardware_sample_share'],
+    'hardware_himalayas_share': lambda m: m['hardware_himalayas_share'],
+    'hardware_swing': lambda m: round(m['hardware_sample_share'] - m['hardware_himalayas_share']),
     'unclassified_share': _family('Other / unclassified', 'feed_share_pct'),
     'unclassified_jobs': _family('Other / unclassified', 'feed_jobs'),
 }
