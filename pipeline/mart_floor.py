@@ -202,7 +202,16 @@ def structure(root=ROOT, run=None):
     # eligible published course; each row adds at least one still-uncovered required skill, and exactly the skills it
     # lists; covered_after and required are what those rows add up to; and the covered set equals what the rules reach.
     name = "every family's path matches the rules, row by row"
-    if exp is None:
+    if not (root / 'data' / 'exports' / 'path_evidence.csv').exists():
+        # The replay needs the course-to-skill map the builder used. It cannot re-derive it: stg_course's export drops
+        # description (pipeline/export_types.py drop_course_description), so re-deriving from what is left rejects pairs
+        # the builder accepted and reports a correct table as 131 faults, which is what run 111 did. A check that cannot
+        # see its inputs has not passed, and it must not accuse the table: it says so, once, and stops.
+        out.append((name, False,
+                    'this run wrote no evidence map (data/exports/path_evidence.csv), so the pairs the builder used cannot '
+                    'be re-derived from the export, which carries no description. The table was not judged: a check '
+                    'without its inputs has not passed'))
+    elif exp is None:
         out.append((name, False, f'could not replay the rules from the committed inputs: {why_not}'))
     else:
         # faults in the exported evidence map come first: they say the inputs the table was built from do not survive

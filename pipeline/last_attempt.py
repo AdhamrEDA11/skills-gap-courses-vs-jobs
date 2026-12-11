@@ -67,6 +67,13 @@ def sentence(data_through, path=None):
     # 11 December run's data printed the previous run's failure line beside it, which is a contradiction a reader cannot
     # resolve. A page whose data is newer than the failed attempt was published by a later run, and says so.
     reached = (record.get('data_through') or '').strip()
-    if reached and str(data_through or '').strip() > reached:
-        return (f'Last refresh attempt: {when}, failed; the data on this page was published after that attempt.')
+    page = str(data_through or '').strip()
+    if reached and page:
+        if page > reached:
+            # the page carries data newer than the failed attempt reached, so something newer was published
+            return f'Last refresh attempt: {when}, failed; the data on this page was published after that attempt.'
+        # the record's data reaches the page's own date, or past it: the page is not behind this attempt, so the
+        # sentence names the failure and stops. It does not claim that nothing newer is published beside a date that
+        # says otherwise, which is what a reader cannot resolve.
+        return f'Last refresh attempt: {when}, failed.'
     return f'Last refresh attempt: {when}, failed, so nothing newer is published.'

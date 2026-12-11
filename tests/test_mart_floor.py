@@ -97,6 +97,17 @@ def fixture(rows, families=('Data & AI', 'Finance & Accounting'), dim=('c:1', 'c
         w = csv.writer(f); w.writerow(['skill_id', 'skill', 'is_soft_skill'])
         for sk in ('s1', 's2', 's3', 'f1', 'f2'):
             w.writerow([sk, (names or {}).get(sk, sk), 0])
+    # the evidence map the builder used: the structure check refuses to judge without it, because the export cannot
+    # carry description and re-deriving from what is left rejects pairs the builder accepted (run 48796310833)
+    (root / 'data/exports').mkdir(parents=True, exist_ok=True)
+    with open(root / 'data/exports/stg_course.csv', 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f); w.writerow(['course_key', 'source', 'duration_hours', 'title'])
+        for k in pub:
+            w.writerow([k, k.split(':')[0].replace('c', 'mit_ocw'), '', ' '.join(carries.get(k, [])) + ' course'])
+    with open(root / 'data/exports/path_evidence.csv', 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f); w.writerow(['course_key', 'skill_id'])
+        for k, sk in course_skills:
+            w.writerow([k, sk])
     return root
 
 
@@ -169,12 +180,17 @@ assert not checks["every family's path matches the rules, row by row"][0], check
 import path_replay as PR
 today = {c: (ok, d) for c, ok, d in MF.structure(ROOT)}
 assert all(ok for c, (ok, d) in today.items() if not c.startswith('every family')), today
-run = max(r['run_date'] for r in PR.rows(PR.HIST / 'fact_family_path.csv'))
-fams, want, skills, hours, prov = PR.snapshot(run)
-pool = {k for k in skills if PR.PUBLISH.PROVIDER_PUBLISH.get(prov.get(k, ''), False)}
-res = [PR.build(f, want[f], skills, hours, pool, 1, 'greedy+prune') for f in fams]
-_res_txt = f'the rules give {sum(r["covered"] for r in res)} covered in {sum(r["steps"] for r in res)} steps'
-assert _res_txt in today["every family's path matches the rules, row by row"][1], today
+if not (ROOT / 'data' / 'exports' / 'path_evidence.csv').exists():
+    # the map is written by a run, not committed, so a checkout without one cannot be judged. The check says so itself
+    # (tests/test_path_evidence_map_required.py pins that); here the totals comparison has nothing to compare.
+    print('  (no data/exports/path_evidence.csv in this tree: the committed table was not judged, only a run writes it)')
+else:
+    run = max(r['run_date'] for r in PR.rows(PR.HIST / 'fact_family_path.csv'))
+    fams, want, skills, hours, prov = PR.snapshot(run)
+    pool = {k for k in skills if PR.PUBLISH.PROVIDER_PUBLISH.get(prov.get(k, ''), False)}
+    res = [PR.build(f, want[f], skills, hours, pool, 1, 'greedy+prune') for f in fams]
+    _res_txt = f'the rules give {sum(r["covered"] for r in res)} covered in {sum(r["steps"] for r in res)} steps'
+    assert _res_txt in today["every family's path matches the rules, row by row"][1], today
 
 # the table carries skill names and the replay keys on skill_id: two target skills sharing a name cannot be compared,
 # so the check says so instead of quietly comparing the wrong sets
