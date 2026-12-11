@@ -1,0 +1,137 @@
+"""The document PDFs live on one permanent release, and nothing links a PDF that is no longer in the tree.
+
+docs/pdf was 32 files and 11 MB, rebuilt on every documents build and committed in full, which put a fresh copy of all
+11 MB into the repository's history every day until it reached 183 MB. The PDFs are now published as release assets on a
+fixed tag, and this test holds the three things that make that safe:
+
+  * every .pdf link in the markdown points at the release, so no reader is sent to a file that is gone;
+  * no PDF is tracked in the tree, so the churn cannot come back by accident;
+  * the URL scheme is the pinned tag, not a "latest" that moves, so a link printed today still resolves in a year.
+
+Run: python tests/test_pdf_release.py
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'pipeline'))
+import pdf_release
+
+
+def markdown():
+    return [p for p in ROOT.rglob('*.md') if '.git' not in p.parts and 'node_modules' not in p.parts]
+
+
+def _fake(status=200, length=None, boom=None):
+    class R:
+        def __init__(self):
+            self.status = status
+            self.headers = {'Content-Length': str(length) if length is not None else ''}
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+    def opener(req, timeout=None):
+        if boom:
+            raise boom
+        return R()
+    return opener
+
+
+def _tree_with_pdf(size=1234):
+    import tempfile
+    d = Path(tempfile.mkdtemp())
+    (d / 'Skills-Gap-Project-Docs.pdf').write_bytes(b'x' * size)
+    return d
+
+
+def test_verify_passes_when_the_asset_answers_with_the_built_size():
+    d = _tree_with_pdf(1234)
+    name, url_, status, size = pdf_release.verify(d, opener=_fake(200, 1234))
+    assert name == 'Skills-Gap-Project-Docs.pdf' and status == 200 and size == 1234, (name, status, size)
+    assert url_ == pdf_release.url('Skills-Gap-Project-Docs.pdf'), url_
+
+
+def test_verify_fails_when_the_asset_answers_with_the_wrong_size():
+    d = _tree_with_pdf(1234)
+    try:
+        pdf_release.verify(d, opener=_fake(200, 99))
+    except SystemExit as e:
+        msg = str(e)
+        assert '1234' in msg and '99' in msg and 'Skills-Gap-Project-Docs.pdf' in msg, msg
+    else:
+        raise AssertionError('an asset of the wrong size passed verification')
+
+
+def test_verify_fails_when_the_asset_cannot_be_fetched():
+    import urllib.error
+    d = _tree_with_pdf()
+    try:
+        pdf_release.verify(d, opener=_fake(boom=urllib.error.HTTPError('u', 404, 'Not Found', {}, None)))
+    except SystemExit as e:
+        msg = str(e)
+        assert '404' in msg and 'could not be fetched' in msg and pdf_release.TAG in msg, msg
+    else:
+        raise AssertionError('an unreachable asset passed verification')
+
+
+def test_verify_fails_when_nothing_was_built():
+    import tempfile
+    try:
+        pdf_release.verify(Path(tempfile.mkdtemp()), opener=_fake(200, 1))
+    except SystemExit as e:
+        assert 'nothing to publish' in str(e), str(e)
+    else:
+        raise AssertionError('an empty build directory passed verification')
+
+
+def main():
+    base = pdf_release.base()
+    assert pdf_release.TAG and 'latest' not in pdf_release.TAG.lower(), (
+        f'the release tag is {pdf_release.TAG!r}: a tag that moves with the newest release changes every download URL '
+        'and breaks links printed in documents')
+    assert pdf_release.url('00_summary.pdf') == base + '00_summary.pdf', pdf_release.url('00_summary.pdf')
+
+    tracked = subprocess.run(['git', '-C', str(ROOT), 'ls-files', 'docs/pdf/*.pdf'], capture_output=True, text=True)
+    assert not tracked.stdout.strip(), (
+        'a PDF is tracked in the tree again, which is the churn this change removes:\n' + tracked.stdout)
+    # aggregates.json stays tracked: it records what each PDF was built from, and check_pdfs reads it
+    assert (ROOT / 'docs' / 'pdf' / 'aggregates.json').exists(), (
+        'docs/pdf/aggregates.json is gone: it is the record of what each document was built from, and it is not a PDF')
+
+    linked, bad = 0, []
+    for path in markdown():
+        text = path.read_text(encoding='utf-8', errors='ignore')
+        for target in re.findall(r'\]\(([^)\s]+\.pdf)\)', text):
+            linked += 1
+            if not target.startswith(base):
+                bad.append(f'{path.relative_to(ROOT)}: {target}')
+    assert linked, 'no PDF link was found at all, so this test proves nothing'
+    assert not bad, 'a link points at a PDF the tree no longer holds:\n  ' + '\n  '.join(bad)
+
+    # the workflows publish the PDFs; neither of them commits them
+    daily = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text(encoding='utf-8')
+    docs = (ROOT / '.github' / 'workflows' / 'docs.yml').read_text(encoding='utf-8')
+    for name, text in (('daily.yml', daily), ('docs.yml', docs)):
+        assert 'gh release upload' in text, f'{name} does not publish the PDFs anywhere'
+        assert 'git add docs/pdf' not in text, f'{name} still commits the PDFs'
+        assert 'pipeline/pdf_release.py --verify' in text, (
+            f'{name} publishes the PDFs and never fetches one back: a link that is well formed is not a link that '
+            'resolves, and after this change every document link is a network dependency')
+    assert "git add docs ':!docs/pdf'" in daily, (
+        'the refresh stages docs/ without excluding docs/pdf, so the next run would commit the PDFs again')
+
+    print(f'ok: {linked} PDF links point at the permanent {pdf_release.TAG} release, no PDF is tracked, and both '
+          'workflows publish rather than commit')
+
+
+def run_all():
+    for name, fn in sorted(globals().items()):
+        if name.startswith('test_') and callable(fn):
+            fn()
+            print('ok', name)
+    main()
+
+
+if __name__ == '__main__':
+    run_all()

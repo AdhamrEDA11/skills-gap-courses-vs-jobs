@@ -70,57 +70,38 @@ jobs:
           python pipeline/check_guide_rebuild.py
       - name: Check that every document produced a PDF with pages
         run: |
-          python - <<'PY'
-          from pathlib import Path
-          from weasyprint import HTML
-          import re, sys
-          root = Path('.')
-          docs = re.findall(r"\('([^']+\.md)'", (root/'pipeline'/'build_docs.py').read_text())
-          bad = []
-          for d in docs:
-              pdf = root/'docs'/'pdf'/(Path(d).stem + '.pdf')
-              if not pdf.exists() or pdf.stat().st_size < 2000:
-                  bad.append(f'{pdf} missing or too small')
-          bundle = root/'docs'/'pdf'/'Skills-Gap-Project-Docs.pdf'
-          if not bundle.exists() or bundle.stat().st_size < 20000:
-              bad.append(f'{bundle} missing or too small')
-          master = root/'docs'/'pdf'/'Analysis-and-Design.pdf'
-          if not master.exists() or master.stat().st_size < 20000:
-              bad.append(f'{master} missing or too small')
-          powerbi = root/'docs'/'pdf'/'Power-BI-Dashboard.pdf'
-          if not powerbi.exists() or powerbi.stat().st_size < 20000:
-              bad.append(f'{powerbi} missing or too small')
-          dax = root/'docs'/'pdf'/'DAX-Measures.pdf'
-          if not dax.exists() or dax.stat().st_size < 20000:
-              bad.append(f'{dax} missing or too small')
-          print(f'{len(docs)} documents checked, bundle {bundle.stat().st_size // 1024 if bundle.exists() else 0} KB')
-          if bad:
-              print('\n'.join(bad)); sys.exit(1)
-          PY
-      - name: Commit the PDFs
+          python pipeline/pdf_release.py --verify docs/pdf
+      - name: Publish the PDFs as release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # A refresh run rebuilds and commits docs/ itself. On 8 Dec 2026 this workflow pushed 6a911d8 two minutes into
-          # a refresh run; the refresh's own rebuild then collided with that push and the day's site commit was blocked
-          # by three unmerged paths. While a refresh is in flight the refresh carries the documents, so this stays out.
-          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/daily.yml/runs?status=in_progress" --jq '.total_count' 2>/dev/null || echo 0)
-          if [ "${n:-0}" -gt 0 ]; then
-            echo "a refresh run is in flight ($n) and rebuilds and commits the documents itself; not committing here"
-            exit 0
-          fi
-          git config user.name "docs-pdf"
-          git config user.email "actions@users.noreply.github.com"
-          git add docs/pdf
-          if git diff --cached --quiet; then echo "no PDF changed"; exit 0; fi
-          git commit -m "Docs PDFs $(date -u +%F)"
-          stashed=0
-          if ! git diff --quiet; then git stash push -m "leftovers before the pull" >/dev/null && stashed=1; fi
-          pushed=0
-          for i in 1 2 3; do
-            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then pushed=1; break; fi
-            echo "push attempt $i failed, retrying"; git rebase --abort 2>/dev/null || true; sleep $((i*10))
-          done
-          if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
-          if [ "$pushed" != 1 ]; then echo "::error::the PDFs could not be pushed after 3 attempts"; exit 1; fi
-          if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
+          # The PDFs are not committed any more: docs/pdf is 11 MB rebuilt on every build, and committing it put a fresh
+          # copy of all 11 MB into history every day until the repository reached 183 MB. They are published on one
+          # permanent release instead, whose tag never moves, so a link printed in a document keeps resolving
+          # (pipeline/pdf_release.py). Uploading replaces the asset in place: no new tag, no new URL.
+          TAG=$(python -c "import sys;sys.path.insert(0,'pipeline');import pdf_release;print(pdf_release.TAG)")
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
+            --title "Document PDFs" --latest=false \
+            --notes "The current build of every document PDF. The tag is fixed on purpose: these download URLs are stable, so a link printed in a document still resolves after a rebuild."
+          gh release upload "$TAG" docs/pdf/*.pdf --clobber
+          echo "published $(ls docs/pdf/*.pdf | wc -l) PDFs to the $TAG release"
+          python - <<'PY'
+          import pathlib, sys, urllib.request
+          sys.path.insert(0, 'pipeline')
+          import pdf_release
+          built = {p.name: p.stat().st_size for p in pathlib.Path('docs/pdf').glob('*.pdf')}
+          if not built:
+              sys.exit('::error::no PDF was built, so there is nothing to publish and the links would point at nothing')
+          name = 'Skills-Gap-Project-Docs.pdf' if 'Skills-Gap-Project-Docs.pdf' in built else sorted(built)[0]
+          url = pdf_release.url(name)
+          try:
+              with urllib.request.urlopen(urllib.request.Request(url, method='GET'), timeout=60) as r:
+                  status, size = r.status, int(r.headers.get('Content-Length') or -1)
+          except Exception as e:
+              sys.exit(f'::error::the published asset {name} could not be fetched from {url}: {type(e).__name__}: {e}. '
+                       'The pages link this URL, so the run stops here rather than deploy a link that does not resolve')
+          if status != 200 or size != built[name]:
+              sys.exit(f'::error::the published asset {name} answers {status} with {size} bytes, the built file is '
+                       f'{built[name]}. The pages link this URL, so the run stops here rather than deploy a dead link')
+          print(f'verified {url}: {status}, {size} bytes, matching the built file')
+          PY

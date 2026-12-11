@@ -27,3 +27,7 @@ pbi-tools.zip
 
 # the Power BI service exports the snapshot builder reads: local inputs, never committed (the PDFs are)
 .captures/
+
+# the document PDFs are published as release assets, not committed (pipeline/pdf_release.py). aggregates.json
+# stays tracked: it records what each PDF was built from, and check_pdfs reads it.
+docs/pdf/*.pdf

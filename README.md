@@ -1,6 +1,6 @@
-[![The cover of the Skills Gap case study](images/00-cover.png)](docs/case-study.pdf)
+[![The cover of the Skills Gap case study](images/00-cover.png)](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/case-study.pdf)
 
-**[Read the case study (PDF)](docs/case-study.pdf)** · 7 pages, written for the 9 December 2026 run, with the pipeline, the numbers and the limits. The site is the current run; this PDF is a dated edition.
+**[Read the case study (PDF)](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/case-study.pdf)** · 7 pages, written for the 9 December 2026 run, with the pipeline, the numbers and the limits. The site is the current run; this PDF is a dated edition.
 
 # Skills Gap: Courses vs Jobs
 
