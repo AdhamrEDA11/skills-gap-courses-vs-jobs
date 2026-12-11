@@ -80,9 +80,9 @@ def stamp_site(root, stamp):
     The site is drawn before the documents are built, so the page cannot know the stamp at draw time. This runs as the
     documents step's last act, before the commit: a step that failed leaves the page saying the documents were not
     rebuilt in this run, which is true, and a step that succeeded names the run they came from."""
-    text = f'documents rebuilt from run {stamp["run_date"]} {stamp["run_ts"]}'
+    text = f'Documents rebuilt from run {stamp["run_date"]} {stamp["run_ts"]}.'
     if not stamp.get('complete', True):
-        text += ', step did not complete'
+        text += ' The documents step did not complete, so the rebuilt set may be partial.'
     span = f'<span id="docstamp">{text}</span>'
     changed = []
     for page in sorted((Path(root) / 'site').glob('*.html')):
