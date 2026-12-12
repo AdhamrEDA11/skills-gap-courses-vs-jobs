@@ -140,7 +140,11 @@ def digest(root=ROOT):
     from the committed tree, and a set that did not land fails by name."""
     base = Path(root) / 'docs'
     h = hashlib.sha256()
-    files = sorted(p for p in base.rglob('*') if p.is_file() and p.name != STAMP.name)
+    # docs/pdf is not committed: it is 11 MB rebuilt on every run and the repository's own commit rule excludes it. A
+    # digest over it could never match the committed tree, so the check failed anywhere but inside the run's own working
+    # tree, which is exactly where a check is least useful.
+    files = sorted(p for p in base.rglob('*')
+                   if p.is_file() and p.name != STAMP.name and p.relative_to(base).parts[0] != 'pdf')
     for p in files:
         h.update(p.relative_to(base).as_posix().encode('utf-8') + b'\0')
         h.update(p.read_bytes() + b'\0')
