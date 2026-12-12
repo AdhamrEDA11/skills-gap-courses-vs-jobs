@@ -45,6 +45,9 @@ Each source has one table. A row names the field in the source response, the col
 
 Raw records are what the source returned, counted before cleaning. Rows loaded are what reached the staging table after the rules in this document. The difference is explained per source in section 4.
 
+<!-- source-coverage -->
+<!-- /source-coverage -->
+
 ## 3. Course catalogs
 
 ### MIT Learn (OCW)

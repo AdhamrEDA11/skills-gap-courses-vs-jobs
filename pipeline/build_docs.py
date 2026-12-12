@@ -118,6 +118,80 @@ def parse(path):
     body=re.sub(r'^> .+\n','',body,count=1,flags=re.M)
     heads=[h.strip() for h in re.findall(r'^## (.+)$',body,re.M)]
     return text,title,purpose,body,heads
+COVERAGE_DOC = 'project/07_source_mapping.md'
+COVERAGE_START = '<!-- source-coverage -->'
+COVERAGE_END = '<!-- /source-coverage -->'
+
+
+def coverage_section(root=ROOT):
+    """What each source was read to this run, against what it reports, as a table and a sentence.
+
+    The master states postings and shares for a sample nobody described: himalayas is read 7,800 rows deep out of a
+    board that reports 122,682, and until 12 December 2026 no document said so. This writes the disclosure from the
+    run's own coverage record (data/history/source_coverage.csv, written by the collector), so the page cannot state a
+    depth the run did not record. Returns '' when the run recorded none: a page that invented one would be worse than a
+    page that says nothing.
+    """
+    import csv
+    path = Path(root) / 'data' / 'history' / 'source_coverage.csv'
+    if not path.exists():
+        return ''
+    with open(path, newline='', encoding='utf-8') as f:
+        rows = [r for r in csv.DictReader(f) if r.get('run_date')]
+    if not rows:
+        return ''
+    run = max(r['run_date'] for r in rows)
+    rows = [r for r in rows if r['run_date'] == run]
+    rows.sort(key=lambda r: (-int(r['records_read'] or 0), r['source']))
+    def pct(r):
+        s = (r.get('share') or '').strip()
+        return f'{100 * float(s):.1f}%' if s else '&mdash;'
+    windows = [r for r in rows if (r.get('coverage') or '') in ('sampled', 'partial')]
+    parts = []
+    for r in windows:
+        kind = 'read at a fixed depth' if r['coverage'] == 'sampled' else 'stopped before its end'
+        parts.append(f"**{r['source']}** was {kind}: {int(r['records_read']):,} of the "
+                     f"{int(r['reported_total'] or 0):,} postings it reports ({pct(r)})")
+    lead = (f"**What this run actually read.** The figures on every page come from these pulls, and they are not the "
+            f"whole market. ")
+    if parts:
+        lead += ('; '.join(parts) + '. That source is a recency window on the board, not the board: a share of this '
+                 'sample is not a share of it.')
+    else:
+        lead += 'Every source was read to its end this run, or reports no total and paged to one.'
+    table = ['', f'| Source | Records read | Board reports | Coverage | Share |', '|---|---|---|---|---|']
+    for r in rows:
+        reported = f"{int(r['reported_total']):,}" if (r.get('reported_total') or '').strip() else '&mdash;'
+        table.append(f"| {r['source']} | {int(r['records_read'] or 0):,} | {reported} | "
+                     f"{r.get('coverage') or 'unknown'} | {pct(r)} |")
+    table.append('')
+    table.append(f'Coverage as the collector recorded it for the {run} run: `full` is every page the endpoint offers, '
+                 '`sampled` a fixed depth of a board that reports a bigger total, `partial` a pull that stopped early, '
+                 '`unknown` no total stated and no proven end. The table is generated from '
+                 '`data/history/source_coverage.csv` at build time.')
+    return lead + '\n' + '\n'.join(table)
+
+
+def refresh_source_coverage(root=ROOT):
+    """Put the coverage disclosure into the source-mapping document, between its markers."""
+    path = Path(root) / 'docs' / COVERAGE_DOC
+    if not path.exists():
+        return False
+    text = path.read_text(encoding='utf-8')
+    if COVERAGE_START not in text or COVERAGE_END not in text:
+        return False
+    section = coverage_section(root)
+    if not section:
+        return False
+    head, rest = text.split(COVERAGE_START, 1)
+    _, tail = rest.split(COVERAGE_END, 1)
+    new = head + COVERAGE_START + '\n' + section + '\n' + COVERAGE_END + tail
+    if new == text:
+        return False
+    path.write_text(new, encoding='utf-8')
+    return True
+
+
 def refresh_md_toc(path,text,heads):
     """Writes the contents list between <!-- toc --> markers (for readers on GitHub; the PDF has no contents block).
     Returns True when the file changed."""
@@ -191,6 +265,7 @@ def main(force=False,diagrams=True):
     style_hash=hashlib.sha256(CSS.read_bytes()+Path(__file__).read_bytes()
                               +(ROOT/'pipeline'/'build_diagrams.py').read_bytes()).hexdigest()[:12]
     docs={}; changed_md=[]
+    if refresh_source_coverage(ROOT): changed_md.append(COVERAGE_DOC)
     for key,grp in DOCS:
         path=DOCS_DIR/key
         if not path.exists(): print('missing',key); continue
