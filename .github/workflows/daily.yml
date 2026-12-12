@@ -407,7 +407,11 @@ jobs:
           # reapplies them afterwards, and that reapply is a merge nothing resolves: on 8 Dec 2026 it left three
           # unmerged paths, the push still succeeded, the step exited 0, and the site commit that followed refused
           # the whole tree. A push that succeeds while the tree is broken is worse than a failed push.
-          git add site notebooks dashboard
+          # NOT site/: the pages are generated, and two runs that overlap write different bytes for the same ten files.
+          # On 12 December 2026 a watchdog run's notify commit landed at 07:47 while the dispatched run was building, and
+          # this commit then failed eight rebases on all ten page files and lost the day. The site commit below is the
+          # one that publishes pages, and it is the only one that stages them.
+          git add notebooks dashboard
           if [ "${{ steps.docs.outcome }}" = "success" ] && [ "${{ steps.docs_tests.outcome }}" = "success" ]; then git add docs ':!docs/pdf'; fi
           if git diff --cached --quiet; then echo "no data changes"; exit 0; fi
           git commit -m "Daily data $(date -u +%F)"
@@ -432,7 +436,7 @@ jobs:
           pushed=0
           for i in 1 2 3 4 5 6 7 8; do
             clear_untracked_carried_by_remote
-            if ! git rebase origin/main; then
+            if ! git rebase -X theirs origin/main; then
               echo "rebase onto origin/main failed on attempt $i"; git rebase --abort 2>/dev/null || true
             fi
             if git push origin HEAD:main; then pushed=1; break; fi
@@ -541,7 +545,7 @@ jobs:
           pushed=0
           for i in 1 2 3 4 5 6 7 8; do
             clear_untracked_carried_by_remote
-            if ! git rebase origin/main; then
+            if ! git rebase -X theirs origin/main; then
               echo "rebase onto origin/main failed on attempt $i"; git rebase --abort 2>/dev/null || true
             fi
             if git push origin HEAD:main; then pushed=1; break; fi
@@ -678,6 +682,9 @@ jobs:
           # The page is built before this job runs, so a page built at 18:22 and a record written at 18:55 disagreed about
           # the same attempt: one event, two times. The sentence is rewritten from the record being committed, so the
           # page a reader sees and the file beside it are the same sentence from one source.
+          # The pages come from the commit, not from this run's tree: a run that failed before its site commit has
+          # rebuilt pages in the tree, and committing them would publish a red run's data. Only the sentence changes here.
+          git checkout -- 'site/*.html' 2>/dev/null || true
           python pipeline/last_attempt.py --stamp-site
           git add site
           if git diff --cached --quiet; then echo "the attempt record did not change"; exit 0; fi

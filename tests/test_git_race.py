@@ -90,7 +90,12 @@ def test_every_commit_fetches_and_rebases_before_it_pushes():
     for start in ("Commit the day's history first", 'Commit the site and notebooks every day'):
         step = block(text, start)
         assert 'git fetch --quiet origin main' in step, f'{start}: the step pushes without fetching the remote tip'
-        assert 'git rebase origin/main' in step, f'{start}: the step does not rebase onto the remote tip before pushing'
+        # -X theirs: the commit being replayed is this run's own work, and two overlapping runs write the same generated
+        # files. On 12 December 2026 a watchdog run's commit landed while a dispatched run was building and eight
+        # rebases failed on the ten page files, so the day was never pushed.
+        assert 'git rebase -X theirs origin/main' in step, (
+            f'{start}: the step does not rebase onto the remote tip before pushing, or cannot resolve a file both runs '
+            'wrote')
         assert 'sleep $((i*10))' in step, f'{start}: a rejected push is not retried with a backoff'
         assert 'for i in 1 2 3 4 5 6 7 8; do' in step, f'{start}: the retry loop has no room for a busy remote'
 
