@@ -183,7 +183,8 @@ def fixture(tmp):
                                                         newline='', encoding='utf-8')))
     (root / 'data' / 'history' / 'source_coverage.csv').write_text(
         'run_date,source,reported_total,records_read,coverage,share,note\n'
-        f'{run},himalayas,122682,7800,sampled,0.0636,a fixed depth of a bigger board\n', encoding='utf-8')
+        f'{run},himalayas,122682,7800,sampled,0.0636,a fixed depth of a bigger board\n'
+        f'{run},arbeitnow,,4525,full,,read to the end of its list, and it reports no total\n', encoding='utf-8')
     for doc, lines in STALE.items():
         (root / doc).write_text('\n'.join(lines) + '\n', encoding='utf-8')
     (root / 'docs' / 'Power-BI-Sheet-Load.md').write_text(ROW_LINE + '\n', encoding='utf-8')
@@ -193,6 +194,9 @@ def fixture(tmp):
 root = fixture(tempfile.mkdtemp())
 manifest = RM.build(root)
 assert manifest['postings'] > 0 and manifest['courses'] > 0, manifest
+# a board that reports no total is a record with no total in it, not a crash and not a zero
+assert manifest['source_coverage']['arbeitnow']['reported_total'] is None, manifest['source_coverage']
+assert manifest['source_coverage']['arbeitnow']['records_read'] == 4525, manifest['source_coverage']
 
 problems, changes = DN.check(root=root)
 assert len(problems) == EXPECTED, f'{len(problems)} problems, expected {EXPECTED}:\n' + '\n'.join(problems)

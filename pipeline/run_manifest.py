@@ -46,6 +46,12 @@ def _int(value):
     return int(str(value).replace(',', '').strip())
 
 
+def _int_or_none(value):
+    """An int, or None when the field is empty. A source that reports no total is a fact, not a zero."""
+    text = str('' if value is None else value).replace(',', '').strip()
+    return int(text) if text else None
+
+
 def _page1(path):
     """{('KPI 1.1', 'Current postings'): '<the run's figure>'} from the table Page1-Numbers.md carries, which the run writes."""
     rows = {}
@@ -222,8 +228,8 @@ def _source_coverage(hist, run):
     for r in _rows(path):
         if r.get('run_date') != run:
             continue
-        out[r['source']] = {'records_read': _int(r.get('records_read')),
-                            'reported_total': _int(r.get('reported_total')),
+        out[r['source']] = {'records_read': _int_or_none(r.get('records_read')),
+                            'reported_total': _int_or_none(r.get('reported_total')),
                             'coverage': (r.get('coverage') or '').strip(),
                             'share': float(r['share']) if (r.get('share') or '').strip() else None}
     return out
