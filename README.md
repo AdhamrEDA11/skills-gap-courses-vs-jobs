@@ -8,7 +8,7 @@ What jobs across the market ask for, against what free online courses teach, per
 
 **The dashboard:** [`dashboard/`](dashboard/) holds this project's report as a PDF you can open without Power BI (`Skills-Gap-Dashboard.pdf`), and the model source the Power BI files are built from.
 
-**All figures below are from the run of 11 December 2026** (published data generated 2026-12-11T16:12Z). The project is live, so the next run will move them; that date is how to tell whether what you are reading is the current run or an earlier one.
+**All figures below are from the run of 12 December 2026** (published data generated 2026-12-12T10:31Z). The project is live, so the next run will move them; that date is how to tell whether what you are reading is the current run or an earlier one.
 
 - Live site: https://adhamreda11.github.io/skills-gap-courses-vs-jobs/
 - Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs
@@ -60,7 +60,7 @@ docs/
   pdf/                      every document as a PDF, plus the combined bundle (generated)
 poster/                     poster.html, .png, .pdf (rebuilt by the daily run with pipeline/build_poster.py)
 scheduling/                 automation notes, optional n8n trigger
-tests/ 63 distinct plain-script tests named by the daily workflow.
+tests/ 65 distinct plain-script tests named by the daily workflow.
                             Each file runs on its own, and the workflow names every one: test_pipeline on its own
                             line, the rest in one loop. A test that is not named there never runs, which is how two
                             of them went unrun until 10 December 2026.
