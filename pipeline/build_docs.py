@@ -155,8 +155,8 @@ def run_stamp():
     """The provenance line every released PDF carries on its first page.
 
     A reader who is forwarded one PDF, signed out, has only that file. Without this line the file cannot say which run
-    it describes: on 11 December 2026 the released 00_summary.pdf held no run date at all and the 74-page bundle held
-    only the two exclusion dates, so neither could be placed in time or traced to the data it quotes."""
+    it describes: the released summary and the bundle held no run date at all, so neither could be placed in time or
+    traced to the data it quotes. (No figure is typed here on purpose: a date in this file is a figure the run owns.)"""
     import doc_stamp
     prov = doc_stamp.provenance()
     return f'Data through {prov["data_cutoff"]} · run {prov["run_id"]} · commit {prov["commit"][:7]}'
