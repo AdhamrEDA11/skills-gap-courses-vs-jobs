@@ -194,13 +194,13 @@ A posting names several skills, so it sits in several skill rows. The skill tabl
 | `mart_skill_gap[jobs]` | 217,774 | 22,936 postings | one posting counts once for every skill it names (9.5 on average) |
 | `mart_family_skill_gap[jobs]` | 217,774 | 22,936 postings | same reason, inside each role family |
 | `mart_country_skill_gap[jobs]` | 189,220 | 20,306 placed postings | same reason, inside each country |
-| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,523 (market table) | 8,037 courses | one course teaches several skills; the table counts it once per skill (7,578 course and skill pairs) |
+| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,523 (market table) | 8,037 courses | one course teaches several skills; the table counts it once per skill (7,523 course and skill pairs) |
 | `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 4,151,416 | 22,936 | a constant repeated on every row (181 rows) |
 | `family_jobs`, `country_jobs` | repeated per skill | the family or country total | a constant repeated on every skill row of that family or country |
 | `mart_country_reach[listed_country_mentions]` | 14,913 | n/a | a posting that lists several countries is counted in each |
 | every `*_share`, `demand_share`, `supply_share`, `gap_index` | n/a | n/a | rates: neither the sum nor the average of rows is a rate of the whole |
 
-The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,037). `fact_course_skill` has 7,578 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,596, the courses that teach at least one tracked skill (`[Published Courses Teaching a Skill]`).
+The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,037). `fact_course_skill` has 7,523 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,576, the courses that teach at least one tracked skill (`[Published Courses Teaching a Skill]`).
 
 ### 3.3 Denominators are in the names
 
