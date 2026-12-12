@@ -126,8 +126,8 @@ COVERAGE_END = '<!-- /source-coverage -->'
 def coverage_section(root=ROOT):
     """What each source was read to this run, against what it reports, as a table and a sentence.
 
-    The master states postings and shares for a sample nobody described: himalayas is read 7,800 rows deep out of a
-    board that reports 122,682, and until 12 December 2026 no document said so. This writes the disclosure from the
+    The master stated postings and shares for a sample nobody described: one board is read to a fixed depth out of a
+    board that reports far more of itself, and until this disclosure existed no document said so. It is written from the
     run's own coverage record (data/history/source_coverage.csv, written by the collector), so the page cannot state a
     depth the run did not record. Returns '' when the run recorded none: a page that invented one would be worse than a
     page that says nothing.
