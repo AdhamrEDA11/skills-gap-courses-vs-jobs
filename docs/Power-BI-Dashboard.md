@@ -385,7 +385,7 @@ What do postings actually ask for, how much of it is taught, and where can pay b
 
 - Collaboration is named by 64.3% of postings, and the five most asked skills are all soft: 22.7% of every skill mention is a soft skill.
 - The catalogue is built for the technical half: Recruiting is the most asked hard skill at 19.2% and has 3 courses behind it.
-- Pay is visible on 8.8% of postings, in the posting's own currency, so the pay panels describe a sample of a sample and say so.
+- Pay is visible in a usable annual USD figure for 8.3% of postings, and the panels show each posting's own currency, so they describe a sample of a sample and say so.
 
 ### KPI row, six cards
 

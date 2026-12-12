@@ -312,6 +312,16 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
          template=('Collaboration is named by {collab_share}% of postings, and the five most asked skills are all '
                    'soft: {soft_mention_pct}% of every skill mention is a soft skill.'),
          kinds=dict(collab_share=PCT1, soft_mention_pct=PCT1)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='pay is visible on the page',
+         # Typed by hand once, and it went stale the way a typed figure does: on 12 December 2026 the documents step
+         # stopped at doc_figures with "docs/Power-BI-Dashboard.md:388: 8.8%" and the run said 8.3%, so the day's
+         # documents were never committed. The figure is page1_salary_pct, the share of postings with usable annual USD
+         # pay; the panels still show each posting's own currency, which is why the sentence names both.
+         pattern=(r"Pay is visible in a usable annual USD figure for (?P<page1_salary_pct>[\d.]+)% of postings, and the "
+                  r"panels show each posting's own currency, so they describe a sample of a sample and say so\."),
+         template=("Pay is visible in a usable annual USD figure for {page1_salary_pct}% of postings, and the panels "
+                   "show each posting's own currency, so they describe a sample of a sample and say so."),
+         kinds=dict(page1_salary_pct=PCT1)),
     dict(doc='docs/Power-BI-Dashboard.md', name='collaboration row',
          pattern=r'Collaboration is named by (?P<collab_share>[\d.]+)% of postings \|',
          template='Collaboration is named by {collab_share}% of postings |',

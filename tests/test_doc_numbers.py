@@ -75,6 +75,11 @@ STALE = {
         'Two families hold 1.0% of the unfiltered feed: sales and business development 2.0% and software development '
         '3.0%.',
         'Two families hold 4.0% of the unfiltered feed |',
+        # 12 December 2026: this sentence was typed by hand and went stale - the guide said 8.8% while the run said
+        # 8.3%, so the documents step died at doc_figures with the line number and the figure, and the day's documents
+        # were never committed. It is a rule now, so --write keeps it the run's.
+        "- Pay is visible in a usable annual USD figure for 1.0% of postings, and the panels show each posting's own "
+        "currency, so they describe a sample of a sample and say so.",
         'Collaboration is named by 1.0% of postings, and the five most asked skills are all soft: 2.0% of every skill '
         'mention is a soft skill.',
         'Collaboration is named by 3.0% of postings |',
