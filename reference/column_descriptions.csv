@@ -57,7 +57,7 @@ stg_job,family_rule,"Rule that set role_family: title:data_role, source_label, t
 stg_job,data_role,"Data role (Data Analyst, Data Scientist, Data Engineer, ML / AI Engineer, BI Analyst) from the title, else null."
 stg_job,is_data_job,1 when data_role is set.
 stg_job,in_unfiltered_feed,1 when the posting came from a source or feed collected without a keyword filter; only these are used for hiring volume.
-stg_job,is_duplicate,1 when the same company and title was already loaded from a higher-priority source.
+stg_job,is_duplicate,"1 when the same company, title and country was already loaded from a higher-priority source. The city is not part of the key, so a role advertised in several cities inside one country appears once, and the same role open in two countries counts twice."
 stg_job,is_active,0 when the posting expiry date has passed.
 stg_job,source_name,Source name.
 stg_job,source_url,Link to the posting.
@@ -201,19 +201,19 @@ dim_catalog,source_url,Home page of the catalog.
 dim_catalog,license_terms,Terms that apply to using the catalog data.
 dim_catalog,access,How the catalog is read.
 dim_course,course_key,"Course key, source:source_id. One row per course any run has seen, so history rows always resolve."
-dim_course,source,"Course source id (the catalog that listed the course)."
-dim_course,source_id,"The catalog's own id for the course."
-dim_course,title,"Course title as the catalog last listed it."
+dim_course,source,Course source id (the catalog that listed the course).
+dim_course,source_id,The catalog's own id for the course.
+dim_course,title,Course title as the catalog last listed it.
 dim_course,provider,"Who publishes the course, as the catalog states it."
 dim_course,level,"Level on the one scale (Beginner, Intermediate, Advanced, Not stated)."
 dim_course,level_raw,"The catalog's own level label, kept so the mapping can be audited."
-dim_course,is_free,"1 when the catalog lists the course as free."
-dim_course,language,"Two-letter language code; blank when the catalog does not state one."
-dim_course,source_name,"Human-readable catalog name."
-dim_course,source_url,"Course page on the catalog."
-dim_course,first_seen_run,"First run date whose catalog listed the course."
-dim_course,last_seen_run,"Last run date whose catalog listed the course."
-dim_course,in_current_run,"1 when this run's catalog still lists the course; 0 when it has left the catalog but the history still names it."
+dim_course,is_free,1 when the catalog lists the course as free.
+dim_course,language,Two-letter language code; blank when the catalog does not state one.
+dim_course,source_name,Human-readable catalog name.
+dim_course,source_url,Course page on the catalog.
+dim_course,first_seen_run,First run date whose catalog listed the course.
+dim_course,last_seen_run,Last run date whose catalog listed the course.
+dim_course,in_current_run,1 when this run's catalog still lists the course; 0 when it has left the catalog but the history still names it.
 dim_course,metadata_published,"1 when this row carries the catalogue's attributes, 0 when it does not. A 0 row exists so every course key the facts name resolves and the counts reconcile: the provider's terms do not allow its per-course attributes to be published, so title, level and url are blank on purpose. A blank title is not missing data, and a listing should filter metadata_published = 1."
 mart_source_family_skill,source,Job source id.
 mart_source_family_skill,role_family,Role family of the posting.
