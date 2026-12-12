@@ -190,7 +190,7 @@ Table, defined in `sql/schema/11_staging.sql`.
 | `data_role` | nvarchar(450) | Data role (Data Analyst, Data Scientist, Data Engineer, ML / AI Engineer, BI Analyst) from the title, else null. |
 | `is_data_job` | int | 1 when data_role is set. |
 | `in_unfiltered_feed` | int | 1 when the posting came from a source or feed collected without a keyword filter; only these are used for hiring volume. |
-| `is_duplicate` | int | 1 when the same company, title and country was already loaded from a higher-priority source. The city is not part of the key, so a role advertised in several cities inside one country appears once, and the same role open in two countries counts twice. |
+| `is_duplicate` | int | 1 when the same company, title and country was already loaded from a higher-priority source. The city is not part of the key, so a role advertised in several cities inside one country appears once. Separate listings for the same company and title count separately when they resolve to different countries. A single listing that names several countries still counts once. |
 | `is_active` | int | 0 when the posting expiry date has passed. |
 | `source_name` | nvarchar(max) | Source name. |
 | `source_url` | nvarchar(max) | Link to the posting. |
