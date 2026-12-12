@@ -84,6 +84,10 @@ def main():
     assert not any(DESCRIPTION_ONLY[0] in f for f in faults), (
         f'a silent title is not a contradiction, and it was reported as one: {faults}')
 
+    # The same old map fails the new run's gate: a silent title is no longer enough.
+    faults = PR.evidence_faults(exp=root / 'data' / 'exports', pub=root / 'data' / 'published', run='2026-12-13')
+    assert all(any(key in fault for fault in faults) for key in (DESCRIPTION_ONLY[0], CONTRADICTED[0])), faults
+
     # 3. without the map the replay falls back to re-deriving evidence from the export, and that is exactly the fault
     #    run 111 hit: the pair is dropped and the table would be reported as inconsistent
     bare = skills_from(tree(with_map=False))

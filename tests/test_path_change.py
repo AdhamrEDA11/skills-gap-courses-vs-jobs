@@ -44,7 +44,7 @@ def main():
     fell = path_change.note(70, 109, '2026-12-10')
     assert fell, 'a fall from 109 to 70 is material and the page says nothing'
     assert '109' in fell and '70' in fell and '2026-12-10' in fell, fell
-    assert 'correction, not a regression' in fell, fell
+    assert 'Description mentions no longer qualify' in fell, fell
 
     assert path_change.note(106, 109, '2026-12-10') == '', 'a 3% wobble is not material and must not be explained'
     assert path_change.note(120, 109, '2026-12-10') == '', 'a rise is not a fall'

@@ -73,6 +73,10 @@ paths by a step; it does not cover anything variant 1 misses.
 course on the publish switch teaches at all, so no rule change inside this builder reaches them: that is a gap in the
 course pool, not in the path.
 
+## Evidence for a course-to-skill link
+
+A path may only credit a skill supported by the course title. Broad aliases are not enough for ambiguous disciplines: a laboratory is not necessarily biotech, and cell therapy is not counselling. The one exact-topic exception is MITx's Machine Learning with Python course, when its provider metadata explicitly lists Data Science. A course description alone is not evidence for a path. An uncovered skill remains visible as a gap under this rule, not proof that no course teaches it.
+
 ## Row counts and the row floor
 
 The table grows from 19 rows to 83 (variant 1) or 81 (variant 2), against 40-42 before the course-pool change. The row

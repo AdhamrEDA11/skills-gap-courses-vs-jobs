@@ -302,7 +302,7 @@ def _expected(root, run, hist, pub):
     try:
         import path_replay as PR
         PR.HIST, PR.PUB, PR.EXP = hist, pub, root / 'data' / 'exports'
-        faults = PR.evidence_faults(exp=PR.EXP, pub=pub)
+        faults = PR.evidence_faults(exp=PR.EXP, pub=pub, run=run)
         fam_list, want, skills, hours, provider = PR.snapshot(run)
         pool = {k for k in skills if PR.PUBLISH.PROVIDER_PUBLISH.get(provider.get(k, ''), False)}
         names = {r['skill_id']: r['skill'] for r in PR.rows(pub / 'dim_skill.csv') if r.get('skill')}

@@ -116,10 +116,11 @@ def snapshot(run):
     return fams, want, dict(skills), hours, provider
 
 
-def evidence_faults(exp=None, pub=None):
-    """Faults in the exported evidence map that the course titles alone can still disprove.
+def evidence_faults(exp=None, pub=None, run=None):
+    """Faults in the exported evidence map, using the evidence policy for the run.
 
-    The map comes from the run because the export cannot carry description, so its description-level evidence is
+    New runs require title evidence or a documented exact topic in the export. For older runs the map carries
+    description-level evidence the export cannot reproduce. That historical evidence is
     trusted. The title-level rule is not: for every pair the map claims, the title either carries the skill by the same
     rules evidences() applies, or says nothing about it (not a contradiction - the evidence may be in the description),
     or carries only words this repository has ruled out for that skill. That last case is the map claiming evidence the
@@ -132,18 +133,23 @@ def evidence_faults(exp=None, pub=None):
     import path_evidence as PE
     am, om = PE.aliases(), PE.ordinary()
     dim = {r['skill_id']: r['skill'] for r in rows(pub / 'dim_skill.csv') if r.get('skill')}
-    title = {}
+    title, topics = {}, {}
     for folder in (exp, pub):
         f = folder / 'stg_course.csv'
         if f.exists():
             for r in rows(f):
                 title.setdefault(r['course_key'], r.get('title') or '')
+                topics.setdefault(r['course_key'], r.get('topics') or '')
     faults = []
     for r in rows(path):
         key, sid = r['course_key'], r['skill_id']
         skill = dim.get(sid)
         if skill is None:
             faults.append(f'{key}: the exported evidence map names skill {sid}, which the published dim_skill does not hold')
+            continue
+        if run and run >= PE.TITLE_RULE_START:
+            if not PE.path_supports(skill, title.get(key, ''), topics.get(key, ''), key, am, om):
+                faults.append(f'{key}: {skill!r} is not supported by the course title or the documented MIT topic exception')
             continue
         banned = PE.contradicted_by_title(skill, title.get(key, ''), am, om)
         if banned:

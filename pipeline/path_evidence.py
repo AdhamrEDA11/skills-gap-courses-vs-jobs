@@ -110,3 +110,44 @@ def contradicted_by_title(skill, title, alias_map=None, ordinary_map=None):
         return []
     banned = ordinary_map.get(skill, set())
     return sorted(w for w in banned if _search(r'\b' + re.escape(w) + r'\b', title or ''))
+
+
+# The path (not the general catalogue skill matcher) requires a title that names the skill.
+# These aliases can mean a different discipline even in a course title.
+PATH_CONTEXT = {
+    'Therapy / Counseling': r'\b(?:psychotherap(?:y|ist)|counsel(?:l)?ing|clinical psycholog(?:y|ist)|(?:mental health|behavio[u]?ral|cognitive) therap(?:y|ist))\b',
+    'Pharma / Biotech': r'\b(?:pharma(?:ceutical\w*)?|biotech\w*|clinical trials?|bioinformatics|drug (?:design|discovery|development))\b',
+    'Risk / Investment': r'\b(?:portfolio management|investment(?:s| analysis| banking)?|trading|credit analysis|underwriting|corporate risk|financial risk)\b',
+    'Branding': r'\b(?:branding|brand identity)\b',
+    'Wireframing / Prototyping': r'\b(?:wirefram\w*|(?:interactive|interface|ui|ux|digital product) prototyp\w*)\b',
+}
+# Both catalogue rows point to the same MITx course, and MIT supplies the exact Data Science topic.
+# The learning path may use that exact topic for this course; no whole-description or broad-topic exception.
+MIT_DATA_SCIENCE_KEYS = {'mit_ocw:113387', 'mitx_online:215'}
+TITLE_RULE_START = '2026-12-13'
+
+
+def path_supports(skill, title, topics='', key='', alias_map=None, ordinary_map=None):
+    """Title or the documented, exact MIT topic exception. Never matches a course description."""
+    if skill in PATH_CONTEXT:
+        return _search(PATH_CONTEXT[skill], title or '')
+    if (skill == 'Data Science' and key in MIT_DATA_SCIENCE_KEYS
+            and title == 'Machine Learning with Python: from Linear Models to Deep Learning'
+            and 'data science' in {t.strip().casefold() for t in (topics or '').split(';')}):
+        return True
+    alias_map = aliases() if alias_map is None else alias_map
+    ordinary_map = ordinary() if ordinary_map is None else ordinary_map
+    patterns = alias_map.get(skill, ())
+    banned = ordinary_map.get(skill, set())
+    literal_flags = 0 if any(p.startswith('CS:') for p in patterns) else re.I
+    if skill.lower() not in banned and re.search(r'(?<!\w)' + re.escape(skill) + r'(?!\w)', title or '', literal_flags):
+        return True
+    for pattern in patterns:
+        if pattern.lower() in banned:
+            continue
+        if pattern.startswith('CS:'):
+            if re.search(pattern[3:], title or ''):
+                return True
+        elif _search(r'(?<!\w)(?:' + pattern + r')(?!\w)', title or ''):
+            return True
+    return False

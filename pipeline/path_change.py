@@ -30,5 +30,5 @@ def note(current, previous, previous_date, drop=0.10):
     # them would not match what the table shows.
     return (f'This page carried {previous:,} path steps for the {previous_date} run and carries {current:,} now, '
             f'{lost:,} fewer. One numbered row is one step. The path builder no longer counts a course for a skill '
-            'unless the course\'s own text supports it: a single ordinary word in a description used to be enough, and '
-            'it no longer is. The drop is the correction, not a regression.')
+            'unless the title supports it or the documented exact-topic exception applies. Description mentions no '
+            'longer qualify. Fewer steps may reflect stricter evidence or a change in catalogue or demand.')

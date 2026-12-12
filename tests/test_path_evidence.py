@@ -48,3 +48,26 @@ assert not PE.evidences('Jira / Confluence', 'Writing About Race', 'the very not
 
 print(f'ok: {len(FORBIDDEN)} named pairs can never be recommended together, {len(KEPT)} real ones are kept, a skill\'s '
       'own name counts as a word and a ruled-out ordinary word never counts')
+
+PATH_BAD = [
+    ('Therapy / Counseling', 'Making a Cell Therapy: Principles and Practice of Manufacturing'),
+    ('Excel', 'Engineering Economy Module'),
+    ('Financial Reporting', 'Financing Economic Development'),
+    ('Pharma / Biotech', 'Weather and Climate Laboratory'),
+    ('Risk / Investment', 'Probability and Its Applications to Reliability, Quality Control, and Risk Assessment'),
+    ('Branding', 'Digital Typography'),
+    ('Wireframing / Prototyping', 'Prototyping Avionics'),
+]
+for skill, title in PATH_BAD:
+    assert not PE.path_supports(skill, title, 'Business & Management', '', A, O), (skill, title)
+for skill, title in [('Therapy / Counseling', 'Introduction to Clinical Psychology'),
+                     ('Pharma / Biotech', 'Bioinformatics and Proteomics'),
+                     ('Excel', 'Advanced Excel'), ('SQL', 'Introduction to SQL'),
+                     ('Risk / Investment', 'Practice of Finance: Advanced Corporate Risk Management'),
+                     ('Wireframing / Prototyping', 'Interactive Prototyping')]:
+    assert PE.path_supports(skill, title, '', '', A, O), (skill, title)
+mit_title = 'Machine Learning with Python: from Linear Models to Deep Learning'
+assert PE.path_supports('Data Science', mit_title, 'Data Science; Mathematics', 'mit_ocw:113387', A, O)
+assert not PE.path_supports('Data Science', mit_title, 'Data Science and Analytics', 'mit_ocw:113387', A, O)
+assert not PE.path_supports('Data Science', mit_title, 'Data Science', 'mit_ocw:unrelated', A, O)
+print('ok: path evidence rejects broad aliases in titles and only accepts the named exact-topic exception')
