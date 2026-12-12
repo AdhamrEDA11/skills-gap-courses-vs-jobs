@@ -1,0 +1,48 @@
+name: site
+# Re-render the site's source-coverage block from the run's own record and publish it, without a data refresh.
+#
+# The pages are generated in notebook 06 from the warehouse, so before this a copy or wording fix waited for the next
+# daily run (which needs the collector, SQL Server and an hour). The block this rewrites reads one committed file,
+# data/history/source_coverage.csv, and the pages it rewrites are committed too, so a fix can go out the same day:
+#
+#   dispatch this workflow          re-render from the record, commit, and the push to site/ deploys through pages.yml
+#   dispatch pages                  republish the committed site/ exactly as it stands, with nothing re-rendered
+#
+# It never touches data/ and never runs a collector: a run that did not record coverage is a fault this reports by
+# leaving the block that says so in place, not one it papers over with a number.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: site-rebuild
+  cancel-in-progress: false
+jobs:
+  rebuild:
+    name: Re-render the disclosure from the coverage record
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.3"
+      - name: Re-render the block, then check it against the record
+        run: |
+          python pipeline/site_coverage.py --write
+          python pipeline/site_coverage.py --check
+          python tests/test_site_coverage.py
+      - name: Commit the pages when the copy or the numbers changed
+        run: |
+          git config user.name "site-rebuild"
+          git config user.email "actions@users.noreply.github.com"
+          git add site
+          if git diff --cached --quiet; then
+            echo "the committed pages already say what the record holds; dispatch the pages workflow to republish them as they stand"
+            exit 0
+          fi
+          git commit -m "Site copy re-rendered from the run's coverage record"
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; sleep 5; done
+          echo "::error::the pages were committed locally and could not be pushed"; exit 1
