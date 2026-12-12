@@ -178,10 +178,18 @@ def table_rows(root):
 
 def _site_figures(root):
     """Every figure the site published this run, as it printed it. The site is drawn from the warehouse in the same run,
-    so this is the set a document describing that run may quote from without owning a second copy of the arithmetic."""
+    so this is the set a document describing that run may quote from without owning a second copy of the arithmetic.
+
+    Only text the reader can see counts. Until 12 December 2026 this searched the raw HTML, and page 8 draws its maps as
+    inline SVG: 3,760 of the 4,201 numbers it collected were path coordinates, so "4,317" and "2,331" passed as figures
+    the site published because a curve happened to pass through those digits. A document could carry a pair count from
+    6 December and another from 9 December and the check called both the run's."""
     seen = set()
     for path in sorted((root / 'site').glob('*.html')):
-        seen.update(FIGURES.findall(path.read_text(encoding='utf-8', errors='replace')))
+        html = path.read_text(encoding='utf-8', errors='replace')
+        html = re.sub(r'<script.*?</script>|<style.*?</style>', ' ', html, flags=re.S)
+        text = re.sub(r'<[^>]+>', ' ', html)          # every tag and every attribute, so no path data survives
+        seen.update(FIGURES.findall(text))
     return sorted(seen)
 
 

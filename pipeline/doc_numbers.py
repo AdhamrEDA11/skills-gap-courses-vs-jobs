@@ -340,6 +340,98 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
          pattern=r'\| (?P<courses>[\d,]+) items, (?P<cert_count>[\d,]+) with a certificate \|',
          template='| {courses} items, {cert_count} with a certificate |',
          kinds=dict(courses=INT, cert_count=INT)),
+    # The figures below were typed by hand and none of them had a rule. They passed because doc_figures treated every
+    # number the site printed as the run's, and until 12 December 2026 that set included the coordinates inside the
+    # inline SVG maps on page 8: 3,760 of the 4,201 numbers it collected were path data. So the guide carried a pair
+    # count from 6 December (2,331) and another from 9 December (2,338) beside the run's own, and every run that moved
+    # a figure the guide quoted turned the documents job red with nothing to say which sentence owned it.
+    dict(doc='docs/Dashboard-Page-Spec.md', name='sources are not one market',
+         pattern=(r"The postings are not one market: Arbeitnow's (?P<arbeitnow_europe>[\d,]+) postings are all in "
+                  r"Europe, while Greenhouse's (?P<greenhouse_north_america>[\d,]+) North American postings are its "
+                  r"largest block and (?P<greenhouse_other>[\d,]+) of its postings are other or mixed\."),
+         template=("The postings are not one market: Arbeitnow's {arbeitnow_europe} postings are all in Europe, while "
+                   "Greenhouse's {greenhouse_north_america} North American postings are its largest block and "
+                   "{greenhouse_other} of its postings are other or mixed."),
+         kinds=dict(arbeitnow_europe=INT, greenhouse_north_america=INT, greenhouse_other=INT)),
+    dict(doc='docs/Dashboard-Page-Spec.md', name='hardware against one board',
+         pattern=(r'Hardware, research and engineering is (?P<hardware_feed_share>[\d.]+)% of the feed '
+                  r'\((?P<hardware_feed_jobs>[\d,]+)\) but only (?P<hardware_himalayas_jobs>[\d,]+) postings on '
+                  r'Himalayas'),
+         template=('Hardware, research and engineering is {hardware_feed_share}% of the feed ({hardware_feed_jobs}) '
+                   'but only {hardware_himalayas_jobs} postings on Himalayas'),
+         kinds=dict(hardware_feed_share=PCT1, hardware_feed_jobs=INT, hardware_himalayas_jobs=INT)),
+    dict(doc='docs/Dashboard-Page-Spec.md', name='thin pairs',
+         pattern=r'(?P<thin_pairs>[\d,]+) of the (?P<family_skill_pairs>[\d,]+) family and skill pairs are thinly covered',
+         template='{thin_pairs} of the {family_skill_pairs} family and skill pairs are thinly covered',
+         kinds=dict(thin_pairs=INT, family_skill_pairs=INT)),
+    # The certificate count is the catalogue's: every row of this run's course export, over the same row count the
+    # course-items card prints (run_manifest.certificate_counts). It is not the published MIT set's share, which is
+    # 17.3% on the same files and has its own keys; the two read the same today only because every certificate in the
+    # catalogue is already an MIT one.
+    dict(doc='docs/Dashboard-Page-Spec.md', name='certificate count, prose',
+         pattern=(r'(?P<cert_count>[\d,]+) items carry a certificate of completion \((?P<cert_pct>[\d.]+)% of the '
+                  r'catalogue\)'),
+         template='{cert_count} items carry a certificate of completion ({cert_pct}% of the catalogue)',
+         kinds=dict(cert_count=INT, cert_pct=PCT1)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='certificate count, row',
+         pattern=r'\| (?P<cert_count>[\d,]+) items \((?P<cert_pct>[\d.]+)%\) carry a certificate \|',
+         template='| {cert_count} items ({cert_pct}%) carry a certificate |',
+         kinds=dict(cert_count=INT, cert_pct=PCT1)),
+    # The name travels with the count: "Data & AI has the most, 68" was typed by hand and the run said 69, and no
+    # number-only rule can keep that right, because the family with the most thin pairs can change.
+    dict(doc='docs/Dashboard-Page-Spec.md', name='the family with the most thin pairs',
+         pattern=r'; (?P<thin_family_name>[A-Za-z][^;.]{0,40}) has the most, (?P<thin_family_pairs>[\d,]+)\.',
+         template='; {thin_family_name} has the most, {thin_family_pairs}.',
+         kinds=dict(thin_family_name=TEXT, thin_family_pairs=INT)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='unclassified share, prose',
+         pattern=(r'(?P<unassigned_pct>[\d.]+)% of postings fit no family, and the page shows them rather than '
+                  r'hiding them'),
+         template='{unassigned_pct}% of postings fit no family, and the page shows them rather than hiding them',
+         kinds=dict(unassigned_pct=PCT1)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='unclassified share, row',
+         pattern=r'\| (?P<unassigned_pct>[\d.]+)% fits no family \|',
+         template='| {unassigned_pct}% fits no family |',
+         kinds=dict(unassigned_pct=PCT1)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='unclassified card',
+         pattern=r'without it the (?P<unassigned_pct>[\d.]+)% card is a number a reader has to trust',
+         template='without it the {unassigned_pct}% card is a number a reader has to trust',
+         kinds=dict(unassigned_pct=PCT1)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='recruiting is the top hard skill',
+         pattern=r'Recruiting is the most asked hard skill at (?P<recruiting_share>[\d.]+)%',
+         template='Recruiting is the most asked hard skill at {recruiting_share}%',
+         kinds=dict(recruiting_share=PCT1)),
+    # "has 3 courses behind it" was false: the site and the manifest both say Recruiting has no course. The count is a
+    # key of its own, so the sentence stays true when one is added rather than going stale the other way.
+    dict(doc='docs/Power-BI-Dashboard.md', name='recruiting is taught by how many courses',
+         pattern=(r'Recruiting is the most asked hard skill at (?P<recruiting_share>[\d.]+)% and is taught by '
+                  r'(?P<recruiting_courses>[\d,]+) of the catalogue\'s courses'),
+         template=("Recruiting is the most asked hard skill at {recruiting_share}% and is taught by "
+                   "{recruiting_courses} of the catalogue's courses"),
+         kinds=dict(recruiting_share=PCT1, recruiting_courses=INT)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='recruiting demand, prose',
+         pattern=r'Recruiting is asked for in (?P<recruiting_jobs>[\d,]+) postings and has no course',
+         template='Recruiting is asked for in {recruiting_jobs} postings and has no course',
+         kinds=dict(recruiting_jobs=INT)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='largest uncovered skill',
+         pattern=r'the largest is Recruiting at (?P<uncovered_largest_jobs>[\d,]+) postings',
+         template='the largest is Recruiting at {uncovered_largest_jobs} postings',
+         kinds=dict(uncovered_largest_jobs=INT)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='thin pairs, bullet',
+         pattern=(r'- (?P<thin_pairs>[\d,]+) of the (?P<family_skill_pairs>[\d,]+) family-skill pairs are thin, so the '
+                  r'catalogue is broad and shallow exactly where the demand is deep\.'),
+         template=('- {thin_pairs} of the {family_skill_pairs} family-skill pairs are thin, so the catalogue is broad '
+                   'and shallow exactly where the demand is deep.'),
+         kinds=dict(thin_pairs=INT, family_skill_pairs=INT)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='thin pairs, row',
+         pattern=(r'\| (?P<thin_pairs>[\d,]+) of the (?P<family_skill_pairs>[\d,]+) family-skill pairs are thin \| '
+                  r'the catalogue is broad and shallow exactly where the demand is deep \|'),
+         template=('| {thin_pairs} of the {family_skill_pairs} family-skill pairs are thin | the catalogue is broad and '
+                   'shallow exactly where the demand is deep |'),
+         kinds=dict(thin_pairs=INT, family_skill_pairs=INT)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='family-skill pairs cell',
+         pattern=r'of `(?P<family_skill_pairs>[\d,]+)` family-skill pairs \|',
+         template='of `{family_skill_pairs}` family-skill pairs |',
+         kinds=dict(family_skill_pairs=INT)),
     dict(doc='docs/Power-BI-Dashboard.md', name='communication gap',
          pattern=(r'Communication sits at (?P<comm_gap>[\d.]+), because it is named in (?P<comm_share>[\d.]+)% of '
                   r'postings and has (?P<comm_courses>\d+) courses\.'),
@@ -398,6 +490,19 @@ DERIVED = {
     'aws_share': _skill('AWS', 'demand_share_pct'),
     'aws_gap': _skill('AWS', 'gap_index'),
     'aws_courses': _skill('AWS', 'courses'),
+    'recruiting_share': _skill('Recruiting', 'demand_share_pct'),
+    'recruiting_jobs': _skill('Recruiting', 'jobs'),
+    'recruiting_courses': _skill('Recruiting', 'courses'),
+    'thin_family_name': lambda m: m['thin_family']['role_family'],
+    'thin_family_pairs': lambda m: m['thin_family']['thin_pairs'],
+    'uncovered_largest_jobs': lambda m: m['largest_uncovered']['jobs'],
+    'unassigned_pct': lambda m: m['page1_unassigned_pct'],
+    'hardware_feed_share': _family('Hardware, Research & Engineering', 'feed_share_pct'),
+    'hardware_feed_jobs': _family('Hardware, Research & Engineering', 'feed_jobs'),
+    'hardware_himalayas_jobs': _family('Hardware, Research & Engineering', 'himalayas_feed_jobs'),
+    'arbeitnow_europe': lambda m: m['source_region']['arbeitnow']['Europe'],
+    'greenhouse_north_america': lambda m: m['source_region']['greenhouse']['North America'],
+    'greenhouse_other': lambda m: m['source_region']['greenhouse']['Other / mixed'],
     'collab_share': _skill('Collaboration', 'demand_share_pct'),
     'comm_share': _skill('Communication', 'demand_share_pct'),
     'comm_gap': _skill('Communication', 'gap_index'),

@@ -15,6 +15,18 @@ sys.path.insert(0, str(ROOT / 'pipeline'))
 import doc_figures as DF
 import run_manifest as RM
 
+# A number inside markup is not a figure the site published. Page 8 draws its maps as inline SVG, and until 12 December
+# 2026 the scrape read the whole HTML, so 3,760 of the 4,201 numbers it collected were path coordinates: the guide could
+# quote 6 December's pair count, 2,331, and the check called it the run's because a curve passed through those digits.
+site = Path(tempfile.mkdtemp())
+(site / 'site').mkdir()
+(site / 'site' / 'p8.html').write_text(
+    '<svg><path d="M535.7,319.1L535.4,318.9 4,317"/></svg><p>Hardware is 11.3% of the feed (2,144).</p>',
+    encoding='utf-8')
+published = RM._site_figures(site)
+assert '4,317' not in published, f'a path coordinate is not a published figure: {published}'
+assert '11.3%' in published and '2,144' in published, f'the text the page prints is: {published}'
+
 manifest = RM.build(ROOT)
 owned = DF.owned(manifest)
 

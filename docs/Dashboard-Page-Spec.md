@@ -109,7 +109,7 @@
 
 1. 34 skills with 30 or more postings have no course in the catalogue; the largest is Recruiting with 4,645 postings (19.7%).
 2. AWS appears in 3,059 postings (12.9%) and 1 course: a gap index of 25.9, against 5.6 for SQL, which has 212 courses.
-3. 793 of the 2,331 family and skill pairs are thinly covered; Data & AI has the most, 68.
+3. 819 of the 2,336 family and skill pairs are thinly covered; Data & AI has the most, 69.
 
 ## Page 6: Coverage paths per role family
 

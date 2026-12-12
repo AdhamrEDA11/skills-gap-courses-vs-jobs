@@ -29,6 +29,14 @@ STALE = {
         '5 countries appear only inside postings that list several countries; work mode is stated for 6.0% of postings '
         'and employment type for 7.0%.',
         '2. Only 1 items (9.9%) end in a certificate of completion; every other item either states none or does not say.',
+        # 12 December 2026: figures typed by hand with no rule, passing only because the site's inline SVG coordinates
+        # contained those digits. Each is a rule now, so --write keeps them the run's.
+        "3. The postings are not one market: Arbeitnow's 1 postings are all in Europe, while Greenhouse's 2 North "
+        'American postings are its largest block and 3 of its postings are other or mixed.',
+        '2. Hardware, research and engineering is 1.0% of the feed (2) but only 3 postings on Himalayas: the two '
+        'pictures disagree.',
+        '3. 1 of the 2 family and skill pairs are thinly covered; Data & AI has the most, 3.',
+        '1 items carry a certificate of completion (2.0% of the catalogue); the rest state none or do not say.',
         'Only 1 postings state usable annual USD pay (9.9% of the sample)',
         'The path does not close the gap: it covers 1 of the 2 required skills, and the other 3 have no course in the '
         'publishable pool at all',
@@ -80,6 +88,21 @@ STALE = {
         # were never committed. It is a rule now, so --write keeps it the run's.
         "- Pay is visible in a usable annual USD figure for 1.0% of postings, and the panels show each posting's own "
         "currency, so they describe a sample of a sample and say so.",
+        '- 1.0% of postings fit no family, and the page shows them rather than hiding them, because a hidden bucket '
+        'inflates every other share.',
+        '| What it is worth | 1.0% fits no family | a classifier that hid them would overstate every other family |',
+        '| What it is worth | 1 items (2.0%) carry a certificate | so a recommendation from this report costs a learner time, not money |',
+        'without it the 1.0% card is a number a reader has to trust',
+        '- The catalogue is built for the technical half: Recruiting is the most asked hard skill at 1.0% and is '
+        "taught by 1 of the catalogue's courses.",
+        '- The catalogue is deep in cloud, analysis and support, and absent where sales and HR demand sits: Recruiting '
+        'is asked for in 1 postings and has no course.',
+        '- 34 skills are asked for 30+ times and taught by nothing collected; the largest is Recruiting at 1 postings.',
+        '- 1 of the 2 family-skill pairs are thin, so the catalogue is broad and shallow exactly where the demand is '
+        'deep.',
+        '| What it is worth | 1 of the 2 family-skill pairs are thin | the catalogue is broad and shallow exactly where '
+        'the demand is deep |',
+        '| 3 | Thin pairs | `[Thin Coverage %]` | `[Thin Coverage Skills]` | of `2` family-skill pairs |',
         'Collaboration is named by 1.0% of postings, and the five most asked skills are all soft: 2.0% of every skill '
         'mention is a soft skill.',
         'Collaboration is named by 3.0% of postings |',
