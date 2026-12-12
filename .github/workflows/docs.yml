@@ -85,6 +85,12 @@ jobs:
             --notes "The current build of every document PDF. The tag is fixed on purpose: these download URLs are stable, so a link printed in a document still resolves after a rebuild."
           gh release upload "$TAG" docs/pdf/*.pdf --clobber
           echo "published $(ls docs/pdf/*.pdf | wc -l) PDFs to the $TAG release"
+          # The body is rewritten in the same step that replaces the assets, so the two cannot drift: a rebuild through
+          # this workflow used to leave the body naming whichever daily run published last (run 48946881419 replaced the
+          # assets and left a body naming run 48872388542).
+          RUN_DATE=$(python -c "import json;print(json.load(open('docs/run_stamp.json'))['run_date'])")
+          RUN_ID=$(python -c "import json;print(json.load(open('docs/run_stamp.json'))['run_id'])")
+          gh release edit "$TAG" --notes "The current build of every document PDF, built from the $RUN_DATE data by run $RUN_ID. The tag is fixed on purpose: these download URLs are stable, so a link printed in a document still resolves after a rebuild."
           python - <<'PY'
           import pathlib, sys, urllib.request
           sys.path.insert(0, 'pipeline')

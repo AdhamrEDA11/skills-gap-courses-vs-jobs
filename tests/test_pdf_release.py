@@ -121,8 +121,25 @@ def main():
     assert "git add docs ':!docs/pdf'" in daily, (
         'the refresh stages docs/ without excluding docs/pdf, so the next run would commit the PDFs again')
 
-    print(f'ok: {linked} PDF links point at the permanent {pdf_release.TAG} release, no PDF is tracked, and both '
-          'workflows publish rather than commit')
+    # Nothing reaches the public release until the day it describes is committed. Until 12 December 2026 the upload ran
+    # before the commits, so run 48946881419 replaced the public assets with PDFs whose first page said "Data through
+    # 2026-12-12" for a day the repository never received.
+    order = [m.start() for m in re.finditer(r'      - name: ', daily)]
+    names = re.findall(r'      - name: (.*)', daily)
+    release = names.index('Publish the document PDFs as release assets')
+    for earlier in ('Tests (the data)', 'Tests (the documents are what the builders draw now)',
+                    'Commit the day\'s history first, with retries',
+                    'Commit the site and notebooks every day, docs when they were rebuilt (after the data)'):
+        assert names.index(earlier) < release, (
+            f'the release step runs before "{earlier}", so a run that fails there has already replaced the public PDFs')
+    step = daily[order[release]:order[release + 1] if release + 1 < len(order) else len(daily)]
+    for need in ("steps.tests.outcome == 'success'", "steps.docs_tests.outcome == 'success'",
+                 "git show HEAD:docs/run_stamp.json", 'if [ "$RUN_ID" != "$GITHUB_RUN_ID" ]'):
+        assert need in step, f'the release step does not gate on {need!r}, so it can publish what the repository lacks'
+    assert 'gh release edit' in step, 'the release body is not rewritten beside the assets, so the two drift'
+
+    print(f'ok: {linked} PDF links point at the permanent {pdf_release.TAG} release, no PDF is tracked, both workflows '
+          'publish rather than commit, and the release is written last, from the committed stamp')
 
 
 def run_all():

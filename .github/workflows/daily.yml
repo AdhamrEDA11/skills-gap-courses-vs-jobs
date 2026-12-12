@@ -273,27 +273,6 @@ jobs:
           python pipeline/doc_numbers.py
           python pipeline/doc_figures.py
           for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_load_docs_classify test_denominator_changes test_site_footer test_site_cutoff test_png_opt; do python tests/$t.py; done
-      - name: Publish the document PDFs as release assets
-        # The PDFs are no longer committed: docs/pdf is 11 MB rebuilt on every build, and committing it put a fresh copy
-        # of all 11 MB into history every day until the repository reached 183 MB. They go to one permanent release whose
-        # tag never moves, so a link printed in a document keeps resolving (pipeline/pdf_release.py).
-        if: steps.docs.outcome == 'success'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG=$(python -c "import sys;sys.path.insert(0,'pipeline');import pdf_release;print(pdf_release.TAG)")
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
-            --title "Document PDFs" --latest=false \
-            --notes "The current build of every document PDF. The tag is fixed on purpose: these download URLs are stable, so a link printed in a document still resolves after a rebuild."
-          gh release upload "$TAG" docs/pdf/*.pdf --clobber
-          echo "published $(ls docs/pdf/*.pdf | wc -l) PDFs to the $TAG release"
-          # The release says which run these PDFs are, read from the stamp this run wrote rather than from the workflow:
-          # one source, and the same record the documents job compares. The asset names cannot carry the date, because a
-          # document prints a stable URL and a dated name would break it, so the run belongs in the body.
-          RUN_DATE=$(python -c "import json;print(json.load(open('docs/run_stamp.json'))['run_date'])")
-          RUN_ID=$(python -c "import json;print(json.load(open('docs/run_stamp.json'))['run_id'])")
-          gh release edit "$TAG" --notes "The current build of every document PDF, built by the $RUN_DATE refresh (run $RUN_ID). The tag is fixed on purpose: these download URLs are stable, so a link printed in a document still resolves after a rebuild."
-          python pipeline/pdf_release.py --verify docs/pdf
       - name: Publish the aggregate and catalogue exports the public model reads
         # Two allowlists in pipeline/publish.py: which tables, and which columns of each. Posting-level tables never
         # reach data/published/, and a course column is published only when it is catalogue metadata or a number, so a
@@ -555,6 +534,39 @@ jobs:
           if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
           if [ "$pushed" != 1 ]; then echo "::error::the site commit could not be pushed after 8 attempts of fetch, rebase and backoff"; exit 1; fi
           if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
+      - name: Publish the document PDFs as release assets
+        # LAST, and only for a run that committed its documents: the PDFs are public the moment they are uploaded, so a run
+        # that dies at the data commit must leave the release exactly as it found it. Until 12 December 2026 this step ran
+        # before the commits, and run 48946881419 replaced the public assets with PDFs whose first page said "Data through
+        # 2026-12-12" for a day the repository never received - the line that was meant to make the artefact
+        # self-describing was the line that lied.
+        #
+        # The PDFs are not committed at all: docs/pdf is 11 MB rebuilt on every build, and committing it put a fresh copy
+        # into history every day until the repository reached 183 MB. They go to one permanent release whose tag never
+        # moves, so a link printed in a document keeps resolving (pipeline/pdf_release.py).
+        #
+        # The body is written from the committed stamp, in the same step that replaces the assets, so the two cannot drift:
+        # until this change the body named one run while the assets named another.
+        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.docs.outcome == 'success' && steps.docs_tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=$(python -c "import sys;sys.path.insert(0,'pipeline');import pdf_release;print(pdf_release.TAG)")
+          # the committed state, not this run's tree: HEAD is the commit that was just pushed
+          RUN_DATE=$(git show HEAD:docs/run_stamp.json | python -c "import json,sys;print(json.load(sys.stdin)['run_date'])")
+          RUN_ID=$(git show HEAD:docs/run_stamp.json | python -c "import json,sys;print(json.load(sys.stdin)['run_id'])")
+          if [ "$RUN_ID" != "$GITHUB_RUN_ID" ]; then
+            echo "::error::the committed documents are run $RUN_ID's, not this run's ($GITHUB_RUN_ID), so the release keeps the assets it has rather than publish PDFs the repository does not carry"
+            exit 1
+          fi
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
+            --title "Document PDFs" --latest=false \
+            --notes "The current build of every document PDF. The tag is fixed on purpose: these download URLs are stable, so a link printed in a document still resolves after a rebuild."
+          gh release upload "$TAG" docs/pdf/*.pdf --clobber
+          echo "published $(ls docs/pdf/*.pdf | wc -l) PDFs to the $TAG release"
+          gh release edit "$TAG" --notes "The current build of every document PDF, built by the $RUN_DATE refresh (run $RUN_ID). The tag is fixed on purpose: these download URLs are stable, so a link printed in a document still resolves after a rebuild."
+          python pipeline/pdf_release.py --verify docs/pdf
+
   documents:
     # A documents fault must be red in the run and must not cost the day. On 10 December run 96 proved the first half
     # and broke the second: the guard sat at the end of the refresh job, so a failed documents step stopped the data
