@@ -141,28 +141,47 @@ assert 'Last refresh attempt: 11 December 2026, 18:55 UTC, failed' in text, text
 assert text.count('Last refresh attempt') == 1, text
 assert LA.stamp_site(none, fresh) == [], 'the sentence was added twice'
 
-# a record that names a different run than the one being restamped is a refusal, not a page: on 11 December 2026 a page
-# printed "succeeded" while the committed record for the same attempt said failure
+# A stale record is overwritten, never a reason to stop: the commit step writes this run's record and then restamps, so
+# a record left by a cancelled run must not block the day. Run 119's commit was stopped by exactly that refusal. The
+# refusal now lives in --check, where a record naming another run means the write did not happen.
 import os
+import shutil
+import subprocess
 cli = Path(tempfile.mkdtemp())
 (cli / 'site').mkdir()
-(cli / 'site' / 'p1.html').write_text("<div class='src'>Data collected 2026-12-10. <span id='attempt'>old</span></div>",
-                                      encoding='utf-8')
-(cli / 'site' / 'last_attempt.json').write_text(json.dumps({'outcome': 'failure', 'run': '48840856581',
-                                                            'attempted_at_display': '11 December 2026, 18:55 UTC',
-                                                            'data_through': '2026-12-10'}), encoding='utf-8')
-keep = LA.RECORD
-LA.RECORD = cli / 'site' / 'last_attempt.json'
-try:
-    os.environ['GITHUB_RUN_ID'] = '48846103429'
-    assert LA.main(['--stamp-site'], root=cli) == 1, 'a record naming another run was accepted'
-    os.environ['GITHUB_RUN_ID'] = '48840856581'
-    assert LA.main(['--stamp-site'], root=cli) == 0
-    assert 'failed' in (cli / 'site' / 'p1.html').read_text(encoding='utf-8')
-    assert 'succeeded' not in (cli / 'site' / 'p1.html').read_text(encoding='utf-8')
-finally:
-    LA.RECORD = keep
-    os.environ.pop('GITHUB_RUN_ID', None)
+(cli / 'pipeline').mkdir()
+(cli / 'data' / 'history').mkdir(parents=True)
+for name in ('last_attempt.py', 'notify.py'):
+    shutil.copy(ROOT / 'pipeline' / name, cli / 'pipeline' / name)
+(cli / 'data' / 'history' / 'run_daily.csv').write_text('run_date,rows\n2026-12-09,40\n2026-12-10,42\n',
+                                                        encoding='utf-8')
+page = cli / 'site' / 'p1.html'
+page.write_text("<div class='src'>Data collected 2026-12-10. <span id='attempt'>Last refresh attempt: 1 January "
+                "2026, 00:00 UTC, succeeded.</span></div>", encoding='utf-8')
+cancelled = cli / 'site' / 'last_attempt.json'
+cancelled.write_text(json.dumps({'outcome': 'failure', 'run': '48840856581',
+                                 'attempted_at_display': '11 December 2026, 18:55 UTC',
+                                 'data_through': '2026-12-10'}), encoding='utf-8')
+env = dict(os.environ, GITHUB_RUN_ID='48946881419', RUN_DATE='2026-12-10')
+
+# the step's two commands, in the order the workflow runs them, starting from a record a cancelled run left behind
+wrote = subprocess.run([sys.executable, 'pipeline/notify.py', '--record-attempt', 'success'], cwd=cli,
+                       capture_output=True, text=True, env=env)
+assert wrote.returncode == 0, wrote.stdout + wrote.stderr
+assert json.loads(cancelled.read_text(encoding='utf-8'))['run'] == '48946881419', cancelled.read_text()
+stamped = subprocess.run([sys.executable, 'pipeline/last_attempt.py', '--stamp-site', '--check'], cwd=cli,
+                         capture_output=True, text=True, env=env)
+assert stamped.returncode == 0, stamped.stdout + stamped.stderr
+assert 'succeeded' in page.read_text(encoding='utf-8'), page.read_text()
+
+# and if the record was never written for this run, the read-back says so instead of publishing another run's outcome
+cancelled.write_text(json.dumps({'outcome': 'failure', 'run': '48840856581',
+                                 'attempted_at_display': '11 December 2026, 18:55 UTC',
+                                 'data_through': '2026-12-10'}), encoding='utf-8')
+stamped = subprocess.run([sys.executable, 'pipeline/last_attempt.py', '--stamp-site', '--check'], cwd=cli,
+                         capture_output=True, text=True, env=env)
+assert stamped.returncode == 1, stamped.stdout + stamped.stderr
+assert 'names run 48840856581' in (stamped.stdout + stamped.stderr), stamped.stdout + stamped.stderr
 
 print('ok: the footer states a failed attempt and a successful one, and stays silent when the outcome is unknown')
 

@@ -146,20 +146,28 @@ def check_site(root=ROOT, path=None):
 def main(argv=None, root=ROOT):
     argv = list(sys.argv[1:] if argv is None else argv)
     if '--stamp-site' in argv:
-        expect = (os.environ.get('GITHUB_RUN_ID') or '').strip()
+        # A stale record is something to overwrite, never a reason to stop: the commit step writes this run's record
+        # immediately before it calls this, so refusing to touch a page because the record on disk names an older or
+        # cancelled run would block the day for a record that is about to be replaced. This used to refuse, and that
+        # refusal stopped run 119's commit on a record written by the cancelled run before it.
         record = read()
         named = ((record or {}).get('run') or '').strip()
-        if expect and named and named != expect:
-            print(f'::error::the attempt record names run {named} but this run is {expect}, so a page rewritten from it '
-                  'would print another run\'s outcome beside this run\'s data')
-            return 1
         changed = stamp_site(root)
-        print(f'attempt sentence written into {len(changed)} page(s) from {RECORD}')
+        print(f'attempt sentence written into {len(changed)} page(s) from {RECORD}'
+              + (f', which names run {named}' if named else ''))
         if '--check' in argv:
-            bad = check_site(root)
-            for page, got, want in bad:
-                print(f'::error::{page} says {got!r} and the record says {want!r}')
-            if bad:
+            expect = (os.environ.get('GITHUB_RUN_ID') or '').strip()
+            problems = []
+            if expect and named and named != expect:
+                # not a stale record any more: the step wrote one for this run just before, so a record naming another
+                # run means the write did not happen, and a page would carry another run's outcome beside this run's data
+                problems.append(f'the record this commit would publish names run {named}, and this run is {expect}: '
+                                'the record was not written for this run')
+            for page, got, want in check_site(root):
+                problems.append(f'{page} says {got!r} and the record says {want!r}')
+            for problem in problems:
+                print(f'::error::{problem}')
+            if problems:
                 return 1
             print(f'every page carries the sentence in {RECORD}')
         return 0
