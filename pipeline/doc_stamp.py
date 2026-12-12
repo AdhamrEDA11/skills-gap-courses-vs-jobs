@@ -74,13 +74,24 @@ def read(root=ROOT):
     return json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
 
 
+def _run_name(stamp):
+    """A run as a reader can look it up: its day and its run id, never the timestamp twice.
+
+    The footer used to print "{run_date} {run_ts}", which read "run 2026-12-11 2026-12-11T17:02:16Z" on the live site.
+    """
+    date, rid = stamp.get('run_date'), stamp.get('run_id')
+    if rid and rid != 'local':
+        return f'{date} (run {rid})'
+    return str(date)
+
+
 def stamp_site(root, stamp):
     """Write the documents' run into every page's footer span, which the site builder leaves as the unbuilt wording.
 
     The site is drawn before the documents are built, so the page cannot know the stamp at draw time. This runs as the
     documents step's last act, before the commit: a step that failed leaves the page saying the documents were not
     rebuilt in this run, which is true, and a step that succeeded names the run they came from."""
-    text = f'Documents rebuilt from run {stamp["run_date"]} {stamp["run_ts"]}.'
+    text = f'Documents rebuilt from run {_run_name(stamp)}.'
     # a document the run could not draw says so beside the ones it did: the dashboard snapshot needs a browser, and a
     # reader must not read a stale snapshot as this run's
     status = Path(root) / 'data' / 'exports' / 'snapshot_status.json'
@@ -150,12 +161,25 @@ def stamp_site_from_committed(root=ROOT):
     if stamp is None:
         text = 'The documents carry no run stamp in this commit, so the run they came from cannot be named.'
     else:
-        # True of the bytes a reader gets, which are not one set: the documents in docs/ are the repository's, because
-        # this run's rebuild was not committed, while the dashboard snapshot in dashboard/ is committed every run and so
-        # is this run's. A sentence naming one run for both would be wrong about one of them.
-        text = (f'The documents in docs/ are from run {stamp.get("run_date")} {stamp.get("run_ts")}: this run rebuilt '
-                'them and did not commit them, so the repository keeps that run\'s. The dashboard snapshot in dashboard/ '
-                'is this run\'s.')
+        # Three states, from what actually happened rather than from what this commit knows. Until 12 December 2026 the
+        # sentence said "this run rebuilt them and did not commit them" whatever the documents step had done, so on run
+        # 48960305171 - which failed at "Are the documents this run's?" and rebuilt nothing - half the sentence claimed a
+        # rebuild that never happened. DOCS_OUTCOME and DOCS_TESTS_OUTCOME are the step outcomes the commit gate reads.
+        outcome = (os.environ.get('DOCS_OUTCOME') or '').strip()
+        tests = (os.environ.get('DOCS_TESTS_OUTCOME') or '').strip()
+        held = _run_name(stamp)
+        if outcome == 'success' and tests == 'success':
+            text = f'The documents in docs/ were rebuilt and committed by run {held}.'
+        elif outcome == 'success':
+            text = (f'The documents in docs/ are from run {held}, an earlier run\'s: this run rebuilt them, but they '
+                    'were not committed (its documents tests did not pass), so the repository keeps that run\'s.')
+        else:
+            why = 'was skipped' if outcome in ('skipped', '') else 'failed'
+            text = (f'The documents in docs/ are from run {held}, an earlier run\'s: this run\'s documents step {why}, '
+                    'so it rebuilt nothing and the repository keeps that run\'s.')
+        # True of the bytes a reader gets, which are not one set: the documents in docs/ are the repository's, while the
+        # dashboard snapshot in dashboard/ is committed every run and so is this run's.
+        text += ' The dashboard snapshot in dashboard/ is this run\'s.' 
     span = f'<span id="docstamp">{text}</span>'
     changed = []
     for page in sorted((Path(root) / 'site').glob('*.html')):

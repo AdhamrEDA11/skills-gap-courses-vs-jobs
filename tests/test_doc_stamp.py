@@ -6,6 +6,7 @@ The run stamp is what makes that visible: the documents step writes it as its la
 run log at the end of the run, and the site prints it. A stamp the run did not write is a failure, in either direction.
 """
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -82,17 +83,44 @@ assert DS.main(['--write'], root=root) == 0
 assert DS.main(['--check'], root=root) == 1
 # the site commit restamps from the committed stamp when the documents are not committed: run 119 shipped a page naming
 # its own 18:22 rebuild beside a committed stamp of 17:02, and a reader comparing them gets two different runs
-root = tree(('2026-12-10', '2026-12-10T16:12:00Z')[1])
+root = tree('2026-12-09T05:25:00Z')
 (root / 'site').mkdir()
-(root / 'site' / 'p1.html').write_text("<div class='src'>Data collected 2026-12-10. <span id='docstamp'>Documents "
-                                        "rebuilt from run 2026-12-10 2026-12-10T18:22:00Z.</span> Every row.</div>",
-                                        encoding='utf-8')
+page = root / 'site' / 'p1.html'
+page.write_text("<div class='src'>Data collected 2026-12-10. <span id='docstamp'>Documents rebuilt from run "
+                "2026-12-10 2026-12-10T18:22:00Z.</span> Every row.</div>", encoding='utf-8')
+
+# the documents step FAILED: nothing was rebuilt, and the page has to say that rather than claim a rebuild that never
+# happened. Run 48960305171 died at "Are the documents this run's?" and the footer still said "this run rebuilt them".
+os.environ['DOCS_OUTCOME'] = 'failure'
+os.environ['DOCS_TESTS_OUTCOME'] = 'skipped'
 assert DS.stamp_site_from_committed(root) == 0
-page = (root / 'site' / 'p1.html').read_text(encoding='utf-8')
-assert '2026-12-10T16:12:00Z' in page, page
-assert '18:22:00Z' not in page, 'the page still names the rebuild this commit did not carry'
-assert 'did not commit them' in page, page
-assert 'dashboard snapshot in dashboard/ is this run' in page, page
+text = page.read_text(encoding='utf-8')
+assert 'are from run 2026-12-09, an earlier run' in text, text
+assert "documents step failed" in text and 'rebuilt nothing' in text, text
+assert 'this run rebuilt them' not in text, text
+assert '18:22:00Z' not in text, 'the page still names the rebuild this commit did not carry'
+assert '2026-12-09 2026-12-09T' not in text and '2026-12-10 2026-12-10T' not in text, \
+    'the footer printed the day and the timestamp twice'
+assert 'dashboard snapshot in dashboard/ is this run' in text, text
+
+# the documents step succeeded and the commit still does not carry them: the page names the rebuild and the gap
+os.environ['DOCS_OUTCOME'] = 'success'
+os.environ['DOCS_TESTS_OUTCOME'] = 'failure'
+assert DS.stamp_site_from_committed(root) == 0
+text = page.read_text(encoding='utf-8')
+assert 'this run rebuilt them' in text and 'were not committed' in text, text
+assert 'rebuilt nothing' not in text, text
+assert 'are from run 2026-12-09, an earlier run' in text, text
+
+# and a run that did commit its documents says so
+os.environ['DOCS_OUTCOME'] = 'success'
+os.environ['DOCS_TESTS_OUTCOME'] = 'success'
+assert DS.stamp_site_from_committed(root) == 0
+text = page.read_text(encoding='utf-8')
+assert 'were rebuilt and committed by run 2026-12-09' in text, text
+assert 'earlier run' not in text, text
+for key in ('DOCS_OUTCOME', 'DOCS_TESTS_OUTCOME'):
+    os.environ.pop(key, None)
 
 print('ok doc stamp: this run passes, an earlier or later one fails, no stamp fails, a partial rebuild is named '
       'as one, and a document set that did not land beside the stamp fails by name')

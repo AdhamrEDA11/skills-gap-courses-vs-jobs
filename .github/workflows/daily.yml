@@ -502,7 +502,11 @@ jobs:
             # docs/run_stamp.json at this commit say the same run. Run 119 shipped a page naming 18:22 beside a committed
             # stamp of 17:02.
             git checkout HEAD -- docs/run_stamp.json 2>/dev/null || rm -f docs/run_stamp.json
-            python pipeline/doc_stamp.py --stamp-site-committed
+            # the step outcomes, so the footer can say which of the three states the documents are in rather than
+            # asserting a rebuild that may never have happened (run 48960305171 failed this step and the page still
+            # claimed one)
+            DOCS_OUTCOME="${{ steps.docs.outcome }}" DOCS_TESTS_OUTCOME="${{ steps.docs_tests.outcome }}" \
+              python pipeline/doc_stamp.py --stamp-site-committed
             git add site
           fi
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
