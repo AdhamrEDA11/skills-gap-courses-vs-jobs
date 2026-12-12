@@ -30,8 +30,17 @@ Two things changed on 12 December 2026, both from the auditor reading the served
     now carry the same fact, from the same record, directly under the page title.
   * the clause said the board "reports" 122,682. The record's own note says that total was the board's answer when we
     read it and the board gave a different total hours later, so the sentence says when the total was read.
+
+A third gap closed on 12 December 2026: nothing on the site said how a posting is counted, so the headline number could
+not be read. Page 7 showed the gate's name, "G12 dedup_key is set, unique among current postings, and every duplicate
+points at a kept posting", which says the key is unique, not what the key is. The block now states the definition beside
+the postings figures, in the words of the record that defines the column (reference/column_descriptions.csv,
+stg_job.dedup_key): company, title and country, so a role advertised in several cities in one country is one posting and
+the same role open in two countries is two. The fields are read from that description, not typed here, so a key that
+gains a field changes the sentence and tests/test_site_coverage.py fails if the two drift.
 """
 import argparse
+import csv
 import html
 import re
 import sys
@@ -42,6 +51,8 @@ sys.path.insert(0, str(ROOT / 'pipeline'))
 import source_coverage as SC
 
 FILE = SC.FILE
+DICT = ROOT / 'reference' / 'column_descriptions.csv'   # the record that defines the key a posting is counted by
+KEY = ('stg_job', 'dedup_key')
 SITE = ROOT / 'site'
 PAGES = ('index.html', 'p1.html', 'p2.html', 'p3.html', 'p4.html', 'p5.html', 'p6.html', 'p7.html', 'p8.html',
          'sources.html')
@@ -175,21 +186,72 @@ def caption(run, rows):
     return f'<p class="note">{text}</p>'
 
 
+def key_definition(path=None):
+    """The record's own description of the column every duplicate figure turns on, or '' when it describes none."""
+    with open(path or DICT, newline='', encoding='utf-8') as f:
+        for r in csv.DictReader(f):
+            if (r.get('table'), r.get('column')) == KEY:
+                return (r.get('description') or '').strip()
+    return ''
+
+
+def key_fields(path=None):
+    """The fields the record says the key is built from, in its order: 'company', 'title', 'country'.
+
+    The description opens by naming them, "Normalised company, normalised title and resolved country joined with a
+    vertical bar", so this is the record's own list. Nothing here lists the fields itself: a key that gains one
+    changes the sentence, and the test fails when the page and the record disagree.
+    """
+    head = key_definition(path).split(' joined with')[0]
+    fields = []
+    for part in head.replace(' and ', ', ').split(','):
+        words = [w for w in part.split() if w.lower() not in ('normalised', 'normalized', 'resolved')]
+        if words:
+            fields.append(' '.join(words).lower())
+    return fields
+
+
+def dedup_clause(path=None):
+    """What one row is, in reader-facing words, for the block that explains the postings figures.
+
+    A reader cannot interpret a postings count without it, and the gate's own name on page 7 describes the key's
+    uniqueness rather than the key. The wording follows the record: the fields it names, and the two consequences that
+    hold while city is not one of them and country is. A record that does not describe the key yields no sentence, and
+    main() then refuses to write, so a missing record is a fault rather than a silent deletion.
+    """
+    fields = key_fields(path)
+    if not fields:
+        return ''
+    listed = fields[0] if len(fields) == 1 else ', '.join(fields[:-1]) + ' and ' + fields[-1]
+    text = f'<b>One row per posting.</b> Each posting is counted once per {listed}. '
+    if 'city' in fields:
+        text += 'A role advertised in several cities counts once for each of them.'
+    else:
+        text += ('City is not part of that key, so a role advertised in several cities in one country appears once.')
+    if 'country' in fields:
+        text += ' The same role open in two countries counts twice.'
+    return text
+
+
 def block(run, path=FILE, table_rows=True):
     """The whole block for one run, markers included: the sentence alone, or the sentence and the per-source table."""
     rows = run_rows(run, path)
     out = [(BEGIN if table_rows else BEGIN_ONE).format(run=run)]
     if not rows:
-        out.append('<div class="note"><b>What this run actually read.</b> The '
-                   f'{run} run recorded no coverage, so this page states no share of any board: the depth each pull '
-                   'reached is unknown, and a figure invented here would be worse than this sentence. The record '
-                   '(data/history/source_coverage.csv) is written by the collector, and the first run to write it '
-                   'fills this block.</div>')
+        note = ('<b>What this run actually read.</b> The '
+                f'{run} run recorded no coverage, so this page states no share of any board: the depth each pull '
+                'reached is unknown, and a figure invented here would be worse than this sentence. The record '
+                '(data/history/source_coverage.csv) is written by the collector, and the first run to write it '
+                'fills this block.')
     else:
-        out.append(f'<div class="note">{sentence(rows)}</div>')
-        if table_rows:
-            out.append('<div class="box"><h3>What each board reports, and what this run read</h3>'
-                       f'{table(rows)}{caption(run, rows)}</div>')
+        note = sentence(rows)
+    dedup = dedup_clause()   # how a posting is counted, beside the figures it explains, from the record's own key
+    if dedup:
+        note += ' ' + dedup
+    out.append(f'<div class="note">{note}</div>')
+    if rows and table_rows:
+        out.append('<div class="box"><h3>What each board reports, and what this run read</h3>'
+                   f'{table(rows)}{caption(run, rows)}</div>')
     out.append(END)
     return '\n'.join(out)
 
@@ -282,6 +344,10 @@ def main(argv=None):
     a = ap.parse_args(argv)
     site = Path(a.site)
     cov = Path(a.coverage)
+    if (a.write or a.check) and not key_definition():
+        print(f'PROBLEM: {DICT.name} holds no description of {KEY[0]}.{KEY[1]}, so the pages cannot say how a posting '
+              'is counted; nothing is written and the block is left as it stands')
+        return 1
     if not (a.write or a.check):
         runs = sorted({r['run_date'] for r in SC.rows(cov)})
         if not runs:

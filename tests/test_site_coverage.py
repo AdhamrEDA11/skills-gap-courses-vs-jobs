@@ -22,9 +22,15 @@ What is held here:
   * every committed page carries a limits box, states the sampling limit there, and both blocks are what the record
     renders now, so a copy edit that drifts from the data fails;
   * the three pages whose first figure is a postings count carry the clause beside that figure, inside the body, above
-    the count - and a run that sampled nothing carries no clause at all.
+    the count - and a run that sampled nothing carries no clause at all;
+  * a reader could not tell how a posting is counted: page 7 shows the gate's name, which says the key is unique, not
+    what the key is. The block that explains the postings figures now states it in the record's own words for the key
+    (reference/column_descriptions.csv, stg_job.dedup_key), and the test holds the page to the record: a key that gains
+    a field changes the sentence, and a record that stops describing the key fails the check instead of dropping it.
 """
+import contextlib
 import csv
+import io
 import sys
 import tempfile
 from pathlib import Path
@@ -100,6 +106,39 @@ assert 'himalayas</b> was read at a fixed depth: 7,800 of the 122,682 postings i
 assert 'The limits are at the foot of this page' in clause, clause
 assert SCV.sample_clause('2026-12-14', p) == '', 'a run that recorded nothing gets no clause beside a count'
 
+# how a posting is counted: the record's own description of the key, rendered beside the postings figures it explains
+assert SCV.key_fields() == ['company', 'title', 'country'], SCV.key_fields()
+defn = SCV.dedup_clause()
+assert 'counted once per company, title and country' in defn, defn
+assert 'a role advertised in several cities in one country appears once' in defn, defn
+assert 'The same role open in two countries counts twice' in defn, defn
+assert defn in SCV.block('2026-12-13', p), 'the definition belongs in the block that explains the figures'
+assert defn in SCV.block('2026-12-14', p), 'a run with no coverage still counts its postings the same way'
+
+# the words follow the record rather than a sentence typed here: a key that gains a field changes the sentence
+key_with_city = Path(tempfile.mkdtemp()) / 'column_descriptions.csv'
+key_with_city.write_text(
+    'table,column,description\nstg_job,dedup_key,"Normalised company, normalised title, resolved country and city '
+    'joined with a vertical bar."\n', encoding='utf-8')
+assert SCV.key_fields(key_with_city) == ['company', 'title', 'country', 'city'], SCV.key_fields(key_with_city)
+assert 'several cities in one country appears once' not in SCV.dedup_clause(key_with_city), 'city is part of this key'
+assert 'counts once for each of them' in SCV.dedup_clause(key_with_city), SCV.dedup_clause(key_with_city)
+
+# a record that stops describing the key yields no sentence, and the check refuses to write rather than delete it
+no_key = Path(tempfile.mkdtemp()) / 'column_descriptions.csv'
+no_key.write_text('table,column,description\nstg_job,is_duplicate,1 when the same posting was already loaded.\n',
+                  encoding='utf-8')
+assert SCV.dedup_clause(no_key) == '', 'a record with no description of the key supports no sentence'
+saved, SCV.DICT = SCV.DICT, no_key
+try:
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        refused = SCV.main(['--check'])
+finally:
+    SCV.DICT = saved
+assert refused == 1 and 'holds no description' in said.getvalue(), \
+    'a record that does not describe the key must fail the check, not quietly drop the sentence: ' + said.getvalue()
+
 # every committed page: a limits box for the run the page shows, the sampling limit exactly once, and both blocks
 # rendered from the record as it stands now
 assert len(SCV.PAGES) == 10, SCV.PAGES
@@ -121,6 +160,8 @@ for name in SCV.PAGES:
         assert cov, f'{name} carries no source-coverage block: the disclosure is missing from a served page'
         assert cov.group(1) == run, f'{name} describes the {cov.group(1)} run and shows the {run} run'
         assert 'read at a fixed depth' not in box_text, f'{name}: the sampling limit is stated twice on one page'
+        assert text.count('One row per posting') == 1, \
+            f'{name} carries the block that explains its postings figures without saying how a posting is counted'
     else:
         assert not cov, f'{name} carries a coverage block it has no anchor for'
         if sampled:
