@@ -64,6 +64,8 @@ def load_collect(tmp, fake, extra=()):
     (tmp / 'data').mkdir(exist_ok=True)
     (tmp / 'sql' / 'schema').mkdir(parents=True, exist_ok=True)
     shutil.copy(ROOT / 'sql' / 'schema' / '00_raw.sql', tmp / 'sql' / 'schema' / '00_raw.sql')
+    (tmp / 'pipeline').mkdir(exist_ok=True)
+    shutil.copy(ROOT / 'pipeline' / 'source_coverage.py', tmp / 'pipeline' / 'source_coverage.py')
     cwd = os.getcwd()
     ns = {}
     os.chdir(tmp)
@@ -410,6 +412,46 @@ def test_mit_persistent_error_is_sanitized_and_records_failed_source():
         for k,v in saved.items():
             if v is None:os.environ.pop(k,None)
             else:os.environ[k]=v
+
+
+def test_collector_coverage_names_match_daily_sources():
+    import ast
+    import csv
+    import nbformat
+    from unittest.mock import patch
+
+    def cell(path, marker):
+        nb = nbformat.read(ROOT / 'notebooks' / path, as_version=4)
+        return next(c.source for c in nb.cells if c.cell_type == 'code' and marker in c.source)
+
+    # Use the staging source names and the exact collector dispatch/finalize cell. Inject fixture pulls, not coverage rows.
+    staging = ast.parse(cell('02_clean_load.ipynb', 'SRC=['))
+    src = ast.literal_eval(next(n.value for n in staging.body if isinstance(n, ast.Assign)
+                               and isinstance(n.targets[0], ast.Name) and n.targets[0].id == 'SRC'))
+    orchestration = cell('01_collect.ipynb', 'COLLECTORS={')
+    names = ast.parse(orchestration).body[0].value.values
+    ns, tmp = fresh(Fake({}))
+    ns['REPORTED'].update(himalayas_feed=100, himalayas_queries=3)
+    for entry in names:
+        alias = entry.elts[1].id
+        ns[alias] = lambda: (1, 2, 'fixture')
+    path = tmp / 'data' / 'history' / 'source_coverage.csv'
+    module = ns['SCOV']
+    append = module.append
+    with patch.object(module, 'append', lambda rows: append(rows, path)), patch.dict(os.environ, SOURCES=''):
+        exec(orchestration, ns)
+    with path.open(newline='') as f:
+        written = list(csv.DictReader(f))
+    expected = {row[0] for row in src}
+    actual = {r['source'] for r in written}
+    assert actual == expected and len(written) == len(expected), (expected - actual, actual - expected)
+    him = next(r for r in written if r['source'] == 'himalayas')
+    assert (him['reported_total'], him['records_read'], him['coverage'], him['share']) == ('100', '4', 'sampled', '0.04'), him
+    assert status_of(ns, 'himalayas_feed')[1:3] == (1, 2)
+    assert status_of(ns, 'himalayas_queries')[1:3] == (1, 2)
+    query_only = module.combine_himalayas([dict(run_date='2026-12-13', source='himalayas_queries',
+                                                reported_total=3, records_read=2, note='fixture')])[0]
+    assert query_only['reported_total'] is None and query_only['coverage'] == 'unknown', query_only
 
 
 if __name__ == '__main__':

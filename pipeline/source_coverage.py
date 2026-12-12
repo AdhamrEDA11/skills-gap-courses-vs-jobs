@@ -49,6 +49,31 @@ def classify(records_read, reported_total=None, reached_end=False):
     return 'unknown', ''
 
 
+def combine_himalayas(coverage_rows):
+    """Match the daily log's Himalayas source while retaining the two collector logs separately.
+
+    Search totals describe individual queries. Only the unfiltered feed gives the board-wide total.
+    Records read are raw responses, including overlap between searches and the feed, as in run_daily.csv.
+    """
+    out = []
+    parts = {}
+    for row in coverage_rows:
+        if row['source'] in ('himalayas_feed', 'himalayas_queries'):
+            parts.setdefault(row['run_date'], {})[row['source']] = row
+        else:
+            out.append(row)
+    for day, pulls in parts.items():
+        feed = pulls.get('himalayas_feed', {})
+        total = feed.get('reported_total') or None
+        read = sum(r['records_read'] for r in pulls.values())
+        coverage, share = classify(read, total) if total and read < total else ('unknown', '')
+        # Search and feed can overlap, so reaching the reported total by addition cannot prove a full pull.
+        note = '; '.join(f"{key}: {row['note']}" for key, row in pulls.items())
+        out.append(dict(run_date=day, source='himalayas', reported_total=total, records_read=read,
+                        coverage=coverage, share=share, note=note))
+    return out
+
+
 def recorded(path=FILE):
     """The rows the runs themselves wrote, with any reconstructed afterwards left out."""
     return [r for r in rows(path) if not (r.get('note') or '').startswith(RECONSTRUCTED)]
