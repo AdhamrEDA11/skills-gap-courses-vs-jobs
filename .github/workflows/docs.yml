@@ -72,9 +72,6 @@ jobs:
         # did not list. Rebuilding and comparing catches a stale PDF, a stale source and a changed builder in one
         # test. If the rebuild cannot run, the step fails saying so rather than passing quietly.
         run: python pipeline/check_guide_rebuild.py
-      - name: Check that every document produced a PDF with pages
-        run: |
-          python pipeline/pdf_release.py --verify docs/pdf
       - name: Publish the PDFs as release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -117,3 +114,10 @@ jobs:
                        f'{built[name]}. The pages link this URL, so the run stops here rather than deploy a dead link')
           print(f'verified {url}: {status}, {size} bytes, matching the built file')
           PY
+
+      - name: Check that the asset the pages link is the file this run built
+        # AFTER the upload, never before: this fetches the published asset and compares it with the built file, so run
+        # before the upload it compares against the previous build and fails on every day the documents change. That is
+        # how docs-pdf stayed red for three runs on 12 December 2026 while the release kept an older build.
+        run: |
+          python pipeline/pdf_release.py --verify docs/pdf
