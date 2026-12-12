@@ -210,6 +210,41 @@ def _path_covered(hist, run):
     return sum(best.values())
 
 
+def certificate_counts(export, courses, switch=None):
+    """The certificate figures, each share over the population its count comes from.
+
+    Two claims, not one. `cert_count`/`cert_pct` are the catalogue's: every row of this run's course export, all
+    sources, over the same `courses` figure the course-items card prints. `cert_published_*` are the published
+    per-course set's: the rows on the publish switch, over their own row count.
+
+    Until 12 December 2026 there was one pair, and it divided certificates among the rows on the publish switch by the
+    whole catalogue: 564 certificates among 3,263 MIT rows over 8,031 items, printed as "7.0%", which was neither
+    population's share (the published set was 17.3%). The documents read that as a catalogue-wide statement, so the
+    catalogue-wide number is the one computed here, and the published share is kept beside it under its own keys.
+
+    The catalogue share is counted over the export's own rows, the population the numerator comes from, and `courses`
+    (the figure the course-items card prints) is cross-checked against that row count: when they differ the manifest
+    says so, because a document pairing the share with the card would then be pairing two sets. The run is not stopped
+    for it, since the page-1 comparison already stops a run whose catalogue figure disagrees with the run's own count.
+    """
+    switch = publish.PROVIDER_PUBLISH if switch is None else switch
+    rows = _rows(export)
+    on_switch = [r for r in rows if switch.get(r.get('source', ''), False)]
+    if courses and len(rows) != courses:
+        print(f'run_manifest: the course export holds {len(rows):,} rows and mart_skill_gap[denominator_courses] is '
+              f'{courses:,}, so the certificate share is of the export\'s {len(rows):,} rows and not of the '
+              'catalogue figure a document may print beside it')
+    certs = sum(1 for r in rows if publish.has_certificate(r.get('certificate')))
+    pub_certs = sum(1 for r in on_switch if publish.has_certificate(r.get('certificate')))
+    return {
+        'cert_count': certs,
+        'cert_pct': round(100 * certs / len(rows), 1) if rows else 0.0,
+        'cert_published_count': pub_certs,
+        'cert_published_courses': len(on_switch),
+        'cert_published_pct': round(100 * pub_certs / len(on_switch), 1) if on_switch else 0.0,
+    }
+
+
 def build(root=ROOT):
     """Every figure the documents quote, from the run's own files. Stops when two files disagree."""
     root = Path(root)
@@ -349,14 +384,16 @@ def build(root=ROOT):
     if not export.exists():
         raise SystemExit(f'run_manifest: {export} is missing, so the certificate count the documents quote cannot be '
                          'counted for this run')
-    catalogue = [r for r in _rows(export) if publish.PROVIDER_PUBLISH.get(r.get('source', ''), False)]
-    certificates = [r for r in catalogue if publish.has_certificate(r.get('certificate'))]
+    certs = certificate_counts(export, courses)
     m.update({
         'path_rows': len(path),
         'path_families': len({r['role_family'] for r in path}),
         'path_run': run,
-        'cert_count': len(certificates),
-        'cert_pct': round(100 * len(certificates) / m['courses'], 1),
+        'cert_count': certs['cert_count'],
+        'cert_pct': certs['cert_pct'],
+        'cert_published_count': certs['cert_published_count'],
+        'cert_published_courses': certs['cert_published_courses'],
+        'cert_published_pct': certs['cert_published_pct'],
     })
     # The figures pages 2, 3, 5 and 6 quote, computed from the stored day the way the pages are drawn from the warehouse.
     # They were typed into the page spec by hand and had drifted three runs behind, which is the whole reason a document
