@@ -5,7 +5,7 @@ name: site
 # daily run (which needs the collector, SQL Server and an hour). The block this rewrites reads one committed file,
 # data/history/source_coverage.csv, and the pages it rewrites are committed too, so a fix can go out the same day:
 #
-#   dispatch this workflow          re-render from the record, commit, and the push to site/ deploys through pages.yml
+#   dispatch this workflow          re-render from the records, commit, and call pages.yml explicitly
 #   dispatch pages                  republish the committed site/ exactly as it stands, with nothing re-rendered
 #
 # It never touches data/ and never runs a collector: a run that did not record coverage is a fault this reports by
@@ -31,6 +31,8 @@ jobs:
           python-version: "3.12.3"
       - name: Re-render the block, then check it against the record
         run: |
+          # This workflow checks the last refresh record, not its own workflow run ID.
+          env -u GITHUB_RUN_ID python pipeline/last_attempt.py --stamp-site --check
           python pipeline/site_coverage.py --write
           python pipeline/site_coverage.py --check
           python tests/test_site_coverage.py
@@ -40,9 +42,18 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add site
           if git diff --cached --quiet; then
-            echo "the committed pages already say what the record holds; dispatch the pages workflow to republish them as they stand"
+            echo "the committed pages already say what the records hold"
             exit 0
           fi
           git commit -m "Site copy re-rendered from the run's coverage record"
           for i in 1 2 3; do git push origin HEAD:main && exit 0; sleep 5; done
           echo "::error::the pages were committed locally and could not be pushed"; exit 1
+
+  deploy:
+    # A push with GITHUB_TOKEN does not trigger the separate workflow's push event.
+    needs: rebuild
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

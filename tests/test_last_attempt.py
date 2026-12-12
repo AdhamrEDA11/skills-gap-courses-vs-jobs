@@ -55,9 +55,15 @@ assert LA.sentence('2026-12-10', rec('noreach', {'outcome': 'failure',
                                                  'attempted_at_display': '11 December 2026, 15:20 UTC'})) == \
     'Last refresh attempt: 11 December 2026, 15:20 UTC, failed.'
 
-# a run that correctly found nothing to do is not an attempt, and says nothing
-skipped = rec('skipped', {'outcome': 'skipped', 'attempted_at_display': '11 December 2026, 11:40 UTC'})
-assert LA.sentence('2026-12-10', skipped) == '', LA.sentence('2026-12-10', skipped)
+# a no-op preflight is visible, but is neither a failed attempt nor a new publication
+skipped = rec('skipped', {'outcome': 'no refresh needed', 'refresh': 'skipped', 'run': '123',
+                          'attempted_at_display': '11 December 2026, 11:40 UTC', 'raw_backup': 'not running'})
+assert LA.sentence('2026-12-10', skipped) == (
+    'Last refresh attempt: 11 December 2026, 11:40 UTC, skipped because no refresh was needed (run 123); '
+    'this run published no new data.')
+assert LA.backup_note(skipped) == '', 'a skipped refresh does not imply the published day lacks a backup'
+assert LA.sentence('2026-12-10', rec('unknown', {'outcome': 'unknown',
+                                                 'attempted_at_display': '11 December 2026, 11:40 UTC'})) == ''
 
 # no time, no sentence: the page cannot say when it happened
 assert LA.sentence('2026-12-10', rec('notime', {'outcome': 'failure'})) == ''

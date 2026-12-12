@@ -36,7 +36,8 @@ not be read. Page 7 showed the gate's name, "G12 dedup_key is set, unique among 
 points at a kept posting", which says the key is unique, not what the key is. The block now states the definition beside
 the postings figures, in the words of the record that defines the column (reference/column_descriptions.csv,
 stg_job.dedup_key): company, title and country, so a role advertised in several cities in one country is one posting and
-the same role open in two countries is two. The fields are read from that description, not typed here, so a key that
+separate listings resolved to different countries count separately. One listing naming several countries stays one.
+The fields are read from that description, not typed here, so a key that
 gains a field changes the sentence and tests/test_site_coverage.py fails if the two drift.
 """
 import argparse
@@ -228,8 +229,9 @@ def dedup_clause(path=None):
         text += 'A role advertised in several cities counts once for each of them.'
     else:
         text += ('City is not part of that key, so a role advertised in several cities in one country appears once.')
-    if 'country' in fields:
-        text += ' The same role open in two countries counts twice.'
+    if {'company', 'title', 'country'} <= set(fields):
+        text += (' Separate listings for the same company and title count separately when they resolve to different '
+                 'countries. A single listing that names several countries still counts once.')
     return text
 
 

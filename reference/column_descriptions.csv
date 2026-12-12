@@ -57,7 +57,7 @@ stg_job,family_rule,"Rule that set role_family: title:data_role, source_label, t
 stg_job,data_role,"Data role (Data Analyst, Data Scientist, Data Engineer, ML / AI Engineer, BI Analyst) from the title, else null."
 stg_job,is_data_job,1 when data_role is set.
 stg_job,in_unfiltered_feed,1 when the posting came from a source or feed collected without a keyword filter; only these are used for hiring volume.
-stg_job,is_duplicate,"1 when the same company, title and country was already loaded from a higher-priority source. The city is not part of the key, so a role advertised in several cities inside one country appears once, and the same role open in two countries counts twice."
+stg_job,is_duplicate,"1 when the same company, title and country was already loaded from a higher-priority source. The city is not part of the key, so a role advertised in several cities inside one country appears once. Separate listings for the same company and title count separately when they resolve to different countries. A single listing that names several countries still counts once."
 stg_job,is_active,0 when the posting expiry date has passed.
 stg_job,source_name,Source name.
 stg_job,source_url,Link to the posting.
@@ -170,7 +170,7 @@ mart_source_family,source,Job source id.
 mart_source_family,source_kind,remote_board or company_board.
 mart_source_family,role_family,Role family of the posting.
 mart_source_family,jobs,Current postings in the group.
-stg_job,dedup_key,"Normalised company, normalised title and resolved country joined with a vertical bar. The first posting per key is kept (is_duplicate=0); later ones are duplicates of it. The same role open in two countries has two keys."
+stg_job,dedup_key,"Normalised company, normalised title and resolved country joined with a vertical bar. The first posting per key is kept (is_duplicate=0); later ones are duplicates of it. Separate listings for the same company and title count separately when they resolve to different countries. A single listing that names several countries still counts once."
 dim_country,country_iso2,"ISO 3166-1 alpha-2 code, one row per country in the committed country lookup."
 dim_country,country,Country name from the lookup.
 dim_country,continent,"Continent from GeoNames via the datasets/country-codes table (reference/country_continent.csv). Cyprus and Russia are Europe, Turkey is Asia in that table."

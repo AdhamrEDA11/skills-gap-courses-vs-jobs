@@ -5,8 +5,8 @@ A failed run never commits its data, so the site kept publishing a date with not
 failing. The notify job runs on success and on failure, so it writes site/last_attempt.json and commits it; every page
 then states two things, the day the data reaches and the last time a refresh was attempted and how it went.
 
-A page must never claim an outcome it does not know. If the record is missing, unreadable, or does not say success or
-failure, the footer keeps the data date alone and says nothing about an attempt.
+A page must never claim an outcome it does not know. If the record is missing, unreadable, or does not give a known
+outcome, the footer keeps the data date alone and says nothing about an attempt.
 """
 import json
 import os
@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / 'site' / 'last_attempt.json'
-OK, FAILED = 'success', 'failure'
+OK, FAILED, SKIPPED = 'success', 'failure', 'no refresh needed'
 
 
 def write(record, path=None):
@@ -42,7 +42,7 @@ def backup_note(path=None):
     JOB_RAW_KEY is a repository secret and it is set; the raw step writes the encrypted day whenever it runs, and the
     refresh job reports that as its raw output. This note speaks only when that output says the day was not kept."""
     record = read(path)
-    if not record:
+    if not record or record.get('outcome') == SKIPPED:
         return ''
     state = (record.get('raw_backup') or '').strip()
     if state == 'kept':
@@ -62,10 +62,12 @@ def sentence(data_through, path=None):
         return ''
     outcome = (record.get('outcome') or '').strip()
     when = (record.get('attempted_at_display') or '').strip()
-    if outcome not in (OK, FAILED) or not when:
+    if outcome not in (OK, FAILED, SKIPPED) or not when:
         return ''
     run = (record.get('run') or '').strip()
     tail = f' (run {run})' if run else ''
+    if outcome == SKIPPED:
+        return f'Last refresh attempt: {when}, skipped because no refresh was needed{tail}; this run published no new data.'
     if outcome == OK:
         return f'Last refresh attempt: {when}, succeeded{tail}.'
     # No clause here about what is or is not published. On 11 December 2026 a page carrying run 122's data printed

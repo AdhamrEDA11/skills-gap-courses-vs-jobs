@@ -653,6 +653,8 @@ jobs:
 
   notify:
     needs: [preflight, refresh]
+    outputs:
+      attempt_pushed: ${{ steps.attempt.outputs.pushed }}
     if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -681,9 +683,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}   # read the repository size, so the message says what the history costs
         run: python pipeline/notify.py
       - name: Record the attempt so the site can say why its data stops where it does
+        id: attempt
         # A failed run commits no data, so without this the pages keep a date with no sign that a refresh was tried.
-        # notify.py writes site/last_attempt.json on both outcomes; committing it here triggers the pages workflow,
-        # which redeploys the site with the new footer line. Same shape as the day's data commit, for the same reason:
+        # notify.py writes site/last_attempt.json; the footer-only deploy below explicitly calls Pages after a push.
+        # Same shape as the day's data commit, for the same reason:
         # a clean tree before the pull, no autostash, retries, and a check that the pull left no unmerged path.
         # Run 48760778074 failed this step with exit 128, so it now says what it could not find instead of dying on a
         # bare git error, and a missing record warns rather than failing a job whose alert has already gone out.
@@ -716,4 +719,15 @@ jobs:
           if [ "$pushed" != 1 ]; then echo "::error::the attempt record could not be pushed, so the site cannot say when the last refresh was tried"; exit 1; fi
           if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
           echo "attempt record pushed"
+          if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "pushed=true" >> "$GITHUB_OUTPUT"; fi
+
+  deploy-attempt:
+    needs: [preflight, refresh, notify]
+    # A skipped or failed refresh does not use the normal deploy. Publish the committed site with the new footer.
+    if: always() && github.ref == 'refs/heads/main' && (needs.refresh.result != 'success' || needs.refresh.outputs.skipped == 'true') && needs.notify.outputs.attempt_pushed == 'true'
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
 

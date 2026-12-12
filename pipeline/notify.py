@@ -33,7 +33,7 @@ def record_attempt(result, skipped):
     This runs on both outcomes, which is the point: a failed run commits no data, so without this the pages keep a date
     with nothing to show that anything was tried. The data date comes from the committed history, not from the working
     tree, because a failed run's tree is not the published one. A run that correctly found nothing to do records
-    'skipped', and the page then says nothing about an attempt rather than claiming one."""
+    'no refresh needed', and the page says the refresh was skipped rather than calling it a publish."""
     import last_attempt
     day = ''
     for path in sorted((ROOT / 'data' / 'history').glob('*.csv')):

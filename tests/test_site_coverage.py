@@ -111,7 +111,8 @@ assert SCV.key_fields() == ['company', 'title', 'country'], SCV.key_fields()
 defn = SCV.dedup_clause()
 assert 'counted once per company, title and country' in defn, defn
 assert 'a role advertised in several cities in one country appears once' in defn, defn
-assert 'The same role open in two countries counts twice' in defn, defn
+assert 'Separate listings for the same company and title count separately when they resolve to different countries.' in defn, defn
+assert 'A single listing that names several countries still counts once.' in defn, defn
 assert defn in SCV.block('2026-12-13', p), 'the definition belongs in the block that explains the figures'
 assert defn in SCV.block('2026-12-14', p), 'a run with no coverage still counts its postings the same way'
 
