@@ -31,7 +31,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FILE = ROOT / 'data' / 'history' / 'source_coverage.csv'
 COLS = ['run_date', 'source', 'reported_total', 'records_read', 'coverage', 'share', 'note']
-FIRST = '2026-12-12'      # the first run that records coverage: earlier runs were not asked for it and are not backfilled
+FIRST = '2026-12-12'
+# A row written after the run, from what can still be sourced, carries this prefix in its note. It is visible to the
+# documents and the site, which say they are reconstructed, and invisible to the check that guards the fault: a
+# reconstruction must never satisfy a test whose job is to catch a run that recorded no coverage at all.
+RECONSTRUCTED = 'reconstructed:'      # the first run that records coverage: earlier runs were not asked for it and are not backfilled
 
 
 def classify(records_read, reported_total=None, reached_end=False):
@@ -43,6 +47,16 @@ def classify(records_read, reported_total=None, reached_end=False):
     if reported_total:
         return 'full', 1.0
     return 'unknown', ''
+
+
+def recorded(path=FILE):
+    """The rows the runs themselves wrote, with any reconstructed afterwards left out."""
+    return [r for r in rows(path) if not (r.get('note') or '').startswith(RECONSTRUCTED)]
+
+
+def reconstructed(path=FILE):
+    """The rows written after the run, which the documents must label as such."""
+    return [r for r in rows(path) if (r.get('note') or '').startswith(RECONSTRUCTED)]
 
 
 def rows(path=FILE):

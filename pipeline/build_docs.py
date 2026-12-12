@@ -152,8 +152,16 @@ def coverage_section(root=ROOT):
         kind = 'read at a fixed depth' if r['coverage'] == 'sampled' else 'stopped before its end'
         parts.append(f"**{r['source']}** was {kind}: {int(r['records_read']):,} of the "
                      f"{int(r['reported_total'] or 0):,} postings it reports ({pct(r)})")
+    rebuilt = [r for r in rows if (r.get('note') or '').startswith('reconstructed:')]
     lead = (f"**What this run actually read.** The figures on every page come from these pulls, and they are not the "
             f"whole market. ")
+    if rebuilt:
+        # A record written after the run says so on the page: a reader must be able to tell a coverage record the run
+        # took from one put together later from what could still be sourced.
+        lead = (f"**What this run actually read, reconstructed.** This run did not record its own coverage, so the "
+                f"figures below were put together afterwards from the board's own API and the run's log, and the "
+                f"sources it says nothing about are marked unknown. The figures on every page come from these pulls, "
+                f"and they are not the whole market. ")
     if parts:
         lead += ('; '.join(parts) + '. That source is a recency window on the board, not the board: a share of this '
                  'sample is not a share of it.')

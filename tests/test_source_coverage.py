@@ -64,9 +64,15 @@ assert p and 'not one of the four' in p[0], p
 p = SC.problems([run_row('2026-12-11', 'himalayas', 390, 7800), run_row('2026-12-10', 'himalayas', 390, 7800)], [])
 assert p == [], p
 
-# and the committed history: every source in the latest run must have its coverage row
+# and the committed history: every source in the latest run must have its coverage row, written by the run itself.
+# A row reconstructed after the run is visible to the documents, which label it, and invisible here: this check exists to
+# catch a run that recorded no coverage, so a reconstruction must never turn it green.
 runs = list(csv.DictReader(open(ROOT / 'data' / 'history' / 'run_daily.csv', encoding='utf-8')))
-cov = SC.rows()
+cov = SC.recorded()
+assert len(cov) <= len(SC.rows()), 'recorded() must never return more rows than the file holds'
+if SC.reconstructed():
+    print(f'source coverage: {len(SC.reconstructed())} row(s) in the file were reconstructed after their run and are '
+          'not counted here')
 last = max(r['run_date'] for r in runs)
 live = SC.problems([r for r in runs if r['run_date'] == last], cov, since=last)
 assert not live, f'the {last} run does not record what its sources report: {live}'
