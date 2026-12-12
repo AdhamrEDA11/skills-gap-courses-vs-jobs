@@ -55,6 +55,17 @@ def provenance(root=ROOT):
     previous day's data, so the record read as current when it was not. These four fields answer the question the date
     was standing in for: which run, which commit, which data, and when.
     """
+    # A rebuild outside the daily run describes the run whose data it was handed, not itself: fetch_run_exports.py
+    # records that run beside the exports it fetched, and its first page must name it. Inside the daily run the record
+    # does not exist (the exports are that run's own), so the run's own id is used.
+    record = Path(root) / 'data' / 'exports' / 'published_run.json'
+    if record.exists():
+        held = json.loads(record.read_text(encoding='utf-8'))
+        if held.get('run_id') and held.get('run_date'):
+            return {'run_id': str(held['run_id']),
+                    'commit': held.get('sha') or '',
+                    'data_cutoff': held['run_date'],
+                    'built_at': datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')}
     run = current(root)
     commit = run.get('sha') or ''
     if not commit:

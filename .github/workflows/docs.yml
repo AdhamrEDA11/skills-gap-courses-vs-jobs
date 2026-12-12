@@ -52,6 +52,15 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libgdk-pixbuf-2.0-0 fonts-dejavu-core
           pip install -r requirements.txt
+      - name: The run of record's own exports, before anything is built from them
+        # Before the builds, not after: a PDF built from a bare checkout states figures from whatever data files the
+        # commit carries and names the rebuild as the run, which is how the release came to name three runs at once on
+        # 12 December 2026. Fetched first, the PDFs are built from the run that published the day and name it.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get install -y -qq poppler-utils
+          python pipeline/fetch_run_exports.py
       - name: Build every PDF
         run: python pipeline/build_docs.py --force
       - name: Build the one-document master
@@ -62,12 +71,7 @@ jobs:
         # rebuilt everything correctly, and it would have stayed quiet about a guide that went stale for a reason it
         # did not list. Rebuilding and comparing catches a stale PDF, a stale source and a changed builder in one
         # test. If the rebuild cannot run, the step fails saying so rather than passing quietly.
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sudo apt-get install -y -qq poppler-utils
-          python pipeline/fetch_run_exports.py
-          python pipeline/check_guide_rebuild.py
+        run: python pipeline/check_guide_rebuild.py
       - name: Check that every document produced a PDF with pages
         run: |
           python pipeline/pdf_release.py --verify docs/pdf
@@ -88,8 +92,10 @@ jobs:
           # The body is rewritten in the same step that replaces the assets, so the two cannot drift: a rebuild through
           # this workflow used to leave the body naming whichever daily run published last (run 48946881419 replaced the
           # assets and left a body naming run 48872388542).
-          RUN_DATE=$(python -c "import json;print(json.load(open('docs/run_stamp.json'))['run_date'])")
-          RUN_ID=$(python -c "import json;print(json.load(open('docs/run_stamp.json'))['run_id'])")
+          # the record fetch_run_exports.py wrote, the same one the PDFs' first page is built from, so body and
+          # assets cannot name different runs
+          RUN_DATE=$(python -c "import json;print(json.load(open('data/exports/published_run.json'))['run_date'])")
+          RUN_ID=$(python -c "import json;print(json.load(open('data/exports/published_run.json'))['run_id'])")
           gh release edit "$TAG" --notes "The current build of every document PDF, built from the $RUN_DATE data by run $RUN_ID. The tag is fixed on purpose: these download URLs are stable, so a link printed in a document still resolves after a rebuild."
           python - <<'PY'
           import pathlib, sys, urllib.request

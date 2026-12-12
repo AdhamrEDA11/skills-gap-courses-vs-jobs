@@ -61,6 +61,23 @@ def call(path, accept='application/vnd.github+json'):
         return response.read()
 
 
+def published_commit(run_id):
+    """The commit a run published its pages in: the newest "Daily site" commit on main since the run started."""
+    try:
+        run = json.loads(call(f'/repos/{REPO}/actions/runs/{run_id}'))
+    except (urllib.error.URLError, urllib.error.HTTPError, ValueError):
+        return ''
+    started = run.get('created_at') or ''
+    if not started:
+        return ''
+    commits = json.loads(call(f'/repos/{REPO}/commits?sha=main&since={started}&per_page=50'))
+    for commit in commits:
+        message = (commit.get('commit', {}).get('message') or '').splitlines()[0]
+        if message.startswith('Daily site'):
+            return commit.get('sha') or ''
+    return ''
+
+
 def artifact(run=None):
     """(id, name, created_at) of the daily-data artifact to use."""
     artifacts = json.loads(call(f'/repos/{REPO}/actions/artifacts?per_page=100'))['artifacts']
@@ -106,9 +123,30 @@ def main(argv=None):
             writer.writerows(rows)
         print(f'fetch_run_exports: data/exports/fact_course_skill.csv from the run block ({len(rows):,} rows)')
 
+    # Which run this set belongs to, written beside it: the documents built here describe that run's data, so their
+    # first page names it rather than the rebuild. Without this a rebuild published PDFs whose page one named the
+    # rebuild's own run id, which on 12 December 2026 was how the release came to say three different runs at once.
+    wr = chosen.get('workflow_run') or {}
+    run_id = str(wr.get('id') or chosen['name'].rsplit('-', 1)[-1])
+    # The commit to name is the one the run published its pages in, not the one it started from: the start commit holds
+    # the previous day's tree, so a reader who opened it would find nothing of the day the page states. The run commits
+    # its pages as "Daily site <date>"; that commit on main inside the run's window is the one to name.
+    sha = published_commit(run_id) or wr.get('head_sha') or ''
+    run_date = ''
+    run_log = ROOT / 'data' / 'history' / 'pipeline_run.csv'
+    if run_log.exists():
+        import csv
+        with open(run_log, newline='', encoding='utf-8') as f:
+            days = [r.get('run_date') or '' for r in csv.DictReader(f)]
+        run_date = max((d for d in days if d), default='')
+    (ROOT / 'data' / 'exports' / 'published_run.json').write_text(json.dumps(
+        {'run_id': run_id, 'sha': sha, 'run_date': run_date,
+         'artifact': chosen['name'], 'artifact_created_at': chosen['created_at']}, indent=1) + '\n', encoding='utf-8')
     exports = sum(1 for n in wanted if n.startswith('exports/'))
     print(f'fetch_run_exports: {chosen["name"]} ({chosen["created_at"]}): {exports} export file(s) and '
           f'{len(wanted) - exports} history file(s) into data/')
+    print(f'fetch_run_exports: the documents describe run {run_id} at commit {sha or "(not stated)"}, '
+          f'data through {run_date}')
     return 0
 
 
