@@ -150,8 +150,15 @@ def coverage_section(root=ROOT):
     parts = []
     for r in windows:
         kind = 'read at a fixed depth' if r['coverage'] == 'sampled' else 'stopped before its end'
-        parts.append(f"**{r['source']}** was {kind}: {int(r['records_read']):,} of the "
-                     f"{int(r['reported_total'] or 0):,} postings it reported when we read it ({pct(r)})")
+        total, share = (r.get('reported_total') or ''), (r.get('share') or '')
+        if str(total).strip() and str(share).strip():
+            parts.append(f"**{r['source']}** was {kind}: {int(r['records_read']):,} of the "
+                         f"{int(total):,} postings it reported when we read it ({pct(r)})")
+        else:
+            # a pull that did not capture the board's total: the depth is the run's, the share is not computable, and
+            # printing "of the 0 postings" would invent a total the board never gave
+            parts.append(f"**{r['source']}** was {kind}: {int(r['records_read']):,} records, with the board's total "
+                         f"not captured this run, so no share of it can be stated")
     rebuilt = [r for r in rows if (r.get('note') or '').startswith('reconstructed:')]
     lead = (f"**What this run actually read.** The figures on every page come from these pulls, and they are not the "
             f"whole market. ")
@@ -166,7 +173,14 @@ def coverage_section(root=ROOT):
         lead += ('; '.join(parts) + '. That source is a recency window on the board, not the board: a share of this '
                  'sample is not a share of it.')
     else:
-        lead += 'Every source was read to its end this run, or reports no total and paged to one.'
+        unknown = [r['source'] for r in rows if (r.get('coverage') or '') not in ('full', 'sampled', 'partial')]
+        if unknown:
+            # "every source was read to its end" is not true when a pull recorded neither a total nor an end: say which
+            # ones, and that their share cannot be stated, rather than making a claim the record does not support
+            lead += (f"{len(unknown)} source{'s' if len(unknown) != 1 else ''} ({', '.join(unknown)}) recorded neither "
+                     'the total the board reports nor an end to the pull, so no share can be stated for them.')
+        else:
+            lead += 'Every source was read to its end this run.'
     table = ['', f'| Source | Records read | Board reported | Coverage | Share |', '|---|---|---|---|---|']
     for r in rows:
         reported = f"{int(r['reported_total']):,}" if (r.get('reported_total') or '').strip() else '&mdash;'

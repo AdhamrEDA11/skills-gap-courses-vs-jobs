@@ -114,6 +114,12 @@ def depth(r):
     The record's own note for the reconstructed day says the board reported a different total hours later, so the
     sentence says when the total was read instead of claiming it is what the board reports now.
     """
+    total, share = (r.get('reported_total') or ''), (r.get('share') or '')
+    if not (str(total).strip() and str(share).strip()):
+        # a pull that did not capture the board's total: name the depth, say the total is missing, and never print a
+        # share it cannot compute (an empty total rendered as "of the  postings ... (—)" before this)
+        return (f"<b>{E(r['source'])}</b> was {KIND[r['coverage']]}: {num(r['records_read'])} records, with the "
+                'board\'s total not captured this run, so no share of it can be stated')
     return (f"<b>{E(r['source'])}</b> was {KIND[r['coverage']]}: {num(r['records_read'])} of the "
             f"{num(r['reported_total'])} postings it reported when we read it ({pct(r)})")
 
@@ -124,7 +130,12 @@ def sentence(rows):
             'the whole market. ')
     found = windows(rows)
     if not found:
-        return lead + 'Every source was read to its end this run, or reports no total and paged to one.'
+        unknown = [r['source'] for r in rows if (r.get('coverage') or '') not in ('full', 'sampled', 'partial')]
+        if unknown:
+            return (lead + f"{len(unknown)} source{'s' if len(unknown) != 1 else ''} ({', '.join(E(u) for u in unknown)}) "
+                    'recorded neither the total the board reports nor an end to the pull, so no share can be stated for '
+                    'them.')
+        return lead + 'Every source was read to its end this run.'
     return lead + '; '.join(depth(r) for r in found) + '.' + TAIL
 
 

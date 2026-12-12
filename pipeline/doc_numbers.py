@@ -386,11 +386,14 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
     # A board that reports 122,682 roles and is read 7,800 deep is a recency window, not a small board, and nothing on
     # the page said so. The depth and the board's own total are both the run's, from data/history/source_coverage.csv.
     dict(doc='docs/Power-BI-Dashboard.md', name='the depth read on the sampled board',
-         pattern=(r'himalayas is read at a fixed depth, the most recent (?P<himalayas_read>[\d,]+) of the '
-                  r'(?P<himalayas_reported>[\d,]+) records the board reports \((?P<himalayas_share_pct>[\d.]+)%\)'),
-         template=('himalayas is read at a fixed depth, the most recent {himalayas_read} of the {himalayas_reported} '
-                   'records the board reports ({himalayas_share_pct}%)'),
-         kinds=dict(himalayas_read=INT, himalayas_reported=INT, himalayas_share_pct=PCT1)),
+         # One phrase, not three figures: a run whose himalayas pull did not capture the board's total has no share to
+         # state, and the sentence has to be ownable in that state too rather than failing the documents step. The
+         # rendered clause names the depth it can prove and says the total was not captured; it never invents one.
+         pattern=(r'himalayas is read at a fixed depth, (?P<himalayas_depth>.+?), so its rows are a recency window on '
+                  r'that board rather than its total\.'),
+         template=('himalayas is read at a fixed depth, {himalayas_depth}, so its rows are a recency window on that '
+                   'board rather than its total.'),
+         kinds=dict(himalayas_depth=TEXT)),
     dict(doc='docs/Power-BI-Dashboard.md', name='unclassified share, prose',
          pattern=(r'(?P<unassigned_pct>[\d.]+)% of postings fit no family, and the page shows them rather than '
                   r'hiding them'),
@@ -475,6 +478,26 @@ def _family(name, field):
     return lambda m: m['family_feed'][name][field]
 
 
+def _himalayas_depth(m):
+    """The depth the sampled board was read to, in the words the record supports.
+
+    With the board's own total it reads "the most recent 7,800 of the 122,682 records the board reports (6.4%)". A run
+    whose pull did not capture that total reads "the most recent 7,800 records, with the board's total not captured this
+    run": the depth is the run's, and the share it cannot compute is not stated. Only a run that recorded no depth at
+    all fails, because then the sentence cannot be written.
+    """
+    record = (m.get('source_coverage') or {}).get('himalayas') or {}
+    read = record.get('records_read')
+    if read in (None, ''):
+        raise SystemExit('doc_numbers: the manifest carries no records_read for himalayas, so the depth the page states '
+                         'cannot be named. pipeline/source_coverage.py writes that record during the collect step')
+    total, share = record.get('reported_total'), record.get('share')
+    if total not in (None, '') and share not in (None, ''):
+        return (f'the most recent {int(read):,} of the {int(total):,} records the board reports '
+                f'({100 * float(share):.1f}%)')
+    return f"the most recent {int(read):,} records, with the board's total not captured this run"
+
+
 def _coverage(source, field, pct=False):
     """A figure from data/history/source_coverage.csv, or a message that says why the page cannot state it."""
     def read(m):
@@ -517,9 +540,7 @@ DERIVED = {
     'thin_family_name': lambda m: m['thin_family']['role_family'],
     'thin_family_pairs': lambda m: m['thin_family']['thin_pairs'],
     # the sample's depth on the one board that reports a total far bigger than the fixed depth we read
-    'himalayas_read': _coverage('himalayas', 'records_read'),
-    'himalayas_reported': _coverage('himalayas', 'reported_total'),
-    'himalayas_share_pct': _coverage('himalayas', 'share', pct=True),
+    'himalayas_depth': lambda m: _himalayas_depth(m),
     'uncovered_largest_jobs': lambda m: m['largest_uncovered']['jobs'],
     'unassigned_pct': lambda m: m['page1_unassigned_pct'],
     'hardware_feed_share': _family('Hardware, Research & Engineering', 'feed_share_pct'),
