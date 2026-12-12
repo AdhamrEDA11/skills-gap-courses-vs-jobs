@@ -4,6 +4,7 @@ The check exists because nothing compared them: on 9 Dec 2026 the documents stil
 postings, courses and coverage while every generated figure was current. These tests prove the comparison bites, that
 --write makes a stale document current, and that a figure the check cannot find is a failure rather than a pass.
 """
+import csv
 import re
 import shutil
 import sys
@@ -92,6 +93,7 @@ STALE = {
         'inflates every other share.',
         '| What it is worth | 1.0% fits no family | a classifier that hid them would overstate every other family |',
         '| What it is worth | 1 items (2.0%) carry a certificate | so a recommendation from this report costs a learner time, not money |',
+        'The posting sample is not a census: himalayas is read at a fixed depth, the most recent 1 of the 2 records the board reports (3.0%), so its rows are a recency window on that board rather than its total.',
         'without it the 1.0% card is a number a reader has to trust',
         '- The catalogue is built for the technical half: Recruiting is the most asked hard skill at 1.0% and is '
         "taught by 1 of the catalogue's courses.",
@@ -175,6 +177,13 @@ def fixture(tmp):
         'b:1,mitx_online,MITx Online,Certificate of Completion\n'
         'c:1,ms_learn,Microsoft Learn,Certificate of Completion\n', encoding='utf-8')
     shutil.copy(ROOT / 'docs' / 'Page1-Numbers.md', root / 'docs' / 'Page1-Numbers.md')
+    # the coverage record the sampled-board sentence reads: written here rather than copied, so the fixture does not
+    # depend on a run having written data/history/source_coverage.csv into this checkout
+    run = max(r['run_date'] for r in csv.DictReader(open(root / 'data' / 'history' / 'pipeline_run.csv',
+                                                        newline='', encoding='utf-8')))
+    (root / 'data' / 'history' / 'source_coverage.csv').write_text(
+        'run_date,source,reported_total,records_read,coverage,share,note\n'
+        f'{run},himalayas,122682,7800,sampled,0.0636,a fixed depth of a bigger board\n', encoding='utf-8')
     for doc, lines in STALE.items():
         (root / doc).write_text('\n'.join(lines) + '\n', encoding='utf-8')
     (root / 'docs' / 'Power-BI-Sheet-Load.md').write_text(ROW_LINE + '\n', encoding='utf-8')

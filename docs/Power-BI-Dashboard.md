@@ -280,6 +280,8 @@ How big are the two sides of the comparison, and what are the limits of the samp
 ### What the page says
 
 - The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in: 23,668 postings against 8,026 courses.
+- The posting sample is not a census: himalayas is read at a fixed depth, the most recent 7,800 of the 122,682 records the board reports (6.4%), so its rows are a recency window on that board rather than its total.
+- A posting is counted once per company and title, so a role advertised in several cities appears once: that is the definition behind every duplicate figure on this page.
 - The two sides are not collected the same way: postings come from eight boards with their own geographies, courses come from eight catalogues with their own subjects.
 - The limits are on the page, not in a footnote: a reader who quotes a number can see what it does and does not cover.
 

@@ -208,6 +208,27 @@ def _path_required(hist, run):
     return out
 
 
+def _source_coverage(hist, run):
+    """{source: {records_read, reported_total, coverage, share}} for the run, from data/history/source_coverage.csv.
+
+    A board that reports 122,682 roles and is read 7,800 deep is not a small board: it is a recency window, and until
+    12 December 2026 nothing in the repository said so (pipeline/source_coverage.py). The documents quote that window,
+    so the manifest carries it: a sentence naming the depth and the board's own total reads both from here.
+    """
+    path = hist / 'source_coverage.csv'
+    if not path.exists():
+        return {}
+    out = {}
+    for r in _rows(path):
+        if r.get('run_date') != run:
+            continue
+        out[r['source']] = {'records_read': _int(r.get('records_read')),
+                            'reported_total': _int(r.get('reported_total')),
+                            'coverage': (r.get('coverage') or '').strip(),
+                            'share': float(r['share']) if (r.get('share') or '').strip() else None}
+    return out
+
+
 def _path_covered(hist, run):
     """Target skills the built path actually covers, summed over families: the highest covered_after in each path."""
     best = {}
@@ -486,6 +507,7 @@ def build(root=ROOT):
         'families_rows': family_rows,
         'table_rows': table_rows(root),
         'site_figures': _site_figures(root),
+        'source_coverage': _source_coverage(hist, run),
         'pages_word': WORDS.get(_pages(root), str(_pages(root))),
     })
     cross(m, page1)

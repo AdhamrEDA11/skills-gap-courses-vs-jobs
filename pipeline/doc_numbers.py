@@ -383,6 +383,14 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
          pattern=r'; (?P<thin_family_name>[A-Za-z][^;.]{0,40}) has the most, (?P<thin_family_pairs>[\d,]+)\.',
          template='; {thin_family_name} has the most, {thin_family_pairs}.',
          kinds=dict(thin_family_name=TEXT, thin_family_pairs=INT)),
+    # A board that reports 122,682 roles and is read 7,800 deep is a recency window, not a small board, and nothing on
+    # the page said so. The depth and the board's own total are both the run's, from data/history/source_coverage.csv.
+    dict(doc='docs/Power-BI-Dashboard.md', name='the depth read on the sampled board',
+         pattern=(r'himalayas is read at a fixed depth, the most recent (?P<himalayas_read>[\d,]+) of the '
+                  r'(?P<himalayas_reported>[\d,]+) records the board reports \((?P<himalayas_share_pct>[\d.]+)%\)'),
+         template=('himalayas is read at a fixed depth, the most recent {himalayas_read} of the {himalayas_reported} '
+                   'records the board reports ({himalayas_share_pct}%)'),
+         kinds=dict(himalayas_read=INT, himalayas_reported=INT, himalayas_share_pct=PCT1)),
     dict(doc='docs/Power-BI-Dashboard.md', name='unclassified share, prose',
          pattern=(r'(?P<unassigned_pct>[\d.]+)% of postings fit no family, and the page shows them rather than '
                   r'hiding them'),
@@ -467,6 +475,19 @@ def _family(name, field):
     return lambda m: m['family_feed'][name][field]
 
 
+def _coverage(source, field, pct=False):
+    """A figure from data/history/source_coverage.csv, or a message that says why the page cannot state it."""
+    def read(m):
+        record = (m.get('source_coverage') or {}).get(source)
+        if not record or record.get(field) in (None, ''):
+            raise SystemExit(f'doc_numbers: the manifest carries no {field} for {source}, so the depth the page states '
+                             'cannot be named. pipeline/source_coverage.py writes that record during the collect step; '
+                             'a run that did not record it cannot say how much of the board it read')
+        value = record[field]
+        return round(100 * float(value), 1) if pct else value
+    return read
+
+
 def _plural(count_key):
     return lambda m: '' if int(DERIVED[count_key](m)) == 1 else 's'
 
@@ -495,6 +516,10 @@ DERIVED = {
     'recruiting_courses': _skill('Recruiting', 'courses'),
     'thin_family_name': lambda m: m['thin_family']['role_family'],
     'thin_family_pairs': lambda m: m['thin_family']['thin_pairs'],
+    # the sample's depth on the one board that reports a total far bigger than the fixed depth we read
+    'himalayas_read': _coverage('himalayas', 'records_read'),
+    'himalayas_reported': _coverage('himalayas', 'reported_total'),
+    'himalayas_share_pct': _coverage('himalayas', 'share', pct=True),
     'uncovered_largest_jobs': lambda m: m['largest_uncovered']['jobs'],
     'unassigned_pct': lambda m: m['page1_unassigned_pct'],
     'hardware_feed_share': _family('Hardware, Research & Engineering', 'feed_share_pct'),
