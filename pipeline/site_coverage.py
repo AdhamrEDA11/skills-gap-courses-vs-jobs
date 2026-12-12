@@ -26,6 +26,8 @@ Two things changed on 12 December 2026, both from the auditor reading the served
     met derived figures with no sign that one board is a 6.4% recency slice. The "Read with these limits" box every
     page carries now holds it, rendered from the same record: the pages that also carry the block state it once, in the
     block, and the rest state it in the box.
+  * a reader who never scrolled to the foot of page 2, 5 or 8 saw a postings count as the market, so those three pages
+    now carry the same fact, from the same record, directly under the page title.
   * the clause said the board "reports" 122,682. The record's own note says that total was the board's answer when we
     read it and the board gave a different total hours later, so the sentence says when the total was read.
 """
@@ -48,6 +50,10 @@ BEGIN_ONE = '<!-- source-coverage:begin run={run} table=no -->'   # the sentence
 END = '<!-- source-coverage:end -->'
 MARKER = re.compile(r'<!-- source-coverage:begin run=(\d{4}-\d{2}-\d{2})( table=no)? -->')
 PAGE_RUN = re.compile(r'Data collected (\d{4}-\d{2}-\d{2})')
+HEADLINE_PAGES = ('p2.html', 'p5.html', 'p8.html')   # the pages whose first figure is a postings count
+HEADLINE_BEGIN = '<!-- sample-clause:begin run={run} -->'
+HEADLINE_END = '<!-- sample-clause:end -->'
+HEADLINE_MARKER = re.compile(r'<!-- sample-clause:begin run=(\d{4}-\d{2}-\d{2}) -->')
 LIMITS_BEGIN = '<!-- limits:begin run={run} -->'
 LIMITS_END = '<!-- limits:end -->'
 LIMITS_MARKER = re.compile(r'<!-- limits:begin run=(\d{4}-\d{2}-\d{2}) -->')
@@ -129,6 +135,22 @@ def limits(run, path=FILE, with_sampling=True):
     return f'{LIMITS_BEGIN.format(run=run)}\n<div class="note">{text}</div>\n{LIMITS_END}'
 
 
+def sample_clause(run, path=FILE):
+    """One line beside the page's first figures, for a page whose headline is a postings count.
+
+    A reader who never scrolls to the foot of page 2, 5 or 8 sees a postings count presented as the market, while the
+    box that says one board is a sample sits at the end of the page. This puts the same fact, from the same record,
+    directly under the page title. Returns '' when the run sampled nothing: a page states no limit it does not have.
+    """
+    found = windows(run_rows(run, path))
+    if not found:
+        return ''
+    return (HEADLINE_BEGIN.format(run=run) + '\n<p class="note">'
+            + '<b>One source is a sample, not a total.</b> ' + '; '.join(depth(r) for r in found)
+            + ', and the postings counted on this page include that slice. The limits are at the foot of this page.</p>\n'
+            + HEADLINE_END)
+
+
 def table(rows):
     head = '<tr><th>Source</th><th>Records read</th><th>The board reported</th><th>Coverage</th><th>Share</th></tr>'
     body = ''.join(
@@ -206,6 +228,27 @@ def render_page(name, text, run, path=FILE):
         at = new.find(anchor)
         new = new[:at] + block(run, path) + '\n' + new[at:]
         how.append('coverage block inserted')
+    # the three pages whose first figure is a postings count say it beside that figure as well
+    if name in HEADLINE_PAGES:
+        clause = sample_clause(run, path)
+        found = HEADLINE_MARKER.search(new)
+        if found:
+            end = new.find(HEADLINE_END, found.end())
+            if end < 0:
+                return None, 'the sample clause has an opening marker and no closing one'
+            new = new[:found.start()] + (clause if clause else '') + new[end + len(HEADLINE_END):]
+            how.append('sample clause re-rendered' if clause else 'sample clause removed')
+        elif clause:
+            # the page title, not the site title in the header: this one sits inside <main>
+            at = new.find('<main><h1>')
+            if at < 0:
+                return None, 'no <main> page title to put the sample clause under'
+            at = new.find('</h1>', at)
+            if at < 0:
+                return None, 'the page title is not closed'
+            at += len('</h1>')
+            new = new[:at] + clause + new[at:]
+            how.append('sample clause added')
     # the limits box: on a page that carries no coverage block, the sampling sentence belongs in this box
     with_sampling = '<!-- source-coverage:begin' not in new
     box = limits(run, path, with_sampling)

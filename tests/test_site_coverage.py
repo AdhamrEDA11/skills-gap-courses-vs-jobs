@@ -19,8 +19,10 @@ What is held here:
   * it says the total was what the board reported when we read it, not what the board reports;
   * a run with no record says so and states no share, rather than inventing one;
   * a row reconstructed after its run is labelled on the page;
-  * every committed page carries a limits box, states the sampling limit exactly once, and both blocks are what the
-    record renders now, so a copy edit that drifts from the data fails.
+  * every committed page carries a limits box, states the sampling limit there, and both blocks are what the record
+    renders now, so a copy edit that drifts from the data fails;
+  * the three pages whose first figure is a postings count carry the clause beside that figure, inside the body, above
+    the count - and a run that sampled nothing carries no clause at all.
 """
 import csv
 import sys
@@ -90,6 +92,14 @@ assert 'Read with these limits.' in plain and 'read at a fixed depth' not in pla
 no_box = SCV.limits('2026-12-14', p)
 assert 'recorded no coverage' in no_box and '%' not in no_box, no_box
 
+# the clause that sits beside a postings count: the same record, the same numbers, and nothing at all when the run
+# sampled nothing (a page must not claim a limit it does not have)
+clause = SCV.sample_clause('2026-12-13', p)
+assert 'One source is a sample, not a total' in clause, clause
+assert 'himalayas</b> was read at a fixed depth: 7,800 of the 122,682 postings it reported when we read it (6.4%)' in clause, clause
+assert 'The limits are at the foot of this page' in clause, clause
+assert SCV.sample_clause('2026-12-14', p) == '', 'a run that recorded nothing gets no clause beside a count'
+
 # every committed page: a limits box for the run the page shows, the sampling limit exactly once, and both blocks
 # rendered from the record as it stands now
 assert len(SCV.PAGES) == 10, SCV.PAGES
@@ -115,11 +125,32 @@ for name in SCV.PAGES:
         assert not cov, f'{name} carries a coverage block it has no anchor for'
         if sampled:
             assert 'read at a fixed depth' in box_text, f'{name} carries no sampling limit beside its figures'
+    # the limits box states it on every page without a coverage block, and the three pages whose first figure is a
+    # postings count state it beside that figure as well
+    expected = (2 if name in SCV.HEADLINE_PAGES else 1) if sampled else 0
     seen = text.count('read at a fixed depth')
-    assert seen == (1 if sampled else 0), f'{name} states the sampling limit {seen} time(s)'
+    assert seen == expected, f'{name} states the sampling limit {seen} time(s), expected {expected}'
     assert 'postings it reports' not in text, f'{name} still says what the board "reports"'
     new, how = SCV.render_page(name, text, run)
     assert new == text, f'{name} does not say what the record holds now ({how} would change it)'
+
+# the three pages whose first figure is a postings count: the clause sits inside the page body, after the page title
+# and before that figure, so a reader who never scrolls meets it with the count
+for name in SCV.HEADLINE_PAGES:
+    text = (ROOT / 'site' / name).read_text(encoding='utf-8')
+    at = SCV.HEADLINE_MARKER.search(text)
+    assert at, f'{name} shows a postings count with no sample clause beside it'
+    assert at.group(1) == SCV.page_run(text), f'{name}: the clause names a different run from the page'
+    body = text[at.end():text.find(SCV.HEADLINE_END, at.end())]
+    assert 'One source is a sample, not a total' in body and 'The limits are at the foot of this page' in body, body
+    if sampled:
+        assert 'reported when we read it' in body, body
+    main = text.find('<main><h1>')
+    figures = [i for i in (text.find('class="card"', main), text.find('class="box"', main)) if i > 0]
+    assert main < at.start() < min(figures or [len(text)]), f'{name}: the clause is not beside the first figure'
+for name in set(SCV.PAGES) - set(SCV.HEADLINE_PAGES):
+    assert not SCV.HEADLINE_MARKER.search((ROOT / 'site' / name).read_text(encoding='utf-8')), \
+        f'{name} carries a sample clause it has no postings count to explain'
 
 # and the record the pages read: the row that carries the claim is himalayas on the run the site serves
 himalayas = [r for r in served_rows if r['source'] == 'himalayas']
