@@ -19,6 +19,15 @@ The block sits between the markers below and reads one committed file, so it can
 
 .github/workflows/site.yml runs --write and commits, so a copy or wording fix publishes the same day instead of waiting
 for the next daily refresh.
+
+Two things changed on 12 December 2026, both from the auditor reading the served pages:
+
+  * the sentence sat only in the block on index.html, p1.html and sources.html, so a reader landing on page 5 or page 8
+    met derived figures with no sign that one board is a 6.4% recency slice. The "Read with these limits" box every
+    page carries now holds it, rendered from the same record: the pages that also carry the block state it once, in the
+    block, and the rest state it in the box.
+  * the clause said the board "reports" 122,682. The record's own note says that total was the board's answer when we
+    read it and the board gave a different total hours later, so the sentence says when the total was read.
 """
 import argparse
 import html
@@ -32,12 +41,21 @@ import source_coverage as SC
 
 FILE = SC.FILE
 SITE = ROOT / 'site'
-PAGES = ('index.html', 'p1.html', 'sources.html')
+PAGES = ('index.html', 'p1.html', 'p2.html', 'p3.html', 'p4.html', 'p5.html', 'p6.html', 'p7.html', 'p8.html',
+         'sources.html')
 BEGIN = '<!-- source-coverage:begin run={run} -->'
 BEGIN_ONE = '<!-- source-coverage:begin run={run} table=no -->'   # the sentence without the table: the home page
 END = '<!-- source-coverage:end -->'
 MARKER = re.compile(r'<!-- source-coverage:begin run=(\d{4}-\d{2}-\d{2})( table=no)? -->')
 PAGE_RUN = re.compile(r'Data collected (\d{4}-\d{2}-\d{2})')
+LIMITS_BEGIN = '<!-- limits:begin run={run} -->'
+LIMITS_END = '<!-- limits:end -->'
+LIMITS_MARKER = re.compile(r'<!-- limits:begin run=(\d{4}-\d{2}-\d{2}) -->')
+# the paragraph every page already rendered, before the sampling line went into it
+LIMITS_HTML = re.compile(r'<div class="note"><b>Read with these limits\.</b>.*?</div>', re.S)
+FOOTER = "<div class='src'>"
+LIMITS_BASE = ('<b>Read with these limits.</b> Job sources are remote-first or Europe-based boards (Himalayas: remote worldwide; Arbeitnow: Germany and EU; Jobicy, Remote OK, Remotive: remote) plus the career boards of a curated list of employers, mostly technology companies (Greenhouse, Lever, Ashby), so this is <b>not</b> the whole labour market. Skills are counted by word match (a mention, not depth or proficiency). Free-course supply comes from MIT, Microsoft Learn and freeCodeCamp, which are strong in technical fields and thin in sales, HR, healthcare and similar fields. No value is estimated or converted.')
+TAIL = ' That source is a recency window on the board, not the board: a share of this sample is not a share of it.'
 # where the block goes on a page that does not carry it yet: page 1 puts it in front of the blocked-sources box, which
 # follows the limits note; the sources page puts it in front of its blocked list
 ANCHORS = {'index.html': '<div class="blocked">', 'p1.html': '<div class="blocked">',
@@ -67,23 +85,52 @@ def reconstructed(row):
     return (row.get('note') or '').startswith(SC.RECONSTRUCTED)
 
 
+def windows(rows):
+    """The pulls that did not reach the end of their board: a fixed depth, or one that stopped early."""
+    return [r for r in rows if (r.get('coverage') or '') in KIND]
+
+
+def depth(r):
+    """One board's depth in the words the record supports: the total is the one the board gave when we read it.
+
+    The record's own note for the reconstructed day says the board reported a different total hours later, so the
+    sentence says when the total was read instead of claiming it is what the board reports now.
+    """
+    return (f"<b>{E(r['source'])}</b> was {KIND[r['coverage']]}: {num(r['records_read'])} of the "
+            f"{num(r['reported_total'])} postings it reported when we read it ({pct(r)})")
+
+
 def sentence(rows):
     """The disclosure, in the same words the documents use: the depth, the board's own total, and the share."""
-    windows = [r for r in rows if (r.get('coverage') or '') in KIND]
     lead = ('<b>What this run actually read.</b> The figures on every page come from these pulls, and they are not '
             'the whole market. ')
-    if not windows:
+    found = windows(rows)
+    if not found:
         return lead + 'Every source was read to its end this run, or reports no total and paged to one.'
-    parts = []
-    for r in windows:
-        parts.append(f"<b>{E(r['source'])}</b> was {KIND[r['coverage']]}: {num(r['records_read'])} of the "
-                     f"{num(r['reported_total'])} postings it reports ({pct(r)})")
-    return (lead + '; '.join(parts) + '. That source is a recency window on the board, not the board: a share of '
-            'this sample is not a share of it.')
+    return lead + '; '.join(depth(r) for r in found) + '.' + TAIL
+
+
+def limits(run, path=FILE, with_sampling=True):
+    """The "Read with these limits" box every page carries, marked so it re-renders without the warehouse.
+
+    with_sampling puts the sampling sentence in the box itself, for a page that carries no coverage block of its own:
+    a reader on page 5 or page 8 meets derived figures and, beside them, the one limit that changes how they read. The
+    three pages that carry the block say it there instead, so no page says it twice and none says it zero times.
+    """
+    rows = run_rows(run, path)
+    text = LIMITS_BASE
+    if with_sampling:
+        found = windows(rows)
+        if found:
+            text += ' <b>One source is a sample, not a total.</b> ' + '; '.join(depth(r) for r in found) + '.' + TAIL
+        elif not rows:
+            text += (' The run these pages show recorded no coverage, so how deep each pull went is unknown, and a '
+                     'share stated here would not be in the record.')
+    return f'{LIMITS_BEGIN.format(run=run)}\n<div class="note">{text}</div>\n{LIMITS_END}'
 
 
 def table(rows):
-    head = '<tr><th>Source</th><th>Records read</th><th>The board reports</th><th>Coverage</th><th>Share</th></tr>'
+    head = '<tr><th>Source</th><th>Records read</th><th>The board reported</th><th>Coverage</th><th>Share</th></tr>'
     body = ''.join(
         f"<tr><td>{E(r['source'])}</td><td>{num(r['records_read']) or '&mdash;'}</td>"
         f"<td>{num(r.get('reported_total')) or '&mdash;'}</td><td>{E(r.get('coverage') or 'unknown')}</td>"
@@ -128,13 +175,12 @@ def block(run, path=FILE, table_rows=True):
 def summary(run, path=FILE):
     """One sentence for a page that already shows its own table: the deepest window, or nothing to add."""
     rows = run_rows(run, path)
-    windows = [r for r in rows if (r.get('coverage') or '') in KIND]
-    if not windows:
+    found = windows(rows)
+    if not found:
         return ''
-    first = windows[0]
-    return (f"{E(first['source'])} was {KIND[first['coverage']]}: {num(first['records_read'])} of the "
-            f"{num(first['reported_total'])} postings it reports ({pct(first)}), a recency window rather than a board "
-            'total. What each board reports, and what this run read, is in the table on page 1 and the sources page.')
+    first = found[0]
+    return (depth(first) + ', a recency window rather than a board total. What each board reported when the run read '
+            'it, and what this run read, is in the table on page 1 and the sources page.')
 
 
 def page_run(text):
@@ -144,19 +190,44 @@ def page_run(text):
 
 
 def render_page(name, text, run, path=FILE):
-    """(new text, how) for one page: re-rendered in place, or inserted in front of the page's anchor."""
-    marker = MARKER.search(text)
+    """(new text, how) for one page: both blocks re-rendered where they sit, or inserted where the page lacks one."""
+    new, how = text, []
+    marker = MARKER.search(new)
     if marker:
-        end = text.find(END, marker.end())
+        end = new.find(END, marker.end())
         if end < 0:
-            return None, 'the block has an opening marker and no closing one'
-        return (text[:marker.start()] + block(run, path, table_rows=not marker.group(2))
-                + text[end + len(END):], 're-rendered')
-    anchor = ANCHORS.get(name)
-    if not anchor or anchor not in text:
-        return None, f'no source-coverage block and no anchor ({anchor!r}) to put one in front of'
-    at = text.find(anchor)
-    return text[:at] + block(run, path) + '\n' + text[at:], 'inserted'
+            return None, 'the coverage block has an opening marker and no closing one'
+        new = new[:marker.start()] + block(run, path, table_rows=not marker.group(2)) + new[end + len(END):]
+        how.append('coverage block re-rendered')
+    elif name in ANCHORS:
+        anchor = ANCHORS[name]
+        if anchor not in new:
+            return None, f'no source-coverage block and no anchor ({anchor!r}) to put one in front of'
+        at = new.find(anchor)
+        new = new[:at] + block(run, path) + '\n' + new[at:]
+        how.append('coverage block inserted')
+    # the limits box: on a page that carries no coverage block, the sampling sentence belongs in this box
+    with_sampling = '<!-- source-coverage:begin' not in new
+    box = limits(run, path, with_sampling)
+    found = LIMITS_MARKER.search(new)
+    if found:
+        end = new.find(LIMITS_END, found.end())
+        if end < 0:
+            return None, 'the limits box has an opening marker and no closing one'
+        new = new[:found.start()] + box + new[end + len(LIMITS_END):]
+        how.append('limits box re-rendered')
+    else:
+        plain = LIMITS_HTML.search(new)
+        if plain:
+            new = new[:plain.start()] + box + new[plain.end():]
+            how.append('limits box wrapped')
+        elif FOOTER in new:
+            at = new.find(FOOTER)
+            new = new[:at] + box + '\n' + new[at:]
+            how.append('limits box added')
+        else:
+            return None, 'no limits box and no footer to put one in front of'
+    return new, ' and '.join(how)
 
 
 def main(argv=None):

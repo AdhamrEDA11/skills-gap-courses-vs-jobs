@@ -151,7 +151,7 @@ def coverage_section(root=ROOT):
     for r in windows:
         kind = 'read at a fixed depth' if r['coverage'] == 'sampled' else 'stopped before its end'
         parts.append(f"**{r['source']}** was {kind}: {int(r['records_read']):,} of the "
-                     f"{int(r['reported_total'] or 0):,} postings it reports ({pct(r)})")
+                     f"{int(r['reported_total'] or 0):,} postings it reported when we read it ({pct(r)})")
     rebuilt = [r for r in rows if (r.get('note') or '').startswith('reconstructed:')]
     lead = (f"**What this run actually read.** The figures on every page come from these pulls, and they are not the "
             f"whole market. ")
@@ -167,7 +167,7 @@ def coverage_section(root=ROOT):
                  'sample is not a share of it.')
     else:
         lead += 'Every source was read to its end this run, or reports no total and paged to one.'
-    table = ['', f'| Source | Records read | Board reports | Coverage | Share |', '|---|---|---|---|---|']
+    table = ['', f'| Source | Records read | Board reported | Coverage | Share |', '|---|---|---|---|---|']
     for r in rows:
         reported = f"{int(r['reported_total']):,}" if (r.get('reported_total') or '').strip() else '&mdash;'
         table.append(f"| {r['source']} | {int(r['records_read'] or 0):,} | {reported} | "
