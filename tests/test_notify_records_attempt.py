@@ -84,8 +84,17 @@ def failed_after_the_commit_still_published():
 def nothing_to_do_is_recorded_as_skipped():
     # the refresh job reports 'skipped' when the same-day guard sends it home; a success that found nothing new stays a
     # success, which is why the two inputs are separate
-    root, _ = run_notify({'REFRESH_RESULT': 'skipped', 'SKIPPED': 'true'})
-    assert record(root)['outcome'] == 'skipped', record(root)
+    root, _ = run_notify({'REFRESH_RESULT': 'skipped', 'SKIPPED': 'true',
+                          'PREFLIGHT_WHY': '2026-12-11 is already loaded and deployed'})
+    data = record(root)
+    # a green run that correctly did nothing is not an attempt that was skipped: what was skipped is the refresh, and
+    # the reason is the preflight's. The file said "skipped" with nothing to say what or why.
+    assert data['outcome'] == 'no refresh needed', data
+    assert data['refresh'] == 'skipped', data
+    assert data['skipped_why'] == '2026-12-11 is already loaded and deployed', data
+    root, _ = run_notify({'REFRESH_RESULT': 'success', 'SKIPPED': 'false'})
+    assert record(root)['refresh'] == 'ran', record(root)
+    assert record(root)['skipped_why'] == '', record(root)
 
 
 def the_raw_backup_field_comes_from_the_refresh_outcome():

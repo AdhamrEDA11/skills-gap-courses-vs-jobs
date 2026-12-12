@@ -507,10 +507,50 @@ def built_now(exports=None, root=None):
     return out, problems
 
 
+PUBNOTE = re.compile(r'The published set this page was built from is the manifest generated \d{4}-\d{2}-\d{2}T[\d:]+Z\.')
+
+
+def stamp_site(root=None):
+    """Rewrite the page sentence that names the published set, from the manifest this run committed.
+
+    The pages are built in the notebook step, before this module writes the manifest, so the sentence named the previous
+    generation: on 12 December 2026 site/index.html said "generated 2026-12-11T18:53:51Z" while the committed manifest
+    said 21:22:56Z, and the two differed by six rows of dim_course and six of stg_course. The sentence exists only so a
+    reader can trace the page to the set it came from, which makes a wrong one worse than none. Returns (pages rewritten,
+    pages that still disagree)."""
+    root = Path(root) if root is not None else ROOT
+    path = root / 'data' / 'published' / MANIFEST
+    if not path.exists():
+        return [], ['data/published/manifest.json is missing, so no page can name the set it was built from']
+    gen = (json.loads(path.read_text(encoding='utf-8')).get('generated_at') or '').strip()
+    if not gen:
+        return [], ['the published manifest names no generated_at']
+    want = f'The published set this page was built from is the manifest generated {gen}.'
+    changed, bad = [], []
+    for page in sorted((root / 'site').glob('*.html')):
+        body = page.read_text(encoding='utf-8')
+        if not PUBNOTE.search(body):
+            continue
+        new = PUBNOTE.sub(want, body, count=1)
+        if new != body:
+            page.write_text(new, encoding='utf-8')
+            changed.append(page.name)
+        if want not in page.read_text(encoding='utf-8'):
+            bad.append(page.name)
+    return changed, bad
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', action='store_true')
+    ap.add_argument('--stamp-site', action='store_true')
     a = ap.parse_args()
+    if a.stamp_site:
+        changed, bad = stamp_site()
+        print(f'the published-set sentence was rewritten on {len(changed)} page(s)')
+        for page in bad:
+            print(f'::error::{page} does not name the manifest this run published')
+        return 1 if bad else 0
     if a.check:
         problems = check()
         print(f'published set: {len(PUBLISHED)} tables allowed, {len(list(OUT.glob("*.csv")))} files on disk')

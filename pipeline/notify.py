@@ -53,7 +53,7 @@ def record_attempt(result, skipped):
     run_day = (os.environ.get('RUN_DATE') or '').strip()
     published = result == 'success' or (
         (os.environ.get('PUBLISH_OUTCOME') or '').strip() == 'success' and run_day and day >= run_day)
-    outcome = 'success' if published else 'skipped' if skipped else 'failure'
+    outcome = 'success' if published else ('no refresh needed' if skipped else 'failure')
     return last_attempt.write({
         'data_through': day,
         'attempted_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', now),
@@ -61,6 +61,11 @@ def record_attempt(result, skipped):
         'run': os.environ.get('GITHUB_RUN_ID', ''),
         'run_url': RUN_URL,
         'outcome': outcome,
+        # A run whose preflight found the day already loaded concluded successfully; what was skipped is the refresh,
+        # and the reason is the preflight's. Without this the file read "skipped" for a green run with nothing to say
+        # what had been skipped or why.
+        'refresh': 'skipped' if skipped else 'ran',
+        'skipped_why': (os.environ.get('PREFLIGHT_WHY') or '').strip() if skipped else '',
         # The pages carry this too, and it comes from the refresh's own outcome: the raw step sets ready=true only when
         # it wrote the encrypted file. Reading JOB_RAW_KEY here said the opposite of the truth on every page - the
         # secret has been set since 7 December 2026 and the backup has run every day, while the notify job's step does

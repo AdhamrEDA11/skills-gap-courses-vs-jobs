@@ -499,6 +499,10 @@ jobs:
           # and the pages are read back: a restamp that finds nothing to rewrite is silent, so the commit must fail
           # rather than publish a footer naming another run beside this run's data
           python pipeline/last_attempt.py --stamp-site --check
+          # the pages were built before the publish step wrote the manifest, so the sentence naming the published set
+          # named the previous generation (12 December 2026: 18:53:51Z on the page, 21:22:56Z in the manifest)
+          python pipeline/publish.py --stamp-site
+          python tests/test_site_pubnote.py
           git add site notebooks dashboard README.md
           # written by the mirror step just above, so it is staged here: the earlier data commit runs before the sync and
           # would carry the previous day's copy, leaving the committed state file dated a day behind the Sheet
