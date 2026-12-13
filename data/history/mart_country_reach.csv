@@ -1863,3 +1863,236 @@ run_date,country_iso2,country,continent,region_group,single_jobs,listed_country_
 2026-12-12,ZA,South Africa,Africa,Other / mixed,56,62
 2026-12-12,ZM,Zambia,Africa,Other / mixed,0,11
 2026-12-12,ZW,Zimbabwe,Africa,Other / mixed,2,10
+2026-12-13,AD,Andorra,Europe,Other / mixed,0,88
+2026-12-13,AE,United Arab Emirates,Asia,Other / mixed,45,57
+2026-12-13,AF,Afghanistan,Asia,Other / mixed,0,12
+2026-12-13,AG,Antigua and Barbuda,North America,Other / mixed,1,107
+2026-12-13,AI,Anguilla,North America,Other / mixed,1,86
+2026-12-13,AL,Albania,Europe,Other / mixed,1,111
+2026-12-13,AM,Armenia,Asia,Other / mixed,2,25
+2026-12-13,AO,Angola,Africa,Other / mixed,0,33
+2026-12-13,AQ,Antarctica,Antarctica,Other / mixed,0,11
+2026-12-13,AR,Argentina,South America,Other / mixed,80,148
+2026-12-13,AS,American Samoa,Oceania,Other / mixed,0,5
+2026-12-13,AT,Austria,Europe,Europe,6,140
+2026-12-13,AU,Australia,Oceania,Other / mixed,287,77
+2026-12-13,AW,Aruba,North America,Other / mixed,1,86
+2026-12-13,AX,Åland Islands,Europe,Other / mixed,0,88
+2026-12-13,AZ,Azerbaijan,Asia,Other / mixed,0,15
+2026-12-13,BA,Bosnia and Herzegovina,Europe,Other / mixed,0,114
+2026-12-13,BB,Barbados,North America,Other / mixed,1,87
+2026-12-13,BD,Bangladesh,Asia,Other / mixed,2,38
+2026-12-13,BE,Belgium,Europe,Europe,17,137
+2026-12-13,BF,Burkina Faso,Africa,Other / mixed,0,12
+2026-12-13,BG,Bulgaria,Europe,Europe,9,140
+2026-12-13,BH,Bahrain,Asia,Other / mixed,1,35
+2026-12-13,BI,Burundi,Africa,Other / mixed,0,11
+2026-12-13,BJ,Benin,Africa,Other / mixed,0,32
+2026-12-13,BM,Bermuda,North America,Other / mixed,1,82
+2026-12-13,BN,Brunei,Asia,Other / mixed,1,29
+2026-12-13,BO,Bolivia,South America,Other / mixed,3,102
+2026-12-13,BQ,"Bonaire, Sint Eustatius and Saba",North America,Other / mixed,0,86
+2026-12-13,BR,Brazil,South America,Other / mixed,441,177
+2026-12-13,BS,Bahamas,North America,Other / mixed,1,87
+2026-12-13,BT,Bhutan,Asia,Other / mixed,1,13
+2026-12-13,BW,Botswana,Africa,Other / mixed,0,32
+2026-12-13,BY,Belarus,Europe,Other / mixed,1,88
+2026-12-13,BZ,Belize,North America,Other / mixed,2,85
+2026-12-13,CA,Canada,North America,North America,925,409
+2026-12-13,CD,Congo (Democratic Republic),Africa,Other / mixed,0,12
+2026-12-13,CF,Central African Republic,Africa,Other / mixed,0,11
+2026-12-13,CG,Congo,Africa,Other / mixed,0,11
+2026-12-13,CH,Switzerland,Europe,Europe,322,135
+2026-12-13,CI,Côte d'Ivoire,Africa,Other / mixed,0,33
+2026-12-13,CK,Cook Islands,Oceania,Other / mixed,0,11
+2026-12-13,CL,Chile,South America,Other / mixed,90,118
+2026-12-13,CM,Cameroon,Africa,Other / mixed,0,11
+2026-12-13,CN,China,Asia,Other / mixed,54,22
+2026-12-13,CO,Colombia,South America,Other / mixed,107,144
+2026-12-13,CR,Costa Rica,North America,Other / mixed,16,118
+2026-12-13,CU,Cuba,North America,Other / mixed,0,88
+2026-12-13,CV,Cabo Verde,Africa,Other / mixed,1,11
+2026-12-13,CW,Curaçao,North America,Other / mixed,0,43
+2026-12-13,CY,Cyprus,Europe,Europe,11,124
+2026-12-13,CZ,Czechia,Europe,Europe,12,140
+2026-12-13,DE,Germany,Europe,Europe,1979,242
+2026-12-13,DJ,Djibouti,Africa,Other / mixed,0,11
+2026-12-13,DK,Denmark,Europe,Europe,30,140
+2026-12-13,DM,Dominica,North America,Other / mixed,1,86
+2026-12-13,DO,Dominican Republic,North America,Other / mixed,5,121
+2026-12-13,DZ,Algeria,Africa,Other / mixed,1,36
+2026-12-13,EC,Ecuador,South America,Other / mixed,5,114
+2026-12-13,EE,Estonia,Europe,Europe,4,126
+2026-12-13,EG,Egypt,Africa,Other / mixed,17,49
+2026-12-13,EH,Western Sahara,Africa,Other / mixed,0,11
+2026-12-13,ER,Eritrea,Africa,Other / mixed,0,11
+2026-12-13,ES,Spain,Europe,Europe,295,220
+2026-12-13,ET,Ethiopia,Africa,Other / mixed,1,15
+2026-12-13,FI,Finland,Europe,Europe,5,131
+2026-12-13,FJ,Fiji,Oceania,Other / mixed,0,5
+2026-12-13,FK,Falkland Islands,South America,Other / mixed,0,70
+2026-12-13,FM,Micronesia,Oceania,Other / mixed,0,5
+2026-12-13,FO,Faroe Islands,Europe,Other / mixed,0,88
+2026-12-13,FR,France,Europe,Europe,659,174
+2026-12-13,GA,Gabon,Africa,Other / mixed,0,32
+2026-12-13,GB,United Kingdom,Europe,Europe,1941,357
+2026-12-13,GD,Grenada,North America,Other / mixed,0,86
+2026-12-13,GF,French Guiana,South America,Other / mixed,0,26
+2026-12-13,GG,Guernsey,Europe,Other / mixed,0,88
+2026-12-13,GH,Ghana,Africa,Other / mixed,0,37
+2026-12-13,GI,Gibraltar,Europe,Other / mixed,0,89
+2026-12-13,GL,Greenland,North America,Other / mixed,0,38
+2026-12-13,GM,Gambia,Africa,Other / mixed,0,32
+2026-12-13,GN,Guinea,Africa,Other / mixed,0,11
+2026-12-13,GP,Guadeloupe,North America,Other / mixed,2,42
+2026-12-13,GQ,Equatorial Guinea,Africa,Other / mixed,0,11
+2026-12-13,GR,Greece,Europe,Europe,28,140
+2026-12-13,GS,South Georgia and the South Sandwich Islands,Antarctica,Other / mixed,0,54
+2026-12-13,GT,Guatemala,North America,Other / mixed,4,116
+2026-12-13,GU,Guam,Oceania,Other / mixed,0,5
+2026-12-13,GW,Guinea-Bissau,Africa,Other / mixed,0,11
+2026-12-13,GY,Guyana,South America,Other / mixed,2,91
+2026-12-13,HK,Hong Kong,Asia,Other / mixed,11,29
+2026-12-13,HN,Honduras,North America,Other / mixed,5,98
+2026-12-13,HR,Croatia,Europe,Europe,3,137
+2026-12-13,HT,Haiti,North America,Other / mixed,0,88
+2026-12-13,HU,Hungary,Europe,Europe,14,141
+2026-12-13,ID,Indonesia,Asia,Other / mixed,25,47
+2026-12-13,IE,Ireland,Europe,Europe,411,222
+2026-12-13,IL,Israel,Asia,Other / mixed,56,46
+2026-12-13,IM,Isle of Man,Europe,Other / mixed,0,88
+2026-12-13,IN,India,Asia,Other / mixed,609,69
+2026-12-13,IO,British Indian Ocean Territory,Asia,Other / mixed,0,5
+2026-12-13,IQ,Iraq,Asia,Other / mixed,0,13
+2026-12-13,IR,Iran,Asia,Other / mixed,0,12
+2026-12-13,IS,Iceland,Europe,Europe,4,112
+2026-12-13,IT,Italy,Europe,Europe,57,154
+2026-12-13,JM,Jamaica,North America,Other / mixed,6,116
+2026-12-13,JO,Jordan,Asia,Other / mixed,1,38
+2026-12-13,JP,Japan,Asia,Other / mixed,279,45
+2026-12-13,KE,Kenya,Africa,Other / mixed,8,20
+2026-12-13,KG,Kyrgyzstan,Asia,Other / mixed,1,14
+2026-12-13,KH,Cambodia,Asia,Other / mixed,3,15
+2026-12-13,KI,Kiribati,Oceania,Other / mixed,0,5
+2026-12-13,KM,Comoros,Africa,Other / mixed,0,11
+2026-12-13,KN,Saint Kitts and Nevis,North America,Other / mixed,0,86
+2026-12-13,KR,South Korea,Asia,Other / mixed,90,44
+2026-12-13,KW,Kuwait,Asia,Other / mixed,8,34
+2026-12-13,KY,Cayman Islands,North America,Other / mixed,0,86
+2026-12-13,KZ,Kazakhstan,Asia,Other / mixed,2,19
+2026-12-13,LA,Laos,Asia,Other / mixed,1,29
+2026-12-13,LB,Lebanon,Asia,Other / mixed,2,16
+2026-12-13,LC,Saint Lucia,North America,Other / mixed,0,107
+2026-12-13,LI,Liechtenstein,Europe,Other / mixed,2,89
+2026-12-13,LK,Sri Lanka,Asia,Other / mixed,5,34
+2026-12-13,LR,Liberia,Africa,Other / mixed,0,11
+2026-12-13,LS,Lesotho,Africa,Other / mixed,0,11
+2026-12-13,LT,Lithuania,Europe,Europe,7,128
+2026-12-13,LU,Luxembourg,Europe,Europe,12,124
+2026-12-13,LV,Latvia,Europe,Europe,2,122
+2026-12-13,LY,Libya,Africa,Other / mixed,0,11
+2026-12-13,MA,Morocco,Africa,Other / mixed,4,41
+2026-12-13,MC,Monaco,Europe,Other / mixed,0,111
+2026-12-13,MD,Moldova,Europe,Other / mixed,5,89
+2026-12-13,ME,Montenegro,Europe,Other / mixed,0,90
+2026-12-13,MG,Madagascar,Africa,Other / mixed,0,32
+2026-12-13,MH,Marshall Islands,Oceania,Other / mixed,0,5
+2026-12-13,MK,North Macedonia,Europe,Other / mixed,1,111
+2026-12-13,ML,Mali,Africa,Other / mixed,0,11
+2026-12-13,MM,Myanmar,Asia,Other / mixed,0,8
+2026-12-13,MN,Mongolia,Asia,Other / mixed,1,28
+2026-12-13,MO,Macao,Asia,Other / mixed,0,6
+2026-12-13,MQ,Martinique,North America,Other / mixed,1,42
+2026-12-13,MR,Mauritania,Africa,Other / mixed,0,11
+2026-12-13,MS,Montserrat,North America,Other / mixed,1,86
+2026-12-13,MT,Malta,Europe,Europe,5,123
+2026-12-13,MU,Mauritius,Africa,Other / mixed,0,33
+2026-12-13,MV,Maldives,Asia,Other / mixed,0,6
+2026-12-13,MW,Malawi,Africa,Other / mixed,0,12
+2026-12-13,MX,Mexico,North America,North America,220,182
+2026-12-13,MY,Malaysia,Asia,Other / mixed,25,51
+2026-12-13,MZ,Mozambique,Africa,Other / mixed,0,32
+2026-12-13,NA,Namibia,Africa,Other / mixed,0,32
+2026-12-13,NC,New Caledonia,Oceania,Other / mixed,0,5
+2026-12-13,NE,Niger,Africa,Other / mixed,0,11
+2026-12-13,NG,Nigeria,Africa,Other / mixed,6,36
+2026-12-13,NI,Nicaragua,North America,Other / mixed,2,96
+2026-12-13,NL,Netherlands,Europe,Europe,589,186
+2026-12-13,NO,Norway,Europe,Europe,10,127
+2026-12-13,NP,Nepal,Asia,Other / mixed,2,34
+2026-12-13,NR,Nauru,Oceania,Other / mixed,0,5
+2026-12-13,NU,Niue,Oceania,Other / mixed,0,5
+2026-12-13,NZ,New Zealand,Oceania,Other / mixed,30,51
+2026-12-13,OM,Oman,Asia,Other / mixed,1,34
+2026-12-13,PA,Panama,North America,Other / mixed,3,120
+2026-12-13,PE,Peru,South America,Other / mixed,65,116
+2026-12-13,PF,French Polynesia,Oceania,Other / mixed,0,5
+2026-12-13,PG,Papua New Guinea,Oceania,Other / mixed,1,5
+2026-12-13,PH,Philippines,Asia,Other / mixed,215,66
+2026-12-13,PK,Pakistan,Asia,Other / mixed,26,17
+2026-12-13,PL,Poland,Europe,Europe,211,200
+2026-12-13,PR,Puerto Rico,North America,Other / mixed,1,87
+2026-12-13,PS,Palestine,Asia,Other / mixed,1,14
+2026-12-13,PT,Portugal,Europe,Europe,87,164
+2026-12-13,PW,Palau,Oceania,Other / mixed,0,5
+2026-12-13,PY,Paraguay,South America,Other / mixed,0,107
+2026-12-13,QA,Qatar,Asia,Other / mixed,6,36
+2026-12-13,RE,Réunion,Africa,Other / mixed,0,11
+2026-12-13,RO,Romania,Europe,Europe,46,151
+2026-12-13,RS,Serbia,Europe,Europe,26,123
+2026-12-13,RU,Russia,Europe,Other / mixed,0,8
+2026-12-13,RW,Rwanda,Africa,Other / mixed,0,32
+2026-12-13,SA,Saudi Arabia,Asia,Other / mixed,8,39
+2026-12-13,SB,Solomon Islands,Oceania,Other / mixed,0,5
+2026-12-13,SC,Seychelles,Africa,Other / mixed,0,11
+2026-12-13,SD,Sudan,Africa,Other / mixed,0,11
+2026-12-13,SE,Sweden,Europe,Europe,62,147
+2026-12-13,SG,Singapore,Asia,Other / mixed,346,76
+2026-12-13,SI,Slovenia,Europe,Europe,3,121
+2026-12-13,SJ,Svalbard and Jan Mayen,Europe,Other / mixed,0,88
+2026-12-13,SK,Slovakia,Europe,Europe,8,125
+2026-12-13,SL,Sierra Leone,Africa,Other / mixed,0,11
+2026-12-13,SM,San Marino,Europe,Other / mixed,0,110
+2026-12-13,SN,Senegal,Africa,Other / mixed,1,34
+2026-12-13,SO,Somalia,Africa,Other / mixed,0,11
+2026-12-13,SR,Suriname,South America,Other / mixed,0,70
+2026-12-13,SS,South Sudan,Africa,Other / mixed,0,11
+2026-12-13,ST,Sao Tome and Principe,Africa,Other / mixed,0,11
+2026-12-13,SV,El Salvador,North America,Other / mixed,2,113
+2026-12-13,SX,Sint Maarten,North America,Other / mixed,0,42
+2026-12-13,SY,Syria,Asia,Other / mixed,1,13
+2026-12-13,SZ,Eswatini,Africa,Other / mixed,0,11
+2026-12-13,TC,Turks and Caicos Islands,North America,Other / mixed,0,86
+2026-12-13,TD,Chad,Africa,Other / mixed,0,11
+2026-12-13,TG,Togo,Africa,Other / mixed,0,11
+2026-12-13,TH,Thailand,Asia,Other / mixed,21,53
+2026-12-13,TJ,Tajikistan,Asia,Other / mixed,0,12
+2026-12-13,TK,Tokelau,Oceania,Other / mixed,0,5
+2026-12-13,TL,Timor-Leste,Oceania,Other / mixed,0,14
+2026-12-13,TM,Turkmenistan,Asia,Other / mixed,0,13
+2026-12-13,TN,Tunisia,Africa,Other / mixed,0,34
+2026-12-13,TO,Tonga,Oceania,Other / mixed,0,5
+2026-12-13,TR,Turkey,Asia,Other / mixed,11,49
+2026-12-13,TT,Trinidad and Tobago,North America,Other / mixed,5,107
+2026-12-13,TV,Tuvalu,Oceania,Other / mixed,0,5
+2026-12-13,TW,Taiwan,Asia,Other / mixed,32,31
+2026-12-13,TZ,Tanzania,Africa,Other / mixed,0,33
+2026-12-13,UA,Ukraine,Europe,Europe,42,100
+2026-12-13,UG,Uganda,Africa,Other / mixed,0,13
+2026-12-13,US,United States,North America,North America,9116,501
+2026-12-13,UY,Uruguay,South America,Other / mixed,2,110
+2026-12-13,UZ,Uzbekistan,Asia,Other / mixed,1,34
+2026-12-13,VA,Vatican City,Europe,Other / mixed,0,88
+2026-12-13,VC,Saint Vincent and the Grenadines,North America,Other / mixed,1,86
+2026-12-13,VE,Venezuela,South America,Other / mixed,3,79
+2026-12-13,VG,British Virgin Islands,North America,Other / mixed,1,86
+2026-12-13,VI,US Virgin Islands,North America,Other / mixed,0,86
+2026-12-13,VN,Vietnam,Asia,Other / mixed,12,43
+2026-12-13,VU,Vanuatu,Oceania,Other / mixed,0,5
+2026-12-13,WF,Wallis and Futuna,Oceania,Other / mixed,0,5
+2026-12-13,WS,Samoa,Oceania,Other / mixed,0,5
+2026-12-13,XK,Kosovo,Europe,Other / mixed,0,91
+2026-12-13,YE,Yemen,Asia,Other / mixed,1,13
+2026-12-13,ZA,South Africa,Africa,Other / mixed,42,65
+2026-12-13,ZM,Zambia,Africa,Other / mixed,0,12
+2026-12-13,ZW,Zimbabwe,Africa,Other / mixed,2,11
