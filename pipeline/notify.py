@@ -53,7 +53,17 @@ def record_attempt(result, skipped):
     published = result == 'success' or (
         (os.environ.get('PUBLISH_OUTCOME') or '').strip() == 'success' and run_day and day >= run_day)
     outcome = 'success' if published else ('no refresh needed' if skipped else 'failure')
+    prior = last_attempt.read() or {}
+    publication = prior.get('last_publication')
+    repair = prior.get('documents_repair')
+    raw_backup = 'not attempted' if skipped else ('kept' if os.environ.get('RAW_READY') == 'true' else 'not running')
+    if not skipped and result == 'success' and os.environ.get('DEPLOY_RESULT') == 'success' and run_day:
+        publication = {'run': os.environ.get('GITHUB_RUN_ID', ''), 'run_date': run_day,
+                       'run_url': RUN_URL, 'raw_backup': raw_backup}
+        repair = None
     return last_attempt.write({
+        'last_publication': publication,
+        'documents_repair': repair,
         'data_through': day,
         'attempted_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', now),
         'attempted_at_display': time.strftime('%d %B %Y, %H:%M UTC', now).lstrip('0'),
@@ -71,7 +81,7 @@ def record_attempt(result, skipped):
         # it wrote the encrypted file. Reading JOB_RAW_KEY here said the opposite of the truth on every page - the
         # secret has been set since 7 December 2026 and the backup has run every day, while the notify job's step does
         # not receive the key, so the footer announced that it did not run.
-        'raw_backup': 'kept' if (os.environ.get('RAW_READY') or '').strip() == 'true' else 'not running',
+        'raw_backup': raw_backup,
     })
 
 

@@ -646,7 +646,7 @@ jobs:
       contents: read
 
   notify:
-    needs: [preflight, refresh, documents]
+    needs: [preflight, refresh, documents, deploy]
     outputs:
       attempt_pushed: ${{ steps.attempt.outputs.pushed }}
     if: always() && github.ref == 'refs/heads/main'
@@ -664,6 +664,7 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           REFRESH_RESULT: ${{ needs.refresh.result }}
           DOCUMENTS_RESULT: ${{ needs.documents.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
           SKIPPED: ${{ needs.refresh.outputs.skipped }}
           # a run that found nothing to do: the refresh job never started, so its own skipped output is empty
           PREFLIGHT_SKIPPED: ${{ needs.preflight.outputs.skipped }}
@@ -718,8 +719,9 @@ jobs:
 
   deploy-attempt:
     needs: [preflight, refresh, notify]
-    # A skipped or failed refresh does not use the normal deploy. Publish the committed site with the new footer.
-    if: always() && github.ref == 'refs/heads/main' && (needs.refresh.result != 'success' || needs.refresh.outputs.skipped == 'true') && needs.notify.outputs.attempt_pushed == 'true'
+    # The final record distinguishes a verified Pages publication from a skip or failure.
+    # A token-authored commit does not trigger the separate push workflow.
+    if: always() && github.ref == 'refs/heads/main' && needs.notify.outputs.attempt_pushed == 'true'
     uses: ./.github/workflows/pages.yml
     permissions:
       contents: read

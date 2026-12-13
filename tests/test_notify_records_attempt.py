@@ -129,6 +129,24 @@ def failed_documents_only_record_without_paging():
     assert other.returncode == 1 and 'NTFY_TOPIC is empty' in other.stdout, other.stdout
 
 
+def nothing_to_do_preserves_publication_and_repair():
+    root, _ = run_notify({'REFRESH_RESULT': 'success', 'DEPLOY_RESULT': 'success',
+                          'RUN_DATE': '2026-12-10', 'GITHUB_RUN_ID': '131', 'RAW_READY': 'true'})
+    path = root / 'site' / 'last_attempt.json'
+    published = record(root)
+    assert published['last_publication']['run'] == '131', published
+    published['documents_repair'] = {'run': '152', 'data_run': '131'}
+    path.write_text(json.dumps(published))
+    p = subprocess.run([sys.executable, 'pipeline/notify.py'], cwd=root, capture_output=True,
+                       env=dict(os.environ, PREFLIGHT_SKIPPED='true', REFRESH_RESULT='skipped',
+                                GITHUB_RUN_ID='132', NTFY_TOPIC=''))
+    after = record(root)
+    assert p.returncode == 1, p.stdout
+    assert after['run'] == '132' and after['raw_backup'] == 'not attempted', after
+    assert after['last_publication'] == published['last_publication'], after
+    assert after['documents_repair'] == published['documents_repair'], after
+
+
 def main():
     for name, fn in sorted(globals().items()):
         if name.startswith(('failed_', 'nothing_', 'the_record_', 'the_raw_')) and callable(fn):
