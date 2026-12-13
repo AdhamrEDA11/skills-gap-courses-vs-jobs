@@ -296,9 +296,47 @@ def page_run(text):
     return match.group(1) if match else None
 
 
+SOURCE_CAPTION_OLD = ('Rows loaded counts what each source returned. A posting that appears in two sources is '
+                      'counted once on the analysis pages and expired postings are dropped, so the totals there '
+                      'are lower than the sum of this column.')
+SOURCE_CAPTION = ('Rows loaded counts rows kept in the warehouse after cleaning. Records read in the coverage table '
+                  'counts what each source returned before cleaning. The postings totals on the analysis pages also '
+                  'exclude duplicates and expired postings.')
+PATH_RULE_OLD = ('Course titles must support the credited skill, with a documented exact MIT topic as the sole '
+                 'exception. Description mentions do not qualify.')
+PATH_RULE_MARKED = re.compile(r'<!-- path-evidence:begin -->.*?<!-- path-evidence:end -->', re.S)
+
+
+def path_rule_note(run, path=None):
+    from path_evidence import MIT_DATA_SCIENCE_KEYS
+
+    text = 'Course titles must support the credited skill. Description mentions do not qualify.'
+    path = Path(path or ROOT / 'data/history/fact_family_path.csv')
+    if path.is_file():
+        with path.open(encoding='utf-8', newline='') as f:
+            for row in csv.DictReader(f):
+                if (row['run_date'] != run or row['course_key'] not in MIT_DATA_SCIENCE_KEYS
+                        or 'Data Science' not in row['new_skills'].split(', ')):
+                    continue
+                text += (f' Exact-topic exception: {html.escape(row["title"])} adds Data Science in '
+                         f'{html.escape(row["role_family"])} (step {int(row["step"])}), because MIT explicitly '
+                         'lists Data Science as a course topic.')
+    return f'<!-- path-evidence:begin -->{text}<!-- path-evidence:end -->'
+
+
 def render_page(name, text, run, path=FILE):
     """(new text, how) for one page: both blocks re-rendered where they sit, or inserted where the page lacks one."""
     new, how = text, []
+    if name == 'sources.html' and SOURCE_CAPTION_OLD in new:
+        new = new.replace(SOURCE_CAPTION_OLD, SOURCE_CAPTION, 1)
+        how.append('rows-loaded caption updated')
+    if name == 'p6.html':
+        note = path_rule_note(run)
+        if PATH_RULE_MARKED.search(new):
+            new = PATH_RULE_MARKED.sub(lambda _: note, new, count=1)
+        elif PATH_RULE_OLD in new:
+            new = new.replace(PATH_RULE_OLD, note, 1)
+        how.append('path evidence note rendered')
     marker = MARKER.search(new)
     if marker:
         end = new.find(END, marker.end())
