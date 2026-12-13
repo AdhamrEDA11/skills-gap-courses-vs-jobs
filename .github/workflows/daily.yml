@@ -139,20 +139,14 @@ jobs:
         # that check it, but a failure now leaves the documents at their last committed version, keeps the day's data and
         # the Sheet mirror, and is named in the run's notification as DOCS STALE.
         continue-on-error: true
-        env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libgdk-pixbuf-2.0-0 fonts-dejavu-core
-          # Every builder runs through build(), which names the command that failed and raises the stale-docs alert
-          # itself. On 8 Dec 2026 this step's failure was swallowed by continue-on-error, the deliberate false after it
-          # never ran, a later step failed, and the alert read "run FAILED" when the truth was "documents stale, data
-          # fine". The alert now comes from the failure itself, so no later step can change what it says.
+          # Keep the exact builder error in the run, without a separate phone alert.
           build() {
             echo "+ $*"
             if ! "$@"; then
               echo "::error::DOCUMENTS STALE: $* exited non-zero"
-              python pipeline/notify.py --docs-stale "$*" || true
               exit 1
             fi
           }
@@ -652,7 +646,7 @@ jobs:
       contents: read
 
   notify:
-    needs: [preflight, refresh]
+    needs: [preflight, refresh, documents]
     outputs:
       attempt_pushed: ${{ steps.attempt.outputs.pushed }}
     if: always() && github.ref == 'refs/heads/main'
@@ -669,6 +663,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           REFRESH_RESULT: ${{ needs.refresh.result }}
+          DOCUMENTS_RESULT: ${{ needs.documents.result }}
           SKIPPED: ${{ needs.refresh.outputs.skipped }}
           # a run that found nothing to do: the refresh job never started, so its own skipped output is empty
           PREFLIGHT_SKIPPED: ${{ needs.preflight.outputs.skipped }}

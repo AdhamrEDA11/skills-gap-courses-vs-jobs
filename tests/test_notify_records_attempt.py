@@ -119,6 +119,16 @@ def the_record_produces_the_sentence_every_page_carries():
     assert 'published' not in out.stdout, out.stdout
 
 
+def failed_documents_only_record_without_paging():
+    base = {'REFRESH_RESULT': 'success', 'DOCUMENTS_RESULT': 'failure', 'PUBLISH_OUTCOME': 'success',
+            'SHEET_OUTCOME': 'success', 'RAW_READY': 'true'}
+    root, proc = run_notify(base)
+    assert proc.returncode == 0 and 'no phone notification sent' in proc.stdout, proc.stdout + proc.stderr
+    assert record(root)['outcome'] == 'success', 'the record still describes the successful data refresh'
+    _, other = run_notify({**base, 'REFRESH_RESULT': 'failure'})
+    assert other.returncode == 1 and 'NTFY_TOPIC is empty' in other.stdout, other.stdout
+
+
 def main():
     for name, fn in sorted(globals().items()):
         if name.startswith(('failed_', 'nothing_', 'the_record_', 'the_raw_')) and callable(fn):

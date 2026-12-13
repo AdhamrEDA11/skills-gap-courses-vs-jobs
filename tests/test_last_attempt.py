@@ -30,8 +30,17 @@ assert LA.sentence('2026-12-10', failed) == \
 # and on 11 December 2026 a page carrying run 122's data printed "so nothing newer is published" beside it
 assert 'published' not in LA.sentence('2026-12-10', failed), LA.sentence('2026-12-10', failed)
 
-ok = rec('ok', {'outcome': 'success', 'attempted_at_display': '11 December 2026, 11:40 UTC'})
+ok = rec('ok', {'outcome': 'success', 'workflow_conclusion': 'success', 'attempted_at_display': '11 December 2026, 11:40 UTC'})
 assert LA.sentence('2026-12-11', ok) == 'Last refresh attempt: 11 December 2026, 11:40 UTC, succeeded.', LA.sentence('2026-12-11', ok)
+
+split = rec('split', {'outcome': 'success', 'workflow_conclusion': 'failure', 'refresh_conclusion': 'success',
+                      'documents_conclusion': 'failure', 'run': '131', 'documents_rebuild_run': '151',
+                      'attempted_at_display': '13 December 2026, 05:49 UTC'})
+assert LA.sentence('2026-12-13', split) == (
+    'Last refresh attempt: 13 December 2026, 05:49 UTC, the refresh job succeeded but the documents job failed '
+    '(run 131). A later build rebuilt the PDFs (run 151).')
+assert 'the refresh job succeeded' in LA.sentence('2026-12-13', rec('unfinalized', {
+    'outcome': 'success', 'attempted_at_display': '13 December 2026, 05:49 UTC'}))
 
 # a page whose data is newer than the failed attempt must not say nothing newer is published: on 11 December 2026 the
 # served site carried the 11 December run's data and printed the previous run's failure line beside it, which a reader

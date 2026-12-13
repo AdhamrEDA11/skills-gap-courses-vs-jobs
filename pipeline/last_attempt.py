@@ -69,7 +69,15 @@ def sentence(data_through, path=None):
     if outcome == SKIPPED:
         return f'Last refresh attempt: {when}, skipped because no refresh was needed{tail}; this run published no new data.'
     if outcome == OK:
-        return f'Last refresh attempt: {when}, succeeded{tail}.'
+        if record.get('refresh_conclusion') == OK and record.get('documents_conclusion') == FAILED:
+            text = f'Last refresh attempt: {when}, the refresh job succeeded but the documents job failed{tail}.'
+            repair = str(record.get('documents_rebuild_run') or '')
+            if repair.isdecimal():
+                text += f' A later build rebuilt the PDFs (run {repair}).'
+            return text
+        if record.get('workflow_conclusion') == OK:
+            return f'Last refresh attempt: {when}, succeeded{tail}.'
+        return f'Last refresh attempt: {when}, the refresh job succeeded{tail}.'
     # No clause here about what is or is not published. On 11 December 2026 a page carrying run 122's data printed
     # "failed (run 48863552966), so nothing newer is published": the record's data date matched the page's, so the
     # sentence concluded nothing newer existed while the page beside it carried exactly that. A record that names an
@@ -89,7 +97,7 @@ SPAN = re.compile(r"<span id=['\"]attempt['\"]>.*?</span>", re.S)
 # on 11 December 2026 run 122 committed a record naming its own attempt beside a footer still carrying run 121's. The
 # entry point below is the fix; matching the plain sentence as well is a fallback for a builder that stops writing the
 # span, so the restamp cannot go quiet again if the markup changes.
-PLAIN = re.compile(r'Last refresh attempt: [^<]*?\.\s*')     # with the space after it, so a restamp is idempotent
+PLAIN = re.compile(r'Last refresh attempt: [^<]*?\.(?: A later build rebuilt the PDFs \(run \d+\)\.)?\s*')     # with the space after it, so a restamp is idempotent
 DATA_DOT = re.compile(r'Data collected \d{4}-\d{2}-\d{2}\.')
 
 

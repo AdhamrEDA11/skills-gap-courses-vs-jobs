@@ -9,8 +9,7 @@ Run as the last job of daily.yml, after the refresh job, whatever its result:
 The numbers come from the exports committed by the run itself. On a failure they are left out, because the checkout
 may still hold the previous day's files. Nothing here can change the data: it reads three CSVs and posts one JSON body.
 
-The documents step calls this file too, as `python pipeline/notify.py --docs-stale "<the command that failed>"`, so a
-stale documents build raises its own alert from the failure itself instead of waiting for the run's summary to guess.
+The daily workflow records a documents-only failure without sending a phone notification.
 
 A run whose alert did not arrive is a run nobody hears about, so this step fails the job when the message does not land.
 Landing means three things, all checked: ntfy answers 2xx, it acknowledges a message with an id and a time, and that id is
@@ -61,6 +60,8 @@ def record_attempt(result, skipped):
         'run': os.environ.get('GITHUB_RUN_ID', ''),
         'run_url': RUN_URL,
         'outcome': outcome,
+        'refresh_conclusion': result,
+        'documents_conclusion': (os.environ.get('DOCUMENTS_RESULT') or '').strip(),
         # A run whose preflight found the day already loaded concluded successfully; what was skipped is the refresh,
         # and the reason is the preflight's. Without this the file read "skipped" for a green run with nothing to say
         # what had been skipped or why.
@@ -83,6 +84,8 @@ def rows(name):
 
 
 def numbers():
+    if not all((EX / f'{name}.csv').is_file() for name in ('mart_family_summary','stg_course','model_verification','pipeline_run')):
+        return {}  # an absent export is unknown, never a zero
     fam = rows('mart_family_summary.csv')
     jobs = sum(int(r['jobs_all_sources']) for r in fam) if fam else 0
     courses = len(rows('stg_course.csv'))
@@ -307,6 +310,12 @@ def main(argv=None):
     except Exception as e:
         print(f'::warning::the last-attempt record could not be written ({type(e).__name__}: {e}); the pages will '
               'keep the data date alone')
+    docs_failed = any(os.environ.get(k) == 'failure'
+                      for k in ('DOCUMENTS_RESULT', 'DOCS_OUTCOME', 'DOCS_TESTS_OUTCOME'))
+    if (result == 'success' and not skipped and docs_failed and os.environ.get('PUBLISH_OUTCOME') == 'success'
+            and os.environ.get('SHEET_OUTCOME') == 'success' and os.environ.get('RAW_READY') == 'true'):
+        print('Documents-only failure: recorded the refresh attempt; no phone notification sent.', flush=True)
+        return 0
     if not topic:
         print('NTFY_TOPIC is empty, so there is nowhere to send the run result.', flush=True)
         print('::error::NTFY_TOPIC is not set, so the run result was not sent to ntfy and nobody was alerted')

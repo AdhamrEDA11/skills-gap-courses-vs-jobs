@@ -117,9 +117,9 @@ def test_every_push_step_clears_the_tree_and_fails_on_unmerged_paths():
         assert 'git ls-files -u' in b, f'{step} does not check for unmerged paths after the pull'
 
 
-def test_the_documents_step_alerts_with_the_failing_command():
+def test_the_documents_step_logs_the_failing_command_without_paging():
     b = block((WF / 'daily.yml').read_text(), 'Documents and the model diagram')
-    assert 'notify.py --docs-stale' in b, 'the documents step does not raise the stale-docs alert itself'
+    assert 'notify.py --docs-stale' not in b, 'the documents step must not page directly'
     assert 'DOCUMENTS STALE' in b, 'a builder failure is not named in the log'
     assert '\n          false\n' not in b, 'the sentinel false is still in the workflow'
 

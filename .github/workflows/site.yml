@@ -14,6 +14,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: site-rebuild
   cancel-in-progress: false
@@ -30,7 +31,10 @@ jobs:
         with:
           python-version: "3.12.3"
       - name: Re-render the block, then check it against the record
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          python pipeline/reconcile_attempt.py
           # This workflow checks the last refresh record, not its own workflow run ID.
           env -u GITHUB_RUN_ID python pipeline/last_attempt.py --stamp-site --check
           python pipeline/site_coverage.py --write
