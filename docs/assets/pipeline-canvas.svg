@@ -172,7 +172,7 @@
 <text x="607" y="925" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text>
 <text x="626" y="925" font-size="14.5" fill="#17263c" font-weight="bold" text-anchor="start">Marts</text>
 <text x="604" y="946" font-size="12.5" fill="#5b6b82" font-weight="normal" text-anchor="start">SQL views, mart_*</text>
-<text x="604" y="962" font-size="12.5" fill="#5b6b82" font-weight="normal" text-anchor="start">tables, learning</text>
+<text x="604" y="962" font-size="12.5" fill="#5b6b82" font-weight="normal" text-anchor="start">tables, coverage</text>
 <text x="604" y="978" font-size="12.5" fill="#5b6b82" font-weight="normal" text-anchor="start">paths.</text>
 <path d="M755,955 L850,955" fill="none" stroke="#12a38f" stroke-width="2.4" marker-end="url(#amart)" stroke-linejoin="round"/>
 <rect x="775" y="906" width="54" height="36" rx="6" fill="#fff" stroke="#c9d4e5"/>

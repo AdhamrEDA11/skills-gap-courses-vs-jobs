@@ -46,24 +46,24 @@ Each source has one table. A row names the field in the source response, the col
 Raw records are what the source returned, counted before cleaning. Rows loaded are what reached the staging table after the rules in this document. The difference is explained per source in section 4.
 
 <!-- source-coverage -->
-**What this run actually read, reconstructed.** This run did not record its own coverage, so the figures below were put together afterwards from the board's own API and the run's log, and the sources it says nothing about are marked unknown. The figures on every page come from these pulls, and they are not the whole market. **himalayas** was read at a fixed depth: 7,800 of the 122,682 postings it reported when we read it (6.4%). That source is a recency window on the board, not the board: a share of this sample is not a share of it.
+**What this run actually read.** The figures on every page come from these pulls, and they are not the whole market. **himalayas** was read at a fixed depth: 7,800 of the 124,226 postings it reported when we read it (6.3%). That source is a recency window on the board, not the board: a share of this sample is not a share of it.
 
 | Source | Records read | Board reported | Coverage | Share |
 |---|---|---|---|---|
-| mit_ocw | 12,549 | &mdash; | unknown | &mdash; |
-| greenhouse | 11,099 | &mdash; | unknown | &mdash; |
-| himalayas | 7,800 | 122,682 | sampled | 6.4% |
-| ms_learn | 4,668 | &mdash; | unknown | &mdash; |
-| arbeitnow | 4,525 | &mdash; | unknown | &mdash; |
-| ashby | 2,636 | &mdash; | unknown | &mdash; |
-| jobicy | 1,650 | &mdash; | unknown | &mdash; |
-| freecodecamp | 784 | &mdash; | unknown | &mdash; |
-| mitx_online | 489 | &mdash; | unknown | &mdash; |
-| lever | 108 | &mdash; | unknown | &mdash; |
-| remoteok | 100 | &mdash; | unknown | &mdash; |
-| remotive | 12 | &mdash; | unknown | &mdash; |
+| mit_ocw | 12,546 | 0 | full | &mdash; |
+| greenhouse | 11,092 | 0 | full | &mdash; |
+| himalayas | 7,800 | 124,226 | sampled | 6.3% |
+| ms_learn | 4,668 | 0 | full | &mdash; |
+| arbeitnow | 4,552 | 4,552 | full | &mdash; |
+| ashby | 2,638 | 0 | full | &mdash; |
+| jobicy | 1,489 | 0 | full | &mdash; |
+| freecodecamp | 784 | 0 | full | &mdash; |
+| mitx_online | 489 | 0 | full | &mdash; |
+| lever | 108 | 0 | full | &mdash; |
+| remoteok | 100 | 0 | full | &mdash; |
+| remotive | 12 | 0 | unknown | &mdash; |
 
-Coverage as the collector recorded it for the 2026-12-12 run: `full` is every page the endpoint offers, `sampled` a fixed depth of a board that reports a bigger total, `partial` a pull that stopped early, `unknown` no total stated and no proven end. The table is generated from `data/history/source_coverage.csv` at build time.
+Coverage as the collector recorded it for the 2026-12-13 run: `full` is every page the endpoint offers, `sampled` a fixed depth of a board that reports a bigger total, `partial` a pull that stopped early, `unknown` no total stated and no proven end. The table is generated from `data/history/source_coverage.csv` at build time.
 <!-- /source-coverage -->
 
 ## 3. Course catalogs

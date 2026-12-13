@@ -279,8 +279,8 @@ How big are the two sides of the comparison, and what are the limits of the samp
 
 ### What the page says
 
-- The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in: 22,936 postings against 8,037 courses.
-- The posting sample is not a census: himalayas is read at a fixed depth, the most recent 7,800 of the 122,682 records the board reports (6.4%), so its rows are a recency window on that board rather than its total.
+- The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in: 23,026 postings against 8,037 courses.
+- The posting sample is not a census: himalayas is read at a fixed depth, the most recent 7,800 of the 124,226 records the board reports (6.3%), so its rows are a recency window on that board rather than its total.
 - A posting is counted once: separate listings for the same company and title count separately when they resolve to different countries, and a single listing that names several countries still counts once. That is the definition behind every duplicate figure on this page.
 - The two sides are not collected the same way: postings come from eight boards with their own geographies, courses come from eight catalogues with their own subjects.
 - The limits are on the page, not in a footnote: a reader who quotes a number can see what it does and does not cover.
@@ -311,8 +311,8 @@ How big are the two sides of the comparison, and what are the limits of the samp
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | 22,936 postings meet 8,037 courses | two samples of different worlds, and the catalogue is the smaller one |
-| What you do with it | Read every later page as a ratio, not a count | a share of 22,936 is a different claim from a share of 8,037 |
+| What this page says | 23,026 postings meet 8,037 courses | two samples of different worlds, and the catalogue is the smaller one |
+| What you do with it | Read every later page as a ratio, not a count | a share of 23,026 is a different claim from a share of 8,037 |
 | What it is worth | 570 items (7.1%) carry a certificate | so a recommendation from this report costs a learner time, not money |
 
 ### Filters
@@ -333,8 +333,8 @@ Who hires most, and how far does one job board move the ranking? The page exists
 
 ### What the page says
 
-- Two families hold 37.2% of the unfiltered feed: sales and business development 19.8% and software development 17.4%.
-- The ranking is partly a board effect: hardware and research is 9.8% of the sample and 3.6% of one board, a six point swing.
+- Two families hold 37.1% of the unfiltered feed: sales and business development 19.6% and software development 17.5%.
+- The ranking is partly a board effect: hardware and research is 9.9% of the sample and 2.3% of one board, a eight point swing.
 - 9.8% of postings fit no family, and the page shows them rather than hiding them, because a hidden bucket inflates every other share.
 
 ### KPI row, six cards
@@ -363,8 +363,8 @@ Who hires most, and how far does one job board move the ranking? The page exists
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | Two families hold 37.2% of the unfiltered feed | sales and software lead, and one board reorders the rest |
-| What you do with it | Never quote a family share without its board | hardware is 9.8% of the sample and 3.6% of one board |
+| What this page says | Two families hold 37.1% of the unfiltered feed | sales and software lead, and one board reorders the rest |
+| What you do with it | Never quote a family share without its board | hardware is 9.9% of the sample and 2.3% of one board |
 | What it is worth | 9.8% fits no family | a classifier that hid them would overstate every other family |
 
 ### Filters
@@ -385,9 +385,9 @@ What do postings actually ask for, how much of it is taught, and where can pay b
 
 ### What the page says
 
-- Collaboration is named by 65.1% of postings, and the five most asked skills are all soft: 23.1% of every skill mention is a soft skill.
-- The catalogue is built for the technical half: Recruiting is the most asked hard skill at 19.9% and is taught by 0 of the catalogue's courses.
-- Pay is visible in a usable annual USD figure for 8.3% of postings, and the panels show each posting's own currency, so they describe a sample of a sample and say so.
+- Collaboration is named by 65.3% of postings, and the five most asked skills are all soft: 23.2% of every skill mention is a soft skill.
+- The catalogue is built for the technical half: Recruiting is the most asked hard skill at 19.7% and is taught by 0 of the catalogue's courses.
+- Pay is visible in a usable annual USD figure for 8.0% of postings, and the panels show each posting's own currency, so they describe a sample of a sample and say so.
 
 ### KPI row, six cards
 
@@ -415,9 +415,9 @@ What do postings actually ask for, how much of it is taught, and where can pay b
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | Collaboration is named by 65.1% of postings | and the five biggest skills are all soft, which the catalogue barely teaches |
+| What this page says | Collaboration is named by 65.3% of postings | and the five biggest skills are all soft, which the catalogue barely teaches |
 | What you do with it | Teach the soft skills as a module, not a course | no free catalogue here sells communication, so a path has to build it |
-| What it is worth | 23.1% of all demand | a learner who ignores soft skills ignores a fifth of what is asked |
+| What it is worth | 23.2% of all demand | a learner who ignores soft skills ignores a fifth of what is asked |
 
 ### Filters
 
@@ -439,7 +439,7 @@ What do the free catalogues actually teach, how long is it, and what do they lea
 
 - The catalogue is 8,037 items, 570 of them (7.1%) with a certificate, and it states a length only where the source does.
 - The length panel counts the items that state a length apart from those that state none, so no reader adds a share to a total it does not belong to.
-- The catalogue is deep in cloud, analysis and support, and absent where sales and HR demand sits: Recruiting is asked for in 4,554 postings and has no course.
+- The catalogue is deep in cloud, analysis and support, and absent where sales and HR demand sits: Recruiting is asked for in 4,534 postings and has no course.
 
 ### KPI row, six cards
 
@@ -489,9 +489,9 @@ Where does demand outrun supply, and how big is the gap when it is measured rath
 
 ### What the page says
 
-- 34 skills are asked for 30+ times and taught by nothing collected; the largest is Recruiting at 4,554 postings.
-- The sharpest measured gap is a soft skill: Communication sits at 61.7, because it is named in 31.4% of postings and has 41 courses.
-- 819 of the 2,336 family-skill pairs are thin, so the catalogue is broad and shallow exactly where the demand is deep.
+- 34 skills are asked for 30+ times and taught by nothing collected; the largest is Recruiting at 4,534 postings.
+- The sharpest measured gap is a soft skill: Communication sits at 62.2, because it is named in 31.8% of postings and has 41 courses.
+- 815 of the 2,335 family-skill pairs are thin, so the catalogue is broad and shallow exactly where the demand is deep.
 
 ### KPI row, six cards
 
@@ -499,7 +499,7 @@ Where does demand outrun supply, and how big is the gap when it is measured rath
 |---|---|---|---|---|
 | 1 | Skills no course teaches | `[Uncovered Skills]` | `gap` | with 30+ postings |
 | 2 | Worst gap | `[Gap Index]` of the top skill | the skill name | |
-| 3 | Thin pairs | `[Thin Coverage %]` | `[Thin Coverage Skills]` | of `2,336` family-skill pairs |
+| 3 | Thin pairs | `[Thin Coverage %]` | `[Thin Coverage Skills]` | of `2,335` family-skill pairs |
 | 4 | Skills ranked | `[Skills Ranked]` | `ranked` | the population a gap is read on |
 | 5 | Countries with a gap | `[Countries Ranked]` | `[Placed Jobs]` | with 30+ placed postings |
 | 6 | Course links | `[Course-Skill Links]` | `links` | the supply side of every index |
@@ -521,7 +521,7 @@ Where does demand outrun supply, and how big is the gap when it is measured rath
 |---|---|---|
 | What this page says | 34 skills are asked for and taught by nothing | and the sharpest gap is a soft skill, not a technical one |
 | What you do with it | Start with the uncovered list, not with the ranking | a zero-course skill cannot be fixed by a better path |
-| What it is worth | 819 of the 2,336 family-skill pairs are thin | the catalogue is broad and shallow exactly where the demand is deep |
+| What it is worth | 815 of the 2,335 family-skill pairs are thin | the catalogue is broad and shallow exactly where the demand is deep |
 
 ### Filters
 
@@ -585,7 +585,7 @@ Same five shared slicers. The page reads one family at a time in the panels that
 
 ### Build notes
 
-Panel 2 draws the full sequence for the family with the most steps, so the order is visible rather than described. Panel 3 is the honest close of the story and the reason the page is worth building: every path ends at a named skill the catalogue does not teach. `fact_family_path` holds 69 rows across 14 families on the 2026-12-12 run, one row per step, and it is built only from courses whose provider may be republished, so a path never recommends a course the repo cannot show. Hours stay blank rather than zero throughout, including in `[Path Hours]`, so no reader reads a missing length as an instant course.
+Panel 2 draws the full sequence for the family with the most steps, so the order is visible rather than described. Panel 3 is the honest close of the story and the reason the page is worth building: every path ends at a named skill the catalogue does not teach. `fact_family_path` holds 55 rows across 14 families on the 2026-12-13 run, one row per step, and it is built only from courses whose provider may be republished, so a path never recommends a course the repo cannot show. Hours stay blank rather than zero throughout, including in `[Path Hours]`, so no reader reads a missing length as an instant course.
 
 <div class="pg"><img src="assets/powerbi/p6.svg" alt="Page 6 design: six cards, skills covered per family, the path for the largest family, where every path stops, where the paths are thinnest, the skills the steps add, and why the hours column is blank"></div>
 
@@ -597,7 +597,7 @@ Can the numbers be believed, and how do they move? A reader who quotes any figur
 
 ### What the page says
 
-- 275 of 334 quality gates pass and no blocking gate fails; the 54 advisory failures are named (G16 on Jobicy, G17 on Ashby, Greenhouse and Lever).
+- 274 of 334 quality gates pass and no blocking gate fails; the 55 advisory failures are named (G16 on Jobicy, G17 on Ashby, Greenhouse and Lever).
 - Each source's survival rate through cleaning is on the page, so a source that returns fewer rows is named rather than smoothed away.
 - The history holds 8 stored days, 4 of them full quality; the demand trend is drawn from the full runs only, because a run with fewer sources moves every share.
 
@@ -627,7 +627,7 @@ Can the numbers be believed, and how do they move? A reader who quotes any figur
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | 275 of 334 gates pass and no blocking gate failed | the 54 that fail are advisory and named, not hidden |
+| What this page says | 274 of 334 gates pass and no blocking gate failed | the 55 that fail are advisory and named, not hidden |
 
 The 148 is the count this run recorded. A gate the run did not check is counted as not applied, never as a pass, and no seat outside the run has audited the list yet.
 
