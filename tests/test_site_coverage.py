@@ -176,6 +176,12 @@ for name in SCV.PAGES:
     new, how = SCV.render_page(name, text, run)
     assert new == text, f'{name} does not say what the record holds now ({how} would change it)'
 
+p7 = (ROOT / 'site' / 'p7.html').read_text(encoding='utf-8')
+method = SCV.POSTING_METHOD.search(p7)
+assert method and p7.count('id="posting-count-method"') == 1
+assert method.start() == p7.index('</table>', p7.index(SCV.POSTING_TOTALS)) + len('</table>')
+assert SCV.dedup_clause() in method[0], method[0]
+
 # the three pages whose first figure is a postings count: the clause sits inside the page body, after the page title
 # and before that figure, so a reader who never scrolls meets it with the count
 for name in SCV.HEADLINE_PAGES:

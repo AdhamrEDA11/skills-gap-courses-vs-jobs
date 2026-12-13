@@ -246,6 +246,16 @@ def dedup_clause(path=None):
     return text
 
 
+# This heading anchors the method beside the trends page's own posting totals.
+POSTING_TOTALS = '<h3>Postings in scope (the job denominator) by run date</h3>'
+POSTING_METHOD = re.compile(r'<p class="note" id="posting-count-method">.*?</p>', re.S)
+
+
+def posting_count_note():
+    text = dedup_clause()
+    return f'<p class="note" id="posting-count-method">{text}</p>' if text else ''
+
+
 def block(run, path=FILE, table_rows=True):
     """The whole block for one run, markers included: the sentence alone, or the sentence and the per-source table."""
     rows = run_rows(run, path)
@@ -303,6 +313,19 @@ def render_page(name, text, run, path=FILE):
         at = new.find(anchor)
         new = new[:at] + block(run, path) + '\n' + new[at:]
         how.append('coverage block inserted')
+    if name == 'p7.html':
+        note = posting_count_note()
+        if POSTING_METHOD.search(new):
+            new = POSTING_METHOD.sub(lambda _: note, new, count=1)
+        elif POSTING_TOTALS in new:
+            at = new.find('</table>', new.index(POSTING_TOTALS))
+            if at < 0:
+                return None, 'the posting totals table is not closed'
+            at += len('</table>')
+            new = new[:at] + note + new[at:]
+        else:
+            return None, 'no posting totals heading to put the counting method beside'
+        how.append('posting-count method rendered')
     # the three pages whose first figure is a postings count say it beside that figure as well
     if name in HEADLINE_PAGES:
         clause = sample_clause(run, path)
