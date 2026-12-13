@@ -194,6 +194,32 @@ def fixture(tmp):
 root = fixture(tempfile.mkdtemp())
 manifest = RM.build(root)
 assert manifest['postings'] > 0 and manifest['courses'] > 0, manifest
+
+
+def write_hardware_lines(root, manifest):
+    """Put the guide's two hardware lines at this fixture's own figures.
+
+    They were copied from the live guide with the day they were read, 9.9% of the sample and 3.1% of one board, and the
+    board share moves: on 13 December 2026 the run's was 2.3% and the swing was eight points, so the fixture reported
+    those two lines as stale on top of the 77 it breaks on purpose (79 problems, expected 77, run 49070325832). Raising
+    the count would have hidden a real mismatch behind a bigger number, and loosening the rule would have stopped it
+    biting. Written from the manifest the fixture just built, the lines are current and the count stays the number of
+    lines the fixture deliberately breaks.
+    """
+    swing = round(manifest['hardware_sample_share'] - manifest['hardware_himalayas_share'])
+    guide = root / 'docs' / 'Power-BI-Dashboard.md'
+    text = guide.read_text(encoding='utf-8')
+    text = re.sub(r'hardware is [\d.]+% of the sample and [\d.]+% of one board',
+                  f"hardware is {manifest['hardware_sample_share']}% of the sample and "
+                  f"{manifest['hardware_himalayas_share']}% of one board", text)
+    text = re.sub(r'hardware and research is [\d.]+% of the sample and [\d.]+% of one board, a \w+ point swing',
+                  f"hardware and research is {manifest['hardware_sample_share']}% of the sample and "
+                  f"{manifest['hardware_himalayas_share']}% of one board, a {DN.WORDS.get(swing, str(swing))} point "
+                  'swing', text)
+    guide.write_text(text, encoding='utf-8')
+
+
+write_hardware_lines(root, manifest)
 # a board that reports no total is a record with no total in it, not a crash and not a zero
 assert manifest['source_coverage']['arbeitnow']['reported_total'] is None, manifest['source_coverage']
 assert manifest['source_coverage']['arbeitnow']['records_read'] == 4525, manifest['source_coverage']
