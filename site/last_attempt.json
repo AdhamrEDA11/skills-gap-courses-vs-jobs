@@ -2,10 +2,14 @@
  "attempted_at": "2026-12-13T05:49:58Z",
  "attempted_at_display": "13 December 2026, 05:49 UTC",
  "data_through": "2026-12-13",
+ "documents_conclusion": "failure",
+ "documents_rebuild_run": "49075970590",
  "outcome": "success",
  "raw_backup": "kept",
  "refresh": "ran",
+ "refresh_conclusion": "success",
  "run": "49070325832",
  "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/49070325832",
- "skipped_why": ""
+ "skipped_why": "",
+ "workflow_conclusion": "failure"
 }
