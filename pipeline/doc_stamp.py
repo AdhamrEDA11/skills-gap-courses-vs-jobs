@@ -101,8 +101,16 @@ def stamp_site(root, stamp):
 
     The site is drawn before the documents are built, so the page cannot know the stamp at draw time. This runs as the
     documents step's last act, before the commit: a step that failed leaves the page saying the documents were not
-    rebuilt in this run, which is true, and a step that succeeded names the run they came from."""
-    text = f'Documents rebuilt from run {_run_name(stamp)}.'
+    rebuilt in this run, which is true, and a step that succeeded names the day whose data they were built from and the
+    run that published it."""
+    # "built from the <day> data (run <id>)", not "rebuilt from run <day>": the second reads as "that run rebuilt the
+    # documents", which is false whenever a later build did it. Run 49070325832 published 13 December and its documents
+    # job failed; the rebuild was docs-pdf 49075970590, and the footer named the failed run as the rebuilder. The new
+    # sentence is true whether the same run built them or a later one did, and it does not contradict the attempt line
+    # beside it, which names the run that ran.
+    date, rid = stamp.get('run_date'), stamp.get('run_id')
+    built_from = f'{date} data' + (f' (run {rid})' if rid and rid != 'local' else '')
+    text = f'Documents built from the {built_from}.'
     # a document the run could not draw says so beside the ones it did: the dashboard snapshot needs a browser, and a
     # reader must not read a stale snapshot as this run's
     status = Path(root) / 'data' / 'exports' / 'snapshot_status.json'
