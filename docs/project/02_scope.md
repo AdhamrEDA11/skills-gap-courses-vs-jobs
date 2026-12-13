@@ -40,7 +40,7 @@
 | Real-time figures | Collection is a daily batch, rate-limited by the sources | Every page states the run date |
 | Rendering the Power BI report | Power BI Desktop is not run in automation | `dashboard/measures.dax` and `build-guide.md` ship; the measures are not executed here |
 | Non-English catalogs and postings | The catalogs collected are English-language | Language is recorded where the source states it, and no translation is attempted |
-| Job-level deduplication across markets | Duplicates are detected by company plus title plus country within a run | A posting seen on two sites in the same country counts once, and the surviving row keeps the higher-priority source. The same title at the same company in two countries counts twice |
+| Job-level deduplication across markets | Duplicates are detected by company plus title plus country within a run | A posting seen on two sites in the same country counts once, and the surviving row keeps the higher-priority source. Separate listings for the same company and title count separately when they resolve to different countries, and a single listing that names several countries still counts once |
 
 ## 3. Boundary rules
 
