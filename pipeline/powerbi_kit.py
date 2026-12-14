@@ -114,10 +114,16 @@ def slicers(chips):
     return ''.join(s)
 
 
-def footer(sources):
+def footer(sources, vintage=None):
     s = [line(0, 866, W, 866)]
     s.append(t(28, 884, 'SOURCE CREDIT', 9, FAINT, 'bold', spacing=1.4))
     s.append(t(146, 884, '  ·  '.join(sources), 9.5, MUTE))
+    if vintage:
+        # Drawn into the image itself, not into the caption: these pages are computed from the published set the Power BI
+        # model reads, and that set is written after the documents are built, so on a run the images are the last
+        # published day while the guide's prose is the run's. On 14 December 2026 the guide's page 1 image said 23,026
+        # postings and its page 3 text said 23,039, with nothing on the image to tell a reader which day it was.
+        s.append(t(W - 28, 852, f'DESIGN REFERENCE · {vintage}', 9.5, FAINT, anchor='end'))
     s.append(t(W - 28, 884, 'Mentions, not depth. Pay stays in its own currency, never converted.', 9.5, FAINT, anchor='end'))
     return ''.join(s)
 

@@ -23,7 +23,7 @@
 
 ## 1. How to read this document
 
-The page images are design references, drawn from one run of the pipeline so the shapes, the ranking and the density are real. Every value on them is computed live by the report you build, so read the images for layout, order and intent, and never as fixed numbers. Where a page needs posting-level detail that is not published in the repository, the image borrows the same figures the public site shows for that run.
+The page images are design references, drawn from one run of the pipeline so the shapes, the ranking and the density are real. Every value on them is computed live by the report you build, so read the images for layout, order and intent, and never as fixed numbers. Each image names the published day it was drawn from in its own footer, and the figures on it are that day's: the images are computed from the published set the model reads, which is written after the prose around them, so the footer is how a reader tells which day a shape belongs to. Where a page needs posting-level detail that is not published in the repository, the image borrows the same figures the public site shows for that run.
 
 Each page section has the same parts: the question the page answers, what the page says in words, the six cards of the KPI row with the measure behind each, a table with all six panels and the field in each well, the three cells of the insight strip, the filters and build notes, and a full-page design of the finished page at the end. The measures are named here and defined in [DAX-Measures.md](DAX-Measures.md): `dashboard/Measures.dax` defines every one of them once, on the table `Measures`, and returns one row per measure with its value, so nothing in this document repeats the DAX.
 

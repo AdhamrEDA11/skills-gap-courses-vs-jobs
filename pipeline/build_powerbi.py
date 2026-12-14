@@ -10,7 +10,7 @@ measure library), dashboard/Measures.dax (every measure as one query, saved as a
 
 Not in build_docs' DOCS list: the two guides stay out of the bundle and out of the master; docs/README points at them.
 """
-import sys, hashlib, re, json
+import sys, hashlib, re, json, tempfile
 from pathlib import Path
 import pandas as pd
 
@@ -46,10 +46,48 @@ EX = ROOT / 'data' / 'exports'
 # data/history/ rows for the same run date. The manifest names the day, and the pages print it. Nothing is read from
 # data/exports any more, so a number on a page cannot be a number the model cannot produce, and the pages build the
 # same way on a clean clone as they do after a run.
-PUB = ROOT / 'data' / 'published'
 HIS = ROOT / 'data' / 'history'
-MAN = json.loads((PUB / 'manifest.json').read_text(encoding='utf-8'))
+COMMITTED_PUB = ROOT / 'data' / 'published'
+
+
+def _published_source():
+    """The published set these pages are drawn from: this run's own when it exists, else the committed folder.
+
+    The publish step writes data/published AFTER the documents are built, so during a run that folder still holds the
+    previous day's tables. The pages were drawn from it and came out a day behind the prose in the same PDF: on 14
+    December 2026 the guide's page 1 image said 23,026 postings and its page 3 text said 23,039. publish.build is the
+    same code the publish step runs, so building the run's exports with it into a scratch folder gives the pages the
+    tables the model will read. Anything missing, or any problem publish would refuse, falls back to the committed
+    folder, which is all a clean clone has."""
+    man = json.loads((COMMITTED_PUB / 'manifest.json').read_text(encoding='utf-8'))
+    try:
+        run = str(json.loads((HIS / 'run_manifest.json').read_text(encoding='utf-8'))['run_date'])
+    except (OSError, ValueError, KeyError, TypeError):
+        return COMMITTED_PUB, man
+    if run <= str(man.get('run_date')) or not (EX / 'stg_course.csv').exists():
+        return COMMITTED_PUB, man
+    out = Path(tempfile.mkdtemp(prefix='published-run-'))
+    try:
+        import publish
+        tables, problems = publish.build(exports=EX, out=out, run=run)
+        if problems:
+            raise RuntimeError('; '.join(str(p) for p in problems[:3]))
+        built = json.loads((out / 'manifest.json').read_text(encoding='utf-8'))
+    except Exception as exc:            # any failure means the committed set, never a page drawn from a half-built one
+        print(f'::warning::the page images fall back to the committed published set: {exc}')
+        return COMMITTED_PUB, man
+    print(f"pages drawn from this run's own published set for {run}: {len(tables)} tables, built from data/exports")
+    return out, built
+
+
+PUB, MAN = _published_source()
 RUN = str(MAN['run_date'])
+# What the page images are, in one string, printed on every image: the published set they were computed from. The
+# publish step writes data/published AFTER the documents are built, so during a run these pages are the last published
+# day while the prose around them is the run's. The stamp is the honest answer to that, and it makes a mismatch visible
+# instead of leaving a reader to discover it by comparing a number here with a number in the text.
+# No build time in it: the same day must draw the same image, or check_guide_rebuild reads a rebuild as a stale PDF.
+VINTAGE = f'figures from the {RUN} published set'
 PUBLISHED_ONLY = {'dim_catalog', 'dim_country', 'dim_country_region', 'dim_employment_type', 'dim_role_family',
                   'dim_skill', 'dim_source', 'dim_source_region', 'dim_work_mode', 'dim_course', 'stg_course',
                   'mart_course_provider', 'mart_course_level', 'mart_course_hours', 'mart_course_provider_skill'}
@@ -321,7 +359,7 @@ def page(no, title, sub, kpis, panels, cells, sources):
     s += kpi_row(kpis)
     s += panels
     s.append(strip(776, cells))
-    s.append(K.footer(sources))
+    s.append(K.footer(sources, vintage=VINTAGE))
     return frame(s)
 
 
