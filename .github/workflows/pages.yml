@@ -5,6 +5,11 @@ on:
     paths: ["site/**"]
   workflow_dispatch:
   workflow_call:
+    inputs:
+      artifact_suffix:
+        description: Distinguishes this call's Pages artifact from another call's in the same run.
+        required: false
+        type: string
 permissions:
   contents: read
   pages: write
@@ -12,11 +17,11 @@ permissions:
 concurrency:
   group: pages
   cancel-in-progress: false
-env:
-  ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.artifact_suffix || 'push' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,6 +33,8 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    env:
+      ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.artifact_suffix || 'push' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
