@@ -183,7 +183,7 @@ The model keeps every stored day, not one snapshot: 15 tables are read from `dat
 
 ### 3.2 One total
 
-`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, **23,026** on the 14 Dec 2026 run. Every other total either is this measure or is checked against it: `[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, local runs only) must equal it, and `pipeline/verify_model.py` fails the run when they do not. A card that shows a posting total must use `[Total Jobs]`; no visual sums a column of a skill table to get one.
+`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, **23,039** on the 14 Dec 2026 run. Every other total either is this measure or is checked against it: `[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, local runs only) must equal it, and `pipeline/verify_model.py` fails the run when they do not. A card that shows a posting total must use `[Total Jobs]`; no visual sums a column of a skill table to get one.
 
 ### 3.2 Columns that must never be summed
 
@@ -191,11 +191,11 @@ A posting names several skills, so it sits in several skill rows. The skill tabl
 
 | Column | Sum of its rows | The true total | Why it is wrong to add |
 |---|---|---|---|
-| `mart_skill_gap[jobs]` | 218,356 | 23,026 postings | one posting counts once for every skill it names (9.5 on average) |
-| `mart_family_skill_gap[jobs]` | 218,356 | 23,026 postings | same reason, inside each role family |
+| `mart_skill_gap[jobs]` | 217,253 | 23,039 postings | one posting counts once for every skill it names (9.4 on average) |
+| `mart_family_skill_gap[jobs]` | 217,253 | 23,039 postings | same reason, inside each role family |
 | `mart_country_skill_gap[jobs]` | 188,090 | 20,388 placed postings | same reason, inside each country |
 | `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,524 (market table) | 8,037 courses | one course teaches several skills; the table counts it once per skill (7,524 course and skill pairs) |
-| `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 4,167,706 | 23,026 | a constant repeated on every row (181 rows) |
+| `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 4,170,059 | 23,039 | a constant repeated on every row (181 rows) |
 | `family_jobs`, `country_jobs` | repeated per skill | the family or country total | a constant repeated on every skill row of that family or country |
 | `mart_country_reach[listed_country_mentions]` | 15,123 | n/a | a posting that lists several countries is counted in each |
 | every `*_share`, `demand_share`, `supply_share`, `gap_index` | n/a | n/a | rates: neither the sum nor the average of rows is a rate of the whole |
@@ -206,15 +206,15 @@ The courses total has one more trap: count `course_key` in `stg_course` (one row
 
 | Column or measure | Denominator | Value |
 |---|---|---|
-| `mart_skill_gap[demand_share]`, `[Demand Share]` | all current postings | 23,026 |
-| `mart_country_summary[share_of_all_jobs]`, `[Country Share of All Jobs]` | all current postings | 23,026 |
+| `mart_skill_gap[demand_share]`, `[Demand Share]` | all current postings | 23,039 |
+| `mart_country_summary[share_of_all_jobs]`, `[Country Share of All Jobs]` | all current postings | 23,039 |
 | `mart_country_summary[share_of_placed_jobs]`, `[Country Share of Placed Jobs]` | postings placed in one country | 20,388 |
-| `mart_family_summary[share_of_unfiltered_feed]`, `[Family Share of Feed]` | postings from unfiltered feeds | 19,216 |
-| `mart_family_summary[share_of_himalayas_feed]`, `[Family Share of Himalayas Feed]` | the Himalayas unfiltered feed | 1,239 |
+| `mart_family_summary[share_of_unfiltered_feed]`, `[Family Share of Feed]` | postings from unfiltered feeds | 19,114 |
+| `mart_family_summary[share_of_himalayas_feed]`, `[Family Share of Himalayas Feed]` | the Himalayas unfiltered feed | 1,285 |
 | `mart_family_skill_gap[demand_share]`, `[Family Demand Share]` | the family's postings | `[Total Jobs]` in that family |
 | `mart_skill_gap[supply_share]`, `[Supply Share]` | all courses | 8,037 |
 
-`jobs_all_sources` is the only family column that sums to the total (23,026). `jobs_unfiltered_feed` (19,216) is a subset, kept apart because the keyword sources would otherwise decide which family looks biggest. `[Total Jobs]` is the one canonical total; the other denominators are named and never mixed in one visual.
+`jobs_all_sources` is the only family column that sums to the total (23,039). `jobs_unfiltered_feed` (19,114) is a subset, kept apart because the keyword sources would otherwise decide which family looks biggest. `[Total Jobs]` is the one canonical total; the other denominators are named and never mixed in one visual.
 
 ### 3.4 The gap index and its 0.005 floor
 
@@ -232,7 +232,7 @@ A family or country page never averages the skill-level index. The three tables 
 
 **The three indexes are not comparable with each other.** The market index divides market demand by market supply. A family or country index divides that family's or country's OWN demand share by the SAME market-wide supply share (courses are not family or country specific). So a family index of 3.0 and a market index of 3.0 do not mean the same thing; compare skills inside one view, never across views. The floor (0.5% of courses) applies in all three. `[Gap Index Basis]` returns a text that says which one is in context.
 
-**Country coverage.** `mart_country_skill_gap` holds only the 34 countries with 30 or more placed postings. Other countries (Egypt has 0) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the 30 and `[Country Skill Coverage]` says whether the selected country is inside it.
+**Country coverage.** `mart_country_skill_gap` holds only the 32 countries with 30 or more placed postings. Other countries (Egypt has 0) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the 30 and `[Country Skill Coverage]` says whether the selected country is inside it.
 
 **Course supply and the catalog slicer.** The `courses` and `supply_share` columns in the skill marts count all catalogs and ignore the `dim_catalog` slicer, because a mart is a fixed snapshot. The measures (`[Skill Course Count]`, `[Supply Share]`, `[Courses In Skill Scope]`) respond to it. On a page with a catalog slicer use the measures and never the mart columns. The mart `gap_index` column is also all-catalog, so with a catalog selected use the `[Gap Index]` measure.
 
