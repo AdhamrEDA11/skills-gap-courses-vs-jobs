@@ -15,7 +15,7 @@
 
 ## 1. Summary
 
-**Blocking gates passed: 137 of 137.** 4 advisory flag(s) in this run, named in section 5 and on the health page: recorded, not counted as a pass and not counted as a failure.
+**272 of 334 gates passed (0 blocking failures, 60 advisory flags, 2 not checked).** The 60 advisory flags are named in section 5 and on the health page: recorded, not counted as a pass and not counted as a failure. A gate the run did not check covers nothing in that run.
 
 Gates are defined in `notebooks/04_quality_gates.ipynb`. Every gate passes on every published run, except the gates recorded as exempt for a source marked as schema drift and the gates recorded as not checked because their source was too small or the history they need was too short; the site lists both, with the source, on the health page for that run. The per-run results are in the `gate_results` table of the warehouse and are not repeated here, because they change daily.
 
@@ -44,7 +44,7 @@ Gates are defined in `notebooks/04_quality_gates.ipynb`. Every gate passes on ev
 | G14 every served row was collected in this run |  | each source |
 | G15 clean rows are at least 60% of the source median of its last 7 runs |  | each source |
 | G16 clean rows are no more than twice the source median of its last 7 runs |  | each source |
-| G17 median posting age is within 45 days |  | each source |
+| G17 median listing age by board |  | each source |
 | G18 clean rows are no more than 10x the source median of its last 7 runs |  | each source |
 | G19 posted_at is present and parses on at least 80% of a source postings |  | each source |
 | R1 dropped rows with empty title | Rows with an empty title are dropped and recorded | all |
@@ -63,7 +63,63 @@ These are recorded and shown, and they did not stop the run:
 
 | Gate | Source | What it measured |
 |---|---|---|
-| G16 clean rows are no more than twice the source median of its last 7 runs | jobicy | 1701 clean rows today against a median of 500 over its last 7 run(s) with rows, 3.40x |
-| G17 median posting age is within 45 days | ashby | 2596 postings, 0 without a date (0%); median age 49 days; older than 45 days |
-| G17 median posting age is within 45 days | greenhouse | 10987 postings, 0 without a date (0%); median age 52 days; older than 45 days |
-| G17 median posting age is within 45 days | lever | 110 postings, 0 without a date (0%); median age 89 days; older than 45 days |
+| G17 median listing age by board | ashby: Alchemy | 14 postings, 0 without a date (0%); median age 77 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | ashby: Anyscale | 24 postings, 0 without a date (0%); median age 92 days; older than 45 days; newest posting 10 days before the run |
+| G17 median listing age by board | ashby: ClickUp | 50 postings, 0 without a date (0%); median age 62 days; older than 45 days; newest posting 5 days before the run |
+| G17 median listing age by board | ashby: Cohere | 116 postings, 0 without a date (0%); median age 47.5 days; older than 45 days; newest posting 1 days before the run |
+| G17 median listing age by board | ashby: Hex | 45 postings, 0 without a date (0%); median age 46 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | ashby: Linear | 30 postings, 0 without a date (0%); median age 131.5 days; older than 45 days; newest posting 6 days before the run |
+| G17 median listing age by board | ashby: Miro | 11 postings, 0 without a date (0%); median age 118 days; older than 45 days; newest posting 14 days before the run |
+| G17 median listing age by board | ashby: Notion | 170 postings, 0 without a date (0%); median age 56 days; older than 45 days; newest posting 4 days before the run |
+| G17 median listing age by board | ashby: OpenAI | 903 postings, 0 without a date (0%); median age 56 days; older than 45 days; newest posting 0 days before the run |
+| G17 median listing age by board | ashby: Oyster | 16 postings, 0 without a date (0%); median age 49 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | ashby: Plaid | 138 postings, 0 without a date (0%); median age 59 days; older than 45 days; newest posting 4 days before the run |
+| G17 median listing age by board | ashby: Ramp | 184 postings, 0 without a date (0%); median age 53 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | ashby: Render | 40 postings, 0 without a date (0%); median age 60.5 days; older than 45 days; newest posting 4 days before the run |
+| G17 median listing age by board | ashby: Sentry | 39 postings, 0 without a date (0%); median age 66 days; older than 45 days; newest posting 12 days before the run |
+| G17 median listing age by board | ashby: Supabase | 79 postings, 0 without a date (0%); median age 54 days; older than 45 days; newest posting 4 days before the run |
+| G17 median listing age by board | greenhouse: Adyen | 236 postings, 0 without a date (0%); median age 71.5 days; older than 45 days; newest posting 1 days before the run |
+| G17 median listing age by board | greenhouse: Affirm | 222 postings, 0 without a date (0%); median age 48 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: Airtable | 11 postings, 0 without a date (0%); median age 47 days; older than 45 days; newest posting 11 days before the run |
+| G17 median listing age by board | greenhouse: Anthropic | 719 postings, 0 without a date (0%); median age 67 days; older than 45 days; newest posting 1 days before the run |
+| G17 median listing age by board | greenhouse: Asana | 117 postings, 0 without a date (0%); median age 45 days; newest posting 1 days before the run |
+| G17 median listing age by board | greenhouse: Canonical | 320 postings, 0 without a date (0%); median age 877.5 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: Carta | 64 postings, 0 without a date (0%); median age 69 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: Celonis | 251 postings, 0 without a date (0%); median age 50 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: Chime | 75 postings, 0 without a date (0%); median age 67 days; older than 45 days; newest posting 1 days before the run |
+| G17 median listing age by board | greenhouse: Cloudflare | 552 postings, 0 without a date (0%); median age 54.5 days; older than 45 days; newest posting 1 days before the run |
+| G17 median listing age by board | greenhouse: Cockroach Labs | 7 postings, 0 without a date (0%); median age 70 days; older than 45 days; newest posting 11 days before the run |
+| G17 median listing age by board | greenhouse: Coinbase | 244 postings, 0 without a date (0%); median age 68 days; older than 45 days; newest posting 2 days before the run |
+| G17 median listing age by board | greenhouse: Consensys | 10 postings, 0 without a date (0%); median age 47.5 days; older than 45 days; newest posting 6 days before the run |
+| G17 median listing age by board | greenhouse: Databricks | 799 postings, 0 without a date (0%); median age 90 days; older than 45 days; newest posting 1 days before the run |
+| G17 median listing age by board | greenhouse: Datadog | 404 postings, 0 without a date (0%); median age 73.5 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: Duolingo | 61 postings, 0 without a date (0%); median age 60 days; older than 45 days; newest posting 4 days before the run |
+| G17 median listing age by board | greenhouse: Figma | 146 postings, 0 without a date (0%); median age 55.5 days; older than 45 days; newest posting 4 days before the run |
+| G17 median listing age by board | greenhouse: Flexport | 227 postings, 0 without a date (0%); median age 67 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: Gemini | 5 postings, 0 without a date (0%); median age 146 days; older than 45 days; newest posting 7 days before the run |
+| G17 median listing age by board | greenhouse: Intercom | 142 postings, 0 without a date (0%); median age 81 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: JFrog | 90 postings, 0 without a date (0%); median age 45.5 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: Klaviyo | 125 postings, 0 without a date (0%); median age 61 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: LaunchDarkly | 31 postings, 0 without a date (0%); median age 53 days; older than 45 days; newest posting 4 days before the run |
+| G17 median listing age by board | greenhouse: Lyft | 143 postings, 0 without a date (0%); median age 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: Mercury | 65 postings, 0 without a date (0%); median age 52 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: Mixpanel | 42 postings, 0 without a date (0%); median age 63.5 days; older than 45 days; newest posting 5 days before the run |
+| G17 median listing age by board | greenhouse: MongoDB | 447 postings, 0 without a date (0%); median age 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: Monzo | 65 postings, 0 without a date (0%); median age 67 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: N26 | 27 postings, 0 without a date (0%); median age 45 days; newest posting 4 days before the run |
+| G17 median listing age by board | greenhouse: New Relic | 41 postings, 0 without a date (0%); median age 53 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: Nextdoor | 26 postings, 0 without a date (0%); median age 56 days; older than 45 days; newest posting 11 days before the run |
+| G17 median listing age by board | greenhouse: Okta | 338 postings, 0 without a date (0%); median age 48.5 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: PagerDuty | 52 postings, 0 without a date (0%); median age 59 days; older than 45 days; newest posting 4 days before the run |
+| G17 median listing age by board | greenhouse: Pinterest | 130 postings, 0 without a date (0%); median age 54 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: PlanetScale | left out of this run's sources: nothing newly published since 2026-10-29, more than 30 days before the run (5 roles it still lists are not counted) |
+| G17 median listing age by board | greenhouse: Reddit | 183 postings, 0 without a date (0%); median age 47 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: Ripple | 97 postings, 0 without a date (0%); median age 47 days; older than 45 days; newest posting 4 days before the run |
+| G17 median listing age by board | greenhouse: Samsara | 314 postings, 0 without a date (0%); median age 49 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: Scale AI | 162 postings, 0 without a date (0%); median age 119 days; older than 45 days; newest posting 5 days before the run |
+| G17 median listing age by board | greenhouse: Stripe | 729 postings, 0 without a date (0%); median age 61 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: Typeform | left out of this run's sources: nothing newly published since 2026-10-28, more than 30 days before the run (6 roles it still lists are not counted) |
+| G17 median listing age by board | greenhouse: Vercel | 76 postings, 0 without a date (0%); median age 92.5 days; older than 45 days; newest posting 6 days before the run |
+| G17 median listing age by board | greenhouse: Wise | 18 postings, 0 without a date (0%); median age 74 days; older than 45 days; newest posting 14 days before the run |
+| G17 median listing age by board | greenhouse: trivago | 18 postings, 0 without a date (0%); median age 64.5 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | lever: SonarSource | 108 postings, 0 without a date (0%); median age 87 days; older than 45 days; newest posting 2 days before the run |

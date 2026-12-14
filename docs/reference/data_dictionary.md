@@ -160,7 +160,7 @@ Table, defined in `sql/schema/11_staging.sql`.
 | `source_url` | nvarchar(max) | Link to the course page. |
 | `collected_at` | nvarchar(450) | Collection date of the run that loaded the row. |
 
-**In the export.** `data/exports/stg_course.csv`, which the private Sheet carries as the `stg_course` tab, is not this table column for column: it has 24 columns. `description` is left out (the catalogue text stays in the warehouse and on the site), `level_raw` is added next to the normalised `level`, `popularity` is split into `popularity_count` (views, mit_ocw) and `popularity_score` (0 to 1, ms_learn) so the two scales are never compared, and `next_run_year` is added. `year_taught` holds a real teaching year up to the export year: ms_learn's value is its catalogue update year, so it is blank there, and a year after the export year is a scheduled run, moved to `next_run_year`.
+**In the export.** `data/exports/stg_course.csv`, which the private Sheet carries as the `stg_course` tab, is not this table column for column:  `description` is left out (the catalogue text stays in the warehouse and on the site), `level_raw` is added next to the normalised `level`, `popularity` is split into `popularity_count` (views, mit_ocw) and `popularity_score` (0 to 1, ms_learn) so the two scales are never compared, and `next_run_year` is added. `year_taught` holds a real teaching year up to the export year: ms_learn's value is its catalogue update year, so it is blank there, and a year after the export year is a scheduled run, moved to `next_run_year`.
 
 ## 12. stg_job
 Table, defined in `sql/schema/11_staging.sql`.
@@ -202,7 +202,7 @@ Table, defined in `sql/schema/11_staging.sql`.
 | `employment_type_std` | nvarchar(450) | Normalised employment type from employment_type by reference/employment_type_rules.csv; unknown when the source gives none. |
 | `work_mode` | nvarchar(450) | Work mode stated by the source (remote, hybrid, onsite) or unknown; never inferred from the description. |
 | `source_kind` | nvarchar(450) | remote_board for the remote-first job boards, company_board for employer career boards (Greenhouse, Lever, Ashby); lets every view separate the two kinds of sample. |
-| `dedup_key` | nvarchar(max) | Normalised company, normalised title and resolved country joined with a vertical bar. The first posting per key is kept (is_duplicate=0); later ones are duplicates of it. The same role open in two countries has two keys. |
+| `dedup_key` | nvarchar(max) | Normalised company, normalised title and resolved country joined with a vertical bar. The first posting per key is kept (is_duplicate=0); later ones are duplicates of it. Separate listings for the same company and title count separately when they resolve to different countries. A single listing that names several countries still counts once. |
 
 ## 13. fact_course_skill
 Table, defined in `sql/schema/12_facts.sql`.
