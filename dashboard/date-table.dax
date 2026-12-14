@@ -1,6 +1,27 @@
 // Calculated table. New table, paste, then Table tools > Mark as date table > Date.
 Date =
-VAR FirstDate = MIN ( skill_daily[run_date] )
+VAR FirstDate =
+    MAXX (
+        {
+            MIN ( fact_course_skill[run_date] ),
+            MIN ( fact_family_path[run_date] ),
+            MIN ( gate_results[run_date] ),
+            MIN ( mart_country_coverage[run_date] ),
+            MIN ( mart_country_reach[run_date] ),
+            MIN ( mart_country_skill_gap[run_date] ),
+            MIN ( mart_country_summary[run_date] ),
+            MIN ( mart_family_skill_gap[run_date] ),
+            MIN ( mart_family_summary[run_date] ),
+            MIN ( mart_job_mix[run_date] ),
+            MIN ( mart_skill_gap[run_date] ),
+            MIN ( mart_source_country[run_date] ),
+            MIN ( mart_source_family[run_date] ),
+            MIN ( mart_source_family_skill[run_date] ),
+            MIN ( mart_source_region[run_date] ),
+            MIN ( skill_daily[run_date] )
+        },
+        [Value]
+    )
 VAR LastDate = MAX ( skill_daily[run_date] )
 RETURN
 ADDCOLUMNS (

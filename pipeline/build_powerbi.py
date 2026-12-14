@@ -898,8 +898,25 @@ FOLDERS = ['0 Model', '1 Market', '2 Families', '3 Demand', '4 Supply', '5 Gap',
            '8 Countries', '9 Time']
 
 
-DATE_TABLE_DAX = '''Date =
-VAR FirstDate = MIN ( skill_daily[run_date] )
+def date_table_dax():
+    """The Date table: the days every history table holds, from the first day all of them have a row to the last.
+
+    The first day is the newest of the tables' first days, so a day stored only by the tables that existed at the time
+    is never offered in the slicer: the family, country, gate and source marts start later than skill_daily and the
+    course facts, and a day before those marts start answers blank on every page that reads them. The list is generated
+    from the history tables, not typed, so a table added to the history set moves the start forward by itself instead of
+    quietly reintroducing a day that returns nothing.
+    """
+    tables = sorted(set(HISTORY_TABLES) | {'skill_daily'})
+    mins = ',\n'.join(f'            MIN ( {t}[run_date] )' for t in tables)
+    return f'''Date =
+VAR FirstDate =
+    MAXX (
+        {{
+{mins}
+        }},
+        [Value]
+    )
 VAR LastDate = MAX ( skill_daily[run_date] )
 RETURN
 ADDCOLUMNS (
@@ -1191,13 +1208,16 @@ def dax_markdown():
     a('### 2.3 The date table')
     a('')
     a('One date table serves the whole report. It is a calculated table, so it is rebuilt with the model and '
-      'cannot drift from the facts, and it holds the stored run dates and nothing else: every date from the earliest '
-      'run date in `skill_daily` to the latest, one row each, with no day before the first run or after the last. In a local run that loads `stg_job`, take the minimum and maximum over `stg_job[posted_at]` as well. One row per date, no gaps and no blank dates '
-      'are the conditions Power BI checks before it will treat a table as a date table. The table grows by itself: '
-      'the next run adds its day, so no reader can pick a date that returns an empty page.')
+      'cannot drift from the facts, and it holds only days that every history table has a row for: the first day is the '
+      'newest of the tables\' first days, the last is the newest stored run, one row each. A day stored only by the tables '
+      'that existed at the time is not offered in the slicer, because it answers blank on every page that reads a table '
+      'added later; the pages and the exports still hold those days. In a local run that loads `stg_job`, take the minimum and maximum over `stg_job[posted_at]` as well. One row per date, no gaps and no blank dates '
+      'are the conditions Power BI checks before it will treat a table as a date table. The list of tables is generated from '
+      'the history set, so a table added later moves the start forward by itself and the next run adds its own day: no '
+      'reader can pick a date that returns an empty page.')
     a('')
     a('```dax')
-    for line in DATE_TABLE_DAX.split('\n'):
+    for line in date_table_dax().split('\n'):
         a(line)
     a('```')
     a('')
@@ -1427,7 +1447,7 @@ def write_measure_files():
              f'// Relationships ({_n_rels}, one side first; every one-side key is unique, checked by verify_model.py):']
     lines += _rel_lines
     lines += ['// The Date table is a calculated table: dashboard/date-table.dax. Mark it as the date table, then relate Date[Date] to the run_date column of every history table (skill_daily and the ones listed above).']
-    (ROOT / 'dashboard' / 'date-table.dax').write_text('// Calculated table. New table, paste, then Table tools > Mark as date table > Date.\n' + DATE_TABLE_DAX + '\n', encoding='utf-8')
+    (ROOT / 'dashboard' / 'date-table.dax').write_text('// Calculated table. New table, paste, then Table tools > Mark as date table > Date.\n' + date_table_dax() + '\n', encoding='utf-8')
     lines += ['// pipeline_run[run_date] is not related to the date table: one run date, nothing to slice.',
              '// NEVER SUM: mart_skill_gap[jobs, courses], mart_family_skill_gap[jobs, courses], mart_country_skill_gap[jobs, courses],',
              '//   denominator_jobs, denominator_courses, family_jobs, country_jobs, any *_share or gap_index. Use [Total Jobs] and [Courses].',

@@ -125,11 +125,32 @@ The model has 33 data tables and 49 relationships, plus the calculated `Date` ta
 
 ### 2.3 The date table
 
-One date table serves the whole report. It is a calculated table, so it is rebuilt with the model and cannot drift from the facts, and it holds the stored run dates and nothing else: every date from the earliest run date in `skill_daily` to the latest, one row each, with no day before the first run or after the last. In a local run that loads `stg_job`, take the minimum and maximum over `stg_job[posted_at]` as well. One row per date, no gaps and no blank dates are the conditions Power BI checks before it will treat a table as a date table. The table grows by itself: the next run adds its day, so no reader can pick a date that returns an empty page.
+One date table serves the whole report. It is a calculated table, so it is rebuilt with the model and cannot drift from the facts, and it holds only days that every history table has a row for: the first day is the newest of the tables' first days, the last is the newest stored run, one row each. A day stored only by the tables that existed at the time is not offered in the slicer, because it answers blank on every page that reads a table added later; the pages and the exports still hold those days. In a local run that loads `stg_job`, take the minimum and maximum over `stg_job[posted_at]` as well. One row per date, no gaps and no blank dates are the conditions Power BI checks before it will treat a table as a date table. The list of tables is generated from the history set, so a table added later moves the start forward by itself and the next run adds its own day: no reader can pick a date that returns an empty page.
 
 ```dax
 Date =
-VAR FirstDate = MIN ( skill_daily[run_date] )
+VAR FirstDate =
+    MAXX (
+        {
+            MIN ( fact_course_skill[run_date] ),
+            MIN ( fact_family_path[run_date] ),
+            MIN ( gate_results[run_date] ),
+            MIN ( mart_country_coverage[run_date] ),
+            MIN ( mart_country_reach[run_date] ),
+            MIN ( mart_country_skill_gap[run_date] ),
+            MIN ( mart_country_summary[run_date] ),
+            MIN ( mart_family_skill_gap[run_date] ),
+            MIN ( mart_family_summary[run_date] ),
+            MIN ( mart_job_mix[run_date] ),
+            MIN ( mart_skill_gap[run_date] ),
+            MIN ( mart_source_country[run_date] ),
+            MIN ( mart_source_family[run_date] ),
+            MIN ( mart_source_family_skill[run_date] ),
+            MIN ( mart_source_region[run_date] ),
+            MIN ( skill_daily[run_date] )
+        },
+        [Value]
+    )
 VAR LastDate = MAX ( skill_daily[run_date] )
 RETURN
 ADDCOLUMNS (

@@ -395,8 +395,21 @@ def run(root=ROOT, expect_jobs=None):
     stale = [t for t in files if days_held[t] and days_held[t][-1] != runs[0]]
     chk(G, 'the newest stored day is the run date of the exports (history is not stale)', not stale,
         f'newest run {runs[0]}; ' + (f'stale: {stale}' if stale else 'every history table holds it'))
-    late = {t: [d for d in v if d not in days] for t, v in days_held.items() if [d for d in v if d not in days]}
-    chk(G, 'no history table holds a day the Date table cannot reach (Date is built from skill_daily)', not late, f'{late}' if late else f'Date covers {len(days)} days')
+    first_complete = max(v[0] for v in days_held.values() if v)
+    early = [d for d in days if d < first_complete]
+    full_early = [d for d in early if all(d in days_held[t] for t in days_held)]
+    chk(G, 'the Date table starts on the first day every history table has a row, so a partly stored day is not selectable',
+        not full_early, f'starts {first_complete}; {len(early)} earlier day(s), every one missing at least one table'
+        if not full_early else f'{len(full_early)} earlier day(s) hold every table but would not be selectable: {full_early}')
+    late = {t: [d for d in v if d >= first_complete and d not in days] for t, v in days_held.items()}
+    late = {t: v for t, v in late.items() if v}
+    chk(G, 'no history table holds a day on or after the Date table starts that the Date table cannot reach', not late,
+        f'{late}' if late else f'Date covers {len(days) - len(early)} of {len(days)} stored days, from {first_complete}')
+    _dax_path = root / 'dashboard' / 'date-table.dax'
+    _dax = _dax_path.read_text(encoding='utf-8') if _dax_path.exists() else ''
+    _absent = [t for t in model_rels.HISTORY_TABLES + ['skill_daily'] if f'MIN ( {t}[run_date] )' not in _dax]
+    chk(G, 'the Date table reads the first day of every history table, so a table added later moves its start forward',
+        not _absent, f'reads {len(model_rels.HISTORY_TABLES) + 1} tables' if not _absent else f'not read: {_absent}')
     over = {t: len(v) for t, v in days_held.items() if len(v) > history_tables.window(t)}
     chk(G, f'every history file holds at most its own window of run dates (a year for the run logs and the summary marts, '
            f'{history_tables.KEEP_DAYS_HEAVY} days for the {len(history_tables.HEAVY)} drill tables)',
