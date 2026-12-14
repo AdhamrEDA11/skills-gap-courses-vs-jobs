@@ -899,8 +899,8 @@ FOLDERS = ['0 Model', '1 Market', '2 Families', '3 Demand', '4 Supply', '5 Gap',
 
 
 DATE_TABLE_DAX = '''Date =
-VAR FirstDate = DATE ( YEAR ( MIN ( skill_daily[run_date] ) ), 1, 1 )
-VAR LastDate = DATE ( YEAR ( MAX ( skill_daily[run_date] ) ), 12, 31 )
+VAR FirstDate = MIN ( skill_daily[run_date] )
+VAR LastDate = MAX ( skill_daily[run_date] )
 RETURN
 ADDCOLUMNS (
     CALENDAR ( FirstDate, LastDate ),
@@ -1191,9 +1191,10 @@ def dax_markdown():
     a('### 2.3 The date table')
     a('')
     a('One date table serves the whole report. It is a calculated table, so it is rebuilt with the model and '
-      'cannot drift from the facts, and it spans whole years: every date from the first of January of the '
-      'earliest run year in `skill_daily` to the last of December of the latest. In a local run that loads `stg_job`, take the minimum and maximum over `stg_job[posted_at]` as well. Whole years, no gaps and one row per date '
-      'are the conditions Power BI checks before it will treat a table as a date table.')
+      'cannot drift from the facts, and it holds the stored run dates and nothing else: every date from the earliest '
+      'run date in `skill_daily` to the latest, one row each, with no day before the first run or after the last. In a local run that loads `stg_job`, take the minimum and maximum over `stg_job[posted_at]` as well. One row per date, no gaps and no blank dates '
+      'are the conditions Power BI checks before it will treat a table as a date table. The table grows by itself: '
+      'the next run adds its day, so no reader can pick a date that returns an empty page.')
     a('')
     a('```dax')
     for line in DATE_TABLE_DAX.split('\n'):

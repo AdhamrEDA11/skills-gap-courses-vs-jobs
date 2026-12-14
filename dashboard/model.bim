@@ -1885,7 +1885,7 @@
             "mode": "import",
             "source": {
               "type": "calculated",
-              "expression": "VAR FirstDate = DATE ( YEAR ( MIN ( skill_daily[run_date] ) ), 1, 1 )\nVAR LastDate = DATE ( YEAR ( MAX ( skill_daily[run_date] ) ), 12, 31 )\nRETURN\nADDCOLUMNS (\n    CALENDAR ( FirstDate, LastDate ),\n    \"Year\", YEAR ( [Date] ),\n    \"Quarter\", QUARTER ( [Date] ),\n    \"Month\", MONTH ( [Date] ),\n    \"Month Name\", FORMAT ( [Date], \"MMMM\" ),\n    \"Month Year\", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),\n    \"Day Name\", FORMAT ( [Date], \"dddd\" ),\n    \"Day of Week\", WEEKDAY ( [Date], 2 ),\n    \"Week\", WEEKNUM ( [Date], 21 ),\n    \"Week Start\", [Date] - WEEKDAY ( [Date], 2 ) + 1,\n    \"Is Weekend\", WEEKDAY ( [Date], 2 ) > 5\n)"
+              "expression": "VAR FirstDate = MIN ( skill_daily[run_date] )\nVAR LastDate = MAX ( skill_daily[run_date] )\nRETURN\nADDCOLUMNS (\n    CALENDAR ( FirstDate, LastDate ),\n    \"Year\", YEAR ( [Date] ),\n    \"Quarter\", QUARTER ( [Date] ),\n    \"Month\", MONTH ( [Date] ),\n    \"Month Name\", FORMAT ( [Date], \"MMMM\" ),\n    \"Month Year\", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),\n    \"Day Name\", FORMAT ( [Date], \"dddd\" ),\n    \"Day of Week\", WEEKDAY ( [Date], 2 ),\n    \"Week\", WEEKNUM ( [Date], 21 ),\n    \"Week Start\", [Date] - WEEKDAY ( [Date], 2 ) + 1,\n    \"Is Weekend\", WEEKDAY ( [Date], 2 ) > 5\n)"
             }
           }
         ]
@@ -2000,7 +2000,7 @@
           },
           {
             "name": "Run Date",
-            "expression": "VAR LatestStored = CALCULATE(MAX(skill_daily[run_date]), REMOVEFILTERS('Date')) VAR Selected = MAX('Date'[Date]) RETURN IF(ISBLANK(LatestStored), Selected, MIN(Selected, LatestStored))"
+            "expression": "VAR Selected = MAX('Date'[Date]) RETURN Selected"
           },
           {
             "name": "Feed Jobs",

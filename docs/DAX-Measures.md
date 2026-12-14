@@ -125,12 +125,12 @@ The model has 33 data tables and 49 relationships, plus the calculated `Date` ta
 
 ### 2.3 The date table
 
-One date table serves the whole report. It is a calculated table, so it is rebuilt with the model and cannot drift from the facts, and it spans whole years: every date from the first of January of the earliest run year in `skill_daily` to the last of December of the latest. In a local run that loads `stg_job`, take the minimum and maximum over `stg_job[posted_at]` as well. Whole years, no gaps and one row per date are the conditions Power BI checks before it will treat a table as a date table.
+One date table serves the whole report. It is a calculated table, so it is rebuilt with the model and cannot drift from the facts, and it holds the stored run dates and nothing else: every date from the earliest run date in `skill_daily` to the latest, one row each, with no day before the first run or after the last. In a local run that loads `stg_job`, take the minimum and maximum over `stg_job[posted_at]` as well. One row per date, no gaps and no blank dates are the conditions Power BI checks before it will treat a table as a date table. The table grows by itself: the next run adds its day, so no reader can pick a date that returns an empty page.
 
 ```dax
 Date =
-VAR FirstDate = DATE ( YEAR ( MIN ( skill_daily[run_date] ) ), 1, 1 )
-VAR LastDate = DATE ( YEAR ( MAX ( skill_daily[run_date] ) ), 12, 31 )
+VAR FirstDate = MIN ( skill_daily[run_date] )
+VAR LastDate = MAX ( skill_daily[run_date] )
 RETURN
 ADDCOLUMNS (
     CALENDAR ( FirstDate, LastDate ),
@@ -193,14 +193,14 @@ A posting names several skills, so it sits in several skill rows. The skill tabl
 |---|---|---|---|
 | `mart_skill_gap[jobs]` | 217,253 | 23,039 postings | one posting counts once for every skill it names (9.4 on average) |
 | `mart_family_skill_gap[jobs]` | 217,253 | 23,039 postings | same reason, inside each role family |
-| `mart_country_skill_gap[jobs]` | 188,090 | 20,388 placed postings | same reason, inside each country |
-| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,524 (market table) | 8,037 courses | one course teaches several skills; the table counts it once per skill (7,524 course and skill pairs) |
+| `mart_country_skill_gap[jobs]` | 189,220 | 20,306 placed postings | same reason, inside each country |
+| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,524 (market table) | 8,037 courses | one course teaches several skills; the table counts it once per skill (7,523 course and skill pairs) |
 | `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 4,170,059 | 23,039 | a constant repeated on every row (181 rows) |
 | `family_jobs`, `country_jobs` | repeated per skill | the family or country total | a constant repeated on every skill row of that family or country |
-| `mart_country_reach[listed_country_mentions]` | 15,123 | n/a | a posting that lists several countries is counted in each |
+| `mart_country_reach[listed_country_mentions]` | 14,913 | n/a | a posting that lists several countries is counted in each |
 | every `*_share`, `demand_share`, `supply_share`, `gap_index` | n/a | n/a | rates: neither the sum nor the average of rows is a rate of the whole |
 
-The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,037). `fact_course_skill` has 7,524 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,577, the courses that teach at least one tracked skill (`[Published Courses Teaching a Skill]`).
+The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,037). `fact_course_skill` has 7,523 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,576, the courses that teach at least one tracked skill (`[Published Courses Teaching a Skill]`).
 
 ### 3.3 Denominators are in the names
 
@@ -208,7 +208,7 @@ The courses total has one more trap: count `course_key` in `stg_course` (one row
 |---|---|---|
 | `mart_skill_gap[demand_share]`, `[Demand Share]` | all current postings | 23,039 |
 | `mart_country_summary[share_of_all_jobs]`, `[Country Share of All Jobs]` | all current postings | 23,039 |
-| `mart_country_summary[share_of_placed_jobs]`, `[Country Share of Placed Jobs]` | postings placed in one country | 20,388 |
+| `mart_country_summary[share_of_placed_jobs]`, `[Country Share of Placed Jobs]` | postings placed in one country | 20,306 |
 | `mart_family_summary[share_of_unfiltered_feed]`, `[Family Share of Feed]` | postings from unfiltered feeds | 19,114 |
 | `mart_family_summary[share_of_himalayas_feed]`, `[Family Share of Himalayas Feed]` | the Himalayas unfiltered feed | 1,285 |
 | `mart_family_skill_gap[demand_share]`, `[Family Demand Share]` | the family's postings | `[Total Jobs]` in that family |
@@ -238,7 +238,7 @@ A family or country page never averages the skill-level index. The three tables 
 
 **Which course figures are market-wide and which are per-course.** `stg_course` carries the providers on the publish switch only, so a figure counted from its rows is a published-row figure, not a market total: `[Published Courses Teaching a Skill]` (scoped by `dim_course[metadata_published] = 1`), `[Published Courses Teaching Nothing]`, and any visual that lists course titles from it. `dim_course` carries a row for every course key so the two facts resolve, with the attributes blanked and `metadata_published` = 0 where a provider may not publish them: filter that column before showing a title, or the list shows blank ones. The two course facts carry every source, so `[Course-Skill Links]`, `[Skill Course Count]`, `[Course Skill Matches]`, `[Supply Share]`, `[Catalogue Depth]` and the path measures are market-wide. The market figures from the four provider aggregates (`mart_course_provider`, `mart_course_level`, `mart_course_hours`, `mart_course_provider_skill`), which carry every source at provider and skill level only: `[Courses]`, `[Free Courses]`, `[Avg Hours]`, `[Median Hours Band]`, `[Certificate Share]`, `[Beginner Share]`, `[Courses In Skill Scope]`, `[Provider Share]`, `[Top Provider]`, `[Catalog Share]`, `[Top Catalog Share]`, `[Courses Updated Recently]`.
 
-**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (20,388 of 23,039). `single_jobs + listed_country_mentions` (35,511) is not a posting count and no total may add them.
+**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (20,306 of 22,936). `single_jobs + listed_country_mentions` (35,219) is not a posting count and no total may add them.
 
 ### 3.5 Column types in the exports
 
@@ -364,9 +364,9 @@ DEFINE
     // 1 Market · Skill mentions behind the average tracked skill
     MEASURE 'Measures'[Postings per Skill] =
         DIVIDE([Skill Mentions], [Skills Tracked])
-    // 0 Model · The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. The Date table runs to 31 December of the last year, so the selection is clamped to the newest stored run date: without the clamp, a page with no slicer would answer for a day that has no data and every pinned measure would come back blank. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day
+    // 0 Model · The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. The Date table holds only stored run dates, so every day a reader can pick has data and a day with no data cannot be picked; the selection is never swapped for another day's numbers. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day
     MEASURE 'Measures'[Run Date] =
-        VAR LatestStored = CALCULATE(MAX(skill_daily[run_date]), REMOVEFILTERS('Date')) VAR Selected = MAX('Date'[Date]) RETURN IF(ISBLANK(LatestStored), Selected, MIN(Selected, LatestStored))
+        VAR Selected = MAX('Date'[Date]) RETURN Selected
     // 1 Market · Demand share of one skill on the day in context, read from the stored daily series (skill_daily) rather than from the mart snapshot. The one measure to use when the Date table is set to an earlier day or a range
     MEASURE 'Measures'[Stored Day Demand Share] =
         AVERAGE(skill_daily[demand_share])
@@ -706,7 +706,7 @@ DEFINE
     // 8 Countries · Postings placed in the country, from the reach table
     MEASURE 'Measures'[Single Country Jobs] =
         VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[single_jobs]), 'Date'[Date] = _asof)
-    // 8 Countries · Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,388 of 23,039). Single plus listed (35,511) is NOT a posting count and no total may add them
+    // 8 Countries · Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,306 of 22,936). Single plus listed (35,219) is NOT a posting count and no total may add them
     MEASURE 'Measures'[Listed Country Mentions] =
         VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[listed_country_mentions]), 'Date'[Date] = _asof)
     // 8 Countries · Countries named by any posting, alone or in a list
@@ -929,7 +929,7 @@ DATATABLE(
             { "Course-Skill Links", "1 Market", "#,##0", "Course and skill pairs the catalogue records" },
             { "Catalogue Depth", "1 Market", "0.0", "Average skills one course teaches" },
             { "Postings per Skill", "1 Market", "#,##0", "Skill mentions behind the average tracked skill" },
-            { "Run Date", "0 Model", "dd mmm yyyy", "The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. The Date table runs to 31 December of the last year, so the selection is clamped to the newest stored run date: without the clamp, a page with no slicer would answer for a day that has no data and every pinned measure would come back blank. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day" },
+            { "Run Date", "0 Model", "dd mmm yyyy", "The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. The Date table holds only stored run dates, so every day a reader can pick has data and a day with no data cannot be picked; the selection is never swapped for another day's numbers. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day" },
             { "Stored Day Demand Share", "1 Market", "0.00%", "Demand share of one skill on the day in context, read from the stored daily series (skill_daily) rather than from the mart snapshot. The one measure to use when the Date table is set to an earlier day or a range" },
             { "Last Run Date", "1 Market", "dd mmm yyyy", "The run date the report is answering for: the selected date, or the newest stored run (same as Run Date). Named for the header chip" },
             { "Gates Passed Text", "7 Health", "", "Header chip text for the quality gates" },
@@ -1043,7 +1043,7 @@ DATATABLE(
             { "Top Country Share", "8 Countries", "0.0%", "Share of placed postings the top country holds" },
             { "Top Five Countries Share", "8 Countries", "0.0%", "Share of placed postings the five largest countries hold" },
             { "Single Country Jobs", "8 Countries", "#,##0", "Postings placed in the country, from the reach table" },
-            { "Listed Country Mentions", "8 Countries", "#,##0", "Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,388 of 23,039). Single plus listed (35,511) is NOT a posting count and no total may add them" },
+            { "Listed Country Mentions", "8 Countries", "#,##0", "Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,306 of 22,936). Single plus listed (35,219) is NOT a posting count and no total may add them" },
             { "Countries Reached", "8 Countries", "#,##0", "Countries named by any posting, alone or in a list" },
             { "Countries Listed Only", "8 Countries", "#,##0", "Countries that appear only inside multi-country postings" },
             { "Listed to Single Ratio", "8 Countries", "0.00", "Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two)" },
@@ -1113,7 +1113,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Dedup Keys` (local run) | `#,##0` | Distinct company, title and country keys among current postings |
 | `Dedup Check` (local run) | `#,##0` | Current postings minus distinct keys, zero when gate G12 holds |
 | `Measures In Model` | `#,##0` | Rows in this library, a check that it loaded whole |
-| `Run Date` | `dd mmm yyyy` | The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. The Date table runs to 31 December of the last year, so the selection is clamped to the newest stored run date: without the clamp, a page with no slicer would answer for a day that has no data and every pinned measure would come back blank. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day |
+| `Run Date` | `dd mmm yyyy` | The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. The Date table holds only stored run dates, so every day a reader can pick has data and a day with no data cannot be picked; the selection is never swapped for another day's numbers. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day |
 
 ### 1 Market
 
@@ -1286,7 +1286,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Top Country Share` | `0.0%` | Share of placed postings the top country holds |
 | `Top Five Countries Share` | `0.0%` | Share of placed postings the five largest countries hold |
 | `Single Country Jobs` | `#,##0` | Postings placed in the country, from the reach table |
-| `Listed Country Mentions` | `#,##0` | Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,388 of 23,039). Single plus listed (35,511) is NOT a posting count and no total may add them |
+| `Listed Country Mentions` | `#,##0` | Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,306 of 22,936). Single plus listed (35,219) is NOT a posting count and no total may add them |
 | `Countries Reached` | `#,##0` | Countries named by any posting, alone or in a list |
 | `Countries Listed Only` | `#,##0` | Countries that appear only inside multi-country postings |
 | `Listed to Single Ratio` | `0.00` | Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two) |

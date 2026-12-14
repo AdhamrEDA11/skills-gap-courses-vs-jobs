@@ -1,7 +1,7 @@
 // Calculated table. New table, paste, then Table tools > Mark as date table > Date.
 Date =
-VAR FirstDate = DATE ( YEAR ( MIN ( skill_daily[run_date] ) ), 1, 1 )
-VAR LastDate = DATE ( YEAR ( MAX ( skill_daily[run_date] ) ), 12, 31 )
+VAR FirstDate = MIN ( skill_daily[run_date] )
+VAR LastDate = MAX ( skill_daily[run_date] )
 RETURN
 ADDCOLUMNS (
     CALENDAR ( FirstDate, LastDate ),
