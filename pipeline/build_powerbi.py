@@ -1200,8 +1200,10 @@ def dax_markdown():
     for pa, pk, cb, ck, card in RELS + CALC_RELS:
         a(f'| `{pa}[{pk}]` | `{cb}[{ck}]` | {"One to one" if card == "1" else "One to many"} | {"Both" if card == "1" else "Single"} |')
     a('')
-    a('`gate_results` and `pipeline_run` both relate to `dim_source`. `pipeline_run[run_date]` is not related to a date table: no other '
-      'fact has a date, so a date dimension would filter nothing. `mart_job_mix` relates to its two dimensions. `stg_job`, `fact_job_skill` '
+    a('`gate_results` and `pipeline_run` both relate to `dim_source`, and both carry `run_date`, so both relate to the Date '
+      'table as well: a selected day shows that day\'s gates and that day\'s sources. `published_manifest` is the one table with no '
+      'relationship: it is the publish record, one row per published file with the run date it declares, and the health cards '
+      'compare it with the stored days. `mart_job_mix` relates to its two dimensions. `stg_job`, `fact_job_skill` '
       'and `job_country` are job level, never published, and not part of this model; the measures that read them are in the '
       'folders marked as local-run measures and return blank without them.')
     a('')
@@ -1448,7 +1450,7 @@ def write_measure_files():
     lines += _rel_lines
     lines += ['// The Date table is a calculated table: dashboard/date-table.dax. Mark it as the date table, then relate Date[Date] to the run_date column of every history table (skill_daily and the ones listed above).']
     (ROOT / 'dashboard' / 'date-table.dax').write_text('// Calculated table. New table, paste, then Table tools > Mark as date table > Date.\n' + date_table_dax() + '\n', encoding='utf-8')
-    lines += ['// pipeline_run[run_date] is not related to the date table: one run date, nothing to slice.',
+    lines += ['// pipeline_run[run_date] is related to the date table like every other history table: one block of rows per run date.',
              '// NEVER SUM: mart_skill_gap[jobs, courses], mart_family_skill_gap[jobs, courses], mart_country_skill_gap[jobs, courses],',
              '//   denominator_jobs, denominator_courses, family_jobs, country_jobs, any *_share or gap_index. Use [Total Jobs] and [Courses].',
              f'// This file holds the measures that need only the {_n_pub} published tables. The job-level ones are in measures-local.dax.',

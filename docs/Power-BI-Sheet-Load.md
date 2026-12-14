@@ -70,7 +70,7 @@ That is 33 relationships between the 32 data tables, plus the 16 the Date table 
 
 **Related on purpose:** region is two dimensions. `dim_country_region` filters `dim_country` only; `dim_source_region` (including Worldwide) filters `mart_source_region` only. `dim_catalog` (the course sources) filters `stg_course`; `dim_source` (job and course sources) filters the job marts and `gate_results`.
 
-**Not related on purpose:** `pipeline_run` is a stand-alone run log with its own `source` column. A slicer on it cannot filter `dim_source` or anything else. Delete any relationship Power BI created that is not in the table above (it auto-detects by column name, and `source`, `region_group` and `role_family` appear in many tables).
+**Not related to a dimension:** `pipeline_run` is a run log with its own `source` column, and its only relationship is the Date table's, so a selected day shows that day's sources. A slicer on it cannot filter `dim_source` or anything else. Delete any relationship Power BI created that is not in the table above (it auto-detects by column name, and `source`, `region_group` and `role_family` appear in many tables).
 
 **Rules for Power Query:** reference columns by name, never by position (columns are added between runs; `level_raw` was added to `stg_course`). Keep `country_iso2` as Text: the code NA is Namibia. Do not add null-replacement steps to key columns.
 

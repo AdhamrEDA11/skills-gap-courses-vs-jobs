@@ -72,7 +72,7 @@ The library reads these tables. Load them first, with the query name in the midd
 
 ### 2.2 Relationships
 
-The model has 33 data tables and 49 relationships, plus the calculated `Date` table and `Measures`, to make 35 tables in all. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
+The model has 33 data tables and 50 relationships, plus the calculated `Date` table and `Measures`, to make 35 tables in all. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
 
 | From (unique key) | To | Cardinality | Cross filter |
 |---|---|---|---|
@@ -105,6 +105,7 @@ The model has 33 data tables and 49 relationships, plus the calculated `Date` ta
 | `dim_source[source]` | `mart_source_country[source]` | One to many | Single |
 | `dim_country[country_iso2]` | `mart_source_country[country_iso2]` | One to many | Single |
 | `Date[Date]` | `skill_daily[run_date]` | One to many | Single |
+| `Date[Date]` | `pipeline_run[run_date]` | One to many | Single |
 | `Date[Date]` | `mart_skill_gap[run_date]` | One to many | Single |
 | `Date[Date]` | `mart_family_summary[run_date]` | One to many | Single |
 | `Date[Date]` | `mart_family_skill_gap[run_date]` | One to many | Single |
@@ -121,7 +122,7 @@ The model has 33 data tables and 49 relationships, plus the calculated `Date` ta
 | `Date[Date]` | `fact_course_skill[run_date]` | One to many | Single |
 | `Date[Date]` | `gate_results[run_date]` | One to many | Single |
 
-`gate_results` and `pipeline_run` both relate to `dim_source`. `pipeline_run[run_date]` is not related to a date table: no other fact has a date, so a date dimension would filter nothing. `mart_job_mix` relates to its two dimensions. `stg_job`, `fact_job_skill` and `job_country` are job level, never published, and not part of this model; the measures that read them are in the folders marked as local-run measures and return blank without them.
+`gate_results` and `pipeline_run` both relate to `dim_source`, and both carry `run_date`, so both relate to the Date table as well: a selected day shows that day's gates and that day's sources. `published_manifest` is the one table with no relationship: it is the publish record, one row per published file with the run date it declares, and the health cards compare it with the stored days. `mart_job_mix` relates to its two dimensions. `stg_job`, `fact_job_skill` and `job_country` are job level, never published, and not part of this model; the measures that read them are in the folders marked as local-run measures and return blank without them.
 
 ### 2.3 The date table
 
@@ -631,25 +632,25 @@ DEFINE
     // 7 Health · Checks recorded in the latest run
     MEASURE 'Measures'[Gates Run] =
         VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(gate_results), 'Date'[Date] = _asof)
-    // 7 Health · Sources that returned rows this run
+    // 7 Health · Sources that returned rows on the day in context
     MEASURE 'Measures'[Sources Reporting] =
-        COUNTROWS(pipeline_run)
-    // 7 Health · Sources whose pull status is error
+        VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(pipeline_run), 'Date'[Date] = _asof)
+    // 7 Health · Sources whose pull status is error on the day in context
     MEASURE 'Measures'[Sources In Error] =
-        COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], "error")))
-    // 7 Health · Sources cut off part way (status partial:NNN); their rows are real but fewer
+        VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], "error"))), 'Date'[Date] = _asof)
+    // 7 Health · Sources cut off part way on the day in context (status partial:NNN); their rows are real but fewer
     MEASURE 'Measures'[Sources Partial] =
-        COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], "partial")))
-    // 7 Health · Rows kept after cleaning
+        VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], "partial"))), 'Date'[Date] = _asof)
+    // 7 Health · Rows kept after cleaning, on the day in context
     MEASURE 'Measures'[Records Clean] =
-        SUM(pipeline_run[records_clean])
-    // 7 Health · Rows returned before cleaning
+        VAR _asof = [Run Date] RETURN CALCULATE(SUM(pipeline_run[records_clean]), 'Date'[Date] = _asof)
+    // 7 Health · Rows returned before cleaning, on the day in context
     MEASURE 'Measures'[Records Raw] =
-        SUM(pipeline_run[records_raw])
+        VAR _asof = [Run Date] RETURN CALCULATE(SUM(pipeline_run[records_raw]), 'Date'[Date] = _asof)
     // 7 Health · How much of what arrived survived cleaning
     MEASURE 'Measures'[Raw to Clean] =
         DIVIDE([Records Clean], [Records Raw])
-    // 7 Health · Age of the newest pull in whole days, as of the last run date. pipeline_run records a run date, not a timestamp, so this is day-resolution by construction: an hours figure would overstate the age by up to a day
+    // 7 Health · Age of the pull for the day in context, in whole days, measured to today. pipeline_run records a run date, not a timestamp, so this is day-resolution by construction: an hours figure would overstate the age by up to a day
     MEASURE 'Measures'[Days Since Last Pull] =
         DATEDIFF(MAX(pipeline_run[run_date]), TODAY(), DAY)
     // 7 Health · One word on whether to trust the numbers
@@ -1032,13 +1033,13 @@ DATATABLE(
             { "Gates Passed", "7 Health", "#,##0", "Checks that ran and passed in the latest run; a gate recorded as not checked or exempt is not a pass" },
             { "Gates Not Checked", "7 Health", "#,##0", "Gates the run recorded as not checked or exempt: they cover nothing in that run" },
             { "Gates Run", "7 Health", "#,##0", "Checks recorded in the latest run" },
-            { "Sources Reporting", "7 Health", "#,##0", "Sources that returned rows this run" },
-            { "Sources In Error", "7 Health", "#,##0", "Sources whose pull status is error" },
-            { "Sources Partial", "7 Health", "#,##0", "Sources cut off part way (status partial:NNN); their rows are real but fewer" },
-            { "Records Clean", "7 Health", "#,##0", "Rows kept after cleaning" },
-            { "Records Raw", "7 Health", "#,##0", "Rows returned before cleaning" },
+            { "Sources Reporting", "7 Health", "#,##0", "Sources that returned rows on the day in context" },
+            { "Sources In Error", "7 Health", "#,##0", "Sources whose pull status is error on the day in context" },
+            { "Sources Partial", "7 Health", "#,##0", "Sources cut off part way on the day in context (status partial:NNN); their rows are real but fewer" },
+            { "Records Clean", "7 Health", "#,##0", "Rows kept after cleaning, on the day in context" },
+            { "Records Raw", "7 Health", "#,##0", "Rows returned before cleaning, on the day in context" },
             { "Raw to Clean", "7 Health", "0.0%", "How much of what arrived survived cleaning" },
-            { "Days Since Last Pull", "7 Health", "#,##0 "d"", "Age of the newest pull in whole days, as of the last run date. pipeline_run records a run date, not a timestamp, so this is day-resolution by construction: an hours figure would overstate the age by up to a day" },
+            { "Days Since Last Pull", "7 Health", "#,##0 "d"", "Age of the pull for the day in context, in whole days, measured to today. pipeline_run records a run date, not a timestamp, so this is day-resolution by construction: an hours figure would overstate the age by up to a day" },
             { "Freshness Flag", "7 Health", "", "One word on whether to trust the numbers" },
             { "Runs Recorded", "7 Health", "#,##0", "Run dates that are comparable: every job source pulled ok (run_quality = "full")" },
             { "Runs Not Comparable", "7 Health", "#,##0", "Run dates left out of the trend: a job source failed (degraded) or the day predates the quality flag (unknown)" },
@@ -1268,13 +1269,13 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Gates Passed` | `#,##0` | Checks that ran and passed in the latest run; a gate recorded as not checked or exempt is not a pass |
 | `Gates Not Checked` | `#,##0` | Gates the run recorded as not checked or exempt: they cover nothing in that run |
 | `Gates Run` | `#,##0` | Checks recorded in the latest run |
-| `Sources Reporting` | `#,##0` | Sources that returned rows this run |
-| `Sources In Error` | `#,##0` | Sources whose pull status is error |
-| `Sources Partial` | `#,##0` | Sources cut off part way (status partial:NNN); their rows are real but fewer |
-| `Records Clean` | `#,##0` | Rows kept after cleaning |
-| `Records Raw` | `#,##0` | Rows returned before cleaning |
+| `Sources Reporting` | `#,##0` | Sources that returned rows on the day in context |
+| `Sources In Error` | `#,##0` | Sources whose pull status is error on the day in context |
+| `Sources Partial` | `#,##0` | Sources cut off part way on the day in context (status partial:NNN); their rows are real but fewer |
+| `Records Clean` | `#,##0` | Rows kept after cleaning, on the day in context |
+| `Records Raw` | `#,##0` | Rows returned before cleaning, on the day in context |
 | `Raw to Clean` | `0.0%` | How much of what arrived survived cleaning |
-| `Days Since Last Pull` | `#,##0 "d"` | Age of the newest pull in whole days, as of the last run date. pipeline_run records a run date, not a timestamp, so this is day-resolution by construction: an hours figure would overstate the age by up to a day |
+| `Days Since Last Pull` | `#,##0 "d"` | Age of the pull for the day in context, in whole days, measured to today. pipeline_run records a run date, not a timestamp, so this is day-resolution by construction: an hours figure would overstate the age by up to a day |
 | `Freshness Flag` | `text` | One word on whether to trust the numbers |
 | `Runs Recorded` | `#,##0` | Run dates that are comparable: every job source pulled ok (run_quality = "full") |
 | `Runs Not Comparable` | `#,##0` | Run dates left out of the trend: a job source failed (degraded) or the day predates the quality flag (unknown) |

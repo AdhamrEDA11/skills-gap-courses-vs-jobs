@@ -159,7 +159,7 @@ def run(root=ROOT, expect_jobs=None):
     pend_files = [t for t in {r[2] for r in PENDING} if (root / 'data' / 'exports' / f'{t}.csv').exists()]
     chk(G, 'pending relationships stay pending only while their tables are unpublished', not pend_files,
         f'{len(PENDING)} pending relationships on {sorted({r[2] for r in PENDING})}' + (f'; EXPORTED NOW, add to RELS and the contract: {pend_files}' if pend_files else '; their tables are not exported yet'))
-    chk(G, 'pipeline_run is related to nothing', not any('pipeline_run' in (r[0], r[2]) for r in RELS), f'unrelated: {UNRELATED}')
+    chk(G, 'pipeline_run has no dimension relationship: its only one is the Date table, so a day filter reaches it', not any('pipeline_run' in (r[0], r[2]) for r in RELS) and any(r[2] == 'pipeline_run' for r in model_rels.CALC_RELS), f'related to Date only: {[r for r in model_rels.CALC_RELS if r[2] == "pipeline_run"]}')
 
     G = 'Model files'
     chk(G, 'every model table is a file in the exports or the history store, or a dimension that can be derived', not missing,

@@ -4,8 +4,9 @@ One list, read by the diagram and by the measure document, so they cannot differ
 # can drop a course an earlier block still names, so a snapshot as the one side orphans that history.
 # Every relationship is declared one-to-many, single direction (one side filters the many side), even where the many side happens
 # to be unique (mart_skill_gap, mart_family_summary, mart_country_summary, mart_country_reach). Power BI forces one-to-one
-# relationships to filter both ways, which lets a filter on a mart climb into the dimension. pipeline_run is deliberately not
-# related to anything: it is a stand-alone run log with its own source column.
+# relationships to filter both ways, which lets a filter on a mart climb into the dimension. pipeline_run has no dimension
+# relationship: it is a run log with its own source column, and its only relationship is the Date one below, so a selected
+# day shows that day's sources and records instead of the newest run's.
 UNRELATED = ['pipeline_run']
 RELS = [('dim_skill','skill_id','mart_skill_gap','skill_id','*'),('dim_skill','skill_id','fact_course_skill','skill_id','*'),
 ('dim_course','course_key','fact_course_skill','course_key','*'),('dim_skill','skill_id','mart_family_skill_gap','skill_id','*'),
@@ -46,14 +47,14 @@ HISTORY_TABLES = ['mart_skill_gap', 'mart_family_summary', 'mart_family_skill_ga
 # relationships are listed here so the diagram and the documents read them from one place; the guard checks them separately
 # (every run_date is a real date, the Date table covers them, and every history table is related).
 CALC_TABLES = ['Date']
-CALC_RELS = [('Date','Date','skill_daily','run_date','*')] + [('Date','Date',t,'run_date','*') for t in HISTORY_TABLES]
+CALC_RELS = [('Date','Date','skill_daily','run_date','*'), ('Date','Date','pipeline_run','run_date','*')] + [('Date','Date',t,'run_date','*') for t in HISTORY_TABLES]
 
 # The local model: the two edges that only exist when the posting-level tables are loaded from a local run. They are declared
 # here so the diagram, the documents and the guard read them from one place instead of the diagram alone. stg_job[posted_at]
 # is already typed as a date (pipeline/export_types.py DATE_COLS), so it can be the many side of a date relationship.
 LOCAL_RELS = [('Date','Date','stg_job','posted_at','*'), ('stg_job','job_key','fact_job_skill','job_key','*')]
 
-# pipeline_run stays out of the Date relationships: it is a run log read from the latest export, and its own run_date column is
-# what [Days Since Last Pull] and the header chips read. Nothing is pending: every published mart is exported, so its
-# relationships are in RELS.
+# pipeline_run's one relationship is the Date one above. published_manifest is the only model table with no relationship:
+# it is the publish record (one row per published file, with the run date it declares), not a snapshot to slice. Nothing is
+# pending: every published mart is exported, so its relationships are in RELS.
 PENDING_RELS = []

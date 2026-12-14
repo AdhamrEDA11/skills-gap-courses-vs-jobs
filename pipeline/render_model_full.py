@@ -35,7 +35,7 @@ card('dim_employment_type', 'c', 'dim', 'N rows · dimension', [('employment_typ
 card('dim_work_mode', 'c', 'dim', 'N rows · dimension', [('work_mode', PK), ('label', ''), ('sort_order', '')])
 card('Date', 'c', 'dim', 'calculated table · marked as the date table', [('Date', PK), ('Year', ''), ('Month', ''), ('Week', ''), ('Week Start', ''), ('+ 6 more columns', '')])
 # left
-card('pipeline_run', 'l', 'log', 'N rows · stand-alone run log, no relationship', [('run_date', ''), ('source', FK), ('status', ''), ('+ 3 more columns', '')])
+card('pipeline_run', 'l', 'log', 'N rows · run log, one row per source per run date', [('run_date', FK), ('source', FK), ('status', ''), ('+ 3 more columns', '')])
 card('gate_results', 'l', 'log', 'quality gates, every stored day', [('run_date', FK), ('source', FK), ('gate', ''), ('scope', ''), ('passed', ''), ('detail', '')])
 card('mart_country_coverage', 'l', 'mart', 'N rows · mart', [('run_date', FK), ('source', FK), ('country_method', ''), ('unresolved_reason', ''), ('jobs', '')])
 card('mart_source_region', 'l', 'mart', 'N rows · mart', [('run_date', FK), ('source', FK), ('region_group', FK), ('source_kind', ''), ('jobs', '')])
@@ -57,8 +57,8 @@ from model_rels import RELS, CALC_RELS, AGG_RELS, HISTORY_TABLES
 import csv as _csv, datetime as _dt
 _d = max(r['run_date'] for r in _csv.DictReader(open(Path(__file__).resolve().parents[1] / 'data' / 'history' / 'skill_daily.csv', encoding='utf-8')))
 RUN_LABEL = (lambda x: f'{x.day} {x:%b %Y}')(_dt.date.fromisoformat(_d))   # the latest day in the history, never typed
-assert len(RELS) == N_RELS and {r[2] for r in CALC_RELS} == set(HISTORY_TABLES) | {'skill_daily'}, \
-    (len(RELS), sorted({r[2] for r in CALC_RELS} ^ (set(HISTORY_TABLES) | {'skill_daily'})))   # one Date edge per history table, never a typed count
+assert len(RELS) == N_RELS and {r[2] for r in CALC_RELS} == set(HISTORY_TABLES) | {'skill_daily', 'pipeline_run'}, \
+    (len(RELS), sorted({r[2] for r in CALC_RELS} ^ (set(HISTORY_TABLES) | {'skill_daily', 'pipeline_run'})))   # one Date edge per history table, never a typed count
 # Every table the contract declares gets a card, drawn from the contract. A table added to the model used to break this
 # drawing, and the documents step is continue-on-error, so the break was easy to miss and the diagram silently kept an
 # older shape. A card is now built for any table the hand-written list above does not name.
@@ -144,7 +144,7 @@ body{{background-color:#EFF4FB;background-image:linear-gradient(rgba(11,87,208,.
 {''.join(html_card(n) for n in cards)}
 <div class="foot">{leg}<br><b>Line labels:</b> 1 = the unique key on the dimension side, * = many rows on the mart side (mart_skill_gap, mart_family_summary, mart_country_summary and mart_country_reach hold one row per key but are still declared one-to-many, so Power BI never filters both ways). All filters run from the dimension to the mart, single direction. Region is two dimensions: dim_country_region (3 values) filters countries, dim_source_region (5 values) filters mart_source_region.<br>
 <b>Course to skill:</b> fact_course_skill is the bridge, so a skill filters the courses that teach it through stg_course. <b>Role family to skill</b> runs through mart_family_skill_gap (role_family and skill_id). dim_skill[family] is a skill family (database, cloud, soft), a different list from role families, so there is no line between them.<br>
-<b>Logs:</b> gate_results joins dim_source on source; pipeline_run is a stand-alone run log with its own source column and no relationship, so a slicer on it cannot filter dim_source. Gate rows that cover everything ("all") have a blank source, so no source filters them. pipeline_run[run_date] and gate_results[run_date] are not linked (pipeline_run is read from the latest export; gate_results keeps every stored day). <b>Stored days:</b> the calculated Date table is built from skill_daily[run_date] and relates to the run_date of every history table (skill_daily and the marts and facts the pages plot), so a date filter returns that day's rows. Every table but skill_daily also keeps its dimension keys, so a skill or family slicer still applies on any stored day.</div>
+<b>Logs:</b> gate_results joins dim_source on source; pipeline_run is a run log with its own source column and no dimension relationship, so a slicer on it cannot filter dim_source. Gate rows that cover everything ("all") have a blank source, so no source filters them. Both pipeline_run and gate_results relate to the Date table on run_date, so a date filter returns that day's sources and that day's gates. <b>Stored days:</b> the calculated Date table is built from skill_daily[run_date] and relates to the run_date of every history table (skill_daily and the marts and facts the pages plot), so a date filter returns that day's rows. Every table but skill_daily also keeps its dimension keys, so a skill or family slicer still applies on any stored day.</div>
 </body></html>'''
 (OUT / 'model-full.html').write_text(html)
 subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', f'--window-size=1920,{H}',

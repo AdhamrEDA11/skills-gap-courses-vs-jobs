@@ -1301,7 +1301,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"pipeline_run.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"pipeline_run.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
                 "in",
                 "    Promoted"
@@ -2364,23 +2364,23 @@
           },
           {
             "name": "Sources Reporting",
-            "expression": "COUNTROWS(pipeline_run)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(pipeline_run), 'Date'[Date] = _asof)"
           },
           {
             "name": "Sources In Error",
-            "expression": "COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], \"error\")))"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], \"error\"))), 'Date'[Date] = _asof)"
           },
           {
             "name": "Sources Partial",
-            "expression": "COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], \"partial\")))"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], \"partial\"))), 'Date'[Date] = _asof)"
           },
           {
             "name": "Records Clean",
-            "expression": "SUM(pipeline_run[records_clean])"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(pipeline_run[records_clean]), 'Date'[Date] = _asof)"
           },
           {
             "name": "Records Raw",
-            "expression": "SUM(pipeline_run[records_raw])"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(pipeline_run[records_raw]), 'Date'[Date] = _asof)"
           },
           {
             "name": "Raw to Clean",
@@ -2978,6 +2978,16 @@
       {
         "name": "Date_skill_daily_run_date",
         "fromTable": "skill_daily",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_pipeline_run_run_date",
+        "fromTable": "pipeline_run",
         "fromColumn": "run_date",
         "toTable": "Date",
         "toColumn": "Date",

@@ -305,7 +305,7 @@
     "records_clean": "int",
     "status": "text"
    },
-   "folder": "published"
+   "folder": "history"
   },
   "skill_daily": {
    "file": "data/history/skill_daily.csv",

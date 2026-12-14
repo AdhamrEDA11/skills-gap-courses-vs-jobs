@@ -17,7 +17,7 @@ ORDER = ['dim_source', 'dim_catalog', 'dim_skill', 'dim_role_family', 'dim_count
 def FOLDER(t): return 'history' if t in HIST else 'exports'
 from model_rels import HISTORY_TABLES
 HIST = set(HISTORY_TABLES) | {'skill_daily', 'pipeline_run'}   # the tables the model reads from data/history: one block of
-# rows per run date. pipeline_run has no Date relationship (it is the stand-alone run log) but its file is a history file,
+# rows per run date. pipeline_run has no dimension relationship (it is the run log) and only the Date one, and its file is a history file,
 # which is where the model reads it: the checklist below must count that file, not this run's 12-row export.
 # Files that sit in data/exports and are not tables the model loads: the outputs of the checks that run before the guides,
 # and the posting-level files the job API terms keep out of the model. A file in neither list is not silently skipped: it is
@@ -88,7 +88,7 @@ That is {len(RELS) + len(AGG_RELS)} relationships between the {N} data tables, p
 
 **Related on purpose:** region is two dimensions. `dim_country_region` filters `dim_country` only; `dim_source_region` (including Worldwide) filters `mart_source_region` only. `dim_catalog` (the course sources) filters `stg_course`; `dim_source` (job and course sources) filters the job marts and `gate_results`.
 
-**Not related on purpose:** `pipeline_run` is a stand-alone run log with its own `source` column. A slicer on it cannot filter `dim_source` or anything else. Delete any relationship Power BI created that is not in the table above (it auto-detects by column name, and `source`, `region_group` and `role_family` appear in many tables).
+**Not related to a dimension:** `pipeline_run` is a run log with its own `source` column, and its only relationship is the Date table's, so a selected day shows that day's sources. A slicer on it cannot filter `dim_source` or anything else. Delete any relationship Power BI created that is not in the table above (it auto-detects by column name, and `source`, `region_group` and `role_family` appear in many tables).
 
 **Rules for Power Query:** reference columns by name, never by position (columns are added between runs; `level_raw` was added to `stg_course`). Keep `country_iso2` as Text: the code NA is Namibia. Do not add null-replacement steps to key columns."""
 REPO_RAW = 'https://raw.githubusercontent.com/AdhamrEDA11/skills-gap-courses-vs-jobs/main/'

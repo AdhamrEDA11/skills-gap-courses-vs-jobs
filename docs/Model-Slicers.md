@@ -1,6 +1,6 @@
 # Slicer map: which slicer reaches which numbers
 
-Checked against the 49 relationships (and the Date table's sixteen) in `pipeline/model_rels.py` and the 14 Dec 2026 exports. The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
+Checked against the 50 relationships (and the Date table's seventeen) in `pipeline/model_rels.py` and the 14 Dec 2026 exports. The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
 
 ## Fixed
 

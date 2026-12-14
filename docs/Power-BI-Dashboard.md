@@ -143,7 +143,7 @@ Table sizes move with every daily refresh, so this guide gives the grain of each
 
 ### 3.3 Relationships
 
-The model has 32 data tables and 33 relationships, plus the calculated `Date` table and its 16: 35 tables and 49 relationships in all. Every one is one to many, single direction, from the dimension to the mart, bridge or table that repeats its key.
+The model has 32 data tables and 33 relationships, plus the calculated `Date` table and its 17: 35 tables and 50 relationships in all. Every one is one to many, single direction, from the dimension to the mart, bridge or table that repeats its key.
 
 | From (one side) | To (many side) | Cardinality | Cross filter | State |
 |---|---|---|---|---|
@@ -185,7 +185,7 @@ That is 33 relationships between the 32 data tables, plus the 16 the Date table 
 
 **Related on purpose:** region is two dimensions. `dim_country_region` filters `dim_country` only; `dim_source_region` (including Worldwide) filters `mart_source_region` only. `dim_catalog` (the course sources) filters `stg_course`; `dim_source` (job and course sources) filters the job marts and `gate_results`.
 
-**Not related on purpose:** `pipeline_run` is a stand-alone run log with its own `source` column. A slicer on it cannot filter `dim_source` or anything else. Delete any relationship Power BI created that is not in the table above (it auto-detects by column name, and `source`, `region_group` and `role_family` appear in many tables).
+**Not related to a dimension:** `pipeline_run` is a run log with its own `source` column, and its only relationship is the Date table's, so a selected day shows that day's sources. A slicer on it cannot filter `dim_source` or anything else. Delete any relationship Power BI created that is not in the table above (it auto-detects by column name, and `source`, `region_group` and `role_family` appear in many tables).
 
 **Rules for Power Query:** reference columns by name, never by position (columns are added between runs; `level_raw` was added to `stg_course`). Keep `country_iso2` as Text: the code NA is Namibia. Do not add null-replacement steps to key columns.
 
@@ -646,7 +646,7 @@ The donut's two counts are in the legend rather than on the ring, so the card ab
 
 ## 12. Build order
 
-1. Load the 32 tables, set the types, and add the 33 relationships (plus the Date table and its 16). Nothing else until a `COUNTROWS` on each table returns what the file holds.
+1. Load the 32 tables, set the types, and add the 33 relationships (plus the Date table and its 17). Nothing else until a `COUNTROWS` on each table returns what the file holds.
 2. Build the date table and mark it. A wrong date table breaks page 7 quietly.
 3. Run the query in [DAX-Measures.md](DAX-Measures.md) once. If `[Total Jobs]` and `[Courses]` return numbers, the model is sound; if not, fix the model before touching a visual.
 4. Build page 1 and stop. Six cards and six panels that agree with the file mean the model is right, and every later page is repetition.

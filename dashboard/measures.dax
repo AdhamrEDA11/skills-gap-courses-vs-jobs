@@ -1,5 +1,5 @@
 // Model: import the 33 tables. 16 come from data/published/ (the dimensions, the course aggregates, stg_course and manifest.json as published_manifest); 17 come from data/history/ (skill_daily, pipeline_run and 15 marts and facts), one block of rows per run date. stg_job, fact_job_skill, fact_daily_snapshot and job_country are posting-level, never published, and not in this model.
-// Relationships (49, one side first; every one-side key is unique, checked by verify_model.py):
+// Relationships (50, one side first; every one-side key is unique, checked by verify_model.py):
 //   dim_skill[skill_id] 1-* mart_skill_gap[skill_id]
 //   dim_skill[skill_id] 1-* fact_course_skill[skill_id]
 //   dim_course[course_key] 1-* fact_course_skill[course_key]
@@ -34,6 +34,7 @@
 //   dim_source[source] 1-* mart_course_provider_skill[source]
 //   dim_skill[skill_id] 1-* mart_course_provider_skill[skill_id]
 //   Date[Date] 1-* skill_daily[run_date]
+//   Date[Date] 1-* pipeline_run[run_date]
 //   Date[Date] 1-* mart_skill_gap[run_date]
 //   Date[Date] 1-* mart_family_summary[run_date]
 //   Date[Date] 1-* mart_family_skill_gap[run_date]
@@ -50,7 +51,7 @@
 //   Date[Date] 1-* fact_course_skill[run_date]
 //   Date[Date] 1-* gate_results[run_date]
 // The Date table is a calculated table: dashboard/date-table.dax. Mark it as the date table, then relate Date[Date] to the run_date column of every history table (skill_daily and the ones listed above).
-// pipeline_run[run_date] is not related to the date table: one run date, nothing to slice.
+// pipeline_run[run_date] is related to the date table like every other history table: one block of rows per run date.
 // NEVER SUM: mart_skill_gap[jobs, courses], mart_family_skill_gap[jobs, courses], mart_country_skill_gap[jobs, courses],
 //   denominator_jobs, denominator_courses, family_jobs, country_jobs, any *_share or gap_index. Use [Total Jobs] and [Courses].
 // This file holds the measures that need only the 16 published tables. The job-level ones are in measures-local.dax.
@@ -291,19 +292,19 @@ Gates Passed = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(gate_res
 Gates Not Checked = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(gate_results, CONTAINSSTRING(gate_results[detail], "NOT CHECKED") || CONTAINSSTRING(gate_results[detail], "EXEMPT"))), 'Date'[Date] = _asof)
 // Checks recorded in the latest run
 Gates Run = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(gate_results), 'Date'[Date] = _asof)
-// Sources that returned rows this run
-Sources Reporting = COUNTROWS(pipeline_run)
-// Sources whose pull status is error
-Sources In Error = COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], "error")))
-// Sources cut off part way (status partial:NNN); their rows are real but fewer
-Sources Partial = COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], "partial")))
-// Rows kept after cleaning
-Records Clean = SUM(pipeline_run[records_clean])
-// Rows returned before cleaning
-Records Raw = SUM(pipeline_run[records_raw])
+// Sources that returned rows on the day in context
+Sources Reporting = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(pipeline_run), 'Date'[Date] = _asof)
+// Sources whose pull status is error on the day in context
+Sources In Error = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], "error"))), 'Date'[Date] = _asof)
+// Sources cut off part way on the day in context (status partial:NNN); their rows are real but fewer
+Sources Partial = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], "partial"))), 'Date'[Date] = _asof)
+// Rows kept after cleaning, on the day in context
+Records Clean = VAR _asof = [Run Date] RETURN CALCULATE(SUM(pipeline_run[records_clean]), 'Date'[Date] = _asof)
+// Rows returned before cleaning, on the day in context
+Records Raw = VAR _asof = [Run Date] RETURN CALCULATE(SUM(pipeline_run[records_raw]), 'Date'[Date] = _asof)
 // How much of what arrived survived cleaning
 Raw to Clean = DIVIDE([Records Clean], [Records Raw])
-// Age of the newest pull in whole days, as of the last run date. pipeline_run records a run date, not a timestamp, so this is day-resolution by construction: an hours figure would overstate the age by up to a day
+// Age of the pull for the day in context, in whole days, measured to today. pipeline_run records a run date, not a timestamp, so this is day-resolution by construction: an hours figure would overstate the age by up to a day
 Days Since Last Pull = DATEDIFF(MAX(pipeline_run[run_date]), TODAY(), DAY)
 // One word on whether to trust the numbers
 Freshness Flag = SWITCH(TRUE(), [Days Since Last Pull] > 3, "Stale", [Days Since Last Pull] > 1, "Check", "Fresh")
