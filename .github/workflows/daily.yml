@@ -640,6 +640,8 @@ jobs:
     # a failed refresh deploys nothing: the site keeps the last run that passed every gate
     if: needs.refresh.result == 'success' && needs.refresh.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/pages.yml
+    with:
+      artifact_suffix: deploy
     permissions:
       pages: write
       id-token: write
@@ -723,8 +725,9 @@ jobs:
     # A token-authored commit does not trigger the separate push workflow.
     if: always() && github.ref == 'refs/heads/main' && needs.notify.outputs.attempt_pushed == 'true'
     uses: ./.github/workflows/pages.yml
+    with:
+      artifact_suffix: deploy-attempt
     permissions:
       contents: read
       pages: write
       id-token: write
-
