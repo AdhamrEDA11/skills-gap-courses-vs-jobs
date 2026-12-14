@@ -10,10 +10,20 @@ import pandas as pd
 import gate_tally as GT
 
 EX = Path(__file__).resolve().parents[1] / 'data' / 'exports'
+HIST = Path(__file__).resolve().parents[1] / 'data' / 'history'
 _t = {n: pd.read_csv(EX / f'{n}.csv') for n in ['mart_family_summary', 'mart_skill_gap', 'mart_family_skill_gap', 'stg_course',
       'fact_course_skill', 'mart_source_region', 'mart_country_coverage', 'mart_country_summary', 'mart_country_skill_gap',
       'dim_skill', 'dim_source', 'pipeline_run', 'gate_results']}
 fs, sg, sc, fcs = _t['mart_family_summary'], _t['mart_skill_gap'], _t['stg_course'], _t['fact_course_skill']
+
+# The course-skill fact is read twice, and the two are not the same set. `data/exports` carries only the pairs the publish
+# switch allows a provider's rows into (Microsoft Learn's per-course rows are withheld by its terms); `data/history` keeps
+# every pair, which is what the marts count and what the model's fact_course_skill reads. A check that compared the export
+# with a mart total compared a published-row count with a market-wide one and reported a one-row fault that was not there:
+# on 14 December 2026, course ms_learn:learn-bizapps.dragon-nurse-leaders-welcome for skill 167 Clinical / Patient Care,
+# 7,523 export rows against 7,524 stored and 7,524 in mart_skill_gap. Market-wide figures come from the stored set.
+_fcs_hist = pd.read_csv(HIST / 'fact_course_skill.csv')
+_fcs_hist = _fcs_hist[_fcs_hist.run_date == _fcs_hist.run_date.max()]
 sreg, cov, csum, pr, gr = _t['mart_source_region'], _t['mart_country_coverage'], _t['mart_country_summary'], _t['pipeline_run'], _t['gate_results']
 def _table(name):
     """A table loaded on first use. Page 8's figures read two tables page 1 does not, and a missing export should name
@@ -44,7 +54,7 @@ def salary_coverage(): return salary_stated_jobs() / total_jobs()               
 # ---- skills (one skill in context)
 def skill_job_count(skill): return int(sg.loc[sg.skill == skill, 'jobs'].iloc[0])        # IF(HASONEVALUE(skill_id), SUM(jobs))
 def skill_course_count(skill_id):                                               # DISTINCTCOUNT(fact_course_skill[course_key])
-    return int(fcs.loc[fcs.skill_id == skill_id, 'course_key'].nunique())
+    return int(_fcs_hist.loc[_fcs_hist.skill_id == skill_id, 'course_key'].nunique())   # the stored set, market-wide
 def _skill_rows():
     d = sg[['skill_id', 'skill', 'is_soft_skill']].copy()
     d['jobs'] = d.skill.map(lambda s: skill_job_count(s)); d['courses'] = d.skill_id.map(skill_course_count)
@@ -98,6 +108,15 @@ def checks():
     ok('Courses = stg_course rows', courses(), len(sc))
     ok('skill job counts equal mart_skill_gap[jobs] (measure mirror vs column)', int(SK.jobs.sum()), int(sg.jobs.sum()))
     ok('skill course counts equal mart_skill_gap[courses]', int(SK.courses.sum()), int(sg.courses.sum()))
+    # The published set is a subset of the stored one, and the only pairs it drops are courses whose metadata the provider
+    # terms keep out. Checked as a pair, so the withheld row stays visible instead of being read as a fault in the model.
+    _pub = set(map(tuple, fcs[['skill_id', 'course_key']].values))
+    _sto = set(map(tuple, _fcs_hist[['skill_id', 'course_key']].values))
+    ok('every published course-skill pair is in the stored set', True, _pub <= _sto)
+    _dc = pd.read_csv(Path(__file__).resolve().parents[1] / 'data' / 'published' / 'dim_course.csv')
+    _unpub = set(_dc.loc[_dc.metadata_published == 0, 'course_key'])
+    ok('the pairs the export withholds are courses whose metadata is not published',
+       True, all(c in _unpub for _, c in (_sto - _pub)))
     ok('Gap Index equals mart_skill_gap[gap_index] to 2 decimals on every skill', int(((SK.gap_index.round(2) - sg.gap_index).abs() < 0.011).sum()), len(sg))
     mfs = _t['mart_family_skill_gap']; fsx = mfs.merge(fs[['role_family', 'jobs_all_sources']], on='role_family')
     ok('family_jobs = jobs_all_sources for every family row', int((fsx.family_jobs == fsx.jobs_all_sources).sum()), len(fsx))
