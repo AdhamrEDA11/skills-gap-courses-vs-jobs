@@ -1,0 +1,188 @@
+"""Reads a dashboard page's figures for one selection, so a page can be checked on a stored day or a range.
+
+Every figure below names where it comes from: a measure in `pipeline/measure_values.py` (the same definition the page is
+drawn from), or a column of a stored table. Nothing here computes a figure the model does not have a definition for.
+
+    python pipeline/page_reads.py                  pages 2, 5, 6, 7 and 8 at the earliest selectable day, the latest
+                                                   stored day, and the range between them
+    python pipeline/page_reads.py --page 6 --day 2026-12-05
+    python pipeline/page_reads.py --page 6 --range 2026-12-05:2026-12-15
+
+The earliest selectable day is the Date table's own first day: the newest first day among the history tables the model
+relates to Date (dashboard/date-table.dax is generated the same way), so a day before the marts start is never offered.
+"""
+import argparse
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import measure_values as MV
+import model_rels
+
+
+def _first_selectable_day(root=None):
+    """The Date table's FirstDate: the newest first day among the history tables the model reads."""
+    root = Path(root) if root is not None else MV.ROOT
+    hist = root / 'data' / 'history'
+    firsts = []
+    for t in list(model_rels.HISTORY_TABLES) + ['skill_daily']:
+        p = hist / f'{t}.csv'
+        if p.exists():
+            days = MV.pd.read_csv(p, usecols=['run_date']).run_date
+            if len(days):
+                firsts.append(min(days))
+    return max(firsts) if firsts else None
+
+
+def _last_stored_day(root=None):
+    root = Path(root) if root is not None else MV.ROOT
+    days = MV.pd.read_csv(root / 'data' / 'history' / 'pipeline_run.csv', usecols=['run_date']).run_date
+    return max(days)
+
+
+def _v(fn):
+    """A figure, or the reason there is none. A page read never invents a number for a selection that cannot answer."""
+    try:
+        return fn()
+    except (MV.NotStored, MV.NotMeaningful) as e:
+        return f'not defined ({e})'
+
+
+def _rows(table, by, col):
+    return table.groupby(by, as_index=False)[col].sum()
+
+
+def page2(sel):
+    """Page 2, Roles: which role families hold the postings, and does one board see the same market as the whole feed."""
+    fs = sel.fs.groupby('role_family', as_index=False)[['jobs_all_sources', 'jobs_himalayas_feed']].sum()
+    total = sel.total_jobs()
+    named = fs[fs.role_family != 'Other / unclassified'].sort_values('jobs_all_sources', ascending=False)
+    top, second = named.iloc[0], named.iloc[1]
+    named = named.assign(gap=named.jobs_all_sources / total - named.jobs_himalayas_feed / max(int(named.jobs_himalayas_feed.sum()), 1))
+    widest = named.sort_values('gap', ascending=False).iloc[0]
+    mfs = sel.table('mart_family_skill_gap')
+    top_skill = mfs[mfs.role_family == top.role_family].groupby(['skill_id', 'skill'], as_index=False).jobs.sum()
+    top_skill = top_skill.sort_values('jobs', ascending=False).iloc[0]
+    return [
+        ('postings per family: largest family', top.role_family, 'mart_family_summary[role_family]'),
+        ('largest family postings', int(top.jobs_all_sources), '[Family Jobs]'),
+        ('largest family share of the feed', round(int(top.jobs_all_sources) / total, 4), '[Family Share of Feed]'),
+        ('second family postings', int(second.jobs_all_sources), '[Family Jobs]'),
+        ('second family share of the feed', round(int(second.jobs_all_sources) / total, 4), '[Family Share of Feed]'),
+        ('families with postings', sel.role_families(), '[Role Families]'),
+        ('unclassified share of the feed', round(sel.unassigned_share(), 4), '[Unassigned Share]'),
+        ('family whose Himalayas share falls furthest below its feed share', widest.role_family,
+         '[Family Share of Feed] against [Family Share of Himalayas Feed]'),
+        ('that gap, feed share minus Himalayas share', round(float(widest.gap), 4), 'both shares, from mart_family_summary'),
+        ('top skill of the largest family', f'{top_skill.skill}: {int(top_skill.jobs)} postings',
+         'mart_family_skill_gap[jobs]'),
+    ]
+
+
+def page5(sel):
+    """Page 5, Gap: where demand outruns supply."""
+    sk = sel.SK.copy()
+    unc = sel.uncovered()
+    biggest = unc.sort_values('jobs', ascending=False).iloc[0] if len(unc) else None
+    # [Supply Share] divides by [Courses], and a catalogue size has no value across several days, so the gap index is
+    # empty on a range. Reporting 0 there would be a number the model never produces.
+    defined = bool(len(sk)) and not sk.gap_index.isna().all()
+    top_gap = sk.sort_values('gap_index', ascending=False).iloc[0] if defined else None
+    mfs = sel.table('mart_family_skill_gap')
+    thin = int(mfs.groupby(['role_family', 'skill_id'], as_index=False).thin_coverage.max().thin_coverage.sum())
+    return [
+        ('skills with no course (30 or more postings)', len(unc), '[Uncovered Skills]'),
+        ('largest uncovered skill', f'{biggest.skill}: {int(biggest.jobs)} postings' if biggest is not None else 'none',
+         'mart_skill_gap[jobs] where courses = 0'),
+        ('skills ranked (30 or more postings)', sel.skills_ranked(), '[Skills Ranked]'),
+        ('highest gap index', f'{top_gap.skill}: {round(float(top_gap.gap_index), 2)}' if defined
+         else 'not defined: [Supply Share] divides by [Courses], which a range cannot give', '[Gap Index]'),
+        ('skills with a gap index above 15 (the High signal)', int((sk.gap_index > 15).sum()) if defined
+         else 'not defined: see the gap index', '[Gap Signal]'),
+        ('skills supplied above demand', len(sel.over_represented()) if defined else 'not defined: see the gap index',
+         'supply share against demand share'),
+        ('thin coverage rows, by family and skill', thin, 'mart_family_skill_gap[thin_coverage]'),
+    ]
+
+
+def page6(sel):
+    """Page 6, Coverage paths per role family: what a learner can actually take, family by family."""
+    p = sel.table('fact_family_path')
+    steps = p.groupby(['role_family', 'step'], as_index=False).agg(covered=('covered_after', 'max'), required=('required', 'max'))
+    last = steps.sort_values('step').groupby('role_family', as_index=False).last()
+    reached = last[last.covered >= last.required]
+    longest = last.assign(n=last.groupby('role_family').size()).sort_values('step', ascending=False).iloc[0] if len(last) else None
+    return [
+        ('families with a coverage path', int(p.role_family.nunique()), 'fact_family_path[role_family]'),
+        ('courses across the paths', int(p.course_key.nunique()), 'fact_family_path[course_key]'),
+        ('path steps stored', len(p), 'fact_family_path'),
+        ('families that reach their required skills', f'{len(reached)} of {len(last)}', 'covered_after against required'),
+        ('family with the longest path', f'{longest.role_family}: {int(longest.step)} steps' if longest is not None else 'none',
+         'fact_family_path[step]'),
+    ]
+
+
+def page7(sel):
+    """Page 7, Trends and pipeline health: can the numbers be believed, and how do they move."""
+    rd = sel.table('run_daily')
+    status = rd.status.value_counts()
+    passed, run = sel.gates()
+    below = int(rd.below_floor.sum()) if 'below_floor' in rd else 0
+    return [
+        ('sources collected', int(rd.source.nunique()), 'run_daily[source]'),
+        ('sources by status', ', '.join(f'{k} {v}' for k, v in status.items()), 'run_daily[status]'),
+        ('postings collected (clean records)', int(rd.records_clean.sum()), 'run_daily[records_clean]'),
+        ('sources below the row floor', below, 'run_daily[below_floor]'),
+        ('quality gates passed', f'{passed}/{run}', '[Gates Passed] / [Gates Run]'),
+        ('stored days in this selection', len(sel.days), 'run_daily[run_date]'),
+    ]
+
+
+def page8(sel):
+    """Page 8, Countries: where the postings are, and what cannot be placed."""
+    return [
+        ('countries placed', sel.countries_placed(), '[Countries Placed]'),
+        ('postings placeable', sel.placed_jobs(), '[Placed Jobs]'),
+        ('postings naming several countries', sel.several_countries_jobs(), '[Several Countries Jobs]'),
+        ('postings not placeable', sel.not_placeable_jobs(), '[Not Placeable Jobs]'),
+        ('top five countries share of placed postings', round(sel.top5_share(), 4), 'top five [Country Jobs] / [Placed Jobs]'),
+        ('United States postings', sel.country_jobs('US'), '[Country Jobs] for US'),
+        ('Germany postings', sel.country_jobs('DE'), '[Country Jobs] for DE'),
+        ('United Kingdom postings', sel.country_jobs('GB'), '[Country Jobs] for GB'),
+    ]
+
+
+PAGES = {2: page2, 5: page5, 6: page6, 7: page7, 8: page8}
+
+
+def read(page, sel):
+    return PAGES[page](sel)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='Read a dashboard page for a stored day or a range.')
+    ap.add_argument('--page', type=int, action='append', choices=sorted(PAGES))
+    ap.add_argument('--day')
+    ap.add_argument('--range', dest='range_')
+    a = ap.parse_args(argv)
+    pages = a.page or sorted(PAGES)
+    if a.day:
+        sels = [('day ' + a.day, MV.select(a.day))]
+    elif a.range_:
+        s, e = a.range_.split(':')
+        sels = [(f'range {s}..{e}', MV.select(s, e))]
+    else:
+        first, last = _first_selectable_day(), _last_stored_day()
+        sels = [(f'earliest {first}', MV.select(first)), (f'latest {last}', MV.select(last)),
+                (f'range {first}..{last}', MV.select(first, last))]
+    for page in pages:
+        print(f'\n=== Page {page} ===')
+        cols = [read(page, sel) for _, sel in sels]
+        print(f'{"figure":62s} | ' + ' | '.join(f'{name:26s}' for name, _ in sels) + ' | source')
+        for i, (figure, _, source) in enumerate(cols[0]):
+            vals = [f'{str(c[i][1]):26s}' for c in cols]
+            print(f'{figure:62s} | ' + ' | '.join(vals) + f' | {source}')
+
+
+if __name__ == '__main__':
+    main()
