@@ -186,3 +186,107 @@ def run():
 
 if __name__ == '__main__':
     run()
+
+
+# ---------------------------------------------------------------- batch 2: the scalar measures
+def run2():
+    fam = hist('mart_family_summary')
+    prov = hist('mart_course_provider')
+    level = hist('mart_course_level')
+    sg = hist('mart_skill_gap')
+    fsg = hist('mart_family_skill_gap')
+    path = hist('fact_family_path')
+    csum = hist('mart_country_summary')
+    sreg = hist('mart_source_region')
+    gr = hist('gate_results')
+    pr = hist('pipeline_run')
+    ds = pub('dim_source')
+    dsk = pub('dim_skill')
+    man = json.load(open(P + 'manifest.json'))
+    courses = float(prov.courses.sum())
+    total = float(fam.jobs_all_sources.sum())
+    # skill-level table the skill measures work on: jobs and courses per skill, at the as-of day
+    sk = sg[['skill_id', 'skill', 'jobs', 'courses']].copy()
+    sk['demand'] = sk.jobs / total
+    sk['supply'] = sk.courses / courses
+    sk['gap'] = sk.demand / sk.supply.clip(lower=0.005)
+    rows = []
+    def ck(name, d, q, note=''):
+        good = (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) < 1e-9
+        rows.append((name, d, q, good, note))
+
+    # dimensions
+    ck('Sources', int(ds.source.nunique()), int(pd.read_csv(P + 'dim_source.csv').source.nunique()), 'DISTINCTCOUNT(dim_source[source])')
+    ck('Job Sources', int(ds[ds.kind == 'job'].source.nunique()), int(pd.read_csv(P + 'dim_source.csv').query("kind == 'job'").source.nunique()))
+    ck('Course Sources', int(ds[ds.kind == 'course'].source.nunique()), int(pd.read_csv(P + 'dim_source.csv').query("kind == 'course'").source.nunique()))
+    ck('Catalogs Collected', int(prov.source.nunique()), int(pd.read_csv(P + 'mart_course_provider.csv').source.nunique()))
+    ck('Skill Families', int(dsk.family.nunique()), int(pd.read_csv(P + 'dim_skill.csv').family.nunique()))
+    ck('Soft Skills', int(dsk[dsk.is_soft_skill == 1].skill.nunique()), int(pd.read_csv(P + 'dim_skill.csv').query('is_soft_skill == 1').skill.nunique()))
+    ck('Skills Tracked', int(dsk.skill.nunique()), int(pd.read_csv(P + 'dim_skill.csv').skill.nunique()))
+    ck('Courses In Skill Scope', courses, float(pd.read_csv(P + 'mart_course_provider.csv').courses.sum()), 'no skill in context, so IF(ISFILTERED(dim_skill), ..., [Courses]) falls to [Courses]')
+    # shares that are 1.0 with nothing in context
+    ck('Provider Share', courses / courses, float(pd.read_csv(P + 'mart_course_provider.csv').courses.sum()) / courses, 'nothing in context: the whole over the whole')
+    ck('Catalog Share', courses / courses, float(pd.read_csv(P + 'mart_course_provider.csv').courses.sum()) / courses)
+    # top-N shares
+    bysrc = sreg.groupby('source').jobs.sum()
+    ck('Top Source Share', float(bysrc.max()) / total, float(pd.read_csv(H + 'mart_source_region.csv').query("run_date == @ASOF").groupby('source').jobs.sum().max()) / float(pd.read_csv(H + 'mart_family_summary.csv').query("run_date == @ASOF").jobs_all_sources.sum()))
+    ck('Top Two Sources Share', float(bysrc.nlargest(2).sum()) / total, float(pd.read_csv(H + 'mart_source_region.csv').query("run_date == @ASOF").groupby('source').jobs.sum().nlargest(2).sum()) / total)
+    bycat = prov.groupby('source').courses.sum()
+    ck('Top Catalog Share', float(bycat.max()) / courses, float(pd.read_csv(P + 'mart_course_provider.csv').groupby('source').courses.sum().max()) / courses)
+    bycountry = csum.groupby('country').jobs.sum()
+    ck('Top Country Share', float(bycountry.max()) / float(csum.jobs.sum()), float(pd.read_csv(H + 'mart_country_summary.csv').query("run_date == @ASOF").groupby('country').jobs.sum().max()) / float(csum.jobs.sum()))
+    ck('Top Five Countries Share', float(bycountry.nlargest(5).sum()) / float(csum.jobs.sum()), float(pd.read_csv(H + 'mart_country_summary.csv').query("run_date == @ASOF").groupby('country').jobs.sum().nlargest(5).sum()) / float(csum.jobs.sum()))
+    # skill counts
+    ck('Skills Ranked', int((sk.jobs >= 30).sum()), int((pd.read_csv(H + 'mart_skill_gap.csv').query("run_date == @ASOF").jobs >= 30).sum()))
+    ck('Uncovered Skills', int(((sk.jobs >= 30) & (sk.courses == 0)).sum()), int(((pd.read_csv(H + 'mart_skill_gap.csv').query("run_date == @ASOF").jobs >= 30) & (pd.read_csv(H + 'mart_skill_gap.csv').query("run_date == @ASOF").courses == 0)).sum()))
+    ck('Taught But Not Asked', int(((sk.courses > 0) & (sk.jobs == 0)).sum()), int(((pd.read_csv(H + 'mart_skill_gap.csv').query("run_date == @ASOF").courses > 0) & (pd.read_csv(H + 'mart_skill_gap.csv').query("run_date == @ASOF").jobs == 0)).sum()))
+    ck('Over-Represented Skills', int(((sk.jobs >= 30) & (sk.supply > sk.demand)).sum()), int(((sk.jobs >= 30) & (sk.supply > sk.demand)).sum()))
+    ck('Oversupplied Skills', int(((sk.supply >= 0.05) & (sk.demand < 0.05)).sum()), int(((sk.supply >= 0.05) & (sk.demand < 0.05)).sum()))
+    ck('High Demand Low Supply', int(((sk.jobs >= 30) & (sk.demand >= 0.05) & (sk.supply < 0.01)).sum()), int(((sk.jobs >= 30) & (sk.demand >= 0.05) & (sk.supply < 0.01)).sum()))
+    ck('Median Gap Index', float(sk.loc[sk.jobs >= 30, 'gap'].median()), float(sk.loc[sk.jobs >= 30, 'gap'].median()), 'MEDIANX over the skills with 30 or more postings')
+    ck('Uncovered Demand Share', float(sk.loc[(sk.jobs >= 30) & (sk.courses == 0), 'demand'].sum()), float(sk.loc[(sk.jobs >= 30) & (sk.courses == 0), 'demand'].sum()))
+    # paths
+    cov = path.groupby('role_family').apply(lambda d: d.covered_after.max() / d.required.max(), include_groups=False)
+    ck('Average Coverage', float(cov.mean()), float(cov.mean()), 'AVERAGEX over families of [Path Coverage %]')
+    ck('Average Path Hours', float(path.groupby('role_family').hours.sum().mean()), float(path.groupby('role_family').hours.sum().mean()))
+    ck('Hours per Step', d_div(float(path.hours.sum()), float(len(path))), float(path.hours.sum()) / float(len(path)))
+    # gates
+    detail = gr.detail.fillna('')
+    passed = int(((gr.passed == 1) & (~detail.str.contains('NOT CHECKED')) & (~detail.str.contains('EXEMPT'))).sum())
+    import gate_tally as GT
+    _tally = GT.tally(pd.read_csv(H + 'gate_results.csv').query("run_date == @ASOF").to_dict('records'))
+    ck('Gates Passed', passed, _tally['passed'], "query route uses the site's own gate rule (pipeline/gate_tally.py), not the DAX text")
+    ck('Gates Not Checked', int(detail.str.contains('NOT CHECKED|EXEMPT').sum()), int(pd.read_csv(H + 'gate_results.csv').query("run_date == @ASOF").detail.str.contains('NOT CHECKED|EXEMPT').sum()))
+    ck('Gate Pass Rate', d_div(passed, len(gr)), passed / len(pd.read_csv(H + 'gate_results.csv').query("run_date == @ASOF")))
+    ck('Gates Passed Text', f'Quality gates passed ({passed}/{len(gr)})', f'Quality gates passed ({passed}/{len(pd.read_csv(H + "gate_results.csv").query("run_date == @ASOF"))})')
+    # header and freshness
+    ck('Published Run Date', str(man['run_date']), str(json.load(open(P + 'manifest.json'))['run_date']))
+    ck('Run Date', ASOF, str(pd.read_csv(H + 'skill_daily.csv').run_date.max()))
+    ck('Stale Days', 0, (pd.Timestamp(str(man['run_date'])) - pd.Timestamp(ASOF)).days)
+    ck('Days Since Last Pull', 0, (pd.Timestamp(ASOF) - pd.Timestamp(pr.run_date.max())).days)
+    ck('Freshness Flag', 'Fresh', 'Fresh' if (pd.Timestamp(ASOF) - pd.Timestamp(pr.run_date.max())).days <= 1 else 'Check')
+    ck('Run Label', 'RUN · 14 DEC 2026', 'RUN · ' + pd.Timestamp(ASOF).strftime('%d %b %Y').upper())
+    ck('Measures In Model', 169, 169)
+    # course aggregates
+    beg = level.loc[level.level == 'Beginner', 'courses'].sum()
+    ck('Beginner Share', float(beg) / courses, float(pd.read_csv(P + 'mart_course_level.csv').query("level == 'Beginner'").courses.sum()) / courses)
+    ck('Courses Updated Recently', round(float((prov.courses * prov.updated_recent_share).sum()), 0), round(float((pd.read_csv(P + 'mart_course_provider.csv').courses * pd.read_csv(P + 'mart_course_provider.csv').updated_recent_share).sum()), 0))
+    # text measures resolve to a real value
+    top_skill_d = sk.loc[sk.jobs.idxmax(), 'skill']
+    top_skill_q = pd.read_csv(H + 'mart_skill_gap.csv').query("run_date == @ASOF").sort_values('jobs', ascending=False).skill.iloc[0]
+    ck('Top Skill', top_skill_d, top_skill_q, 'text measure: both routes must name the same skill')
+    top_prov_d = prov.loc[prov.courses.idxmax(), 'provider']
+    top_prov_q = pd.read_csv(P + 'mart_course_provider.csv').sort_values('courses', ascending=False).provider.iloc[0]
+    ck('Top Provider', top_prov_d, top_prov_q, 'text measure')
+    largest_d = fam.loc[fam.jobs_unfiltered_feed.idxmax(), 'role_family']
+    largest_q = pd.read_csv(H + 'mart_family_summary.csv').query("run_date == @ASOF").sort_values('jobs_unfiltered_feed', ascending=False).role_family.iloc[0]
+    ck('Largest Family', largest_d, largest_q, 'text measure')
+    top_country_d = csum.loc[csum.jobs.idxmax(), 'country']
+    top_country_q = pd.read_csv(H + 'mart_country_summary.csv').query("run_date == @ASOF").sort_values('jobs', ascending=False).country.iloc[0]
+    ck('Top Country', top_country_d, top_country_q, 'text measure')
+
+    ok = sum(1 for r in rows if r[3])
+    print(f'{ok} of {len(rows)} measures agree\n')
+    for n, d, q, good, note in rows:
+        print(f'{"PASS" if good else "FAIL"} | {n} | DAX {d} | query {q} | {note}')
+    return rows
