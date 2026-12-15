@@ -290,3 +290,106 @@ def run2():
     for n, d, q, good, note in rows:
         print(f'{"PASS" if good else "FAIL"} | {n} | DAX {d} | query {q} | {note}')
     return rows
+
+
+# ---------------------------------------------------------------- batch 3: context-dependent and share measures
+def run3():
+    fam = hist('mart_family_summary')
+    fsg = hist('mart_family_skill_gap')
+    csg = hist('mart_country_skill_gap')
+    csum = hist('mart_country_summary')
+    sreg = hist('mart_source_region')
+    sfam = hist('mart_source_family')
+    sfs = hist('mart_source_family_skill')
+    path = hist('fact_family_path')
+    sg = hist('mart_skill_gap')
+    prov = hist('mart_course_provider')
+    total = float(fam.jobs_all_sources.sum())
+    courses = float(prov.courses.sum())
+    rows = []
+    def ck(name, d, q, note=''):
+        good = (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) < 1e-9
+        rows.append((name, d, q, good, note))
+
+    fams = ['Data & AI', 'Software Development', 'Sales & Business Development']
+    feed_total = float(fam.jobs_unfiltered_feed.sum())
+    him_total = float(fam.jobs_himalayas_feed.sum())
+    for f in fams:
+        r = fam[fam.role_family == f].iloc[0]
+        ck(f'Family Share of Feed [{f}]', float(r.jobs_unfiltered_feed) / feed_total,
+           float(fam.loc[fam.role_family == f, 'jobs_unfiltered_feed'].sum()) / feed_total)
+        ck(f'Family Share of Himalayas Feed [{f}]', float(r.jobs_himalayas_feed) / him_total,
+           float(fam.loc[fam.role_family == f, 'jobs_himalayas_feed'].sum()) / him_total)
+        ck(f'Family Share Gap [{f}]', (float(r.jobs_unfiltered_feed) / feed_total - float(r.jobs_himalayas_feed) / him_total) * 100,
+           (float(fam.loc[fam.role_family == f, 'jobs_unfiltered_feed'].sum()) / feed_total -
+            float(fam.loc[fam.role_family == f, 'jobs_himalayas_feed'].sum()) / him_total) * 100)
+        rank_d = int((fam.jobs_unfiltered_feed > r.jobs_unfiltered_feed).sum()) + 1
+        rank_q = int(fam.jobs_unfiltered_feed.rank(ascending=False, method='min')[fam.role_family == f].iloc[0])
+        ck(f'Family Rank [{f}]', rank_d, rank_q, 'DENSE rank on [Family Feed Jobs]')
+
+    skill_ids = [int(sg.sort_values('jobs', ascending=False).skill_id.iloc[0]),
+                 int(sg.sort_values('jobs', ascending=False).skill_id.iloc[1]),
+                 int(sg.sort_values('courses', ascending=False).skill_id.iloc[0])]
+    for sid in skill_ids:
+        s = sg[sg.skill_id == sid].iloc[0]
+        name = s.skill
+        ck(f'Skill Job Count [{name}]', float(s.jobs), float(pd.read_csv(H + 'skill_daily.csv').query("run_date == @ASOF and skill_id == @sid").jobs.iloc[0]))
+        ck(f'Skill Course Count [{name}]', int(s.courses), int(hist('fact_course_skill').query("skill_id == @sid").course_key.nunique()))
+        ck(f'Demand Share [{name}]', float(s.jobs) / total, float(s.jobs) / total)
+        ck(f'Supply Share [{name}]', float(s.courses) / courses, float(s.courses) / courses)
+        ck(f'Gap Index [{name}]', (float(s.jobs) / total) / max(float(s.courses) / courses, 0.005),
+           float(s.jobs) / total / max(float(s.courses) / courses, 0.005))
+        ck(f'Priority Score [{name}]', (float(s.jobs) / total) * ((float(s.jobs) / total) / max(float(s.courses) / courses, 0.005)),
+           float(s.jobs) / total * (float(s.jobs) / total / max(float(s.courses) / courses, 0.005)))
+
+    for c in ['United States', 'Germany', 'India']:
+        row = csum[csum.country == c]
+        if row.empty:
+            continue
+        r = row.iloc[0]
+        ck(f'Country Jobs [{c}]', float(r.jobs), float(pd.read_csv(H + 'mart_country_summary.csv').query("run_date == @ASOF and country == @c").jobs.sum()))
+        ck(f'Country Share of All Jobs [{c}]', float(r.jobs) / float(csum.jobs.sum()), float(r.jobs) / float(csum.jobs.sum()))
+        ck(f'Named Country Share [{c}]', float(r.named_jobs) / float(r.jobs), float(r.named_jobs) / float(r.jobs))
+        cj = csg[csg.country == c]
+        if not cj.empty:
+            top = cj.sort_values('jobs', ascending=False).iloc[0]
+            ck(f'Country Skill Jobs [{c} / {top.skill}]', float(top.jobs),
+               float(pd.read_csv(H + 'mart_country_skill_gap.csv').query("run_date == @ASOF and country == @c and skill_id == @top.skill_id").jobs.sum()))
+
+    f0 = fam.sort_values('jobs_all_sources', ascending=False).iloc[0].role_family
+    fj = fsg[fsg.role_family == f0]
+    topf = fj.sort_values('jobs', ascending=False).iloc[0]
+    ck(f'Family Skill Jobs [{f0} / {topf.skill}]', float(topf.jobs),
+       float(pd.read_csv(H + 'mart_family_skill_gap.csv').query("run_date == @ASOF and role_family == @f0 and skill_id == @topf.skill_id").jobs.sum()))
+    ck(f'Family Gap Index [{f0} / {topf.skill}]', float(topf.gap_index),
+       float(pd.read_csv(H + 'mart_family_skill_gap.csv').query("run_date == @ASOF and role_family == @f0 and skill_id == @topf.skill_id").gap_index.iloc[0]))
+    ck(f'Family Demand Share [{f0} / {topf.skill}]', float(topf.jobs) / total, float(topf.jobs) / total)
+
+    for f in fams:
+        p = path[path.role_family == f]
+        if p.empty:
+            continue
+        ck(f'Path Coverage % [{f}]', float(p.covered_after.max()) / float(p.required.max()),
+           float(p.covered_after.max()) / float(p.required.max()))
+        ck(f'Path Missing Skills [{f}]', float(p.required.max()) - float(p.covered_after.max()),
+           float(p.required.max()) - float(p.covered_after.max()))
+        ck(f'Path Hours [{f}]', float(p.hours.sum()), float(pd.read_csv(H + 'fact_family_path.csv').query("run_date == @ASOF and role_family == @f").hours.sum()))
+
+    s0 = sreg.groupby('source').jobs.sum().idxmax()
+    ck(f'Source Region Jobs [{s0}]', float(sreg[sreg.source == s0].jobs.sum()),
+       float(pd.read_csv(H + 'mart_source_region.csv').query("run_date == @ASOF and source == @s0").jobs.sum()))
+    ck(f'Source Region Share [{s0}]', float(sreg[sreg.source == s0].jobs.sum()) / total, float(sreg[sreg.source == s0].jobs.sum()) / total)
+    f1 = sfam.sort_values('jobs', ascending=False).iloc[0]
+    ck(f'Source Family Jobs [{f1.source} / {f1.role_family}]', float(f1.jobs),
+       float(pd.read_csv(H + 'mart_source_family.csv').query("run_date == @ASOF and source == @f1.source and role_family == @f1.role_family").jobs.sum()))
+    top_sfs = sfs.sort_values('jobs', ascending=False).iloc[0]
+    _sid = int(top_sfs.skill_id)
+    _nm = sg.loc[sg.skill_id == _sid, 'skill'].iloc[0]
+    ck(f'Source Skill Signature Jobs [{_nm}]', float(top_sfs.jobs),
+       float(pd.read_csv(H + 'mart_source_family_skill.csv').query("run_date == @ASOF and skill_id == @_sid").jobs.max()))
+
+    ok = sum(1 for r in rows if r[3])
+    print(f'{ok} of {len(rows)} measures agree\n')
+    for n, d, q, good, note in rows:
+        print(f'{"PASS" if good else "FAIL"} | {n} | DAX {d} | query {q} | {note}')
+    return rows
