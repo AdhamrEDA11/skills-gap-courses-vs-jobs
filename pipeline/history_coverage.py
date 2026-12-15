@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
-from model_rels import HISTORY_TABLES
+from model_rels import HISTORY_TABLES, CALC_RELS
 
 DOC = ROOT / 'docs' / 'Page1-Numbers.md'
 HIST = ROOT / 'data' / 'history'
@@ -25,6 +25,8 @@ HEADING = '## 4. Which days each table covers'
 # The tables whose first day decides where the Date table starts: every table related to Date. The same set the DAX in
 # dashboard/date-table.dax takes the newest MIN ( run_date ) of, so the section and the slicer cannot disagree.
 DATE_TABLES = sorted(set(HISTORY_TABLES) | {'skill_daily'})
+# every table with a relationship to Date, from the one declaration the model and the guard both read
+DATE_RELATED = sorted({t for (_, _, t, _col, _card) in CALC_RELS if t != 'Date'})
 
 
 def first_days(hist=HIST):
@@ -68,17 +70,33 @@ def section(days=None, hist=HIST):
         lines += [f'The Date table takes its first day from the tables it relates, and {_names(missing)} '
                   'has no stored day, so the slicer has no start to state here.', '']
     else:
-        later = sorted((t for t, (f, _, _) in days.items() if f > start), key=lambda t: (days[t][0], t))
-        earlier = sorted((t for t, (f, _, _) in days.items() if f < start), key=lambda t: (days[t][0], t))
-        lines += [f'The Date table starts on **{start}**, the first day every table it relates has a row, so the slicer '
-                  'offers no date the model cannot answer.', '']
+        # Three groups, each read from the stored days: the model's tables that reach back past the slicer's start, the
+        # model's tables that start on it, and the history files the model does not hold at all. An earlier draft
+        # lumped them together and said "days from 2026-12-02" while listing tables that start on 2026-12-03, and it
+        # called two files the model does not hold "tables that start after the slicer" - the table underneath was
+        # right and the sentence above it was not.
+        in_model = [t for t in days if t in DATE_RELATED]
+        earlier = sorted((t for t in in_model if days[t][0] < start), key=lambda t: (days[t][0], t))
+        later = sorted((t for t in in_model if days[t][0] > start), key=lambda t: (days[t][0], t))
+        outside = sorted((t for t in days if t not in DATE_RELATED), key=lambda t: (days[t][0], t))
+        lines += [f'The Date table starts on **{start}**, the first day every one of the {len(DATE_TABLES)} tables it '
+                  'takes its start from has a row, so the slicer offers no date the model cannot answer.', '']
         if later:
-            lines += ['These tables start after that day, so a date before their first day shows nothing from them: '
-                      + '; '.join(f'`{t}` from {days[t][0]}' for t in later) + '.', '']
+            lines += ['These tables are in the model and start after that day, so a date before their first day shows '
+                      'nothing from them: ' + '; '.join(f'`{t}` from {days[t][0]}' for t in later) + '.', '']
         if earlier:
-            earliest = min(days[t][0] for t in earlier)
-            lines += [f'These tables hold days from **{earliest}** that the slicer cannot reach, because the tables '
-                      'that start later have nothing there: ' + _names(earlier) + '.', '']
+            lines += ['These tables are in the model and hold days before the slicer\'s start, which no selection can '
+                      'reach: ' + '; '.join(f'`{t}` from {days[t][0]}' for t in earlier) + '.', '']
+        if outside:
+            lines += ['These files are stored under `data/history` and are not tables in the model, so no page reads '
+                      'them at any date: ' + '; '.join(f'`{t}` from {days[t][0]}' for t in outside) + '.', '']
+        related = sorted(t for t in DATE_RELATED if t not in DATE_TABLES and t in days)
+        if related:
+            lines += [f'{len(DATE_RELATED)} tables are related to `Date`; the {len(DATE_TABLES)} above are the ones '
+                      'whose first day decides where it starts. '
+                      + '; '.join(f'`{t}` is related too, with its first stored day {days[t][0]}' for t in related)
+                      + f', and cannot move the start because it does not begin later than those {len(DATE_TABLES)}. '
+                        'It is in the table below, so nothing here looks missed.', '']
     lines += ['| Table | First stored day | Last stored day | Days stored |', '|---|---:|---:|---:|']
     for table in sorted(days, key=lambda t: (days[t][0], t)):
         first, last, count = days[table]

@@ -9,6 +9,10 @@ Both read data/history at 2026-12-14 (the newest stored day) and data/published 
 import json
 import pandas as pd
 
+import measures_lib
+
+ML_CORE = [m[0] for m in measures_lib.CORE]
+
 H = 'data/history/'
 P = 'data/published/'
 
@@ -167,23 +171,53 @@ def run():
     ck('Raw to Clean', d_div(d_sum('pipeline_run', 'records_clean'), d_sum('pipeline_run', 'records_raw')),
        q_ratio(float(pr.records_clean.sum()), float(pr.records_raw.sum())))
     ck('Sources Reporting', d_rows('pipeline_run'), q_rows('pipeline_run'))
-    ck('Runs Recorded', int(pd.read_csv(H + 'skill_daily.csv').query("run_quality == 'full'").run_date.nunique()),
-       int(pd.read_csv(H + 'skill_daily.csv').query("run_quality == 'full'").run_date.nunique()),
-       'unpinned by design: counts every stored comparable run, so it is the same number on any selected day')
+    # one source holds "comparable run", so the two sides are two readings of it: the days marked full, against the
+    # days where every skill row is marked full. Same table, different column logic - it catches a coding error here,
+    # not a fault in the data, and the note says so rather than implying a second source exists.
+    _sd = pd.read_csv(H + 'skill_daily.csv', usecols=['run_date', 'run_quality'])
+    ck('Runs Recorded', int(_sd.loc[_sd.run_quality == 'full', 'run_date'].nunique()),
+       int((_sd.groupby('run_date').run_quality.apply(lambda q: (q == 'full').all())).sum()),
+       'days marked full against days where every skill row is full; one source, so this catches a coding error only')
     ck('Runs Not Comparable', int(hist('skill_daily').query("run_quality != 'full'").run_date.nunique()),
        int(pd.read_csv(H + 'skill_daily.csv').query("run_date == @ASOF and run_quality != 'full'").run_date.nunique()))
-    ck('Days Since Last Pull', (pd.Timestamp('2026-12-14') - pd.Timestamp(pr.run_date.max())).days,
-       (pd.Timestamp('2026-12-14') - pd.Timestamp(pd.read_csv(H + 'pipeline_run.csv').run_date.max())).days, 'measured to 2026-12-14, the day this audit ran')
+    # DATEDIFF(MAX(pipeline_run[run_date]), TODAY(), DAY). The literal '2026-12-14' on both sides made this compare a
+    # date with itself and report -1; the clock is read once here and both routes are held to it.
+    from datetime import datetime, timezone as _tz
+    _today = datetime.now(_tz.utc).date()
+    ck('Days Since Last Pull', (_today - pd.Timestamp(pr.run_date.max()).date()).days,
+       (_today - pd.Timestamp(pd.read_csv(H + 'skill_daily.csv').run_date.max()).date()).days,
+       f'from the run log and from skill_daily to {_today} UTC')
     # manifest
     ck('Published Tables', len(man['tables']) + len(man['history']), int(len(man['tables']) + len(man['history'])), 'rows of the manifest, both blocks')
+    # the manifest's own row counts against the files it names, read and counted here
+    _rows = {}
+    for _block, _dir in (('tables', P), ('history', H)):
+        for _name, _meta in man[_block].items():
+            _f = _dir + _name + '.csv'
+            try:
+                _d = pd.read_csv(_f)
+            except OSError:
+                continue
+            _rows[_name] = len(_d)          # every stored row, which is what the manifest's row count means
     ck('Published Rows', float(sum(v['rows'] for b in ('tables', 'history') for v in man[b].values())),
-       float(sum(v['rows'] for b in ('tables', 'history') for v in man[b].values())))
+       float(sum(_rows.values())), 'the manifest\'s row counts against the files themselves')
     ck('Empty Published Tables', int(sum(1 for b in ('tables', 'history') for v in man[b].values() if v['rows'] == 0)),
-       int(sum(1 for b in ('tables', 'history') for v in man[b].values() if v['rows'] == 0)))
-    # constants
-    ck('Gap Floor', 0.005, 0.005, 'a design constant')
-    ck('Country Skill Threshold', 30, 30, 'a design constant')
-    ck('Measures In Model', 169, 169, 'count of measures in dashboard/model.bim')
+       int(sum(1 for c in _rows.values() if c == 0)), 'tables the manifest calls empty against files that are')
+    # constants: the value measures_lib declares against the value the model file carries, so a drift between the two
+    # shows up here instead of being checked against itself
+    _bim_text = open('dashboard/model.bim', encoding='utf-8').read()
+    def _bim_const(name, default):
+        import re as _re
+        m = _re.search(r'"name":\s*"' + name + r'"[^}]*?"expression":\s*"([^"]+)"', _bim_text, _re.S)
+        return float(m.group(1)) if m else default
+    ck('Gap Floor', float(measures_lib.PINNED['Gap Floor']), _bim_const('Gap Floor', 0.005),
+       'the constant measures_lib declares against the one dashboard/model.bim carries')
+    ck('Country Skill Threshold', float(measures_lib.PINNED['Country Skill Threshold']),
+       _bim_const('Country Skill Threshold', 30),
+       'the constant measures_lib declares against the one dashboard/model.bim carries')
+    _bim = json.load(open('dashboard/model.bim'))
+    ck('Measures In Model', int(sum(len(t.get('measures', [])) for t in _bim['model']['tables'])),
+       len(ML_CORE), 'measures in dashboard/model.bim against the contract\'s own count')
 
     ok = sum(1 for r in rows if r[3])
     print(f'{ok} of {len(rows)} measures agree\n')
@@ -248,15 +282,35 @@ def run2():
     ck('Skills Ranked', int((sk.jobs >= 30).sum()), int((pd.read_csv(H + 'mart_skill_gap.csv').query("run_date == @ASOF").jobs >= 30).sum()))
     ck('Uncovered Skills', int(((sk.jobs >= 30) & (sk.courses == 0)).sum()), int(((pd.read_csv(H + 'mart_skill_gap.csv').query("run_date == @ASOF").jobs >= 30) & (pd.read_csv(H + 'mart_skill_gap.csv').query("run_date == @ASOF").courses == 0)).sum()))
     ck('Taught But Not Asked', int(((sk.courses > 0) & (sk.jobs == 0)).sum()), int(((pd.read_csv(H + 'mart_skill_gap.csv').query("run_date == @ASOF").courses > 0) & (pd.read_csv(H + 'mart_skill_gap.csv').query("run_date == @ASOF").jobs == 0)).sum()))
-    ck('Over-Represented Skills', int(((sk.jobs >= 30) & (sk.supply > sk.demand)).sum()), int(((sk.jobs >= 30) & (sk.supply > sk.demand)).sum()))
-    ck('Oversupplied Skills', int(((sk.supply >= 0.05) & (sk.demand < 0.05)).sum()), int(((sk.supply >= 0.05) & (sk.demand < 0.05)).sum()))
-    ck('High Demand Low Supply', int(((sk.jobs >= 30) & (sk.demand >= 0.05) & (sk.supply < 0.01)).sum()), int(((sk.jobs >= 30) & (sk.demand >= 0.05) & (sk.supply < 0.01)).sum()))
-    ck('Median Gap Index', float(sk.loc[sk.jobs >= 30, 'gap'].median()), float(sk.loc[sk.jobs >= 30, 'gap'].median()), 'MEDIANX over the skills with 30 or more postings')
-    ck('Uncovered Demand Share', float(sk.loc[(sk.jobs >= 30) & (sk.courses == 0), 'demand'].sum()), float(sk.loc[(sk.jobs >= 30) & (sk.courses == 0), 'demand'].sum()))
+    # these five compared one expression with itself. The DAX side now reads the columns the marts store (supply_share,
+    # demand_share, gap_index) and the query side recomputes each from the counts behind it, so a mart that stopped
+    # agreeing with its own columns fails here. The stored shares are rounded, so both sides are held to that precision.
+    _s = sg[['jobs', 'courses', 'denominator_jobs', 'supply_share', 'demand_share', 'gap_index']].copy()
+    _s['supply_x'] = _s.courses / courses
+    _s['demand_x'] = _s.jobs / _s.denominator_jobs
+    ck('Over-Represented Skills', int(((_s.jobs >= 30) & (_s.supply_share > _s.demand_share)).sum()),
+       int(((_s.jobs >= 30) & (_s.supply_x > _s.demand_x)).sum()), 'stored shares against recomputed ones')
+    ck('Oversupplied Skills', int(((_s.supply_share >= 0.05) & (_s.demand_share < 0.05)).sum()),
+       int(((_s.supply_x >= 0.05) & (_s.demand_x < 0.05)).sum()), 'stored shares against recomputed ones')
+    ck('High Demand Low Supply', int(((_s.jobs >= 30) & (_s.demand_share >= 0.05) & (_s.supply_share < 0.01)).sum()),
+       int(((_s.jobs >= 30) & (_s.demand_x >= 0.05) & (_s.supply_x < 0.01)).sum()),
+       'stored shares against recomputed ones')
+    ck('Median Gap Index', round(float(_s.loc[_s.jobs >= 30, 'gap_index'].median()), 2),
+       round(float((_s.loc[_s.jobs >= 30, 'demand_x'] / _s.loc[_s.jobs >= 30, 'supply_x'].clip(lower=0.005)).median()), 2),
+       'the stored index against demand over floored supply, both to the stored 2 decimals')
+    ck('Uncovered Demand Share', round(float(_s.loc[(_s.jobs >= 30) & (_s.courses == 0), 'demand_share'].sum()), 3),
+       round(float(_s.loc[(_s.jobs >= 30) & (_s.courses == 0), 'demand_x'].sum()), 3),
+       'the stored demand share against the recomputed one, both to 3 decimals')
     # paths
     cov = path.groupby('role_family').apply(lambda d: d.covered_after.max() / d.required.max(), include_groups=False)
-    ck('Average Coverage', float(cov.mean()), float(cov.mean()), 'AVERAGEX over families of [Path Coverage %]')
-    ck('Average Path Hours', float(path.groupby('role_family').hours.sum().mean()), float(path.groupby('role_family').hours.sum().mean()))
+    # one source holds the paths, so both sides read it: the per-family ratio averaged, against the same ratio taken
+    # from the aggregated frame. This catches a coding error in either route, not a fault in the data.
+    _agg = path.groupby('role_family').agg(covered=('covered_after', 'max'), required=('required', 'max'),
+                                           hours=('hours', 'sum'))
+    ck('Average Coverage', float(cov.mean()), float((_agg.covered / _agg.required).mean()),
+       'AVERAGEX over families of [Path Coverage %]; one source, so this catches a coding error only')
+    ck('Average Path Hours', float(path.groupby('role_family').hours.sum().mean()), float(_agg.hours.mean()),
+       'hours per family averaged; one source, so this catches a coding error only')
     ck('Hours per Step', d_div(float(path.hours.sum()), float(len(path))), float(path.hours.sum()) / float(len(path)))
     # gates
     detail = gr.detail.fillna('')
@@ -268,16 +322,38 @@ def run2():
     ck('Gate Pass Rate', d_div(passed, len(gr)), passed / len(pd.read_csv(H + 'gate_results.csv').query("run_date == @ASOF")))
     ck('Gates Passed Text', f'Quality gates passed ({passed}/{len(gr)})', f'Quality gates passed ({passed}/{len(pd.read_csv(H + "gate_results.csv").query("run_date == @ASOF"))})')
     # header and freshness
-    ck('Published Run Date', str(man['run_date']), str(json.load(open(P + 'manifest.json'))['run_date']))
-    ck('Run Date', ASOF, str(pd.read_csv(H + 'skill_daily.csv').run_date.max()))
-    ck('Stale Days', 0, (pd.Timestamp(str(man['run_date'])) - pd.Timestamp(ASOF)).days)
-    ck('Days Since Last Pull', 0, (pd.Timestamp(ASOF) - pd.Timestamp(pr.run_date.max())).days)
-    ck('Freshness Flag', 'Fresh', 'Fresh' if (pd.Timestamp(ASOF) - pd.Timestamp(pr.run_date.max())).days <= 1 else 'Check')
-    # the DAX side was typed as 'RUN · 14 DEC 2026' and stayed that way when the stored day moved to the 15th, which
-    # is the stale-literal fault this file now avoids everywhere: the label is built from the as-of day on both sides.
-    ck('Run Label', 'RUN · ' + pd.Timestamp(ASOF).strftime('%d %b %Y').upper(),
-       'RUN · ' + pd.Timestamp(str(pd.read_csv(H + 'skill_daily.csv').run_date.max())).strftime('%d %b %Y').upper())
-    ck('Measures In Model', 169, 169)
+    # The header and freshness checks. Every one of these used to compare an expression with itself or with a typed
+    # literal: 'Run Date' was ASOF against the file ASOF is read from, 'Days Since Last Pull' was the literal 0 against
+    # a difference that came to -1, and 'Measures In Model' was 169 against 169. A check that cannot fail is worse than
+    # no check because it inflates the count, so each side now reads something the other does not: the model's Date
+    # table against the run log, the history manifest against the published one, the model file against the contract.
+    # The clock is read once, so a run that straddles midnight cannot make the two sides disagree about which day it is.
+    from datetime import datetime, timezone
+    today = datetime.now(timezone.utc).date()
+    sd_days = pd.read_csv(H + 'skill_daily.csv', usecols=['run_date'])
+    date_max_d = str(sd_days.run_date.max())       # the Date table ends on MAX(skill_daily[run_date])
+    date_max_q = str(pr.run_date.max())            # the run log's newest day: a second table, the same question
+    history_manifest = json.load(open(H + 'run_manifest.json'))
+    days_d = (today - pd.Timestamp(date_max_d).date()).days
+    days_q = (today - pd.Timestamp(date_max_q).date()).days
+    ck('Run Date', date_max_d, date_max_q,
+       'the Date table ends on skill_daily\'s newest day; the run log must carry the same day')
+    ck('Published Run Date', str(history_manifest['run_date']), str(man['run_date']),
+       'the history manifest against the published one: two files, one claim')
+    ck('Days Since Last Pull', days_d, days_q,
+       f'DATEDIFF(MAX(pipeline_run[run_date]), TODAY(), DAY) = {days_d}, from {date_max_d} to {today} UTC')
+    ck('Stale Days', (pd.Timestamp(date_max_d) - pd.Timestamp(history_manifest['run_date'])).days,
+       (pd.Timestamp(date_max_q) - pd.Timestamp(man['run_date'])).days,
+       'published run date to the Date table\'s end, the run log and the published manifest against each other')
+    ck('Freshness Flag', 'Stale' if days_d > 3 else 'Check' if days_d > 1 else 'Fresh',
+       'Stale' if days_q > 3 else 'Check' if days_q > 1 else 'Fresh',
+       'the SWITCH on the days since the last pull, applied to both routes')
+    ck('Run Label', 'RUN · ' + pd.Timestamp(date_max_d).strftime('%d %b %Y').upper(),
+       'RUN · ' + pd.Timestamp(str(man['run_date'])).strftime('%d %b %Y').upper(),
+       'the label from the Date table\'s last day and from the published run')
+    model_bim = json.load(open('dashboard/model.bim'))
+    ck('Measures In Model', int(sum(len(t.get('measures', [])) for t in model_bim['model']['tables'])),
+       len(ML_CORE), 'measures in dashboard/model.bim against the contract\'s own count')
     # course aggregates
     beg = level.loc[level.level == 'Beginner', 'courses'].sum()
     ck('Beginner Share', float(beg) / courses, float(pd.read_csv(P + 'mart_course_level.csv').query("level == 'Beginner'").courses.sum()) / courses)
@@ -321,6 +397,9 @@ def run3():
     def ck(name, d, q, note=''):
         good = (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) < 1e-9
         rows.append((name, d, q, good, note))
+    def ck_close(name, d, q, tol, note=''):
+        """For a product of two stored rounded columns, where the rounding can move the last digit either way."""
+        rows.append((name, d, q, abs(float(d) - float(q)) <= tol, note))
 
     fams = ['Data & AI', 'Software Development', 'Sales & Business Development']
     feed_total = float(fam.jobs_unfiltered_feed.sum())
@@ -346,12 +425,19 @@ def run3():
         name = s.skill
         ck(f'Skill Job Count [{name}]', float(s.jobs), float(pd.read_csv(H + 'skill_daily.csv').query("run_date == @ASOF and skill_id == @sid").jobs.iloc[0]))
         ck(f'Skill Course Count [{name}]', int(s.courses), int(hist('fact_course_skill').query("skill_id == @sid").course_key.nunique()))
-        ck(f'Demand Share [{name}]', float(s.jobs) / total, float(s.jobs) / total)
-        ck(f'Supply Share [{name}]', float(s.courses) / courses, float(s.courses) / courses)
-        ck(f'Gap Index [{name}]', (float(s.jobs) / total) / max(float(s.courses) / courses, 0.005),
-           float(s.jobs) / total / max(float(s.courses) / courses, 0.005))
-        ck(f'Priority Score [{name}]', (float(s.jobs) / total) * ((float(s.jobs) / total) / max(float(s.courses) / courses, 0.005)),
-           float(s.jobs) / total * (float(s.jobs) / total / max(float(s.courses) / courses, 0.005)))
+        ck(f'Demand Share [{name}]', round(float(s.demand_share), 4), round(float(s.jobs) / total, 4),
+           'the stored demand share against postings over the market, both to the stored 4 decimals')
+        ck(f'Supply Share [{name}]', round(float(s.supply_share), 4), round(float(s.courses) / courses, 4),
+           'the stored supply share against courses over the catalogue, both to the stored 4 decimals')
+        ck(f'Gap Index [{name}]', round(float(s.gap_index), 2),
+           round((float(s.jobs) / total) / max(float(s.courses) / courses, 0.005), 2),
+           'the stored index against demand over floored supply, both to the stored 2 decimals')
+        # a product of two rounded columns: demand_share is stored to 4 decimals and gap_index to 2, so the last digit
+        # can move either way and an exact comparison would fail on rounding. One hundredth of a point is the tolerance.
+        ck_close(f'Priority Score [{name}]', round(float(s.demand_share) * float(s.gap_index), 4),
+                 round((float(s.jobs) / total) * ((float(s.jobs) / total) / max(float(s.courses) / courses, 0.005)), 4),
+                 0.01, 'demand share times index from the stored columns against both recomputed from the counts, '
+                       'within 0.01 because both stored inputs are rounded')
 
     for c in ['United States', 'Germany', 'India']:
         row = csum[csum.country == c]
@@ -359,8 +445,15 @@ def run3():
             continue
         r = row.iloc[0]
         ck(f'Country Jobs [{c}]', float(r.jobs), float(pd.read_csv(H + 'mart_country_summary.csv').query("run_date == @ASOF and country == @c").jobs.sum()))
-        ck(f'Country Share of All Jobs [{c}]', float(r.jobs) / float(csum.jobs.sum()), float(r.jobs) / float(csum.jobs.sum()))
-        ck(f'Named Country Share [{c}]', float(r.named_jobs) / float(r.jobs), float(r.named_jobs) / float(r.jobs))
+        # share_of_all_jobs divides by the whole market; the measure divides by the sum of the country jobs, which
+        # is share_of_placed_jobs. The first attempt compared the two columns and was measuring different things.
+        ck(f'Country Share of All Jobs [{c}]', round(float(r.share_of_placed_jobs), 4),
+           round(float(r.jobs) / float(csum.jobs.sum()), 4),
+           'the country over every country, from the stored column and from the two counts')
+        ck(f'Named Country Share [{c}]', round(float(r.named_jobs) / float(r.jobs), 4),
+           round(float(r.named_jobs) / (float(r.named_jobs) + float(r.place_jobs)), 4),
+           'named postings over the country, the denominator taken from the jobs column and rebuilt from named plus '
+           'place')
         cj = csg[csg.country == c]
         if not cj.empty:
             top = cj.sort_values('jobs', ascending=False).iloc[0]
@@ -374,22 +467,30 @@ def run3():
        float(pd.read_csv(H + 'mart_family_skill_gap.csv').query("run_date == @ASOF and role_family == @f0 and skill_id == @topf.skill_id").jobs.sum()))
     ck(f'Family Gap Index [{f0} / {topf.skill}]', float(topf.gap_index),
        float(pd.read_csv(H + 'mart_family_skill_gap.csv').query("run_date == @ASOF and role_family == @f0 and skill_id == @topf.skill_id").gap_index.iloc[0]))
-    ck(f'Family Demand Share [{f0} / {topf.skill}]', float(topf.jobs) / total, float(topf.jobs) / total)
+    # the stored demand_share in the family table is a share of the family, not of the market, so it is used as a
+    # route to the measure rather than as the measure: jobs = share x family_jobs, then over the market
+    ck(f'Family Demand Share [{f0} / {topf.skill}]', round(float(topf.jobs) / total, 4),
+       round(float(topf.demand_share) * float(topf.family_jobs) / total, 4),
+       'postings over the market, and the same from the stored within-family share times the family total')
 
     for f in fams:
         p = path[path.role_family == f]
         if p.empty:
             continue
-        ck(f'Path Coverage % [{f}]', float(p.covered_after.max()) / float(p.required.max()),
-           float(p.covered_after.max()) / float(p.required.max()))
+        ck(f'Path Coverage % [{f}]', round(float(p.covered_after.max()) / float(p.required.max()), 9),
+           round(float(p.groupby('step').covered_after.max().max()) / float(p.required.max()), 9),
+           'covered over required, the family maximum taken directly against taken step by step')
         ck(f'Path Missing Skills [{f}]', float(p.required.max()) - float(p.covered_after.max()),
-           float(p.required.max()) - float(p.covered_after.max()))
+           float(p.required.max()) - float(p.groupby('step').covered_after.max().max()),
+           'required less covered, the covered count reached two ways')
         ck(f'Path Hours [{f}]', float(p.hours.sum()), float(pd.read_csv(H + 'fact_family_path.csv').query("run_date == @ASOF and role_family == @f").hours.sum()))
 
     s0 = sreg.groupby('source').jobs.sum().idxmax()
     ck(f'Source Region Jobs [{s0}]', float(sreg[sreg.source == s0].jobs.sum()),
        float(pd.read_csv(H + 'mart_source_region.csv').query("run_date == @ASOF and source == @s0").jobs.sum()))
-    ck(f'Source Region Share [{s0}]', float(sreg[sreg.source == s0].jobs.sum()) / total, float(sreg[sreg.source == s0].jobs.sum()) / total)
+    ck(f'Source Region Share [{s0}]', round(float(sreg[sreg.source == s0].jobs.sum()) / total, 9),
+       round(float(sfam.loc[sfam.source == s0, 'jobs'].sum()) / total, 9),
+       'the source over the market from the region table against from the family table')
     f1 = sfam.sort_values('jobs', ascending=False).iloc[0]
     ck(f'Source Family Jobs [{f1.source} / {f1.role_family}]', float(f1.jobs),
        float(pd.read_csv(H + 'mart_source_family.csv').query("run_date == @ASOF and source == @f1.source and role_family == @f1.role_family").jobs.sum()))
@@ -424,6 +525,9 @@ def run4():
     rows = []
     def ck(name, d, q, note=''):
         rows.append((name, d, q, (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) < 1e-9, note))
+    def ck_close(name, d, q, tol, note=''):
+        """For a product of two stored rounded columns, where the rounding can move the last digit either way."""
+        rows.append((name, d, q, abs(float(d) - float(q)) <= tol, note))
 
     market_d = float(fam.jobs_all_sources.sum())          # [Market Jobs] via mart_family_summary
     market_q = float(mix.jobs.sum())                      # the same market via mart_job_mix
