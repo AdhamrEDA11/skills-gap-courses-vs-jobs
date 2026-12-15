@@ -744,3 +744,48 @@ def run6():
     for n, d, q, good, note in rows:
         print(f'{"PASS" if good else "FAIL"} | {n} | DAX {d!r} | query {q!r} | {note}')
     return rows
+
+
+def courses_teaching_nothing(export='data/exports/stg_course.csv', record='data/exports/published_run.json',
+                             hist_dir=H, published_dir=P, asof=None):
+    """Published Courses Teaching Nothing: (ran, DAX-side, query-side, note).
+
+    COUNTROWS(stg_course) - [Published Courses Teaching a Skill]. The first term is the model's own course table, which
+    data/history does not hold: it exists only as the run's export. So this check runs where the run's export is in the
+    tree, and where it is not it says so and counts as not run - a check that quietly passes because it could not read
+    its input is the fault this whole audit exists to catch."""
+    import os
+    day = asof or ASOF
+    if not os.path.exists(export):
+        return False, None, None, f'not run, no course export in this tree ({export})'
+    held = {}
+    if os.path.exists(record):
+        try:
+            held = json.load(open(record, encoding='utf-8'))
+        except ValueError:
+            held = {}
+    if held.get('run_date') and str(held['run_date']) != str(day):
+        return False, None, None, (f'not run, the course export here is run {held.get("run_id")} of '
+                                   f'{held["run_date"]}, not the {day} data this audit is reading')
+    cat = pd.read_csv(export, usecols=['course_key'])
+    teaching = pd.read_csv(hist_dir + 'fact_course_skill.csv', usecols=['run_date', 'course_key'])
+    teaching = teaching[teaching.run_date == day]
+    published = set(pd.read_csv(published_dir + 'dim_course.csv', keep_default_na=False)
+                    .query('metadata_published == 1').course_key)
+    teaching_published = set(teaching.course_key) & published
+    d = int(len(cat)) - len(teaching_published)
+    q = int(sum(1 for k in set(cat.course_key) if k not in teaching_published))
+    return True, d, q, ('courses in the catalogue less the courses that teach a published skill, counted from the '
+                        'catalogue total against counted course by course')
+
+
+def run7():
+    """The one measure whose input is the run's export rather than the stored history."""
+    ran, d, q, note = courses_teaching_nothing()
+    if not ran:
+        print(f'NOT RUN | Published Courses Teaching Nothing | {note}\n')
+        return []
+    good = d == q
+    print(f'{"1 of 1 measures agree" if good else "0 of 1 measures agree"} (batch 7)\n')
+    print(f'{"PASS" if good else "FAIL"} | Published Courses Teaching Nothing | DAX {d} | query {q} | {note}')
+    return [('Published Courses Teaching Nothing', d, q, good, note)]
