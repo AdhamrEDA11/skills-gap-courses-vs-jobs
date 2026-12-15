@@ -37,8 +37,12 @@ def changed(before, after, root=ROOT):
     return [line.strip() for line in run.stdout.splitlines() if line.strip()]
 
 
-def problems(paths):
-    """What is wrong with this push, from the paths it touched. None means the range was unreadable."""
+def problems(paths, digest_matches=None):
+    """What is wrong with this push, from the paths it touched. None means the range was unreadable.
+
+    digest_matches says whether the stamp's digest still describes the committed docs/. It only matters for a push that
+    moved the stamp alone: correcting the commit a stamp names leaves the digest alone and is honest, while a stamp
+    committed alone with a new digest asserts a run for a set it was not written with (run 116)."""
     if paths is None:
         return []
     documents = [p for p in paths if p.startswith('docs/') and not p.startswith('docs/pdf/')]
@@ -50,9 +54,10 @@ def problems(paths):
         out.append(f'docs/ changed in this push and {STAMP} did not, so the stamp cannot describe the set that landed '
                    f'({shown}). Rebuild the documents the way the run does, which writes the stamp last '
                    f'(pipeline/doc_stamp.py --write), and commit the stamp with them.')
-    if stamp and not rebuilt:
-        out.append(f'{STAMP} changed on its own: a stamp must never be committed without the documents it describes, '
-                   'because it asserts a run for a set it was not written with (run 116 did exactly this).')
+    if stamp and not rebuilt and digest_matches is not True:
+        out.append(f'{STAMP} changed on its own and its digest does not describe the committed docs/: a stamp must never '
+                   'be committed without the documents it describes, because it asserts a run for a set it was not '
+                   'written with (run 116 did exactly this).')
     return out
 
 
@@ -62,11 +67,20 @@ def main(argv=None):
     ap.add_argument('--after', default=os.environ.get('GITHUB_SHA') or os.environ.get('AFTER'))
     ap.add_argument('--root', default=None)
     a = ap.parse_args(argv)
-    paths = changed(a.before, a.after, root=Path(a.root) if a.root else ROOT)
+    base = Path(a.root) if a.root else ROOT
+    paths = changed(a.before, a.after, root=base)
     if paths is None:
         print(f'the stamp guard cannot read the range {a.before or "(none)"}..{a.after or "(none)"}, so it says nothing')
         return 0
-    found = problems(paths)
+    import doc_stamp
+    have = doc_stamp.read(base)
+    matches = None
+    if isinstance(have, dict):
+        try:
+            matches = str(have.get('documents', {}).get('sha256')) == str(doc_stamp.digest(base).get('sha256'))
+        except (OSError, ValueError):
+            matches = None
+    found = problems(paths, digest_matches=matches)
     for p in found:
         print('::error::' + p)
     if not found:

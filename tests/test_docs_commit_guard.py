@@ -15,8 +15,8 @@ sys.path.insert(0, str(ROOT / 'pipeline'))
 import check_docs_commit as G
 
 
-def problems(*paths):
-    return G.problems(list(paths))
+def problems(*paths, **kw):
+    return G.problems(list(paths), **kw)
 
 
 # ---- the rule, on paths alone ---------------------------------------------------------------------------------------
@@ -26,7 +26,9 @@ assert 'docs/run_stamp.json did not' in found[0], found[0]
 assert 'Page1-Numbers.md' in found[0], 'the message must name the files that moved'
 
 assert problems('docs/Page1-Numbers.md', 'docs/run_stamp.json') == [], 'a rebuild committed with its stamp is the good case'
-assert problems('docs/run_stamp.json') != [], 'a stamp on its own asserts a run for a set it was not written with'
+assert problems('docs/run_stamp.json') != [], 'a stamp on its own, with a digest that does not match, asserts a run for a set it was not written with'
+assert problems('docs/run_stamp.json', digest_matches=True) == [], \
+    'correcting the commit a stamp names leaves the digest alone, so it is not a new claim'
 assert problems('data/history/run_manifest.json', 'data/published/manifest.json') == [], 'a data-only push must be quiet'
 assert problems('site/index.html', 'pipeline/build_docs.py') == [], 'code and site pushes change no document'
 assert problems('docs/pdf/00_summary.pdf') == [], 'docs/pdf is not committed, so it cannot move the digest'
@@ -94,6 +96,14 @@ assert G.changed('deadbeef' * 5, data_only, root=root) is None
 
 # the command line: exit 1 on the fault, exit 0 on the good case and on the unreadable one
 assert G.main(['--before', base, '--after', forgot, '--root', str(root)]) == 1
+# a stamp-only commit whose digest still describes docs/ passes: that is a provenance correction, not a new claim
+import json as _json
+import doc_stamp as _DS
+(root / 'docs' / 'run_stamp.json').write_text(
+    _json.dumps({'run_id': '1', 'commit': 'abc', 'documents': _DS.digest(root)}), encoding='utf-8')
+git(root, 'commit', '-qam', 'stamp provenance only')
+stamp_only = git(root, 'rev-parse', 'HEAD')
+assert G.main(['--before', together, '--after', stamp_only, '--root', str(root)]) == 0
 assert G.main(['--before', base, '--after', together, '--root', str(root)]) == 0
 assert G.main(['--before', G.NULL_SHA, '--after', data_only, '--root', str(root)]) == 0
 
