@@ -27,6 +27,7 @@ on:
       - "pipeline/check_guide_rebuild.py"
       - "docs/run_stamp.json"
       - "pipeline/check_docs_commit.py"
+      - "pipeline/check_stamp_commit.py"
       - "docs/Power-BI-Dashboard.md"
       - "docs/DAX-Measures.md"
       - "requirements.txt"
@@ -77,6 +78,13 @@ jobs:
         run: |
           sudo apt-get install -y -qq poppler-utils
           python pipeline/fetch_run_exports.py
+      - name: The stamp and the documents name one commit for the run
+        # Two records of one fact, written in two places: docs/run_stamp.json and the provenance line every released PDF
+        # carries. On 15 December 2026 the stamp named aefcef5, the head the run was dispatched from, while the PDFs
+        # named b5fa189, the commit its data landed as, because the run stamps before its data commit exists and this
+        # workflow resolves it from the run's own record. The data commit is the one that identifies the data, so this
+        # fails when the two disagree, and stays quiet when the record is absent and there is nothing to compare.
+        run: python pipeline/check_stamp_commit.py
       - name: Build every PDF
         run: python pipeline/build_docs.py --force
       - name: Build the one-document master
