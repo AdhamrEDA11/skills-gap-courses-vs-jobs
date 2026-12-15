@@ -13,6 +13,12 @@ three daily slots and once late in the day, so a dropped slot or a run that fail
 attempt and a note. If the watchdog itself cannot check or dispatch, it says so on the topic and exits 1
 rather than dying quietly.
 
+What it cannot cover: a day when GitHub drops every daily slot and every watchdog fire too. Then nothing here runs, and
+nothing here can report it. That case is covered from outside the repository, by an external reader that reads the
+published run once a day and asks whether the day fired at all, so a total silence is noticed by something the scheduler
+cannot silence. The two are one arrangement, and the record keeps them together: the watchdog covers a dropped slot, the
+external reader covers a dropped day.
+
 Environment: GH_TOKEN (the workflow token, needs actions:write), REPO, NTFY_TOPIC (optional; the note is
 skipped when it is unset). Nothing here reads or writes project data.
 """

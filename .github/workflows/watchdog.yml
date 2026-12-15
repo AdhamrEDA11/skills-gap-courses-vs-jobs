@@ -6,6 +6,10 @@ name: daily-watchdog
 # note. It never touches data; the same-day guard in pipeline/run.py makes any extra run a no-op. One fire
 # follows each of the three daily slots, and one comes late in the day, so a run that failed at every slot
 # still gets a last attempt instead of leaving the site a day behind until the next morning.
+# A total silence is outside this job's reach: if every daily slot and every watchdog fire are dropped, nothing here
+# runs and nothing here can say so. That case is covered from outside the repository by an external reader that reads
+# the published run once a day and asks whether the day fired at all. The two are one arrangement: the watchdog covers a
+# dropped slot, the external reader covers a dropped day. See README, 'How a run starts, and what covers it'.
 on:
   schedule:
     - cron: "40 2 * * *"   # 83 minutes after the 01:17Z slot

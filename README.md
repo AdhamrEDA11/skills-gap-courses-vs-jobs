@@ -81,6 +81,12 @@ After every run, whatever its result, the `notify` job posts the outcome straigh
 `NTFY_TOPIC` secret, and ntfy sends one message to the phone. Until 4 December this went through an n8n webhook; it was
 removed because the n8n Cloud trial expires about 16 December and would have taken the alerts with it.
 
+One case is left, and it is not the watchdog's: if GitHub drops every daily slot and every watchdog fire too, nothing on
+GitHub runs and nothing on GitHub can report it. That case is covered from outside. An external reader, not on GitHub and
+not depending on its scheduler, reads the published run once a day and asks whether the day fired at all, so a total
+silence is noticed by something the scheduler cannot silence. The two belong together: the watchdog covers a dropped
+slot, the external reader covers a dropped day.
+
 Honest status: GitHub's scheduler does fire this workflow, but late and not at the minute asked for. On 4 December the
 01:17 and 05:47 UTC slots produced three scheduled runs, at 02:00, 06:23 and 08:17 UTC, and no scheduled run arrived at
 all before that day. A cron fire therefore cannot be relied on for a particular minute, which is why the slots are a
