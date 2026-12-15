@@ -266,7 +266,11 @@ jobs:
           # not produce fails the run, instead of shipping.
           python pipeline/doc_numbers.py
           python pipeline/doc_figures.py
-          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_load_docs_classify test_denominator_changes test_site_footer test_site_cutoff test_png_opt; do python tests/$t.py; done
+          # Section 4 of Page1-Numbers names the first day each table covers, read from data/history when the document
+          # is written. A committed section that names a different day than the stored data is a page telling a reader
+          # the wrong day, so it fails here rather than shipping.
+          python pipeline/history_coverage.py --check
+          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_history_coverage test_load_docs_classify test_denominator_changes test_site_footer test_site_cutoff test_png_opt; do python tests/$t.py; done
       - name: Publish the aggregate and catalogue exports the public model reads
         # Two allowlists in pipeline/publish.py: which tables, and which columns of each. Posting-level tables never
         # reach data/published/, and a course column is published only when it is catalogue metadata or a number, so a

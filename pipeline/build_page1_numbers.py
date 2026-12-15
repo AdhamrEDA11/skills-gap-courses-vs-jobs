@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
 import measure_values as MV
+import history_coverage as HC
 import pandas as pd
 
 f = lambda n: f'{int(n):,}'
@@ -125,6 +126,11 @@ out += [FOUND, '',
 for n, a, b, k in MV.checks():
     out.append(f'| {n} | {a:,} | {b:,} | {"pass" if k else "FAIL"} |')
 assert all(k for *_, k in MV.checks())
+# Which days each table covers, read from data/history: the Date table starts on the first day every table it relates
+# has a row, so a table first loaded after that day answers blank on the earlier dates and a table that reaches back
+# before it holds days the slicer cannot reach. Both are facts about the stored days, so neither is typed here.
+out += ['']
+out += HC.section(HC.first_days(ROOT / 'data' / 'history'))
 import os
 _OUT = Path(os.environ.get('ASSET_OUT') or (ROOT / 'docs')); _OUT.mkdir(parents=True, exist_ok=True)
 (_OUT / 'Page1-Numbers.md').write_text('\n'.join(out) + '\n')

@@ -117,3 +117,34 @@ Three values on the page are parameters, not measures: the minimum group size (1
 | the pairs the export withholds are courses whose metadata is not published | 1 | 1 | pass |
 | Gap Index equals mart_skill_gap[gap_index] to 2 decimals on every skill | 181 | 181 | pass |
 | family_jobs = jobs_all_sources for every family row | 2,332 | 2,332 | pass |
+
+## 4. Which days each table covers
+
+The Date table starts on **2026-12-05**, the first day every table it relates has a row, so the slicer offers no date the model cannot answer.
+
+These tables start after that day, so a date before their first day shows nothing from them: `board_volume` from 2026-12-10; `source_coverage` from 2026-12-12.
+
+These tables hold days from **2026-12-02** that the slicer cannot reach, because the tables that start later have nothing there: `fact_course_skill`, `mart_skill_gap`, `pipeline_run`, `run_daily`, `skill_daily`, `mart_country_coverage`, `mart_job_mix`, `mart_source_family`, `mart_source_region`.
+
+| Table | First stored day | Last stored day | Days stored |
+|---|---:|---:|---:|
+| `fact_course_skill` | 2026-12-02 | 2026-12-15 | 14 |
+| `mart_skill_gap` | 2026-12-02 | 2026-12-15 | 14 |
+| `pipeline_run` | 2026-12-02 | 2026-12-15 | 14 |
+| `run_daily` | 2026-12-02 | 2026-12-15 | 14 |
+| `skill_daily` | 2026-12-02 | 2026-12-15 | 14 |
+| `mart_country_coverage` | 2026-12-03 | 2026-12-15 | 13 |
+| `mart_job_mix` | 2026-12-03 | 2026-12-15 | 13 |
+| `mart_source_family` | 2026-12-03 | 2026-12-15 | 13 |
+| `mart_source_region` | 2026-12-03 | 2026-12-15 | 13 |
+| `fact_family_path` | 2026-12-05 | 2026-12-15 | 11 |
+| `gate_results` | 2026-12-05 | 2026-12-15 | 11 |
+| `mart_country_reach` | 2026-12-05 | 2026-12-15 | 11 |
+| `mart_country_skill_gap` | 2026-12-05 | 2026-12-15 | 11 |
+| `mart_country_summary` | 2026-12-05 | 2026-12-15 | 11 |
+| `mart_family_skill_gap` | 2026-12-05 | 2026-12-15 | 11 |
+| `mart_family_summary` | 2026-12-05 | 2026-12-15 | 11 |
+| `mart_source_country` | 2026-12-05 | 2026-12-15 | 11 |
+| `mart_source_family_skill` | 2026-12-05 | 2026-12-15 | 11 |
+| `board_volume` | 2026-12-10 | 2026-12-15 | 6 |
+| `source_coverage` | 2026-12-12 | 2026-12-15 | 4 |
