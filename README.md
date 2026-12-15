@@ -127,6 +127,19 @@ python tests/test_pipeline.py
 python tests/test_model_guard.py   # the exports against reference/model_contract.json
 python pipeline/build_docs.py   # PDFs for every document (needs markdown and weasyprint)
 ```
+
+## Check the numbers without running anything
+The model's measures are recomputed independently from the committed data, so a clone can check them with no collector,
+no database and no network:
+```
+python pipeline/measure_audit.py   # every batch, each with its count, then the total
+python pipeline/model_guard.py     # the model's structure, relationships and keys
+```
+The audit reads `data/history`, `data/published`, `dashboard/measures.dax` and `dashboard/model.bim`, all committed. It
+prints one line per batch and a total, and it names any batch it could not run instead of skipping it quietly: from a
+clean clone, batch 7 (Published Courses Teaching Nothing) reports NOT RUN because that one measure needs the run's own
+course export, which is not committed. With a run's exports in place it runs, and the total is one higher. A
+disagreement exits non-zero.
 Job data comes from Himalayas, Arbeitnow, Jobicy, Remote OK and Remotive, and from the Greenhouse, Lever and Ashby career boards of a curated employer list; follow each one's attribution terms (see site/sources.html).
 
 ---

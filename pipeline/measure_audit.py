@@ -11,10 +11,15 @@ because every run rebuilds it, so nothing here may depend on it: the audit used 
 its purpose lines from the exports at import time, and that alone stopped a fresh clone at import. The one measure whose
 input exists only as the run's export says so and reports NOT RUN rather than passing.
 
-  python -c "import sys; sys.path.insert(0,'pipeline'); import measure_audit as M; [f() for f in (M.run, M.run2, M.run3, M.run4, M.run5, M.run6, M.run7)]"
+  python pipeline/measure_audit.py
+
+That runs every batch and prints each one with its count, the total, and any batch that could not run. Until 15
+December 2026 the entry point called batch 1 alone, so the one obvious command reported 56 of 56 and looked
+complete while 149 checks and the NOT RUN line sat in the same file unseen.
 """
 import json
 import re
+import sys
 
 import pandas as pd
 
@@ -252,8 +257,6 @@ def run():
         print(f'{flag} | {n} | DAX {d} | query {q} | {note}')
     return rows
 
-if __name__ == '__main__':
-    run()
 
 
 # ---------------------------------------------------------------- batch 2: the scalar measures
@@ -919,3 +922,55 @@ def run7():
     print(f'{"1 of 1 measures agree" if good else "0 of 1 measures agree"} (batch 7)\n')
     print(f'{"PASS" if good else "FAIL"} | Published Courses Teaching Nothing | DAX {d} | query {q} | {note}')
     return [('Published Courses Teaching Nothing', d, q, good, note)]
+
+
+BATCHES = [('1', run), ('2', run2), ('3', run3), ('4', run4), ('5', run5), ('6', run6), ('7', run7)]
+
+
+def main(argv=None):
+    """Run every batch, print what each one did, and exit non-zero only on a real disagreement.
+
+    A batch that cannot run in this tree is reported as NOT RUN with its reason and is never counted as agreeing: the
+    one such batch is the export-only measure, which says so in a fresh clone. Exit codes: 0 every check that ran agreed,
+    1 a check disagreed or a batch raised, and the count of what ran is always printed so the total can be read against
+    the 169 measures in the model.
+    """
+    print(f'measure audit: {len(BATCHES)} batches over the model, data/history at {ASOF}, data/published for the '
+          'dimensions\n')
+    summary, total, agreed, failed, not_run = [], 0, 0, 0, []
+    for label, batch in BATCHES:
+        try:
+            rows = batch()
+        except Exception as exc:                       # a batch that cannot read its input is a failure, not a skip
+            print(f'::error::batch {label} raised {type(exc).__name__}: {exc}')
+            summary.append((label, f'RAISED {type(exc).__name__}: {exc}'))
+            failed += 1
+            continue
+        if not rows:
+            reason = ''
+            if batch is run7:
+                _ran, _d, _q, reason = courses_teaching_nothing()
+            summary.append((label, f'NOT RUN - {reason or "no rows"}'))
+            not_run.append(label)
+            continue
+        ok = sum(1 for r in rows if r[3])
+        total += len(rows)
+        agreed += ok
+        failed += len(rows) - ok
+        summary.append((label, f'{ok} of {len(rows)} agree'))
+
+    print('\n' + '=' * 78)
+    print('BATCHES')
+    for label, line in summary:
+        print(f'  batch {label}: {line}')
+    print(f'\nTOTAL: {total} checks, {agreed} agree, {failed} failed'
+          + (f', {len(not_run)} batch not run ({", ".join(not_run)})' if not_run else ', 0 batches not run'))
+    if failed:
+        print('::error::the audit did not pass: at least one check disagrees or a batch could not run')
+        return 1
+    print('every check that ran agreed; the batches above are the whole audit, not one of them')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
