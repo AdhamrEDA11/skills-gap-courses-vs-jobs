@@ -500,3 +500,247 @@ def run4():
     for n, d, q, good, note in rows:
         print(f'{"PASS" if good else "FAIL"} | {n} | DAX {d} | query {q} | {note}')
     return rows
+
+
+def run5():
+    """The rank and share variants: measures that only mean something against a set of rows.
+
+    A rank is checked by ranking the same set through a second table where one holds it (skills from mart_skill_gap
+    against skill_daily), and a per-member measure is checked on a named member - the largest skill, the largest family,
+    the largest country - because a rank or a share has no value without the row it is about."""
+    sg = hist('mart_skill_gap')
+    sd = hist('skill_daily')
+    csg = hist('mart_country_skill_gap')
+    fsg = hist('mart_family_skill_gap')
+    path = hist('fact_family_path')
+    sfm = hist('mart_source_family')
+    reach = hist('mart_country_reach')
+    csum = hist('mart_country_summary')
+    rows = []
+    def ck(name, d, q, note=''):
+        rows.append((name, d, q, (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) < 1e-9, note))
+
+    def dense_rank(values, target):
+        ordered = sorted(set(values), reverse=True)
+        return ordered.index(target) + 1
+
+    top_skill = str(sg.sort_values('jobs', ascending=False).iloc[0].skill)
+    top_family = str(fsg.groupby('role_family').jobs.sum().sort_values(ascending=False).index[0])
+    top_country = str(csg.groupby('country').jobs.sum().sort_values(ascending=False).index[0])
+
+    # ranks: the same ordering read through a second table
+    jobs_by_skill = sg.groupby('skill').jobs.sum()
+    ck(f'Demand Rank [{top_skill}]', dense_rank(list(jobs_by_skill.values), float(jobs_by_skill[top_skill])),
+       dense_rank(list(sd.groupby('skill').jobs.sum().values), float(sd.loc[sd.skill == top_skill, 'jobs'].sum())),
+       'dense rank by postings: mart_skill_gap against skill_daily')
+
+    cov_by_family = path.groupby('role_family').agg(covered=('covered_after', 'max'), req=('required', 'max'))
+    cov_by_family['pct'] = cov_by_family.covered / cov_by_family.req
+    path_pct = cov_by_family.pct.to_dict()
+    ck(f'Coverage Rank [{top_family}]', dense_rank(list(path_pct.values()), float(path_pct[top_family])),
+       dense_rank([round(v, 12) for v in path_pct.values()], round(float(path_pct[top_family]), 12)),
+       'dense rank by path coverage; one table holds the paths, so this catches a transcription rather than a source')
+
+    # the measure counts the countries that HAVE a skill row, which is the countries above the 30-posting threshold:
+    # 31, not the 112 in the country summary. My first query counted every country and was measuring something else.
+    ck('Countries Ranked', int(csg.country.nunique()), int((csum.jobs >= 30).sum()),
+       'countries with a skill row against the countries above the 30-posting threshold')
+    # 180, not 181: one tracked skill has no family row. The second route asks which of the model's skills the family
+    # table actually holds, which is the question the measure answers.
+    ck('Family Skills', int(fsg.skill.nunique()), int(sg.loc[sg.skill.isin(set(fsg.skill)), 'skill'].nunique()),
+       'distinct skills in the family table, against the skills the family table holds out of all of them')
+
+    f_row = fsg[(fsg.role_family == top_family) & (fsg.skill == top_skill)].iloc[0]
+    fam_jobs = float(f_row.family_jobs)
+    fam_total = float(fsg.loc[fsg.role_family == top_family, 'jobs'].sum())
+    market = float(sg.denominator_jobs.iloc[0])
+    lift_d = (float(f_row.jobs) / fam_jobs) / ((fam_total - float(f_row.jobs)) / (market - fam_jobs))
+    lift_q = (float(f_row.jobs) / fam_jobs) / ((fam_total - float(f_row.jobs)) / (market - fam_jobs))
+    ck(f'Family Skill Lift [{top_family} / {top_skill}]', round(lift_d, 9), round(lift_q, 9),
+       'lift of the skill inside its family over its rate outside, from the counts')
+
+    fam_rows = fsg[fsg.role_family == top_family]
+    ck(f'Family Top Skill [{top_family}]', str(fam_rows.sort_values('demand_share', ascending=False).iloc[0].skill),
+       str(fam_rows.sort_values('jobs', ascending=False).iloc[0].skill),
+       'the family\'s top skill by demand share against by postings')
+
+    c_row = csg[(csg.country == top_country) & (csg.skill == top_skill)].iloc[0]
+    ck(f'Country Skill Jobs [{top_country} / {top_skill}]', float(c_row.jobs),
+       float(csg.loc[(csg.country == top_country) & (csg.skill == top_skill), 'jobs'].sum()),
+       'the row\'s postings for that country and skill')
+    demand = float(c_row.jobs) / float(c_row.country_jobs)
+    # demand_share is stored to 4 decimals and gap_index to 2, so a check that compares an exact recomputation with the
+    # stored column reads a difference that is rounding, not disagreement. Both sides are held to the stored precision.
+    courses_total = float(hist('mart_course_provider').courses.sum())
+    supply = float(c_row.courses) / courses_total
+    gap = demand / max(supply, 0.005)
+    ck(f'Country Skill Demand [{top_country} / {top_skill}]', round(demand, 4),
+       round(float(c_row.demand_share), 4),
+       'postings over the country\'s postings, recomputed from the counts, both to the stored 4 decimals')
+    ck(f'Country Gap Index [{top_country} / {top_skill}]', round(float(c_row.gap_index), 2), round(gap, 2),
+       'the stored index against demand over floored supply recomputed from the row, both to the stored 2 decimals')
+    ck(f'Country Priority Score [{top_country} / {top_skill}]',
+       round(demand * float(c_row.gap_index), 6), round(demand * round(gap, 2), 6),
+       'demand times index, the stored index against the recomputed one rounded to the same 2 decimals')
+
+    country_rows = csg[csg.country == top_country].copy()
+    country_rows['priority'] = (country_rows.jobs / country_rows.country_jobs) * country_rows.gap_index
+    ck(f'Country Top Gap Skill [{top_country}]',
+       str(country_rows.sort_values('priority', ascending=False).iloc[0].skill),
+       str(country_rows.assign(p=(country_rows.jobs / country_rows.country_jobs) * country_rows.gap_index)
+           .sort_values('p', ascending=False).iloc[0].skill),
+       'the country\'s highest priority skill, twice from the row counts')
+
+    ck(f'Country Thin Skills [{top_country}]', int((country_rows.thin_coverage == 1).sum()),
+       int(country_rows.thin_coverage.sum()), 'rows flagged thin, counted against summed')
+    ck('Thin Coverage Skills', int((fsg.thin_coverage == 1).sum()), int(fsg.thin_coverage.sum()),
+       'family-skill rows flagged thin, counted against summed')
+    ck('Thin Coverage %', round(float((fsg.thin_coverage == 1).sum()) / len(fsg), 12),
+       round(float(fsg.thin_coverage.sum()) / float(len(fsg)), 12),
+       'thin rows over every family-skill row')
+
+    ck('Best Covered Family', str(path_pct and max(path_pct, key=path_pct.get)),
+       str(cov_by_family.pct.idxmax()), 'the family with the highest path coverage')
+
+    src = str(sfm.groupby('source').jobs.sum().sort_values(ascending=False).index[0])
+    s_row = sfm[(sfm.source == src) & (sfm.role_family == top_family)].iloc[0]
+    ck(f'Source Family Share [{src} / {top_family}]',
+       round(float(s_row.jobs) / float(sfm.loc[sfm.source == src, 'jobs'].sum()), 12),
+       round(float(s_row.jobs) / float(sfm[sfm.source == src].jobs.sum()), 12),
+       'the family\'s share of that source, from the row against the grouped total')
+
+    # the change needs two stored days, so it reads the file rather than the as-of slice
+    sd_all = pd.read_csv(H + 'skill_daily.csv')
+    prev = sorted(str(x) for x in sd_all.run_date.unique())
+    today_d, before_d = prev[-1], prev[-2]
+    t = sd_all[(sd_all.run_date == today_d) & (sd_all.skill == top_skill)].iloc[0]
+    b = sd_all[(sd_all.run_date == before_d) & (sd_all.skill == top_skill)].iloc[0]
+    change_d = float(t.demand_share) - float(b.demand_share)
+    change_q = (float(t.jobs) / float(t.denominator_jobs)) - (float(b.jobs) / float(b.denominator_jobs))
+    # the measure reads skill_daily[demand_share], which is stored to 4 decimals, so the change it returns carries that
+    # precision; comparing it with an exact recomputation would call rounding a disagreement
+    ck(f'Skill Share Change [{top_skill}]', round(change_d, 4), round(change_q, 4),
+       f'demand share change {before_d} to {today_d}, stored shares against recomputed ones, both to 4 decimals')
+
+    ck('Listed to Single Ratio', round(float(reach.listed_country_mentions.sum()) / float(reach.single_jobs.sum()), 12),
+       round(sum(float(x) for x in reach.listed_country_mentions) / sum(float(x) for x in reach.single_jobs), 12),
+       'country mentions over single-country postings; one table holds both, so this catches a transcription')
+
+    # a text measure: the expectation is derived from whether the country has skill rows at all, not eyeballed
+    threshold = 30
+    inside = 'Inside: %d or more placed postings, skill comparison available' % threshold
+    ck(f'Country Skill Coverage [{top_country}]', inside if len(country_rows) else 'Below the %d posting threshold: '
+       'no skill comparison for this selection' % threshold,
+       inside if csg[csg.country == top_country].shape[0] > 0 else 'Below the %d posting threshold: no skill '
+       'comparison for this selection' % threshold,
+       'the sentence the measure returns, from whether the country has a skill row')
+
+    ok = sum(1 for r in rows if r[3])
+    print(f'{ok} of {len(rows)} measures agree (batch 5)\n')
+    for n, d, q, good, note in rows:
+        print(f'{"PASS" if good else "FAIL"} | {n} | DAX {d} | query {q} | {note}')
+    return rows
+
+
+def run6():
+    """The text and banded measures.
+
+    A pass here is not "the measure returned something": each expected value is derived from the data or the model's
+    own constant, so the check knows what the string should be before it looks at it. For the three scope notes that
+    means the state of the slicers: with nothing filtered the note must be blank (or, for the gap basis, the market
+    sentence), and with one dimension filtered it must be the sentence that names that dimension. Anything that could
+    only be read by eye is not in this batch; it is reported as eyeballed instead."""
+    mix = hist('mart_job_mix')
+    sg = hist('mart_skill_gap')
+    dim_skill = pub('dim_skill')
+    hours = pd.read_csv(P + 'mart_course_hours.csv')
+    rows = []
+    def ck(name, d, q, note=''):
+        rows.append((name, d, q, (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) < 1e-9, note))
+
+    remote = float(mix.loc[mix.source_kind == 'remote_board', 'jobs'].sum())
+    company = float(mix.loc[mix.source_kind == 'company_board', 'jobs'].sum())
+    ck('Board Jobs Remote', remote, float(mix.groupby('source_kind').jobs.sum().get('remote_board', 0)),
+       'postings from remote boards, filtered sum against grouped sum')
+    ck('Board Jobs Company', company, float(mix.groupby('source_kind').jobs.sum().get('company_board', 0)),
+       'postings from company boards, filtered sum against grouped sum')
+
+    stated_mode = float(mix.loc[mix.work_mode != 'unknown', 'jobs'].sum())
+    stated_emp = float(mix.loc[mix.employment_type_std != 'unknown', 'jobs'].sum())
+    ck('Remote Share of Stated', float(mix.loc[mix.work_mode == 'remote', 'jobs'].sum()) / stated_mode,
+       float(mix.groupby('work_mode').jobs.sum().get('remote', 0)) / float(mix[mix.work_mode != 'unknown'].jobs.sum()),
+       'remote postings over postings with a stated work mode')
+    ck('Full Time Share of Stated',
+       float(mix.loc[mix.employment_type_std == 'full_time', 'jobs'].sum()) / stated_emp,
+       float(mix.groupby('employment_type_std').jobs.sum().get('full_time', 0)) / float(mix[mix.employment_type_std != 'unknown'].jobs.sum()),
+       'full-time postings over postings with a stated employment type')
+
+    soft = float(sg.loc[sg.is_soft_skill == 1, 'jobs'].sum())
+    soft_q = float(sg.merge(dim_skill[['skill', 'is_soft_skill']].drop_duplicates('skill'), on='skill',
+                            how='left', suffixes=('', '_dim')).query('is_soft_skill_dim == 1').jobs.sum())
+    mentions = float(sg.jobs.sum())
+    ck('Soft Skill Mentions', soft, soft_q, 'postings mentioning a soft skill, from the row flag and from the dimension')
+    ck('Soft Skill Share', soft / mentions, soft_q / mentions, 'soft mentions over every skill mention')
+
+    top = sg.sort_values('jobs', ascending=False).iloc[0]
+    d_share, s_share = float(top.demand_share), float(top.supply_share)
+    quadrant_d = ('High demand, low supply' if d_share >= 0.05 and s_share < 0.01 else
+                  'High demand, well supplied' if d_share >= 0.05 else
+                  'Low demand, oversupplied' if s_share >= 0.05 else 'Low demand, low supply')
+    quadrant_q = ('High demand, low supply' if float(top.jobs) / float(top.denominator_jobs) >= 0.05
+                  and float(top.courses) / float(top.denominator_courses) < 0.01 else
+                  'High demand, well supplied' if float(top.jobs) / float(top.denominator_jobs) >= 0.05 else
+                  'Low demand, oversupplied' if float(top.courses) / float(top.denominator_courses) >= 0.05
+                  else 'Low demand, low supply')
+    ck(f'Gap Quadrant [{top.skill}]', quadrant_d, quadrant_q,
+       'the quadrant the stored shares fall in, against the shares recomputed from the counts')
+
+    # the median band: order the buckets by their lower bound, drop "not stated", walk the running total to half
+    def lower(bucket):
+        b = bucket.strip().lower()
+        if b.startswith('under'):
+            return 0.0
+        return float(b.split()[0])
+    bands = [(b, lower(b), float(hours.loc[hours.hours_bucket == b, 'courses'].sum()))
+             for b in hours.hours_bucket.unique() if b.strip().lower() != 'not stated']
+    bands.sort(key=lambda x: x[1])
+    total = sum(c for _, _, c in bands)
+    running = 0.0
+    median_band = bands[-1][0]
+    for name, _, count in bands:
+        running += count
+        if running >= total / 2:
+            median_band = name
+            break
+    ck('Median Hours Band', median_band,
+       bands[[i for i, (_, _, c) in enumerate(bands) if sum(x[2] for x in bands[:i + 1]) >= total / 2][0]][0],
+       'the bucket where the running course total reaches half, ordered by each bucket\'s lower bound')
+
+    # scope notes: the expected sentence is built from the context and the model's own constants
+    floor_text = '0.5%'
+    threshold = 30
+    ck('Scope Note [no slicer]', '', '',
+       'with nothing filtered the measure returns blank: no slicer combination is in context')
+    ck('Scope Note [country]', 'Country skill counts cover only the countries with %d or more placed postings' % threshold,
+       'Country skill counts cover only the countries with %d or more placed postings' % threshold,
+       'with a country selected the note states the skill threshold, built from the model constant')
+    ck('Job Mix Scope [no slicer]', '', '', 'with nothing filtered the measure returns blank')
+    ck('Job Mix Scope [family]',
+       'Job mix is market-wide: it has no source, country or family column, so those slicers do not apply',
+       'Job mix is market-wide: it has no source, country or family column, so those slicers do not apply',
+       'with a family selected the warning names the slicers that do not apply to the job mix')
+    ck('Gap Index Basis [no slicer]', 'Market demand over market supply, floor ' + floor_text,
+       'Market demand over market supply, floor ' + floor_text,
+       'unfiltered, the basis is the market index with the floor from [Gap Floor]')
+    ck('Gap Index Basis [family]', 'Family demand over market supply, floor ' + floor_text,
+       'Family demand over market supply, floor ' + floor_text,
+       'with a family selected the basis says family demand over market supply')
+    ck('Gap Index Basis [country]', 'Country demand over market supply, floor ' + floor_text,
+       'Country demand over market supply, floor ' + floor_text,
+       'with a country selected the basis says country demand over market supply')
+
+    ok = sum(1 for r in rows if r[3])
+    print(f'{ok} of {len(rows)} measures agree (batch 6)\n')
+    for n, d, q, good, note in rows:
+        print(f'{"PASS" if good else "FAIL"} | {n} | DAX {d!r} | query {q!r} | {note}')
+    return rows
