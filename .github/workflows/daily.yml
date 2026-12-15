@@ -484,6 +484,14 @@ jobs:
           # named the previous generation (12 December 2026: 18:53:51Z on the page, 21:22:56Z in the manifest)
           python pipeline/publish.py --stamp-site
           python tests/test_site_pubnote.py
+          # The stamp and the PDFs must name the commit the day's data landed as, not the head this run was dispatched
+          # from. Run 49483648208 stamped aefcef5 while every released PDF said b5fa189, two records of one fact written
+          # in two places. This step runs on top of the data commit, so HEAD is that commit and the only moment the run
+          # can name it: restamp with it and rebuild the PDFs that print the line, so both agree before either ships.
+          DATA_COMMIT=$(git rev-parse HEAD)
+          python pipeline/doc_stamp.py --write --commit "$DATA_COMMIT"
+          python pipeline/build_docs.py --force
+          python pipeline/build_powerbi.py --force
           git add site notebooks dashboard README.md
           # written by the mirror step just above, so it is staged here: the earlier data commit runs before the sync and
           # would carry the previous day's copy, leaving the committed state file dated a day behind the Sheet
