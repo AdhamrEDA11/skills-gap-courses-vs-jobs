@@ -113,5 +113,7 @@ Three values on the page are parameters, not measures: the minimum group size (1
 | Courses = stg_course rows | 8,037 | 8,037 | pass |
 | skill job counts equal mart_skill_gap[jobs] (measure mirror vs column) | 217,253 | 217,253 | pass |
 | skill course counts equal mart_skill_gap[courses] | 7,524 | 7,524 | pass |
+| every published course-skill pair is in the stored set | 1 | 1 | pass |
+| the pairs the export withholds are courses whose metadata is not published | 1 | 1 | pass |
 | Gap Index equals mart_skill_gap[gap_index] to 2 decimals on every skill | 181 | 181 | pass |
 | family_jobs = jobs_all_sources for every family row | 2,338 | 2,338 | pass |

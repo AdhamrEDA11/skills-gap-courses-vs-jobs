@@ -2,12 +2,12 @@
   "run_id": "49211724233",
   "commit": "1c62bc4a464c97a4bb0d75285edfde7d3eb989c9",
   "data_cutoff": "2026-12-14",
-  "built_at": "2026-12-14T10:29:52Z",
+  "built_at": "2026-12-15T06:04:14Z",
   "run_date": "2026-12-14",
   "run_ts": "2026-12-14T04:22:57Z",
   "complete": true,
   "documents": {
-    "sha256": "fd88bf635fe3fcc7b98a6bd4fa366833037580a0a0426f66077871df58ef9cd7",
+    "sha256": "5bab4c214d45e421de68eb9cb97d65447665c48c0e9897f83687fa503b0cb564",
     "files": 76
   }
 }
