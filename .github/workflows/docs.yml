@@ -25,6 +25,8 @@ on:
       - "pipeline/measures_lib.py"
       - "pipeline/headline.py"
       - "pipeline/check_guide_rebuild.py"
+      - "docs/run_stamp.json"
+      - "pipeline/check_docs_commit.py"
       - "docs/Power-BI-Dashboard.md"
       - "docs/DAX-Measures.md"
       - "requirements.txt"
@@ -43,6 +45,20 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          # the guard below reads the range this push carries, so it needs the commit before it
+          fetch-depth: 0
+      - name: The stamp covers the documents this push carries
+        # docs/run_stamp.json records the digest of the committed documents, so it can only describe the set that lands
+        # beside it. Four commits on 14 and 15 December 2026 rebuilt documents without re-stamping, and the daily run's
+        # documents job went red a run later ("76 file(s) hashing fd88bf63 ... holds 76 file(s) hashing a2972c4d"). This
+        # workflow already runs on a push that touches the documents, so the drift is caught here, on the push that
+        # causes it, naming the files. It is quiet on a data-only push, on a docs/pdf-only change, and on a range it
+        # cannot read, because a check that reds honest runs gets switched off and then protects nothing.
+        env:
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: python pipeline/check_docs_commit.py
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12.3"
