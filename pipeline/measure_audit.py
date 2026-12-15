@@ -4,14 +4,40 @@ Two numbers per measure:
   D  what the DAX says, transcribed faithfully by hand from dashboard/measures.dax
   Q  the same quantity recomputed from the stored CSVs at the as-of day, written independently
 
-Both read data/history at 2026-12-14 (the newest stored day) and data/published for the dimensions.
+It reads only files the repository commits: data/history (one block of rows per run date), data/published (the
+dimensions, the course aggregates, stg_course and the manifest), and dashboard/measures.dax and dashboard/model.bim. The
+as-of day is the newest day data/history holds, read from skill_daily, not a literal. data/exports is git-ignored
+because every run rebuilds it, so nothing here may depend on it: the audit used to import measures_lib, which computes
+its purpose lines from the exports at import time, and that alone stopped a fresh clone at import. The one measure whose
+input exists only as the run's export says so and reports NOT RUN rather than passing.
+
+  python -c "import sys; sys.path.insert(0,'pipeline'); import measure_audit as M; [f() for f in (M.run, M.run2, M.run3, M.run4, M.run5, M.run6, M.run7)]"
 """
 import json
+import re
+
 import pandas as pd
 
-import measures_lib
+DAX = 'dashboard/measures.dax'
 
-ML_CORE = [m[0] for m in measures_lib.CORE]
+
+def dax_measures(path=DAX):
+    """{name: expression} for every measure dashboard/measures.dax declares, read from the committed DAX.
+
+    The audit reads the committed model files rather than measures_lib: measures_lib computes its purpose lines from the
+    run's exports at import time, and the exports are git-ignored, so importing it made this audit unrunnable from a
+    fresh clone - which is the one thing a portfolio piece whose claim is "the numbers are checkable" cannot afford."""
+    out = {}
+    for line in open(path, encoding='utf-8').read().split('\n'):
+        if line.startswith('//'):
+            continue
+        m = re.match(r'^([A-Z][A-Za-z0-9 %&/().-]*?) = (.*)$', line)
+        if m:
+            out[m.group(1)] = m.group(2)
+    return out
+
+
+ML_CORE = list(dax_measures())
 
 H = 'data/history/'
 P = 'data/published/'
@@ -203,21 +229,21 @@ def run():
        float(sum(_rows.values())), 'the manifest\'s row counts against the files themselves')
     ck('Empty Published Tables', int(sum(1 for b in ('tables', 'history') for v in man[b].values() if v['rows'] == 0)),
        int(sum(1 for c in _rows.values() if c == 0)), 'tables the manifest calls empty against files that are')
-    # constants: the value measures_lib declares against the value the model file carries, so a drift between the two
-    # shows up here instead of being checked against itself
+    # constants: the value dashboard/measures.dax declares against the value dashboard/model.bim carries, so a drift
+    # between the two committed files shows up here instead of being checked against itself
     _bim_text = open('dashboard/model.bim', encoding='utf-8').read()
     def _bim_const(name, default):
         import re as _re
         m = _re.search(r'"name":\s*"' + name + r'"[^}]*?"expression":\s*"([^"]+)"', _bim_text, _re.S)
         return float(m.group(1)) if m else default
-    ck('Gap Floor', float(measures_lib.PINNED['Gap Floor']), _bim_const('Gap Floor', 0.005),
-       'the constant measures_lib declares against the one dashboard/model.bim carries')
-    ck('Country Skill Threshold', float(measures_lib.PINNED['Country Skill Threshold']),
+    ck('Gap Floor', float(dax_measures()['Gap Floor']), _bim_const('Gap Floor', 0.005),
+       'the constant dashboard/measures.dax declares against the one dashboard/model.bim carries')
+    ck('Country Skill Threshold', float(dax_measures()['Country Skill Threshold']),
        _bim_const('Country Skill Threshold', 30),
-       'the constant measures_lib declares against the one dashboard/model.bim carries')
+       'the constant dashboard/measures.dax declares against the one dashboard/model.bim carries')
     _bim = json.load(open('dashboard/model.bim'))
     ck('Measures In Model', int(sum(len(t.get('measures', [])) for t in _bim['model']['tables'])),
-       len(ML_CORE), 'measures in dashboard/model.bim against the contract\'s own count')
+       len(ML_CORE), 'measures in dashboard/model.bim against the declarations in dashboard/measures.dax')
 
     ok = sum(1 for r in rows if r[3])
     print(f'{ok} of {len(rows)} measures agree\n')
@@ -353,7 +379,7 @@ def run2():
        'the label from the Date table\'s last day and from the published run')
     model_bim = json.load(open('dashboard/model.bim'))
     ck('Measures In Model', int(sum(len(t.get('measures', [])) for t in model_bim['model']['tables'])),
-       len(ML_CORE), 'measures in dashboard/model.bim against the contract\'s own count')
+       len(ML_CORE), 'measures in dashboard/model.bim against the declarations in dashboard/measures.dax')
     # course aggregates
     beg = level.loc[level.level == 'Beginner', 'courses'].sum()
     ck('Beginner Share', float(beg) / courses, float(pd.read_csv(P + 'mart_course_level.csv').query("level == 'Beginner'").courses.sum()) / courses)
