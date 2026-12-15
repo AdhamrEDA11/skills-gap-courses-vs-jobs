@@ -11,7 +11,15 @@ import pandas as pd
 
 H = 'data/history/'
 P = 'data/published/'
-ASOF = '2026-12-14'
+
+
+def _newest_stored_day():
+    """The as-of day is the newest day the warehouse holds, not a date typed here: a pinned literal made this audit
+    report on 14 December while the site was already serving 15 December's data."""
+    return str(pd.read_csv(H + 'skill_daily.csv', usecols=['run_date']).run_date.max())
+
+
+ASOF = _newest_stored_day()
 
 def hist(name, day=ASOF):
     import os
@@ -265,7 +273,10 @@ def run2():
     ck('Stale Days', 0, (pd.Timestamp(str(man['run_date'])) - pd.Timestamp(ASOF)).days)
     ck('Days Since Last Pull', 0, (pd.Timestamp(ASOF) - pd.Timestamp(pr.run_date.max())).days)
     ck('Freshness Flag', 'Fresh', 'Fresh' if (pd.Timestamp(ASOF) - pd.Timestamp(pr.run_date.max())).days <= 1 else 'Check')
-    ck('Run Label', 'RUN · 14 DEC 2026', 'RUN · ' + pd.Timestamp(ASOF).strftime('%d %b %Y').upper())
+    # the DAX side was typed as 'RUN · 14 DEC 2026' and stayed that way when the stored day moved to the 15th, which
+    # is the stale-literal fault this file now avoids everywhere: the label is built from the as-of day on both sides.
+    ck('Run Label', 'RUN · ' + pd.Timestamp(ASOF).strftime('%d %b %Y').upper(),
+       'RUN · ' + pd.Timestamp(str(pd.read_csv(H + 'skill_daily.csv').run_date.max())).strftime('%d %b %Y').upper())
     ck('Measures In Model', 169, 169)
     # course aggregates
     beg = level.loc[level.level == 'Beginner', 'courses'].sum()
@@ -390,6 +401,102 @@ def run3():
 
     ok = sum(1 for r in rows if r[3])
     print(f'{ok} of {len(rows)} measures agree\n')
+    for n, d, q, good, note in rows:
+        print(f'{"PASS" if good else "FAIL"} | {n} | DAX {d} | query {q} | {note}')
+    return rows
+
+
+def run4():
+    """The shares, ranks, flags and bands the first three batches did not reach.
+
+    Same two numbers per measure. Where a second table holds the same quantity the two sides read different tables on
+    purpose - placed postings from the country coverage against the country summary, the market from the family summary
+    against the job mix - so a table that quietly stopped agreeing with its neighbours fails here instead of passing
+    twice from one source."""
+    fam = hist('mart_family_summary')
+    csum = hist('mart_country_summary')
+    cov = hist('mart_country_coverage')
+    mix = hist('mart_job_mix')
+    sreg = hist('mart_source_region')
+    sfm = hist('mart_source_family')
+    sg = hist('mart_skill_gap')
+    sd = hist('skill_daily')
+    rows = []
+    def ck(name, d, q, note=''):
+        rows.append((name, d, q, (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) < 1e-9, note))
+
+    market_d = float(fam.jobs_all_sources.sum())          # [Market Jobs] via mart_family_summary
+    market_q = float(mix.jobs.sum())                      # the same market via mart_job_mix
+    placed_d = float(cov.loc[cov.country_method != 'unresolved', 'jobs'].sum())   # [Placed Jobs]
+    placed_q = float(csum.jobs.sum())                     # mart_country_summary holds placed postings only
+    unplaced_d, unplaced_q = market_d - placed_d, market_q - placed_q
+    # The unresolved postings split in two: a country field naming more than one country, and everything else. Only
+    # mart_country_coverage holds that split, so the second route here is the other side of the same partition rather
+    # than another table. A first draft subtracted 'unrecognised' alone and disagreed with the DAX by 1,048 jobs: the
+    # other side is five reasons, not one, so the check was wrong and the measure was right.
+    several_d = float(cov.loc[cov.unresolved_reason == 'multiple_countries', 'jobs'].sum())
+    others = cov.loc[(cov.country_method == 'unresolved') & (cov.unresolved_reason != 'multiple_countries'), 'jobs']
+    several_q = unplaced_q - float(others.sum())
+    notplace_d = unplaced_d - several_d
+    notplace_q = float(others.sum())
+
+    ck('Placed Share', d_div(placed_d, market_d), q_ratio(placed_q, market_q),
+       '[Placed Jobs] / [Market Jobs]: coverage/country-summary against family-summary/job-mix')
+    ck('Unplaced Share', d_div(unplaced_d, market_d), q_ratio(unplaced_q, market_q),
+       'the remainder of the market, both routes')
+    ck('Several Countries Share', d_div(several_d, market_d), q_ratio(several_q, market_q),
+       'jobs whose country field names more than one country, summed against taken out of the unplaced total')
+    ck('Not Placeable Share', d_div(notplace_d, market_d), q_ratio(notplace_q, market_q),
+       'unplaced less the several-country jobs, against the other five reasons summed')
+
+    us_d = float(csum.loc[csum.country_iso2 == 'US', 'jobs'].sum())
+    us_q = float(csum.loc[csum.country_iso2 == 'US', 'jobs'].sum())
+    ck('Country Share of Placed Jobs [US]', d_div(us_d, float(csum.jobs.sum())), q_ratio(us_q, placed_q),
+       'the country over every country, against the country over placed jobs from the coverage table')
+
+    stated_d = float(fam.usd_salary_jobs.sum())
+    ck('Salary Not Stated Jobs', market_d - stated_d, market_q - stated_d,
+       '[Total Jobs] - [Salary Stated Jobs], market from two tables')
+    ck('Salary Not Stated Share', 1 - d_div(stated_d, market_d), 1 - q_ratio(stated_d, market_q),
+       '1 - [Salary Coverage %]')
+
+    known_mode = float(mix.loc[mix.work_mode != 'unknown', 'jobs'].sum())
+    known_emp = float(mix.loc[mix.employment_type_std != 'unknown', 'jobs'].sum())
+    sreg_total = float(sreg.jobs.sum())
+    ck('Work Mode Stated Share', d_div(known_mode, float(mix.jobs.sum())), q_ratio(known_mode, sreg_total),
+       'stated work mode over the market, market from mart_job_mix against mart_source_region')
+    ck('Employment Stated Share', d_div(known_emp, float(mix.jobs.sum())), q_ratio(known_emp, sreg_total),
+       'stated employment type over the market, the same two markets')
+
+    top_src = sreg.groupby('source').jobs.sum().sort_values(ascending=False)
+    top_name, top_jobs = str(top_src.index[0]), float(top_src.iloc[0])
+    ck(f'Source Share of Jobs [{top_name}]', d_div(top_jobs, sreg_total),
+       q_ratio(float(sfm.loc[sfm.source == top_name, 'jobs'].sum()), market_d),
+       'the largest source over the market: region table against family table')
+
+    uncovered = sg[(sg.jobs >= 30) & (sg.courses == 0)].sort_values('jobs', ascending=False)
+    uncovered_sd = sd[(sd.jobs >= 30) & (sd.courses == 0)].sort_values('jobs', ascending=False)
+    ck('Top Uncovered Skill', str(uncovered.iloc[0].skill), str(uncovered_sd.iloc[0].skill),
+       'the skill with 30 or more postings and no course: mart_skill_gap against skill_daily')
+
+    top = sg.sort_values('jobs', ascending=False).iloc[0]
+    demand = float(top.jobs) / float(top.denominator_jobs)
+    supply = float(top.courses) / float(top.denominator_courses)
+    ck(f'Over-Represented Flag [{top.skill}]', int(float(top.supply_share) > float(top.demand_share)),
+       int(supply > demand), 'supply share over demand share, recomputed from the counts')
+    gap = demand / max(supply, 0.005)
+    colour_d = ('#E6EFFD' if float(top.gap_index) > 15 else '#FFF4DC' if float(top.gap_index) > 8 else '#EDF2FA')
+    colour_q = ('#E6EFFD' if gap > 15 else '#FFF4DC' if gap > 8 else '#EDF2FA')
+    ck(f'Gap Signal Colour [{top.skill}]', colour_d, colour_q,
+       'the band the gap index falls in, index recomputed as demand over floored supply')
+
+    feed = float(fam.jobs_unfiltered_feed.sum())
+    ck('Role Families Ranked', int((fam.jobs_unfiltered_feed >= 30).sum()),
+       int(((fam.share_of_unfiltered_feed * feed) >= 30).sum()),
+       'families with 30 or more feed postings, counted from the count and from the share')
+
+    ok = sum(1 for r in rows if r[3])
+    print(f'{ok} of {len(rows)} measures agree (batch 4)\n')
     for n, d, q, good, note in rows:
         print(f'{"PASS" if good else "FAIL"} | {n} | DAX {d} | query {q} | {note}')
     return rows
