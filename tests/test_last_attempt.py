@@ -5,6 +5,7 @@ pages read "Data collected 2026-12-10" while every refresh run after 10 December
 the footer sentence for a failed attempt, for a successful one, and the three cases where it must stay silent.
 """
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -216,3 +217,45 @@ assert LA.backup_note(d / 'missing.json') == '', 'no record is not evidence that
 assert LA.backup_note(rec('unstated', {'outcome': 'failure'})) == '', 'an unstated backup state claims nothing'
 
 print('ok: the raw-day backup is named on the page when it did not run, and stays quiet when it did')
+
+# --- the backup note is read once, from the record the attempt span is stamped from ---------------------------------
+# The builder read the record twice: once for the sentence in the attempt span, once for the backup note it wrote after
+# the documents span. The restamp rewrites the span only, so on 15 December 2026 run 49483648208 published "The encrypted
+# raw-day backup was not kept for this run, so the day's replay input is on the runner only" beside a span naming its own
+# success, while the encrypted day sat in release asset raw-2026-12-15-49483648208. The page said the opposite of what
+# the run did. One record, one read: this stages exactly that pair, a failed attempt whose record says the backup did not
+# run followed by a publishing run whose record says it was kept, and holds the footer to the record.
+pairs = Path(tempfile.mkdtemp())
+(pairs / 'site').mkdir()
+failed_record = pairs / 'failed.json'
+failed_record.write_text(json.dumps({'outcome': 'failure', 'attempted_at_display': '15 December 2026, 03:22 UTC',
+                                     'data_through': '2026-12-14', 'raw_backup': 'not running'}), encoding='utf-8')
+stale_note = LA.backup_note(failed_record)
+assert stale_note.startswith('The encrypted raw-day backup was not kept'), stale_note
+pair_page = pairs / 'site' / 'p1.html'
+pair_page.write_text("<div class='src'>Data collected 2026-12-15. <span id='attempt'>"
+                     + LA.sentence('2026-12-15', failed_record)
+                     + " </span> <span id='docstamp'>Documents.</span> " + stale_note
+                     + " Every row.</div>", encoding='utf-8')
+# the run that followed succeeded and kept the day
+kept_record = pairs / 'kept.json'
+kept_record.write_text(json.dumps({'outcome': 'success', 'attempted_at_display': '15 December 2026, 07:39 UTC',
+                                   'data_through': '2026-12-15', 'raw_backup': 'kept', 'run': '49483648208',
+                                   'refresh_conclusion': 'success'}), encoding='utf-8')
+assert LA.stamp_site(pairs, kept_record) == ['p1.html'], 'the restamp did not rewrite the page'
+body = pair_page.read_text(encoding='utf-8')
+assert 'not kept' not in body, \
+    'the page still says the day was not kept while the record says it was, and the note is outside the restamped span: ' + body
+span = re.sub(r'<[^>]+>', '', LA.SPAN.search(body).group(0)).strip()
+assert span == LA.footer('2026-12-15', kept_record), (span, LA.footer('2026-12-15', kept_record))
+assert LA.check_site(pairs, kept_record) == [], LA.check_site(pairs, kept_record)
+# and when the record does say the day was not kept, the note is inside the span, from the same read, so a later
+# restamp cannot leave it behind either
+assert LA.stamp_site(pairs, failed_record) == ['p1.html']
+body = pair_page.read_text(encoding='utf-8')
+span = re.sub(r'<[^>]+>', '', LA.SPAN.search(body).group(0)).strip()
+assert span == LA.footer('2026-12-15', failed_record) and 'not kept' in span, span
+assert body.count('not kept') == 1, body
+assert LA.check_site(pairs, failed_record) == [], LA.check_site(pairs, failed_record)
+
+print('ok: the backup note is read once, from the record the attempt span is stamped from')

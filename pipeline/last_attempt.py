@@ -90,8 +90,27 @@ def sentence(data_through, path=None):
     return f'Last refresh attempt: {when}, failed{tail}.'
 
 
+def footer(data_through=None, path=None):
+    """The whole footer a page shows: the attempt sentence and, from the same record, the backup note.
+
+    The two were written from two reads of the record. The builder put the sentence in the attempt span and the note
+    after the documents span, so the restamp rewrote the sentence and left the note: on 15 December 2026 run 49483648208
+    published "The encrypted raw-day backup was not kept for this run" beside a span naming its own success, while the
+    encrypted day sat in release asset raw-2026-12-15-49483648208. One record, one read, one string: they cannot
+    disagree."""
+    text = sentence(data_through, path)
+    if not text:
+        return ''
+    note = backup_note(path)
+    return f'{text} {note}' if note else text
+
+
 DATA = re.compile(r'Data collected (\d{4}-\d{2}-\d{2})')
 SPAN = re.compile(r"<span id=['\"]attempt['\"]>.*?</span>", re.S)
+# The note a builder wrote outside the span from its own read of the record. The restamp removes it, so a page built by
+# the old builder converges on one read instead of keeping the note that read produced.
+LEGACY_NOTE = re.compile(r"\s*The encrypted raw-day backup was not kept for this run, so the day['\u2019]s replay "
+                         r"input is on the runner only\.")
 # The builder wraps the sentence in `<span id='attempt'>`, and this file had no entry point, so every
 # `python pipeline/last_attempt.py --stamp-site` in the workflow defined a function and exited 0 without touching a page:
 # on 11 December 2026 run 122 committed a record naming its own attempt beside a footer still carrying run 121's. The
@@ -115,17 +134,21 @@ def stamp_site(root=ROOT, path=None):
             continue          # a page with no data date has nothing to say about an attempt either
         # the sentence depends on the date the page carries, so it is computed per page rather than once
         found = DATA.search(body)
-        text = sentence(found.group(1), path) if (record and found) else ''
-        if SPAN.search(body):
+        text = footer(found.group(1), path) if (record and found) else ''
+        # the note a builder wrote from its own read is dropped before the comparison, so a page whose only difference is
+        # that note is still written: stripping it into `body` and then comparing against `body` changed nothing and
+        # left ten pages carrying the note on 15 December 2026
+        stripped = LEGACY_NOTE.sub('', body)
+        if SPAN.search(stripped):
             span = f'<span id="attempt">{text + " " if text else ""}</span>'
-            new = SPAN.sub(span, body, count=1)
-        elif PLAIN.search(body):
-            new = PLAIN.sub(text + (' ' if text else ''), body, count=1)
+            new = SPAN.sub(span, stripped, count=1)
+        elif PLAIN.search(stripped):
+            new = PLAIN.sub(text + (' ' if text else ''), stripped, count=1)
         elif text:
             # a page built before any record existed carries the data date alone; the sentence goes after it, once
-            new = DATA_DOT.sub(lambda m: m.group(0) + ' ' + text, body, count=1)
+            new = DATA_DOT.sub(lambda m: m.group(0) + ' ' + text, stripped, count=1)
         else:
-            new = body
+            new = stripped
         if new != body:
             page.write_text(new, encoding='utf-8')
             changed.append(page.name)
@@ -145,11 +168,14 @@ def check_site(root=ROOT, path=None):
         found = DATA.search(body)
         if not found:
             continue
-        want = sentence(found.group(1), path)
+        want = footer(found.group(1), path)
         hit = SPAN.search(body) or PLAIN.search(body)
         got = re.sub(r'<[^>]+>', '', hit.group(0)).strip() if hit else ''
         if got != want.strip():
             bad.append((page.name, got, want))
+        elif LEGACY_NOTE.search(SPAN.sub('', body, count=1)):
+            # the note is a second read of the record, and a second read is how the two came to disagree
+            bad.append((page.name, 'a raw-day backup note outside the attempt span', want))
     return bad
 
 
