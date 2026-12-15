@@ -159,10 +159,10 @@ def digest(root=ROOT):
     return {'sha256': h.hexdigest(), 'files': len(files)}
 
 
-def write(root=ROOT, complete=True):
+def write(root=ROOT, complete=True, commit=None):
     run = current(root)
     prov = provenance(root)
-    stamp = {'run_id': prov['run_id'], 'commit': prov['commit'], 'data_cutoff': prov['data_cutoff'],
+    stamp = {'run_id': prov['run_id'], 'commit': commit or prov['commit'], 'data_cutoff': prov['data_cutoff'],
              'built_at': prov['built_at'], 'run_date': run['run_date'], 'run_ts': run['run_ts'],
              'complete': bool(complete), 'documents': digest(root)}
     (Path(root) / STAMP).write_text(json.dumps(stamp, indent=2) + '\n', encoding='utf-8')
@@ -223,7 +223,16 @@ def main(argv=None, root=ROOT):
         return stamp_site_from_committed(root)
     if '--write' in argv:
         complete = '--partial' not in argv
-        stamp = write(root, complete=complete)
+        # --commit names the commit the day's data landed as, for the run to use after its data commit exists. Without it
+        # the stamp takes provenance's commit, which inside a run is the head the run was dispatched from: on 15 December
+        # 2026 the stamp said aefcef5 while every released PDF said b5fa189, the data commit.
+        named = ''
+        if '--commit' in argv:
+            named = argv[argv.index('--commit') + 1] if argv.index('--commit') + 1 < len(argv) else ''
+            if not named:
+                print('::error::--commit needs a sha')
+                return 1
+        stamp = write(root, complete=complete, commit=named or None)
         print(f'run stamp written: {STAMP} is run {stamp["run_date"]} {stamp["run_ts"]}'
               + ('' if complete else ', marked incomplete until the step finishes'))
         return 0
