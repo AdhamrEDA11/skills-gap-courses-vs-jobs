@@ -28,6 +28,9 @@ on:
       - "docs/run_stamp.json"
       - "pipeline/check_docs_commit.py"
       - "pipeline/check_stamp_commit.py"
+      - "pipeline/check_readme_links.py"
+      - "README.md"
+      - "docs/README.md"
       - "docs/Power-BI-Dashboard.md"
       - "docs/DAX-Measures.md"
       - "requirements.txt"
@@ -96,6 +99,14 @@ jobs:
         # did not list. Rebuilding and comparing catches a stale PDF, a stale source and a changed builder in one
         # test. If the rebuild cannot run, the step fails saying so rather than passing quietly.
         run: python pipeline/check_guide_rebuild.py
+      - name: Every link in the two READMEs resolves
+        # The first thing on the repository page was a 404: README line 1 wrapped the cover in a release asset that the
+        # docs-pdf release has never carried. A repo-relative link is checked against the checkout, a release link
+        # against the release's own asset list, and with no token the release half says so and is skipped rather than
+        # failing on a network hiccup.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python pipeline/check_readme_links.py
       - name: Publish the PDFs as release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
