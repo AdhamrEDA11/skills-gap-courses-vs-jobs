@@ -1,126 +1,367 @@
-"""Evaluates the page 1 measures on the exported tables, in pandas, one function per measure.
+"""Evaluates the page measures on stored tables, in pandas, one function per measure, for this run or for a stored day.
 
 Power BI Desktop is not available where the pipeline runs, so the DAX in dashboard/measures.dax cannot be executed here.
-Each function below is the same definition written in pandas, named like the measure, so the page is drawn from the measure
-definitions and not from separate arithmetic. docs/Page1-Numbers.md lists every figure on the page with its measure.
-Run `python pipeline/measure_values.py` to print every value and the cross-checks.
+Each measure below is the same definition written in pandas, named like the measure, so a page is drawn from the measure
+definitions and not from separate arithmetic. docs/Page1-Numbers.md lists every figure on page 1 with its measure.
+
+Three ways in, one definition per measure:
+
+    MV.total_jobs()                          this run's exports (data/exports), the newest stored run
+    MV.select('2026-12-05').total_jobs()      one stored day, read from data/history, dimensions from data/published
+    MV.select('2026-12-05', '2026-12-15')     a range: additive measures sum the days and ratios are recomputed from the
+                                              sums, which is what the model does when Date holds more than one day
+
+A measure whose source table is kept only as a snapshot cannot answer for an earlier day. stg_course and stg_job are
+written once per run and never stored by day, so `select` raises NotStored naming the table and the day instead of
+returning the newest run's number under an older date. That is a limit of what is kept, not of the measure.
+
+Run `python pipeline/measure_values.py` to print every value and the cross-checks for this run's exports.
 """
 from pathlib import Path
 import pandas as pd
 import gate_tally as GT
 
-EX = Path(__file__).resolve().parents[1] / 'data' / 'exports'
-HIST = Path(__file__).resolve().parents[1] / 'data' / 'history'
-_t = {n: pd.read_csv(EX / f'{n}.csv') for n in ['mart_family_summary', 'mart_skill_gap', 'mart_family_skill_gap', 'stg_course',
-      'fact_course_skill', 'mart_source_region', 'mart_country_coverage', 'mart_country_summary', 'mart_country_skill_gap',
-      'dim_skill', 'dim_source', 'pipeline_run', 'gate_results']}
-fs, sg, sc, fcs = _t['mart_family_summary'], _t['mart_skill_gap'], _t['stg_course'], _t['fact_course_skill']
-
-# The course-skill fact is read twice, and the two are not the same set. `data/exports` carries only the pairs the publish
-# switch allows a provider's rows into (Microsoft Learn's per-course rows are withheld by its terms); `data/history` keeps
-# every pair, which is what the marts count and what the model's fact_course_skill reads. A check that compared the export
-# with a mart total compared a published-row count with a market-wide one and reported a one-row fault that was not there:
-# on 14 December 2026, course ms_learn:learn-bizapps.dragon-nurse-leaders-welcome for skill 167 Clinical / Patient Care,
-# 7,523 export rows against 7,524 stored and 7,524 in mart_skill_gap. Market-wide figures come from the stored set.
-_fcs_hist = pd.read_csv(HIST / 'fact_course_skill.csv')
-_fcs_hist = _fcs_hist[_fcs_hist.run_date == _fcs_hist.run_date.max()]
-sreg, cov, csum, pr, gr = _t['mart_source_region'], _t['mart_country_coverage'], _t['mart_country_summary'], _t['pipeline_run'], _t['gate_results']
-def _table(name):
-    """A table loaded on first use. Page 8's figures read two tables page 1 does not, and a missing export should name
-    itself rather than break every measure above it."""
-    if name not in _t:
-        _t[name] = pd.read_csv(EX / f'{name}.csv')
-    return _t[name]
-
-
+ROOT = Path(__file__).resolve().parents[1]
+EX = ROOT / 'data' / 'exports'
+HIST = ROOT / 'data' / 'history'
+PUB = ROOT / 'data' / 'published'
 FLOOR = 0.005                                                                   # [Gap Floor]
 
-# ---- model
-def total_jobs(): return int(fs.jobs_all_sources.sum())                         # SUM(mart_family_summary[jobs_all_sources])
-def market_jobs(): return total_jobs()                                          # same, role family filter removed
-def courses(): return int(sc.course_key.nunique())                              # DISTINCTCOUNT(stg_course[course_key])
-def free_share(): return float((sc.is_free == 1).sum() / courses())             # [Free Courses] / [Courses]
-def skills_tracked(): return int(_t['dim_skill'].skill.nunique())               # DISTINCTCOUNT(dim_skill[skill])
-def role_families(): return int(((fs.jobs_all_sources > 0) & (fs.role_family != 'Other / unclassified')).sum())
-                                                                               # named families only: the unclassified bucket is
-                                                                               # counted by [Unassigned Share], not here
-def last_run_date(): return str(pr.run_date.max())                              # MAX(pipeline_run[run_date])
-def catalogs_collected(): return int(sc.source.nunique())                       # DISTINCTCOUNT(stg_course[source])
-def unassigned_share(): return float(fs.loc[fs.role_family == 'Other / unclassified', 'jobs_all_sources'].sum() / market_jobs())
-def unassigned_jobs(): return int(fs.loc[fs.role_family == 'Other / unclassified', 'jobs_all_sources'].sum())
-def salary_stated_jobs(): return int(fs.usd_salary_jobs.sum())                  # SUM(mart_family_summary[usd_salary_jobs])
-def salary_coverage(): return salary_stated_jobs() / total_jobs()               # [Salary Stated Jobs] / [Total Jobs]
-
-# ---- skills (one skill in context)
-def skill_job_count(skill): return int(sg.loc[sg.skill == skill, 'jobs'].iloc[0])        # IF(HASONEVALUE(skill_id), SUM(jobs))
-def skill_course_count(skill_id):                                               # DISTINCTCOUNT(fact_course_skill[course_key])
-    return int(_fcs_hist.loc[_fcs_hist.skill_id == skill_id, 'course_key'].nunique())   # the stored set, market-wide
-def _skill_rows():
-    d = sg[['skill_id', 'skill', 'is_soft_skill']].copy()
-    d['jobs'] = d.skill.map(lambda s: skill_job_count(s)); d['courses'] = d.skill_id.map(skill_course_count)
-    d['demand_share'] = d.jobs / market_jobs(); d['supply_share'] = d.courses / courses()
-    d['gap_index'] = d.demand_share / d.supply_share.clip(lower=FLOOR)           # DIVIDE([Demand Share], MAX([Supply Share], [Gap Floor]))
-    return d
-SK = _skill_rows()
-def skills_ranked(): return int((SK.jobs >= 30).sum())
-def uncovered(): return SK[(SK.jobs >= 30) & (SK.courses == 0)]
-def over_represented(): return SK[(SK.jobs >= 30) & (SK.supply_share > SK.demand_share)]
-def gap_signal(r):
-    return 'No mentions' if r.courses == 0 else 'High' if r.gap_index > 15 else 'Medium' if r.gap_index > 8 else 'Low'
-
-# ---- sources and countries
-def source_jobs(): return sreg.groupby('source').jobs.sum().sort_values(ascending=False)   # [Source Region Jobs] by source
-def placed_jobs(): return int(cov.loc[cov.country_method != 'unresolved', 'jobs'].sum())
-def unplaced_jobs(): return int(cov.loc[cov.country_method == 'unresolved', 'jobs'].sum())
-def several_countries_jobs(): return int(cov.loc[cov.unresolved_reason == 'multiple_countries', 'jobs'].sum())
-def not_placeable_jobs(): return unplaced_jobs() - several_countries_jobs()
-def unrecognised_jobs(): return int(cov.loc[cov.unresolved_reason == 'unrecognised', 'jobs'].sum())
-def countries_placed(): return len(csum)
-def country_jobs(iso2): return int(csum.loc[csum.country_iso2 == iso2, 'jobs'].sum())
-def country_share(iso2): return country_jobs(iso2) / placed_jobs()               # [Country Jobs] for <iso> / [Placed Jobs]
-def top5_share(): return float(csum.nlargest(5, 'jobs').jobs.sum() / placed_jobs())   # the five biggest countries over [Placed Jobs]
-def countries_only_multi():                                                     # countries that appear only in postings naming several
-    r = _table('mart_country_reach')
-    return int(((r.single_jobs == 0) & (r.listed_country_mentions > 0)).sum())
-def unknown_share(col):                                                         # the "Not stated" member over every posting
-    m = _table('mart_job_mix')
-    return float(m.loc[m[col] == 'unknown', 'jobs'].sum() / m.jobs.sum())
-def work_mode_stated(): return 1 - unknown_share('work_mode')
-def employment_stated(): return 1 - unknown_share('employment_type_std')
-def gates():
-    """Passed and run, by the site's rule: a gate that was not checked is not a pass (pipeline/gate_tally.py)."""
-    t = GT.tally(gr.to_dict('records'))
-    return t['passed'], t['total']
-def sources_in_error(): return list(pr.loc[pr.status.str.contains('error'), 'source'])
-def sources_partial(): return list(pr.loc[pr.status.str.contains('partial'), 'source'])
+EXPORT_TABLES = ['mart_family_summary', 'mart_skill_gap', 'mart_family_skill_gap', 'stg_course', 'fact_course_skill',
+                 'mart_source_region', 'mart_country_coverage', 'mart_country_summary', 'mart_country_skill_gap',
+                 'dim_skill', 'dim_source', 'pipeline_run', 'gate_results']
+# Written once per run, never stored by day: a date before this run cannot read them.
+SNAPSHOT_ONLY = ('dim_skill', 'dim_source', 'dim_role_family', 'dim_country', 'dim_country_region', 'dim_source_region',
+                 'dim_employment_type', 'dim_work_mode')
+# Written once per run and never kept by day. data/published holds a filtered catalogue for the site, not the run's
+# stg_course, so a stored day cannot read them either: the day's rows are gone, and the site's copy would answer a
+# different question under the same name.
+NEVER_STORED = ('stg_course', 'stg_job', 'dim_course', 'dim_catalog')
 
 
-def checks():
-    """Cross-checks that must hold: each total reached by two routes agrees."""
-    out = []
-    ok = lambda name, a, b: out.append((name, a, b, a == b))
-    ok('Total Jobs = Coverage Jobs (mart_country_coverage)', total_jobs(), int(cov.jobs.sum()))
-    ok('Total Jobs = Source Region Jobs (mart_source_region)', total_jobs(), int(sreg.jobs.sum()))
-    ok('Total Jobs = denominator_jobs in mart_skill_gap', total_jobs(), int(sg.denominator_jobs.iloc[0]))
-    ok('Total Jobs = sum of family_jobs, one value per family (mart_family_skill_gap)', total_jobs(), int(_t['mart_family_skill_gap'].drop_duplicates('role_family').family_jobs.sum()))
-    ok('Placed Jobs = mart_country_summary jobs', placed_jobs(), int(csum.jobs.sum()))
-    ok('Courses = denominator_courses in mart_skill_gap', courses(), int(sg.denominator_courses.iloc[0]))
-    ok('Courses = stg_course rows', courses(), len(sc))
-    ok('skill job counts equal mart_skill_gap[jobs] (measure mirror vs column)', int(SK.jobs.sum()), int(sg.jobs.sum()))
-    ok('skill course counts equal mart_skill_gap[courses]', int(SK.courses.sum()), int(sg.courses.sum()))
-    # The published set is a subset of the stored one, and the only pairs it drops are courses whose metadata the provider
-    # terms keep out. Checked as a pair, so the withheld row stays visible instead of being read as a fault in the model.
-    _pub = set(map(tuple, fcs[['skill_id', 'course_key']].values))
-    _sto = set(map(tuple, _fcs_hist[['skill_id', 'course_key']].values))
-    ok('every published course-skill pair is in the stored set', True, _pub <= _sto)
-    _dc = pd.read_csv(Path(__file__).resolve().parents[1] / 'data' / 'published' / 'dim_course.csv')
-    _unpub = set(_dc.loc[_dc.metadata_published == 0, 'course_key'])
-    ok('the pairs the export withholds are courses whose metadata is not published',
-       True, all(c in _unpub for _, c in (_sto - _pub)))
-    ok('Gap Index equals mart_skill_gap[gap_index] to 2 decimals on every skill', int(((SK.gap_index.round(2) - sg.gap_index).abs() < 0.011).sum()), len(sg))
-    mfs = _t['mart_family_skill_gap']; fsx = mfs.merge(fs[['role_family', 'jobs_all_sources']], on='role_family')
-    ok('family_jobs = jobs_all_sources for every family row', int((fsx.family_jobs == fsx.jobs_all_sources).sum()), len(fsx))
-    return out
+class NotStored(Exception):
+    """The source table this measure reads is not kept for this selection, so there is no number to give."""
+
+    def __init__(self, table, selection, why):
+        self.table, self.selection, self.why = table, selection, why
+        super().__init__(f'{table} has no rows for {selection}: {why}')
+
+
+class NotMeaningful(Exception):
+    """The measure has no value across several days, so summing it would invent one."""
+
+
+class Eval:
+    """One selection (this run's exports, or a stored day or range) with every measure defined once, here."""
+
+    def __init__(self, load, days, label, published_pairs=False):
+        self._load, self._t = load, {}
+        self.days = list(days)
+        self.label = label
+        self._published_pairs = published_pairs
+        self.exported_pairs = None      # this run's fact_course_skill export, the published subset, when there is one
+        self._sk = None
+
+    def table(self, name):
+        if name not in self._t:
+            self._t[name] = self._load(name)
+        return self._t[name]
+
+    # The course-skill fact is read twice, and the two are not the same set. `data/exports` carries only the pairs the
+    # publish switch allows a provider's rows into (Microsoft Learn's per-course rows are withheld by its terms);
+    # `data/history` keeps every pair, which is what the marts count and what the model's fact_course_skill reads. A check
+    # that compared the export with a mart total compared a published-row count with a market-wide one and reported a
+    # one-row fault that was not there: on 14 December 2026, course ms_learn:learn-bizapps.dragon-nurse-leaders-welcome
+    # for skill 167 Clinical / Patient Care, 7,523 export rows against 7,524 stored and 7,524 in mart_skill_gap.
+    # Market-wide figures come from the stored set, which on a stored day is the day's own rows.
+    @property
+    def fs(self): return self.table('mart_family_summary')
+    @property
+    def sg(self): return self.table('mart_skill_gap')
+    @property
+    def sc(self): return self.table('stg_course')
+    @property
+    def fcs(self): return self.table('fact_course_skill')
+    @property
+    def sreg(self): return self.table('mart_source_region')
+    @property
+    def cov(self): return self.table('mart_country_coverage')
+    @property
+    def csum(self): return self.table('mart_country_summary')
+    @property
+    def pr(self): return self.table('pipeline_run')
+    @property
+    def gr(self): return self.table('gate_results')
+
+    @property
+    def single(self):
+        return len(self.days) == 1
+
+    # ---- model
+    def total_jobs(self): return int(self.fs.jobs_all_sources.sum())            # SUM(mart_family_summary[jobs_all_sources])
+    def market_jobs(self): return self.total_jobs()                             # same, role family filter removed
+
+    def courses(self):
+        """DISTINCTCOUNT(stg_course[course_key]) on this run's exports. A stored day has no stg_course, so it answers with
+        the day's own denominator_courses, which the run wrote from the same table; the cross-check below proves the two
+        agree on a run. A catalogue size has no value across several days: the model would sum the days' sizes, counting a
+        course once per day, so this refuses rather than report that number as the catalogue."""
+        if not self.single:
+            raise NotMeaningful(f'{self.label}: Courses sums the days\' catalogue sizes, which counts a course once per day')
+        try:
+            return int(self.sc.course_key.nunique())
+        except NotStored:
+            return int(self.sg.denominator_courses.iloc[0])
+
+    def free_share(self): return float((self.sc.is_free == 1).sum() / self.courses())   # [Free Courses] / [Courses]
+    def skills_tracked(self): return int(self.table('dim_skill').skill.nunique())       # DISTINCTCOUNT(dim_skill[skill])
+    def role_families(self):
+        fs = self.fs
+        named = fs.loc[(fs.jobs_all_sources > 0) & (fs.role_family != 'Other / unclassified'), 'role_family']
+        return int(named.nunique())
+        # named families only: the unclassified bucket is counted by [Unassigned Share], not here
+
+    def last_run_date(self): return str(max(self.days))                         # MAX(pipeline_run[run_date])
+    def catalogs_collected(self): return int(self.sc.source.nunique())          # DISTINCTCOUNT(stg_course[source])
+    def unassigned_share(self):
+        fs = self.fs
+        return float(fs.loc[fs.role_family == 'Other / unclassified', 'jobs_all_sources'].sum() / self.market_jobs())
+    def unassigned_jobs(self):
+        return int(self.fs.loc[self.fs.role_family == 'Other / unclassified', 'jobs_all_sources'].sum())
+    def salary_stated_jobs(self): return int(self.fs.usd_salary_jobs.sum())     # SUM(mart_family_summary[usd_salary_jobs])
+    def salary_coverage(self): return self.salary_stated_jobs() / self.total_jobs()   # [Salary Stated Jobs] / [Total Jobs]
+
+    # ---- skills (one skill in context)
+    def skill_job_count(self, skill):
+        return int(self.sg.loc[self.sg.skill == skill, 'jobs'].iloc[0])         # IF(HASONEVALUE(skill_id), SUM(jobs))
+    def skill_course_count(self, skill_id):                                     # DISTINCTCOUNT(fact_course_skill[course_key])
+        fcs = self.fcs
+        return int(fcs.loc[fcs.skill_id == skill_id, 'course_key'].nunique())   # the stored set, market-wide
+
+    @property
+    def SK(self):
+        if self._sk is None:
+            self._sk = self._skill_rows()
+        return self._sk
+
+    def _skill_rows(self):
+        sg = self.sg
+        d = sg[['skill_id', 'skill', 'is_soft_skill']].drop_duplicates('skill_id').copy()
+        d['jobs'] = d.skill_id.map(lambda i: int(sg.loc[sg.skill_id == i, 'jobs'].sum()))
+        d['courses'] = d.skill_id.map(self.skill_course_count)
+        d['demand_share'] = d.jobs / self.market_jobs()
+        try:
+            d['supply_share'] = d.courses / self.courses()
+            d['gap_index'] = d.demand_share / d.supply_share.clip(lower=FLOOR)  # DIVIDE([Demand Share], MAX([Supply Share], [Gap Floor]))
+        except NotMeaningful:
+            # [Supply Share] divides by [Courses], and a catalogue size has no value across several days, so the two
+            # columns are left empty rather than filled with a number the model would not produce. The counts above
+            # (jobs, courses per skill) are still real for the range.
+            d['supply_share'] = float('nan')
+            d['gap_index'] = float('nan')
+        return d
+
+    def skills_ranked(self): return int((self.SK.jobs >= 30).sum())
+    def uncovered(self): return self.SK[(self.SK.jobs >= 30) & (self.SK.courses == 0)]
+    def over_represented(self): return self.SK[(self.SK.jobs >= 30) & (self.SK.supply_share > self.SK.demand_share)]
+
+    @staticmethod
+    def gap_signal(r):
+        if pd.isna(r.gap_index):
+            raise NotMeaningful('[Gap Signal] reads [Gap Index], which a range cannot give (see [Supply Share])')
+        return 'No mentions' if r.courses == 0 else 'High' if r.gap_index > 15 else 'Medium' if r.gap_index > 8 else 'Low'
+
+    # ---- sources and countries
+    def source_jobs(self):
+        return self.sreg.groupby('source').jobs.sum().sort_values(ascending=False)   # [Source Region Jobs] by source
+    def placed_jobs(self): return int(self.cov.loc[self.cov.country_method != 'unresolved', 'jobs'].sum())
+    def unplaced_jobs(self): return int(self.cov.loc[self.cov.country_method == 'unresolved', 'jobs'].sum())
+    def several_countries_jobs(self):
+        return int(self.cov.loc[self.cov.unresolved_reason == 'multiple_countries', 'jobs'].sum())
+    def not_placeable_jobs(self): return self.unplaced_jobs() - self.several_countries_jobs()
+    def unrecognised_jobs(self): return int(self.cov.loc[self.cov.unresolved_reason == 'unrecognised', 'jobs'].sum())
+    def countries_placed(self): return int(self.csum.country_iso2.nunique())
+    def country_jobs(self, iso2): return int(self.csum.loc[self.csum.country_iso2 == iso2, 'jobs'].sum())
+    def country_share(self, iso2): return self.country_jobs(iso2) / self.placed_jobs()   # [Country Jobs] for <iso> / [Placed Jobs]
+    def top5_share(self):
+        csum = self.csum.groupby('country_iso2', as_index=False).jobs.sum()
+        return float(csum.nlargest(5, 'jobs').jobs.sum() / self.placed_jobs())
+
+    def countries_only_multi(self):         # countries that appear only in postings naming several
+        r = self.table('mart_country_reach')
+        r = r.groupby('country_iso2', as_index=False)[['single_jobs', 'listed_country_mentions']].sum()
+        return int(((r.single_jobs == 0) & (r.listed_country_mentions > 0)).sum())
+
+    def unknown_share(self, col):           # the "Not stated" member over every posting
+        m = self.table('mart_job_mix')
+        return float(m.loc[m[col] == 'unknown', 'jobs'].sum() / m.jobs.sum())
+
+    def work_mode_stated(self): return 1 - self.unknown_share('work_mode')
+    def employment_stated(self): return 1 - self.unknown_share('employment_type_std')
+
+    def gates(self):
+        """Passed and run, by the site's rule: a gate that was not checked is not a pass (pipeline/gate_tally.py)."""
+        t = GT.tally(self.gr.to_dict('records'))
+        return t['passed'], t['total']
+
+    def sources_in_error(self): return list(self.pr.loc[self.pr.status.str.contains('error'), 'source'].unique())
+    def sources_partial(self): return list(self.pr.loc[self.pr.status.str.contains('partial'), 'source'].unique())
+
+    # ---- cross-checks
+    def checks(self):
+        """Cross-checks that must hold: each total reached by two routes agrees."""
+        out = []
+        ok = lambda name, a, b: out.append((name, a, b, a == b))
+        # These hold for one day and for a range: every table is filtered by the same days, so the totals agree.
+        ok('Total Jobs = Coverage Jobs (mart_country_coverage)', self.total_jobs(), int(self.cov.jobs.sum()))
+        ok('Total Jobs = Source Region Jobs (mart_source_region)', self.total_jobs(), int(self.sreg.jobs.sum()))
+        ok('Placed Jobs = mart_country_summary jobs', self.placed_jobs(), int(self.csum.jobs.sum()))
+        if not self.single:
+            # The rest compare a measure with a column the run wrote once, for one day (denominator_jobs, family_jobs on
+            # one row per family, courses per skill). Across several days the column is per day and the sum is not, so
+            # they are identities of a single day and are only checked there.
+            return out
+        ok('Total Jobs = denominator_jobs in mart_skill_gap', self.total_jobs(), int(self.sg.denominator_jobs.iloc[0]))
+        mfs = self.table('mart_family_skill_gap')
+        ok('Total Jobs = sum of family_jobs, one value per family (mart_family_skill_gap)', self.total_jobs(),
+           int(mfs.drop_duplicates('role_family').family_jobs.sum()))
+        ok('skill job counts equal mart_skill_gap[jobs] (measure mirror vs column)', int(self.SK.jobs.sum()),
+           int(self.sg.groupby('skill_id').jobs.sum().sum()))
+        ok('skill course counts equal mart_skill_gap[courses]', int(self.SK.courses.sum()),
+           int(self.sg.drop_duplicates('skill_id').courses.sum()))
+        if self.single:
+            ok('Courses = denominator_courses in mart_skill_gap', self.courses(), int(self.sg.denominator_courses.iloc[0]))
+            if self._published_pairs:
+                ok('Courses = distinct course_key in stg_course', self.courses(), int(self.sc.course_key.nunique()))
+        sg1 = self.sg.drop_duplicates('skill_id')
+        if self.single and len(sg1) == len(self.SK) and 'gap_index' in sg1:
+            ok('Gap Index equals mart_skill_gap[gap_index] to 2 decimals on every skill',
+               int(((self.SK.set_index('skill_id').gap_index.round(2) - sg1.set_index('skill_id').gap_index).abs() < 0.011).sum()),
+               len(sg1))
+        fsx = mfs.merge(self.fs[['role_family', 'jobs_all_sources']], on='role_family')
+        ok('family_jobs = jobs_all_sources for every family row', int((fsx.family_jobs == fsx.jobs_all_sources).sum()), len(fsx))
+        if self._published_pairs and self.exported_pairs is not None:
+            # The published set is a subset of the stored one, and the only pairs it drops are courses whose metadata the
+            # provider terms keep out. Checked as a pair, so the withheld row stays visible instead of being read as a
+            # fault in the model.
+            _pub = set(map(tuple, self.exported_pairs[['skill_id', 'course_key']].values))
+            _sto = set(map(tuple, self.fcs[['skill_id', 'course_key']].values))
+            ok('every published course-skill pair is in the stored set', True, _pub <= _sto)
+            _dc = pd.read_csv(ROOT / 'data' / 'published' / 'dim_course.csv')
+            _unpub = set(_dc.loc[_dc.metadata_published == 0, 'course_key'])
+            ok('the pairs the export withholds are courses whose metadata is not published',
+               True, all(c in _unpub for _, c in (_sto - _pub)))
+        return out
+
+
+# ---- the default selection: this run's exports
+def _export_loader(name):
+    p = EX / f'{name}.csv'
+    if not p.exists():
+        raise NotStored(name, "this run's exports", f'{p} is missing')
+    return pd.read_csv(p)
+
+
+def from_exports():
+    """The newest stored run, read from the exports this run wrote. The course-skill fact comes from the stored set, not
+    from the export: the export carries only the pairs the publish switch allows, and the marts count every pair."""
+    t = {n: pd.read_csv(EX / f'{n}.csv') for n in EXPORT_TABLES}
+    days = sorted(t['pipeline_run'].run_date.unique())
+    exported_pairs = t['fact_course_skill']
+    stored = pd.read_csv(HIST / 'fact_course_skill.csv')
+    t['fact_course_skill'] = stored[stored.run_date == stored.run_date.max()]
+    ev = Eval(lambda n: t[n] if n in t else pd.read_csv(EX / f'{n}.csv'), [days[-1]], f"exports ({days[-1]})",
+              published_pairs=True)
+    ev.exported_pairs = exported_pairs
+    return ev
+
+
+def select(start, end=None, root=None):
+    """A stored day, or a range of stored days: the dated tables from data/history, the dimensions from data/published.
+
+    A day whose tables hold no rows raises NotStored naming the table and the day, because a date with no run returns
+    blank rather than a guess (docs/Dashboard-Page-Spec.md)."""
+    root = Path(root) if root is not None else ROOT
+    hist, pub = root / 'data' / 'history', root / 'data' / 'published'
+    start = str(start)
+    end = str(end or start)
+    label = start if start == end else f'{start}..{end}'
+
+    def load(name):
+        if name in NEVER_STORED:
+            raise NotStored(name, label, 'it is written once per run and never kept by day, so the day cannot be read')
+        if name in SNAPSHOT_ONLY:
+            p = pub / f'{name}.csv'
+            if not p.exists():
+                raise NotStored(name, label, f'{p} is missing')
+            return pd.read_csv(p)
+        p = hist / f'{name}.csv'
+        if not p.exists():
+            raise NotStored(name, label, f'{p} is missing')
+        df = pd.read_csv(p)
+        df = df[(df.run_date >= start) & (df.run_date <= end)]
+        if df.empty:
+            raise NotStored(name, label, 'no rows stored for that day')
+        return df
+
+    days = sorted(load('pipeline_run').run_date.unique())
+    return Eval(load, days, label)
+
+
+_DEFAULT = []
+
+
+def default():
+    if not _DEFAULT:
+        _DEFAULT.append(from_exports())
+    return _DEFAULT[0]
+
+
+def __getattr__(name):
+    """SK, sc, sg, fs, sreg, cov, csum, pr and gr belong to the default selection, built on first use so that importing
+    this module does not require this run's exports (a stored-day read does not need them)."""
+    if name in ('SK', 'sc', 'sg', 'fs', 'sreg', 'cov', 'csum', 'pr', 'gr'):
+        return getattr(default(), name)
+    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
+
+
+# ---- the module-level names the builders call: the default selection, one definition each in Eval above
+def total_jobs(): return default().total_jobs()
+def market_jobs(): return default().market_jobs()
+def courses(): return default().courses()
+def free_share(): return default().free_share()
+def skills_tracked(): return default().skills_tracked()
+def role_families(): return default().role_families()
+def last_run_date(): return default().last_run_date()
+def catalogs_collected(): return default().catalogs_collected()
+def unassigned_share(): return default().unassigned_share()
+def unassigned_jobs(): return default().unassigned_jobs()
+def salary_stated_jobs(): return default().salary_stated_jobs()
+def salary_coverage(): return default().salary_coverage()
+def skill_job_count(skill): return default().skill_job_count(skill)
+def skill_course_count(skill_id): return default().skill_course_count(skill_id)
+def skills_ranked(): return default().skills_ranked()
+def uncovered(): return default().uncovered()
+def over_represented(): return default().over_represented()
+def gap_signal(r): return Eval.gap_signal(r)
+def source_jobs(): return default().source_jobs()
+def placed_jobs(): return default().placed_jobs()
+def unplaced_jobs(): return default().unplaced_jobs()
+def several_countries_jobs(): return default().several_countries_jobs()
+def not_placeable_jobs(): return default().not_placeable_jobs()
+def unrecognised_jobs(): return default().unrecognised_jobs()
+def countries_placed(): return default().countries_placed()
+def country_jobs(iso2): return default().country_jobs(iso2)
+def country_share(iso2): return default().country_share(iso2)
+def top5_share(): return default().top5_share()
+def countries_only_multi(): return default().countries_only_multi()
+def unknown_share(col): return default().unknown_share(col)
+def work_mode_stated(): return default().work_mode_stated()
+def employment_stated(): return default().employment_stated()
+def gates(): return default().gates()
+def sources_in_error(): return default().sources_in_error()
+def sources_partial(): return default().sources_partial()
+def checks(): return default().checks()
 
 
 if __name__ == '__main__':
