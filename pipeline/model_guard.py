@@ -406,6 +406,8 @@ def run(root=ROOT, expect_jobs=None):
     chk(G, 'no history table holds a day on or after the Date table starts that the Date table cannot reach', not late,
         f'{late}' if late else f'Date covers {len(days) - len(early)} of {len(days)} stored days, from {first_complete}')
     _dax_path = root / 'dashboard' / 'date-table.dax'
+    if not _dax_path.exists():          # a scratch fixture carries data and reference only: read the model's own file
+        _dax_path = ROOT / 'dashboard' / 'date-table.dax'
     _dax = _dax_path.read_text(encoding='utf-8') if _dax_path.exists() else ''
     _absent = [t for t in model_rels.HISTORY_TABLES + ['skill_daily'] if f'MIN ( {t}[run_date] )' not in _dax]
     chk(G, 'the Date table reads the first day of every history table, so a table added later moves its start forward',
