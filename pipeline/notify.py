@@ -11,6 +11,8 @@ may still hold the previous day's files. Nothing here can change the data: it re
 
 A documents-only failure - the day published, then its documents job failed its own check - is sent too, and
 named in the message: it used to be suppressed as a green day, and three days of that pattern reached nobody.
+A run that published nothing ends red when the day it skipped over came from a manual dispatch: green would say the
+automatic path carried a day a hand carried, which is what 16 December 2026's 05:47 slot did.
 
 A run whose alert did not arrive is a run nobody hears about, so this step fails the job when the message does not land.
 Landing means three things, all checked: ntfy answers 2xx, it acknowledges a message with an id and a time, and that id is
@@ -65,6 +67,14 @@ def record_attempt(result, skipped):
     documents = (os.environ.get('DOCUMENTS_RESULT') or '').strip()
     documents_run = os.environ.get('GITHUB_RUN_ID', '')
     if skipped:
+        # Which run published the day, and how it started: a skip over a scheduled publish is the automation working, a
+        # skip over a hand's dispatch is the automation having been carried, and the two must not read the same.
+        publication = publication or {}
+        record_published_by = {'run': str(publication.get('run') or ''),
+                               'event': publishing_event(publication.get('run')) or 'unknown'}
+    else:
+        record_published_by = None
+    if skipped:
         # A run that refreshed nothing has no documents job of its own, and writing its "skipped" over the day erased
         # the only answer anyone had: on 16 December 2026 the 05:47 slot's skip replaced "failure" for run 49709566989
         # with "skipped" for run 49735334800, which reads as an answer and is not one. The last publication's documents
@@ -89,6 +99,7 @@ def record_attempt(result, skipped):
         # what had been skipped or why.
         'refresh': 'skipped' if skipped else 'ran',
         'skipped_why': (os.environ.get('PREFLIGHT_WHY') or '').strip() if skipped else '',
+        'published_by': record_published_by,
         # The pages carry this too, and it comes from the refresh's own outcome: the raw step sets ready=true only when
         # it wrote the encrypted file. Reading JOB_RAW_KEY here said the opposite of the truth on every page - the
         # secret has been set since 7 December 2026 and the backup has run every day, while the notify job's step does
@@ -104,6 +115,28 @@ def record_attempt(result, skipped):
     except Exception as error:      # never fail a job whose alert has already gone out, and never guess in its place
         print(f'the published run could not be asked about its documents: {type(error).__name__}: {error}')
     return last_attempt.write(written)
+
+
+def publishing_event(run, opener=None):
+    """How the run that published the day started: 'schedule', 'repository_dispatch', 'workflow_dispatch', or None.
+
+    A skipped refresh is the same green tick whether a scheduled slot or a hand published the day, and on 16 December 2026
+    that hid the whole story: the scheduled slot failed, two dispatches were needed, and the 05:47 slot then skipped over
+    a day the schedule never carried, green. The run itself keeps the answer."""
+    run = str(run or '').strip()
+    if not run:
+        return None
+    try:
+        import record_documents_repair
+        return (record_documents_repair.published_run(run, opener=opener).get('event') or '').strip() or None
+    except Exception as error:      # a check that cannot reach GitHub must not turn a green run red on a guess
+        print(f'how run {run} started could not be read: {type(error).__name__}: {error}')
+        return None
+
+
+def carried_by_hand(record):
+    """True when the day this record describes was published by a hand, not by the schedule or the watchdog."""
+    return ((record or {}).get('published_by') or {}).get('event') == 'workflow_dispatch'
 
 
 def rows(name):
@@ -140,6 +173,17 @@ def build(body):
     ok = body['status'] == 'success'
     skipped = body['skipped']
     n = lambda v: '?' if v in (None, '') else v
+    if ok and skipped and body.get('published_by') == 'workflow_dispatch':
+        # A skip is the same green tick whoever published the day. On 16 December 2026 the schedule's own slot failed, two
+        # dispatches were needed, and the 05:47 slot then skipped over that day and went green: the automation was
+        # reported as having carried a day a hand had carried. This says which it was.
+        msg = (f"Run {n(body.get('run_id'))}: nothing was published by this run. {body.get('why') or ''} "
+               f"The day came from a manual dispatch (run {n(body.get('published_run'))}), not from the schedule or the "
+               f"watchdog, so the automatic path did not carry it.")
+        title = 'Skills gap: nothing published, the day came from a manual dispatch'
+        warn = True
+        return {'title': title, 'message': ' '.join(msg.split()), 'tags': ['warning'], 'priority': 4,
+                'click': body.get('run_url') or 'https://adhamreda11.github.io/skills-gap-courses-vs-jobs/'}
     if ok and skipped and body.get('why'):
         # nothing to do, and the preflight's own reason, so the message does not leave the reader to guess which of the
         # three dates it compared decided it
@@ -333,6 +377,7 @@ def main(argv=None):
         return 0
     if argv[:1] == ['--docs-stale']:
         return send_docs_stale(argv[1] if len(argv) > 1 else 'an unnamed command')
+    import last_attempt          # the record this job writes, and the only place the skip's facts are read back from
     topic = os.environ.get('NTFY_TOPIC', '').strip()
     result = (os.environ.get('REFRESH_RESULT') or 'unknown').strip()
     skipped = (os.environ.get('SKIPPED') or 'false').strip().lower() == 'true'
@@ -370,12 +415,15 @@ def main(argv=None):
             'docs_tests': os.environ.get('DOCS_TESTS_OUTCOME', ''),
             'raw_ready': os.environ.get('RAW_READY', ''),
             'failed_sources': os.environ.get('FAILED_SOURCES', ''),
+            'published_by': ((last_attempt.read() or {}).get('published_by') or {}).get('event', ''),
+            'published_run': ((last_attempt.read() or {}).get('published_by') or {}).get('run', ''),
             'repo_mb': repo_size_mb()}
     if result == 'success':
         try:
             body.update(numbers())
         except Exception as e:   # a malformed export must not cost us the alert: send it without the numbers
             print(f'::warning::the numbers could not be read ({type(e).__name__}), sending the alert without them')
+    carried = skipped and carried_by_hand(last_attempt.read() or {})
     out = build(body)
     out['topic'] = topic
     try:
@@ -388,6 +436,12 @@ def main(argv=None):
         print(f'notification failed: {type(e).__name__}: {e}', flush=True)
         print('::error::the run result was not delivered to ntfy, so nobody was alerted')
         return 3
+    if carried:
+        # Green here would say the automatic path carried the day when a hand did. The data is fine and the page is fine;
+        # what is not fine is the tick, so the run ends red naming the reason instead of leaving it in a log.
+        print('::error::nothing was published by this run, and the day it skipped over came from a manual dispatch, so '
+              'this run does not stand for the automation carrying it')
+        return 1
     return 0
 
 

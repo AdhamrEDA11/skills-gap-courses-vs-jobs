@@ -41,16 +41,36 @@ def test_a_run_without_a_date_is_ignored():
 def test_a_broken_watchdog_says_so_and_goes_red():
     """The one failure the watchdog must never have: dying quietly, so nobody hears that the day has no run."""
     said = []
-    real_call, real_tell = watchdog.call, watchdog.tell
+    real_call, real_tell, real_day = watchdog.call, watchdog.tell, watchdog.published_day
     watchdog.call = lambda *a, **k: (_ for _ in ()).throw(urllib.error.HTTPError('u', 403, 'forbidden', {}, None))
     watchdog.tell = lambda topic, title, message: said.append((title, message))
+    # the day is behind, so the run gets as far as the call that fails: the point of this test
+    watchdog.published_day = lambda path=watchdog.PUBLISHED: None
     try:
         code = watchdog.main()
     finally:
-        watchdog.call, watchdog.tell = real_call, real_tell
+        watchdog.call, watchdog.tell, watchdog.published_day = real_call, real_tell, real_day
     assert code == 1, code
     assert said and 'watchdog itself failed' in said[0][0], said
     assert 'nothing was dispatched' in said[0][1], said
+
+
+def test_a_day_the_manifest_already_carries_needs_no_dispatch():
+    """The watchdog's question is whether the site is a day behind, not whether a run was green.
+
+    16 December 2026: the scheduled slot failed, two dispatches were needed, and the 05:47 slot skipped over the published
+    day and went green. Asking only about run conclusions would have dispatched again over a day already published, and
+    would keep dispatching for as long as that run stayed red."""
+    calls = []
+    real_call, real_day = watchdog.call, watchdog.published_day
+    watchdog.call = lambda *a, **k: calls.append(a)
+    watchdog.published_day = lambda path=watchdog.PUBLISHED: watchdog.datetime.now(watchdog.timezone.utc).strftime('%Y-%m-%d')
+    try:
+        assert watchdog.check_and_dispatch() == 0
+    finally:
+        watchdog.call, watchdog.published_day = real_call, real_day
+    assert calls == [], f'the watchdog dispatched over a day the manifest already carried: {calls}'
+    assert watchdog.published_day() == '2026-12-16', 'the committed manifest no longer names the day this test reads'
 
 
 def test_every_daily_slot_has_a_watchdog_fire_behind_it():

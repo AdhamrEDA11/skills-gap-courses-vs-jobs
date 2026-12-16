@@ -147,6 +147,38 @@ def failed_documents_only_still_alerts_and_names_the_job():
     assert other.returncode == 1 and 'NTFY_TOPIC is empty' in other.stdout, other.stdout
 
 
+def a_skip_records_who_published_the_day():
+    """A skip is the same green tick whoever published the day, so the record has to say which it was."""
+    root, _ = run_notify({'REFRESH_RESULT': 'skipped', 'SKIPPED': 'true'})
+    data = record(root)
+    assert data['outcome'] == 'no refresh needed', data
+    # no token in this tree, so the run cannot be asked how it started; the field is there and says it does not know,
+    # which is the difference between a record that answers and one that is silent
+    assert data['published_by'] == {'run': '', 'event': 'unknown'}, data
+
+
+def a_hand_published_day_is_not_reported_as_the_automation_carrying_it():
+    """16 December 2026: the scheduled slot failed, two dispatches were needed, the 05:47 slot skipped over that day and
+    went green. Green said the automatic path had carried the day when a hand had."""
+    sys.path.insert(0, str(ROOT / 'pipeline'))
+    import notify
+    assert notify.carried_by_hand({'published_by': {'run': '49709566989', 'event': 'workflow_dispatch'}})
+    for event in ('schedule', 'repository_dispatch', 'unknown', None):
+        assert not notify.carried_by_hand({'published_by': {'run': '1', 'event': event}}), event
+    assert not notify.carried_by_hand({}), 'an empty record was read as a hand-published day'
+    out = notify.build({'status': 'success', 'skipped': True, 'run_id': '49735334800', 'published_by': 'workflow_dispatch',
+                        'published_run': '49709566989', 'why': 'NO REFRESH: 2026-12-16; already published.',
+                        'run_url': 'https://github.com/x/actions/runs/49735334800'})
+    assert 'manual dispatch' in out['title'], out
+    assert '49709566989' in out['message'], out
+    assert 'nothing was published by this run' in out['message'], out
+    assert out['priority'] == 4 and out['tags'] == ['warning'], out
+    # and a skip over a day the schedule or the watchdog published stays what it always was
+    ok = notify.build({'status': 'success', 'skipped': True, 'run_id': '2', 'published_by': 'schedule',
+                       'why': 'NO REFRESH: 2026-12-16; already published.'})
+    assert 'manual' not in ok['title'], ok
+
+
 def nothing_to_do_preserves_publication_and_repair():
     root, _ = run_notify({'REFRESH_RESULT': 'success', 'DEPLOY_RESULT': 'success',
                           'RUN_DATE': '2026-12-10', 'GITHUB_RUN_ID': '131', 'RAW_READY': 'true'})
@@ -167,7 +199,7 @@ def nothing_to_do_preserves_publication_and_repair():
 
 def main():
     for name, fn in sorted(globals().items()):
-        if name.startswith(('failed_', 'nothing_', 'the_record_', 'the_raw_')) and callable(fn):
+        if name.startswith(('failed_', 'nothing_', 'the_record_', 'the_raw_', 'a_skip_', 'a_hand_')) and callable(fn):
             fn()
             print('ok', name)
     print('ok: a failed run and a skipped run both leave a record, and the record yields the sentence on every page')

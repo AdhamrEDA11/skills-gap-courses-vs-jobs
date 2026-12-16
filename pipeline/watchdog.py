@@ -48,6 +48,24 @@ def needs_dispatch(runs, today):
     return True, 'no successful or in-progress run for today'
 
 
+PUBLISHED = 'data/published/manifest.json'
+
+
+def published_day(path=PUBLISHED):
+    """The day the published manifest carries, or None when it cannot be read.
+
+    The watchdog asked only whether a run had succeeded, which is the wrong question: on 16 December 2026 the scheduled
+    slot failed, a dispatch published the day, and the 05:47 slot skipped over it and went green. A run's colour says
+    nothing about whether the site is a day behind. The published manifest does, and it is what this job exists to keep
+    current - so a day it already carries needs no dispatch, whatever the runs say."""
+    try:
+        with open(path, encoding='utf-8') as f:
+            day = json.load(f).get('run_date')
+    except (OSError, ValueError, AttributeError):
+        return None
+    return str(day).strip() or None
+
+
 def call(url, data=None, method=None):
     req = urllib.request.Request(url, data=json.dumps(data).encode() if data is not None else None,
                                  method=method or ('POST' if data is not None else 'GET'),
@@ -79,6 +97,10 @@ def tell(topic, title, message):
 def check_and_dispatch():
     """Read today's runs and dispatch daily.yml when none succeeded and none is still going."""
     today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+    day = published_day()
+    if day == today:
+        print(f'the published manifest already carries {today}, so no dispatch is needed')
+        return 0
     status, page = call(f'{API}/repos/{REPO}/actions/workflows/{WORKFLOW}/runs?created={today}&per_page=50')
     runs = page.get('workflow_runs') or []
     dispatch, reason = needs_dispatch(runs, today)
