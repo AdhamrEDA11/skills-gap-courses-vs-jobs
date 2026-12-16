@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_docs as B
 from weasyprint import HTML
 import powerbi_kit as K
+import gate_tally as GT
 from csv_read import read as read_table   # keeps the country code NA (Namibia): see pipeline/csv_read.py
 from measures_lib import MEASURES, CORE, LOCAL, LOCAL_MEASURES, PINNED, UNPINNED, HISTORY_TABLES
 from model_rels import CALC_RELS
@@ -210,8 +211,12 @@ LINKS = int(len(fcs))
 PROVIDERS = int(cp.provider.nunique())
 SOFT_MENTIONS = float(ms.loc[ms.is_soft_skill == 1, 'jobs'].sum())
 ALL_MENTIONS = float(ms.jobs.sum())
-GATES_PASS = int(gr.passed.astype(str).isin(['1', 'True', 'true']).sum())
-GATES_RUN = int(len(gr))
+# Counted by the site's own rule (pipeline/gate_tally.py), not by the stored flag alone: a gate recorded as NOT CHECKED
+# or EXEMPT did not pass, and it is not a failure either. The card shows the three parts, because "276 of 334" alone reads
+# as 58 failures to anyone who does not know the difference.
+_G = GT.tally(gr.to_dict('records'))
+GATES_PASS, GATES_RUN = _G['passed'], _G['total']
+GATES_ADV, GATES_NC, GATES_BLOCK = _G['failed_advisory'], _G['not_checked'], _G['failed_blocking']
 GATES_BAD = gr[~gr.passed.astype(str).isin(['1', 'True', 'true'])]
 RAW = int(rd.records_raw.sum())
 CLEAN = int(rd.records_clean.sum())
@@ -759,16 +764,27 @@ def p6():
 
 # ---------------------------------------------------------------- page 7
 def p7():
-    donut_parts = [('passed', GATES_PASS, K.TEAL), ('failed, advisory', GATES_RUN - GATES_PASS, K.AMBER)]
+    donut_parts = [('passed', GATES_PASS, K.TEAL), ('advisory flag', GATES_ADV, K.AMBER),
+                   ('not checked', GATES_NC, K.PURPLE)]
     run_rows = [(src_name(r.source), str(int(r.requests)), kfmt(r.records_raw), kfmt(r.records_clean),
                  pct(r.records_clean / max(1, r.records_raw), 0)) for r in rd.sort_values('records_clean', ascending=False).itertuples()]
     gate_short = {'G16': 'Rows against the source median', 'G17': 'Median posting age over 45 days'}
-    bad_rows = [(f'{str(r.gate).split()[0]} {gate_short.get(str(r.gate).split()[0], str(r.gate).split(maxsplit=1)[-1])}'[:44],
-                 str(r.scope), str(r.severity)) for r in GATES_BAD.itertuples()]
+    # One row per gate and reason, with the number of sources it covers: 58 rows in one panel printed on top of each
+    # other, and 56 of them are the same advisory check on 56 boards.
+    _groups, _gate_name = {}, {}
+    for r in GATES_BAD.itertuples():
+        _gid = str(r.gate).split()[0]
+        _gate_name[_gid] = gate_short.get(_gid, str(r.gate).split(maxsplit=1)[-1])
+        _why = 'not checked' if str(r.detail or '').startswith('NOT CHECKED') else str(r.severity)
+        _groups.setdefault((_gid, _why), []).append(str(r.scope))
+    bad_rows = [(f'{_gid} {_gate_name[_gid]}'[:44],
+                 f'{len(scopes)} source' + ('' if len(scopes) == 1 else 's') + ('' if len(scopes) > 1 else f': {scopes[0]}'),
+                 _why) for (_gid, _why), scopes in sorted(_groups.items(), key=lambda kv: (kv[0][1] != 'not checked', -len(kv[1])))]
     panels = []
     x, y, w, h = slot(0)
     panels.append(K.donut(x, y, w, h, donut_parts, 'Quality gates this run',
-                          'every gate is checked before publishing', center_top=pct(GATES_PASS / GATES_RUN, 1),
+                          'advisory = median listing age, does not gate; not checked = below floor',
+                          center_top=pct(GATES_PASS / GATES_RUN, 1),
                           center_bottom='pass rate'))
     x, y, w, h = slot(1)
     panels.append(K.table(x, y, w, h, ['Source', 'Calls', 'Raw', 'Clean', 'Kept'], run_rows,
@@ -780,10 +796,11 @@ def p7():
                               pct=True, ymax=max(max(v) for _n, v in TREND_SERIES) * 1.25))
     x, y, w, h = slot(3)
     panels.append(K.vbar(x, y, w, h, POSTINGS_BY_DAY, 'Postings per day',
-                         'current postings after dedup; 12-02 ran a smaller source set', color=K.ACCENT, fs=8.5))
+                         'current postings after dedup; 12-02 ran a smaller source set', color=K.ACCENT, fs=8.5,
+                         label_every=3))
     x, y, w, h = slot(4)
     panels.append(K.table(x, y, w, h, ['Gate', 'Scope', 'Severity'], bad_rows,
-                          'The gates that did not pass', 'advisory only: no blocking gate failed',
+                          'The gates that did not pass', f'{GATES_BLOCK} blocking, {GATES_ADV} advisory, {GATES_NC} not checked',
                           widths=[2.0, .9, .8], aligns=['start', 'start', 'start'], fs=9))
     x, y, w, h = slot(5)
     panels.append(K.listcard(x, y, w, h, 'How to read the history', [
@@ -792,14 +809,18 @@ def p7():
         'Every history table keeps every stored day: a date filter answers for it',
         'A source returning fewer rows is named here, never smoothed away',
         'The published day is the day Power BI reads, and it is printed in the footer'], 'trust is a number here', K.PURPLE, pitch=26))
-    kpis = [('Gates passed', f'{GATES_PASS}/{GATES_RUN}', 'no blocking gate failed', K.TEAL, pct(GATES_PASS / GATES_RUN)),
+    # The card is narrow, so the four numbers are split across it: the value carries passed and run, the caption the
+    # advisory and not-checked counts, and the badge the blocking failures. A caption long enough to hold all four was
+    # cut off with an ellipsis, which is how "276 of 334" came to read as 58 failures in the first place.
+    kpis = [('Gates passed', f'{GATES_PASS} of {GATES_RUN}',
+              f'{GATES_ADV} advisory · {GATES_NC} not checked', K.TEAL, f'{GATES_BLOCK} blocking'),
             ('Sources reporting', kfmt(SOURCES_OK), 'of 12, all returned rows', K.ACCENT, 'ok'),
             ('Raw to clean', pct(CLEAN / RAW), f'{kfmt(CLEAN)} of {kfmt(RAW)} rows', K.PURPLE, 'kept'),
             ('Runs recorded', kfmt(RUNS_FULL), 'full-quality days in the history', K.AMBER, 'full'),
             ('Published run date', RUN, 'the day the model reads', K.NAVY, 'manifest'),
-            ('Advisory failures', kfmt(GATES_RUN - GATES_PASS), 'named below, none blocking', K.RED, 'review')]
-    cells = [('What this page says', f'{GATES_PASS} of {GATES_RUN} gates pass and no blocking gate failed',
-              'the four that fail are advisory and named, not hidden'),
+            ('Advisory flags', kfmt(GATES_ADV), 'median listing age: does not gate', K.AMBER, 'review')]
+    cells = [('What this page says', f'{GATES_PASS} of {GATES_RUN} pass: {GATES_ADV} advisory, {GATES_NC} not checked, {GATES_BLOCK} blocking',
+              'every part is named on this page, not hidden'),
              ('What you do with it', 'Quote the gate result with the day',
               'a page without a date is a claim, not a measurement'),
              ('What it is worth', f'{pct(CLEAN / RAW)} of raw rows survive cleaning',
