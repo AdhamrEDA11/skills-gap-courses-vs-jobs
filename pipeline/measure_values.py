@@ -41,6 +41,10 @@ SNAPSHOT_ONLY = ('dim_skill', 'dim_source', 'dim_role_family', 'dim_country', 'd
 # stg_course, so a stored day cannot read them either: the day's rows are gone, and the site's copy would answer a
 # different question under the same name.
 NEVER_STORED = ('stg_course', 'stg_job', 'dim_course', 'dim_catalog')
+# The course tables that are date-sensitive: a day's own copy, rebuilt from that day's archived landing store, or no
+# answer at all. They must never fall back to the published snapshot, which holds the newest day: answering an older day
+# with the newest day's catalogue is the fault this whole path exists to remove.
+COURSE_BY_DAY = ('mart_course_provider', 'mart_course_level', 'mart_course_hours', 'mart_course_provider_skill')
 
 
 class NotStored(Exception):
@@ -318,6 +322,12 @@ def select(start, end=None, root=None):
             # for the other would answer a smaller question under the same name, so this stays refused and the count
             # page 4 needs is read from the rebuilt day directly, by page_reads.
             raise NotStored(name, label, 'it is written once per run and never kept by day, so the day cannot be read')
+        if name in COURSE_BY_DAY:
+            got = rebuilt(name, start) if start == end else None
+            if got is not None:
+                return got
+            raise NotStored(name, label, 'the course tables are rebuilt per archived day and this day has no rebuild, '
+                                        'so the day cannot be read (see pipeline/rebuild_archive.py)')
         if name in SNAPSHOT_ONLY:
             got = rebuilt(name, start) if start == end else None
             if got is not None:
