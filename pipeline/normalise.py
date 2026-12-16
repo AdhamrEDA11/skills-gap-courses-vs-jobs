@@ -6,6 +6,36 @@ state a flag or a workplace field; anything else is 'unknown'."""
 import csv,re
 from pathlib import Path
 REF=Path(__file__).resolve().parents[1]/'reference'
+import html
+import re
+from html.parser import HTMLParser
+
+
+class _Text(HTMLParser):
+    """Collects the text nodes of a fragment; the tags themselves are dropped."""
+
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+
+def text_of(value):
+    """Plain text from an HTML fragment: entities decoded, tags dropped, whitespace collapsed to one space.
+
+    Lifted from notebook 02's `txt` unchanged, because a rebuild of an archived day has to strip the same markup the run
+    that published it did. A value with no markup is passed through as it stands, which is what keeps an em dash or a
+    curly quote from being re-encoded.
+    """
+    if not value:
+        return ''
+    parser = _Text()
+    parser.feed(html.unescape(str(value)) if '<' in str(value) else str(value))
+    return re.sub(r'\s+', ' ', ' '.join(parser.parts)).strip()
+
+
 def _rules():
     with open(REF/'employment_type_rules.csv',newline='',encoding='utf-8') as f:
         rows=sorted(csv.DictReader(f),key=lambda r:int(r['order']))

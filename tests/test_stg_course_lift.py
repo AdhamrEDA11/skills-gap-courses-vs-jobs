@@ -18,6 +18,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
 import stg_course_build  # noqa: E402
+import normalise  # noqa: E402
+import source_register  # noqa: E402
+
+# the notebook's txt, now lifted: the frozen cell below calls it, so the comparison is against the real helper
+txt = normalise.text_of
 
 RUN = '2026-12-16'
 SN = {'mit_ocw': ('mit_ocw', 'course', 'MIT Learn (OCW)'), 'mitx_online': ('mitx_online', 'course', 'MITx Online'),
@@ -60,15 +65,6 @@ def landing():
         db.execute('insert into raw values (?,?,?,?)', (source, RUN, key, json.dumps(body)))
     db.commit()
     return db
-
-
-def txt(x):
-    """The notebook's HTML-to-text, near enough: the fixture carries tags only to prove they are stripped."""
-    import html as H
-    import re
-    if not x:
-        return ''
-    return re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', '', str(x)))).strip()
 
 
 def screen(src, page, stats=None):
@@ -185,10 +181,28 @@ def the_notebook_calls_the_module():
     print('ok the notebook builds its courses through the module')
 
 
+def the_register_and_the_text_helper_are_lifted_unchanged():
+    """The two helpers the cleaning needs came out of the notebook too, and the notebook uses them rather than copies."""
+    assert len(source_register.SOURCES) == 12, 'the register lost or gained a source'
+    assert sum(1 for row in source_register.SOURCES if row[1] == 'course') == 4
+    assert source_register.BY_KEY['mit_ocw'][2] == 'MIT Learn (OCW)', source_register.BY_KEY['mit_ocw']
+    assert normalise.text_of('Intro to <b>Stats</b> &amp; more') == 'Intro to Stats & more'
+    assert normalise.text_of('  a\n\n  b  ') == 'a b', 'whitespace is not collapsed the way the notebook collapsed it'
+    assert normalise.text_of(None) == '' and normalise.text_of('') == ''
+    body = '\n'.join(''.join(c.get('source', []))
+                      for c in json.loads((ROOT / 'notebooks' / '02_clean_load.ipynb').read_text(encoding='utf-8'))['cells'])
+    assert 'source_register' in body, 'the notebook no longer reads the register from pipeline/source_register.py'
+    assert 'from normalise import text_of as txt' in body, 'the notebook no longer uses the lifted text helper'
+    assert 'class T(HTMLParser)' not in body, 'the notebook kept its own text helper'
+    assert "SRC=[('mit_ocw'" not in body, 'the notebook kept its own copy of the register'
+    print('ok the register and the text helper are lifted, and the notebook uses them')
+
+
 def main():
-    for test in (the_lift_changes_nothing, the_rules_survive, the_notebook_calls_the_module):
+    for test in (the_lift_changes_nothing, the_rules_survive, the_notebook_calls_the_module,
+                 the_register_and_the_text_helper_are_lifted_unchanged):
         test()
-    print('3 tests passed')
+    print('4 tests passed')
 
 
 if __name__ == '__main__':

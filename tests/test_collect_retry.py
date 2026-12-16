@@ -425,9 +425,11 @@ def test_collector_coverage_names_match_daily_sources():
         return next(c.source for c in nb.cells if c.cell_type == 'code' and marker in c.source)
 
     # Use the staging source names and the exact collector dispatch/finalize cell. Inject fixture pulls, not coverage rows.
-    staging = ast.parse(cell('02_clean_load.ipynb', 'SRC=['))
+    # The register moved out of the notebook into pipeline/source_register.py when the course cleaning was lifted, so
+    # this reads it there: one list, and the coverage names are held to the same one the run inserts into dim_source.
+    staging = ast.parse((ROOT / 'pipeline' / 'source_register.py').read_text(encoding='utf-8'))
     src = ast.literal_eval(next(n.value for n in staging.body if isinstance(n, ast.Assign)
-                               and isinstance(n.targets[0], ast.Name) and n.targets[0].id == 'SRC'))
+                               and isinstance(n.targets[0], ast.Name) and n.targets[0].id == 'SOURCES'))
     orchestration = cell('01_collect.ipynb', 'COLLECTORS={')
     names = ast.parse(orchestration).body[0].value.values
     ns, tmp = fresh(Fake({}))
