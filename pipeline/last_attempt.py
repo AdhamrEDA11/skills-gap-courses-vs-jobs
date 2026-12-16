@@ -67,7 +67,17 @@ def sentence(data_through, path=None):
     run = (record.get('run') or '').strip()
     tail = f' (run {run})' if run else ''
     if outcome == SKIPPED:
-        return f'Last refresh attempt: {when}, skipped because no refresh was needed{tail}; this run published no new data.'
+        text = (f'Last refresh attempt: {when}, skipped because no refresh was needed{tail}; this run published no new '
+                'data.')
+        # Who published the day this run skipped over. A skip is the same sentence whoever did it, and on 16 December
+        # 2026 the scheduled slot skipped over a day a hand had dispatched: the alert says so, and the page beside it
+        # would otherwise leave a reader to assume the schedule carried the day.
+        by = record.get('published_by') or {}
+        if str(by.get('event') or '') == 'workflow_dispatch':
+            named = str(by.get('run') or '').strip()
+            text += (f' The day was published by a manual dispatch'
+                     + (f' (run {named})' if named else '') + ', not by the schedule or the watchdog.')
+        return text
     if outcome == OK:
         if record.get('refresh_conclusion') == OK and record.get('documents_conclusion') == FAILED:
             text = f'Last refresh attempt: {when}, the refresh job succeeded but the documents job failed{tail}.'

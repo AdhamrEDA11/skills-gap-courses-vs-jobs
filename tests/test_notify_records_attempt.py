@@ -179,6 +179,25 @@ def a_hand_published_day_is_not_reported_as_the_automation_carrying_it():
     assert 'manual' not in ok['title'], ok
 
 
+def the_page_says_when_a_hand_published_the_day():
+    """A skip reads the same whoever published the day; the page now says which it was, as the alert does."""
+    sys.path.insert(0, str(ROOT / 'pipeline'))
+    import json as _json
+    import last_attempt as L
+    import tempfile
+    from pathlib import Path as _P
+    path = _P(tempfile.mkdtemp()) / 'r.json'
+    base = {'outcome': 'no refresh needed', 'attempted_at_display': '16 December 2026, 12:27 UTC', 'run': '49796394041'}
+    path.write_text(_json.dumps({**base, 'published_by': {'event': 'workflow_dispatch', 'run': '49709566989'}}))
+    said = L.sentence('2026-12-16', path)
+    assert 'manual dispatch (run 49709566989)' in said, said
+    path.write_text(_json.dumps({**base, 'published_by': {'event': 'schedule', 'run': '2'}}))
+    assert 'manual dispatch' not in L.sentence('2026-12-16', path), 'a scheduled publication was called a manual one'
+    path.write_text(_json.dumps(base))
+    assert 'manual dispatch' not in L.sentence('2026-12-16', path), 'a record with no publisher claimed one'
+    print('ok the page says when a hand published the day, and stays quiet when the schedule did')
+
+
 def nothing_to_do_preserves_publication_and_repair():
     root, _ = run_notify({'REFRESH_RESULT': 'success', 'DEPLOY_RESULT': 'success',
                           'RUN_DATE': '2026-12-10', 'GITHUB_RUN_ID': '131', 'RAW_READY': 'true'})
@@ -199,7 +218,8 @@ def nothing_to_do_preserves_publication_and_repair():
 
 def main():
     for name, fn in sorted(globals().items()):
-        if name.startswith(('failed_', 'nothing_', 'the_record_', 'the_raw_', 'a_skip_', 'a_hand_')) and callable(fn):
+        if name.startswith(('failed_', 'nothing_', 'the_record_', 'the_raw_', 'a_skip_', 'a_hand_',
+                            'the_page_')) and callable(fn):
             fn()
             print('ok', name)
     print('ok: a failed run and a skipped run both leave a record, and the record yields the sentence on every page')
