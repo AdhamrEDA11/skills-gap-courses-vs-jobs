@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_docs as B
 from weasyprint import HTML
 import powerbi_kit as K
+from csv_read import read as read_table   # keeps the country code NA (Namibia): see pipeline/csv_read.py
 from measures_lib import MEASURES, CORE, LOCAL, LOCAL_MEASURES, PINNED, UNPINNED, HISTORY_TABLES
 from model_rels import CALC_RELS
 DATE_REL_COUNT = len(CALC_RELS)   # one Date relationship per history table, plus skill_daily
@@ -95,7 +96,7 @@ PUBLISHED_ONLY = {'dim_catalog', 'dim_country', 'dim_country_region', 'dim_emplo
 
 def his_all(name):
     """Every stored block of a history table, oldest first."""
-    d = pd.read_csv(HIS / f'{name}.csv', low_memory=False)
+    d = read_table(HIS / f'{name}.csv', low_memory=False)
     d['run_date'] = d['run_date'].astype(str)
     return d.sort_values('run_date', kind='stable').reset_index(drop=True)
 
@@ -103,7 +104,7 @@ def his_all(name):
 def RD(name, keep_default_na=True):
     """One table at the manifest's run date: the published file, or the history block for that date."""
     if name in PUBLISHED_ONLY:
-        return pd.read_csv(PUB / f'{name}.csv', low_memory=False, keep_default_na=keep_default_na)
+        return read_table(PUB / f'{name}.csv', low_memory=False, keep_default_na=keep_default_na)
     d = his_all(name)
     if RUN in set(d.run_date):
         return d[d.run_date == RUN].reset_index(drop=True)
