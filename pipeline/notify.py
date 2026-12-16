@@ -18,7 +18,13 @@ A run whose alert did not arrive is a run nobody hears about, so this step fails
 Landing means three things, all checked: ntfy answers 2xx, it acknowledges a message with an id and a time, and that id is
 read back from the topic's own cache (GET /<topic>/json?poll=1&since=<time-2>). A missing or empty NTFY_TOPIC fails too,
 because posting nowhere is the same silence. No account, no key: the publish acknowledgement and the public cache are what
-ntfy gives an anonymous topic. Exit 0 sent and verified, 1 no topic, 3 send or verification failed.
+ntfy gives an anonymous topic.
+
+Exit 0 delivered and fine, 3 not delivered (no topic, the send failed, or the read-back did not find it), 4 delivered but
+the run does not stand for the automation because a hand published the day it skipped over. That last one is its own code
+and its own step (--verdict): on 16 December 2026 the notify job went red at the step named "Send the run result to the
+ntfy topic" while the alert had in fact been delivered and read back, so nothing on the run page told a delivered red
+apart from a silent one.
 """
 import csv, json, os, sys, time, urllib.error, urllib.request
 from pathlib import Path
@@ -346,11 +352,11 @@ def landed(topic, mid, when, opener=None, tries=3):
 
 
 def send_docs_stale(command):
-    """Send the stale-docs alert. Exit 0 sent and verified, 1 no topic, 3 send or verification failed."""
+    """Send the stale-docs alert. Exit 0 sent and verified, 3 not delivered."""
     topic = os.environ.get('NTFY_TOPIC', '').strip()
     if not topic:
-        print('::error::NTFY_TOPIC is not set, so the stale-docs alert was not sent')
-        return 1
+        print('::error::ALERT NOT DELIVERED: NTFY_TOPIC is not set, so the stale-docs alert was not sent')
+        return 3
     out = docs_stale(command)
     out['topic'] = topic
     try:
@@ -361,8 +367,32 @@ def send_docs_stale(command):
         print('sent:', json.dumps({k: v for k, v in out.items() if k != 'topic'}))
     except Exception as e:
         print(f'notification failed: {type(e).__name__}: {e}', flush=True)
-        print('::error::the stale-docs alert was not delivered to ntfy')
+        print('::error::ALERT NOT DELIVERED: the stale-docs alert was not delivered to ntfy')
         return 3
+    return 0
+
+
+def verdict(argv):
+    """The red that says this run does not stand for the automation, kept in a step of its own.
+
+    One step that both sent the alert and decided the run's colour made the run page say the wrong thing by omission: the
+    job went red at the step called "Send the run result to the ntfy topic" and the message had been delivered and read
+    back, which reads exactly like a run whose alert never left. So the send now answers only whether the message landed,
+    and this answers only whether the run counts. It never sends, so running it twice cannot page anyone twice."""
+    alert_id = ''
+    if '--alert-id' in argv:
+        at = argv.index('--alert-id')
+        alert_id = (argv[at + 1] if len(argv) > at + 1 else '').strip()
+    import last_attempt
+    record = last_attempt.read() or {}
+    if carried_by_hand(record):
+        run = (record.get('published_by') or {}).get('run') or 'unknown'
+        where = f' (ntfy id {alert_id})' if alert_id else ''
+        print(f'::error::ALERT DELIVERED{where}, but nothing was published by this run: the day it skipped over came from '
+              f'a manual dispatch (run {run}), so this run does not stand for the automation carrying it', flush=True)
+        return 4
+    publisher = (record.get('published_by') or {}).get('event') or 'not a skip over a published day'
+    print(f'the alert is delivered and this run stands for the automation: {publisher}', flush=True)
     return 0
 
 
@@ -377,6 +407,9 @@ def main(argv=None):
         return 0
     if argv[:1] == ['--docs-stale']:
         return send_docs_stale(argv[1] if len(argv) > 1 else 'an unnamed command')
+    if argv[:1] == ['--verdict']:
+        return verdict(argv)
+    send_only = '--send-only' in argv
     import last_attempt          # the record this job writes, and the only place the skip's facts are read back from
     topic = os.environ.get('NTFY_TOPIC', '').strip()
     result = (os.environ.get('REFRESH_RESULT') or 'unknown').strip()
@@ -405,8 +438,9 @@ def main(argv=None):
         print('Documents-only failure: the day published; sending the alert that names the documents job.', flush=True)
     if not topic:
         print('NTFY_TOPIC is empty, so there is nowhere to send the run result.', flush=True)
-        print('::error::NTFY_TOPIC is not set, so the run result was not sent to ntfy and nobody was alerted')
-        return 1
+        print('::error::ALERT NOT DELIVERED: NTFY_TOPIC is not set, so the run result was not sent to ntfy and nobody '
+              'was alerted', flush=True)
+        return 3
     body = {'status': 'success' if (result == 'success' or preflight_skipped) else 'failure', 'skipped': skipped,
             'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result,
             'why': ' '.join((os.environ.get('PREFLIGHT_WHY') or '').split()),
@@ -434,14 +468,23 @@ def main(argv=None):
         print('sent:', json.dumps({k: v for k, v in out.items() if k != 'topic'}))
     except Exception as e:
         print(f'notification failed: {type(e).__name__}: {e}', flush=True)
-        print('::error::the run result was not delivered to ntfy, so nobody was alerted')
+        print('::error::ALERT NOT DELIVERED: the run result was not delivered to ntfy, so nobody was alerted', flush=True)
         return 3
+    # The id goes to the verdict step, so the run page can say a delivered alert is why it is red rather than leaving the
+    # reader to assume the alert never left.
+    if os.environ.get('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out_file:
+            out_file.write(f'alert_id={mid}\n')
     if carried:
         # Green here would say the automatic path carried the day when a hand did. The data is fine and the page is fine;
         # what is not fine is the tick, so the run ends red naming the reason instead of leaving it in a log.
-        print('::error::nothing was published by this run, and the day it skipped over came from a manual dispatch, so '
-              'this run does not stand for the automation carrying it')
-        return 1
+        if send_only:
+            print(f'::notice::the alert is delivered (ntfy id {mid}). Whether this run stands for the automation is the '
+                  'verdict step\'s to say: the day it skipped over came from a manual dispatch.', flush=True)
+            return 0
+        print(f'::error::ALERT DELIVERED (ntfy id {mid}), but nothing was published by this run, and the day it skipped '
+              'over came from a manual dispatch, so this run does not stand for the automation carrying it', flush=True)
+        return 4
     return 0
 
 

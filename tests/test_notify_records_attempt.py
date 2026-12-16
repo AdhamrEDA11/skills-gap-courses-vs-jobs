@@ -129,7 +129,7 @@ def failed_documents_only_still_alerts_and_names_the_job():
             'SHEET_OUTCOME': 'success', 'RAW_READY': 'true'}
     root, proc = run_notify(base)
     assert 'no phone notification sent' not in proc.stdout, proc.stdout + proc.stderr
-    assert proc.returncode == 1 and 'NTFY_TOPIC is empty' in proc.stdout, proc.stdout + proc.stderr
+    assert proc.returncode == 3 and 'NTFY_TOPIC is empty' in proc.stdout, proc.stdout + proc.stderr
     assert record(root)['outcome'] == 'success', 'the record still describes the successful data refresh'
     # and the message says which job failed, so "run green" cannot stand in for it
     out = subprocess.run([sys.executable, '-c',
@@ -144,7 +144,7 @@ def failed_documents_only_still_alerts_and_names_the_job():
     assert 'DOCUMENTS JOB FAILED' in message['message'], message
     assert message['priority'] == 4, message
     _, other = run_notify({**base, 'REFRESH_RESULT': 'failure'})
-    assert other.returncode == 1 and 'NTFY_TOPIC is empty' in other.stdout, other.stdout
+    assert other.returncode == 3 and 'NTFY_TOPIC is empty' in other.stdout, other.stdout
 
 
 def a_skip_records_who_published_the_day():
@@ -210,7 +210,7 @@ def nothing_to_do_preserves_publication_and_repair():
                        env=dict(os.environ, PREFLIGHT_SKIPPED='true', REFRESH_RESULT='skipped',
                                 GITHUB_RUN_ID='132', NTFY_TOPIC=''))
     after = record(root)
-    assert p.returncode == 1, p.stdout
+    assert p.returncode == 3, p.stdout
     assert after['run'] == '132' and after['raw_backup'] == 'not attempted', after
     assert after['last_publication'] == published['last_publication'], after
     assert after['documents_repair'] == published['documents_repair'], after

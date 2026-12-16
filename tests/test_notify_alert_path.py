@@ -1,0 +1,187 @@
+"""The run page has to tell a delivered alert that ends red apart from a silent run.
+
+On 16 December 2026 the notify job of run 49796394041 went red at the step named "Send the run result to the ntfy topic"
+while the message had in fact been delivered and read back (ntfy id x1wjjE6PGwH7). Read from the run page that is
+indistinguishable from a run whose alert never left, which is the one failure this project treats as unacceptable: a
+broken sender means every genuinely red day is silent. One step did both jobs, so it could not say which had happened.
+
+Now the send answers only whether the message landed (0 landed, 3 did not) and a separate step answers only whether the
+run counts (0 it does, 4 a hand published the day it skipped over). No network here: the transport is faked.
+
+Run: python tests/test_notify_alert_path.py"""
+import io, json, os, sys, tempfile
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'pipeline'))
+import notify
+import last_attempt
+
+# main() writes the last-attempt record; keep it out of the checkout, as tests/test_notify.py does
+last_attempt.RECORD = Path(tempfile.mkdtemp()) / 'last_attempt.json'
+
+ACK = '{"id":"abc123","time":1765000000,"event":"message","topic":"test-topic"}'
+POLL = '{"id":"abc123","time":1765000000,"event":"message","message":"Postings 1"}\n'
+EXPORTS = {
+    'mart_family_summary.csv': 'role_family,jobs_all_sources\ndata,10\n',
+    'stg_course.csv': 'course_id,title\n1,a\n',
+    'model_verification.csv': 'check,result\na,pass\n',
+    'pipeline_run.csv': 'run_date,source,requests,records_raw,records_clean,status\n2026-12-05,a,29,6149,5870,ok\n',
+}
+CLEAN = ('NTFY_TOPIC', 'REFRESH_RESULT', 'SKIPPED', 'PREFLIGHT_SKIPPED', 'PREFLIGHT_WHY', 'GITHUB_RUN_ID',
+         'GITHUB_OUTPUT', 'GH_TOKEN', 'DOCUMENTS_RESULT', 'DEPLOY_RESULT', 'RAW_READY')
+
+
+class Resp:
+    """What urlopen returns: a context manager with a status and a body."""
+    def __init__(self, body, status=200):
+        self._b = body.encode() if isinstance(body, str) else body
+        self.status = status
+    def read(self): return self._b
+    def getcode(self): return self.status
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+
+
+class Fake:
+    """urlopen replacement: answers from a queue of responses, or raises the queued exception."""
+    def __init__(self, *answers):
+        self.answers = list(answers); self.calls = []
+    def __call__(self, req, timeout=None):
+        self.calls.append(getattr(req, 'full_url', req))
+        a = self.answers.pop(0)
+        if isinstance(a, Exception):
+            raise a
+        return a
+
+
+def prior_record(**fields):
+    """A record left by an earlier run, which is where a skip reads the day's publication from."""
+    record = {'last_publication': {'run': '49709566989', 'run_date': '2026-12-16'}, 'data_through': '2026-12-16'}
+    record.update(fields)
+    last_attempt.RECORD.parent.mkdir(parents=True, exist_ok=True)
+    last_attempt.RECORD.write_text(json.dumps(record), encoding='utf-8')
+    return record
+
+
+def run(argv, fake, **env):
+    """main() with a faked transport and the environment set. Returns (rc, output, fake)."""
+    d = Path(tempfile.mkdtemp())
+    for name, text in EXPORTS.items():
+        (d / name).write_text(text, encoding='utf-8')
+    notify.EX = d
+    for k in CLEAN:
+        os.environ.pop(k, None)
+    os.environ['NTFY_TOPIC'] = 'test-topic'
+    os.environ['REFRESH_RESULT'] = 'success'
+    os.environ['SKIPPED'] = 'false'
+    os.environ['GITHUB_RUN_ID'] = '49796394041'
+    os.environ.update({k: v for k, v in env.items() if v is not None})
+    real = notify.urllib.request.urlopen
+    notify.urllib.request.urlopen = fake
+    out = io.StringIO()
+    old = sys.stdout
+    sys.stdout = out
+    try:
+        rc = notify.main(argv)
+    finally:
+        sys.stdout = old
+        notify.urllib.request.urlopen = real
+    return rc, out.getvalue(), fake
+
+
+def a_skip_over_a_hand_published_day():
+    """The state the 13:07Z slot was in: nothing to refresh, and a manual dispatch published the day."""
+    prior_record()
+    notify.publishing_event = lambda run, opener=None: 'workflow_dispatch'
+
+
+def a_skip_over_the_schedule():
+    prior_record()
+    notify.publishing_event = lambda run, opener=None: 'schedule'
+
+
+def test_a_delivered_alert_that_ends_red_says_it_was_delivered():
+    a_skip_over_a_hand_published_day()
+    rc, text, _ = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true')
+    assert rc == 4, (rc, text)
+    assert 'ALERT DELIVERED (ntfy id abc123)' in text, text
+    assert 'ALERT NOT DELIVERED' not in text, text
+
+
+def test_a_silent_run_says_the_alert_did_not_leave():
+    a_skip_over_a_hand_published_day()
+    rc, text, _ = run([], Fake(OSError('offline')), SKIPPED='true', PREFLIGHT_SKIPPED='true')
+    assert rc == 3, (rc, text)
+    assert 'ALERT NOT DELIVERED' in text, text
+    assert 'ALERT DELIVERED' not in text, text
+
+
+def test_an_unset_topic_is_silence_and_not_a_verdict():
+    """The bug this guards: both used to return 1, so 'nowhere to send' and 'sent, but a hand carried the day' were the
+    same red. The first means nobody is told; the second means somebody was."""
+    a_skip_over_a_hand_published_day()
+    rc, text, fake = run([], Fake(), NTFY_TOPIC='')
+    assert rc == 3, (rc, text)
+    assert 'ALERT NOT DELIVERED' in text, text
+    assert fake.calls == [], fake.calls
+
+
+def test_a_message_that_never_reaches_the_topic_is_not_delivered():
+    a_skip_over_a_hand_published_day()
+    rc, text, _ = run([], Fake(Resp(ACK), Resp(''), Resp(''), Resp('')), SKIPPED='true', PREFLIGHT_SKIPPED='true')
+    assert rc == 3, (rc, text)
+    assert 'ALERT NOT DELIVERED' in text and 'is not on the topic' in text, text
+
+
+def test_the_send_step_passes_and_the_verdict_step_carries_the_red():
+    """What the workflow does: the send is green because the message landed, the red lands on the step that names it."""
+    a_skip_over_a_hand_published_day()
+    out_file = Path(tempfile.mkdtemp()) / 'output'
+    rc, text, _ = run(['--send-only'], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true',
+                      GITHUB_OUTPUT=str(out_file))
+    assert rc == 0, (rc, text)
+    assert '::notice::the alert is delivered (ntfy id abc123)' in text, text
+    assert 'alert_id=abc123' in out_file.read_text(encoding='utf-8'), out_file.read_text(encoding='utf-8')
+    # the verdict step reads the record the send step just wrote, and never sends
+    fake = Fake()
+    real = notify.urllib.request.urlopen
+    notify.urllib.request.urlopen = fake
+    out = io.StringIO(); old = sys.stdout; sys.stdout = out
+    try:
+        rc = notify.main(['--verdict', '--alert-id', 'abc123'])
+    finally:
+        sys.stdout = old
+        notify.urllib.request.urlopen = real
+    text = out.getvalue()
+    assert rc == 4, (rc, text)
+    assert 'ALERT DELIVERED (ntfy id abc123)' in text, text
+    assert 'manual dispatch (run 49709566989)' in text, text
+    assert fake.calls == [], f'the verdict step sent a message: {fake.calls}'
+
+
+def test_a_scheduled_publication_stays_green_end_to_end():
+    a_skip_over_the_schedule()
+    rc, text, _ = run(['--send-only'], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true')
+    assert rc == 0, (rc, text)
+    rc = notify.main(['--verdict', '--alert-id', 'abc123'])
+    assert rc == 0, rc
+
+
+def test_a_failed_send_never_reaches_the_verdict_step():
+    """The workflow runs the verdict only when the send succeeded, so the job's red lands on the fault that came first."""
+    a_skip_over_a_hand_published_day()
+    workflow = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text(encoding='utf-8')
+    assert 'run: python pipeline/notify.py --send-only' in workflow, 'the send step no longer sends only'
+    assert "run: python pipeline/notify.py --verdict --alert-id '${{ steps.send.outputs.alert_id }}'" in workflow, (
+        'the verdict step is not the only place the run can go red for a hand-published day')
+    assert 'run: python pipeline/notify.py\n' not in workflow, (
+        'a step still runs notify.py bare, so one step sends the alert and decides the run colour again')
+    assert 'id: send' in workflow, 'the send step has no id, so the verdict cannot name the ntfy id it delivered'
+
+
+if __name__ == '__main__':
+    tests = [v for k, v in sorted(globals().items()) if k.startswith('test_')]
+    for t in tests:
+        t()
+        print('ok', t.__name__)
+    print(f'{len(tests)} tests passed')

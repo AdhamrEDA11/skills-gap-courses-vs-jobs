@@ -158,7 +158,7 @@ jobs:
         run: |
           python tests/test_site_write_guard.py --start
           python tests/test_pipeline.py
-          for t in test_history test_readme_run test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_measure_values_dates test_na_country test_fetch_run_exports test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_pull_status test_attempt_commit test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates test_notify_records_attempt test_site_write_guard test_path_replay_evidence test_path_change test_path_evidence_map_required test_commit_size test_pdf_release test_map_geometry test_certificate_share test_source_coverage test_site_coverage test_coverage_sentence test_documents_note test_documents_repair_record test_stg_course_lift test_rebuild_course_day test_course_measures_follow_the_model test_page_reads_courses; do python tests/$t.py; done
+          for t in test_history test_readme_run test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_measure_values_dates test_na_country test_fetch_run_exports test_collect_retry test_model_diagram test_notify test_notify_alert_path test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_pull_status test_attempt_commit test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates test_notify_records_attempt test_site_write_guard test_path_replay_evidence test_path_change test_path_evidence_map_required test_commit_size test_pdf_release test_map_geometry test_certificate_share test_source_coverage test_site_coverage test_coverage_sentence test_documents_note test_documents_repair_record test_stg_course_lift test_rebuild_course_day test_course_measures_follow_the_model test_page_reads_courses; do python tests/$t.py; done
       - name: Publish the aggregate and catalogue exports the public model reads
         # Two allowlists in pipeline/publish.py: which tables, and which columns of each. Posting-level tables never
         # reach data/published/, and a course column is published only when it is catalogue metadata or a number, so a
@@ -678,6 +678,7 @@ jobs:
         with:
           python-version: "3.12.3"
       - name: Send the run result to the ntfy topic
+        id: send
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           REFRESH_RESULT: ${{ needs.refresh.result }}
@@ -695,7 +696,14 @@ jobs:
           RAW_READY: ${{ needs.refresh.outputs.raw }}
           RUN_DATE: ${{ needs.refresh.outputs.run_date }}   # the day the run fixed, so the record can say whose data landed
           GH_TOKEN: ${{ github.token }}   # read the repository size, so the message says what the history costs
-        run: python pipeline/notify.py
+        run: python pipeline/notify.py --send-only
+      - name: Fail the run when a hand published the day the run skipped over
+        # The step above answers one question: did the message land. This answers the other: does this run count. One step
+        # doing both made the run page lie by omission - on 16 December 2026 the job went red at the step named "Send the
+        # run result to the ntfy topic" while the alert had been delivered and read back, which is exactly what a silent
+        # run looks like. A red here means a hand carried the day; a red above means nobody was told at all.
+        # No `if:` needed: a failed send skips this step, so the job's red lands on the fault that came first.
+        run: python pipeline/notify.py --verdict --alert-id '${{ steps.send.outputs.alert_id }}'
       - name: Record the attempt so the site can say why its data stops where it does
         id: attempt
         # A failed run commits no data, so without this the pages keep a date with no sign that a refresh was tried.

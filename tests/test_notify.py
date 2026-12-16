@@ -185,8 +185,9 @@ def test_missing_topic_is_an_error_not_a_silent_skip():
         rc = notify.main()
     finally:
         sys.stdout = old
-    assert rc == 1, rc
-    assert '::error::' in out.getvalue(), out.getvalue()
+    # 3, not 1: an unset topic is silence, and silence must not share a code with a delivered alert that ends red
+    assert rc == 3, rc
+    assert 'ALERT NOT DELIVERED' in out.getvalue(), out.getvalue()
 
 
 class Resp:
@@ -311,8 +312,9 @@ def test_the_docs_stale_alert_without_a_topic_says_so():
         rc = notify.main(['--docs-stale', 'python pipeline/build_docs.py'])
     finally:
         sys.stdout = old
-    assert rc == 1, rc
-    assert '::error::' in out.getvalue(), out.getvalue()
+    # 3, not 1: same for the stale-docs alert
+    assert rc == 3, rc
+    assert 'ALERT NOT DELIVERED' in out.getvalue(), out.getvalue()
 
 
 if __name__ == '__main__':
