@@ -6,6 +6,8 @@ still needs, and a typed date would go stale the first time an earlier day is re
 
 Run: python tests/test_archive_window.py
 """
+import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -55,11 +57,45 @@ def the_documents_have_one_call_for_it():
     print('ok measure_values.archive_window() is the call the documents use')
 
 
+def the_pages_that_read_the_archive_state_the_limit():
+    """Pages 1 and 4 read course figures out of the rebuilt archive, so they carry the line; no other page does.
+
+    A reader on page 1 meets a course count from 10 December and nothing that says why it starts there. The line now
+    sits directly above the limits box on both pages, and on no page that reads no course figures: a limit stated where
+    it does not apply teaches a reader to skip limits.
+    """
+    line = MV.archive_window()
+    assert line, 'the archive limit is empty today, so this check would hold nothing'
+    for name in ('p1.html', 'p4.html'):
+        text = (ROOT / 'site' / name).read_text(encoding='utf-8')
+        assert line in text, f'{name} does not state the archive limit: {line}'
+        assert text.count(line) == 1, f'{name} states the archive limit more than once'
+    for page in sorted((ROOT / 'site').glob('*.html')):
+        if page.name in ('p1.html', 'p4.html'):
+            continue
+        assert line not in page.read_text(encoding='utf-8'), (
+            f'{page.name} states a limit about the course archive, and it reads no course figures')
+    print('ok pages 1 and 4 state the archive limit, and no page that reads no course figures does')
+
+
+def the_notebook_asks_for_the_line_instead_of_writing_it():
+    """The dates belong to the generator: a typed day goes stale the first time an earlier one is rebuilt."""
+    notebook = json.loads((ROOT / 'notebooks' / '06_site_and_docs.ipynb').read_text(encoding='utf-8'))
+    text = '\n'.join(''.join(cell['source']) for cell in notebook['cells'])
+    assert 'archive_window()' in text, 'the notebook never asks the generator for the line'
+    assert 'Course figures are shown from' not in text, 'the notebook types the sentence instead of asking for it'
+    for day in re.findall(r'\d{4}-\d{2}-\d{2}', MV.archive_window()):
+        assert day not in text, (f'the notebook types {day}, a date the archive owns: rebuild an earlier day and the '
+                                 'typed date is wrong on the page')
+    print('ok the notebook asks for the line and types neither the sentence nor its dates')
+
+
 def main():
     for test in (the_line_names_the_gap_between_the_archive_and_the_warehouse, an_earlier_rebuilt_day_moves_the_line,
-                 the_documents_have_one_call_for_it):
+                 the_documents_have_one_call_for_it, the_pages_that_read_the_archive_state_the_limit,
+                 the_notebook_asks_for_the_line_instead_of_writing_it):
         test()
-    print('3 tests passed')
+    print('5 tests passed')
 
 
 if __name__ == '__main__':
