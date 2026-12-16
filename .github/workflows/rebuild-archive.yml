@@ -1,0 +1,76 @@
+name: rebuild-archive
+# Rebuilds archived days' course tables from their raw landing stores.
+#
+# Why: stg_course is written once per run and never kept by day, so a stored day cannot answer [Free Share],
+# [Catalogs Collected], [Published Courses Teaching Nothing] or any of the four course marts. The run's data/raw.db is
+# archived per run as raw-<date>-<run_id>, so a day can be built again from the layer the run itself read, and pages 1
+# and 4 can then be read on an archived day instead of only on the newest.
+#
+# The archive starts on 2026-12-10: the days before it were published before pipeline/raw_snapshot.py existed and cannot
+# be rebuilt from source. That limit is stated where the pages are read; nothing here can invent those days.
+#
+# Runs in CI because the snapshots are encrypted with JOB_RAW_KEY, which is a repository secret, and because anyone can
+# re-run this and see the same numbers.
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'run dates to rebuild, oldest first, space separated; empty rebuilds every archived day'
+        required: false
+        default: ''
+permissions:
+  contents: write    # commit the rebuilt tables under data/history/course/
+  actions: read
+concurrency:
+  group: rebuild-archive
+  cancel-in-progress: false
+jobs:
+  rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.3"
+          cache: pip
+      - name: Install the packages the builders read with
+        run: pip install -r requirements.txt
+      - name: Rebuild the days from their archived landing stores
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_RAW_KEY: ${{ secrets.JOB_RAW_KEY }}
+          DAYS: ${{ inputs.days }}
+        run: |
+          set -o pipefail
+          if [ -z "${JOB_RAW_KEY}" ]; then
+            echo "::error::JOB_RAW_KEY is not set, so no archived day can be decrypted and nothing is rebuilt"
+            exit 1
+          fi
+          if [ -n "${DAYS}" ]; then
+            python pipeline/rebuild_archive.py --days ${DAYS} | tee /tmp/rebuild.log
+          else
+            python pipeline/rebuild_archive.py | tee /tmp/rebuild.log
+          fi
+      - name: Commit what the rebuild produced
+        run: |
+          git config user.name "rebuild-archive"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/history/course
+          if git diff --cached --quiet; then
+            echo "the rebuilt tables are unchanged"; exit 0
+          fi
+          git commit -q -m "Rebuild the archived days' course tables from their raw snapshots"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then exit 0; fi
+            echo "push attempt $i failed, retrying"; git rebase --abort 2>/dev/null || true; sleep $((i*10))
+          done
+          echo "::error::the rebuilt tables could not be pushed"; exit 1
+      - name: Keep the run's own log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rebuild-archive-${{ github.run_id }}
+          path: /tmp/rebuild.log
+          retention-days: 30
+          if-no-files-found: ignore

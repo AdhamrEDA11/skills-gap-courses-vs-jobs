@@ -62,6 +62,10 @@ def a_day_rebuilds_into_stg_course_and_its_four_marts():
         got = list(csv.DictReader(open(path, newline='', encoding='utf-8')))
         assert got, f'{mart} is empty for a day with two courses'
         assert written[mart] == len(got), (mart, written)
+    # the per-course table a reader sees is the publish switch's subset, without the catalogue's prose
+    shown = list(csv.DictReader(open(day / 'stg_course_published.csv', newline='', encoding='utf-8')))
+    assert {r['source'] for r in shown} == {'mit_ocw'}, f'a provider off the publish switch reached the published rows: {shown}'
+    assert 'description' not in shown[0] and 'instructors' not in shown[0], shown[0]
     prov = list(csv.DictReader(open(day / 'mart_course_provider.csv', newline='', encoding='utf-8')))
     assert {r['source'] for r in prov} == {'mit_ocw', 'ms_learn'}, prov
     hours = list(csv.DictReader(open(day / 'mart_course_hours.csv', newline='', encoding='utf-8')))

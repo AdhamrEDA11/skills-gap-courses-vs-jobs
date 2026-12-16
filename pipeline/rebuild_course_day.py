@@ -87,8 +87,18 @@ def rebuild(raw_path, run, out, history=None):
     published = ROOT / 'data' / 'published' / 'dim_course.csv'
     if published.exists():
         (day / 'dim_course.csv').write_bytes(published.read_bytes())
+    # The per-course table a reader sees stays filtered to the providers on publish.py's switch, and its content columns
+    # stay out: Microsoft Learn's terms allow aggregates only, so the full stg_course stays in the workspace that built
+    # the marts and never in the repository. This is the same switch and the same excluded columns publish.py uses.
+    keep = [c for c in COLUMNS if c not in publish.EXCLUDED_COLS.get('stg_course', {})]
+    published = [dict(zip(COLUMNS, r)) for r in rows if publish.PROVIDER_PUBLISH.get(r[1]) is True]
+    with open(day / 'stg_course_published.csv', 'w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, fieldnames=keep)
+        w.writeheader()
+        for r in published:
+            w.writerow({k: r.get(k, '') for k in keep})
     marts = publish.course_aggregates(day, run)
-    written = {'stg_course': len(rows)}
+    written = {'stg_course': len(rows), 'stg_course_published': len(published)}
     for name, table_rows in marts.items():
         with open(day / f'{name}.csv', 'w', newline='', encoding='utf-8') as f:
             keys = sorted({k for r in table_rows for k in r})
