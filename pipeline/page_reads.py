@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import measure_values as MV
+import gate_tally as GT
 import model_rels
 
 
@@ -126,14 +127,15 @@ def page7(sel):
     """Page 7, Trends and pipeline health: can the numbers be believed, and how do they move."""
     rd = sel.table('run_daily')
     status = rd.status.value_counts()
-    passed, run = sel.gates()
+    tally = sel.gate_tally()
     below = int(rd.below_floor.sum()) if 'below_floor' in rd else 0
     return [
         ('sources collected', int(rd.source.nunique()), 'run_daily[source]'),
         ('sources by status', ', '.join(f'{k} {v}' for k, v in status.items()), 'run_daily[status]'),
         ('postings collected (clean records)', int(rd.records_clean.sum()), 'run_daily[records_clean]'),
         ('sources below the row floor', below, 'run_daily[below_floor]'),
-        ('quality gates passed', f'{passed}/{run}', '[Gates Passed] / [Gates Run]'),
+        ('quality gates passed', GT.card(tally), '[Gates Passed] / [Gates Run] / [Gates Not Checked]'),
+        ('what the gate figures mean', GT.note(tally), 'gate_tally.note, one line under the card'),
         ('stored days in this selection', len(sel.days), 'run_daily[run_date]'),
     ]
 
@@ -177,6 +179,9 @@ def main(argv=None):
                 (f'range {first}..{last}', MV.select(first, last))]
     for page in pages:
         print(f'\n=== Page {page} ===')
+        if len(sels) > 1 or a.range_:
+            print('range: additive figures are posting-days, because each stored day counts that day\'s postings and the '
+                  'model sums the days under a multi-day Date filter; a figure a range cannot give says so, never 0')
         cols = [read(page, sel) for _, sel in sels]
         print(f'{"figure":62s} | ' + ' | '.join(f'{name:26s}' for name, _ in sels) + ' | source')
         for i, (figure, _, source) in enumerate(cols[0]):
