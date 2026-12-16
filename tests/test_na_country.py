@@ -78,23 +78,26 @@ def test_the_other_route_agrees():
     print('ok the csv route and the measure agree')
 
 
-def test_the_old_read_loses_it():
-    """The fault, reproduced through the same path: a default read drops Namibia and the count comes out one short."""
-    root = tree()
-    original = pd.read_csv
-    pd.read_csv = lambda *a, **k: original(*a, **{**k, 'keep_default_na': True, 'na_values': None})
-    try:
-        got = measured(root)
-    finally:
-        pd.read_csv = original
-    assert got == 1, ('a default read no longer loses Namibia through from_exports, so this test no longer proves the '
-                      f'fault it was written for (it counts {got})')
-    print('ok a default read drops Namibia and counts 1, which is the fault this change removes')
+def test_a_default_read_still_loses_the_code():
+    """The read is what loses Namibia, and it still does.
+
+    This measure now counts rows rather than grouping by country first, so a default read no longer shortens *this*
+    number: the loss shows up in every table that groups by country, which is why the guard belongs on the read. This
+    pins both halves, so the day the default read stops losing the code is the day someone looks at csv_read again.
+    """
+    plain = pd.read_csv(io.StringIO(REACH))
+    assert plain.country_iso2.isna().sum() == 1, f'a default read no longer loses the country code NA: {plain}'
+    kept = read_table(io.StringIO(REACH))
+    assert kept.country_iso2.notna().all(), f'the pipeline read lost a country: {kept}'
+    assert 'NA' in set(kept.country_iso2), kept
+    # and the measure on a run tree still counts both countries through the pipeline's own read
+    assert measured(tree()) == 2, 'the measure no longer counts Namibia and Zimbabwe from a run tree'
+    print('ok a default read still loses the country code NA, the pipeline read keeps it, and the measure counts 2')
 
 
 if __name__ == '__main__':
     test_the_country_code_is_not_missing()
     test_the_measure_reads_it_from_a_run_tree()
     test_the_other_route_agrees()
-    test_the_old_read_loses_it()
+    test_a_default_read_still_loses_the_code()
     print('4 tests passed')
