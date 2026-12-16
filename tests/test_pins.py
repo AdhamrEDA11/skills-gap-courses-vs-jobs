@@ -68,23 +68,47 @@ def _steps(job_body):
 
 
 def test_a_documents_failure_cannot_lose_the_day():
-    """The documents step sits in front of the data commit and the Sheet mirror, so a broken builder there used to throw
-    away a good day's data (run 66, 7 December 2026). It must stay non-blocking, the document-currency checks must be
-    their own step that only runs when the documents were rebuilt, and no committing step may wait on it."""
+    """The documents must never be able to cost the day its data (run 66, 7 December 2026), and the checks that judge them
+    must be their own step. Since 16 December 2026 the build runs after the data commit, so it cannot hold the data back at
+    all; what it must still do is skip a day whose data tests failed, because rebuilding documents for a day that did not
+    land is how a document comes to describe a page nobody can read."""
     t, jobs = _jobs()
     steps = _steps(jobs['refresh'])
     docs = [s for s in steps if 'Documents and the model diagram' in s]
     assert len(docs) == 1, docs
     assert 'continue-on-error: true' in docs[0], 'the documents step is a gate on publication again'
+    docs_head = docs[0].split('run:')[0]
+    assert "steps.tests.outcome == 'success'" in docs_head, \
+        'the documents are rebuilt for a day whose data tests failed, so they can describe a day that did not land'
     doc_checks = [s for s in steps if 'Tests (the documents' in s]
     assert len(doc_checks) == 1, doc_checks
-    assert "steps.docs.outcome == 'success'" in doc_checks[0].split('run:')[0], 'the document checks run without a build'
+    checks_head = doc_checks[0].split('run:')[0]
+    assert "steps.tests.outcome == 'success'" in checks_head, 'the document checks run on a day whose data tests failed'
+    assert 'always()' in checks_head, ('the document checks are skipped when the build before them failed, which is the '
+                                       'case they exist for')
     data_tests = [s for s in steps if 'Tests (the data)' in s]
     assert len(data_tests) == 1 and 'check_pdfs' not in data_tests[0], data_tests
     writers = [s for s in steps if any(k in s for k in ('git commit', 'git push', 'sheet_sync.py --live'))]
     assert writers, 'no committing step found'
     for w in writers:
         assert 'steps.docs' not in w.split('run:')[0], 'a committing step waits on the documents step'
+
+
+def test_the_documents_are_built_once():
+    """One build, and it is the one that ships. Until 16 December 2026 the documents step built and tested a set, then the
+    site commit rebuilt them after publish so the PDFs printed the data commit, and the rebuild changed three dashboard
+    SVGs. The tests had judged a set nobody shipped and the documents job failed the day by name."""
+    t, jobs = _jobs()
+    steps = _steps(jobs['refresh'])
+    builders = [s for s in steps if 'build_docs.py' in s or 'build_powerbi.py' in s]
+    assert len(builders) == 1, [s.split('\n')[0].strip() for s in builders]
+    assert 'build_docs.py --force' not in t and 'build_powerbi.py --force' not in t, \
+        'a step outside the documents build rebuilds the documents, so the tested set and the shipped set can differ again'
+    # the stamp is written before the builders (so the PDFs print the data commit) and again after them (so its digest is
+    # the finished tree's). Both writes name the commit the data landed as.
+    stamps = [l.strip() for l in t.splitlines() if 'doc_stamp.py --write' in l]
+    assert len(stamps) == 2, stamps
+    assert all('--commit' in s for s in stamps), stamps
 
 
 def test_the_model_definition_step_needs_the_exports():
@@ -98,4 +122,5 @@ def test_the_model_definition_step_needs_the_exports():
 if __name__ == '__main__':
     test_requirements_are_exact(); test_python_patch_is_pinned(); test_workflow_does_not_float()
     test_a_red_run_commits_and_deploys_nothing(); test_a_documents_failure_cannot_lose_the_day()
-    test_the_model_definition_step_needs_the_exports(); print('6 tests passed')
+    test_the_documents_are_built_once()
+    test_the_model_definition_step_needs_the_exports(); print('7 tests passed')

@@ -131,89 +131,6 @@ jobs:
         run: |
           pip install "pillow>=11" && python -c "import PIL; print('Pillow', PIL.__version__)" \
             || echo "Pillow unavailable: the model PNGs stay as Chrome drew them"
-      - name: Documents and the model diagram (built every run, before the tests that check them)
-        id: docs
-        if: steps.pipeline.outputs.skipped != 'true'
-        # NOT a gate on publication. This step sits in front of the data commit and the Sheet mirror, so without this a
-        # broken builder threw away a good day's data (run 66 on 7 December 2026). It still runs here, before the tests
-        # that check it, but a failure now leaves the documents at their last committed version, keeps the day's data and
-        # the Sheet mirror, and is named in the run's notification as DOCS STALE.
-        continue-on-error: true
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libgdk-pixbuf-2.0-0 fonts-dejavu-core
-          # Keep the exact builder error in the run, without a separate phone alert.
-          build() {
-            echo "+ $*"
-            if ! "$@"; then
-              echo "::error::DOCUMENTS STALE: $* exited non-zero"
-              exit 1
-            fi
-          }
-          build python pipeline/build_docs.py
-          build python pipeline/build_master.py
-          # before build_powerbi: this writes docs/Page1-Numbers.md, which build_powerbi turns into a PDF
-          build python pipeline/build_page1_numbers.py
-          # The four documents that describe the run quote its totals in prose, typed by hand, so each run left them
-          # further behind: on 9 Dec 2026 they still said 21,626 postings and 8,007 courses while the run held 24,261
-          # and 8,024. run_manifest is the run's own figures in one place; doc_numbers rewrites those lines from it,
-          # printing every figure it changes, before build_powerbi draws the PDFs from them.
-          build python pipeline/run_manifest.py --write
-          build python pipeline/doc_numbers.py --write
-          # ORDER MATTERS, and only here: build_load_docs writes last on every line it shares with doc_numbers
-          # (the guides' row counts, and the figures in Power-BI-Dashboard.md it regenerates). Run it before
-          # doc_numbers --write and doc_numbers rewrites those lines to the manifest's numbers, build_load_docs puts
-          # its own back, and doc_figures then reports about forty unowned figures in a run whose builders are all
-          # correct. One owner per line is what makes that visible; this order is what keeps it quiet.
-          build python pipeline/build_load_docs.py
-          build python pipeline/build_powerbi.py
-          # The stamp is written here, as soon as the documents and the PDFs have been rebuilt from this run's
-          # exports, and again at the end of the step when everything has finished. Written only at the end, as it
-          # was until 10 December 2026, it could never be written at all: every documents step failed before
-          # reaching that line, so the stamp was always missing and the documents job that checks for it could
-          # only ever report "missing" while the real fault was the order. Marked incomplete here, so a step that
-          # dies after this line still names its run and says the rebuild stopped partway, rather than leaving the
-          # page silent or falsely confident.
-          # The dashboard snapshot is a document the run draws, not one a person drew: a hand-built PDF that a run then
-          # vouches for is exactly what the currency check cannot tell from a current one. Chrome is not on every
-          # runner, so when it is missing the snapshot is recorded as not rebuilt this run rather than left silently
-          # stale, and the check says so instead of calling it current.
-          # The model pictures are documents too, and nothing drew them: nine committed files were not what their
-          # builders write now on 11 December 2026 (model-full, model-page1, model-mock, pipeline-canvas and the use-case
-          # diagram). The run draws them here, before the stamp, and check_assets compares them afterwards.
-          # pipeline-canvas needs no browser, so it is drawn either way
-          python pipeline/build_pipeline_canvas.py
-          if python pipeline/build_snapshot.py --have-browser; then
-            python pipeline/render_model_full.py
-            python pipeline/render_model1.py
-            python pipeline/render_model_mock.py
-            python pipeline/build_drawio.py
-            python pipeline/build_snapshot.py
-            python pipeline/build_snapshot.py --check
-          else
-            python pipeline/build_snapshot.py --not-rebuilt
-            echo "::warning::no browser on this runner, so the model pictures, the use-case diagram and the dashboard snapshot were not drawn this run"
-          fi
-          python pipeline/doc_stamp.py --write --partial
-          # The other half of doc_numbers: not "is this figure right" but "is this figure the run's at all". Every figure
-          # in the hand-written documents must be one run_manifest computes or one the site published this run, so a
-          # number typed from an older run, or from a different file, stops the run instead of shipping beside a page
-          # that disagrees with it.
-          build python pipeline/doc_figures.py
-          # Every picture is drawn from the contract, the model and this run's exports on every run, so none can be left
-          # behind by a change nobody redrew by hand. They write the committed paths and are committed with docs/.
-          # check_diagram and check_assets in the Tests step then assert that what is committed is what is drawn now.
-          build python pipeline/build_model_diagram.py
-          build python pipeline/render_model_full.py
-          build python pipeline/render_model1.py
-          build python pipeline/render_model_mock.py
-          build python pipeline/build_pipeline_canvas.py
-          build python pipeline/build_drawio.py
-          # Last, and only when every builder above succeeded: the stamp says which run docs/ and the PDFs are
-          # from. A step that failed leaves the previous stamp, the check at the end of the run compares it with
-          # the run log and fails the run, and the site prints it, so a stale document set cannot sit silently
-          # beside a current page.
-          python pipeline/doc_stamp.py --write
       - name: Model definition (.bim) built from the contract, parsed and counted by pbi-tools
         # It reads this run's exports (through measures_lib's headline figures), so a day the pipeline skipped has
         # nothing to build it from: without this the step ran anyway and turned a no-op run red.
@@ -238,39 +155,6 @@ jobs:
           python tests/test_site_write_guard.py --start
           python tests/test_pipeline.py
           for t in test_history test_readme_run test_job_store_sql test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_measure_values_dates test_na_country test_collect_retry test_model_diagram test_notify test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_pull_status test_attempt_commit test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates test_notify_records_attempt test_site_write_guard test_path_replay_evidence test_path_change test_path_evidence_map_required test_commit_size test_pdf_release test_map_geometry test_certificate_share test_source_coverage test_site_coverage test_coverage_sentence; do python tests/$t.py; done
-      - name: Tests (the documents are what the builders draw now)
-        # A separate step on purpose: these only mean anything when the documents were rebuilt in this run, and a stale
-        # or missing PDF is a documents fault, not a reason to lose the day's data. continue-on-error for the same reason
-        # the build step above has it: on 10 December 2026 a documents fault stopped the data commit, the Sheet mirror and
-        # the deploy twice, which is the fault the documents job was created to report. The guarantee that a wrong
-        # document does not ship is held by the two things below, not by this step: a failing test here keeps docs/ out of
-        # both commits (see the staging conditions), and the documents job reads the committed documents and goes red.
-        id: docs_tests
-        continue-on-error: true
-        # Runs whether or not the build above succeeded. Until 11 December 2026 this was gated on
-        # steps.docs.outcome == 'success', so on 10 December a build that stopped at doc_figures took all three checks
-        # with it: test_check_pdfs, test_png_opt and test_check_diagram were skipped, and the run that needed them most
-        # reported nothing about them. A check that only runs when everything before it worked says nothing about the
-        # case it was built for. The step is continue-on-error, and docs/ is still staged only when the build and these
-        # both pass, so this reports without changing what ships.
-        # always(), because on 11 December 2026 run 102 failed a DATA test (the job store, NEON_DATABASE_URL unset) and
-        # every later step was skipped, including this one: the documents were built, no document check reported, and
-        # the documents job could only say "no stamp". A step that only runs when the data is healthy cannot speak about
-        # a run whose data was not.
-        if: always() && steps.pipeline.outputs.skipped != 'true'
-        run: |
-          python pipeline/check_pdfs.py
-          python pipeline/check_diagram.py
-          python pipeline/check_assets.py
-          # Nothing above reads the four hand-written documents. This does: a document that quotes a figure the run did
-          # not produce fails the run, instead of shipping.
-          python pipeline/doc_numbers.py
-          python pipeline/doc_figures.py
-          # Section 4 of Page1-Numbers names the first day each table covers, read from data/history when the document
-          # is written. A committed section that names a different day than the stored data is a page telling a reader
-          # the wrong day, so it fails here rather than shipping.
-          python pipeline/history_coverage.py --check
-          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_history_coverage test_load_docs_classify test_denominator_changes test_site_footer test_site_cutoff test_png_opt; do python tests/$t.py; done
       - name: Publish the aggregate and catalogue exports the public model reads
         # Two allowlists in pipeline/publish.py: which tables, and which columns of each. Posting-level tables never
         # reach data/published/, and a course column is published only when it is catalogue metadata or a number, so a
@@ -389,7 +273,9 @@ jobs:
           # this commit then failed eight rebases on all ten page files and lost the day. The site commit below is the
           # one that publishes pages, and it is the only one that stages them.
           git add notebooks dashboard
-          if [ "${{ steps.docs.outcome }}" = "success" ] && [ "${{ steps.docs_tests.outcome }}" = "success" ]; then git add docs ':!docs/pdf'; fi
+          # NOT docs: the documents are built after this commit now, so at this point docs/ holds the previous run's set
+          # and staging it beside this run's data is the mismatch the ordering exists to prevent. The site commit stages
+          # docs, and only when the build and its tests passed.
           if git diff --cached --quiet; then echo "no data changes"; exit 0; fi
           git commit -m "Daily data $(date -u +%F)"
           # anything still dirty is not ours to commit: it goes aside so the pull runs on a clean tree
@@ -423,6 +309,122 @@ jobs:
           if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
           if [ "$pushed" != 1 ]; then echo "::error::data commit could not be pushed after 8 attempts of fetch, rebase and backoff; the artifact holds today's data"; exit 1; fi
           if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
+      - name: Documents and the model diagram (one build, after the data commit, and it is what ships)
+        id: docs
+        # After the data commit, and that is the point. This step used to run before the data tests, so the documents it
+        # built were drawn from the previous run's published set and from a stamp that could not name the commit; the site
+        # commit then rebuilt them from this run's set, and the tests had judged a set that was not what shipped. On
+        # 16 December 2026 the two builds differed by three dashboard SVGs and the documents job failed the day by name.
+        # One build, after publish and after the commit, so the tests read exactly the bytes that land.
+        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
+        # NOT a gate on publication, and it never was: the data commit has already landed by the time this runs, so a
+        # broken builder cannot cost the day its data (run 66 on 7 December 2026 lost a day to exactly that). A failure
+        # leaves the documents at their last committed version and is named in the run's notification as DOCS STALE.
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libgdk-pixbuf-2.0-0 fonts-dejavu-core
+          # Keep the exact builder error in the run, without a separate phone alert.
+          build() {
+            echo "+ $*"
+            if ! "$@"; then
+              echo "::error::DOCUMENTS STALE: $* exited non-zero"
+              exit 1
+            fi
+          }
+          # The stamp is written before anything is drawn, so every PDF prints the commit the day's data landed as; the
+          # commit exists now because this step runs after the data commit. It is marked incomplete here, so a builder
+          # that dies leaves a stamp saying the rebuild stopped partway rather than one claiming a finished set.
+          python pipeline/doc_stamp.py --write --commit "$(git rev-parse HEAD)" --partial
+          build python pipeline/build_docs.py
+          build python pipeline/build_master.py
+          # before build_powerbi: this writes docs/Page1-Numbers.md, which build_powerbi turns into a PDF
+          build python pipeline/build_page1_numbers.py
+          # The four documents that describe the run quote its totals in prose, typed by hand, so each run left them
+          # further behind: on 9 Dec 2026 they still said 21,626 postings and 8,007 courses while the run held 24,261
+          # and 8,024. run_manifest is the run's own figures in one place; doc_numbers rewrites those lines from it,
+          # printing every figure it changes, before build_powerbi draws the PDFs from them.
+          build python pipeline/run_manifest.py --write
+          build python pipeline/doc_numbers.py --write
+          # ORDER MATTERS, and only here: build_load_docs writes last on every line it shares with doc_numbers
+          # (the guides' row counts, and the figures in Power-BI-Dashboard.md it regenerates). Run it before
+          # doc_numbers --write and doc_numbers rewrites those lines to the manifest's numbers, build_load_docs puts
+          # its own back, and doc_figures then reports about forty unowned figures in a run whose builders are all
+          # correct. One owner per line is what makes that visible; this order is what keeps it quiet.
+          build python pipeline/build_load_docs.py
+          build python pipeline/build_powerbi.py
+          # The dashboard snapshot is a document the run draws, not one a person drew: a hand-built PDF that a run then
+          # vouches for is exactly what the currency check cannot tell from a current one. Chrome is not on every
+          # runner, so when it is missing the snapshot is recorded as not rebuilt this run rather than left silently
+          # stale, and the check says so instead of calling it current.
+          # The model pictures are documents too, and nothing drew them: nine committed files were not what their
+          # builders write now on 11 December 2026 (model-full, model-page1, model-mock, pipeline-canvas and the use-case
+          # diagram). The run draws them here, before the stamp, and check_assets compares them afterwards.
+          # pipeline-canvas needs no browser, so it is drawn either way
+          python pipeline/build_pipeline_canvas.py
+          if python pipeline/build_snapshot.py --have-browser; then
+            python pipeline/render_model_full.py
+            python pipeline/render_model1.py
+            python pipeline/render_model_mock.py
+            python pipeline/build_drawio.py
+            python pipeline/build_snapshot.py
+            python pipeline/build_snapshot.py --check
+          else
+            python pipeline/build_snapshot.py --not-rebuilt
+            echo "::warning::no browser on this runner, so the model pictures, the use-case diagram and the dashboard snapshot were not drawn this run"
+          fi
+          # The other half of doc_numbers: not "is this figure right" but "is this figure the run's at all". Every figure
+          # in the hand-written documents must be one run_manifest computes or one the site published this run, so a
+          # number typed from an older run, or from a different file, stops the run instead of shipping beside a page
+          # that disagrees with it.
+          build python pipeline/doc_figures.py
+          # Every picture is drawn from the contract, the model and this run's exports on every run, so none can be left
+          # behind by a change nobody redrew by hand. They write the committed paths and are committed with docs/.
+          # check_diagram and check_assets in the Tests step then assert that what is committed is what is drawn now.
+          build python pipeline/build_model_diagram.py
+          build python pipeline/render_model_full.py
+          build python pipeline/render_model1.py
+          build python pipeline/render_model_mock.py
+          build python pipeline/build_pipeline_canvas.py
+          build python pipeline/build_drawio.py
+          # Last, and only when every builder above succeeded: the stamp is written again over the finished tree, so
+          # its digest describes exactly the files that get committed and its complete flag says the rebuild finished.
+          # A step that failed leaves the incomplete stamp, the documents job at the end of the run fails the run, and
+          # the site prints it, so a stale document set cannot sit silently beside a current page.
+          python pipeline/doc_stamp.py --write --commit "$(git rev-parse HEAD)"
+      - name: Tests (the documents are what the builders draw now)
+        # A separate step on purpose: these only mean anything when the documents were rebuilt in this run, and a stale
+        # or missing PDF is a documents fault, not a reason to lose the day's data. continue-on-error for the same reason
+        # the build step above has it: on 10 December 2026 a documents fault stopped the data commit, the Sheet mirror and
+        # the deploy twice, which is the fault the documents job was created to report. The guarantee that a wrong
+        # document does not ship is held by the two things below, not by this step: a failing test here keeps docs/ out of
+        # both commits (see the staging conditions), and the documents job reads the committed documents and goes red.
+        id: docs_tests
+        continue-on-error: true
+        # Runs whether or not the build above succeeded. Until 11 December 2026 this was gated on
+        # steps.docs.outcome == 'success', so on 10 December a build that stopped at doc_figures took all three checks
+        # with it: test_check_pdfs, test_png_opt and test_check_diagram were skipped, and the run that needed them most
+        # reported nothing about them. A check that only runs when everything before it worked says nothing about the
+        # case it was built for. The step is continue-on-error, and docs/ is still staged only when the build and these
+        # both pass, so this reports without changing what ships.
+        # always(), because on 11 December 2026 run 102 failed a DATA test (the job store, NEON_DATABASE_URL unset) and
+        # every later step was skipped, including this one: the documents were built, no document check reported, and
+        # the documents job could only say "no stamp". A step that only runs when the data is healthy cannot speak about
+        # a run whose data was not.
+        if: always() && steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
+        run: |
+          python pipeline/check_pdfs.py
+          python pipeline/check_diagram.py
+          python pipeline/check_assets.py
+          # Nothing above reads the four hand-written documents. This does: a document that quotes a figure the run did
+          # not produce fails the run, instead of shipping.
+          python pipeline/doc_numbers.py
+          python pipeline/doc_figures.py
+          # Section 4 of Page1-Numbers names the first day each table covers, read from data/history when the document
+          # is written. A committed section that names a different day than the stored data is a page telling a reader
+          # the wrong day, so it fails here rather than shipping.
+          python pipeline/history_coverage.py --check
+          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_history_coverage test_load_docs_classify test_denominator_changes test_site_footer test_site_cutoff test_png_opt; do python tests/$t.py; done
       - name: Which weekday is the run (UTC)
         id: day
         run: echo "monday=$([ "$(date -u +%u)" = 1 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
@@ -484,21 +486,12 @@ jobs:
           # named the previous generation (12 December 2026: 18:53:51Z on the page, 21:22:56Z in the manifest)
           python pipeline/publish.py --stamp-site
           python tests/test_site_pubnote.py
-          # The stamp and the PDFs must name the commit the day's data landed as, not the head this run was dispatched
-          # from. Run 49483648208 stamped aefcef5 while every released PDF said b5fa189, two records of one fact written
-          # in two places. This step runs on top of the data commit, so HEAD is that commit and the only moment the run
-          # can name it: restamp with it and rebuild the PDFs that print the line, so both agree before either ships.
-          DATA_COMMIT=$(git rev-parse HEAD)
-          python pipeline/doc_stamp.py --write --commit "$DATA_COMMIT"
-          python pipeline/build_docs.py --force
-          python pipeline/build_powerbi.py --force
-          # The stamp above is written before these two rebuilds, because the PDFs they draw print the commit it names.
-          # A rebuild can still change a tracked file - on 16 December 2026 it changed three dashboard SVGs, because the
-          # published set had been written between the two builds - and the stamp's digest then described the set from
-          # before it. The documents job read that as "the documents beside the stamp are an earlier run's" and went red
-          # on a day whose documents were that run's. So the digest is refreshed after the last build, and only the
-          # digest: the run, the commit and built_at the PDFs printed are left exactly as they are.
-          python pipeline/doc_stamp.py --digest-only
+          # The stamp and the PDFs name the commit the day's data landed as, not the head this run was dispatched from.
+          # Run 49483648208 stamped aefcef5 while every released PDF said b5fa189, two records of one fact written in two
+          # places. The documents step runs on top of the data commit now, so HEAD was that commit when it wrote the
+          # stamp, and this step only has to publish what it built.
+          # No second build here. The documents were built once, after the data commit, and the PDFs already print that
+          # commit; rebuilding them here is what made the tested set and the shipped set two different things.
           git add site notebooks dashboard README.md
           # written by the mirror step just above, so it is staged here: the earlier data commit runs before the sync and
           # would carry the previous day's copy, leaving the committed state file dated a day behind the Sheet
