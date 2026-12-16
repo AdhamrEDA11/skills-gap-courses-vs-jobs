@@ -61,3 +61,21 @@ Takedown path: if Microsoft asks for removal, the Microsoft Learn rows are dropp
 - The full register with access findings and decisions is in `docs/analysis-design/03_source_register.md`.
 - The project is a non-commercial analysis. Skill matching is by word match and shows mentions, not proficiency.
 - Source terms change. If a source asks for removal, its rows can be dropped from the next run.
+
+## A disclosed exposure in the commit history, 16 December 2026
+
+The archive rebuild (`.github/workflows/rebuild-archive.yml`, `pipeline/rebuild_course_day.py`) wrote the full per-course
+table for seven archived days into `data/history/course/<day>/stg_course.csv` and committed it. That table carries
+Microsoft Learn's per-course rows and the catalogues' description and instructor text, which this project's own switch in
+`pipeline/publish.py` keeps out of everything it publishes. The files were removed from the tree and from `HEAD` in
+225bc37, and the rebuild now writes its inputs to an ignored `.work/` directory, stages only the four course marts and the
+publish switch's rows, and has a test that fails if a full `stg_course.csv` appears in a committed day again.
+
+They remain in the history of commit a9ecb40. Rewriting published history was considered and deliberately not done: the
+run stamp, the released PDFs and every page footer name a head commit, and the external audit checked them by hash, so a
+rewrite four days before delivery would make published documents cite commits that no longer exist. The exposure is
+disclosed here rather than hidden, and the rewrite is scheduled as a planned job after delivery, with a full re-stamp and
+re-release behind it.
+
+The rule that follows, and stands: per-course rows never leave the machine that built them. Aggregates only, except the
+providers on the publish switch.
