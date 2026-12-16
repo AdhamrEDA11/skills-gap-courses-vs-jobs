@@ -4,6 +4,8 @@
 >
 > **A date filter answers for that day.** Every table the pages read keeps every stored day, and each is related to `Date[Date]`. Put `Date[Date]` on a slicer and pick an earlier day: the cards, bars and tables return that day's rows. With no date selected the pages show the newest stored run, never the sum of every stored day, because every measure that reads a history table is pinned to `[Run Date]`. `Date` carries `Week` and `Week Start` for a weekly axis. Days before the current schema was in force are not stored, so a date with no run returns blank rather than a guess.
 
+**A range answers differently, and the page says so.** With more than one day selected, a count of postings adds the stored days, so a posting that appears on several days is counted once per day: it is posting-days, not distinct postings, and the visual's caption says so. A catalogue figure has no value across several days, because the catalogue is stored once per run and not by day: `[Courses]`, `[Supply Share]`, `[Gap Index]` and anything reading them stay blank on a range with a note saying why, rather than showing zero. `pipeline/page_reads.py` prints the same distinction when it reads a page over a range.
+
 ## Page 1: Overview
 
 **Question:** How big are the job sample and the course catalogue, and what are their limits?
