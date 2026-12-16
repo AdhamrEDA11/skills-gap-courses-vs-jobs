@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
 import measure_values as MV
+import gate_tally as GT
 import history_coverage as HC
 import pandas as pd
 
@@ -22,8 +23,10 @@ CN = {'ms_learn': 'Microsoft Learn', 'mit_ocw': 'MIT Learn', 'mitx_online': 'MIT
 rows = []   # (area, shown on the page, value, measure, value as text on the page)
 A = lambda area, shown, val, measure: rows.append((area, shown, val, measure))
 
-A('Header', 'Quality gates passed', f'{MV.gates()[0]}/{MV.gates()[1]} (counted by the run, not audited)',
-  '[Gates Passed] / [Gates Run]')
+_GT = MV.gate_tally()
+A('Header', 'Quality gates passed', GT.card(_GT),
+  '[Gates Passed] / [Gates Run] / [Gates Not Checked], counted by pipeline/gate_tally.py')
+A('Header', 'What the gate figures mean', GT.note(_GT), 'gate_tally.note, one line under the card')
 A('Header', 'RUN', pd.Timestamp(MV.last_run_date()).strftime('%d %b %Y').upper(), '[Last Run Date]')
 A('KPI 1.1', 'Current postings', f(J), '[Total Jobs]')
 A('KPI 1.2', 'Course items', f(C), '[Courses]')
