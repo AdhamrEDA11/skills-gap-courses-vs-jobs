@@ -428,7 +428,7 @@ jobs:
           # is written. A committed section that names a different day than the stored data is a page telling a reader
           # the wrong day, so it fails here rather than shipping.
           python pipeline/history_coverage.py --check
-          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_history_coverage test_load_docs_classify test_denominator_changes test_site_footer test_site_cutoff test_png_opt; do python tests/$t.py; done
+          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_history_coverage test_load_docs_classify test_denominator_changes test_site_footer test_site_cutoff test_coverage_finding test_png_opt; do python tests/$t.py; done
       - name: Which weekday is the run (UTC)
         id: day
         run: echo "monday=$([ "$(date -u +%u)" = 1 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"

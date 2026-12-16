@@ -50,6 +50,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
 import source_coverage as SC
+import family_finding
 
 FILE = SC.FILE
 DICT = ROOT / 'reference' / 'column_descriptions.csv'   # the record that defines the key a posting is counted by
@@ -72,7 +73,13 @@ LIMITS_MARKER = re.compile(r'<!-- limits:begin run=(\d{4}-\d{2}-\d{2}) -->')
 # the paragraph every page already rendered, before the sampling line went into it
 LIMITS_HTML = re.compile(r'<div class="note"><b>Read with these limits\.</b>.*?</div>', re.S)
 FOOTER = "<div class='src'>"
-LIMITS_BASE = ('<b>Read with these limits.</b> Job sources are remote-first or Europe-based boards (Himalayas: remote worldwide; Arbeitnow: Germany and EU; Jobicy, Remote OK, Remotive: remote) plus the career boards of a curated list of employers, mostly technology companies (Greenhouse, Lever, Ashby), so this is <b>not</b> the whole labour market. Skills are counted by word match (a mention, not depth or proficiency). Free-course supply comes from MIT, Microsoft Learn and freeCodeCamp, which are strong in technical fields and thin in sales, HR, healthcare and similar fields. No value is estimated or converted.')
+# No figure goes in this line, or in the sentence above it: this string is re-rendered into every page from the constant
+# alone, without the warehouse, so a number written here could never be recomputed on the day a reader meets it. What it
+# states is a property of the catalogues rather than of one day's counts, and page 6 states how far each family gets with
+# that day's own figures (pipeline/family_finding.py, from the run's fact_family_path).
+COVERAGE_LINE = ('<b>Coverage is a result about the catalogues, not a gap in the analysis.</b> '
+                 + family_finding.CLAIM + ' Page 6 states how far each family gets.')
+LIMITS_BASE = ('<b>Read with these limits.</b> Job sources are remote-first or Europe-based boards (Himalayas: remote worldwide; Arbeitnow: Germany and EU; Jobicy, Remote OK, Remotive: remote) plus the career boards of a curated list of employers, mostly technology companies (Greenhouse, Lever, Ashby), so this is <b>not</b> the whole labour market. Skills are counted by word match (a mention, not depth or proficiency). Free-course supply comes from MIT, Microsoft Learn and freeCodeCamp, which are strong in technical fields and thin in sales, HR, healthcare and similar fields. No value is estimated or converted. ' + COVERAGE_LINE)
 TAIL = ' That source is a recency window on the board, not the board: a share of this sample is not a share of it.'
 # where the block goes on a page that does not carry it yet: page 1 puts it in front of the blocked-sources box, which
 # follows the limits note; the sources page puts it in front of its blocked list
