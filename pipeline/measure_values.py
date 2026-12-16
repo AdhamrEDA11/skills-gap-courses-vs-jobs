@@ -427,6 +427,17 @@ def __getattr__(name):
 # ---- the module-level names the builders call: the default selection, one definition each in Eval above
 def total_jobs(): return default().total_jobs()
 def market_jobs(): return default().market_jobs()
+def archive_window(first_stored=None, root=None):
+    """The one line the pack states about days the archive cannot cover, computed from the days it does.
+
+    Exposed here because this is the module the page-number generators already import, so the documents have one call and
+    one source for it: `measure_values.archive_window()`. It moves on its own when an earlier day is rebuilt, which is the
+    only way a limit line can stay true.
+    """
+    import archive_window as AW
+    return AW.sentence(first_stored, root if root is not None else ROOT)
+
+
 def courses(): return default().courses()
 def free_share(): return default().free_share()
 def skills_tracked(): return default().skills_tracked()
