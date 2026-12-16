@@ -297,10 +297,31 @@ def select(start, end=None, root=None):
     end = str(end or start)
     label = start if start == end else f'{start}..{end}'
 
+    def rebuilt(name, day):
+        """The course table this day was rebuilt into, from its archived landing store, or None.
+
+        The course tables were snapshot-only, so no stored day could answer a measure that reads one. pipeline/
+        rebuild_archive.py now rebuilds them per archived day from the run's own raw.db, and the rebuild lands under
+        data/history/course/<day>/: the marts as they are named, and the per-course table as stg_course_published, which
+        is the publish switch's rows and never the full run table. A day with no rebuild directory has no answer and says
+        so, exactly as before."""
+        if not day:
+            return None
+        name_on_disk = 'stg_course_published' if name == 'stg_course' else name
+        p = hist / 'course' / str(day) / f'{name_on_disk}.csv'
+        return read_table(p) if p.exists() else None
+
     def load(name):
         if name in NEVER_STORED:
+            # Not the rebuilt copy: the per-course table the rebuild keeps is the publish switch's rows (3,270), while
+            # the measures that read stg_course are market counts over the run's whole table (8,041). Substituting one
+            # for the other would answer a smaller question under the same name, so this stays refused and the count
+            # page 4 needs is read from the rebuilt day directly, by page_reads.
             raise NotStored(name, label, 'it is written once per run and never kept by day, so the day cannot be read')
         if name in SNAPSHOT_ONLY:
+            got = rebuilt(name, start) if start == end else None
+            if got is not None:
+                return got
             p = pub / f'{name}.csv'
             if not p.exists():
                 raise NotStored(name, label, f'{p} is missing')
