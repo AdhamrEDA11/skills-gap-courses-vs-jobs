@@ -87,6 +87,12 @@ not depending on its scheduler, reads the published run once a day and asks whet
 silence is noticed by something the scheduler cannot silence. The two belong together: the watchdog covers a dropped
 slot, the external reader covers a dropped day.
 
+Every push to main also runs the daily run's data tests on the commit itself (`commit-tests.yml`, through
+`pipeline/commit_tests.py`). The list is read out of `daily.yml`, so the two cannot drift. A test that needs this run's
+exports or the warehouse cannot answer on a fresh clone: it is reported as not run, with its reason, and is never counted
+as a pass. A test that runs and fails turns the job red, which is how a commit that broke the next morning's run is
+named in minutes rather than at 01:17 UTC.
+
 Honest status: GitHub's scheduler does fire this workflow, but late and not at the minute asked for. On 4 December the
 01:17 and 05:47 UTC slots produced three scheduled runs, at 02:00, 06:23 and 08:17 UTC, and no scheduled run arrived at
 all before that day. A cron fire therefore cannot be relied on for a particular minute, which is why the slots are a

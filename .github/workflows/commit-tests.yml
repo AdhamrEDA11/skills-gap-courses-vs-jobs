@@ -1,0 +1,32 @@
+name: commit-tests
+# Runs the daily run's data tests on the commit itself. On the night of 15 December 2026 two commits landed that broke
+# the next 01:17 UTC run (a pandas read that lost the country code NA, and a README link whose test was left behind),
+# and both were caught by the daily run four hours later. This names a broken commit in minutes instead.
+#
+# It is not a gate on the push: it runs after the push, and it only turns red on a test that ran and failed. A test that
+# needs this run's exports or the SQL Server warehouse cannot answer on a fresh clone; pipeline/commit_tests.py reports
+# it as NOT RUN with its reason, prints how many ran, and never counts a test it could not run as a pass.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: commit-tests
+  cancel-in-progress: true
+jobs:
+  tests:
+    name: The daily run's data tests on this commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.3"
+          cache: pip
+      - name: Install what the tests import
+        run: pip install -r requirements.txt
+      - name: Run the list the daily run uses, and say what could not run here
+        run: python pipeline/commit_tests.py
