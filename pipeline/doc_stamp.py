@@ -217,10 +217,38 @@ def stamp_site_from_committed(root=ROOT):
     return 0
 
 
+
+def refresh_digest(root=ROOT):
+    """Rewrite the stamp's document digest from the tree as it now stands, leaving the run it names untouched.
+
+    The site commit writes the stamp, then rebuilds the documents so the PDFs print the data commit, and that rebuild can
+    change tracked files: on 16 December 2026 it changed three dashboard SVGs, because the published set had been written
+    between the two builds. The stamp's digest then described the set from before the rebuild, the documents job failed
+    with "the stamp names this run but the documents committed beside it are not the set it was written with", and the
+    day shipped with its documents job red while every byte in docs/ was that run's.
+
+    So the digest is refreshed after the last build, and only the digest: run_id, commit, built_at and complete stay
+    exactly as the PDFs printed them. The stamp still says which run the documents belong to; it stops disagreeing with
+    the bytes beside it.
+    """
+    have = read(root)
+    if have is None:
+        print(f'::error::{STAMP} is missing, so there is no stamp to refresh')
+        return 1
+    before = (have.get('documents') or {}).get('sha256', '')
+    have['documents'] = digest(root)
+    (Path(root) / STAMP).write_text(json.dumps(have, indent=2) + '\n', encoding='utf-8')
+    print(f'stamp digest refreshed: {before[:12] or "none"} -> {have["documents"]["sha256"][:12]} over '
+          f'{have["documents"]["files"]} file(s); the run it names is unchanged ({have.get("run_id") or "no run id"})')
+    return 0
+
+
 def main(argv=None, root=ROOT):
     argv = list(sys.argv[1:] if argv is None else argv)
     if '--stamp-site-committed' in argv:
         return stamp_site_from_committed(root)
+    if '--digest-only' in argv:
+        return refresh_digest(root)
     if '--write' in argv:
         complete = '--partial' not in argv
         # --commit names the commit the day's data landed as, for the run to use after its data commit exists. Without it

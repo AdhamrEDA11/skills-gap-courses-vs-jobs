@@ -492,6 +492,13 @@ jobs:
           python pipeline/doc_stamp.py --write --commit "$DATA_COMMIT"
           python pipeline/build_docs.py --force
           python pipeline/build_powerbi.py --force
+          # The stamp above is written before these two rebuilds, because the PDFs they draw print the commit it names.
+          # A rebuild can still change a tracked file - on 16 December 2026 it changed three dashboard SVGs, because the
+          # published set had been written between the two builds - and the stamp's digest then described the set from
+          # before it. The documents job read that as "the documents beside the stamp are an earlier run's" and went red
+          # on a day whose documents were that run's. So the digest is refreshed after the last build, and only the
+          # digest: the run, the commit and built_at the PDFs printed are left exactly as they are.
+          python pipeline/doc_stamp.py --digest-only
           git add site notebooks dashboard README.md
           # written by the mirror step just above, so it is staged here: the earlier data commit runs before the sync and
           # would carry the previous day's copy, leaving the committed state file dated a day behind the Sheet

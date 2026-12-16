@@ -122,5 +122,23 @@ assert 'earlier run' not in text, text
 for key in ('DOCS_OUTCOME', 'DOCS_TESTS_OUTCOME'):
     os.environ.pop(key, None)
 
+# A rebuild after the stamp changes a tracked file. On 16 December 2026 the site commit wrote the stamp, then rebuilt the
+# documents so the PDFs printed the data commit, and that rebuild changed three dashboard SVGs, because the published set
+# had been written between the two builds. The documents job failed the day by name for it. The digest is refreshed after
+# the last build, and the run the stamp names must not move.
+root = tree()
+assert DS.main(['--write'], root=root) == 0
+before = json.loads((root / 'docs' / 'run_stamp.json').read_text())
+(root / 'docs' / 'p1.svg').write_text('<svg/>', encoding='utf-8')          # the rebuild, after the stamp
+assert DS.main(['--check'], root=root) == 1, 'a document changed after the stamp passed the check'
+assert DS.main(['--digest-only'], root=root) == 0
+after = json.loads((root / 'docs' / 'run_stamp.json').read_text())
+assert after['documents'] != before['documents'], 'the digest did not move, so it still describes the earlier set'
+for key in ('run_id', 'commit', 'built_at', 'run_date', 'run_ts', 'complete'):
+    assert after[key] == before[key], (key, before[key], after[key])
+assert DS.main(['--check'], root=root) == 0, 'the refreshed stamp does not describe the bytes beside it'
+print('ok a rebuild after the stamp is caught, and refreshing the digest makes the stamp describe the bytes beside it '
+      'without renaming the run')
+
 print('ok doc stamp: this run passes, an earlier or later one fails, no stamp fails, a partial rebuild is named '
       'as one, and a document set that did not land beside the stamp fails by name')
