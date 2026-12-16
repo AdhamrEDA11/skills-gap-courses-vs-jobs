@@ -66,10 +66,12 @@ def record_attempt(result, skipped):
     publication = prior.get('last_publication')
     repair = prior.get('documents_repair')
     raw_backup = 'not attempted' if skipped else ('kept' if os.environ.get('RAW_READY') == 'true' else 'not running')
+    new_publication = False
     if not skipped and result == 'success' and os.environ.get('DEPLOY_RESULT') == 'success' and run_day:
         publication = {'run': os.environ.get('GITHUB_RUN_ID', ''), 'run_date': run_day,
                        'run_url': RUN_URL, 'raw_backup': raw_backup}
         repair = None
+        new_publication = True
     documents = (os.environ.get('DOCUMENTS_RESULT') or '').strip()
     documents_run = os.environ.get('GITHUB_RUN_ID', '')
     if skipped:
@@ -111,6 +113,9 @@ def record_attempt(result, skipped):
         # secret has been set since 7 December 2026 and the backup has run every day, while the notify job's step does
         # not receive the key, so the footer announced that it did not run.
         'raw_backup': raw_backup,
+        # The note already sent for this hand-published day, so the next slot that skips the same day does not repeat it.
+        # Carried through this rewrite because the rewrite happens before the send; a new publication clears it.
+        'verdict_alert': None if new_publication else prior.get('verdict_alert'),
     }
     # The documents answer is corrected from the published run itself, and a later docs-pdf build that replaced a failed
     # set is named, so the page can say what became of the build its line names. A record that disagrees with the run it
@@ -143,6 +148,40 @@ def publishing_event(run, opener=None):
 def carried_by_hand(record):
     """True when the day this record describes was published by a hand, not by the schedule or the watchdog."""
     return ((record or {}).get('published_by') or {}).get('event') == 'workflow_dispatch'
+
+
+def already_told(alert, record):
+    """True when a note for this exact already-published day has already gone out.
+
+    Every slot after a hand publication skips over the same day and every skip is red, so without this the same sentence
+    reaches a phone three times for one fact, and a pager that repeats a known, benign, self-clearing condition teaches a
+    reader to ignore it. The quieting is pinned to the publication, the day the data stops at and the reason the preflight
+    gave. If any of them changes - a new hand publication, a new day, or a manifest that no longer carries this one, which
+    changes the reason - the note comes back at once, because then it is no longer the same known condition."""
+    alert = alert or {}
+    record = record or {}
+    publication = record.get('last_publication') or {}
+    if not alert.get('publication_run'):
+        return False
+    return (str(alert.get('publication_run')) == str(publication.get('run') or '')
+            and str(alert.get('publication_run_date') or '') == str(publication.get('run_date') or '')
+            and str(alert.get('data_through') or '') == str(record.get('data_through') or '')
+            and str(alert.get('skipped_why') or '') == str(record.get('skipped_why') or ''))
+
+
+def record_alert(mid):
+    """Remember that a note for this hand-published day went out, so the later skips over it stay quiet."""
+    import last_attempt
+    record = last_attempt.read() or {}
+    publication = record.get('last_publication') or {}
+    record['verdict_alert'] = {'publication_run': str(publication.get('run') or ''),
+                               'publication_run_date': str(publication.get('run_date') or ''),
+                               'data_through': str(record.get('data_through') or ''),
+                               'skipped_why': str(record.get('skipped_why') or ''),
+                               'run': os.environ.get('GITHUB_RUN_ID', ''),
+                               'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+                               'ntfy_id': mid}
+    return last_attempt.write(record)
 
 
 def rows(name):
@@ -185,7 +224,8 @@ def build(body):
         # reported as having carried a day a hand had carried. This says which it was.
         msg = (f"Run {n(body.get('run_id'))}: nothing was published by this run. {body.get('why') or ''} "
                f"The day came from a manual dispatch (run {n(body.get('published_run'))}), not from the schedule or the "
-               f"watchdog, so the automatic path did not carry it.")
+               f"watchdog, so the automatic path did not carry it. This is the only note for this day: the later slots "
+               f"that skip the same already-published day still end red, but they do not repeat this message.")
         title = 'Skills gap: nothing published, the day came from a manual dispatch'
         warn = True
         return {'title': title, 'message': ' '.join(msg.split()), 'tags': ['warning'], 'priority': 4,
@@ -387,7 +427,15 @@ def verdict(argv):
     record = last_attempt.read() or {}
     if carried_by_hand(record):
         run = (record.get('published_by') or {}).get('run') or 'unknown'
-        where = f' (ntfy id {alert_id})' if alert_id else ''
+        if alert_id:
+            where = f' (ntfy id {alert_id})'
+        elif already_told(record.get('verdict_alert'), record):
+            # Nothing was sent this run on purpose: the same already-published day was told once already. Saying "not
+            # delivered" here would be false, and saying nothing would leave the red unexplained.
+            where = (f', no note repeated: run {(record.get("verdict_alert") or {}).get("run")} already said this day '
+                     f'came from a manual dispatch')
+        else:
+            where = ''
         print(f'::error::ALERT DELIVERED{where}, but nothing was published by this run: the day it skipped over came from '
               f'a manual dispatch (run {run}), so this run does not stand for the automation carrying it', flush=True)
         return 4
@@ -422,6 +470,7 @@ def main(argv=None):
     # send_docs_stale(), where result and skipped do not exist: the notify job never called it, so the step found no
     # record and warned, and the documents step raised NameError inside this guard. Run 48796310833 shows both halves in
     # one log, which is why tests/test_notify_records_attempt.py runs the real script instead of importing the function.
+    prior_alert = (last_attempt.read() or {}).get('verdict_alert')    # read before this run rewrites the record
     try:
         print('last attempt recorded:', record_attempt(result, skipped), flush=True)
     except Exception as e:
@@ -458,32 +507,50 @@ def main(argv=None):
         except Exception as e:   # a malformed export must not cost us the alert: send it without the numbers
             print(f'::warning::the numbers could not be read ({type(e).__name__}), sending the alert without them')
     carried = skipped and carried_by_hand(last_attempt.read() or {})
+    # The day was already published by a hand and this exact day has already been told: red stays, the phone does not hear
+    # the same sentence again. Pinned to the publication, the day and the reason, so any change brings the note back.
+    quiet = carried and already_told(prior_alert, last_attempt.read() or {})
     out = build(body)
     out['topic'] = topic
-    try:
-        mid, when = post(out)
-        print(f'ntfy accepted the message (id {mid})', flush=True)
-        landed(topic, mid, when)
-        print(f'verified on the topic: {mid}')
-        print('sent:', json.dumps({k: v for k, v in out.items() if k != 'topic'}))
-    except Exception as e:
-        print(f'notification failed: {type(e).__name__}: {e}', flush=True)
-        print('::error::ALERT NOT DELIVERED: the run result was not delivered to ntfy, so nobody was alerted', flush=True)
-        return 3
-    # The id goes to the verdict step, so the run page can say a delivered alert is why it is red rather than leaving the
-    # reader to assume the alert never left.
-    if os.environ.get('GITHUB_OUTPUT'):
-        with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out_file:
-            out_file.write(f'alert_id={mid}\n')
+    mid = ''
+    if quiet:
+        publication = (last_attempt.read() or {}).get('last_publication') or {}
+        print(f'::notice::no note is sent again: run {prior_alert.get("run") or "an earlier slot"} already said the day '
+              f'came from a manual dispatch (run {publication.get("run") or "unknown"}), and the published day and the '
+              f'reason are unchanged. This run still ends red.', flush=True)
+    else:
+        try:
+            mid, when = post(out)
+            print(f'ntfy accepted the message (id {mid})', flush=True)
+            landed(topic, mid, when)
+            print(f'verified on the topic: {mid}')
+            print('sent:', json.dumps({k: v for k, v in out.items() if k != 'topic'}))
+        except Exception as e:
+            print(f'notification failed: {type(e).__name__}: {e}', flush=True)
+            print('::error::ALERT NOT DELIVERED: the run result was not delivered to ntfy, so nobody was alerted',
+                  flush=True)
+            return 3
+        # The id goes to the verdict step, so the run page can say a delivered alert is why it is red rather than leaving
+        # the reader to assume the alert never left.
+        if os.environ.get('GITHUB_OUTPUT'):
+            with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out_file:
+                out_file.write(f'alert_id={mid}\n')
     if carried:
         # Green here would say the automatic path carried the day when a hand did. The data is fine and the page is fine;
         # what is not fine is the tick, so the run ends red naming the reason instead of leaving it in a log.
+        if mid:
+            try:
+                record_alert(mid)       # only after the note actually landed: a failed send must not look like one
+            except Exception as e:
+                print(f'::warning::the record could not say that the note for this day went out '
+                      f'({type(e).__name__}: {e}), so the next slot over it may repeat it', flush=True)
+        where = f' (ntfy id {mid})' if mid else ', no note sent again for this same already-published day'
         if send_only:
-            print(f'::notice::the alert is delivered (ntfy id {mid}). Whether this run stands for the automation is the '
-                  'verdict step\'s to say: the day it skipped over came from a manual dispatch.', flush=True)
+            print(f'::notice::the alert is delivered{where}. Whether this run stands for the automation is the verdict '
+                  'step\'s to say: the day it skipped over came from a manual dispatch.', flush=True)
             return 0
-        print(f'::error::ALERT DELIVERED (ntfy id {mid}), but nothing was published by this run, and the day it skipped '
-              'over came from a manual dispatch, so this run does not stand for the automation carrying it', flush=True)
+        print(f'::error::ALERT DELIVERED{where}, but nothing was published by this run, and the day it skipped over came '
+              'from a manual dispatch, so this run does not stand for the automation carrying it', flush=True)
         return 4
     return 0
 

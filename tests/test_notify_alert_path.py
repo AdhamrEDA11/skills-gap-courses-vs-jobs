@@ -167,6 +167,86 @@ def test_a_scheduled_publication_stays_green_end_to_end():
     assert rc == 0, rc
 
 
+WHY = 'NO REFRESH: 2026-12-16; published manifest date 2026-12-16'
+
+
+def read_record():
+    return json.loads(last_attempt.RECORD.read_text(encoding='utf-8'))
+
+
+def test_the_same_hand_published_day_is_noted_once():
+    """Every slot after a hand publication skips the same day and every skip is red. Three notes for one fact teach a
+    reader to ignore the pager, so only the first one is sent and the rest stay red and silent."""
+    a_skip_over_a_hand_published_day()
+    rc, text, fake = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
+    assert rc == 4 and len(fake.calls) == 2, (rc, fake.calls, text)
+    assert read_record()['verdict_alert']['ntfy_id'] == 'abc123', read_record().get('verdict_alert')
+    rc, text, fake = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
+    assert rc == 4, (rc, text)
+    assert fake.calls == [], f'the same already-published day was noted again: {fake.calls}'
+    assert 'no note is sent again' in text, text
+    assert 'ALERT DELIVERED' in text, text
+    # the note that did go out stays in the record, so the next slot knows this day was told
+    assert read_record()['verdict_alert']['ntfy_id'] == 'abc123'
+
+
+def test_a_changed_reason_brings_the_note_back():
+    """Quieting is pinned to the same day and the same reason. A different preflight answer means it is not the same known
+    condition any more, so the phone hears it."""
+    a_skip_over_a_hand_published_day()
+    run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
+    rc, text, fake = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true',
+                         PREFLIGHT_WHY='NO REFRESH: 2026-12-17; published manifest date 2026-12-17')
+    assert rc == 4, (rc, text)
+    assert len(fake.calls) == 2, f'a changed reason was silenced: {fake.calls}'
+
+
+def test_a_new_hand_publication_brings_the_note_back():
+    """A different publication is a different fact, even on the same day."""
+    a_skip_over_a_hand_published_day()
+    run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
+    record = read_record()
+    record['last_publication'] = {'run': '49999999999', 'run_date': '2026-12-16'}
+    last_attempt.RECORD.write_text(json.dumps(record), encoding='utf-8')
+    rc, text, fake = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
+    assert rc == 4, (rc, text)
+    assert len(fake.calls) == 2, f'a new publication was silenced: {fake.calls}'
+
+
+def test_a_send_that_failed_does_not_count_as_told():
+    """The record may only claim a note that actually landed, or a broken send would silence every later slot too."""
+    a_skip_over_a_hand_published_day()
+    rc, text, _ = run([], Fake(OSError('offline')), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
+    assert rc == 3, (rc, text)
+    assert not read_record().get('verdict_alert'), read_record().get('verdict_alert')
+    rc, text, fake = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
+    assert rc == 4 and len(fake.calls) == 2, (rc, fake.calls, text)
+
+
+def test_a_scheduled_skip_is_never_quieted():
+    """The quieting is only for a day a hand published. A scheduled skip that ends red for another reason must still be
+    heard every time it happens."""
+    a_skip_over_the_schedule()
+    rc, _, fake = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
+    assert rc == 0 and len(fake.calls) == 2, (rc, fake.calls)
+    rc, _, fake = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
+    assert rc == 0 and len(fake.calls) == 2, (rc, fake.calls)
+
+
+def test_the_verdict_step_says_why_no_note_was_sent():
+    a_skip_over_a_hand_published_day()
+    run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
+    out = io.StringIO(); old = sys.stdout; sys.stdout = out
+    try:
+        rc = notify.main(['--verdict'])
+    finally:
+        sys.stdout = old
+    text = out.getvalue()
+    assert rc == 4, (rc, text)
+    assert 'no note repeated' in text, text
+    assert 'ALERT NOT DELIVERED' not in text, text
+
+
 def test_a_failed_send_never_reaches_the_verdict_step():
     """The workflow runs the verdict only when the send succeeded, so the job's red lands on the fault that came first."""
     a_skip_over_a_hand_published_day()
