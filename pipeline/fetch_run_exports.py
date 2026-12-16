@@ -61,8 +61,17 @@ def call(path, accept='application/vnd.github+json'):
         return response.read()
 
 
-def published_commit(run_id):
-    """The commit a run published its pages in: the newest "Daily site" commit on main since the run started."""
+def landed_commit(run_id):
+    """The commit the run's data landed as: the newest "Daily data" commit on main since the run started.
+
+    The stamp names the data commit, because that is the commit that identifies the data, and this record is compared with
+    it (pipeline/check_stamp_commit.py). Until 16 December 2026 this looked for "Daily site" instead, so on run
+    49709566989 the record said 7014d6a (the pages commit) while the stamp said b2c3351 (the data commit) and the docs-pdf
+    workflow failed the push on a stamp that was right.
+
+    A run whose data commit found nothing to commit leaves no "Daily data" commit at all, and then the pages commit is
+    the only commit it made, so that is the answer.
+    """
     try:
         run = json.loads(call(f'/repos/{REPO}/actions/runs/{run_id}'))
     except (urllib.error.URLError, urllib.error.HTTPError, ValueError):
@@ -71,11 +80,13 @@ def published_commit(run_id):
     if not started:
         return ''
     commits = json.loads(call(f'/repos/{REPO}/commits?sha=main&since={started}&per_page=50'))
+    found = {}
     for commit in commits:
         message = (commit.get('commit', {}).get('message') or '').splitlines()[0]
-        if message.startswith('Daily site'):
-            return commit.get('sha') or ''
-    return ''
+        for kind in ('Daily data', 'Daily site'):
+            if message.startswith(kind) and kind not in found:
+                found[kind] = commit.get('sha') or ''
+    return found.get('Daily data') or found.get('Daily site') or ''
 
 
 def artifact(run=None):
@@ -131,7 +142,7 @@ def main(argv=None):
     # The commit to name is the one the run published its pages in, not the one it started from: the start commit holds
     # the previous day's tree, so a reader who opened it would find nothing of the day the page states. The run commits
     # its pages as "Daily site <date>"; that commit on main inside the run's window is the one to name.
-    sha = published_commit(run_id) or wr.get('head_sha') or ''
+    sha = landed_commit(run_id) or wr.get('head_sha') or ''
     run_date = ''
     run_log = ROOT / 'data' / 'history' / 'pipeline_run.csv'
     if run_log.exists():
