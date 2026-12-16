@@ -41,7 +41,7 @@ import stg_course_build  # noqa: E402
 # published export is wider (it adds level_raw, popularity_score and next_run_year further down the pipeline), and a
 # rebuild that invented those columns would be writing a table the run never had.
 COLUMNS = ('course_key', 'source', 'source_id', 'title', 'description', 'provider', 'level', 'duration_hours',
-           'language', 'certificate', 'price_usd', 'is_free', 'rating', 'popularity_count', 'last_modified',
+           'language', 'certificate', 'price_usd', 'is_free', 'rating', 'popularity', 'last_modified',
            'year_taught', 'instructors', 'has_prerequisites', 'topics', 'source_name', 'source_url', 'collected_at')
 COURSE_SOURCES = [s[0] for s in source_register.SOURCES if s[1] == 'course']
 
@@ -69,6 +69,10 @@ def rebuild(raw_path, run, out, history=None):
     # dates are calendar dates, and level_raw keeps the source label. A rebuild that skipped this wrote the raw labels and
     # dated nothing, and the diff against the published set caught it: 39 level rows against 22, and every
     # updated_recent_share at zero. The typing is export_types' own, not a copy of it.
+    # 'popularity' is the raw column the export splits: the run's table carries one popularity value per source, and
+    # export_types turns it into popularity_count and popularity_score, blanks a catalogue-update year and moves a
+    # scheduled run's year into next_run_year. Handing it 'popularity_count' instead skipped that split silently, which is
+    # how the diff found 70 rows still carrying a 2027 teaching year the run had moved to next_run_year.
     typed_cols, typed_rows = export_types.normalise('stg_course', COLUMNS, rows)
     rows = [tuple(r) for r in typed_rows]
     columns = tuple(typed_cols)

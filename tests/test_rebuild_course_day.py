@@ -26,6 +26,13 @@ MIT_OCW = {'results': [
      'runs': [{'year': 2025, 'level': [{'name': 'Undergraduate'}],
                'instructors': [{'first_name': 'Ada', 'last_name': 'Lovelace'}]}],
      'topics': [{'name': 'Statistics'}]}]}
+MITX = {'results': [
+    {'id': 'mitx-9', 'title': 'Microeconomics', 'page': {'description': 'Prices and markets.',
+                                                         'instructors': [{'name': 'R. Solow'}],
+                                                         'page_url': 'https://mitxonline.mit.edu/x'},
+     'courseruns': [{'language': 'en', 'is_primary_language': True, 'start_date': '2027-01-05'}],
+     'max_price': 0, 'min_price': 0, 'certificate_type': 'Verified', 'required_prerequisites': True,
+     'topics': [{'name': 'Economics'}]}]}
 MS = {'modules': [{'uid': 'ms-1', 'title': 'Store data', 'summary': 'Storage.', 'levels': ['beginner'],
                    'duration_in_minutes': 120, 'locale': 'en-us', 'rating': {'average': 4.5}, 'popularity': 7,
                    'last_modified': '2026-10-02', 'roles': ['developer'], 'url': 'https://learn.microsoft.com/x'}]}
@@ -38,6 +45,7 @@ def landing(with_courses=True):
     if with_courses:
         db.execute('insert into raw values (?,?,?,?)', ('mit_ocw', RUN, 'p1', json.dumps(MIT_OCW)))
         db.execute('insert into raw values (?,?,?,?)', ('ms_learn', RUN, 'p1', json.dumps(MS)))
+        db.execute('insert into raw values (?,?,?,?)', ('mitx_online', RUN, 'p1', json.dumps(MITX)))
     db.commit()
     db.close()
     return path
@@ -51,19 +59,22 @@ def a_day_rebuilds_into_stg_course_and_its_four_marts():
                                                 '2026-12-09,skill_old,mit_ocw:gone\n', encoding='utf-8')
     written, stats, pages = R.rebuild(landing(), RUN, out, history=hist)
     day = out / RUN
-    assert pages == {'mit_ocw': 1, 'ms_learn': 1}, pages
+    assert pages == {'mit_ocw': 1, 'ms_learn': 1, 'mitx_online': 1}, pages
     # the full per-course table is a work input, never a committed one: Microsoft Learn's terms allow aggregates only
     assert not (day / 'stg_course.csv').exists(), 'the full stg_course was written where the repository commits from'
     work = out / '.work' / RUN
     rows = list(csv.DictReader(open(work / 'stg_course.csv', newline='', encoding='utf-8')))
-    assert len(rows) == 2 and written['stg_course_built'] == 2, written
-    assert {r['source'] for r in rows} == {'mit_ocw', 'ms_learn'}
+    assert len(rows) == 3 and written['stg_course_built'] == 3, written
+    assert {r['source'] for r in rows} == {'mit_ocw', 'ms_learn', 'mitx_online'}
     # the export leaves the catalogue's own text out and types the rest: level on one scale with the source label kept,
     # dates as calendar dates. Skipping that typing is what made the first diff disagree with the published set.
     assert 'description' not in rows[0], 'the rebuild kept the catalogue text the export leaves out'
     assert rows[0]['level'] == 'Intermediate' and rows[0]['level_raw'] == 'Undergraduate', rows[0]
     assert rows[0]['last_modified'] == '2026-11-01', rows[0]
     assert rows[0]['collected_at'] == RUN, rows[0]
+    # a year after the export year is a scheduled run, not a teaching year: the export moves it to next_run_year
+    mitx = [r for r in rows if r['source'] == 'mitx_online'][0]
+    assert mitx['year_taught'] == '' and mitx['next_run_year'] == '2027', mitx
     for mart in ('mart_course_provider', 'mart_course_level', 'mart_course_hours', 'mart_course_provider_skill'):
         path = day / f'{mart}.csv'
         assert path.exists(), f'{mart} was not written'
@@ -72,10 +83,11 @@ def a_day_rebuilds_into_stg_course_and_its_four_marts():
         assert written[mart] == len(got), (mart, written)
     # the per-course table a reader sees is the publish switch's subset, without the catalogue's prose
     shown = list(csv.DictReader(open(day / 'stg_course_published.csv', newline='', encoding='utf-8')))
-    assert {r['source'] for r in shown} == {'mit_ocw'}, f'a provider off the publish switch reached the published rows: {shown}'
+    assert {r['source'] for r in shown} == {'mit_ocw', 'mitx_online'}, (
+        f'a provider off the publish switch reached the published rows: {shown}')
     assert 'description' not in shown[0] and 'instructors' not in shown[0], shown[0]
     prov = list(csv.DictReader(open(day / 'mart_course_provider.csv', newline='', encoding='utf-8')))
-    assert {r['source'] for r in prov} == {'mit_ocw', 'ms_learn'}, prov
+    assert {r['source'] for r in prov} == {'mit_ocw', 'ms_learn', 'mitx_online'}, prov
     hours = list(csv.DictReader(open(day / 'mart_course_hours.csv', newline='', encoding='utf-8')))
     assert any(r['hours_bucket'] == '2 to 5' and r['courses'] == '1' for r in hours), hours   # 120 minutes
     # the skill bridge is that day's pairs and only that day's: a pair from the day before is not this run's

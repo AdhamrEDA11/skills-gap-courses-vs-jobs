@@ -89,12 +89,20 @@ def compare_with_published(day, out, published=None):
         a = sorted(csv.DictReader(open(mine, newline='', encoding='utf-8')), key=key)
         b = sorted(csv.DictReader(open(theirs, newline='', encoding='utf-8')), key=key)
         rows.append((table, len(a), len(b), a == b))
+    # The per-course table is compared on every column the two copies share, keyed by course_key, not on its row count: a
+    # changed price, level or title inside 3,270 matching rows would pass a size check and say nothing.
     mine = day_dir / 'stg_course_published.csv'
     theirs = published / 'stg_course.csv'
     if mine.exists() and theirs.exists():
-        a = len(list(csv.DictReader(open(mine, newline='', encoding='utf-8'))))
-        b = len(list(csv.DictReader(open(theirs, newline='', encoding='utf-8'))))
-        rows.append(('stg_course (publish switch rows)', a, b, a == b))
+        a = list(csv.DictReader(open(mine, newline='', encoding='utf-8')))
+        b = list(csv.DictReader(open(theirs, newline='', encoding='utf-8')))
+        shared = [c for c in (a[0].keys() if a else []) if b and c in b[0]]
+        same = len(a) == len(b) and bool(shared)
+        if same:
+            ka = {r['course_key']: {c: r.get(c) for c in shared} for r in a}
+            kb = {r['course_key']: {c: r.get(c) for c in shared} for r in b}
+            same = ka == kb
+        rows.append((f'stg_course (publish switch rows, {len(shared)} shared column(s))', len(a), len(b), same))
     return rows
 
 
