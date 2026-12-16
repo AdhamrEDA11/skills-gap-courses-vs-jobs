@@ -56,7 +56,9 @@ jobs:
         run: |
           git config user.name "rebuild-archive"
           git config user.email "actions@users.noreply.github.com"
-          git add data/history/course
+          # only what may be public: the four marts and the publish switch's per-course rows. The full stg_course is a
+          # work input and never staged, because Microsoft Learn's terms allow aggregates only.
+          git add data/history/course/*/mart_course_*.csv data/history/course/*/stg_course_published.csv
           if git diff --cached --quiet; then
             echo "the rebuilt tables are unchanged"; exit 0
           fi

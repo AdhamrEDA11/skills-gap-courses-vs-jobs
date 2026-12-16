@@ -67,8 +67,10 @@ def rebuild(raw_path, run, out, history=None):
     if not rows:
         raise SystemExit(f'rebuild_course_day: {run} has {sum(pages.values())} course page(s) and built no row')
     day = Path(out) / run
+    work = Path(out) / '.work' / run          # the inputs course_aggregates reads beside stg_course, never committed
+    work.mkdir(parents=True, exist_ok=True)
     day.mkdir(parents=True, exist_ok=True)
-    with open(day / 'stg_course.csv', 'w', newline='', encoding='utf-8') as f:
+    with open(work / 'stg_course.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(COLUMNS)
         w.writerows(rows)
@@ -77,7 +79,7 @@ def rebuild(raw_path, run, out, history=None):
     # what that day's run published, and it says so rather than failing.
     history = Path(history) if history else ROOT / 'data' / 'history'
     pairs = history / 'fact_course_skill.csv'
-    with open(day / 'fact_course_skill.csv', 'w', newline='', encoding='utf-8') as f:
+    with open(work / 'fact_course_skill.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(['run_date', 'skill_id', 'course_key'])
         if pairs.exists():
@@ -86,7 +88,7 @@ def rebuild(raw_path, run, out, history=None):
                     w.writerow([r['run_date'], r['skill_id'], r['course_key']])
     published = ROOT / 'data' / 'published' / 'dim_course.csv'
     if published.exists():
-        (day / 'dim_course.csv').write_bytes(published.read_bytes())
+        (work / 'dim_course.csv').write_bytes(published.read_bytes())
     # The per-course table a reader sees stays filtered to the providers on publish.py's switch, and its content columns
     # stay out: Microsoft Learn's terms allow aggregates only, so the full stg_course stays in the workspace that built
     # the marts and never in the repository. This is the same switch and the same excluded columns publish.py uses.
@@ -97,8 +99,11 @@ def rebuild(raw_path, run, out, history=None):
         w.writeheader()
         for r in published:
             w.writerow({k: r.get(k, '') for k in keep})
-    marts = publish.course_aggregates(day, run)
-    written = {'stg_course': len(rows), 'stg_course_published': len(published)}
+    # course_aggregates reads the three inputs from one directory, so it is pointed at the work copy: the full stg_course
+    # carries per-course rows Microsoft Learn's terms do not allow to be published and must never reach a directory the
+    # repository commits. Only the marts and the publish switch's rows are written under the day.
+    marts = publish.course_aggregates(work, run)
+    written = {'stg_course_built': len(rows), 'stg_course_published': len(published)}
     for name, table_rows in marts.items():
         with open(day / f'{name}.csv', 'w', newline='', encoding='utf-8') as f:
             keys = sorted({k for r in table_rows for k in r})

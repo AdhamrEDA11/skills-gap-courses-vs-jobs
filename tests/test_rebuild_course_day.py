@@ -51,8 +51,11 @@ def a_day_rebuilds_into_stg_course_and_its_four_marts():
     written, stats, pages = R.rebuild(landing(), RUN, out, history=hist)
     day = out / RUN
     assert pages == {'mit_ocw': 1, 'ms_learn': 1}, pages
-    rows = list(csv.DictReader(open(day / 'stg_course.csv', newline='', encoding='utf-8')))
-    assert len(rows) == 2 and written['stg_course'] == 2, written
+    # the full per-course table is a work input, never a committed one: Microsoft Learn's terms allow aggregates only
+    assert not (day / 'stg_course.csv').exists(), 'the full stg_course was written where the repository commits from'
+    work = out / '.work' / RUN
+    rows = list(csv.DictReader(open(work / 'stg_course.csv', newline='', encoding='utf-8')))
+    assert len(rows) == 2 and written['stg_course_built'] == 2, written
     assert {r['source'] for r in rows} == {'mit_ocw', 'ms_learn'}
     assert rows[0]['description'] == 'A course.', 'the rebuild lost the description the run kept'
     assert rows[0]['collected_at'] == RUN, rows[0]

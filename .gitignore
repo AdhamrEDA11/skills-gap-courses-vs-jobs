@@ -31,3 +31,4 @@ pbi-tools.zip
 # the document PDFs are published as release assets, not committed (pipeline/pdf_release.py). aggregates.json
 # stays tracked: it records what each PDF was built from, and check_pdfs reads it.
 docs/pdf/*.pdf
+data/history/course/.work/
