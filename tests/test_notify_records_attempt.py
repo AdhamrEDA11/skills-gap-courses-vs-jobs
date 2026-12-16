@@ -119,12 +119,30 @@ def the_record_produces_the_sentence_every_page_carries():
     assert 'published' not in out.stdout, out.stdout
 
 
-def failed_documents_only_record_without_paging():
+def failed_documents_only_still_alerts_and_names_the_job():
+    """A day that publishes with a failed documents job is still a day that needs a person.
+
+    It used to stop before sending: the data landed, so the run counted as green and the alert was suppressed. On 16
+    December 2026 that meant run 49709566989 published, its documents job failed, the page kept crediting that run with
+    the documents, and nobody was told. With no topic the send path now fails loudly instead of exiting quietly."""
     base = {'REFRESH_RESULT': 'success', 'DOCUMENTS_RESULT': 'failure', 'PUBLISH_OUTCOME': 'success',
             'SHEET_OUTCOME': 'success', 'RAW_READY': 'true'}
     root, proc = run_notify(base)
-    assert proc.returncode == 0 and 'no phone notification sent' in proc.stdout, proc.stdout + proc.stderr
+    assert 'no phone notification sent' not in proc.stdout, proc.stdout + proc.stderr
+    assert proc.returncode == 1 and 'NTFY_TOPIC is empty' in proc.stdout, proc.stdout + proc.stderr
     assert record(root)['outcome'] == 'success', 'the record still describes the successful data refresh'
+    # and the message says which job failed, so "run green" cannot stand in for it
+    out = subprocess.run([sys.executable, '-c',
+                          'import json,notify;'
+                          'print(json.dumps(notify.build({"status": "success", "skipped": False, "run_id": "1",'
+                          ' "documents": "failure", "docs": "success", "publish": "success", "sheet": "success",'
+                          ' "raw_ready": "true"})))'],
+                         cwd=root / 'pipeline', capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    message = json.loads(out.stdout)
+    assert 'DOCUMENTS JOB' in message['title'], message
+    assert 'DOCUMENTS JOB FAILED' in message['message'], message
+    assert message['priority'] == 4, message
     _, other = run_notify({**base, 'REFRESH_RESULT': 'failure'})
     assert other.returncode == 1 and 'NTFY_TOPIC is empty' in other.stdout, other.stdout
 

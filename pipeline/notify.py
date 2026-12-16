@@ -9,7 +9,8 @@ Run as the last job of daily.yml, after the refresh job, whatever its result:
 The numbers come from the exports committed by the run itself. On a failure they are left out, because the checkout
 may still hold the previous day's files. Nothing here can change the data: it reads three CSVs and posts one JSON body.
 
-The daily workflow records a documents-only failure without sending a phone notification.
+A documents-only failure - the day published, then its documents job failed its own check - is sent too, and
+named in the message: it used to be suppressed as a green day, and three days of that pattern reached nobody.
 
 A run whose alert did not arrive is a run nobody hears about, so this step fails the job when the message does not land.
 Landing means three things, all checked: ntfy answers 2xx, it acknowledges a message with an id and a time, and that id is
@@ -155,6 +156,13 @@ def build(body):
         msg = 'The run failed. Open the run for the log.'
     if body.get('failed_sources'):
         msg += f" Sources with failed pulls: {body['failed_sources']}."
+    # The documents job itself did not pass, after the day published: the documents are then not the set the run
+    # vouches for, which is not something a reader of "run green" would ever guess.
+    documents_job_failed = ok and not skipped and (body.get('documents') or '').strip() not in ('', 'success')
+    if documents_job_failed:
+        msg += (' DOCUMENTS JOB FAILED: the data and the pages went out, but the job that builds and checks docs/ and '
+                'the PDFs did not pass, so the documents are not the ones this run vouches for. Open the run for what '
+                'failed.')
     # A documents failure no longer stops the day, so the message has to say the documents are behind: otherwise a run
     # that published its data while every PDF stayed at yesterday's would read as a clean green run.
     stale = ok and not skipped and (body.get('docs') or '').strip().lower() not in ('', 'success')
@@ -189,7 +197,8 @@ def build(body):
     if body.get('repo_mb') is not None:      # the cost of the history, so growth is visible every day instead of at the end
         msg += f" Repository on GitHub: {body['repo_mb']} MB."
     title = ('Skills gap: already refreshed' if skipped else 'Skills gap: run green') if ok else 'Skills gap: run FAILED'
-    behind = [name for name, on in (('DOCUMENTS', stale), ('PUBLISHED SET', pub), ('SHEET', sheet_stale)) if on]
+    behind = [name for name, on in (('DOCUMENTS', stale), ('DOCUMENTS JOB', documents_job_failed),
+                                    ('PUBLISHED SET', pub), ('SHEET', sheet_stale)) if on]
     if behind:
         title = 'Skills gap: run green, ' + ' AND '.join(behind) + ' STALE'
     warn = bool(behind)
@@ -344,8 +353,11 @@ def main(argv=None):
                       for k in ('DOCUMENTS_RESULT', 'DOCS_OUTCOME', 'DOCS_TESTS_OUTCOME'))
     if (result == 'success' and not skipped and docs_failed and os.environ.get('PUBLISH_OUTCOME') == 'success'
             and os.environ.get('SHEET_OUTCOME') == 'success' and os.environ.get('RAW_READY') == 'true'):
-        print('Documents-only failure: recorded the refresh attempt; no phone notification sent.', flush=True)
-        return 0
+        # It used to stop here, quietly: the day published, so the run was green and the alert was suppressed. Three
+        # days of documents failing after a publish left nobody told - 16 December 2026's documents job failed its own
+        # check, the page went on crediting it, and the only record was this line in a log. A green day whose documents
+        # are not the ones it vouches for is still a day that needs a person, so it is sent, named as what it is.
+        print('Documents-only failure: the day published; sending the alert that names the documents job.', flush=True)
     if not topic:
         print('NTFY_TOPIC is empty, so there is nowhere to send the run result.', flush=True)
         print('::error::NTFY_TOPIC is not set, so the run result was not sent to ntfy and nobody was alerted')
@@ -353,6 +365,7 @@ def main(argv=None):
     body = {'status': 'success' if (result == 'success' or preflight_skipped) else 'failure', 'skipped': skipped,
             'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result,
             'why': ' '.join((os.environ.get('PREFLIGHT_WHY') or '').split()),
+            'documents': os.environ.get('DOCUMENTS_RESULT', ''),
             'docs': os.environ.get('DOCS_OUTCOME', ''), 'publish': os.environ.get('PUBLISH_OUTCOME', ''), 'sheet': os.environ.get('SHEET_OUTCOME', ''),
             'docs_tests': os.environ.get('DOCS_TESTS_OUTCOME', ''),
             'raw_ready': os.environ.get('RAW_READY', ''),
