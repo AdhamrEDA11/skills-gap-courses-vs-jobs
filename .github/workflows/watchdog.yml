@@ -6,6 +6,8 @@ name: daily-watchdog
 # note. It never touches data; the same-day guard in pipeline/run.py makes any extra run a no-op. One fire
 # follows each of the three daily slots, and one comes late in the day, so a run that failed at every slot
 # still gets a last attempt instead of leaving the site a day behind until the next morning.
+# It also reads the last daily run's send step and goes red when the alert did not leave, because a pager whose own
+# failure is silent is not a pager. It reports that; it never dispatches on it.
 # A total silence is outside this job's reach: if every daily slot and every watchdog fire are dropped, nothing here
 # runs and nothing here can say so. That case is covered from outside the repository by an external reader that reads
 # the published run once a day and asks whether the day fired at all. The two are one arrangement: the watchdog covers a
@@ -32,7 +34,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12.3"
-      - name: Dispatch the daily refresh when today has no run
+      - name: Dispatch the daily refresh when today has no run, and report an alert that never left
+        # Two jobs in one step, in this order for a reason: the dispatch is decided and made first, then the last daily
+        # run's send step is read. A broken alert therefore cannot cause a run or stop one, and the one fault the sender
+        # cannot report - a message that never left - is reported by a second runner instead.
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}

@@ -19,6 +19,12 @@ published run once a day and asks whether the day fired at all, so a total silen
 cannot silence. The two are one arrangement, and the record keeps them together: the watchdog covers a dropped slot, the
 external reader covers a dropped day.
 
+It also reads the most recent daily run's send step, because the alert is the only thing that tells a person a day went
+wrong: a send that never left makes every other fault invisible, and it is the one failure the sender cannot report. This
+job is a second runner, so it is the one place that can see a silent sender without asking the sender. It reports that and
+goes red. It never dispatches on it: the dispatch above has already been decided and made before this check runs, so a
+broken alert can neither cause a run nor stop one.
+
 Environment: GH_TOKEN (the workflow token, needs actions:write), REPO, NTFY_TOPIC (optional; the note is
 skipped when it is unset). Nothing here reads or writes project data.
 """
@@ -115,16 +121,69 @@ def check_and_dispatch():
     return 0
 
 
+SEND_STEP = 'Send the run result to the ntfy topic'
+VERDICT_STEP = 'Fail the run when a hand published the day the run skipped over'
+
+
+def sender_fault():
+    """(True, detail) when the last completed daily run's alert never left, (False, why) otherwise.
+
+    The send step alone is judged. A red notify job is not enough: since 16 December 2026 the job also ends red when a hand
+    published the day the run skipped over, and that red means the alert was delivered. A run from before that split
+    carries the send and the verdict in one step, so its red cannot say whether the message left, and it is not judged
+    rather than guessed at. Nothing here writes: it reads two answers from GitHub and returns."""
+    _, page = call(f'{API}/repos/{REPO}/actions/workflows/{WORKFLOW}/runs?per_page=10')
+    runs = [r for r in (page.get('workflow_runs') or [])
+            if (r.get('status') or '') == 'completed' and (r.get('conclusion') or '')]
+    if not runs:
+        return False, 'there is no completed daily run to read yet'
+    run = runs[0]
+    rid = run.get('id')
+    _, jobs = call(f'{API}/repos/{REPO}/actions/runs/{rid}/jobs?per_page=50')
+    job = next((j for j in (jobs.get('jobs') or []) if (j.get('name') or '') == 'notify'), None)
+    if job is None:
+        return False, f'run {rid} has no notify job to read'
+    steps = {s.get('name'): (s.get('conclusion') or '') for s in (job.get('steps') or [])}
+    if VERDICT_STEP not in steps:
+        return False, (f'run {rid} predates the split between sending and the verdict, so its red cannot say whether the '
+                       'alert left; the next run will')
+    if steps.get(SEND_STEP) == 'failure':
+        return True, (f'the alert for run {rid} did not leave: the step "{SEND_STEP}" failed, so a day that went wrong '
+                      f'reached nobody. {run.get("html_url") or ""}').strip()
+    return False, f'run {rid} delivered its alert ("{SEND_STEP}" {steps.get(SEND_STEP) or "missing"})'
+
+
+def report_sender_fault():
+    """Red the watchdog when the last daily run could not deliver its alert. Reports only, and never dispatches."""
+    fault, detail = sender_fault()
+    if not fault:
+        print(f"the last daily run's alert: {detail}", flush=True)
+        return 0
+    print(f'::error::ALERT NOT DELIVERED for the last daily run: {detail}', flush=True)
+    tell(os.environ.get('NTFY_TOPIC', '').strip(), 'Skills gap: the last daily run could not send its alert',
+         f'{detail} This note comes from the watchdog, not from the daily run, and it repeats at each watchdog fire '
+         f'until that step passes.')
+    return 1
+
+
 def main():
     """A watchdog that dies silently is the failure it exists to catch: any error is posted, then the job goes red."""
     try:
-        return check_and_dispatch()
+        code = check_and_dispatch()
     except Exception as e:
         print(f'watchdog failed: {type(e).__name__}: {e}', flush=True)
         tell(os.environ.get('NTFY_TOPIC', '').strip(), 'Skills gap: the watchdog itself failed',
              f'The watchdog could not read today\'s runs or dispatch one ({type(e).__name__}: {e}), so nothing was '
              f'dispatched and a missing daily run would go unnoticed. Check the daily-watchdog run.')
         return 1
+    # After the publish decision, never before it: a broken alert must not be able to cause a run or stop one. A read
+    # that cannot be made is not a fault it can prove, so it is printed and left alone.
+    try:
+        fault = report_sender_fault()
+    except Exception as e:
+        print(f"the last daily run's alert could not be read: {type(e).__name__}: {e}", flush=True)
+        fault = 0
+    return code or fault
 
 
 if __name__ == '__main__':

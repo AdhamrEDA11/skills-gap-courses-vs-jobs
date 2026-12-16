@@ -86,6 +86,107 @@ def test_every_daily_slot_has_a_watchdog_fire_behind_it():
     assert len(fires) >= 4, fires                                 # and one late fire for a day that failed throughout
 
 
+SEND, VERDICT = watchdog.SEND_STEP, watchdog.VERDICT_STEP
+RUN = 49796394041
+
+
+def notify_job(*steps):
+    """The jobs answer GitHub gives for one run, with the notify job's steps as (name, conclusion) pairs."""
+    red = any(conclusion == 'failure' for _, conclusion in steps)
+    return {'jobs': [{'name': 'notify', 'conclusion': 'failure' if red else 'success',
+                      'steps': [{'name': name, 'conclusion': conclusion} for name, conclusion in steps]}]}
+
+
+def run_watchdog(steps, day_is_published=True):
+    """watchdog.main() with GitHub faked. Returns (exit code, the notes it sent, every URL it called)."""
+    calls, said = [], []
+
+    def fake_call(url, data=None, method=None):
+        calls.append(url)
+        if '/jobs' in url:
+            return 200, notify_job(*steps)
+        if 'created=' in url:                     # the runs for today, which the dispatch decision reads
+            return 200, {'workflow_runs': []}
+        if '/runs?' in url:                       # the last completed run, which the sender check reads
+            return 200, {'workflow_runs': [{'id': RUN, 'status': 'completed', 'conclusion': 'failure',
+                                            'html_url': f'https://github.com/x/y/actions/runs/{RUN}'}]}
+        if '/dispatches' in url:
+            return 204, {}
+        raise AssertionError(f'unexpected call {url}')
+
+    real_call, real_tell, real_day = watchdog.call, watchdog.tell, watchdog.published_day
+    watchdog.call = fake_call
+    watchdog.tell = lambda topic, title, message: said.append((title, message))
+    watchdog.published_day = lambda path=watchdog.PUBLISHED: (
+        watchdog.datetime.now(watchdog.timezone.utc).strftime('%Y-%m-%d') if day_is_published else None)
+    try:
+        code = watchdog.main()
+    finally:
+        watchdog.call, watchdog.tell, watchdog.published_day = real_call, real_tell, real_day
+    return code, said, calls
+
+
+def test_a_send_that_never_left_reds_the_watchdog():
+    """The one fault the sender cannot report: nothing left the building, so no alert says so."""
+    code, said, _ = run_watchdog([(SEND, 'failure'), (VERDICT, 'skipped')])
+    assert code == 1, code
+    assert said and 'could not send its alert' in said[0][0], said
+    assert str(RUN) in said[0][1], said
+
+
+def test_a_verdict_red_is_not_a_sender_fault():
+    """16 December: the notify job ends red because a hand published the day, and the alert was delivered. Judging the
+    job's colour rather than the send step would cry wolf on the very case the split was built for."""
+    code, said, _ = run_watchdog([(SEND, 'success'), (VERDICT, 'failure')])
+    assert code == 0, code
+    assert said == [], said
+
+
+def test_a_run_from_before_the_split_is_not_judged():
+    """Run 49796394041 sent its alert and went red in the same step. Its red cannot say whether the message left, so the
+    watchdog says it cannot tell instead of inventing a fault."""
+    code, said, _ = run_watchdog([(SEND, 'failure')])
+    assert code == 0, code
+    assert said == [], said
+
+
+def test_a_clean_send_keeps_the_watchdog_green():
+    code, said, calls = run_watchdog([(SEND, 'success'), (VERDICT, 'success')])
+    assert code == 0, code
+    assert said == [], said
+    assert not any('/dispatches' in url for url in calls), calls
+
+
+def test_a_broken_alert_can_neither_cause_a_dispatch_nor_stop_one():
+    """The publish path is decided and made before the sender check runs. A broken alert reports; it never dispatches,
+    and it never stops a dispatch the day needed."""
+    code, said, calls = run_watchdog([(SEND, 'failure'), (VERDICT, 'skipped')], day_is_published=False)
+    assert sum('/dispatches' in url for url in calls) == 1, calls
+    assert code == 1, code
+    assert said and 'watchdog dispatched' in said[0][0], said
+
+
+def test_a_jobs_answer_that_cannot_be_read_is_not_a_fault():
+    """A read that cannot be made is not something the watchdog can prove, so it says so and stays green."""
+    said = []
+    real_call, real_tell, real_day = watchdog.call, watchdog.tell, watchdog.published_day
+
+    def fake_call(url, data=None, method=None):
+        if '/jobs' in url:
+            raise urllib.error.HTTPError(url, 502, 'bad gateway', {}, None)
+        return 200, {'workflow_runs': [{'id': RUN, 'status': 'completed', 'conclusion': 'success'}]}
+
+    watchdog.call = fake_call
+    watchdog.tell = lambda topic, title, message: said.append((title, message))
+    watchdog.published_day = lambda path=watchdog.PUBLISHED: watchdog.datetime.now(watchdog.timezone.utc).strftime('%Y-%m-%d')
+    try:
+        code = watchdog.main()
+    finally:
+        watchdog.call, watchdog.tell, watchdog.published_day = real_call, real_tell, real_day
+    assert code == 0, code
+    assert said == [], said
+
+
 if __name__ == '__main__':
     tests = [v for k, v in sorted(globals().items()) if k.startswith('test_')]
     for t in tests:
