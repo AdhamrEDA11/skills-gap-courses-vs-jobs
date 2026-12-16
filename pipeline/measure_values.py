@@ -20,7 +20,6 @@ Run `python pipeline/measure_values.py` to print every value and the cross-check
 from pathlib import Path
 import pandas as pd
 import gate_tally as GT
-from csv_read import read as read_table     # keeps the country code NA (Namibia): see pipeline/csv_read.py
 
 ROOT = Path(__file__).resolve().parents[1]
 EX = ROOT / 'data' / 'exports'
@@ -200,9 +199,13 @@ class Eval:
     def work_mode_stated(self): return 1 - self.unknown_share('work_mode')
     def employment_stated(self): return 1 - self.unknown_share('employment_type_std')
 
+    def gate_tally(self):
+        """The whole count, by the site's rule: passed, blocking failures, advisory flags, not checked."""
+        return GT.tally(self.gr.to_dict('records'))
+
     def gates(self):
         """Passed and run, by the site's rule: a gate that was not checked is not a pass (pipeline/gate_tally.py)."""
-        t = GT.tally(self.gr.to_dict('records'))
+        t = self.gate_tally()
         return t['passed'], t['total']
 
     def sources_in_error(self): return list(self.pr.loc[self.pr.status.str.contains('error'), 'source'].unique())
@@ -248,7 +251,7 @@ class Eval:
             _pub = set(map(tuple, self.exported_pairs[['skill_id', 'course_key']].values))
             _sto = set(map(tuple, self.fcs[['skill_id', 'course_key']].values))
             ok('every published course-skill pair is in the stored set', True, _pub <= _sto)
-            _dc = read_table(ROOT / 'data' / 'published' / 'dim_course.csv')
+            _dc = pd.read_csv(ROOT / 'data' / 'published' / 'dim_course.csv')
             _unpub = set(_dc.loc[_dc.metadata_published == 0, 'course_key'])
             ok('the pairs the export withholds are courses whose metadata is not published',
                True, all(c in _unpub for _, c in (_sto - _pub)))
@@ -260,18 +263,18 @@ def _export_loader(name):
     p = EX / f'{name}.csv'
     if not p.exists():
         raise NotStored(name, "this run's exports", f'{p} is missing')
-    return read_table(p)
+    return pd.read_csv(p)
 
 
 def from_exports():
     """The newest stored run, read from the exports this run wrote. The course-skill fact comes from the stored set, not
     from the export: the export carries only the pairs the publish switch allows, and the marts count every pair."""
-    t = {n: read_table(EX / f'{n}.csv') for n in EXPORT_TABLES}
+    t = {n: pd.read_csv(EX / f'{n}.csv') for n in EXPORT_TABLES}
     days = sorted(t['pipeline_run'].run_date.unique())
     exported_pairs = t['fact_course_skill']
-    stored = read_table(HIST / 'fact_course_skill.csv')
+    stored = pd.read_csv(HIST / 'fact_course_skill.csv')
     t['fact_course_skill'] = stored[stored.run_date == stored.run_date.max()]
-    ev = Eval(lambda n: t[n] if n in t else read_table(EX / f'{n}.csv'), [days[-1]], f"exports ({days[-1]})",
+    ev = Eval(lambda n: t[n] if n in t else pd.read_csv(EX / f'{n}.csv'), [days[-1]], f"exports ({days[-1]})",
               published_pairs=True)
     ev.exported_pairs = exported_pairs
     return ev
@@ -295,11 +298,11 @@ def select(start, end=None, root=None):
             p = pub / f'{name}.csv'
             if not p.exists():
                 raise NotStored(name, label, f'{p} is missing')
-            return read_table(p)
+            return pd.read_csv(p)
         p = hist / f'{name}.csv'
         if not p.exists():
             raise NotStored(name, label, f'{p} is missing')
-        df = read_table(p)
+        df = pd.read_csv(p)
         df = df[(df.run_date >= start) & (df.run_date <= end)]
         if df.empty:
             raise NotStored(name, label, 'no rows stored for that day')
@@ -360,6 +363,7 @@ def unknown_share(col): return default().unknown_share(col)
 def work_mode_stated(): return default().work_mode_stated()
 def employment_stated(): return default().employment_stated()
 def gates(): return default().gates()
+def gate_tally(): return default().gate_tally()
 def sources_in_error(): return default().sources_in_error()
 def sources_partial(): return default().sources_partial()
 def checks(): return default().checks()
