@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
 import rebuild_course_day as R  # noqa: E402
+import rebuild_archive as RA  # noqa: E402
 
 RUN = '2026-12-10'
 MIT_OCW = {'results': [
@@ -90,10 +91,38 @@ def a_day_with_no_course_pages_refuses():
     raise AssertionError('the rebuild wrote an empty set for a day with no course pages')
 
 
+def a_rebuilt_day_is_diffed_against_what_shipped():
+    """The auditor's check: the day rebuilt from its own raw snapshot against the set that run published.
+
+    Only the four marts and the publish switch's row count can be compared, because the full per-course table is never
+    published. A difference here means the archive, the cleaning or the derivation has drifted from what shipped.
+    """
+    out = Path(tempfile.mkdtemp())
+    hist = Path(tempfile.mkdtemp())
+    (hist / 'fact_course_skill.csv').write_text('run_date,skill_id,course_key\n'
+                                                f'{RUN},skill_stats,mit_ocw:ocw-1\n', encoding='utf-8')
+    R.rebuild(landing(), RUN, out, history=hist)
+    # a published set built from the same rebuild: every table has to match
+    published = Path(tempfile.mkdtemp())
+    day = out / RUN
+    for name in ('mart_course_provider', 'mart_course_level', 'mart_course_hours', 'mart_course_provider_skill'):
+        (published / f'{name}.csv').write_bytes((day / f'{name}.csv').read_bytes())
+    (published / 'stg_course.csv').write_bytes((day / 'stg_course_published.csv').read_bytes())
+    rows = RA.compare_with_published(RUN, out, published)
+    assert rows and all(same for *_, same in rows), rows
+    # and a set that disagrees is caught, not smoothed: one extra provider row is enough
+    extra = (day / 'mart_course_provider.csv').read_text(encoding='utf-8').splitlines()
+    (published / 'mart_course_provider.csv').write_text('\n'.join(extra + ['x,y,z,1,0,0,,,0,0']) + '\n', encoding='utf-8')
+    rows = RA.compare_with_published(RUN, out, published)
+    assert not all(same for *_, same in rows), 'a published set with an extra row was reported as matching'
+    print('ok a rebuilt day is diffed against the published set, and a difference is caught')
+
+
 def main():
-    for test in (a_day_rebuilds_into_stg_course_and_its_four_marts, a_day_with_no_course_pages_refuses):
+    for test in (a_day_rebuilds_into_stg_course_and_its_four_marts, a_day_with_no_course_pages_refuses,
+                 a_rebuilt_day_is_diffed_against_what_shipped):
         test()
-    print('2 tests passed')
+    print('3 tests passed')
 
 
 if __name__ == '__main__':

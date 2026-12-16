@@ -50,8 +50,13 @@ jobs:
           if [ -n "${DAYS}" ]; then
             python pipeline/rebuild_archive.py --days ${DAYS} | tee /tmp/rebuild.log
           else
-            python pipeline/rebuild_archive.py | tee /tmp/rebuild.log
+            python pipeline/rebuild_archive.py --compare-published | tee /tmp/rebuild.log
           fi
+      - name: The newest day must rebuild to what it published
+        # The auditor's check, made mechanical: the day the site serves is rebuilt from its own raw snapshot and diffed
+        # against data/published table by table. A difference means the archive, the cleaning or the derivation has
+        # drifted from what shipped, and it fails here rather than being explained later.
+        run: python pipeline/rebuild_archive.py --compare-published | tee -a /tmp/rebuild.log
       - name: Commit what the rebuild produced
         run: |
           git config user.name "rebuild-archive"

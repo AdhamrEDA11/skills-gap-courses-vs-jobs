@@ -16,6 +16,7 @@ Needs GH_TOKEN (to read the releases) and JOB_RAW_KEY (to decrypt them). Exit 1 
 rebuilt: a gap would read as a day with no catalogue.
 """
 import argparse
+import csv
 import json
 import os
 import subprocess
@@ -65,11 +66,45 @@ def fetch(tag, dest):
     return found[0]
 
 
+def compare_with_published(day, out, published=None):
+    """What the rebuilt day says against the set the run published, table by table: the diff the auditor asked for.
+
+    The rebuild starts from the day's own raw.db, so a day that reproduces its published numbers is the strongest check
+    available that the archive, the cleaning and the derivation all still agree with what shipped. Only the four marts and
+    the publish switch's row count can be compared: the full per-course table is never published, which is the point of
+    the switch. Returns [(table, rebuilt, published, same)].
+    """
+    published = Path(published) if published else ROOT / 'data' / 'published'
+    day_dir = Path(out) / str(day)
+    rows = []
+    for table in ('mart_course_provider', 'mart_course_level', 'mart_course_hours', 'mart_course_provider_skill'):
+        mine = day_dir / f'{table}.csv'
+        theirs = published / f'{table}.csv'
+        if not (mine.exists() and theirs.exists()):
+            rows.append((table, 'missing' if not mine.exists() else 'rebuilt', 'missing' if not theirs.exists() else 'published', False))
+            continue
+        # a row with a short or long field count reads back with a None key; it is sorted as text so the comparison
+        # reports the difference instead of dying on it
+        key = lambda r: sorted((str(k), '' if v is None else str(v)) for k, v in r.items())
+        a = sorted(csv.DictReader(open(mine, newline='', encoding='utf-8')), key=key)
+        b = sorted(csv.DictReader(open(theirs, newline='', encoding='utf-8')), key=key)
+        rows.append((table, len(a), len(b), a == b))
+    mine = day_dir / 'stg_course_published.csv'
+    theirs = published / 'stg_course.csv'
+    if mine.exists() and theirs.exists():
+        a = len(list(csv.DictReader(open(mine, newline='', encoding='utf-8'))))
+        b = len(list(csv.DictReader(open(theirs, newline='', encoding='utf-8'))))
+        rows.append(('stg_course (publish switch rows)', a, b, a == b))
+    return rows
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=str(ROOT / 'data' / 'history' / 'course'))
     ap.add_argument('--days', nargs='*', default=None)
     ap.add_argument('--list', action='store_true')
+    ap.add_argument('--compare-published', action='store_true',
+                    help='after rebuilding, diff the newest day against data/published and fail on any difference')
     a = ap.parse_args(argv)
     listed = releases()
     if a.list:
@@ -93,6 +128,21 @@ def main(argv=None):
         summary[day] = {'tag': tag, 'course_pages': pages, 'written': written}
         print(json.dumps({day: summary[day]}, sort_keys=True), flush=True)
     print(json.dumps({'days': len(summary), 'out': str(a.out)}, sort_keys=True))
+    if a.compare_published:
+        import json as _json
+        manifest = _json.loads((ROOT / 'data' / 'published' / 'manifest.json').read_text(encoding='utf-8'))
+        day = str(manifest.get('run_date') or '')
+        if day not in summary:
+            print(f'the published set is {day} and the archive rebuilt {sorted(summary)}: nothing to compare')
+            return 0
+        rows = compare_with_published(day, a.out)
+        for table, mine, theirs, same in rows:
+            print(json.dumps({'compare': table, 'rebuilt': mine, 'published': theirs, 'same': same}, sort_keys=True))
+        bad = [r for r in rows if not r[3]]
+        if bad:
+            raise SystemExit(f'rebuild_archive: {day} rebuilt from its own raw snapshot does not match the published '
+                             f'set in {len(bad)} table(s): {[r[0] for r in bad]}')
+        print(f'{day} rebuilt from its own raw snapshot matches the published set in all {len(rows)} table(s)')
     return 0
 
 
