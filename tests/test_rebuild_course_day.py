@@ -58,7 +58,11 @@ def a_day_rebuilds_into_stg_course_and_its_four_marts():
     rows = list(csv.DictReader(open(work / 'stg_course.csv', newline='', encoding='utf-8')))
     assert len(rows) == 2 and written['stg_course_built'] == 2, written
     assert {r['source'] for r in rows} == {'mit_ocw', 'ms_learn'}
-    assert rows[0]['description'] == 'A course.', 'the rebuild lost the description the run kept'
+    # the export leaves the catalogue's own text out and types the rest: level on one scale with the source label kept,
+    # dates as calendar dates. Skipping that typing is what made the first diff disagree with the published set.
+    assert 'description' not in rows[0], 'the rebuild kept the catalogue text the export leaves out'
+    assert rows[0]['level'] == 'Intermediate' and rows[0]['level_raw'] == 'Undergraduate', rows[0]
+    assert rows[0]['last_modified'] == '2026-11-01', rows[0]
     assert rows[0]['collected_at'] == RUN, rows[0]
     for mart in ('mart_course_provider', 'mart_course_level', 'mart_course_hours', 'mart_course_provider_skill'):
         path = day / f'{mart}.csv'

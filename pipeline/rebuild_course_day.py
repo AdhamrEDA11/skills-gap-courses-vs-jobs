@@ -30,6 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
+import export_types  # noqa: E402
 import normalise  # noqa: E402
 import publish  # noqa: E402
 import schema_contract as SC  # noqa: E402
@@ -64,6 +65,13 @@ def rebuild(raw_path, run, out, history=None):
                          f'rebuild and an empty set would read as a day with no catalogue')
     stats = SC.new_stats()
     rows = stg_course_build.build_courses(raw, run, SC.screen, normalise.text_of, source_register.BY_KEY, stats)
+    # The run's export is typed before Power BI reads it: level is one scale (Beginner, Intermediate, Advanced, Not stated),
+    # dates are calendar dates, and level_raw keeps the source label. A rebuild that skipped this wrote the raw labels and
+    # dated nothing, and the diff against the published set caught it: 39 level rows against 22, and every
+    # updated_recent_share at zero. The typing is export_types' own, not a copy of it.
+    typed_cols, typed_rows = export_types.normalise('stg_course', COLUMNS, rows)
+    rows = [tuple(r) for r in typed_rows]
+    columns = tuple(typed_cols)
     if not rows:
         raise SystemExit(f'rebuild_course_day: {run} has {sum(pages.values())} course page(s) and built no row')
     day = Path(out) / run
@@ -72,7 +80,7 @@ def rebuild(raw_path, run, out, history=None):
     day.mkdir(parents=True, exist_ok=True)
     with open(work / 'stg_course.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
-        w.writerow(COLUMNS)
+        w.writerow(columns)
         w.writerows(rows)
     # the two tables course_aggregates reads beside stg_course: the day's own skill pairs, and the dimension the model
     # carries for every day. A day with no stored pairs builds provider-level marts and an empty skill bridge, which is
@@ -92,8 +100,9 @@ def rebuild(raw_path, run, out, history=None):
     # The per-course table a reader sees stays filtered to the providers on publish.py's switch, and its content columns
     # stay out: Microsoft Learn's terms allow aggregates only, so the full stg_course stays in the workspace that built
     # the marts and never in the repository. This is the same switch and the same excluded columns publish.py uses.
-    keep = [c for c in COLUMNS if c not in publish.EXCLUDED_COLS.get('stg_course', {})]
-    published = [dict(zip(COLUMNS, r)) for r in rows if publish.PROVIDER_PUBLISH.get(r[1]) is True]
+    keep = [c for c in columns if c not in publish.EXCLUDED_COLS.get('stg_course', {})]
+    source_at = columns.index('source')
+    published = [dict(zip(columns, r)) for r in rows if publish.PROVIDER_PUBLISH.get(r[source_at]) is True]
     with open(day / 'stg_course_published.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, fieldnames=keep)
         w.writeheader()
