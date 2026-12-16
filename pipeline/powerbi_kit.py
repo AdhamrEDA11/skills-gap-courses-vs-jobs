@@ -245,7 +245,7 @@ def stacked100(x, y, w, h, rows, series, matrix, title, note=None, row_label_w=1
     return ''.join(s)
 
 
-def vbar(x, y, w, h, rows, title, note=None, color=ACCENT, fmt='{v:,}', unit='', fs=9.5):
+def vbar(x, y, w, h, rows, title, note=None, color=ACCENT, fmt='{v:,}', unit='', fs=9.5, label_every=1, label_ends=True):
     s = [card(x, y, w, h, title, note)]
     top = y + (66 if note else 52)
     base = y + h - 34
@@ -257,7 +257,13 @@ def vbar(x, y, w, h, rows, title, note=None, color=ACCENT, fmt='{v:,}', unit='',
         bh = max(2, (base - top) * v / mx)
         bx = x + 18 + i * slot + (slot - bw) / 2
         s.append(rect(bx, base - bh, bw, bh, color, rx=3))
-        s.append(t(bx + bw / 2, base - bh - 7, fmt.format(v=v) + unit, 10, NAVY, 'bold', 'middle'))
+        # A label on every bar collides once the series is longer than about eight: eleven labels of five and six digits
+        # printed on top of each other. label_every thins them, and the ends are always labelled because they are the two
+        # a reader compares.
+        _ends = label_ends and (i == 0 or i == n - 1)
+        _mid = i % label_every == 0 and (not label_ends or (i > 1 and n - 1 - i > 1))
+        if _ends or _mid:
+            s.append(t(bx + bw / 2, base - bh - 7, fmt.format(v=v) + unit, 10, NAVY, 'bold', 'middle'))
         s.append(t(bx + bw / 2, base + 15, fit(lab, slot - 4, fs), fs, MUTE, anchor='middle'))
     s.append(line(x + 16, base, x + w - 16, base, LINE, 1.2))
     return ''.join(s)
