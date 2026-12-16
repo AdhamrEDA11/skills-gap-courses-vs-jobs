@@ -1,9 +1,9 @@
 source,provider,level,courses,share
 freecodecamp,freeCodeCamp,Not stated,100,1.0
-mit_ocw,MIT OpenCourseWare,Advanced,1129,0.4354
+mit_ocw,MIT OpenCourseWare,Advanced,1129,0.4352
 mit_ocw,MIT OpenCourseWare,Beginner,11,0.0042
-mit_ocw,MIT OpenCourseWare,Intermediate,1383,0.5334
-mit_ocw,MIT OpenCourseWare,Not stated,70,0.027
+mit_ocw,MIT OpenCourseWare,Intermediate,1383,0.5332
+mit_ocw,MIT OpenCourseWare,Not stated,71,0.0274
 mit_ocw,MITx,Advanced,13,0.0695
 mit_ocw,MITx,Beginner,3,0.016
 mit_ocw,MITx,Intermediate,42,0.2246
