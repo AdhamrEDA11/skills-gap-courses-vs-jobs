@@ -377,10 +377,14 @@ def select(start, end=None, root=None):
             # page 4 needs is read from the rebuilt day directly, by page_reads.
             raise NotStored(name, label, 'it is written once per run and never kept by day, so the day cannot be read')
         if name in COURSE_BY_DAY:
-            got = rebuilt(name, start) if start == end else None
+            if start != end:
+                raise NotStored(name, label, 'the course tables are kept per stored day, and a catalogue size has no '
+                                            'value across several days: the model would show the newest day\'s copy '
+                                            'under the range')
+            got = rebuilt(name, start)
             if got is not None:
                 return got
-            raise NotStored(name, label, 'the course tables are rebuilt per archived day and this day has no rebuild, '
+            raise NotStored(name, label, f'the course tables are rebuilt per archived day and {start} has no rebuild, '
                                         'so the day cannot be read (see pipeline/rebuild_archive.py)')
         if name in SNAPSHOT_ONLY:
             got = rebuilt(name, start) if start == end else None

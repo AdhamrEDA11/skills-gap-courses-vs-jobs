@@ -53,6 +53,107 @@ def _rows(table, by, col):
     return table.groupby(by, as_index=False)[col].sum()
 
 
+def _course_day(sel, name):
+    """A table the archive rebuild wrote for this day, or None on a range or a day it did not cover."""
+    if len(sel.days) != 1:
+        return None
+    day = str(sel.days[0])
+    path = MV.HIST / 'course' / day / f'{name}.csv'
+    return MV.read_table(path) if path.exists() else None
+
+
+def _course_table(sel, name):
+    """(table, reason it is not there): a course table has a value for one stored day and for no range."""
+    try:
+        return sel.table(name), None
+    except MV.NotStored as why:
+        return None, f'not defined ({why})'
+
+
+def page1(sel):
+    """Page 1, Market: the catalogue and the postings as one market."""
+    mp, why = _course_table(sel, 'mart_course_provider')
+    by_source = mp.groupby('source', as_index=False).courses.sum() if mp is not None else None
+    top = by_source.sort_values('courses', ascending=False) if by_source is not None else None
+    try:
+        free, share = sel.free_courses(), round(sel.free_share(), 4)
+    except MV.NotStored as refused:
+        free = share = f'not defined ({refused})'
+    biggest = f'{top.iloc[0].source}: {int(top.iloc[0].courses)}' if top is not None and len(top) else (why or 'none')
+    biggest_share = (round(float(top.iloc[0].courses) / sel.courses(), 4)
+                     if top is not None and len(top) else (why or 'none'))
+    return [
+        ('courses in the market', sel.courses() if mp is not None else why, '[Courses]'),
+        ('courses with no price', free, '[Free Courses]'),
+        ('free share of the catalogue', share, '[Free Share]'),
+        ('course catalogues collected', sel.catalogs_collected() if mp is not None else why, '[Catalogs Collected]'),
+        ('largest catalogue', biggest, '[Top Catalog Share] numerator'),
+        ('largest catalogue share', biggest_share, '[Top Catalog Share]'),
+        ('course-skill links stored for the day', _v(lambda: int(len(sel.fcs))), 'fact_course_skill[course_key]'),
+        ('postings in the market', _v(sel.market_jobs), '[Market Jobs]'),
+        ('skills tracked', _v(sel.skills_tracked), '[Skills Tracked]'),
+    ]
+
+
+def page4(sel):
+    """Page 4, Supply: what the catalogue teaches, and how much of it says how long it takes."""
+    mp, why = _course_table(sel, 'mart_course_provider')
+    hours = _course_day(sel, 'mart_course_hours')
+    levels = _course_day(sel, 'mart_course_level')
+    published = _course_day(sel, 'stg_course_published')
+    names = ('average stated hours', 'courses stating a length', 'share of the catalogue stating a length',
+             'certificate share', 'beginner share', 'median length band', 'providers in the catalogue',
+             'largest provider share')
+    if mp is None:
+        figures = {name: why for name in names}
+    else:
+        courses = int(mp.courses.sum())
+        stated = int(mp.hours_stated.sum())
+        figures = {
+            'average stated hours': _v(lambda: round(float((mp.hours_avg * mp.hours_stated).sum()) / stated, 2)
+                                       if stated else 'no course states a length'),
+            'courses stating a length': stated,
+            'share of the catalogue stating a length': _v(lambda: round(stated / courses, 4) if courses else 0.0),
+            'certificate share': _v(lambda: round(float((mp.courses * mp.certificate_share).sum()) / courses, 4)),
+            # DAX compares text case-insensitively, so "Beginner" matches the stored 'beginner'. pandas does not, and a
+            # case-sensitive match here reported 0.0 for a catalogue that has beginner courses.
+            'beginner share': _v(lambda: round(float(levels[levels.level.str.lower() == 'beginner'].courses.sum())
+                                               / courses, 4) if levels is not None
+                                  else 'not defined (no rebuilt level mix for this day)'),
+            'median length band': _v(lambda: _median_band(hours)),
+            'providers in the catalogue': _v(lambda: int(mp.provider.nunique())),
+            'largest provider share': _v(lambda: round(int(mp.courses.max()) / courses, 4)),
+        }
+    figures['per-course rows a reader sees'] = (int(len(published)) if published is not None
+                                                else 'not defined (no rebuilt per-course table for this day)')
+    return [(figure, figures[figure], source) for figure, source in (
+        ('average stated hours', 'SUMX(mart_course_provider, hours_avg * hours_stated) / hours_stated'),
+        ('courses stating a length', 'mart_course_provider[hours_stated]'),
+        ('share of the catalogue stating a length', '[Hours Known %]'),
+        ('certificate share', '[Certificate Share]'),
+        ('beginner share', '[Beginner Share]'),
+        ('median length band', '[Median Hours Band]'),
+        ('providers in the catalogue', 'mart_course_provider[provider]'),
+        ('largest provider share', '[Provider Share]'),
+        ('per-course rows a reader sees', "COUNTROWS(stg_course), the publish switch's rows"))]
+
+
+def _median_band(hours):
+    """[Median Hours Band]: walk the histogram from the shortest band until half the courses with a stated length count."""
+    if hours is None:
+        return 'not defined (no rebuilt hours histogram for this day)'
+    order = ['under 1', '1 to 2', '2 to 5', '5 to 10', '10 to 20', '20 to 40', '40 or more']
+    total = int(hours.courses.sum())
+    if not total:
+        return 'no course states a length'
+    seen = 0
+    for band in order:
+        seen += int(hours[hours.hours_bucket == band].courses.sum())
+        if seen >= total / 2:
+            return band
+    return order[-1]
+
+
 def page2(sel):
     """Page 2, Roles: which role families hold the postings, and does one board see the same market as the whole feed."""
     fs = sel.fs.groupby('role_family', as_index=False)[['jobs_all_sources', 'jobs_himalayas_feed']].sum()
@@ -154,7 +255,7 @@ def page8(sel):
     ]
 
 
-PAGES = {2: page2, 5: page5, 6: page6, 7: page7, 8: page8}
+PAGES = {1: page1, 2: page2, 4: page4, 5: page5, 6: page6, 7: page7, 8: page8}
 
 
 def read(page, sel):
