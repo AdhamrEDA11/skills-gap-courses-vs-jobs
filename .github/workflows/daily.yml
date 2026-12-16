@@ -20,6 +20,10 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  # read only: the notify job asks the published run what its own documents job concluded, and which docs-pdf build
+  # replaced the set when it failed. Without this scope the token answers 403, the record keeps its own answer, and the
+  # page goes on crediting a run whose documents job failed - silently, because the API answer is what tells it not to.
+  actions: read
 concurrency:
   group: daily-refresh
   cancel-in-progress: false

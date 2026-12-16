@@ -61,7 +61,16 @@ def record_attempt(result, skipped):
         publication = {'run': os.environ.get('GITHUB_RUN_ID', ''), 'run_date': run_day,
                        'run_url': RUN_URL, 'raw_backup': raw_backup}
         repair = None
-    return last_attempt.write({
+    documents = (os.environ.get('DOCUMENTS_RESULT') or '').strip()
+    documents_run = os.environ.get('GITHUB_RUN_ID', '')
+    if skipped:
+        # A run that refreshed nothing has no documents job of its own, and writing its "skipped" over the day erased
+        # the only answer anyone had: on 16 December 2026 the 05:47 slot's skip replaced "failure" for run 49709566989
+        # with "skipped" for run 49735334800, which reads as an answer and is not one. The last publication's documents
+        # answer stands until a new publication builds a new set.
+        documents = (prior.get('documents_conclusion') or '').strip()
+        documents_run = str(prior.get('documents_conclusion_run') or prior.get('run') or '').strip()
+    written = {
         'last_publication': publication,
         'documents_repair': repair,
         'data_through': day,
@@ -71,7 +80,9 @@ def record_attempt(result, skipped):
         'run_url': RUN_URL,
         'outcome': outcome,
         'refresh_conclusion': result,
-        'documents_conclusion': (os.environ.get('DOCUMENTS_RESULT') or '').strip(),
+        'documents_conclusion': documents,
+        # which run's documents job that answer describes: the day's own, kept across the skips that follow it
+        'documents_conclusion_run': documents_run,
         # A run whose preflight found the day already loaded concluded successfully; what was skipped is the refresh,
         # and the reason is the preflight's. Without this the file read "skipped" for a green run with nothing to say
         # what had been skipped or why.
@@ -82,7 +93,16 @@ def record_attempt(result, skipped):
         # secret has been set since 7 December 2026 and the backup has run every day, while the notify job's step does
         # not receive the key, so the footer announced that it did not run.
         'raw_backup': raw_backup,
-    })
+    }
+    # The documents answer is corrected from the published run itself, and a later docs-pdf build that replaced a failed
+    # set is named, so the page can say what became of the build its line names. A record that disagrees with the run it
+    # describes is worse than silence: on 16 December 2026 it said "skipped" for a run that never skipped anything.
+    try:
+        import record_documents_repair
+        written = record_documents_repair.reconcile(written)
+    except Exception as error:      # never fail a job whose alert has already gone out, and never guess in its place
+        print(f'the published run could not be asked about its documents: {type(error).__name__}: {error}')
+    return last_attempt.write(written)
 
 
 def rows(name):

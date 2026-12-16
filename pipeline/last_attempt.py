@@ -107,6 +107,11 @@ def footer(data_through=None, path=None):
 
 DATA = re.compile(r'Data collected (\d{4}-\d{2}-\d{2})')
 SPAN = re.compile(r"<span id=['\"]attempt['\"]>.*?</span>", re.S)
+# The documents line is written by the documents step, before the run knows how its own documents job ended, so it is
+# restamped here from the record like the attempt sentence beside it. It is a separate span because the sentence it
+# qualifies belongs to docs/run_stamp.json: this one only says what became of the build that line names.
+DOCSTAMP = re.compile(r"<span id=['\"]docstamp['\"]>.*?</span>", re.S)
+DOCNOTE = re.compile(r"\s*<span id=['\"]docstamp_note['\"]>.*?</span>", re.S)
 # The note a builder wrote outside the span from its own read of the record. The restamp removes it, so a page built by
 # the old builder converges on one read instead of keeping the note that read produced.
 LEGACY_NOTE = re.compile(r"\s*The encrypted raw-day backup was not kept for this run, so the day['\u2019]s replay "
@@ -155,6 +160,56 @@ def stamp_site(root=ROOT, path=None):
     return changed
 
 
+def documents_note(record=None, path=None, root=ROOT):
+    """What the documents line must add once the run's own documents job has ended, from the record alone.
+
+    The line "Documents built from the 2026-12-16 data (run 49709566989)" was true about the bytes and false about the
+    run: that run's documents job failed its own check, and the PDFs a reader downloads were rebuilt afterwards by
+    docs-pdf run 49734365067 at 06:23 UTC. A line that names a run has to survive that run's own conclusion, so this
+    speaks only when the record's documents answer is about the run the line names, and says which build replaced it."""
+    record = read(path) if record is None else record
+    if not record:
+        return ''
+    conclusion = (record.get('documents_conclusion') or '').strip()
+    if conclusion != FAILED:
+        return ''
+    about = str(record.get('documents_conclusion_run') or record.get('run') or '').strip()
+    import doc_stamp
+    stamp = doc_stamp.read(root) or {}
+    built = str(stamp.get('run_id') or '').strip()
+    if not built or built == 'local' or built != about:
+        # the line names another build (or none): a note here would attach this run's outcome to a set it never touched
+        return ''
+    repair = record.get('documents_repair') or {}
+    run, when = str(repair.get('run') or '').strip(), (repair.get('at_display') or '').strip()
+    if run and when:
+        return f"That run's documents job failed its own check; the PDFs were rebuilt at {when} by run {run}."
+    # nothing is claimed about what came after: a note that says no later build replaced it would be a claim about
+    # builds this record does not list, and the reader can see the PDFs' own build date on the release
+    return "That run's documents job failed its own check."
+
+
+def stamp_documents(root=ROOT, path=None):
+    """Write that note after the documents span on every page, or take it away when the record no longer supports one."""
+    record = read(path)
+    note = documents_note(record, path, root)
+    changed = []
+    for page in sorted((Path(root) / 'site').glob('*.html')):
+        body = page.read_text(encoding='utf-8')
+        if not DOCSTAMP.search(body):
+            continue
+        stripped = DOCNOTE.sub('', body)
+        if note:
+            span = f' <span id="docstamp_note">{note}</span>'
+            new = DOCSTAMP.sub(lambda m: m.group(0) + span, stripped, count=1)
+        else:
+            new = stripped
+        if new != body:
+            page.write_text(new, encoding='utf-8')
+            changed.append(page.name)
+    return changed
+
+
 def check_site(root=ROOT, path=None):
     """[(page, what it says, what the record says)] for every page whose sentence is not the record's.
 
@@ -173,6 +228,13 @@ def check_site(root=ROOT, path=None):
         got = re.sub(r'<[^>]+>', '', hit.group(0)).strip() if hit else ''
         if got != want.strip():
             bad.append((page.name, got, want))
+        # the documents note is a second read of the same record, so it is checked the same way: a page that names a run
+        # whose documents job failed may not sit beside a record that says so with nothing on the page saying it
+        want_note = documents_note(record, path, root)
+        hit_note = DOCNOTE.search(body)
+        got_note = re.sub(r'<[^>]+>', '', hit_note.group(0)).strip() if hit_note else ''
+        if got_note != want_note.strip():
+            bad.append((page.name, got_note or 'no documents note', want_note))
         elif LEGACY_NOTE.search(SPAN.sub('', body, count=1)):
             # the note is a second read of the record, and a second read is how the two came to disagree
             bad.append((page.name, 'a raw-day backup note outside the attempt span', want))
@@ -191,6 +253,9 @@ def main(argv=None, root=ROOT):
         changed = stamp_site(root)
         print(f'attempt sentence written into {len(changed)} page(s) from {RECORD}'
               + (f', which names run {named}' if named else ''))
+        docs_changed = stamp_documents(root)
+        print(f'documents note written into {len(docs_changed)} page(s)'
+              + (f': {documents_note()}' if documents_note() else ' (the record supports none)'))
         if '--check' in argv:
             expect = (os.environ.get('GITHUB_RUN_ID') or '').strip()
             problems = []
