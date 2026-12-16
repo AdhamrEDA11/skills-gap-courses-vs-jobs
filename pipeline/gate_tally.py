@@ -48,3 +48,15 @@ def headline(counts):
     return (f"{counts['passed']} of {counts['total']} gates passed "
             f"({counts['failed_blocking']} blocking failures, {counts['failed_advisory']} advisory flags, "
             f"{counts['not_checked']} not checked)")
+
+
+def card(counts):
+    """The card text: the passed count with its composition beside it, so a reader cannot take the remainder for failures."""
+    return (f"{counts['passed']} of {counts['total']} passed · {counts['failed_blocking']} blocking failures · "
+            f"{counts['failed_advisory']} advisory · {counts['not_checked']} not checked")
+
+
+def note(counts):
+    """One line under the card saying what the parts mean."""
+    return ('an advisory flag is a check that does not gate (median listing age by board); a not-checked gate covers '
+            'nothing in this run because the source was below the row floor the check needs')
