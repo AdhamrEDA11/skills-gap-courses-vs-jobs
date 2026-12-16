@@ -121,7 +121,18 @@ class Eval:
         except NotStored:
             return int(self.sg.denominator_courses.iloc[0])
 
-    def free_share(self): return float((self.sc.is_free == 1).sum() / self.courses())   # [Free Courses] / [Courses]
+    def free_courses(self):
+        """[Free Courses]: each provider's free share applied to its own course count, then added up.
+
+        The model says ROUND(SUMX(mart_course_provider, courses * free_share), 0). This read stg_course instead, whose
+        per-course rows are the publish switch's providers only, so it counted MIT's free courses and divided them by the
+        whole market: a filtered numerator over a market denominator, which is the shape of a wrong number with a
+        right-looking label. Over the exports it came out at the same 96.9% by arithmetic coincidence on this catalogue;
+        over a stored day it could not answer at all."""
+        mp = self.table('mart_course_provider')
+        return int(round(float((mp.courses * mp.free_share).sum())))
+
+    def free_share(self): return float(self.free_courses() / self.courses())            # [Free Share]
     def skills_tracked(self): return int(self.table('dim_skill').skill.nunique())       # DISTINCTCOUNT(dim_skill[skill])
     def role_families(self):
         fs = self.fs
@@ -130,7 +141,7 @@ class Eval:
         # named families only: the unclassified bucket is counted by [Unassigned Share], not here
 
     def last_run_date(self): return str(max(self.days))                         # MAX(pipeline_run[run_date])
-    def catalogs_collected(self): return int(self.sc.source.nunique())          # DISTINCTCOUNT(stg_course[source])
+    def catalogs_collected(self): return int(self.table('mart_course_provider').source.nunique())   # [Catalogs Collected]
     def unassigned_share(self):
         fs = self.fs
         return float(fs.loc[fs.role_family == 'Other / unclassified', 'jobs_all_sources'].sum() / self.market_jobs())
@@ -284,8 +295,51 @@ def from_exports():
     exported_pairs = t['fact_course_skill']
     stored = read_table(HIST / 'fact_course_skill.csv')
     t['fact_course_skill'] = stored[stored.run_date == stored.run_date.max()]
-    ev = Eval(lambda n: t[n] if n in t else read_table(EX / f'{n}.csv'), [days[-1]], f"exports ({days[-1]})",
-              published_pairs=True)
+    _derived = {}
+
+    def _course_marts():
+        """The four course marts, derived from this run's exports once and kept for the measures that read them."""
+        if 'marts' not in _derived:
+            try:
+                import publish
+                _derived['marts'] = {k: pd.DataFrame(v) for k, v in publish.course_aggregates(EX, days[-1]).items()}
+            except Exception as error:      # a missing export or a broken derivation must say so, not guess
+                print(f'measure_values: the course marts could not be derived from {EX}: {type(error).__name__}: {error}')
+                _derived['marts'] = None
+        return _derived['marts']
+
+    def _load(name):
+        if name in t:
+            return t[name]
+        p = EX / f'{name}.csv'
+        if p.exists():
+            return read_table(p)
+        # The four course marts are not exports: publish.py derives them from these exports and writes them to
+        # data/published, so on the newest day that copy is this run's, and the measures above read them from there.
+        # Only when the two name the same day: a published copy from an older run divided into this run's counts would
+        # mix two days in one ratio, which is the fault this whole path exists to remove.
+        p = ROOT / 'data' / 'published' / f'{name}.csv'
+        if name in COURSE_BY_DAY:
+            try:
+                import json
+                published_day = json.loads((ROOT / 'data' / 'published' / 'manifest.json')
+                                           .read_text(encoding='utf-8')).get('run_date')
+            except (OSError, ValueError):
+                published_day = None
+            if p.exists() and published_day == days[-1]:
+                return read_table(p)
+            # Not this run's copy, so derive it from this run's own exports with the code that ships (publish.py's
+            # course_aggregates, the same function that writes data/published). A published copy from another day
+            # divided into this run's counts would mix two days in one ratio.
+            derived = _course_marts()
+            if derived is not None and name in derived:
+                return derived[name]
+            raise NotStored(name, f"exports ({days[-1]})",
+                            f'the published copy is {published_day or "undated"} and these exports are {days[-1]}, and '
+                            'the marts could not be derived from them')
+        raise NotStored(name, f"exports ({days[-1]})", f'{p} is missing')
+
+    ev = Eval(_load, [days[-1]], f"exports ({days[-1]})", published_pairs=True)
     ev.exported_pairs = exported_pairs
     return ev
 
