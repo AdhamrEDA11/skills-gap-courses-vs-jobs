@@ -1,0 +1,93 @@
+"""One archived day rebuilds from its landing store, and a day with no course pages refuses instead of looking empty.
+
+The rebuild exists so pages 1 and 4 can be read on an archived day: stg_course is never kept by day, and the four course
+marts are snapshots derived from it. This runs the real script against a scratch landing store shaped like data/raw.db,
+so the check is on the files it writes, not on a helper.
+
+Run: python tests/test_rebuild_course_day.py
+"""
+import csv
+import json
+import sqlite3
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'pipeline'))
+import rebuild_course_day as R  # noqa: E402
+
+RUN = '2026-12-10'
+MIT_OCW = {'results': [
+    {'id': 'ocw-1', 'resource_type': 'course', 'free': True, 'title': 'Intro to <b>Stats</b>',
+     'description': 'A course.', 'offered_by': {'name': 'MIT Sloan'}, 'certification_type': {'name': 'Certificate'},
+     'views': 10, 'last_modified': '2026-11-01', 'url': 'https://learn.mit.edu/c/1',
+     'runs': [{'year': 2025, 'level': [{'name': 'Undergraduate'}],
+               'instructors': [{'first_name': 'Ada', 'last_name': 'Lovelace'}]}],
+     'topics': [{'name': 'Statistics'}]}]}
+MS = {'modules': [{'uid': 'ms-1', 'title': 'Store data', 'summary': 'Storage.', 'levels': ['beginner'],
+                   'duration_in_minutes': 120, 'locale': 'en-us', 'rating': {'average': 4.5}, 'popularity': 7,
+                   'last_modified': '2026-10-02', 'roles': ['developer'], 'url': 'https://learn.microsoft.com/x'}]}
+
+
+def landing(with_courses=True):
+    path = Path(tempfile.mkdtemp()) / 'raw.db'
+    db = sqlite3.connect(path)
+    db.execute('create table raw (source text, run_date text, page_key text, body text)')
+    if with_courses:
+        db.execute('insert into raw values (?,?,?,?)', ('mit_ocw', RUN, 'p1', json.dumps(MIT_OCW)))
+        db.execute('insert into raw values (?,?,?,?)', ('ms_learn', RUN, 'p1', json.dumps(MS)))
+    db.commit()
+    db.close()
+    return path
+
+
+def a_day_rebuilds_into_stg_course_and_its_four_marts():
+    out = Path(tempfile.mkdtemp())
+    hist = Path(tempfile.mkdtemp())
+    (hist / 'fact_course_skill.csv').write_text('run_date,skill_id,course_key\n'
+                                                f'{RUN},skill_stats,mit_ocw:ocw-1\n'
+                                                '2026-12-09,skill_old,mit_ocw:gone\n', encoding='utf-8')
+    written, stats, pages = R.rebuild(landing(), RUN, out, history=hist)
+    day = out / RUN
+    assert pages == {'mit_ocw': 1, 'ms_learn': 1}, pages
+    rows = list(csv.DictReader(open(day / 'stg_course.csv', newline='', encoding='utf-8')))
+    assert len(rows) == 2 and written['stg_course'] == 2, written
+    assert {r['source'] for r in rows} == {'mit_ocw', 'ms_learn'}
+    assert rows[0]['description'] == 'A course.', 'the rebuild lost the description the run kept'
+    assert rows[0]['collected_at'] == RUN, rows[0]
+    for mart in ('mart_course_provider', 'mart_course_level', 'mart_course_hours', 'mart_course_provider_skill'):
+        path = day / f'{mart}.csv'
+        assert path.exists(), f'{mart} was not written'
+        got = list(csv.DictReader(open(path, newline='', encoding='utf-8')))
+        assert got, f'{mart} is empty for a day with two courses'
+        assert written[mart] == len(got), (mart, written)
+    prov = list(csv.DictReader(open(day / 'mart_course_provider.csv', newline='', encoding='utf-8')))
+    assert {r['source'] for r in prov} == {'mit_ocw', 'ms_learn'}, prov
+    hours = list(csv.DictReader(open(day / 'mart_course_hours.csv', newline='', encoding='utf-8')))
+    assert any(r['hours_bucket'] == '2 to 5' and r['courses'] == '1' for r in hours), hours   # 120 minutes
+    # the skill bridge is that day's pairs and only that day's: a pair from the day before is not this run's
+    pairs = list(csv.DictReader(open(day / 'mart_course_provider_skill.csv', newline='', encoding='utf-8')))
+    assert [(r['source'], r['skill_id'], r['courses']) for r in pairs] == [('mit_ocw', 'skill_stats', '1')], pairs
+    print('ok a day rebuilds into stg_course and its four marts')
+
+
+def a_day_with_no_course_pages_refuses():
+    out = Path(tempfile.mkdtemp())
+    try:
+        R.rebuild(landing(with_courses=False), RUN, out)
+    except SystemExit as stop:
+        assert 'no course page' in str(stop), stop
+        print('ok a landing store with no course pages refuses instead of writing an empty set')
+        return
+    raise AssertionError('the rebuild wrote an empty set for a day with no course pages')
+
+
+def main():
+    for test in (a_day_rebuilds_into_stg_course_and_its_four_marts, a_day_with_no_course_pages_refuses):
+        test()
+    print('2 tests passed')
+
+
+if __name__ == '__main__':
+    main()
