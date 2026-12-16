@@ -85,6 +85,45 @@ def test_verify_fails_when_nothing_was_built():
         raise AssertionError('an empty build directory passed verification')
 
 
+def links(root, base=None):
+    """(linked, released, held, bad) for every .pdf link in the markdown of a tree.
+
+    A link is good when it points at the release, or at a PDF the tree itself holds. The second case is real: docs/case-study.pdf
+    is a hand-written 7-page edition, not a build output, so it is committed and the README cover points at it. A link that
+    points at a PDF which is nowhere (a build output that is not committed, a release asset the release never carried) is
+    bad, and that is the fault this test exists for."""
+    root = Path(root)
+    base = base or pdf_release.base()
+    linked = released = 0
+    held, bad = [], []
+    for path in [p for p in root.rglob('*.md') if '.git' not in p.parts and 'node_modules' not in p.parts]:
+        text = path.read_text(encoding='utf-8', errors='ignore')
+        for target in re.findall(r'\]\(([^)\s]+\.pdf)\)', text):
+            linked += 1
+            if target.startswith(base):
+                released += 1
+                continue
+            if not target.startswith(('http://', 'https://')) and (root / target).is_file():
+                held.append(target)
+                continue
+            bad.append(f'{path.relative_to(root)}: {target}')
+    return linked, released, held, bad
+
+
+def test_a_link_to_a_pdf_the_tree_does_not_hold_is_caught():
+    """The rule still has teeth: the held-file exemption must not excuse a link to a file that is not there."""
+    import tempfile
+    d = Path(tempfile.mkdtemp())
+    (d / 'docs').mkdir()
+    (d / 'docs' / 'held.pdf').write_bytes(b'x')
+    (d / 'a.md').write_text(f'[held](docs/held.pdf) [release]({pdf_release.base()}00_summary.pdf) '
+                            '[gone](docs/build-output.pdf)', encoding='utf-8')
+    linked, released, held, bad = links(d)
+    assert (linked, released, held) == (3, 1, ['docs/held.pdf']), (linked, released, held)
+    assert bad == ['a.md: docs/build-output.pdf'], bad
+    print('ok a link to a PDF the tree does not hold is still caught, and a held file is not')
+
+
 def main():
     base = pdf_release.base()
     assert pdf_release.TAG and 'latest' not in pdf_release.TAG.lower(), (
@@ -99,15 +138,12 @@ def main():
     assert (ROOT / 'docs' / 'pdf' / 'aggregates.json').exists(), (
         'docs/pdf/aggregates.json is gone: it is the record of what each document was built from, and it is not a PDF')
 
-    linked, bad = 0, []
-    for path in markdown():
-        text = path.read_text(encoding='utf-8', errors='ignore')
-        for target in re.findall(r'\]\(([^)\s]+\.pdf)\)', text):
-            linked += 1
-            if not target.startswith(base):
-                bad.append(f'{path.relative_to(ROOT)}: {target}')
+    linked, released, held, bad = links(ROOT, base)
     assert linked, 'no PDF link was found at all, so this test proves nothing'
+    assert released, 'no link points at the release, so the release half of this check proves nothing'
     assert not bad, 'a link points at a PDF the tree no longer holds:\n  ' + '\n  '.join(bad)
+
+    test_a_link_to_a_pdf_the_tree_does_not_hold_is_caught()
 
     # the workflows publish the PDFs; neither of them commits them
     daily = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text(encoding='utf-8')
