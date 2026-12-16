@@ -125,9 +125,23 @@ def drop_course_description(cols, rows):
     return cols[:i] + cols[i + 1:], [r[:i] + r[i + 1:] for r in rows]
 
 
-def normalise(table, cols, rows):
-    """cols: list of names; rows: iterable of sequences. Returns (cols, rows) with typed values as strings."""
+def normalise(table, cols, rows, already_typed=False):
+    """cols: list of names; rows: iterable of sequences. Returns (cols, rows) with typed values as strings.
+
+    A column this table needs and does not have is an error, never a quiet pass. split_stg_course used to return the rows
+    untouched when 'popularity' was absent, so a caller that passed the already-split name got every row back unchanged:
+    the rebuild of an archived day shipped 70 courses with a 2027 teaching year the run had moved to next_run_year, and
+    nothing raised. A loud failure costs a red run; a quiet one costs the numbers.
+    """
     cols = list(cols)
+    if table == 'stg_course' and not already_typed:
+        missing = [c for c in ('popularity', 'year_taught', 'source') if c not in cols]
+        if missing:
+            raise ValueError(f'export_types.normalise: {table} is missing the raw column(s) {missing}. The export '
+                             'splits popularity into count and score and moves a scheduled year into next_run_year; '
+                             'without those columns it would hand the rows back unchanged, which is how a plausible '
+                             'wrong value ships. Pass the warehouse columns, or already_typed=True for a file that has '
+                             'already been through this function.')
     out_cols = list(cols)
     lv = cols.index('level') if 'level' in cols and table in ('stg_course', 'fact_family_path') else None
     if lv is not None:
@@ -192,7 +206,7 @@ if __name__ == '__main__':
             with open(f, newline='', encoding='utf-8') as fh:
                 rd = csv.reader(fh); cols = next(rd); rows = list(rd)
             if 'level_raw' in cols: continue
-            nc, nr = normalise(f.stem, cols, rows)
+            nc, nr = normalise(f.stem, cols, rows, already_typed=True)   # this file is already the export's shape
             if nc != cols or nr != rows:
                 with open(f, 'w', newline='', encoding='utf-8') as fh:
                     w = csv.writer(fh); w.writerow(nc); w.writerows(nr)

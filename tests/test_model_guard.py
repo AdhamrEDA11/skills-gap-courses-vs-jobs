@@ -34,7 +34,8 @@ def model_form(dst):
             i = cols.index('description'); cols = cols[:i] + cols[i + 1:]; rows = [r[:i] + r[i + 1:] for r in rows]
         if t == 'gate_results':
             k = cols.index('scope'); cols = cols + ['source']; rows = [r + [r[k] if r[k] in srcs else ''] for r in rows]
-        cols, rows = export_types.normalise(t, cols, rows)
+        # these files are already the export's shape, so the raw columns the split needs are not expected here
+        cols, rows = export_types.normalise(t, cols, rows, already_typed=True)
         if t in ('mart_family_skill_gap', 'mart_country_skill_gap'):
             k = cols.index('skill'); cols = cols[:k] + ['skill_id'] + cols[k:]; rows = [r[:k] + [ids[r[k]]] + r[k:] for r in rows]
             cols = [c for c in cols]
@@ -105,10 +106,26 @@ def test_course_export_carries_exactly_the_declared_columns():
 
 
 def test_normalise_drops_the_course_description():
-    cols, rows = export_types.normalise('stg_course', ['course_key', 'title', 'description', 'is_free'],
-                                       [['c1', 'T', 'long text', '1']])
-    assert cols == ['course_key', 'title', 'is_free'], cols
-    assert rows == [['c1', 'T', '1']], rows
+    # the raw columns the split needs are passed, because normalise now refuses a course table without them rather than
+    # handing the rows back unchanged
+    cols, rows = export_types.normalise('stg_course',
+                                       ['course_key', 'title', 'description', 'is_free', 'popularity', 'year_taught',
+                                        'source'],
+                                       [['c1', 'T', 'long text', '1', '', '', 'mit_ocw']])
+    assert cols[:3] == ['course_key', 'title'] and 'description' not in cols, cols
+    assert rows[0][:3] == ['c1', 'T', '1'], rows
+
+
+def test_a_course_table_without_its_raw_columns_is_refused():
+    """The quiet pass that shipped 70 wrong teaching years: a column the split needs, missing, must raise."""
+    try:
+        export_types.normalise('stg_course', ['course_key', 'popularity_count', 'year_taught', 'source'],
+                               [['c1', '', '2027', 'mitx_online']])
+    except ValueError as refused:
+        assert 'popularity' in str(refused), refused
+        print('ok a course table without its raw columns is refused, not passed through')
+        return
+    raise AssertionError('a course table missing its raw columns was normalised silently')
 
 
 def test_duplicate_one_side_key_fails():
