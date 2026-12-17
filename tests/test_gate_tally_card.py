@@ -36,6 +36,12 @@ def every_shape_parses_back_to_its_own_counts():
     assert GT.parse_card('280/334 (counted by the run, not audited)') == (280, 334), 'the older cell shape'
     assert GT.parse_card('280/334') == (280, 334)
     assert GT.parse_card('') is None and GT.parse_card('n/a') is None, 'a cell with no tally must not invent one'
+    # The case that failed run 50090266098: a leading pair is not enough. "(audited)" claims an audit the run did not
+    # perform, so the cell must not be read as a tally of the run - tests/test_doc_numbers.py line 284 holds it too.
+    assert GT.parse_card('282/334 (audited)') is None, 'an unapproved suffix was read as a tally of the run'
+    assert GT.parse_card('282 of 334 passed') is None, 'a truncated card was read as a tally of the run'
+    assert GT.parse_card('282 of 334 passed · 0 blocking failures · 50 advisory · 2 not checked (audited)') is None, \
+        'an approved card with an unapproved suffix was read as a tally of the run'
     print('ok every card and headline shape parses back to its counts, and a cell with no tally parses to nothing')
 
 
@@ -51,7 +57,8 @@ def a_card_the_history_agrees_with_does_not_stop_the_run():
 
 
 def a_card_that_really_differs_still_stops_the_run():
-    for wrong in ('283 of 334 passed · 0 blocking failures · 50 advisory · 2 not checked', '282/335', 'no tally here'):
+    for wrong in ('283 of 334 passed · 0 blocking failures · 50 advisory · 2 not checked', '282/335', 'no tally here',
+                  '282/334 (audited)'):
         m, page1 = fixture(wrong)
         try:
             RM.cross(m, page1)

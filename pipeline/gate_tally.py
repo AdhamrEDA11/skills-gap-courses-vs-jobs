@@ -22,13 +22,31 @@ UNAPPLIED = ('EXEMPT', 'NOT CHECKED')
 # documents step failed with "quality gates is (282, 334) in data/history and 282 of 334 passed, 0 blocking failures,
 # 50 advisory, 2 not checked in docs/Page1-Numbers.md", two agreeing counts read as a disagreement because the shape
 # had moved. The writer and the reader now live in this module, one above the other, so they move together.
-CARD = re.compile(r'^(\d+)\s*(?:of|/)\s*(\d+)\b')
+CARD = re.compile(r'^(\d+)\s*(?:of|/)\s*(\d+)(.*)$', re.S)
+PARTS = re.compile(r'(\d+)\s+blocking failures?\b[^\d]*(\d+)\s+advisory(?: flags)?\b[^\d]*(\d+)\s+not checked')
 
 
 def parse_card(text):
-    """(passed, total) out of any card or headline shape, or None when the text carries no tally."""
-    found = CARD.match(str(text or '').strip())
-    return (int(found.group(1)), int(found.group(2))) if found else None
+    """(passed, total) out of a card or headline this module wrote, or None when the text is no tally of a run.
+
+    A leading "282/334" is not enough: the rest of the cell has to be a shape the writers above produce, or one of the
+    two cells committed before them. tests/test_doc_numbers.py holds the reason - a cell reading "282/334 (audited)"
+    must not be read as a tally of the run, because "(audited)" claims an audit the run did not perform, and a reader
+    that stops at the numbers accepts the claim.
+    """
+    text = str(text or '').strip()
+    found = CARD.match(text)
+    if not found:
+        return None
+    passed, total = int(found.group(1)), int(found.group(2))
+    if text in (f'{passed}/{total}', f'{passed}/{total} (counted by the run, not audited)'):
+        return (passed, total)
+    parts = PARTS.search(text)
+    if not parts:
+        return None
+    counts = dict(passed=passed, total=total, failed_blocking=int(parts.group(1)),
+                  failed_advisory=int(parts.group(2)), not_checked=int(parts.group(3)))
+    return (passed, total) if text in (card(counts), headline(counts)) else None
 
 
 def is_pass(value):
