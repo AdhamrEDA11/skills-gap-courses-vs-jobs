@@ -2,7 +2,6 @@ courses,provider,skill_id,source
 4,freeCodeCamp,1,freecodecamp
 3,freeCodeCamp,107,freecodecamp
 5,freeCodeCamp,110,freecodecamp
-1,freeCodeCamp,126,freecodecamp
 1,freeCodeCamp,13,freecodecamp
 1,freeCodeCamp,15,freecodecamp
 20,freeCodeCamp,2,freecodecamp
@@ -14,10 +13,9 @@ courses,provider,skill_id,source
 9,freeCodeCamp,55,freecodecamp
 1,freeCodeCamp,59,freecodecamp
 1,freeCodeCamp,69,freecodecamp
-20,freeCodeCamp,72,freecodecamp
+19,freeCodeCamp,72,freecodecamp
 1,freeCodeCamp,73,freecodecamp
 1,freeCodeCamp,74,freecodecamp
-1,freeCodeCamp,87,freecodecamp
 1,freeCodeCamp,89,freecodecamp
 2,freeCodeCamp,91,freecodecamp
 6,MIT OpenCourseWare,1,mit_ocw
@@ -175,7 +173,7 @@ courses,provider,skill_id,source
 2,MITx Online,54,mitx_online
 11,MITx Online,55,mitx_online
 2,MITx Online,57,mitx_online
-46,MITx Online,58,mitx_online
+47,MITx Online,58,mitx_online
 22,MITx Online,59,mitx_online
 3,MITx Online,60,mitx_online
 1,MITx Online,61,mitx_online
@@ -257,7 +255,7 @@ courses,provider,skill_id,source
 1,Microsoft Learn (course),46,ms_learn
 2,Microsoft Learn (course),48,ms_learn
 2,Microsoft Learn (course),5,ms_learn
-4,Microsoft Learn (course),54,ms_learn
+5,Microsoft Learn (course),54,ms_learn
 2,Microsoft Learn (course),57,ms_learn
 3,Microsoft Learn (course),58,ms_learn
 8,Microsoft Learn (course),59,ms_learn
@@ -296,7 +294,7 @@ courses,provider,skill_id,source
 2,Microsoft Learn (learning path),138,ms_learn
 7,Microsoft Learn (learning path),139,ms_learn
 1,Microsoft Learn (learning path),14,ms_learn
-83,Microsoft Learn (learning path),140,ms_learn
+82,Microsoft Learn (learning path),140,ms_learn
 46,Microsoft Learn (learning path),141,ms_learn
 1,Microsoft Learn (learning path),142,ms_learn
 3,Microsoft Learn (learning path),144,ms_learn
@@ -436,7 +434,7 @@ courses,provider,skill_id,source
 21,Microsoft Learn (module),36,ms_learn
 18,Microsoft Learn (module),37,ms_learn
 1,Microsoft Learn (module),38,ms_learn
-1251,Microsoft Learn (module),39,ms_learn
+1252,Microsoft Learn (module),39,ms_learn
 15,Microsoft Learn (module),4,ms_learn
 1,Microsoft Learn (module),40,ms_learn
 64,Microsoft Learn (module),41,ms_learn
@@ -447,7 +445,7 @@ courses,provider,skill_id,source
 2,Microsoft Learn (module),49,ms_learn
 25,Microsoft Learn (module),5,ms_learn
 2,Microsoft Learn (module),52,ms_learn
-20,Microsoft Learn (module),54,ms_learn
+21,Microsoft Learn (module),54,ms_learn
 3,Microsoft Learn (module),55,ms_learn
 3,Microsoft Learn (module),57,ms_learn
 5,Microsoft Learn (module),58,ms_learn
@@ -467,7 +465,7 @@ courses,provider,skill_id,source
 3,Microsoft Learn (module),73,ms_learn
 2,Microsoft Learn (module),74,ms_learn
 19,Microsoft Learn (module),8,ms_learn
-97,Microsoft Learn (module),80,ms_learn
+98,Microsoft Learn (module),80,ms_learn
 4,Microsoft Learn (module),83,ms_learn
 2,Microsoft Learn (module),84,ms_learn
 2,Microsoft Learn (module),86,ms_learn
