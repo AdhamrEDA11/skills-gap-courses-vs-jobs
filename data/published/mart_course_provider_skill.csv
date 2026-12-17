@@ -1,7 +1,7 @@
 source,provider,skill_id,courses
 freecodecamp,freeCodeCamp,1,4
-freecodecamp,freeCodeCamp,107,2
-freecodecamp,freeCodeCamp,110,4
+freecodecamp,freeCodeCamp,107,3
+freecodecamp,freeCodeCamp,110,5
 freecodecamp,freeCodeCamp,126,1
 freecodecamp,freeCodeCamp,13,1
 freecodecamp,freeCodeCamp,15,1
@@ -9,12 +9,12 @@ freecodecamp,freeCodeCamp,2,20
 freecodecamp,freeCodeCamp,35,2
 freecodecamp,freeCodeCamp,37,4
 freecodecamp,freeCodeCamp,45,2
-freecodecamp,freeCodeCamp,5,26
+freecodecamp,freeCodeCamp,5,27
 freecodecamp,freeCodeCamp,54,1
-freecodecamp,freeCodeCamp,55,8
+freecodecamp,freeCodeCamp,55,9
 freecodecamp,freeCodeCamp,59,1
 freecodecamp,freeCodeCamp,69,1
-freecodecamp,freeCodeCamp,72,19
+freecodecamp,freeCodeCamp,72,20
 freecodecamp,freeCodeCamp,73,1
 freecodecamp,freeCodeCamp,74,1
 freecodecamp,freeCodeCamp,87,1
@@ -248,7 +248,7 @@ ms_learn,Microsoft Learn (course),28,3
 ms_learn,Microsoft Learn (course),35,11
 ms_learn,Microsoft Learn (course),36,3
 ms_learn,Microsoft Learn (course),37,1
-ms_learn,Microsoft Learn (course),39,44
+ms_learn,Microsoft Learn (course),39,45
 ms_learn,Microsoft Learn (course),4,1
 ms_learn,Microsoft Learn (course),41,3
 ms_learn,Microsoft Learn (course),42,1
@@ -257,7 +257,7 @@ ms_learn,Microsoft Learn (course),45,7
 ms_learn,Microsoft Learn (course),46,1
 ms_learn,Microsoft Learn (course),48,2
 ms_learn,Microsoft Learn (course),5,2
-ms_learn,Microsoft Learn (course),54,5
+ms_learn,Microsoft Learn (course),54,4
 ms_learn,Microsoft Learn (course),57,2
 ms_learn,Microsoft Learn (course),58,3
 ms_learn,Microsoft Learn (course),59,8
@@ -296,7 +296,7 @@ ms_learn,Microsoft Learn (learning path),136,13
 ms_learn,Microsoft Learn (learning path),138,2
 ms_learn,Microsoft Learn (learning path),139,7
 ms_learn,Microsoft Learn (learning path),14,1
-ms_learn,Microsoft Learn (learning path),140,82
+ms_learn,Microsoft Learn (learning path),140,83
 ms_learn,Microsoft Learn (learning path),141,46
 ms_learn,Microsoft Learn (learning path),142,1
 ms_learn,Microsoft Learn (learning path),144,3
@@ -436,7 +436,7 @@ ms_learn,Microsoft Learn (module),35,189
 ms_learn,Microsoft Learn (module),36,21
 ms_learn,Microsoft Learn (module),37,18
 ms_learn,Microsoft Learn (module),38,1
-ms_learn,Microsoft Learn (module),39,1252
+ms_learn,Microsoft Learn (module),39,1251
 ms_learn,Microsoft Learn (module),4,15
 ms_learn,Microsoft Learn (module),40,1
 ms_learn,Microsoft Learn (module),41,64
@@ -447,7 +447,7 @@ ms_learn,Microsoft Learn (module),48,3
 ms_learn,Microsoft Learn (module),49,2
 ms_learn,Microsoft Learn (module),5,25
 ms_learn,Microsoft Learn (module),52,2
-ms_learn,Microsoft Learn (module),54,21
+ms_learn,Microsoft Learn (module),54,20
 ms_learn,Microsoft Learn (module),55,3
 ms_learn,Microsoft Learn (module),57,3
 ms_learn,Microsoft Learn (module),58,5
@@ -467,7 +467,7 @@ ms_learn,Microsoft Learn (module),72,6
 ms_learn,Microsoft Learn (module),73,3
 ms_learn,Microsoft Learn (module),74,2
 ms_learn,Microsoft Learn (module),8,19
-ms_learn,Microsoft Learn (module),80,98
+ms_learn,Microsoft Learn (module),80,97
 ms_learn,Microsoft Learn (module),83,4
 ms_learn,Microsoft Learn (module),84,2
 ms_learn,Microsoft Learn (module),86,2
