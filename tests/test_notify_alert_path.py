@@ -326,6 +326,23 @@ def test_a_quota_rejection_names_the_quota():
     assert 'ALERT NOT DELIVERED' in text, text
 
 
+def test_a_dispatch_that_published_the_day_stands_for_itself():
+    """A hand dispatch that publishes the day is not a run that skipped over one. Run 50019974303 published the 17th and
+    ended red because its own dispatch was read as the hand that carried the day."""
+    a_skip_over_the_schedule()
+    notify.publishing_event = lambda run, opener=None: 'workflow_dispatch'
+    rc, text, _ = run([], Fake(Resp(ACK), Resp(POLL)), REFRESH_RESULT='success', DEPLOY_RESULT='success',
+                      RUN_DATE='2026-12-17')
+    assert rc == 0, (rc, text)
+    out = io.StringIO(); old = sys.stdout; sys.stdout = out
+    try:
+        rc = notify.main(['--verdict', '--alert-id', 'abc123'])
+    finally:
+        sys.stdout = old
+    assert rc == 0, (rc, out.getvalue())
+    assert 'does not stand for the automation' not in out.getvalue(), out.getvalue()
+
+
 def test_a_failed_send_never_reaches_the_verdict_step():
     """The workflow runs the verdict only when the send succeeded, so the job's red lands on the fault that came first."""
     a_skip_over_a_hand_published_day()

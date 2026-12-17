@@ -470,7 +470,11 @@ def verdict(argv):
         alert_id = (argv[at + 1] if len(argv) > at + 1 else '').strip()
     import last_attempt
     record = last_attempt.read() or {}
-    if carried_by_hand(record):
+    # Only a run that SKIPPED can be carried by a hand. A dispatch that publishes the day itself has a publisher that is a
+    # dispatch too, and reading that as "a hand carried the day" ended run 50019974303 red after it had published the 17th
+    # and named itself as the hand: the red said the day it skipped over came from a manual dispatch, and it had skipped
+    # over nothing.
+    if (record.get('refresh') or '') == 'skipped' and carried_by_hand(record):
         run = (record.get('published_by') or {}).get('run') or 'unknown'
         if alert_id:
             where = f' (ntfy id {alert_id})'
