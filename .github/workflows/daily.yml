@@ -302,7 +302,17 @@ jobs:
             echo "push attempt $i rejected: the remote moved, retrying after backoff"
             sleep $((i*10))
           done
-          if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
+          if [ "$stashed" = 1 ]; then
+            if ! git stash pop >/dev/null 2>&1; then
+              # The leftovers could not be re-applied on top of the commit just pushed, so the pop left conflict entries
+              # in the index and the guard below read them as a failed pull. They are build output this step has already
+              # committed or does not need: on 17 December 2026 that cost run 50001676957 the day after its push had
+              # succeeded, and the error named a pull that had in fact worked. Reset to the pushed commit and drop it.
+              git reset -q --hard HEAD
+              git stash drop >/dev/null 2>&1 || true
+              echo "leftover changes could not be re-applied after the push; they were build output, so the tree was reset to the pushed commit"
+            fi
+          fi
           if [ "$pushed" != 1 ]; then echo "::error::data commit could not be pushed after 8 attempts of fetch, rebase and backoff; the artifact holds today's data"; exit 1; fi
           if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
       - name: Documents and the model diagram (one build, after the data commit, and it is what ships)
@@ -548,7 +558,17 @@ jobs:
             echo "site push attempt $i rejected: the remote moved, retrying after backoff"
             sleep $((i*10))
           done
-          if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
+          if [ "$stashed" = 1 ]; then
+            if ! git stash pop >/dev/null 2>&1; then
+              # The leftovers could not be re-applied on top of the commit just pushed, so the pop left conflict entries
+              # in the index and the guard below read them as a failed pull. They are build output this step has already
+              # committed or does not need: on 17 December 2026 that cost run 50001676957 the day after its push had
+              # succeeded, and the error named a pull that had in fact worked. Reset to the pushed commit and drop it.
+              git reset -q --hard HEAD
+              git stash drop >/dev/null 2>&1 || true
+              echo "leftover changes could not be re-applied after the push; they were build output, so the tree was reset to the pushed commit"
+            fi
+          fi
           if [ "$pushed" != 1 ]; then echo "::error::the site commit could not be pushed after 8 attempts of fetch, rebase and backoff"; exit 1; fi
           if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
       - name: Publish the document PDFs as release assets
@@ -650,7 +670,17 @@ jobs:
             if git pull --rebase -X theirs origin main && git push origin HEAD:main; then pushed=1; break; fi
             echo "poster push attempt $i failed, retrying"; git rebase --abort 2>/dev/null || true; sleep $((i*15))
           done
-          if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
+          if [ "$stashed" = 1 ]; then
+            if ! git stash pop >/dev/null 2>&1; then
+              # The leftovers could not be re-applied on top of the commit just pushed, so the pop left conflict entries
+              # in the index and the guard below read them as a failed pull. They are build output this step has already
+              # committed or does not need: on 17 December 2026 that cost run 50001676957 the day after its push had
+              # succeeded, and the error named a pull that had in fact worked. Reset to the pushed commit and drop it.
+              git reset -q --hard HEAD
+              git stash drop >/dev/null 2>&1 || true
+              echo "leftover changes could not be re-applied after the push; they were build output, so the tree was reset to the pushed commit"
+            fi
+          fi
           if [ "$pushed" != 1 ]; then echo "::error::the poster could not be pushed after 5 attempts"; exit 1; fi
           if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
 
@@ -740,7 +770,17 @@ jobs:
             if git pull --rebase -X theirs origin main && git push origin HEAD:main; then pushed=1; break; fi
             echo "push attempt $i failed, retrying"; git rebase --abort 2>/dev/null || true; sleep $((i*10))
           done
-          if [ "$stashed" = 1 ]; then git stash pop >/dev/null 2>&1 || echo "leftover changes stayed in the stash, nothing lost"; fi
+          if [ "$stashed" = 1 ]; then
+            if ! git stash pop >/dev/null 2>&1; then
+              # The leftovers could not be re-applied on top of the commit just pushed, so the pop left conflict entries
+              # in the index and the guard below read them as a failed pull. They are build output this step has already
+              # committed or does not need: on 17 December 2026 that cost run 50001676957 the day after its push had
+              # succeeded, and the error named a pull that had in fact worked. Reset to the pushed commit and drop it.
+              git reset -q --hard HEAD
+              git stash drop >/dev/null 2>&1 || true
+              echo "leftover changes could not be re-applied after the push; they were build output, so the tree was reset to the pushed commit"
+            fi
+          fi
           if [ "$pushed" != 1 ]; then echo "::error::the attempt record could not be pushed, so the site cannot say when the last refresh was tried"; exit 1; fi
           if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
           echo "attempt record pushed"
