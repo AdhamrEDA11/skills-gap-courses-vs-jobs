@@ -250,6 +250,7 @@ jobs:
             !data/exports/job_country.csv
           retention-days: 90
       - name: Commit the day's history first, with retries
+        id: history
         # green pipeline and green tests only: a run that dies after a notebook wrote part of a day must not commit it
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
         run: |
@@ -486,7 +487,12 @@ jobs:
       - name: Commit the site and notebooks every day, docs when they were rebuilt (after the data)
         # No continue-on-error: a push that fails here would leave the site showing yesterday under a green run. The
         # retries below are the answer to a push race, and a failure after them is a failure of the run.
-        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+        # always(), gated on the data commit having succeeded rather than on everything between here and there. The steps
+        # in between are the documents build, the Sheet mirror and the README stamp, and none of them is a reason for the
+        # pages to stay a day behind the data: on 17 December 2026 a run committed the day's history at 08:27Z and then
+        # died, leaving the repository's data a day ahead of the site and the Sheet for four hours. If the data commit
+        # did not happen this does not run, because pages must not claim a day the repository does not hold.
+        if: always() && steps.history.outcome == 'success' && steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
         env:
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
           # what the raw step actually did, so the record the pages read says whether the day was kept

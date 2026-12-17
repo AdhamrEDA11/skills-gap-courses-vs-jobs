@@ -305,6 +305,27 @@ def test_a_day_published_by_the_schedule_is_not_called_a_hand():
     assert 'manual dispatch' not in last_attempt.sentence('2026-12-17'), last_attempt.sentence('2026-12-17')
 
 
+def test_a_half_landed_day_is_named_in_the_alert():
+    """A run that commits the day's data and then dies leaves the repository ahead of what a reader sees. On 17 December
+    2026 that state sat for four hours and the alert said only "the run failed"."""
+    said = notify.build({'status': 'failure', 'skipped': False, 'pages_behind': '2026-12-17', 'page_day': '2026-12-16'})
+    assert '2026-12-17 data is committed' in said['message'], said['message']
+    assert 'pages still say 2026-12-16' in said['message'], said['message']
+    assert 'half-landed' in said['message'], said['message']
+    assert 'half-landed' not in notify.build({'status': 'failure', 'skipped': False})['message']
+
+
+def test_a_quota_rejection_names_the_quota():
+    """ntfy's free topic has a daily message quota. On 17 December 2026 it ran out, and the run that left the repository
+    a day ahead of its pages could not tell anyone; the error said only that the send failed."""
+    a_skip_over_a_hand_published_day()
+    quota = notify.NotifyError('ntfy answered HTTP 429: {"code":42908,"error":"limit reached: daily message quota reached"}')
+    rc, text, _ = run([], Fake(quota), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
+    assert rc == 3, (rc, text)
+    assert 'daily message quota is used up' in text, text
+    assert 'ALERT NOT DELIVERED' in text, text
+
+
 def test_a_failed_send_never_reaches_the_verdict_step():
     """The workflow runs the verdict only when the send succeeded, so the job's red lands on the fault that came first."""
     a_skip_over_a_hand_published_day()

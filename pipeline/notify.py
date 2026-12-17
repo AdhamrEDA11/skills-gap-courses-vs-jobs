@@ -208,6 +208,20 @@ def record_alert(mid):
     return last_attempt.write(record)
 
 
+def page_day():
+    """The day the committed pages say they carry, or None when they cannot be read.
+
+    Read from the commit, not the working tree: this runs in the notify job, whose checkout is the published tree, and the
+    comparison is between what the repository holds and what a reader sees."""
+    import re
+    try:
+        text = (ROOT / 'site' / 'index.html').read_text(encoding='utf-8')
+    except OSError:
+        return None
+    found = re.search(r'Data collected (\d{4}-\d{2}-\d{2})', text)
+    return found.group(1) if found else None
+
+
 def rows(name):
     p = EX / name
     if not p.exists():
@@ -268,6 +282,13 @@ def build(body):
             msg += f" Empty sources: {body['sources_empty']}."
     else:
         msg = 'The run failed. Open the run for the log.'
+        # A run that commits the day's data and then dies leaves the repository a day ahead of what a reader sees. That
+        # state went unnoticed for four hours on 17 December 2026, so it is named here rather than left to whoever reads
+        # the run.
+        if body.get('pages_behind'):
+            msg += (f" The {body['pages_behind']} data is committed in the repository, but the pages still say "
+                    f"{body.get('page_day') or 'an older day'}, so the site and the Sheet are behind it: a half-landed "
+                    f"day, with the data in and what a reader sees not.")
     if body.get('failed_sources'):
         msg += f" Sources with failed pulls: {body['failed_sources']}."
     # The documents job itself did not pass, after the day published: the documents are then not the set the run
@@ -525,6 +546,11 @@ def main(argv=None):
             'published_by': ((last_attempt.read() or {}).get('published_by') or {}).get('event', ''),
             'published_run': ((last_attempt.read() or {}).get('published_by') or {}).get('run', ''),
             'repo_mb': repo_size_mb()}
+    # The half-landed state: the repository's data ahead of what the pages say. Named in the failure message, because a
+    # run that dies after its data commit is otherwise indistinguishable from one that died before it.
+    committed = str((last_attempt.read() or {}).get('data_through') or '')
+    body['page_day'] = page_day() or ''
+    body['pages_behind'] = committed if (committed and body['page_day'] and body['page_day'] < committed) else ''
     if result == 'success':
         try:
             body.update(numbers())
@@ -551,8 +577,15 @@ def main(argv=None):
             print('sent:', json.dumps({k: v for k, v in out.items() if k != 'topic'}))
         except Exception as e:
             print(f'notification failed: {type(e).__name__}: {e}', flush=True)
-            print('::error::ALERT NOT DELIVERED: the run result was not delivered to ntfy, so nobody was alerted',
-                  flush=True)
+            # ntfy's free topic has a daily message quota, and on 17 December 2026 a day of repeats and failures used it
+            # up: the run that left the repository a day ahead of its pages could not tell anyone. The cause is named so
+            # a reader does not go looking for a broken sender.
+            if '429' in str(e) or 'quota' in str(e).lower():
+                print('::error::ALERT NOT DELIVERED: ntfy answered 429, its daily message quota is used up, so no '
+                      'message can land until the quota resets. Nobody was told about this run.', flush=True)
+            else:
+                print('::error::ALERT NOT DELIVERED: the run result was not delivered to ntfy, so nobody was alerted',
+                      flush=True)
             return 3
         # The id goes to the verdict step, so the run page can say a delivered alert is why it is red rather than leaving
         # the reader to assume the alert never left.
