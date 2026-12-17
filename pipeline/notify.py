@@ -80,6 +80,12 @@ def record_attempt(result, skipped):
         publication = publication or {}
         record_published_by = {'run': str(publication.get('run') or ''),
                                'event': publishing_event(publication.get('run')) or 'unknown'}
+    elif new_publication:
+        # The day this run published, and how it started. A successful run reads the same whoever started it, so without
+        # this a hand dispatch that published a day the scheduler had dropped would look on the page exactly like the
+        # automation carrying it. 17 December 2026 was published that way.
+        record_published_by = {'run': os.environ.get('GITHUB_RUN_ID', ''),
+                               'event': publishing_event(os.environ.get('GITHUB_RUN_ID', '')) or 'unknown'}
     else:
         record_published_by = None
     if skipped:

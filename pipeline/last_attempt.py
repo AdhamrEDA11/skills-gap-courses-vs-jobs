@@ -84,10 +84,19 @@ def sentence(data_through, path=None):
             repair = str(record.get('documents_rebuild_run') or '')
             if repair.isdecimal():
                 text += f' A later build rebuilt the PDFs (run {repair}).'
-            return text
-        if record.get('workflow_conclusion') == OK:
-            return f'Last refresh attempt: {when}, succeeded{tail}.'
-        return f'Last refresh attempt: {when}, the refresh job succeeded{tail}.'
+        elif record.get('workflow_conclusion') == OK:
+            text = f'Last refresh attempt: {when}, succeeded{tail}.'
+        else:
+            text = f'Last refresh attempt: {when}, the refresh job succeeded{tail}.'
+        # Who published the day. A successful run is the same sentence whoever started it, and on 17 December 2026 the
+        # scheduler dropped every fire and a hand dispatch published the day: the page beside the data would otherwise
+        # credit the automation with it.
+        by = record.get('published_by') or {}
+        if str(by.get('event') or '') == 'workflow_dispatch':
+            named = str(by.get('run') or '').strip()
+            text += (' The day was published by a manual dispatch'
+                     + (f' (run {named})' if named else '') + ', not by the schedule or the watchdog.')
+        return text
     # No clause here about what is or is not published. On 11 December 2026 a page carrying run 122's data printed
     # "failed (run 48863552966), so nothing newer is published": the record's data date matched the page's, so the
     # sentence concluded nothing newer existed while the page beside it carried exactly that. A record that names an

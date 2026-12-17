@@ -282,6 +282,29 @@ def test_a_day_the_watchdog_published_ends_green():
     assert 'manual dispatch' not in text, text
 
 
+def test_a_day_published_by_a_hand_is_named_on_the_page():
+    """A successful run reads the same whoever started it. On 17 December 2026 the scheduler dropped every fire and a hand
+    dispatch published the day, so the record and the page have to say so."""
+    a_skip_over_the_schedule()
+    notify.publishing_event = lambda run, opener=None: 'workflow_dispatch'
+    rc, text, _ = run([], Fake(Resp(ACK), Resp(POLL)), REFRESH_RESULT='success', DEPLOY_RESULT='success',
+                      RUN_DATE='2026-12-17')
+    assert rc == 0, (rc, text)
+    assert read_record()['published_by'] == {'run': '49796394041', 'event': 'workflow_dispatch'}, read_record()['published_by']
+    said = last_attempt.sentence('2026-12-17')
+    assert 'published by a manual dispatch (run 49796394041)' in said, said
+
+
+def test_a_day_published_by_the_schedule_is_not_called_a_hand():
+    a_skip_over_the_schedule()
+    notify.publishing_event = lambda run, opener=None: 'schedule'
+    rc, text, _ = run([], Fake(Resp(ACK), Resp(POLL)), REFRESH_RESULT='success', DEPLOY_RESULT='success',
+                      RUN_DATE='2026-12-17')
+    assert rc == 0, (rc, text)
+    assert read_record()['published_by']['event'] == 'schedule', read_record()['published_by']
+    assert 'manual dispatch' not in last_attempt.sentence('2026-12-17'), last_attempt.sentence('2026-12-17')
+
+
 def test_a_failed_send_never_reaches_the_verdict_step():
     """The workflow runs the verdict only when the send succeeded, so the job's red lands on the fault that came first."""
     a_skip_over_a_hand_published_day()
