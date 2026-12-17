@@ -124,8 +124,8 @@ def run():
     total_q = q_sum('mart_family_summary', 'jobs_all_sources')
 
     rows = []
-    def ck(name, d, q, note=''):
-        rows.append((name, d, q, (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) < 1e-9, note))
+    def ck(name, d, q, note='', tol=1e-9):
+        rows.append((name, d, q, (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) <= tol, note))
 
     # market and families
     ck('Total Jobs', total_d, total_q, 'SUM(mart_family_summary[jobs_all_sources])')
@@ -424,8 +424,8 @@ def run3():
     total = float(fam.jobs_all_sources.sum())
     courses = float(prov.courses.sum())
     rows = []
-    def ck(name, d, q, note=''):
-        good = (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) < 1e-9
+    def ck(name, d, q, note='', tol=1e-9):
+        good = (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) <= tol
         rows.append((name, d, q, good, note))
     def ck_close(name, d, q, tol, note=''):
         """For a product of two stored rounded columns, where the rounding can move the last digit either way."""
@@ -553,8 +553,8 @@ def run4():
     sg = hist('mart_skill_gap')
     sd = hist('skill_daily')
     rows = []
-    def ck(name, d, q, note=''):
-        rows.append((name, d, q, (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) < 1e-9, note))
+    def ck(name, d, q, note='', tol=1e-9):
+        rows.append((name, d, q, (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) <= tol, note))
     def ck_close(name, d, q, tol, note=''):
         """For a product of two stored rounded columns, where the rounding can move the last digit either way."""
         rows.append((name, d, q, abs(float(d) - float(q)) <= tol, note))
@@ -651,8 +651,8 @@ def run5():
     reach = hist('mart_country_reach')
     csum = hist('mart_country_summary')
     rows = []
-    def ck(name, d, q, note=''):
-        rows.append((name, d, q, (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) < 1e-9, note))
+    def ck(name, d, q, note='', tol=1e-9):
+        rows.append((name, d, q, (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) <= tol, note))
 
     def dense_rank(values, target):
         ordered = sorted(set(values), reverse=True)
@@ -793,8 +793,8 @@ def run6():
     dim_skill = pub('dim_skill')
     hours = read_table(P + 'mart_course_hours.csv')
     rows = []
-    def ck(name, d, q, note=''):
-        rows.append((name, d, q, (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) < 1e-9, note))
+    def ck(name, d, q, note='', tol=1e-9):
+        rows.append((name, d, q, (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) <= tol, note))
 
     remote = float(mix.loc[mix.source_kind == 'remote_board', 'jobs'].sum())
     company = float(mix.loc[mix.source_kind == 'company_board', 'jobs'].sum())
