@@ -1,0 +1,7 @@
+{
+ "difference": 145,
+ "note": "the store keeps the first load of a day, so this run's pull of the same day was not loaded",
+ "pulled_rows": 26126,
+ "run_date": "2026-12-06",
+ "store_rows": 25981
+}

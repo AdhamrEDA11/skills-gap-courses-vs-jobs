@@ -14,6 +14,11 @@ A day is loaded once. A re-run of a day the ledger already holds is skipped, and
 is printed rather than reloaded, so the next day's churn line counts that difference as new postings: on 7 December 2026,
 145 postings (0.55%) against the 08:15 load of 6 December. That is the one-load-a-day rule working, not a fault.
 
+That difference is also written to data/history/job_store_day.json, and pipeline/run_manifest.py carries both numbers into
+data/history/run_manifest.json for the run. The store keeping the first load of a day while the run commits a second
+collection is the rule; a reader of the manifest being unable to see it was not. On 17 December 2026 a forced re-run pulled
+25,481 postings for a day the store held at 25,399 and the only place that said so was this log.
+
 Nothing here prints a posting row: the log of a public repository is public.
 
     python pipeline/job_store_load.py                    # load RUN_DATE (or today, UTC)
@@ -33,8 +38,12 @@ daily refresh stays green before Adham adds it.
 
 Exit codes: 0 loaded, skipped (no secret), already loaded or reported; 1 failed; 2 nothing to read; 4 refused.
 """
-import argparse, datetime, os, sys, tempfile
+import argparse, datetime, json, os, sys, tempfile
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+# The pair of counts a re-run leaves behind, for run_manifest.py to carry into data/history/run_manifest.json.
+STORE_NOTE = ROOT / 'data' / 'history' / 'job_store_day.json'
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from job_snapshot import HASH, TRACK, COLS, STORE, run_date   # the writer's column list and hash, not a second copy
@@ -214,6 +223,23 @@ def load(conn, duck, src, run, force):
     return 0, True
 
 
+def note_store_and_pull(run, store_rows, pulled_rows, path=None):
+    """Write the store's count for the day and this run's pull, so the disagreement is readable outside the log.
+
+    The store keeps the first load of a day: a re-run does not reload it, so the day the run commits holds a later
+    collection than the store does. Both numbers go to data/history/job_store_day.json, which run_manifest.py reads when it
+    writes the run's record. A difference of zero is written too, so a later reader cannot mistake an absent file for an
+    unread one; run_manifest.py carries the pair only when the difference is not zero.
+    """
+    path = Path(path) if path else STORE_NOTE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    note = {'run_date': str(run), 'store_rows': int(store_rows), 'pulled_rows': int(pulled_rows),
+            'difference': int(pulled_rows) - int(store_rows),
+            'note': 'the store keeps the first load of a day, so this run\'s pull of the same day was not loaded'}
+    path.write_text(json.dumps(note, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+    return note
+
+
 def verify(conn, duck, src, run, loaded):
     """What the load says has to be what the store holds: the ledger row for the day, and one open posting per job.
 
@@ -237,6 +263,10 @@ def verify(conn, duck, src, run, loaded):
         print(f'note: {run} was loaded by an earlier run and is not reloaded, so the store keeps that load '
               f'({row[0]:,} postings); this run\'s pull of the same day holds {in_parquet:,}, '
               f'{in_parquet - row[0]:+,} against it')
+        note_store_and_pull(run, row[0], in_parquet)
+        if in_parquet != row[0]:
+            print(f'the store and this run\'s day disagree by {in_parquet - row[0]:+,} postings; both counts are in '
+                  'data/history/job_store_day.json and run_manifest.json carries them for this run')
         print(f'verified: {run} has {row[0]:,} postings in the store ledger, {live:,} open in job_current')
         return 0
     if row[0] != in_parquet:

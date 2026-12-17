@@ -52,6 +52,25 @@ def _int_or_none(value):
     return int(text) if text else None
 
 
+def job_store_note(hist, run, path=None):
+    """The job store's count for the day against this run's pull, when a re-run left them disagreeing.
+
+    pipeline/job_store_load.py keeps the first load of a day and does not reload it, so a re-run commits a later
+    collection while the store holds the earlier one. It writes both counts to data/history/job_store_day.json; this
+    carries them into the run's record so the disagreement is visible to a reader of data/history/run_manifest.json, and
+    not only in a log. None when the file is another day's or the two counts agree.
+    """
+    p = Path(path) if path else Path(hist) / 'job_store_day.json'
+    try:
+        note = json.loads(p.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    if str(note.get('run_date') or '') != str(run) or not note.get('difference'):
+        return None
+    return {'store_rows': int(note['store_rows']), 'pulled_rows': int(note['pulled_rows']),
+            'difference': int(note['difference']), 'note': str(note.get('note') or '')}
+
+
 def _page1(path):
     """{('KPI 1.1', 'Current postings'): '<the run's figure>'} from the table Page1-Numbers.md carries, which the run writes."""
     rows = {}
@@ -524,6 +543,11 @@ def build(root=ROOT, cross_check=True):
         'source_coverage': _source_coverage(hist, run),
         'pages_word': WORDS.get(_pages(root), str(_pages(root))),
     })
+    # Only when a re-run left the store holding an earlier collection of the day than the one committed: on a normal run
+    # the day is loaded and the two counts are one, and the record is unchanged.
+    store_note = job_store_note(hist, run)
+    if store_note:
+        m['job_store'] = store_note
     if cross_check:
         cross(m, page1)
     return m
