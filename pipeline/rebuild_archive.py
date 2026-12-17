@@ -9,8 +9,15 @@ Only the marts and the publish switch's per-course rows are kept (pipeline/rebui
 the full stg_course stays in the workspace that built them.
 
   python pipeline/rebuild_archive.py --out data/history/course            # every archived day, in order
+  python pipeline/rebuild_archive.py --missing                            # the days that need it: what the daily run calls
   python pipeline/rebuild_archive.py --days 2026-12-10 2026-12-11 --out /tmp/x
   python pipeline/rebuild_archive.py --list                               # what the archive holds, no download
+  python pipeline/rebuild_archive.py --compare-only                        # diff the published day, no download
+
+--missing is the automatic path: the days the archive holds that have no rebuilt directory yet, plus the newest archived
+day, because a later run of a date supersedes the earlier one and that day's figures change with it. It is what
+.github/workflows/rebuild-archive.yml runs when the daily refresh completes, so a day that publishes is rebuilt without
+anyone dispatching this.
 
 Needs GH_TOKEN (to read the releases) and JOB_RAW_KEY (to decrypt them). Exit 1 when a day the archive lists cannot be
 rebuilt: a gap would read as a day with no catalogue.
@@ -66,6 +73,19 @@ def fetch(tag, dest):
     return found[0]
 
 
+def days_to_rebuild(listed, out):
+    """The days this should rebuild: no rebuilt directory yet, and always the newest archived day.
+
+    listed is [(run_date, tag)] oldest first. The newest day is rebuilt even when its directory exists, because a later
+    run of the same date supersedes the earlier one: the archive keeps every run and the day is the newest run's, so a
+    second run on a day whose tables were already built leaves them saying the earlier run's numbers.
+    """
+    out = Path(out)
+    newest = listed[-1][0] if listed else None
+    return [day for day, _ in listed
+            if day == newest or not (out / day / 'mart_course_provider.csv').exists()]
+
+
 def compare_with_published(day, out, published=None):
     """What the rebuilt day says against the set the run published, table by table: the diff the auditor asked for.
 
@@ -111,15 +131,30 @@ def main(argv=None):
     ap.add_argument('--out', default=str(ROOT / 'data' / 'history' / 'course'))
     ap.add_argument('--days', nargs='*', default=None)
     ap.add_argument('--list', action='store_true')
+    ap.add_argument('--missing', action='store_true',
+                    help='rebuild only the days with no rebuilt directory yet, plus the newest archived day')
     ap.add_argument('--compare-published', action='store_true',
                     help='after rebuilding, diff the newest day against data/published and fail on any difference')
+    ap.add_argument('--compare-only', action='store_true',
+                    help='no download and no rebuild: diff the published day against data/published and fail on a '
+                         'difference')
     a = ap.parse_args(argv)
+    if a.missing and a.days:
+        raise SystemExit('rebuild_archive: --missing and --days answer the same question; give one')
+    if a.compare_only:
+        # no release list and no token: this reads the day the rebuild already wrote and the set that shipped
+        return _compare(a.out)
     listed = releases()
     if a.list:
         for day, tag in listed:
             print(day, tag)
         return 0
-    wanted = a.days or [day for day, _ in listed]
+    if a.missing:
+        wanted = days_to_rebuild(listed, a.out)
+        if not wanted:
+            print('rebuild_archive: the archive lists no day, so there is nothing to rebuild')
+    else:
+        wanted = a.days or [day for day, _ in listed]
     key = os.environ.get('JOB_RAW_KEY') or ''
     if not key:
         raise SystemExit('rebuild_archive: JOB_RAW_KEY is not set, so no snapshot can be decrypted')
@@ -137,20 +172,29 @@ def main(argv=None):
         print(json.dumps({day: summary[day]}, sort_keys=True), flush=True)
     print(json.dumps({'days': len(summary), 'out': str(a.out)}, sort_keys=True))
     if a.compare_published:
-        import json as _json
-        manifest = _json.loads((ROOT / 'data' / 'published' / 'manifest.json').read_text(encoding='utf-8'))
-        day = str(manifest.get('run_date') or '')
-        if day not in summary:
-            print(f'the published set is {day} and the archive rebuilt {sorted(summary)}: nothing to compare')
-            return 0
-        rows = compare_with_published(day, a.out)
-        for table, mine, theirs, same in rows:
-            print(json.dumps({'compare': table, 'rebuilt': mine, 'published': theirs, 'same': same}, sort_keys=True))
-        bad = [r for r in rows if not r[3]]
-        if bad:
-            raise SystemExit(f'rebuild_archive: {day} rebuilt from its own raw snapshot does not match the published '
-                             f'set in {len(bad)} table(s): {[r[0] for r in bad]}')
-        print(f'{day} rebuilt from its own raw snapshot matches the published set in all {len(rows)} table(s)')
+        return _compare(a.out, rebuilt=summary)
+    return 0
+
+
+def _compare(out, rebuilt=None):
+    """Diff the published day's rebuilt tables against the set that shipped, table by table."""
+    import json as _json
+    manifest = _json.loads((ROOT / 'data' / 'published' / 'manifest.json').read_text(encoding='utf-8'))
+    day = str(manifest.get('run_date') or '')
+    if rebuilt is not None and day not in rebuilt:
+        print(f'the published set is {day} and this run rebuilt {sorted(rebuilt)}: nothing to compare')
+        return 0
+    if not (Path(out) / day).exists():
+        raise SystemExit(f'rebuild_archive: the published set is {day} and there is no rebuilt {day} under {out}, so '
+                         'there is nothing to compare it with')
+    rows = compare_with_published(day, out)
+    for table, mine, theirs, same in rows:
+        print(json.dumps({'compare': table, 'rebuilt': mine, 'published': theirs, 'same': same}, sort_keys=True))
+    bad = [r for r in rows if not r[3]]
+    if bad:
+        raise SystemExit(f'rebuild_archive: {day} rebuilt from its own raw snapshot does not match the published set '
+                         f'in {len(bad)} table(s): {[r[0] for r in bad]}')
+    print(f'{day} rebuilt from its own raw snapshot matches the published set in all {len(rows)} table(s)')
     return 0
 
 

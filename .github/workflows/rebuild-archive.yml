@@ -11,11 +11,22 @@ name: rebuild-archive
 #
 # Runs in CI because the snapshots are encrypted with JOB_RAW_KEY, which is a repository secret, and because anyone can
 # re-run this and see the same numbers.
+#
+# Nobody dispatches it for a normal day: it fires itself when the daily refresh completes, and rebuilds the days that need
+# it (--missing: the archived days with no rebuilt tables yet, plus the newest archived day). A daily schedule is the
+# fallback for a completion event GitHub drops, and a hand can still name days. Without this, a day published with no
+# rebuild had no course tables, so every course measure on pages 1 and 4 failed on the day the site was serving - the
+# daily run builds those tables from its own exports for its own build, and never keeps them per day.
 on:
+  workflow_run:
+    workflows: ["daily-refresh"]
+    types: [completed]
+  schedule:
+    - cron: "40 14 * * *"   # fallback for a dropped completion event, after the day's last daily cron
   workflow_dispatch:
     inputs:
       days:
-        description: 'run dates to rebuild, oldest first, space separated; empty rebuilds every archived day'
+        description: 'run dates to rebuild, oldest first, space separated; empty rebuilds the days that need it'
         required: false
         default: ''
 permissions:
@@ -50,13 +61,15 @@ jobs:
           if [ -n "${DAYS}" ]; then
             python pipeline/rebuild_archive.py --days ${DAYS} | tee /tmp/rebuild.log
           else
-            python pipeline/rebuild_archive.py --compare-published | tee /tmp/rebuild.log
+            python pipeline/rebuild_archive.py --missing | tee /tmp/rebuild.log
           fi
       - name: The newest day must rebuild to what it published
         # The auditor's check, made mechanical: the day the site serves is rebuilt from its own raw snapshot and diffed
         # against data/published table by table. A difference means the archive, the cleaning or the derivation has
         # drifted from what shipped, and it fails here rather than being explained later.
-        run: python pipeline/rebuild_archive.py --compare-published | tee -a /tmp/rebuild.log
+        # --compare-only: the rebuild above already downloaded and built; this reads what it wrote against the set that
+        # shipped. It needs no secret, so it still answers when the rebuild could not decrypt anything.
+        run: python pipeline/rebuild_archive.py --compare-only | tee -a /tmp/rebuild.log
       - name: Commit what the rebuild produced
         run: |
           git config user.name "rebuild-archive"
