@@ -112,7 +112,14 @@ def test_normalise_drops_the_course_description():
                                        ['course_key', 'title', 'description', 'is_free', 'popularity', 'year_taught',
                                         'source'],
                                        [['c1', 'T', 'long text', '1', '', '', 'mit_ocw']])
-    assert cols[:3] == ['course_key', 'title'] and 'description' not in cols, cols
+    # What this pins is the drop and the split, not a column count. It used to assert cols[:3] == ['course_key', 'title'],
+    # which only held while the raw columns the split needs were not passed: 19ecec7 had to pass them (normalise refuses a
+    # course table without them) and left the assertion behind, and it then failed the 17 December 2026 run's data tests,
+    # the only place this file runs past its first test. Now it states the behaviour the split exists for.
+    declared = json.loads((ROOT / 'reference/model_contract.json').read_text(encoding='utf-8'))['tables']['stg_course']['columns']
+    assert cols[:2] == ['course_key', 'title'] and 'description' not in cols, cols
+    assert 'popularity' not in cols and {'popularity_count', 'popularity_score'} <= set(cols), cols
+    assert set(cols) <= set(declared), sorted(set(cols) - set(declared))
     assert rows[0][:3] == ['c1', 'T', '1'], rows
 
 
@@ -223,6 +230,23 @@ def test_the_course_dimension_is_checked_against_every_stored_day():
 
 
 if __name__ == '__main__':
+    # Every test runs, and every failure is printed, because stopping at the first one hid a real break for a day: on
+    # 16 December 2026 the first test here failed on this checkout's stale exports, so nothing ever reached the course
+    # test below it, and the break it carried was found by the daily run instead. A test file that stops at its first
+    # failure cannot be read for what it did not reach.
+    failures = []
+    ran = 0
     for n, fn in list(globals().items()):
         if n.startswith('test_'):
-            fn(); print('ok', n)
+            ran += 1
+            try:
+                fn()
+            except Exception as error:
+                failures.append(n)
+                print(f'FAIL {n}: {type(error).__name__}: {error}'[:600])
+            else:
+                print('ok', n)
+    if failures:
+        print(f'{len(failures)} of {ran} failed: {", ".join(failures)}')
+        sys.exit(1)
+    print(f'{ran} tests passed')
