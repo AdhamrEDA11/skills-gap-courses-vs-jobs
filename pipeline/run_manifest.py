@@ -542,9 +542,10 @@ def cross(m, page1):
     # manifest's own figure, so the pair was compared with itself and a document quoting a different one passed. The
     # suffix "(counted by the run, not audited)" is part of the cell the builder writes, so it is allowed here.
     gate_cell = page1.get(('Header', 'Quality gates passed'), '')
-    gate_pair = re.fullmatch(r"(\d+)/(\d+)(?: \(counted by the run, not audited\))?", gate_cell.strip())
-    same("quality gates", (m["gates_passed"], m["gates_run"]),
-         tuple(map(int, gate_pair.groups())) if gate_pair else gate_cell)
+    # gate_tally owns both the card's text and its parsing: matching a shape here is how the two drifted apart on
+    # 17 December 2026, when the card began showing its parts and this read the whole cell as a failed comparison.
+    gate_pair = GT.parse_card(gate_cell)
+    same("quality gates", (m["gates_passed"], m["gates_run"]), gate_pair if gate_pair else gate_cell)
     if m['gates_failed_blocking']:
         raise SystemExit(f"run_manifest: {m['gates_failed_blocking']} blocking gate(s) failed in run {m['run_date']}, "
                          'so nothing should have been published from it')

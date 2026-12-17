@@ -12,7 +12,23 @@ describes, so the definition lives here and every counter imports it.
 A row is any mapping with `passed`, `detail` and (optionally) `severity`; the severity defaults to `blocking`, which is
 how gate_results records a row that has no severity column value.
 """
+import re
+
 UNAPPLIED = ('EXEMPT', 'NOT CHECKED')
+
+# Every shape the card and the headline have taken, so a reader can take a document's cell apart whatever wrote it.
+# a78dd39 changed card() to "282 of 334 passed · 0 blocking failures · 50 advisory · 2 not checked" so the remainder
+# could not be read as failures, and pipeline/run_manifest.py went on matching "282/334": on 17 December 2026 the
+# documents step failed with "quality gates is (282, 334) in data/history and 282 of 334 passed, 0 blocking failures,
+# 50 advisory, 2 not checked in docs/Page1-Numbers.md", two agreeing counts read as a disagreement because the shape
+# had moved. The writer and the reader now live in this module, one above the other, so they move together.
+CARD = re.compile(r'^(\d+)\s*(?:of|/)\s*(\d+)\b')
+
+
+def parse_card(text):
+    """(passed, total) out of any card or headline shape, or None when the text carries no tally."""
+    found = CARD.match(str(text or '').strip())
+    return (int(found.group(1)), int(found.group(2))) if found else None
 
 
 def is_pass(value):
