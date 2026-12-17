@@ -256,6 +256,12 @@ jobs:
         run: |
           git config user.name "daily-refresh"
           git config user.email "actions@users.noreply.github.com"
+          # The run's own record is written here, with the data it describes, not inside the documents build. It used to
+          # be written there, so a documents failure left data/history/run_manifest.json naming the previous day while the
+          # CSVs held this one: on 17 December 2026 the external auditor found exactly that, and anything reading the
+          # record rather than the CSVs saw yesterday. A failure here warns and the commit goes on, because a stale
+          # record is bad and a lost day is worse.
+          python pipeline/run_manifest.py --write || echo "::warning::the run manifest could not be written, so data/history/run_manifest.json stays at the previous day while the CSVs carry this one"
           git add data/history
           # the published set is the only part of data/exports that is committed, and only when the publish step built it
           if [ "${{ steps.publish.outcome }}" = "success" ]; then git add data/published; fi

@@ -283,8 +283,8 @@ def run2():
     sk['supply'] = sk.courses / courses
     sk['gap'] = sk.demand / sk.supply.clip(lower=0.005)
     rows = []
-    def ck(name, d, q, note=''):
-        good = (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) < 1e-9
+    def ck(name, d, q, note='', tol=1e-9):
+        good = (d == q) if not isinstance(d, float) or not isinstance(q, float) else abs(d - q) <= tol
         rows.append((name, d, q, good, note))
 
     # dimensions
@@ -753,8 +753,12 @@ def run5():
     change_q = (float(t.jobs) / float(t.denominator_jobs)) - (float(b.jobs) / float(b.denominator_jobs))
     # the measure reads skill_daily[demand_share], which is stored to 4 decimals, so the change it returns carries that
     # precision; comparing it with an exact recomputation would call rounding a disagreement
+    # The change of two stored shares is not the change of the two exact shares: each stored share is already rounded to
+    # 4 decimals, so their difference can sit one unit of that last decimal away from the exact difference (17 December
+    # 2026: stored -0.0034, recomputed -0.0033). One unit is the tolerance; anything larger is a real disagreement.
     ck(f'Skill Share Change [{top_skill}]', round(change_d, 4), round(change_q, 4),
-       f'demand share change {before_d} to {today_d}, stored shares against recomputed ones, both to 4 decimals')
+       f'demand share change {before_d} to {today_d}, stored shares against recomputed ones, both to 4 decimals, '
+       f'within one unit of the fourth decimal', tol=1e-4)
 
     ck('Listed to Single Ratio', round(float(reach.listed_country_mentions.sum()) / float(reach.single_jobs.sum()), 12),
        round(sum(float(x) for x in reach.listed_country_mentions) / sum(float(x) for x in reach.single_jobs), 12),
