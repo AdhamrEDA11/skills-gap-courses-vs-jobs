@@ -98601,7 +98601,6 @@ run_date,course_key,skill_id
 2026-12-17,freecodecamp:back-end-development-and-apis-v9,45
 2026-12-17,freecodecamp:back-end-development-and-apis-v9,5
 2026-12-17,freecodecamp:back-end-development-and-apis-v9,74
-2026-12-17,freecodecamp:back-end-development-and-apis-v9,87
 2026-12-17,freecodecamp:basic-css,72
 2026-12-17,freecodecamp:basic-html,72
 2026-12-17,freecodecamp:college-algebra-with-python,2
@@ -98664,7 +98663,6 @@ run_date,course_key,skill_id
 2026-12-17,freecodecamp:javascript-fundamentals-review,5
 2026-12-17,freecodecamp:javascript-v9,5
 2026-12-17,freecodecamp:javascript-v9,55
-2026-12-17,freecodecamp:javascript-v9,72
 2026-12-17,freecodecamp:learn-algorithms-in-python,2
 2026-12-17,freecodecamp:learn-algorithms-in-python,55
 2026-12-17,freecodecamp:learn-audio-and-video-events-with-javascript,5
@@ -98699,7 +98697,6 @@ run_date,course_key,skill_id
 2026-12-17,freecodecamp:relational-databases-v9,37
 2026-12-17,freecodecamp:responsive-web-design-v9,107
 2026-12-17,freecodecamp:responsive-web-design-v9,110
-2026-12-17,freecodecamp:responsive-web-design-v9,126
 2026-12-17,freecodecamp:responsive-web-design-v9,72
 2026-12-17,freecodecamp:scientific-computing-with-python,2
 2026-12-17,freecodecamp:semantic-html,72
@@ -101013,6 +101010,7 @@ run_date,course_key,skill_id
 2026-12-17,mitx_online:495,172
 2026-12-17,mitx_online:496,172
 2026-12-17,mitx_online:497,172
+2026-12-17,mitx_online:498,58
 2026-12-17,mitx_online:5,58
 2026-12-17,mitx_online:54,141
 2026-12-17,mitx_online:55,161
@@ -101392,6 +101390,7 @@ run_date,course_key,skill_id
 2026-12-17,ms_learn:course.edu.practice-collaborative-skills-21cld-collaboration,173
 2026-12-17,ms_learn:course.edu.support-reading-fluency-practice-with-reading-progress,13
 2026-12-17,ms_learn:course.edu.transform-learning-21st-century-learning-design,170
+2026-12-17,ms_learn:course.edu.transition-prepare-fundamentals-level-security-compliance-identity,54
 2026-12-17,ms_learn:course.edu.transition-python-minecraft-education-edition,2
 2026-12-17,ms_learn:course.edu.unlock-power-microsoft-agents-1hr,140
 2026-12-17,ms_learn:course.edu.unlock-power-microsoft-agents-3hr,140
@@ -102646,6 +102645,8 @@ run_date,course_key,skill_id
 2026-12-17,ms_learn:learn.azure.mount-azure-netapp-files-volumes,37
 2026-12-17,ms_learn:learn.azure.mount-azure-netapp-files-volumes,39
 2026-12-17,ms_learn:learn.azure.network-fundamentals,39
+2026-12-17,ms_learn:learn.azure.open-ai-dotnet-text-completions,39
+2026-12-17,ms_learn:learn.azure.open-ai-dotnet-text-completions,80
 2026-12-17,ms_learn:learn.azure.operationalize-ai-responsibly,146
 2026-12-17,ms_learn:learn.azure.operationalize-ai-responsibly,18
 2026-12-17,ms_learn:learn.azure.operationalize-ai-responsibly,39
@@ -102822,7 +102823,6 @@ run_date,course_key,skill_id
 2026-12-17,ms_learn:learn.devrel.azure-virtual-machine-update-strategy,39
 2026-12-17,ms_learn:learn.devrel.certificate-autoenrollment,132
 2026-12-17,ms_learn:learn.devrel.certificate-autoenrollment,140
-2026-12-17,ms_learn:learn.devrel.certificate-services-post-quantum,140
 2026-12-17,ms_learn:learn.devrel.certificate-services-post-quantum-certificate-chain,140
 2026-12-17,ms_learn:learn.devrel.certificate-services-post-quantum-heirarchy,140
 2026-12-17,ms_learn:learn.devrel.certificate-services-post-quantum-readiness,140
@@ -103377,6 +103377,7 @@ run_date,course_key,skill_id
 2026-12-17,ms_learn:learn.mec.teach-ap-computer-science-principles-makecode,161
 2026-12-17,ms_learn:learn.mec.teach-cybersecurity-concepts-minecraft-education,54
 2026-12-17,ms_learn:learn.mec.transform-learning-21st-century-learning-design,170
+2026-12-17,ms_learn:learn.mec.transition-prepare-fundamentals-level-security-compliance-identity,54
 2026-12-17,ms_learn:learn.mec.transition-python-minecraft-education-edition,2
 2026-12-17,ms_learn:learn.mec.understand-security-operations-centers-manage-cybersecurity,54
 2026-12-17,ms_learn:learn.mec.unlock-power-microsoft-agents,140

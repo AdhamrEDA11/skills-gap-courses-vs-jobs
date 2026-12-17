@@ -2986,87 +2986,87 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-16,G8 source_name and source_url present,remotive,1,,remotive,blocking
 2026-12-16,G9 data dictionary matches warehouse columns,all,1,undocumented: [] unknown: [] deferred: [],,blocking
 2026-12-16,R1 dropped rows with empty title,all,1,see notebook 02 output,,blocking
-2026-12-17,G1 rows loaded > 0,arbeitnow,1,4593,arbeitnow,blocking
-2026-12-17,G1 rows loaded > 0,ashby,1,2606,ashby,blocking
+2026-12-17,G1 rows loaded > 0,arbeitnow,1,4632,arbeitnow,blocking
+2026-12-17,G1 rows loaded > 0,ashby,1,2607,ashby,blocking
 2026-12-17,G1 rows loaded > 0,freecodecamp,1,101,freecodecamp,blocking
-2026-12-17,G1 rows loaded > 0,greenhouse,1,10976,greenhouse,blocking
-2026-12-17,G1 rows loaded > 0,himalayas,1,5424,himalayas,blocking
-2026-12-17,G1 rows loaded > 0,jobicy,1,1619,jobicy,blocking
+2026-12-17,G1 rows loaded > 0,greenhouse,1,10972,greenhouse,blocking
+2026-12-17,G1 rows loaded > 0,himalayas,1,5425,himalayas,blocking
+2026-12-17,G1 rows loaded > 0,jobicy,1,1640,jobicy,blocking
 2026-12-17,G1 rows loaded > 0,lever,1,107,lever,blocking
 2026-12-17,G1 rows loaded > 0,mit_ocw,1,2781,mit_ocw,blocking
-2026-12-17,G1 rows loaded > 0,mitx_online,1,489,mitx_online,blocking
+2026-12-17,G1 rows loaded > 0,mitx_online,1,490,mitx_online,blocking
 2026-12-17,G1 rows loaded > 0,ms_learn,1,4672,ms_learn,blocking
 2026-12-17,G1 rows loaded > 0,remoteok,1,100,remoteok,blocking
 2026-12-17,G1 rows loaded > 0,remotive,1,12,remotive,blocking
 2026-12-17,G10 country fields consistent with the lookup,all,1,0 inconsistent rows,,blocking
-2026-12-17,G10 country resolved for >= 50% of current postings (sources with 30+ postings),arbeitnow,1,3689/4292,arbeitnow,blocking
-2026-12-17,G10 country resolved for >= 50% of current postings (sources with 30+ postings),ashby,1,2376/2467,ashby,blocking
-2026-12-17,G10 country resolved for >= 50% of current postings (sources with 30+ postings),greenhouse,1,8494/9433,greenhouse,blocking
-2026-12-17,G10 country resolved for >= 50% of current postings (sources with 30+ postings),himalayas,1,4822/5404,himalayas,blocking
-2026-12-17,G10 country resolved for >= 50% of current postings (sources with 30+ postings),jobicy,1,1178/1576,jobicy,blocking
-2026-12-17,G10 country resolved for >= 50% of current postings (sources with 30+ postings),lever,1,88/95,lever,blocking
-2026-12-17,G10 country resolved for >= 50% of current postings (sources with 30+ postings),remoteok,1,60/84,remoteok,blocking
+2026-12-17,G10 country resolved for >= 50% of current postings (sources with 30+ postings),arbeitnow,1,3721/4324,arbeitnow,blocking
+2026-12-17,G10 country resolved for >= 50% of current postings (sources with 30+ postings),ashby,1,2374/2466,ashby,blocking
+2026-12-17,G10 country resolved for >= 50% of current postings (sources with 30+ postings),greenhouse,1,8486/9425,greenhouse,blocking
+2026-12-17,G10 country resolved for >= 50% of current postings (sources with 30+ postings),himalayas,1,4830/5405,himalayas,blocking
+2026-12-17,G10 country resolved for >= 50% of current postings (sources with 30+ postings),jobicy,1,1200/1594,jobicy,blocking
+2026-12-17,G10 country resolved for >= 50% of current postings (sources with 30+ postings),lever,1,89/96,lever,blocking
+2026-12-17,G10 country resolved for >= 50% of current postings (sources with 30+ postings),remoteok,1,61/85,remoteok,blocking
 2026-12-17,G10 country resolved for >= 50% of current postings (sources with 30+ postings),remotive,0,"NOT CHECKED: 12 current posting(s), needs 30; 3/12 resolved",remotive,blocking
 2026-12-17,G11 employment type and work mode are in their closed sets,all,1,0 rows outside the sets,,blocking
-2026-12-17,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),arbeitnow,1,3389/4292,arbeitnow,blocking
-2026-12-17,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),ashby,1,2467/2467,ashby,blocking
-2026-12-17,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),himalayas,1,5404/5404,himalayas,blocking
-2026-12-17,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),jobicy,1,1576/1576,jobicy,blocking
-2026-12-17,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),lever,1,91/95,lever,blocking
+2026-12-17,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),arbeitnow,1,3405/4324,arbeitnow,blocking
+2026-12-17,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),ashby,1,2466/2466,ashby,blocking
+2026-12-17,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),himalayas,1,5405/5405,himalayas,blocking
+2026-12-17,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),jobicy,1,1594/1594,jobicy,blocking
+2026-12-17,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),lever,1,92/96,lever,blocking
 2026-12-17,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),remotive,0,"NOT CHECKED: 12 current posting(s), needs 30; 12/12 stated",remotive,blocking
-2026-12-17,G11 greenhouse metadata block states an employment type for >= 10% of current postings (nothing read it before 7 Dec 2026),greenhouse,1,1460/9433,greenhouse,blocking
+2026-12-17,G11 greenhouse metadata block states an employment type for >= 10% of current postings (nothing read it before 7 Dec 2026),greenhouse,1,1469/9425,greenhouse,blocking
 2026-12-17,"G12 dedup_key is set, unique among current postings, and every duplicate points at a kept posting",all,1,"0 without key, 0 repeated keys, 0 orphan duplicates",,blocking
 2026-12-17,G12 dim_country is complete and covers every resolved country,all,1,"235 countries, 0 incomplete, 0 postings outside it",,blocking
 2026-12-17,G12 job_country bridge keeps single-country postings once and lists only countries a posting names,all,1,"0 orphans, 0 single-country mismatches, 0 bad lists, 0 listed rows on a resolved posting",,blocking
-2026-12-17,G13 pull status is ok or partial and its counts match the rows served,arbeitnow,1,status ok; requests 28; raw records 4636; rows served 4593,arbeitnow,blocking
-2026-12-17,G13 pull status is ok or partial and its counts match the rows served,ashby,1,status ok; requests 23; raw records 2616; rows served 2606,ashby,blocking
+2026-12-17,G13 pull status is ok or partial and its counts match the rows served,arbeitnow,1,status ok; requests 28; raw records 4676; rows served 4632,arbeitnow,blocking
+2026-12-17,G13 pull status is ok or partial and its counts match the rows served,ashby,1,status ok; requests 23; raw records 2617; rows served 2607,ashby,blocking
 2026-12-17,G13 pull status is ok or partial and its counts match the rows served,freecodecamp,1,status ok; requests 103; raw records 784; rows served 101,freecodecamp,blocking
-2026-12-17,G13 pull status is ok or partial and its counts match the rows served,greenhouse,1,status ok; requests 67; raw records 11016; rows served 10976,greenhouse,blocking
-2026-12-17,G13 pull status is ok or partial and its counts match the rows served,himalayas,1,"status ok,ok; requests 390; raw records 7800; rows served 5424",himalayas,blocking
-2026-12-17,G13 pull status is ok or partial and its counts match the rows served,jobicy,1,status ok; requests 33; raw records 1623; rows served 1619,jobicy,blocking
+2026-12-17,G13 pull status is ok or partial and its counts match the rows served,greenhouse,1,status ok; requests 67; raw records 11012; rows served 10972,greenhouse,blocking
+2026-12-17,G13 pull status is ok or partial and its counts match the rows served,himalayas,1,"status ok,ok; requests 390; raw records 7800; rows served 5425",himalayas,blocking
+2026-12-17,G13 pull status is ok or partial and its counts match the rows served,jobicy,1,status ok; requests 33; raw records 1644; rows served 1640,jobicy,blocking
 2026-12-17,G13 pull status is ok or partial and its counts match the rows served,lever,1,status ok; requests 1; raw records 107; rows served 107,lever,blocking
 2026-12-17,G13 pull status is ok or partial and its counts match the rows served,mit_ocw,1,status ok; requests 126; raw records 12564; rows served 2781,mit_ocw,blocking
-2026-12-17,G13 pull status is ok or partial and its counts match the rows served,mitx_online,1,status ok; requests 5; raw records 489; rows served 489,mitx_online,blocking
+2026-12-17,G13 pull status is ok or partial and its counts match the rows served,mitx_online,1,status ok; requests 5; raw records 490; rows served 490,mitx_online,blocking
 2026-12-17,G13 pull status is ok or partial and its counts match the rows served,ms_learn,1,status ok; requests 1; raw records 4672; rows served 4672,ms_learn,blocking
 2026-12-17,G13 pull status is ok or partial and its counts match the rows served,remoteok,1,status ok; requests 1; raw records 100; rows served 100,remoteok,blocking
 2026-12-17,G13 pull status is ok or partial and its counts match the rows served,remotive,1,status ok; requests 1; raw records 12; rows served 12,remotive,blocking
-2026-12-17,G14 every served row was collected in this run,arbeitnow,1,0 of 4593 rows not collected on 2026-12-17,arbeitnow,blocking
-2026-12-17,G14 every served row was collected in this run,ashby,1,0 of 2606 rows not collected on 2026-12-17,ashby,blocking
+2026-12-17,G14 every served row was collected in this run,arbeitnow,1,0 of 4632 rows not collected on 2026-12-17,arbeitnow,blocking
+2026-12-17,G14 every served row was collected in this run,ashby,1,0 of 2607 rows not collected on 2026-12-17,ashby,blocking
 2026-12-17,G14 every served row was collected in this run,freecodecamp,1,0 of 101 rows not collected on 2026-12-17,freecodecamp,blocking
-2026-12-17,G14 every served row was collected in this run,greenhouse,1,0 of 10976 rows not collected on 2026-12-17,greenhouse,blocking
-2026-12-17,G14 every served row was collected in this run,himalayas,1,0 of 5424 rows not collected on 2026-12-17,himalayas,blocking
-2026-12-17,G14 every served row was collected in this run,jobicy,1,0 of 1619 rows not collected on 2026-12-17,jobicy,blocking
+2026-12-17,G14 every served row was collected in this run,greenhouse,1,0 of 10972 rows not collected on 2026-12-17,greenhouse,blocking
+2026-12-17,G14 every served row was collected in this run,himalayas,1,0 of 5425 rows not collected on 2026-12-17,himalayas,blocking
+2026-12-17,G14 every served row was collected in this run,jobicy,1,0 of 1640 rows not collected on 2026-12-17,jobicy,blocking
 2026-12-17,G14 every served row was collected in this run,lever,1,0 of 107 rows not collected on 2026-12-17,lever,blocking
 2026-12-17,G14 every served row was collected in this run,mit_ocw,1,0 of 2781 rows not collected on 2026-12-17,mit_ocw,blocking
-2026-12-17,G14 every served row was collected in this run,mitx_online,1,0 of 489 rows not collected on 2026-12-17,mitx_online,blocking
+2026-12-17,G14 every served row was collected in this run,mitx_online,1,0 of 490 rows not collected on 2026-12-17,mitx_online,blocking
 2026-12-17,G14 every served row was collected in this run,ms_learn,1,0 of 4672 rows not collected on 2026-12-17,ms_learn,blocking
 2026-12-17,G14 every served row was collected in this run,remoteok,1,0 of 100 rows not collected on 2026-12-17,remoteok,blocking
 2026-12-17,G14 every served row was collected in this run,remotive,1,0 of 12 rows not collected on 2026-12-17,remotive,blocking
-2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,arbeitnow,1,4593 clean rows today against a median of 4338 over its last 7 run(s) with rows,arbeitnow,blocking
-2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,ashby,1,2606 clean rows today against a median of 2627 over its last 7 run(s) with rows,ashby,blocking
+2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,arbeitnow,1,4632 clean rows today against a median of 4338 over its last 7 run(s) with rows,arbeitnow,blocking
+2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,ashby,1,2607 clean rows today against a median of 2627 over its last 7 run(s) with rows,ashby,blocking
 2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,freecodecamp,1,101 clean rows today against a median of 100 over its last 7 run(s) with rows,freecodecamp,blocking
-2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,greenhouse,1,10976 clean rows today against a median of 11035 over its last 7 run(s) with rows,greenhouse,blocking
-2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,himalayas,1,5424 clean rows today against a median of 5488 over its last 7 run(s) with rows,himalayas,blocking
-2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,jobicy,1,1619 clean rows today against a median of 1607 over its last 7 run(s) with rows,jobicy,blocking
+2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,greenhouse,1,10972 clean rows today against a median of 11035 over its last 7 run(s) with rows,greenhouse,blocking
+2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,himalayas,1,5425 clean rows today against a median of 5488 over its last 7 run(s) with rows,himalayas,blocking
+2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,jobicy,1,1640 clean rows today against a median of 1607 over its last 7 run(s) with rows,jobicy,blocking
 2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,lever,1,107 clean rows today against a median of 108 over its last 6 run(s) with rows,lever,blocking
 2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,mit_ocw,1,2781 clean rows today against a median of 2780 over its last 7 run(s) with rows,mit_ocw,blocking
-2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,mitx_online,1,489 clean rows today against a median of 489 over its last 7 run(s) with rows,mitx_online,blocking
+2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,mitx_online,1,490 clean rows today against a median of 489 over its last 7 run(s) with rows,mitx_online,blocking
 2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,ms_learn,1,4672 clean rows today against a median of 4668 over its last 7 run(s) with rows,ms_learn,blocking
 2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,remoteok,1,100 clean rows today against a median of 100 over its last 7 run(s) with rows,remoteok,blocking
 2026-12-17,G15 clean rows are at least 60% of the source median of its last 7 runs,remotive,1,12 clean rows today against a median of 12 over its last 7 run(s) with rows,remotive,blocking
-2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,arbeitnow,1,"4593 clean rows today against a median of 4338 over its last 7 run(s) with rows, 1.06x",arbeitnow,advisory
-2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,ashby,1,"2606 clean rows today against a median of 2627 over its last 7 run(s) with rows, 0.99x",ashby,advisory
+2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,arbeitnow,1,"4632 clean rows today against a median of 4338 over its last 7 run(s) with rows, 1.07x",arbeitnow,advisory
+2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,ashby,1,"2607 clean rows today against a median of 2627 over its last 7 run(s) with rows, 0.99x",ashby,advisory
 2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,freecodecamp,1,"101 clean rows today against a median of 100 over its last 7 run(s) with rows, 1.01x",freecodecamp,advisory
-2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,greenhouse,1,"10976 clean rows today against a median of 11035 over its last 7 run(s) with rows, 0.99x",greenhouse,advisory
-2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,himalayas,1,"5424 clean rows today against a median of 5488 over its last 7 run(s) with rows, 0.99x",himalayas,advisory
-2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,jobicy,1,"1619 clean rows today against a median of 1607 over its last 7 run(s) with rows, 1.01x",jobicy,advisory
+2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,greenhouse,1,"10972 clean rows today against a median of 11035 over its last 7 run(s) with rows, 0.99x",greenhouse,advisory
+2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,himalayas,1,"5425 clean rows today against a median of 5488 over its last 7 run(s) with rows, 0.99x",himalayas,advisory
+2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,jobicy,1,"1640 clean rows today against a median of 1607 over its last 7 run(s) with rows, 1.02x",jobicy,advisory
 2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,lever,1,"107 clean rows today against a median of 108 over its last 6 run(s) with rows, 0.99x",lever,advisory
 2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,mit_ocw,1,"2781 clean rows today against a median of 2780 over its last 7 run(s) with rows, 1.00x",mit_ocw,advisory
-2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,mitx_online,1,"489 clean rows today against a median of 489 over its last 7 run(s) with rows, 1.00x",mitx_online,advisory
+2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,mitx_online,1,"490 clean rows today against a median of 489 over its last 7 run(s) with rows, 1.00x",mitx_online,advisory
 2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,ms_learn,1,"4672 clean rows today against a median of 4668 over its last 7 run(s) with rows, 1.00x",ms_learn,advisory
 2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,remoteok,1,"100 clean rows today against a median of 100 over its last 7 run(s) with rows, 1.00x",remoteok,advisory
 2026-12-17,G16 clean rows are no more than twice the source median of its last 7 runs,remotive,1,"12 clean rows today against a median of 12 over its last 7 run(s) with rows, 1.00x",remotive,advisory
-2026-12-17,G17 median listing age by board,arbeitnow,1,"4593 postings, 0 without a date (0%); median age 2 days; newest posting 0 days before the run",arbeitnow,advisory
+2026-12-17,G17 median listing age by board,arbeitnow,1,"4632 postings, 0 without a date (0%); median age 2 days; newest posting 0 days before the run",arbeitnow,advisory
 2026-12-17,G17 median listing age by board,ashby: Alchemy,0,"14 postings, 0 without a date (0%); median age 80 days; older than 45 days; newest posting 6 days before the run",,advisory
 2026-12-17,G17 median listing age by board,ashby: Alchemy (volume),1,14 postings against a median of 14 over its last 6 runs (100%),,advisory
 2026-12-17,G17 median listing age by board,ashby: Amplitude,1,"51 postings, 0 without a date (0%); median age 28 days; newest posting 0 days before the run",,advisory
@@ -3079,8 +3079,8 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-17,G17 median listing age by board,ashby: ClickUp (volume),1,42 postings against a median of 50 over its last 7 runs (84%),,advisory
 2026-12-17,G17 median listing age by board,ashby: Cohere,1,"126 postings, 0 without a date (0%); median age 42 days; newest posting 0 days before the run",,advisory
 2026-12-17,G17 median listing age by board,ashby: Cohere (volume),1,126 postings against a median of 113 over its last 7 runs (112%),,advisory
-2026-12-17,G17 median listing age by board,ashby: GetYourGuide,1,"78 postings, 0 without a date (0%); median age 35 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,ashby: GetYourGuide (volume),1,78 postings against a median of 77 over its last 7 runs (101%),,advisory
+2026-12-17,G17 median listing age by board,ashby: GetYourGuide,1,"77 postings, 0 without a date (0%); median age 35 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,ashby: GetYourGuide (volume),1,77 postings against a median of 77 over its last 7 runs (100%),,advisory
 2026-12-17,G17 median listing age by board,ashby: Hex,1,"41 postings, 0 without a date (0%); median age 37 days; newest posting 3 days before the run",,advisory
 2026-12-17,G17 median listing age by board,ashby: Hex (volume),1,41 postings against a median of 45 over its last 7 runs (91%),,advisory
 2026-12-17,G17 median listing age by board,ashby: Iterable,1,"23 postings, 0 without a date (0%); median age 34 days; newest posting 2 days before the run",,advisory
@@ -3089,20 +3089,20 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-17,G17 median listing age by board,ashby: Linear (volume),1,32 postings against a median of 31 over its last 7 runs (103%),,advisory
 2026-12-17,G17 median listing age by board,ashby: Miro,0,"10 postings, 0 without a date (0%); median age 128.5 days; older than 45 days; newest posting 17 days before the run",,advisory
 2026-12-17,G17 median listing age by board,ashby: Miro (volume),1,10 postings against a median of 11 over its last 7 runs (91%),,advisory
-2026-12-17,G17 median listing age by board,ashby: Mollie,1,"40 postings, 0 without a date (0%); median age 28 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,ashby: Mollie (volume),1,40 postings against a median of 49 over its last 7 runs (82%),,advisory
+2026-12-17,G17 median listing age by board,ashby: Mollie,1,"39 postings, 0 without a date (0%); median age 28 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,ashby: Mollie (volume),1,39 postings against a median of 49 over its last 7 runs (80%),,advisory
 2026-12-17,G17 median listing age by board,ashby: Notion,0,"170 postings, 0 without a date (0%); median age 57.5 days; older than 45 days; newest posting 0 days before the run",,advisory
 2026-12-17,G17 median listing age by board,ashby: Notion (volume),1,170 postings against a median of 170 over its last 7 runs (100%),,advisory
-2026-12-17,G17 median listing age by board,ashby: OpenAI,0,"893 postings, 0 without a date (0%); median age 57 days; older than 45 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,ashby: OpenAI (volume),1,893 postings against a median of 903 over its last 7 runs (99%),,advisory
-2026-12-17,G17 median listing age by board,ashby: Oyster,1,"16 postings, 0 without a date (0%); median age 41.5 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,ashby: Oyster (volume),1,16 postings against a median of 16 over its last 7 runs (100%),,advisory
+2026-12-17,G17 median listing age by board,ashby: OpenAI,0,"895 postings, 0 without a date (0%); median age 57 days; older than 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,ashby: OpenAI (volume),1,895 postings against a median of 903 over its last 7 runs (99%),,advisory
+2026-12-17,G17 median listing age by board,ashby: Oyster,1,"17 postings, 0 without a date (0%); median age 35 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,ashby: Oyster (volume),1,17 postings against a median of 16 over its last 7 runs (106%),,advisory
 2026-12-17,G17 median listing age by board,ashby: Pinecone,1,"9 postings, 0 without a date (0%); median age 42 days; newest posting 15 days before the run",,advisory
 2026-12-17,G17 median listing age by board,ashby: Pinecone (volume),1,9 postings against a median of 9 over its last 7 runs (100%),,advisory
 2026-12-17,G17 median listing age by board,ashby: Plaid,0,"132 postings, 0 without a date (0%); median age 59 days; older than 45 days; newest posting 1 days before the run",,advisory
 2026-12-17,G17 median listing age by board,ashby: Plaid (volume),1,132 postings against a median of 138 over its last 7 runs (96%),,advisory
-2026-12-17,G17 median listing age by board,ashby: Ramp,0,"183 postings, 0 without a date (0%); median age 52 days; older than 45 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,ashby: Ramp (volume),1,183 postings against a median of 184 over its last 7 runs (99%),,advisory
+2026-12-17,G17 median listing age by board,ashby: Ramp,0,"182 postings, 0 without a date (0%); median age 52 days; older than 45 days; newest posting 1 days before the run",,advisory
+2026-12-17,G17 median listing age by board,ashby: Ramp (volume),1,182 postings against a median of 184 over its last 7 runs (99%),,advisory
 2026-12-17,G17 median listing age by board,ashby: Render,0,"40 postings, 0 without a date (0%); median age 63.5 days; older than 45 days; newest posting 7 days before the run",,advisory
 2026-12-17,G17 median listing age by board,ashby: Render (volume),1,40 postings against a median of 40 over its last 7 runs (100%),,advisory
 2026-12-17,G17 median listing age by board,ashby: Sentry,0,"38 postings, 0 without a date (0%); median age 71.5 days; older than 45 days; newest posting 15 days before the run",,advisory
@@ -3111,84 +3111,84 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-17,G17 median listing age by board,ashby: Snowflake (volume),1,408 postings against a median of 410 over its last 7 runs (100%),,advisory
 2026-12-17,G17 median listing age by board,ashby: Supabase,0,"80 postings, 0 without a date (0%); median age 53 days; older than 45 days; newest posting 2 days before the run",,advisory
 2026-12-17,G17 median listing age by board,ashby: Supabase (volume),1,80 postings against a median of 79 over its last 7 runs (101%),,advisory
-2026-12-17,G17 median listing age by board,ashby: Temporal,1,"101 postings, 0 without a date (0%); median age 37 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,ashby: Temporal (volume),1,101 postings against a median of 102 over its last 7 runs (99%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Adyen,0,"219 postings, 0 without a date (0%); median age 72 days; older than 45 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Adyen (volume),1,219 postings against a median of 236 over its last 7 runs (93%),,advisory
+2026-12-17,G17 median listing age by board,ashby: Temporal,1,"102 postings, 0 without a date (0%); median age 37 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,ashby: Temporal (volume),1,102 postings against a median of 102 over its last 7 runs (100%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Adyen,0,"218 postings, 0 without a date (0%); median age 71 days; older than 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Adyen (volume),1,218 postings against a median of 236 over its last 7 runs (92%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Affirm,0,"218 postings, 0 without a date (0%); median age 51 days; older than 45 days; newest posting 0 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Affirm (volume),1,218 postings against a median of 220 over its last 7 runs (99%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Airbnb,1,"177 postings, 0 without a date (0%); median age 41 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Airbnb (volume),1,177 postings against a median of 178 over its last 7 runs (99%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Airbnb,1,"175 postings, 0 without a date (0%); median age 41 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Airbnb (volume),1,175 postings against a median of 178 over its last 7 runs (98%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Airtable,1,"11 postings, 0 without a date (0%); median age 37 days; newest posting 1 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Airtable (volume),1,11 postings against a median of 11 over its last 7 runs (100%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Anthropic,0,"718 postings, 0 without a date (0%); median age 63.5 days; older than 45 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Anthropic (volume),1,718 postings against a median of 717 over its last 7 runs (100%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Asana,1,"116 postings, 0 without a date (0%); median age 40 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Asana (volume),1,116 postings against a median of 115 over its last 7 runs (101%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Attentive,1,"36 postings, 0 without a date (0%); median age 34.5 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Attentive (volume),1,36 postings against a median of 33 over its last 7 runs (109%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Braze,1,"401 postings, 0 without a date (0%); median age 42 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Braze (volume),1,401 postings against a median of 398 over its last 7 runs (101%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Anthropic,0,"716 postings, 0 without a date (0%); median age 63.5 days; older than 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Anthropic (volume),1,716 postings against a median of 717 over its last 7 runs (100%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Asana,1,"117 postings, 0 without a date (0%); median age 38 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Asana (volume),1,117 postings against a median of 115 over its last 7 runs (102%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Attentive,1,"35 postings, 0 without a date (0%); median age 34 days; newest posting 1 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Attentive (volume),1,35 postings against a median of 33 over its last 7 runs (106%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Braze,1,"396 postings, 0 without a date (0%); median age 41 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Braze (volume),1,396 postings against a median of 398 over its last 7 runs (99%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Brex,1,"272 postings, 0 without a date (0%); median age 39.5 days; newest posting 1 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Brex (volume),1,272 postings against a median of 283 over its last 7 runs (96%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Canonical,0,"320 postings, 0 without a date (0%); median age 880.5 days; older than 45 days; newest posting 6 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Canonical (volume),1,320 postings against a median of 320 over its last 7 runs (100%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Carta,0,"63 postings, 0 without a date (0%); median age 62 days; older than 45 days; newest posting 1 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Carta (volume),1,63 postings against a median of 64 over its last 7 runs (98%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Celonis,0,"251 postings, 0 without a date (0%); median age 49 days; older than 45 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Celonis (volume),1,251 postings against a median of 249 over its last 7 runs (101%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Celonis,0,"253 postings, 0 without a date (0%); median age 49 days; older than 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Celonis (volume),1,253 postings against a median of 249 over its last 7 runs (102%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Chime,0,"77 postings, 0 without a date (0%); median age 65 days; older than 45 days; newest posting 1 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Chime (volume),1,77 postings against a median of 75 over its last 7 runs (103%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: CircleCI,1,"19 postings, 0 without a date (0%); median age 43 days; newest posting 2 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: CircleCI (volume),1,19 postings against a median of 16 over its last 7 runs (119%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Cloudflare,0,"554 postings, 0 without a date (0%); median age 55 days; older than 45 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Cloudflare (volume),1,554 postings against a median of 552 over its last 7 runs (100%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Cloudflare,0,"555 postings, 0 without a date (0%); median age 55 days; older than 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Cloudflare (volume),1,555 postings against a median of 552 over its last 7 runs (101%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Cockroach Labs,0,"7 postings, 0 without a date (0%); median age 73 days; older than 45 days; newest posting 14 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Cockroach Labs (volume),1,7 postings against a median of 7 over its last 7 runs (100%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Coinbase,0,"224 postings, 0 without a date (0%); median age 67.5 days; older than 45 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Coinbase (volume),1,224 postings against a median of 243 over its last 7 runs (92%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Coinbase,0,"225 postings, 0 without a date (0%); median age 66 days; older than 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Coinbase (volume),1,225 postings against a median of 243 over its last 7 runs (93%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Consensys,0,"9 postings, 0 without a date (0%); median age 49 days; older than 45 days; newest posting 9 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Consensys (volume),1,9 postings against a median of 10 over its last 7 runs (90%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Contentful,1,"44 postings, 0 without a date (0%); median age 35 days; newest posting 17 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Contentful (volume),1,44 postings against a median of 47 over its last 7 runs (94%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Culture Amp,1,"22 postings, 0 without a date (0%); median age 27 days; newest posting 0 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Culture Amp (volume),1,22 postings against a median of 18 over its last 7 runs (122%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Databricks,0,"775 postings, 0 without a date (0%); median age 92 days; older than 45 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Databricks (volume),1,775 postings against a median of 800 over its last 7 runs (97%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Datadog,0,"403 postings, 0 without a date (0%); median age 72 days; older than 45 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Datadog (volume),1,403 postings against a median of 403 over its last 7 runs (100%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Databricks,0,"771 postings, 0 without a date (0%); median age 91 days; older than 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Databricks (volume),1,771 postings against a median of 800 over its last 7 runs (96%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Datadog,0,"402 postings, 0 without a date (0%); median age 72.5 days; older than 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Datadog (volume),1,402 postings against a median of 403 over its last 7 runs (100%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Discord,1,"25 postings, 0 without a date (0%); median age 30 days; newest posting 2 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Discord (volume),1,25 postings against a median of 28 over its last 7 runs (89%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Dropbox,1,"83 postings, 0 without a date (0%); median age 15 days; newest posting 0 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Dropbox (volume),1,83 postings against a median of 91 over its last 7 runs (91%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Duolingo,0,"59 postings, 0 without a date (0%); median age 62 days; older than 45 days; newest posting 7 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Duolingo (volume),1,59 postings against a median of 62 over its last 7 runs (95%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Elastic,1,"310 postings, 0 without a date (0%); median age 36 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Elastic (volume),1,310 postings against a median of 341 over its last 7 runs (91%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Duolingo,0,"61 postings, 0 without a date (0%); median age 59 days; older than 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Duolingo (volume),1,61 postings against a median of 62 over its last 7 runs (98%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Elastic,1,"309 postings, 0 without a date (0%); median age 36 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Elastic (volume),1,309 postings against a median of 341 over its last 7 runs (91%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Figma,0,"157 postings, 0 without a date (0%); median age 56 days; older than 45 days; newest posting 0 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Figma (volume),1,157 postings against a median of 148 over its last 7 runs (106%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Fivetran,1,"171 postings, 0 without a date (0%); median age 41 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Fivetran (volume),1,171 postings against a median of 175 over its last 7 runs (98%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Fivetran,1,"174 postings, 0 without a date (0%); median age 41 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Fivetran (volume),1,174 postings against a median of 175 over its last 7 runs (99%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Flexport,0,"229 postings, 0 without a date (0%); median age 66 days; older than 45 days; newest posting 0 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Flexport (volume),1,229 postings against a median of 227 over its last 7 runs (101%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Gemini,0,"5 postings, 0 without a date (0%); median age 149 days; older than 45 days; newest posting 10 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Gemini (volume),1,5 postings against a median of 5 over its last 7 runs (100%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: GitLab,1,"238 postings, 0 without a date (0%); median age 37.5 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: GitLab (volume),1,238 postings against a median of 229 over its last 7 runs (104%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Grafana Labs,1,"120 postings, 0 without a date (0%); median age 38 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Grafana Labs (volume),1,120 postings against a median of 119 over its last 7 runs (101%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Gusto,1,"89 postings, 0 without a date (0%); median age 42 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Gusto (volume),1,89 postings against a median of 85 over its last 7 runs (105%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: HelloFresh,1,"342 postings, 0 without a date (0%); median age 36.5 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: HelloFresh (volume),1,342 postings against a median of 355 over its last 7 runs (96%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Instacart,1,"101 postings, 0 without a date (0%); median age 29 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Instacart (volume),1,101 postings against a median of 109 over its last 7 runs (93%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: GitLab,1,"235 postings, 0 without a date (0%); median age 37 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: GitLab (volume),1,235 postings against a median of 229 over its last 7 runs (103%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Grafana Labs,1,"122 postings, 0 without a date (0%); median age 38 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Grafana Labs (volume),1,122 postings against a median of 119 over its last 7 runs (103%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Gusto,1,"84 postings, 0 without a date (0%); median age 41.5 days; newest posting 1 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Gusto (volume),1,84 postings against a median of 85 over its last 7 runs (99%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: HelloFresh,1,"341 postings, 0 without a date (0%); median age 37 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: HelloFresh (volume),1,341 postings against a median of 355 over its last 7 runs (96%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Instacart,1,"102 postings, 0 without a date (0%); median age 30 days; newest posting 1 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Instacart (volume),1,102 postings against a median of 109 over its last 7 runs (94%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Intercom,0,"152 postings, 0 without a date (0%); median age 56 days; older than 45 days; newest posting 0 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Intercom (volume),1,152 postings against a median of 142 over its last 7 runs (107%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: JFrog,0,"84 postings, 0 without a date (0%); median age 45 days; newest posting 0 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: JFrog (volume),1,84 postings against a median of 88 over its last 7 runs (95%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Klaviyo,0,"133 postings, 0 without a date (0%); median age 62 days; older than 45 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Klaviyo (volume),1,133 postings against a median of 125 over its last 7 runs (106%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Klaviyo,0,"131 postings, 0 without a date (0%); median age 62 days; older than 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Klaviyo (volume),1,131 postings against a median of 125 over its last 7 runs (105%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: LaunchDarkly,0,"31 postings, 0 without a date (0%); median age 55 days; older than 45 days; newest posting 2 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: LaunchDarkly (volume),1,31 postings against a median of 31 over its last 7 runs (100%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Lyft,1,"141 postings, 0 without a date (0%); median age 44 days; newest posting 0 days before the run",,advisory
@@ -3197,77 +3197,77 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-17,G17 median listing age by board,greenhouse: Mercury (volume),1,64 postings against a median of 65 over its last 7 runs (98%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Mixpanel,1,"37 postings, 0 without a date (0%); median age 43 days; newest posting 8 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Mixpanel (volume),1,37 postings against a median of 42 over its last 7 runs (88%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: MongoDB,1,"451 postings, 0 without a date (0%); median age 42 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: MongoDB (volume),1,451 postings against a median of 449 over its last 7 runs (100%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Monzo,0,"61 postings, 0 without a date (0%); median age 70 days; older than 45 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Monzo (volume),1,61 postings against a median of 65 over its last 7 runs (94%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: MongoDB,1,"453 postings, 0 without a date (0%); median age 42 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: MongoDB (volume),1,453 postings against a median of 449 over its last 7 runs (101%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Monzo,0,"63 postings, 0 without a date (0%); median age 62 days; older than 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Monzo (volume),1,63 postings against a median of 65 over its last 7 runs (97%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: N26,1,"24 postings, 0 without a date (0%); median age 43 days; newest posting 1 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: N26 (volume),1,24 postings against a median of 27 over its last 7 runs (89%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: New Relic,0,"41 postings, 0 without a date (0%); median age 52 days; older than 45 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: New Relic (volume),1,41 postings against a median of 42 over its last 7 runs (98%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Nextdoor,0,"26 postings, 0 without a date (0%); median age 59 days; older than 45 days; newest posting 14 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Nextdoor (volume),1,26 postings against a median of 26 over its last 7 runs (100%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Okta,0,"331 postings, 0 without a date (0%); median age 45 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Okta (volume),1,331 postings against a median of 341 over its last 7 runs (97%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: PagerDuty,0,"52 postings, 0 without a date (0%); median age 62 days; older than 45 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: PagerDuty (volume),1,52 postings against a median of 52 over its last 7 runs (100%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Peloton,1,"47 postings, 0 without a date (0%); median age 27 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Peloton (volume),1,47 postings against a median of 50 over its last 7 runs (94%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Pinterest,0,"133 postings, 0 without a date (0%); median age 49 days; older than 45 days; newest posting 2 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Pinterest (volume),1,133 postings against a median of 131 over its last 7 runs (102%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: New Relic,0,"42 postings, 0 without a date (0%); median age 54 days; older than 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: New Relic (volume),1,42 postings against a median of 42 over its last 7 runs (100%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Nextdoor,0,"28 postings, 0 without a date (0%); median age 51.5 days; older than 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Nextdoor (volume),1,28 postings against a median of 26 over its last 7 runs (108%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Okta,0,"337 postings, 0 without a date (0%); median age 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Okta (volume),1,337 postings against a median of 341 over its last 7 runs (99%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: PagerDuty,0,"47 postings, 0 without a date (0%); median age 62 days; older than 45 days; newest posting 1 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: PagerDuty (volume),1,47 postings against a median of 52 over its last 7 runs (90%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Peloton,1,"49 postings, 0 without a date (0%); median age 27 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Peloton (volume),1,49 postings against a median of 50 over its last 7 runs (98%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Pinterest,0,"132 postings, 0 without a date (0%); median age 49 days; older than 45 days; newest posting 2 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Pinterest (volume),1,132 postings against a median of 131 over its last 7 runs (101%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: PlanetScale,0,"left out of this run's sources: nothing newly published since 2026-10-29, more than 30 days before the run (4 roles it still lists are not counted)",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Reddit,1,"180 postings, 0 without a date (0%); median age 38 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Reddit (volume),1,180 postings against a median of 183 over its last 7 runs (98%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Ripple,0,"97 postings, 0 without a date (0%); median age 48 days; older than 45 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Ripple (volume),1,97 postings against a median of 97 over its last 7 runs (100%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Robinhood,1,"212 postings, 0 without a date (0%); median age 30 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Robinhood (volume),1,212 postings against a median of 186 over its last 7 runs (114%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Samsara,0,"301 postings, 0 without a date (0%); median age 52 days; older than 45 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Samsara (volume),1,301 postings against a median of 310 over its last 7 runs (97%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Scale AI,0,"161 postings, 0 without a date (0%); median age 119 days; older than 45 days; newest posting 2 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Reddit,1,"179 postings, 0 without a date (0%); median age 38 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Reddit (volume),1,179 postings against a median of 183 over its last 7 runs (98%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Ripple,0,"96 postings, 0 without a date (0%); median age 48 days; older than 45 days; newest posting 1 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Ripple (volume),1,96 postings against a median of 97 over its last 7 runs (99%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Robinhood,1,"211 postings, 0 without a date (0%); median age 28 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Robinhood (volume),1,211 postings against a median of 186 over its last 7 runs (113%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Samsara,0,"302 postings, 0 without a date (0%); median age 52 days; older than 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Samsara (volume),1,302 postings against a median of 310 over its last 7 runs (97%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Scale AI,0,"161 postings, 0 without a date (0%); median age 119 days; older than 45 days; newest posting 0 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Scale AI (volume),1,161 postings against a median of 162 over its last 7 runs (99%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: SoFi,1,"64 postings, 0 without a date (0%); median age 24 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: SoFi (volume),1,64 postings against a median of 60 over its last 7 runs (107%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: SoFi,1,"65 postings, 0 without a date (0%); median age 24 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: SoFi (volume),1,65 postings against a median of 60 over its last 7 runs (108%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Squarespace,1,"23 postings, 0 without a date (0%); median age 24 days; newest posting 0 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Squarespace (volume),1,23 postings against a median of 22 over its last 7 runs (105%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Stitch Fix,1,"10 postings, 0 without a date (0%); median age 32.5 days; newest posting 23 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Stitch Fix (volume),1,10 postings against a median of 12 over its last 7 runs (83%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Stripe,0,"736 postings, 0 without a date (0%); median age 62 days; older than 45 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Stripe (volume),1,736 postings against a median of 731 over its last 7 runs (101%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Toast,1,"303 postings, 0 without a date (0%); median age 30 days; newest posting 0 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Toast (volume),1,303 postings against a median of 268 over its last 7 runs (113%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Twilio,1,"105 postings, 0 without a date (0%); median age 28 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: Twilio (volume),1,105 postings against a median of 109 over its last 7 runs (96%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Stitch Fix,1,"9 postings, 0 without a date (0%); median age 31 days; newest posting 23 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Stitch Fix (volume),1,9 postings against a median of 12 over its last 7 runs (75%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Stripe,0,"741 postings, 0 without a date (0%); median age 59 days; older than 45 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Stripe (volume),1,741 postings against a median of 731 over its last 7 runs (101%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Toast,1,"301 postings, 0 without a date (0%); median age 30 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Toast (volume),1,301 postings against a median of 268 over its last 7 runs (112%),,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Twilio,1,"107 postings, 0 without a date (0%); median age 28 days; newest posting 0 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: Twilio (volume),1,107 postings against a median of 109 over its last 7 runs (98%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Typeform,0,"left out of this run's sources: nothing newly published since 2026-10-28, more than 30 days before the run (6 roles it still lists are not counted)",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Vercel,0,"78 postings, 0 without a date (0%); median age 93 days; older than 45 days; newest posting 1 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Vercel (volume),1,78 postings against a median of 76 over its last 7 runs (103%),,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Wise,0,"17 postings, 0 without a date (0%); median age 77 days; older than 45 days; newest posting 17 days before the run",,advisory
 2026-12-17,G17 median listing age by board,greenhouse: Wise (volume),1,17 postings against a median of 18 over its last 7 runs (94%),,advisory
-2026-12-17,G17 median listing age by board,greenhouse: trivago,1,"16 postings, 0 without a date (0%); median age 36 days; newest posting 1 days before the run",,advisory
-2026-12-17,G17 median listing age by board,greenhouse: trivago (volume),1,16 postings against a median of 18 over its last 7 runs (89%),,advisory
-2026-12-17,G17 median listing age by board,himalayas,1,"5424 postings, 0 without a date (0%); median age 2 days; newest posting 0 days before the run",himalayas,advisory
-2026-12-17,G17 median listing age by board,jobicy,1,"1619 postings, 0 without a date (0%); median age 3 days; newest posting 0 days before the run",jobicy,advisory
+2026-12-17,G17 median listing age by board,greenhouse: trivago,1,"15 postings, 0 without a date (0%); median age 34 days; newest posting 1 days before the run",,advisory
+2026-12-17,G17 median listing age by board,greenhouse: trivago (volume),1,15 postings against a median of 18 over its last 7 runs (83%),,advisory
+2026-12-17,G17 median listing age by board,himalayas,1,"5425 postings, 0 without a date (0%); median age 2 days; newest posting 0 days before the run",himalayas,advisory
+2026-12-17,G17 median listing age by board,jobicy,1,"1640 postings, 0 without a date (0%); median age 3 days; newest posting 0 days before the run",jobicy,advisory
 2026-12-17,G17 median listing age by board,lever: SonarSource,0,"107 postings, 0 without a date (0%); median age 80 days; older than 45 days; newest posting 0 days before the run",,advisory
 2026-12-17,G17 median listing age by board,lever: SonarSource (volume),1,107 postings against a median of 108 over its last 7 runs (99%),,advisory
 2026-12-17,G17 median listing age by board,remoteok,1,"100 postings, 0 without a date (0%); median age 2.5 days; newest posting 1 days before the run",remoteok,advisory
 2026-12-17,G17 median listing age by board,remotive,1,"12 postings, 0 without a date (0%); median age 12.5 days; newest posting 3 days before the run",remotive,advisory
-2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,arbeitnow,1,"4593 clean rows today against a median of 4338, 1.06x, hard ceiling 10x",arbeitnow,blocking
-2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,ashby,1,"2606 clean rows today against a median of 2627, 0.99x, hard ceiling 10x",ashby,blocking
+2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,arbeitnow,1,"4632 clean rows today against a median of 4338, 1.07x, hard ceiling 10x",arbeitnow,blocking
+2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,ashby,1,"2607 clean rows today against a median of 2627, 0.99x, hard ceiling 10x",ashby,blocking
 2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,freecodecamp,1,"101 clean rows today against a median of 100, 1.01x, hard ceiling 10x",freecodecamp,blocking
-2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,greenhouse,1,"10976 clean rows today against a median of 11035, 0.99x, hard ceiling 10x",greenhouse,blocking
-2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,himalayas,1,"5424 clean rows today against a median of 5488, 0.99x, hard ceiling 10x",himalayas,blocking
-2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,jobicy,1,"1619 clean rows today against a median of 1607, 1.01x, hard ceiling 10x",jobicy,blocking
+2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,greenhouse,1,"10972 clean rows today against a median of 11035, 0.99x, hard ceiling 10x",greenhouse,blocking
+2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,himalayas,1,"5425 clean rows today against a median of 5488, 0.99x, hard ceiling 10x",himalayas,blocking
+2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,jobicy,1,"1640 clean rows today against a median of 1607, 1.02x, hard ceiling 10x",jobicy,blocking
 2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,lever,1,"107 clean rows today against a median of 108, 0.99x, hard ceiling 10x",lever,blocking
 2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,mit_ocw,1,"2781 clean rows today against a median of 2780, 1.00x, hard ceiling 10x",mit_ocw,blocking
-2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,mitx_online,1,"489 clean rows today against a median of 489, 1.00x, hard ceiling 10x",mitx_online,blocking
+2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,mitx_online,1,"490 clean rows today against a median of 489, 1.00x, hard ceiling 10x",mitx_online,blocking
 2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,ms_learn,1,"4672 clean rows today against a median of 4668, 1.00x, hard ceiling 10x",ms_learn,blocking
 2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,remoteok,1,"100 clean rows today against a median of 100, 1.00x, hard ceiling 10x",remoteok,blocking
 2026-12-17,G18 clean rows are no more than 10x the source median of its last 7 runs,remotive,1,"12 clean rows today against a median of 12, 1.00x, hard ceiling 10x",remotive,blocking
-2026-12-17,G19 posted_at is present and parses on at least 80% of a source postings,arbeitnow,1,"4593 postings, 0 without a date (0%); median age 2 days",arbeitnow,blocking
-2026-12-17,G19 posted_at is present and parses on at least 80% of a source postings,ashby,1,"2606 postings, 0 without a date (0%); median age 48 days; older than 45 days",ashby,blocking
-2026-12-17,G19 posted_at is present and parses on at least 80% of a source postings,greenhouse,1,"10976 postings, 0 without a date (0%); median age 52 days; older than 45 days",greenhouse,blocking
-2026-12-17,G19 posted_at is present and parses on at least 80% of a source postings,himalayas,1,"5424 postings, 0 without a date (0%); median age 2 days",himalayas,blocking
-2026-12-17,G19 posted_at is present and parses on at least 80% of a source postings,jobicy,1,"1619 postings, 0 without a date (0%); median age 3 days",jobicy,blocking
+2026-12-17,G19 posted_at is present and parses on at least 80% of a source postings,arbeitnow,1,"4632 postings, 0 without a date (0%); median age 2 days",arbeitnow,blocking
+2026-12-17,G19 posted_at is present and parses on at least 80% of a source postings,ashby,1,"2607 postings, 0 without a date (0%); median age 48 days; older than 45 days",ashby,blocking
+2026-12-17,G19 posted_at is present and parses on at least 80% of a source postings,greenhouse,1,"10972 postings, 0 without a date (0%); median age 51 days; older than 45 days",greenhouse,blocking
+2026-12-17,G19 posted_at is present and parses on at least 80% of a source postings,himalayas,1,"5425 postings, 0 without a date (0%); median age 2 days",himalayas,blocking
+2026-12-17,G19 posted_at is present and parses on at least 80% of a source postings,jobicy,1,"1640 postings, 0 without a date (0%); median age 3 days",jobicy,blocking
 2026-12-17,G19 posted_at is present and parses on at least 80% of a source postings,lever,1,"107 postings, 0 without a date (0%); median age 80 days; older than 45 days",lever,blocking
 2026-12-17,G19 posted_at is present and parses on at least 80% of a source postings,remoteok,1,"100 postings, 0 without a date (0%); median age 2.5 days",remoteok,blocking
 2026-12-17,G19 posted_at is present and parses on at least 80% of a source postings,remotive,1,"12 postings, 0 without a date (0%); median age 12.5 days",remotive,blocking
@@ -3283,29 +3283,29 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-17,G2 no null/empty title or url,ms_learn,1,,ms_learn,blocking
 2026-12-17,G2 no null/empty title or url,remoteok,1,,remoteok,blocking
 2026-12-17,G2 no null/empty title or url,remotive,1,,remotive,blocking
-2026-12-17,G3 no duplicate key,arbeitnow,1,"4593 rows, 0 duplicate job_key (the staging table is keyed on job_key)",arbeitnow,blocking
-2026-12-17,G3 no duplicate key,ashby,1,"2606 rows, 0 duplicate job_key (the staging table is keyed on job_key)",ashby,blocking
+2026-12-17,G3 no duplicate key,arbeitnow,1,"4632 rows, 0 duplicate job_key (the staging table is keyed on job_key)",arbeitnow,blocking
+2026-12-17,G3 no duplicate key,ashby,1,"2607 rows, 0 duplicate job_key (the staging table is keyed on job_key)",ashby,blocking
 2026-12-17,G3 no duplicate key,freecodecamp,1,"101 rows, 0 duplicate course_key (the staging table is keyed on course_key)",freecodecamp,blocking
-2026-12-17,G3 no duplicate key,greenhouse,1,"10976 rows, 0 duplicate job_key (the staging table is keyed on job_key)",greenhouse,blocking
-2026-12-17,G3 no duplicate key,himalayas,1,"5424 rows, 0 duplicate job_key (the staging table is keyed on job_key)",himalayas,blocking
-2026-12-17,G3 no duplicate key,jobicy,1,"1619 rows, 0 duplicate job_key (the staging table is keyed on job_key)",jobicy,blocking
+2026-12-17,G3 no duplicate key,greenhouse,1,"10972 rows, 0 duplicate job_key (the staging table is keyed on job_key)",greenhouse,blocking
+2026-12-17,G3 no duplicate key,himalayas,1,"5425 rows, 0 duplicate job_key (the staging table is keyed on job_key)",himalayas,blocking
+2026-12-17,G3 no duplicate key,jobicy,1,"1640 rows, 0 duplicate job_key (the staging table is keyed on job_key)",jobicy,blocking
 2026-12-17,G3 no duplicate key,lever,1,"107 rows, 0 duplicate job_key (the staging table is keyed on job_key)",lever,blocking
 2026-12-17,G3 no duplicate key,mit_ocw,1,"2781 rows, 0 duplicate course_key (the staging table is keyed on course_key)",mit_ocw,blocking
-2026-12-17,G3 no duplicate key,mitx_online,1,"489 rows, 0 duplicate course_key (the staging table is keyed on course_key)",mitx_online,blocking
+2026-12-17,G3 no duplicate key,mitx_online,1,"490 rows, 0 duplicate course_key (the staging table is keyed on course_key)",mitx_online,blocking
 2026-12-17,G3 no duplicate key,ms_learn,1,"4672 rows, 0 duplicate course_key (the staging table is keyed on course_key)",ms_learn,blocking
 2026-12-17,G3 no duplicate key,remoteok,1,"100 rows, 0 duplicate job_key (the staging table is keyed on job_key)",remoteok,blocking
 2026-12-17,G3 no duplicate key,remotive,1,"12 rows, 0 duplicate job_key (the staging table is keyed on job_key)",remotive,blocking
 2026-12-17,G4 no future posted dates,all,1,,,blocking
 2026-12-17,G5 salary min<=max,all,1,,,blocking
-2026-12-17,G6 skill hit rate >= 50% of current postings,arbeitnow,1,4007/4292,arbeitnow,blocking
-2026-12-17,G6 skill hit rate >= 50% of current postings,ashby,1,2465/2467,ashby,blocking
-2026-12-17,G6 skill hit rate >= 50% of current postings,greenhouse,1,9416/9433,greenhouse,blocking
-2026-12-17,G6 skill hit rate >= 50% of current postings,himalayas,1,5296/5404,himalayas,blocking
-2026-12-17,G6 skill hit rate >= 50% of current postings,jobicy,1,1573/1576,jobicy,blocking
-2026-12-17,G6 skill hit rate >= 50% of current postings,lever,1,76/95,lever,blocking
-2026-12-17,G6 skill hit rate >= 50% of current postings,remoteok,1,84/84,remoteok,blocking
+2026-12-17,G6 skill hit rate >= 50% of current postings,arbeitnow,1,4041/4324,arbeitnow,blocking
+2026-12-17,G6 skill hit rate >= 50% of current postings,ashby,1,2464/2466,ashby,blocking
+2026-12-17,G6 skill hit rate >= 50% of current postings,greenhouse,1,9408/9425,greenhouse,blocking
+2026-12-17,G6 skill hit rate >= 50% of current postings,himalayas,1,5299/5405,himalayas,blocking
+2026-12-17,G6 skill hit rate >= 50% of current postings,jobicy,1,1591/1594,jobicy,blocking
+2026-12-17,G6 skill hit rate >= 50% of current postings,lever,1,77/96,lever,blocking
+2026-12-17,G6 skill hit rate >= 50% of current postings,remoteok,1,85/85,remoteok,blocking
 2026-12-17,G6 skill hit rate >= 50% of current postings,remotive,1,12/12,remotive,blocking
-2026-12-17,G7 role families with 30+ postings >= 3 and unclassified < 25%,all,1,14 families; 9.7% unclassified,,blocking
+2026-12-17,G7 role families with 30+ postings >= 3 and unclassified < 25%,all,1,14 families; 9.6% unclassified,,blocking
 2026-12-17,G8 source_name and source_url present,arbeitnow,1,,arbeitnow,blocking
 2026-12-17,G8 source_name and source_url present,ashby,1,,ashby,blocking
 2026-12-17,G8 source_name and source_url present,freecodecamp,1,,freecodecamp,blocking

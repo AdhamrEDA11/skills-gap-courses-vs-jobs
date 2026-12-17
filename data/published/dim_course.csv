@@ -3317,6 +3317,7 @@ mitx_online:494,mitx_online,494,Understanding Organizational Strategy and Capabi
 mitx_online:495,mitx_online,495,Negotiating and Applying Influence and Power,MITx Online,Not stated,,0,en,MITx Online,https://learn.mit.edu/courses/course-v1:PRO+LASERx2,2026-12-17,2026-12-17,1,1
 mitx_online:496,mitx_online,496,Navigating and Leveraging Culture and Networks,MITx Online,Not stated,,0,en,MITx Online,https://learn.mit.edu/courses/course-v1:PRO+LASERx3,2026-12-17,2026-12-17,1,1
 mitx_online:497,mitx_online,497,Discovering and Implementing Your Leadership Strengths,MITx Online,Not stated,,0,en,MITx Online,https://learn.mit.edu/courses/course-v1:PRO+LASERx4,2026-12-17,2026-12-17,1,1
+mitx_online:498,mitx_online,498,Computational Data Science in Physics,MITx Online,Not stated,,1,en,MITx Online,https://mitxonline.mit.edu/,2026-12-17,2026-12-17,1,1
 mitx_online:5,mitx_online,5,Foundations of Development Policy,MITx Online,Not stated,,0,en,MITx Online,https://learn.mit.edu/courses/course-v1:MITxT+14.740x,2026-12-17,2026-12-17,1,1
 mitx_online:50,mitx_online,50,Analysis of Transport Phenomena: Convection,MITx Online,Not stated,,0,en,MITx Online,https://learn.mit.edu/courses/course-v1:MITxT+10.50.CH07x,2026-12-17,2026-12-17,1,1
 mitx_online:51,mitx_online,51,Analysis of Transport Phenomena: Nonequilibrium Thermodynamics,MITx Online,Not stated,,0,en,MITx Online,https://learn.mit.edu/courses/course-v1:MITxT+10.50.CH08x,2026-12-17,2026-12-17,1,1
@@ -3619,7 +3620,7 @@ ms_learn:course.edu.practice-collaborative-skills-21cld-collaboration,ms_learn,c
 ms_learn:course.edu.support-building-mathematics-skills-math-progress,ms_learn,course.edu.support-building-mathematics-skills-math-progress,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:course.edu.support-reading-fluency-practice-with-reading-progress,ms_learn,course.edu.support-reading-fluency-practice-with-reading-progress,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:course.edu.transform-learning-21st-century-learning-design,ms_learn,course.edu.transform-learning-21st-century-learning-design,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
-ms_learn:course.edu.transition-prepare-fundamentals-level-security-compliance-identity,ms_learn,course.edu.transition-prepare-fundamentals-level-security-compliance-identity,,,,,,,Microsoft Learn Catalog,,2026-12-04,2026-12-16,0,0
+ms_learn:course.edu.transition-prepare-fundamentals-level-security-compliance-identity,ms_learn,course.edu.transition-prepare-fundamentals-level-security-compliance-identity,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:course.edu.transition-python-minecraft-education-edition,ms_learn,course.edu.transition-python-minecraft-education-edition,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:course.edu.unlock-power-microsoft-agents-1hr,ms_learn,course.edu.unlock-power-microsoft-agents-1hr,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:course.edu.unlock-power-microsoft-agents-3hr,ms_learn,course.edu.unlock-power-microsoft-agents-3hr,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
@@ -5298,7 +5299,7 @@ ms_learn:learn.azure.monitor-azure-vm-using-diagnostic-data,ms_learn,learn.azure
 ms_learn:learn.azure.monitor-protection-of-workloads-in-azure-backup,ms_learn,learn.azure.monitor-protection-of-workloads-in-azure-backup,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.azure.mount-azure-netapp-files-volumes,ms_learn,learn.azure.mount-azure-netapp-files-volumes,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.azure.network-fundamentals,ms_learn,learn.azure.network-fundamentals,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
-ms_learn:learn.azure.open-ai-dotnet-text-completions,ms_learn,learn.azure.open-ai-dotnet-text-completions,,,,,,,Microsoft Learn Catalog,,2026-12-04,2026-12-16,0,0
+ms_learn:learn.azure.open-ai-dotnet-text-completions,ms_learn,learn.azure.open-ai-dotnet-text-completions,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.azure.operationalize-ai-responsibly,ms_learn,learn.azure.operationalize-ai-responsibly,,Microsoft Learn (learning path),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.azure.optimize-hpc-application-azure-virtual-machines-series,ms_learn,learn.azure.optimize-hpc-application-azure-virtual-machines-series,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.azure.oracle-application-azure-paas,ms_learn,learn.azure.oracle-application-azure-paas,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
@@ -5440,7 +5441,7 @@ ms_learn:learn.devrel.azure-virtual-machine-regional-disaster-recovery,ms_learn,
 ms_learn:learn.devrel.azure-virtual-machine-scale-set-recovery,ms_learn,learn.devrel.azure-virtual-machine-scale-set-recovery,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.devrel.azure-virtual-machine-update-strategy,ms_learn,learn.devrel.azure-virtual-machine-update-strategy,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.devrel.certificate-autoenrollment,ms_learn,learn.devrel.certificate-autoenrollment,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
-ms_learn:learn.devrel.certificate-services-post-quantum,ms_learn,learn.devrel.certificate-services-post-quantum,,Microsoft Learn (learning path),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
+ms_learn:learn.devrel.certificate-services-post-quantum,ms_learn,learn.devrel.certificate-services-post-quantum,,,,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,0,0
 ms_learn:learn.devrel.certificate-services-post-quantum-certificate-chain,ms_learn,learn.devrel.certificate-services-post-quantum-certificate-chain,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.devrel.certificate-services-post-quantum-heirarchy,ms_learn,learn.devrel.certificate-services-post-quantum-heirarchy,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.devrel.certificate-services-post-quantum-online-responder,ms_learn,learn.devrel.certificate-services-post-quantum-online-responder,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
@@ -5964,7 +5965,7 @@ ms_learn:learn.mec.teach-ap-computer-science-principles-makecode,ms_learn,learn.
 ms_learn:learn.mec.teach-cybersecurity-concepts-minecraft-education,ms_learn,learn.mec.teach-cybersecurity-concepts-minecraft-education,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.mec.teach-information-literacy-search-coach-search-progress,ms_learn,learn.mec.teach-information-literacy-search-coach-search-progress,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.mec.transform-learning-21st-century-learning-design,ms_learn,learn.mec.transform-learning-21st-century-learning-design,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
-ms_learn:learn.mec.transition-prepare-fundamentals-level-security-compliance-identity,ms_learn,learn.mec.transition-prepare-fundamentals-level-security-compliance-identity,,,,,,,Microsoft Learn Catalog,,2026-12-04,2026-12-16,0,0
+ms_learn:learn.mec.transition-prepare-fundamentals-level-security-compliance-identity,ms_learn,learn.mec.transition-prepare-fundamentals-level-security-compliance-identity,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.mec.transition-python-minecraft-education-edition,ms_learn,learn.mec.transition-python-minecraft-education-edition,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.mec.understand-ai-literacy-framework,ms_learn,learn.mec.understand-ai-literacy-framework,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.mec.understand-security-operations-centers-manage-cybersecurity,ms_learn,learn.mec.understand-security-operations-centers-manage-cybersecurity,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
@@ -6538,7 +6539,6 @@ ms_learn:learn.wwl.debug-production-multi-agent-incidents-azure,ms_learn,learn.w
 ms_learn:learn.wwl.deep-learning-azure-databricks,ms_learn,learn.wwl.deep-learning-azure-databricks,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.wwl.defend-against-cyberthreats-defender,ms_learn,learn.wwl.defend-against-cyberthreats-defender,,Microsoft Learn (learning path),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.wwl.defend-against-cyberthreats-microsoft-defender-xdr-labs,ms_learn,learn.wwl.defend-against-cyberthreats-microsoft-defender-xdr-labs,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
-ms_learn:learn.wwl.defend-artex-attacks-microsoft-perception,ms_learn,learn.wwl.defend-artex-attacks-microsoft-perception,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.wwl.defend-key-vault-defender-cloud,ms_learn,learn.wwl.defend-key-vault-defender-cloud,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.wwl.defender-for-cloud-ai-foundry-protect,ms_learn,learn.wwl.defender-for-cloud-ai-foundry-protect,,Microsoft Learn (learning path),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.wwl.defender-for-cloud-ai-protect-workloads,ms_learn,learn.wwl.defender-for-cloud-ai-protect-workloads,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
@@ -7053,7 +7053,6 @@ ms_learn:learn.wwl.get-started-windows-powershell,ms_learn,learn.wwl.get-started
 ms_learn:learn.wwl.get-started-with-ai-in-azure,ms_learn,learn.wwl.get-started-with-ai-in-azure,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.wwl.get-started-with-computer-vision-in-azure,ms_learn,learn.wwl.get-started-with-computer-vision-in-azure,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.wwl.get-started-with-dates-times-time-zones,ms_learn,learn.wwl.get-started-with-dates-times-time-zones,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
-ms_learn:learn.wwl.get-started-with-foundry-toolkit,ms_learn,learn.wwl.get-started-with-foundry-toolkit,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.wwl.get-started-with-generative-ai-and-agents,ms_learn,learn.wwl.get-started-with-generative-ai-and-agents,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.wwl.get-started-with-python-design-quality-code-ai,ms_learn,learn.wwl.get-started-with-python-design-quality-code-ai,,Microsoft Learn (learning path),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
 ms_learn:learn.wwl.get-started-with-python-fundamentals,ms_learn,learn.wwl.get-started-with-python-fundamentals,,Microsoft Learn (learning path),,,,,Microsoft Learn Catalog,,2026-12-17,2026-12-17,1,0
