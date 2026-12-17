@@ -287,6 +287,40 @@ def _export_loader(name):
     return read_table(p)
 
 
+def published_is_this_run(published=None, hist=None, run_day=None):
+    """Whether data/published was built from this run's own history, not from an earlier run of the same date.
+
+    A day can be run more than once - a dispatch after a failed scheduled run, a repair, a second collection - and every
+    run recollects the day, so one run_date can name two different collections. The manifest's run_date cannot tell them
+    apart: on 17 December 2026 a second run of the 17th read the earlier run's mart_course_provider and [Free Courses]
+    came out 7,797 where this run's own exports gave 7,798, which the documents would have printed under this run's date.
+    The hash the manifest records for pipeline_run can tell them apart, because that table is written once per run and
+    the published set points at the copy it was built from.
+
+    Returns (True|False|None, why). None means there is nothing to compare - no manifest, or a manifest from before the
+    hashes were recorded - and the caller falls back to the day the manifest names.
+    """
+    published = Path(published if published is not None else PUB)
+    hist = Path(hist if hist is not None else HIST)
+    try:
+        import json
+        manifest = json.loads((published / 'manifest.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None, 'there is no published manifest to compare with'
+    day = str(manifest.get('run_date') or '')
+    if run_day is not None and day != str(run_day):
+        return False, f'the published set is {day or "undated"}'
+    theirs = ((manifest.get('history') or {}).get('pipeline_run') or {}).get('sha256')
+    mine = hist / 'pipeline_run.csv'
+    if not theirs or not mine.exists():
+        return None, f'the published set names {day or "no day"} and records no pipeline_run hash to compare'
+    import hashlib
+    if hashlib.sha256(mine.read_bytes()).hexdigest() == theirs:
+        return True, f'the published set names {day} and was built from this run'
+    return False, (f'the published set names {day}, the same day as these exports, but was built from an earlier run '
+                   'of it')
+
+
 def from_exports():
     """The newest stored run, read from the exports this run wrote. The course-skill fact comes from the stored set, not
     from the export: the export carries only the pairs the publish switch allows, and the marts count every pair."""
@@ -320,23 +354,18 @@ def from_exports():
         # mix two days in one ratio, which is the fault this whole path exists to remove.
         p = ROOT / 'data' / 'published' / f'{name}.csv'
         if name in COURSE_BY_DAY:
-            try:
-                import json
-                published_day = json.loads((ROOT / 'data' / 'published' / 'manifest.json')
-                                           .read_text(encoding='utf-8')).get('run_date')
-            except (OSError, ValueError):
-                published_day = None
-            if p.exists() and published_day == days[-1]:
+            same_run, why = published_is_this_run(ROOT / 'data' / 'published', HIST, days[-1])
+            if p.exists() and same_run is not False:
                 return read_table(p)
             # Not this run's copy, so derive it from this run's own exports with the code that ships (publish.py's
-            # course_aggregates, the same function that writes data/published). A published copy from another day
-            # divided into this run's counts would mix two days in one ratio.
+            # course_aggregates, the same function that writes data/published). A published copy from another run
+            # divided into this run's counts would mix two collections in one ratio, which is the fault this path
+            # exists to remove - and a copy from an earlier run of the same day is the same fault, one day apart.
             derived = _course_marts()
             if derived is not None and name in derived:
                 return derived[name]
             raise NotStored(name, f"exports ({days[-1]})",
-                            f'the published copy is {published_day or "undated"} and these exports are {days[-1]}, and '
-                            'the marts could not be derived from them')
+                            f'{why}, so these exports are {days[-1]}, and the marts could not be derived from them')
         raise NotStored(name, f"exports ({days[-1]})", f'{p} is missing')
 
     ev = Eval(_load, [days[-1]], f"exports ({days[-1]})", published_pairs=True)

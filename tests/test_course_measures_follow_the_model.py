@@ -10,7 +10,11 @@ archive has rebuilt, and it pins the figure the documents print so a change to e
 
 Run: python tests/test_course_measures_follow_the_model.py
 """
+import hashlib
+import json
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,11 +66,62 @@ def a_day_without_a_rebuild_refuses_rather_than_substitutes():
     raise AssertionError('a stored day without a rebuild answered from another day')
 
 
+def a_second_run_of_a_day_reads_its_own_numbers():
+    """Two runs of one date: the published set names the same day but was built from the earlier collection.
+
+    This is the 17 December failure, planted. The published mart says 10 free courses and the exports derive a different
+    number, and the manifest's run_date is the exports' own day. Read by day, the measures take the published copy and
+    the run prints the earlier run's figures under its own date; read by identity, the hash of pipeline_run says the set
+    was built from another run and the marts are derived from these exports instead.
+    """
+    tmp = Path(tempfile.mkdtemp())
+    shutil.copytree(MV.EX, tmp / 'data' / 'exports')
+    (tmp / 'data' / 'published').mkdir(parents=True)
+    (tmp / 'data' / 'history').mkdir(parents=True)
+    for name in ('fact_course_skill.csv', 'pipeline_run.csv'):
+        shutil.copy(MV.HIST / name, tmp / 'data' / 'history' / name)
+    day = str(pd.read_csv(tmp / 'data' / 'exports' / 'pipeline_run.csv', usecols=['run_date']).run_date.max())
+
+    # the published copy is a different collection of the same day: 10 courses, none of them free
+    (tmp / 'data' / 'published' / 'mart_course_provider.csv').write_text(
+        'source,provider,courses,free_share,hours_stated,hours_avg,hours_median,certificate_share,updated_recent_share\n'
+        'freecodecamp,freeCodeCamp,10,0.0,0,,,0.0,0.0\n', encoding='utf-8')
+
+    def write_manifest(pipeline_run_sha):
+        (tmp / 'data' / 'published' / 'manifest.json').write_text(json.dumps({
+            'generated_at': '2026-12-17T16:11:28Z', 'run_date': day,
+            'history': {'pipeline_run': {'path': 'data/history/pipeline_run.csv', 'rows': 1,
+                                         'sha256': pipeline_run_sha}},
+            'tables': {'mart_course_provider': {'rows': 1, 'sha256': '0' * 64}},
+        }), encoding='utf-8')
+
+    derived = int(round(float((lambda mp: mp.courses * mp.free_share)(
+        pd.DataFrame(publish.course_aggregates(tmp / 'data' / 'exports', day)['mart_course_provider'])).sum())))
+    assert derived != 0, f'the fixture needs the exports to disagree with the published copy, and it derives {derived}'
+
+    saved = (MV.ROOT, MV.EX, MV.HIST, MV.PUB)
+    MV.ROOT, MV.EX, MV.HIST = tmp, tmp / 'data' / 'exports', tmp / 'data' / 'history'
+    try:
+        write_manifest('1' * 64)          # an earlier run of the same day wrote this set
+        got = MV.from_exports().free_courses()
+        assert got == derived, f'a second run of {day} read the earlier run\'s mart: {got} where its own exports give {derived}'
+        print(f'ok a second run of {day} derives its own {got:,} free courses, not the published {0:,}')
+
+        # the same set, this time built from this run's own history: reading it is right, and it proves the gate opens
+        write_manifest(hashlib.sha256((tmp / 'data' / 'history' / 'pipeline_run.csv').read_bytes()).hexdigest())
+        got = MV.from_exports().free_courses()
+        assert got == 0, f"this run's own published set should have been read, and it was not: {got}"
+        print('ok a published set built from this run is read, so the gate is an identity and not a refusal')
+    finally:
+        MV.ROOT, MV.EX, MV.HIST, MV.PUB = saved
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
     for test in (the_exports_route_answers_the_model, a_stored_day_answers_the_same_way,
-                 a_day_without_a_rebuild_refuses_rather_than_substitutes):
+                 a_day_without_a_rebuild_refuses_rather_than_substitutes, a_second_run_of_a_day_reads_its_own_numbers):
         test()
-    print('3 tests passed')
+    print('4 tests passed')
 
 
 if __name__ == '__main__':
