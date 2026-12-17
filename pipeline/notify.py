@@ -129,20 +129,38 @@ def record_attempt(result, skipped):
 
 
 def publishing_event(run, opener=None):
-    """How the run that published the day started: 'schedule', 'repository_dispatch', 'workflow_dispatch', or None.
+    """How the run that published the day started: 'schedule', 'workflow_dispatch', 'watchdog', or None.
 
     A skipped refresh is the same green tick whether a scheduled slot or a hand published the day, and on 16 December 2026
     that hid the whole story: the scheduled slot failed, two dispatches were needed, and the 05:47 slot then skipped over
-    a day the schedule never carried, green. The run itself keeps the answer."""
+    a day the schedule never carried, green. The run itself keeps the answer.
+
+    A watchdog dispatch is not a hand's. The API endpoint the watchdog uses produces a workflow_dispatch event, not a
+    repository_dispatch, so reading the event alone recorded the automation's own dispatch as a manual one: on 17 December
+    2026 the 00:36Z watchdog fire dispatched run 49942949333 twenty-two seconds after it started, and nothing in the event
+    type said so. The actor does: a dispatch by the workflow token arrives as github-actions[bot]."""
     run = str(run or '').strip()
     if not run:
         return None
     try:
         import record_documents_repair
-        return (record_documents_repair.published_run(run, opener=opener).get('event') or '').strip() or None
+        info = record_documents_repair.published_run(run, opener=opener)
     except Exception as error:      # a check that cannot reach GitHub must not turn a green run red on a guess
         print(f'how run {run} started could not be read: {type(error).__name__}: {error}')
         return None
+    event = (info.get('event') or '').strip() or None
+    if event == 'workflow_dispatch' and dispatched_by_a_bot(info):
+        return 'watchdog'
+    return event
+
+
+def dispatched_by_a_bot(info):
+    """True when the run was started by a token rather than a person, which is how the watchdog's dispatch looks."""
+    for key in ('triggering_actor', 'actor'):
+        login = str(((info or {}).get(key) or {}).get('login') or '').strip()
+        if login:
+            return login.endswith('[bot]')
+    return False
 
 
 def carried_by_hand(record):

@@ -19,6 +19,10 @@ import last_attempt
 # main() writes the last-attempt record; keep it out of the checkout, as tests/test_notify.py does
 last_attempt.RECORD = Path(tempfile.mkdtemp()) / 'last_attempt.json'
 
+# The skip helpers below replace notify.publishing_event with a stub, which is the point of them; this keeps the real one
+# reachable for the test that has to prove what it returns.
+REAL_PUBLISHING_EVENT = notify.publishing_event
+
 ACK = '{"id":"abc123","time":1765000000,"event":"message","topic":"test-topic"}'
 POLL = '{"id":"abc123","time":1765000000,"event":"message","message":"Postings 1"}\n'
 EXPORTS = {
@@ -245,6 +249,37 @@ def test_the_verdict_step_says_why_no_note_was_sent():
     assert rc == 4, (rc, text)
     assert 'no note repeated' in text, text
     assert 'ALERT NOT DELIVERED' not in text, text
+
+
+def test_a_watchdog_dispatch_is_not_a_hand():
+    """The API endpoint the watchdog uses produces a workflow_dispatch event, not a repository_dispatch, so the event type
+    alone recorded the automation's own dispatch as a manual one. The actor separates them: the workflow token arrives as
+    github-actions[bot], a person as their login."""
+    import record_documents_repair
+    real = record_documents_repair.published_run
+    try:
+        record_documents_repair.published_run = lambda run, opener=None: {
+            'event': 'workflow_dispatch', 'triggering_actor': {'login': 'github-actions[bot]'}}
+        assert REAL_PUBLISHING_EVENT('49942949333') == 'watchdog', REAL_PUBLISHING_EVENT('49942949333')
+        record_documents_repair.published_run = lambda run, opener=None: {
+            'event': 'workflow_dispatch', 'triggering_actor': {'login': 'AdhamrEDA11'}}
+        assert REAL_PUBLISHING_EVENT('49709566989') == 'workflow_dispatch'
+        record_documents_repair.published_run = lambda run, opener=None: {
+            'event': 'schedule', 'actor': {'login': 'AdhamrEDA11'}}
+        assert REAL_PUBLISHING_EVENT('49844652310') == 'schedule'
+    finally:
+        record_documents_repair.published_run = real
+
+
+def test_a_day_the_watchdog_published_ends_green():
+    """The watchdog is the automation, so a skip over a day it dispatched is not a hand carrying the day: no red, and no
+    page sentence claiming one."""
+    a_skip_over_a_hand_published_day()
+    notify.publishing_event = lambda run, opener=None: 'watchdog'
+    rc, text, _ = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
+    assert rc == 0, (rc, text)
+    assert read_record()['published_by']['event'] == 'watchdog', read_record()['published_by']
+    assert 'manual dispatch' not in text, text
 
 
 def test_a_failed_send_never_reaches_the_verdict_step():
