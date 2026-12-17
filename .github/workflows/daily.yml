@@ -259,9 +259,15 @@ jobs:
           # The run's own record is written here, with the data it describes, not inside the documents build. It used to
           # be written there, so a documents failure left data/history/run_manifest.json naming the previous day while the
           # CSVs held this one: on 17 December 2026 the external auditor found exactly that, and anything reading the
-          # record rather than the CSVs saw yesterday. A failure here warns and the commit goes on, because a stale
-          # record is bad and a lost day is worse.
-          python pipeline/run_manifest.py --write || echo "::warning::the run manifest could not be written, so data/history/run_manifest.json stays at the previous day while the CSVs carry this one"
+          # record rather than the CSVs saw yesterday.
+          # --record-only: the documents are rebuilt after this commit, so docs/ here still holds the previous day's set
+          # and holding the run's figures against it stops a write with nothing wrong with it - which is what happened
+          # on 17 December, twice, once as this warning and once as the documents step. The record is therefore written
+          # from the run's own files, and the document's own cells are left empty rather than filled from another day's
+          # document. The cross-check is not skipped: it runs in the documents step, where docs/ is this run's, and
+          # stops the run by name when a document disagrees. A failure here still only warns, because a stale record is
+          # bad and a lost day is worse.
+          python pipeline/run_manifest.py --write --record-only || echo "::warning::the run manifest could not be written, so data/history/run_manifest.json stays at the previous day while the CSVs carry this one"
           git add data/history
           # the published set is the only part of data/exports that is committed, and only when the publish step built it
           if [ "${{ steps.publish.outcome }}" = "success" ]; then git add data/published; fi

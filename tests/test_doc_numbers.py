@@ -284,6 +284,21 @@ assert 'quality gates' in (with_gates(root3, f"{_g['gates_passed'] + 1}/{_g['gat
 assert 'quality gates' in (with_gates(root3, f'{pair} (audited)') or ''), \
     'an unrecognised suffix must not be read as a tally of the run'
 
+# the record-only path: the write that happens at the data commit, before the documents are rebuilt. It must succeed
+# with the previous day's document still in place, and it must not carry that document's figures under this run's name.
+# The cross-check it skips runs in the documents step, where docs/ is this run's, so the check is moved and not dropped.
+with_gates(root3, f'{pair} (audited)')          # leave a document that disagrees behind, the way a data commit finds one
+record = RM.build(root3, cross_check=False)
+assert record['run_date'] == _g['run_date'], (record['run_date'], _g['run_date'])
+assert record['postings'] == _g['postings'], (record['postings'], _g['postings'])
+nulls = [k for k, v in record.items() if v is None]
+assert not nulls, f'the record holds an empty figure {nulls}, which no reader of it can use'
+assert with_gates(root3, f'{pair} (audited)') is not None, 'the cross-check must still stop the run where it runs'
+workflow = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text(encoding='utf-8')
+assert 'run_manifest.py --write --record-only' in workflow, (
+    'the data commit no longer writes the record from the run alone, so it will fail against the previous day\'s '
+    'documents and leave data/history/run_manifest.json naming yesterday')
+
 # every rule must find its figure in the documents the repository actually carries: on 11 December 2026 the
 # model-counts sentence in docs/Power-BI-Dashboard.md was rewritten and the rule kept looking for the old wording, so
 # --write refused with "0 lines match the model counts pattern" and the documents step failed without a run stamp. The

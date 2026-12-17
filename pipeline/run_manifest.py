@@ -280,8 +280,16 @@ def certificate_counts(export, courses, switch=None):
     }
 
 
-def build(root=ROOT):
-    """Every figure the documents quote, from the run's own files. Stops when two files disagree."""
+def build(root=ROOT, cross_check=True):
+    """Every figure the documents quote, from the run's own files. Stops when two files disagree.
+
+    cross_check=False is the record-only path, for the write that happens at the data commit. The documents are rebuilt
+    after that commit, so at that moment docs/ still holds the previous day's set: comparing against it stops a write
+    that has nothing wrong with it, which on 17 December 2026 left data/history/run_manifest.json naming the 16th while
+    the CSVs carried the 17th. On this path the run's own figures are written and the document's cells are not read at
+    all - they are left empty rather than filled from another day's document - and the cross-check runs where the
+    documents are this run's, in the documents step, which fails the run by name when they disagree.
+    """
     root = Path(root)
     hist = root / 'data' / 'history'
     page1 = _page1(root / 'docs' / 'Page1-Numbers.md')
@@ -516,7 +524,8 @@ def build(root=ROOT):
         'source_coverage': _source_coverage(hist, run),
         'pages_word': WORDS.get(_pages(root), str(_pages(root))),
     })
-    cross(m, page1)
+    if cross_check:
+        cross(m, page1)
     return m
 
 
@@ -568,12 +577,18 @@ def cross(m, page1):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    m = build()
+    # --record-only: write the run's own figures without holding them against docs/, which at the data commit still
+    # holds the previous day's set. The cross-check is not skipped, it is moved to where the documents are this run's.
+    record_only = '--record-only' in argv
+    m = build(cross_check=not record_only)
     text = json.dumps(m, indent=1, sort_keys=True)
     if '--write' in argv:
         RECORD.write_text(text + '\n', encoding='utf-8')
         print(f'run {m["run_date"]}: {m["postings"]:,} postings, {m["courses"]:,} courses, {m["placed"]:,} placed '
               f'({m["placed_pct"]}%), {m["unplaced"]:,} unplaced -> data/history/run_manifest.json')
+        if record_only:
+            print('run_manifest: --record-only, so the document cross-check did not run here; it runs in the documents '
+                  'step, where docs/ is this run\'s, and stops the run by name when a document disagrees')
     else:
         print(text)
     return 0
