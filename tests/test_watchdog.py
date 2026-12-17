@@ -70,7 +70,13 @@ def test_a_day_the_manifest_already_carries_needs_no_dispatch():
     finally:
         watchdog.call, watchdog.published_day = real_call, real_day
     assert calls == [], f'the watchdog dispatched over a day the manifest already carried: {calls}'
-    assert watchdog.published_day() == '2026-12-16', 'the committed manifest no longer names the day this test reads'
+    # The manifest's own answer, not a literal typed here: this asserted '2026-12-16' and broke the first day the manifest
+    # moved to the next day, which was the only place this file runs against the committed manifest.
+    import json, re
+    day = watchdog.published_day()
+    assert re.fullmatch(r'\d{4}-\d{2}-\d{2}', day or ''), f'the committed manifest names no day: {day!r}'
+    manifest = json.loads((ROOT / watchdog.PUBLISHED).read_text(encoding='utf-8'))
+    assert day == str(manifest.get('run_date') or '').strip(), (day, manifest.get('run_date'))
 
 
 def test_every_daily_slot_has_a_watchdog_fire_behind_it():
