@@ -13,7 +13,8 @@ FORCE_TEXT = {'source_id', 'detail', 'title', 'course_key', 'topics', 'source_ur
 DATES = {'run_date', 'collected_at', 'last_modified'}
 ORDER = ['dim_source', 'dim_catalog', 'dim_skill', 'dim_role_family', 'dim_country_region', 'dim_source_region', 'dim_country', 'dim_employment_type', 'dim_work_mode',
          'stg_course', 'dim_course', 'fact_course_skill', 'fact_family_path', 'mart_skill_gap', 'mart_family_summary', 'mart_family_skill_gap', 'mart_source_family', 'mart_source_family_skill', 'mart_source_country', 'mart_source_region',
-         'mart_country_summary', 'mart_country_skill_gap', 'mart_country_coverage', 'mart_country_reach', 'mart_job_mix', 'gate_results', 'pipeline_run', 'skill_daily']
+         'mart_country_summary', 'mart_country_skill_gap', 'mart_country_coverage', 'mart_country_reach', 'mart_job_mix', 'gate_results', 'pipeline_run', 'skill_daily',
+         'course_day']   # the archive's day index: one row per rebuilt day, loaded from data/history like skill_daily
 def FOLDER(t): return 'history' if t in HIST else 'exports'
 from model_rels import HISTORY_TABLES
 HIST = set(HISTORY_TABLES) | {'skill_daily', 'pipeline_run'}   # the tables the model reads from data/history: one block of

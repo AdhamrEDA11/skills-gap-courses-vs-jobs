@@ -904,6 +904,7 @@ TABLES = [('dim_skill', 'the skill dictionary'), ('dim_source', 'the job and cou
           ('mart_skill_gap', 'demand and supply per skill'), ('mart_family_summary', 'postings per family'),
           ('mart_family_skill_gap', 'family by skill pairs'), ('fact_family_path', 'coverage paths'),
           ('gate_results', 'quality gates'), ('pipeline_run', 'one row per source per run'),
+          ('course_day', 'the days whose course tables the archive rebuilt'),
           ('skill_daily', 'one row per skill per run'),
           ('dim_country', 'one row per country, with continent and region group'),
           ('mart_country_summary', 'postings placed in one country'),
@@ -928,6 +929,11 @@ def date_table_dax():
     course facts, and a day before those marts start answers blank on every page that reads them. The list is generated
     from the history tables, not typed, so a table added to the history set moves the start forward by itself instead of
     quietly reintroducing a day that returns nothing.
+
+    course_day is in that list for the same reason and it is the binding one: the course pages read tables rebuilt per
+    day from the run's own raw snapshot, and the snapshot starts later than the job history does. Before it was in the
+    list the slicer offered days the course pages could not answer; the day it starts on is read from data/history, not
+    stated here.
     """
     tables = sorted(set(HISTORY_TABLES) | {'skill_daily'})
     mins = ',\n'.join(f'            MIN ( {t}[run_date] )' for t in tables)
@@ -1471,7 +1477,13 @@ def write_measure_files():
              f'// Relationships ({_n_rels}, one side first; every one-side key is unique, checked by verify_model.py):']
     lines += _rel_lines
     lines += ['// The Date table is a calculated table: dashboard/date-table.dax. Mark it as the date table, then relate Date[Date] to the run_date column of every history table (skill_daily and the ones listed above).']
-    (ROOT / 'dashboard' / 'date-table.dax').write_text('// Calculated table. New table, paste, then Table tools > Mark as date table > Date.\n' + date_table_dax() + '\n', encoding='utf-8')
+    (ROOT / 'dashboard' / 'date-table.dax').write_text(
+        '// Calculated table. New table, paste, then Table tools > Mark as date table > Date.\n'
+        '// The first day is the newest first day among the tables the model relates, course_day included: pages 1 and 4\n'
+        '// read the course tables, those are rebuilt per day from the run\'s own raw snapshot, and course_day holds the\n'
+        '// days that rebuild covers. So the slicer starts on the first day every page can answer, and a day it cannot\n'
+        '// answer is not offered rather than returning nothing.\n'
+        + date_table_dax() + '\n', encoding='utf-8')
     lines += ['// pipeline_run[run_date] is related to the date table like every other history table: one block of rows per run date.',
              '// NEVER SUM: mart_skill_gap[jobs, courses], mart_family_skill_gap[jobs, courses], mart_country_skill_gap[jobs, courses],',
              '//   denominator_jobs, denominator_courses, family_jobs, country_jobs, any *_share or gap_index. Use [Total Jobs] and [Courses].',

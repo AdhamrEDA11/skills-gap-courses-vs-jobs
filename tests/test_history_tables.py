@@ -164,6 +164,9 @@ def test_the_model_and_the_store_keep_history_for_the_same_tables():
     is the check that they cannot drift apart: mart_source_family_skill was in neither list and nothing failed."""
     import model_rels as MR
     stored = set(h.HISTORY) - {'pipeline_run'}          # a run log, deliberately outside the Date relationships
+    # course_day is kept as history too, but by the archive rebuild rather than by this module: it is one row per day the
+    # rebuild produced, there is no export to append, and its reason is in NOT_IN_HISTORY.
+    stored |= {'course_day'}
     related = set(MR.HISTORY_TABLES) - {'skill_daily'}  # skill_daily is written by history.py, not by this module
     assert stored == related, f'kept but not related: {sorted(stored - related)}; related but not kept: {sorted(related - stored)}'
 

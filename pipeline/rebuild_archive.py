@@ -171,6 +171,11 @@ def main(argv=None):
         summary[day] = {'tag': tag, 'course_pages': pages, 'written': written}
         print(json.dumps({day: summary[day]}, sort_keys=True), flush=True)
     print(json.dumps({'days': len(summary), 'out': str(a.out)}, sort_keys=True))
+    # the day index the Date table starts from, written from the days the rebuild has now produced: a new day appears in
+    # it here, so the model's first day moves with the archive and never by a date typed into a file.
+    import archive_window as AW
+    index = AW.write_index(course_dir=a.out)
+    print(json.dumps({'course_day': len(index), 'first': index[0]['run_date'] if index else None}, sort_keys=True))
     if a.compare_published:
         return _compare(a.out, rebuilt=summary)
     return 0

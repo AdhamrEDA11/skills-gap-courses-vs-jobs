@@ -1,8 +1,13 @@
 // Calculated table. New table, paste, then Table tools > Mark as date table > Date.
+// The first day is the newest first day among the tables the model relates, course_day included: pages 1 and 4
+// read the course tables, those are rebuilt per day from the run's own raw snapshot, and course_day holds the
+// days that rebuild covers. So the slicer starts on the first day every page can answer, and a day it cannot
+// answer is not offered rather than returning nothing.
 Date =
 VAR FirstDate =
     MAXX (
         {
+            MIN ( course_day[run_date] ),
             MIN ( fact_course_skill[run_date] ),
             MIN ( fact_family_path[run_date] ),
             MIN ( gate_results[run_date] ),

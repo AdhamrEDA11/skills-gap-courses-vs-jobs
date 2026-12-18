@@ -431,7 +431,9 @@ def run(root=ROOT, expect_jobs=None):
     for ot, oc, mt, mc, _ in RELS:
         down[ot].append(mt)
     dims = sorted({r[0] for r in RELS if r[0].startswith('dim_')})
-    measured = sorted(t for t in tabs if not t.startswith('dim_') and t != 'pipeline_run')
+    # course_day is the day index the Date table starts from: it carries no measure and no slicer has anything to
+    # filter on it, the same as the run log.
+    measured = sorted(t for t in tabs if not t.startswith('dim_') and t not in ('pipeline_run', 'course_day'))
     dpr = contract['declared_partial_reach']
     reached_by = defaultdict(list)
     for dim in dims:

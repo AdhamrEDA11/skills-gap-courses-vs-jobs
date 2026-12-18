@@ -1,0 +1,74 @@
+"""The Date table starts on the first day every page can answer, and the model says which day that is.
+
+Before 18 December 2026 the slicer started on 5 December while pages 1 and 4 could only be read from the 10th, because the
+course tables are rebuilt per day from the run's own raw snapshot and the snapshot starts on the 10th. Five selectable days
+returned nothing on those two pages. The fix is not a typed date: the rebuild writes a day index, the model relates it to
+Date, and the Date table's own rule - the newest first day among the tables it relates - moves the start to the first
+rebuilt day by itself. This holds the three halves together: the index, the model's rule, and the pages.
+
+Run: python tests/test_date_starts_where_pages_answer.py
+"""
+import csv
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'pipeline'))
+import archive_window as AW  # noqa: E402
+import measure_values as MV  # noqa: E402
+import model_rels  # noqa: E402
+import page_reads as PR  # noqa: E402
+
+fails = []
+
+
+def check(name, ok, detail=''):
+    if not ok:
+        fails.append(f'{name}: {detail}' if detail else name)
+        print(f'FAIL | {name}' + (f' | {detail}' if detail else ''))
+        return
+    shown = str(detail)
+    print(f'PASS | {name}' + (f' | {shown}' if shown.startswith('starts') else ''))
+
+
+readable = AW.readable_days(ROOT)
+check('the archive holds at least one rebuilt day', bool(readable), 'no rebuilt day in data/history/course')
+
+index_path = ROOT / 'data' / 'history' / 'course_day.csv'
+check('the day index is committed beside the history', index_path.exists(), str(index_path))
+with open(index_path, newline='', encoding='utf-8') as fh:
+    rows = list(csv.DictReader(fh))
+days = [r['run_date'] for r in rows]
+check('the index lists exactly the days the archive rebuilt', days == readable, f'{days} against {readable}')
+check('the index starts on the first rebuilt day', days[:1] == readable[:1], f'starts {days[:1]}')
+check('the index carries the day\'s catalogue size, not an empty marker',
+      all(r.get('courses', '').isdigit() for r in rows), [r.get('courses') for r in rows[:3]])
+
+check('the model relates the day index to Date', 'course_day' in model_rels.HISTORY_TABLES, model_rels.HISTORY_TABLES)
+check('the Date table reads the index\'s first day',
+      'MIN ( course_day[run_date] )' in (ROOT / 'dashboard' / 'date-table.dax').read_text(encoding='utf-8'),
+      'the DAX does not read course_day')
+check('the published set points the model at the index', 'course_day' in (ROOT / 'pipeline' / 'publish.py').read_text(encoding='utf-8'),
+      'publish.py does not point at data/history/course_day.csv')
+
+first = PR._first_selectable_day()
+check('the first selectable day is the first rebuilt day', first == readable[0], f'starts {first}, archive {readable[0]}')
+
+for page in (1, 4):
+    got = {name: value for name, value, _ in PR.read(page, MV.select(first))}
+    numeric = [v for v in got.values() if not isinstance(v, str)]
+    check(f'page {page} answers at the first selectable day', bool(numeric) and not any(
+        isinstance(v, str) and 'no rebuild' in v for v in got.values()), got)
+
+# and a day the archive cannot cover is no longer offered at all, rather than being offered and returning nothing
+stored = AW.stored_days(ROOT)
+before = [d for d in stored if d < readable[0]]
+check('the model starts after the days the archive cannot cover', all(d < first for d in before),
+      f'{before} against a start of {first}')
+
+if fails:
+    print(f'\nFAILED ({len(fails)}):')
+    for f in fails:
+        print('  ' + f)
+    sys.exit(1)
+print('\nall Date-table start checks passed')

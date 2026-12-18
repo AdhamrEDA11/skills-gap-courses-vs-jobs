@@ -1629,6 +1629,37 @@
         ]
       },
       {
+        "name": "course_day",
+        "columns": [
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
+          },
+          {
+            "name": "courses",
+            "dataType": "int64",
+            "sourceColumn": "courses"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "course_day",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(HistoryBase, [RelativePath = \"course_day.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    Promoted"
+              ]
+            }
+          }
+        ]
+      },
+      {
         "name": "mart_course_provider",
         "columns": [
           {
@@ -1885,7 +1916,7 @@
             "mode": "import",
             "source": {
               "type": "calculated",
-              "expression": "VAR FirstDate =\n    MAXX (\n        {\n            MIN ( fact_course_skill[run_date] ),\n            MIN ( fact_family_path[run_date] ),\n            MIN ( gate_results[run_date] ),\n            MIN ( mart_country_coverage[run_date] ),\n            MIN ( mart_country_reach[run_date] ),\n            MIN ( mart_country_skill_gap[run_date] ),\n            MIN ( mart_country_summary[run_date] ),\n            MIN ( mart_family_skill_gap[run_date] ),\n            MIN ( mart_family_summary[run_date] ),\n            MIN ( mart_job_mix[run_date] ),\n            MIN ( mart_skill_gap[run_date] ),\n            MIN ( mart_source_country[run_date] ),\n            MIN ( mart_source_family[run_date] ),\n            MIN ( mart_source_family_skill[run_date] ),\n            MIN ( mart_source_region[run_date] ),\n            MIN ( skill_daily[run_date] )\n        },\n        [Value]\n    )\nVAR LastDate = MAX ( skill_daily[run_date] )\nRETURN\nADDCOLUMNS (\n    CALENDAR ( FirstDate, LastDate ),\n    \"Year\", YEAR ( [Date] ),\n    \"Quarter\", QUARTER ( [Date] ),\n    \"Month\", MONTH ( [Date] ),\n    \"Month Name\", FORMAT ( [Date], \"MMMM\" ),\n    \"Month Year\", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),\n    \"Day Name\", FORMAT ( [Date], \"dddd\" ),\n    \"Day of Week\", WEEKDAY ( [Date], 2 ),\n    \"Week\", WEEKNUM ( [Date], 21 ),\n    \"Week Start\", [Date] - WEEKDAY ( [Date], 2 ) + 1,\n    \"Is Weekend\", WEEKDAY ( [Date], 2 ) > 5\n)"
+              "expression": "VAR FirstDate =\n    MAXX (\n        {\n            MIN ( course_day[run_date] ),\n            MIN ( fact_course_skill[run_date] ),\n            MIN ( fact_family_path[run_date] ),\n            MIN ( gate_results[run_date] ),\n            MIN ( mart_country_coverage[run_date] ),\n            MIN ( mart_country_reach[run_date] ),\n            MIN ( mart_country_skill_gap[run_date] ),\n            MIN ( mart_country_summary[run_date] ),\n            MIN ( mart_family_skill_gap[run_date] ),\n            MIN ( mart_family_summary[run_date] ),\n            MIN ( mart_job_mix[run_date] ),\n            MIN ( mart_skill_gap[run_date] ),\n            MIN ( mart_source_country[run_date] ),\n            MIN ( mart_source_family[run_date] ),\n            MIN ( mart_source_family_skill[run_date] ),\n            MIN ( mart_source_region[run_date] ),\n            MIN ( skill_daily[run_date] )\n        },\n        [Value]\n    )\nVAR LastDate = MAX ( skill_daily[run_date] )\nRETURN\nADDCOLUMNS (\n    CALENDAR ( FirstDate, LastDate ),\n    \"Year\", YEAR ( [Date] ),\n    \"Quarter\", QUARTER ( [Date] ),\n    \"Month\", MONTH ( [Date] ),\n    \"Month Name\", FORMAT ( [Date], \"MMMM\" ),\n    \"Month Year\", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),\n    \"Day Name\", FORMAT ( [Date], \"dddd\" ),\n    \"Day of Week\", WEEKDAY ( [Date], 2 ),\n    \"Week\", WEEKNUM ( [Date], 21 ),\n    \"Week Start\", [Date] - WEEKDAY ( [Date], 2 ) + 1,\n    \"Is Weekend\", WEEKDAY ( [Date], 2 ) > 5\n)"
             }
           }
         ]
@@ -3138,6 +3169,16 @@
       {
         "name": "Date_gate_results_run_date",
         "fromTable": "gate_results",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_course_day_run_date",
+        "fromTable": "course_day",
         "fromColumn": "run_date",
         "toTable": "Date",
         "toColumn": "Date",

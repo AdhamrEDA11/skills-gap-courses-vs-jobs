@@ -74,6 +74,9 @@ HISTORY = [
 
 # Kept as a single snapshot, with the reason, so nobody has to guess later.
 NOT_IN_HISTORY = {
+    'course_day': 'written by the archive rebuild (pipeline/rebuild_archive.py) from the days it produced, one row per '
+                  'rebuilt day, not by the run\'s exports: history_tables appends exports, and this file has no export '
+                  'to append',
     'stg_course': 'the course catalogue: 3.5 MB a run, 72% of everything. Course numbers on the pages are read from the marts (mart_skill_gap courses, mart_family_summary), which do keep history',
     'dim_source, dim_skill, dim_course, dim_country, dim_role_family, dim_country_region, dim_source_region, dim_employment_type, dim_work_mode, dim_catalog': 'reference data, not facts: a dim is one row per member and does not change with the run',
     'stg_job, fact_job_skill, fact_daily_snapshot': 'posting-level, git-ignored and never published',

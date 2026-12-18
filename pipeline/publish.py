@@ -77,6 +77,7 @@ HISTORY_PUBLISHED = {
     'mart_job_mix': 'data/history/mart_job_mix.csv',
     'gate_results': 'data/history/gate_results.csv',
     'pipeline_run': 'data/history/pipeline_run.csv',
+    'course_day': 'data/history/course_day.csv',
     'fact_course_skill': 'data/history/fact_course_skill.csv',
     'fact_family_path': 'data/history/fact_family_path.csv',
     'skill_daily': 'data/history/skill_daily.csv',
@@ -84,8 +85,10 @@ HISTORY_PUBLISHED = {
 
 # Tables that exist only as a committed history file: no SQL file creates them, no notebook exports them, so the warehouse
 # dictionary in reference/column_descriptions.csv has no entry to name them by. skill_daily is the daily skill series
-# history.py writes and the Date table is built from; the manifest points Power BI at it like the marts above.
-HISTORY_ONLY = ('skill_daily',)
+# history.py writes and the Date table is built from; the manifest points Power BI at it like the marts above. course_day
+# is the day index the archive rebuild writes (pipeline/rebuild_archive.py), one row per day whose course tables it
+# rebuilt, and the Date table starts on its first day.
+HISTORY_ONLY = ('skill_daily', 'course_day')
 
 NOT_PUBLISHED = {
     'stg_job': 'posting-level: a title, a company and a description per posting',

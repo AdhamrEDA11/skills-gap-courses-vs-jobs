@@ -40,6 +40,45 @@ def stored_days(root=ROOT):
         return []
 
 
+INDEX = 'course_day.csv'
+
+
+def write_index(root=ROOT, readable=None, course_dir=None, index_path=None):
+    """Write data/history/course_day.csv: one row per day whose course tables the repository holds.
+
+    This is the model's own statement of which days it can serve, and it is why the Date table starts where it does: the
+    Date table starts on the newest first day among the tables it relates, so a day index that begins on the first rebuilt
+    day moves the slicer's start to that day by the model's own rule instead of by a date typed into a file. Written from
+    the committed rebuild directories, so it cannot disagree with what the pages read.
+
+    Columns: run_date, and courses - the market catalogue size that day's rebuilt mart_course_provider sums to - so the
+    row is not an empty marker.
+    """
+    import csv
+    base = Path(course_dir) if course_dir is not None else Path(root) / 'data' / 'history' / 'course'
+    if readable is None:
+        readable = sorted(p.name for p in base.iterdir()
+                          if p.is_dir() and (p / 'stg_course_published.csv').exists()) if base.exists() else []
+    readable = sorted(readable)
+    rows = []
+    for day in readable:
+        path = base / day / 'mart_course_provider.csv'
+        courses = ''
+        try:
+            with open(path, newline='', encoding='utf-8') as f:
+                courses = str(sum(int(r['courses']) for r in csv.DictReader(f)))
+        except (OSError, KeyError, ValueError):
+            pass
+        rows.append({'run_date': day, 'courses': courses})
+    out = Path(index_path) if index_path is not None else base.parent / INDEX
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, 'w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, fieldnames=['run_date', 'courses'])
+        w.writeheader()
+        w.writerows(rows)
+    return rows
+
+
 def _day_after(day):
     """The day before `first`, as a date, for the sentence: the last day the archive cannot cover."""
     from datetime import date, timedelta

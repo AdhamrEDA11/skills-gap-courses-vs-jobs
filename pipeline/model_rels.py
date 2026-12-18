@@ -7,7 +7,9 @@ One list, read by the diagram and by the measure document, so they cannot differ
 # relationships to filter both ways, which lets a filter on a mart climb into the dimension. pipeline_run has no dimension
 # relationship: it is a run log with its own source column, and its only relationship is the Date one below, so a selected
 # day shows that day's sources and records instead of the newest run's.
-UNRELATED = ['pipeline_run']
+# No dimension relationship. pipeline_run is the run log; course_day is the day index the Date table starts from, and
+# it carries no measure a slicer would filter.
+UNRELATED = ['pipeline_run', 'course_day']
 RELS = [('dim_skill','skill_id','mart_skill_gap','skill_id','*'),('dim_skill','skill_id','fact_course_skill','skill_id','*'),
 ('dim_course','course_key','fact_course_skill','course_key','*'),('dim_skill','skill_id','mart_family_skill_gap','skill_id','*'),
 ('dim_skill','skill_id','mart_country_skill_gap','skill_id','*'),('dim_role_family','role_family','mart_family_skill_gap','role_family','*'),
@@ -41,7 +43,12 @@ AGG_RELS = [('dim_source','source','mart_course_provider','source','*'),
 HISTORY_TABLES = ['mart_skill_gap', 'mart_family_summary', 'mart_family_skill_gap', 'mart_country_summary',
                   'mart_country_skill_gap', 'mart_country_coverage', 'mart_country_reach', 'mart_source_family',
                   'mart_source_region', 'mart_source_family_skill', 'mart_source_country', 'mart_job_mix',
-                  'fact_family_path', 'fact_course_skill', 'gate_results']
+                  'fact_family_path', 'fact_course_skill', 'gate_results',
+                  # the days whose course tables the archive rebuilt. It carries no measure: it is here so the Date table
+                  # starts on the first day every page can answer, which is the first rebuilt day. Before 18 December
+                  # 2026 the Date table started on 5 December while pages 1 and 4 could only be read from the 10th, so
+                  # the slicer offered five days that returned nothing on those pages.
+                  'course_day']
 
 # The Date table is not a sheet tab: Power BI builds it in DAX (dashboard/date-table.dax) from skill_daily[run_date]. Its
 # relationships are listed here so the diagram and the documents read them from one place; the guard checks them separately
