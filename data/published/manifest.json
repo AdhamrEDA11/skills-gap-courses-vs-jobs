@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18T10:08:41Z",
+ "generated_at": "2026-12-18T10:50:50Z",
  "history": {
   "course_day": {
    "path": "data/history/course_day.csv",
@@ -19,77 +19,77 @@
   "gate_results": {
    "path": "data/history/gate_results.csv",
    "rows": 3655,
-   "sha256": "936aa5c935a13a3833c94380a231b4905716b19aab5cb3b80faf75f3cfe0e49a"
+   "sha256": "dede8a0c9fd398a40c7da669b0467a77c8c9e22f6a5dde83a1c020894dcb780d"
   },
   "mart_country_coverage": {
    "path": "data/history/mart_country_coverage.csv",
    "rows": 681,
-   "sha256": "fe101c4f173ee020078393c745a86920c1fbc62a4d6690904abbcd518bb0f5e8"
+   "sha256": "d247cf5b6e10b99696e248c4fec5f3de4bdf26fb7912c7795beb130b7f970256"
   },
   "mart_country_reach": {
    "path": "data/history/mart_country_reach.csv",
    "rows": 3262,
-   "sha256": "3f82e29f57a13fbb25c76c4b12bac36074ee6d402a78c8281c9f5c04949efda6"
+   "sha256": "6d66136dc5b95baab56fa9f642de9624c8de0918db20e168037e91ad97d3fa70"
   },
   "mart_country_skill_gap": {
    "path": "data/history/mart_country_skill_gap.csv",
-   "rows": 64459,
-   "sha256": "254afef89f645951031d0365adaaf6f6eae578985ebc49103a2afe9652cbe8f2"
+   "rows": 64468,
+   "sha256": "3bd0bd8face7933f10c032091448b404e19871f8a518f5399686bebae6c385c0"
   },
   "mart_country_summary": {
    "path": "data/history/mart_country_summary.csv",
    "rows": 1647,
-   "sha256": "e557d0a953981000e4d165ecf4215d314db6505128988c33229e8d92fe24273c"
+   "sha256": "95c8280bc67d99e381cb223e7b947ce06cde59506f9fb3571eb72092076c4bf8"
   },
   "mart_family_skill_gap": {
    "path": "data/history/mart_family_skill_gap.csv",
-   "rows": 32683,
-   "sha256": "e805bc5cccc538966f046eba11675f13a2a905de1351206b926d4ac966a4913d"
+   "rows": 32680,
+   "sha256": "520f516c98f75d1209de771deff4e103b5a6bd1f449e362ba67c6c9b463684bf"
   },
   "mart_family_summary": {
    "path": "data/history/mart_family_summary.csv",
    "rows": 210,
-   "sha256": "ae480a5eaef298a6a268c0cd0c75c8b655a1b6e9d84c1e3323697b56cffdbb79"
+   "sha256": "f9b75bfc16b8f8322c6b55d0aa1e5e058fa70eca15ad8a29cf500625a073fd53"
   },
   "mart_job_mix": {
    "path": "data/history/mart_job_mix.csv",
    "rows": 574,
-   "sha256": "29c92db5c76b8e3e1bbd2ea2429b7d1e7d3c5f0eafec5ca711159bf5e256a62f"
+   "sha256": "4cab402bfb44c9cc1e11303d221b44d90fafc2e5c28ee9bc1c3a4b651dbe4e36"
   },
   "mart_skill_gap": {
    "path": "data/history/mart_skill_gap.csv",
    "rows": 3077,
-   "sha256": "c4aac37e22409dfb1cc319aae4cae7694cf497af3ca59e33ee46ad49448d594b"
+   "sha256": "82d5d8d5f839170af75180446fe2488e2531c04da214edb875a84ce64ddd370f"
   },
   "mart_source_country": {
    "path": "data/history/mart_source_country.csv",
    "rows": 3852,
-   "sha256": "e0cf08620960f528039cabd6503179aced6ca40ea9c2d51e99118850605d8f02"
+   "sha256": "c932b50757c671d36dfb600697a70a8a394164f85d32943bac0a4b71bf8b6fee"
   },
   "mart_source_family": {
    "path": "data/history/mart_source_family.csv",
    "rows": 1644,
-   "sha256": "13a50547cd6897f876455431bfa664133b25630f01e8a2451d3ede60d850c97f"
+   "sha256": "8425a3a0540028ee19e5c9313cd431a4f5dadfcd6e577ef6a14bd150321a086b"
   },
   "mart_source_family_skill": {
    "path": "data/history/mart_source_family_skill.csv",
-   "rows": 124242,
-   "sha256": "d09af1375403bdeb9468503de08211c1644b45e47476c099b1cb0ea96ce186c1"
+   "rows": 124224,
+   "sha256": "19354b3178ba1527fa75fe670d2d9f210eab4c4bd95304bf17dd8bd6a116ca48"
   },
   "mart_source_region": {
    "path": "data/history/mart_source_region.csv",
    "rows": 423,
-   "sha256": "fbd9be3e544ae750d27fd47b7036757e68e22b86f39599b98dc3238f51e53756"
+   "sha256": "f10329110c395fc575d824126a776ed925314768a3aebbc963be9d8a8debcb3e"
   },
   "pipeline_run": {
    "path": "data/history/pipeline_run.csv",
    "rows": 201,
-   "sha256": "54ba166ae5747f4c33cd491c880793002884c186116f47123be05cc6c781da02"
+   "sha256": "7fd0b85e8abb6477555c5b5ba1afd3263d097e86401bfc8715ee122fbb888187"
   },
   "skill_daily": {
    "path": "data/history/skill_daily.csv",
    "rows": 3077,
-   "sha256": "b93911f1ec38af552c1ecfaf18da5e3d507d4f2083c0faf80047c492f28f7e3d"
+   "sha256": "9d6b323d058064a4776d8a43fed87b3708d174174e1453f2b51776fda187ff75"
   }
  },
  "run_date": "2026-12-18",
@@ -107,8 +107,8 @@
    "sha256": "5530b4e5235e810540dbdc15f7a71c7110c82b06d33dc7683f80e55925f12286"
   },
   "dim_course": {
-   "rows": 8050,
-   "sha256": "ecf8603b7298d18d477c21000f7d431fd3788d4615398b154f0eb9eadfb5d241"
+   "rows": 8049,
+   "sha256": "b3d7cb9e9180e0601b23c17a19b1e2d18c4bf4f301550956c2977f2fb732b2d3"
   },
   "dim_employment_type": {
    "rows": 8,
@@ -136,15 +136,15 @@
   },
   "mart_course_hours": {
    "rows": 21,
-   "sha256": "cc8cf8b271382ca6f333760d9945b112ac2a2f65512179a638fe6a0ee39c6f8d"
+   "sha256": "d1119da8125e261af933dc20381848fe3e1ffe20d205903d52581d996230388c"
   },
   "mart_course_level": {
    "rows": 22,
-   "sha256": "bf72b6770826b397cf1e818dddae826c7b37aea39809f54f0b9781d905999856"
+   "sha256": "23358fe56cf9d3ab947de5651047333610c39ea44e4d404284d9f557a7715722"
   },
   "mart_course_provider": {
    "rows": 8,
-   "sha256": "056a0f86d3f3d525a15ca27ddd6a44405d88cdd07836f141fa532fa58e4e93e6"
+   "sha256": "a8d98efd4080a60b85c2c215b8f973cde699fc89a27e19a6c40ead8387a50e6e"
   },
   "mart_course_provider_skill": {
    "rows": 481,

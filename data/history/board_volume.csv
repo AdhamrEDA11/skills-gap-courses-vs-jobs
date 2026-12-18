@@ -730,14 +730,14 @@ run_date,board,postings
 2026-12-18,ashby: Ramp,182
 2026-12-18,ashby: Render,40
 2026-12-18,ashby: Sentry,38
-2026-12-18,ashby: Snowflake,403
+2026-12-18,ashby: Snowflake,401
 2026-12-18,ashby: Supabase,80
 2026-12-18,ashby: Temporal,102
-2026-12-18,greenhouse: Adyen,219
+2026-12-18,greenhouse: Adyen,218
 2026-12-18,greenhouse: Affirm,215
 2026-12-18,greenhouse: Airbnb,180
 2026-12-18,greenhouse: Airtable,11
-2026-12-18,greenhouse: Anthropic,718
+2026-12-18,greenhouse: Anthropic,717
 2026-12-18,greenhouse: Asana,115
 2026-12-18,greenhouse: Attentive,35
 2026-12-18,greenhouse: Braze,388
@@ -759,11 +759,11 @@ run_date,board,postings
 2026-12-18,greenhouse: Dropbox,85
 2026-12-18,greenhouse: Duolingo,61
 2026-12-18,greenhouse: Elastic,310
-2026-12-18,greenhouse: Figma,156
+2026-12-18,greenhouse: Figma,155
 2026-12-18,greenhouse: Fivetran,172
 2026-12-18,greenhouse: Flexport,230
 2026-12-18,greenhouse: Gemini,5
-2026-12-18,greenhouse: GitLab,233
+2026-12-18,greenhouse: GitLab,232
 2026-12-18,greenhouse: Grafana Labs,120
 2026-12-18,greenhouse: Gusto,79
 2026-12-18,greenhouse: HelloFresh,342
@@ -777,7 +777,7 @@ run_date,board,postings
 2026-12-18,greenhouse: Mixpanel,38
 2026-12-18,greenhouse: MongoDB,450
 2026-12-18,greenhouse: Monzo,63
-2026-12-18,greenhouse: N26,24
+2026-12-18,greenhouse: N26,23
 2026-12-18,greenhouse: New Relic,40
 2026-12-18,greenhouse: Nextdoor,27
 2026-12-18,greenhouse: Okta,335
@@ -792,9 +792,9 @@ run_date,board,postings
 2026-12-18,greenhouse: SoFi,67
 2026-12-18,greenhouse: Squarespace,23
 2026-12-18,greenhouse: Stitch Fix,10
-2026-12-18,greenhouse: Stripe,741
+2026-12-18,greenhouse: Stripe,740
 2026-12-18,greenhouse: Toast,304
-2026-12-18,greenhouse: Twilio,108
+2026-12-18,greenhouse: Twilio,107
 2026-12-18,greenhouse: Vercel,82
 2026-12-18,greenhouse: Wise,17
 2026-12-18,greenhouse: trivago,15
