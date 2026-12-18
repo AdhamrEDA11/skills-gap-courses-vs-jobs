@@ -748,11 +748,14 @@ jobs:
           RUN_DATE: ${{ needs.refresh.outputs.run_date }}   # the day the run fixed, so the record can say whose data landed
           GH_TOKEN: ${{ github.token }}   # read the repository size, so the message says what the history costs
         run: python pipeline/notify.py --send-only
-      - name: Fail the run when a hand published the day the run skipped over
+      - name: Fail the run only when the day it skipped over is not published
         # The step above answers one question: did the message land. This answers the other: does this run count. One step
         # doing both made the run page lie by omission - on 16 December 2026 the job went red at the step named "Send the
         # run result to the ntfy topic" while the alert had been delivered and read back, which is exactly what a silent
-        # run looks like. A red here means a hand carried the day; a red above means nobody was told at all.
+        # run looks like. A red here means the day the run skipped over is not published, whoever was expected to publish
+        # it; a red above means nobody was told at all. A day the schedule, the watchdog or a dispatch already published
+        # is a benign skip: on 18 December 2026 this step failed run 50356283942 over 2026-12-18, which a scheduled run
+        # and a dispatch had both already published that morning, and a red over a published day teaches nothing.
         # No `if:` needed: a failed send skips this step, so the job's red lands on the fault that came first.
         run: python pipeline/notify.py --verdict --alert-id '${{ steps.send.outputs.alert_id }}'
       - name: Record the attempt so the site can say why its data stops where it does

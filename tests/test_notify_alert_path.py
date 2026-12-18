@@ -6,7 +6,10 @@ indistinguishable from a run whose alert never left, which is the one failure th
 broken sender means every genuinely red day is silent. One step did both jobs, so it could not say which had happened.
 
 Now the send answers only whether the message landed (0 landed, 3 did not) and a separate step answers only whether the
-run counts (0 it does, 4 a hand published the day it skipped over). No network here: the transport is faked.
+run counts: 0 when the day it skipped over is published, whoever published it, and 4 when it is not. A red over a day
+that is published teaches nothing and hides the runs that are really broken - on 18 December 2026 the 18:04 slot failed
+over 2026-12-18, which a scheduled run and a dispatch had both already published that morning. No network here: the
+transport is faked.
 
 Run: python tests/test_notify_alert_path.py"""
 import io, json, os, sys, tempfile
@@ -18,6 +21,12 @@ import last_attempt
 
 # main() writes the last-attempt record; keep it out of the checkout, as tests/test_notify.py does
 last_attempt.RECORD = Path(tempfile.mkdtemp()) / 'last_attempt.json'
+
+# The verdict reads the day's published state from the manifest in the tree as well as from the preflight's sentence, so
+# the fixture plants a manifest that carries the day these tests skip over.
+MANIFEST = Path(tempfile.mkdtemp()) / 'manifest.json'
+MANIFEST.write_text(json.dumps({'run_date': '2026-12-16'}), encoding='utf-8')
+notify.PUBLISHED_MANIFEST = MANIFEST
 
 # The skip helpers below replace notify.publishing_event with a stub, which is the point of them; this keeps the real one
 # reachable for the test that has to prove what it returns.
@@ -33,6 +42,10 @@ EXPORTS = {
 }
 CLEAN = ('NTFY_TOPIC', 'REFRESH_RESULT', 'SKIPPED', 'PREFLIGHT_SKIPPED', 'PREFLIGHT_WHY', 'GITHUB_RUN_ID',
          'GITHUB_OUTPUT', 'GH_TOKEN', 'DOCUMENTS_RESULT', 'DEPLOY_RESULT', 'RAW_READY')
+
+
+WHY = ('NO REFRESH: 2026-12-16; history has rows for 2026-12-16; published manifest date 2026-12-16; '
+       'deployed Pages date 2026-12-16. No new data was published.')
 
 
 class Resp:
@@ -79,6 +92,7 @@ def run(argv, fake, **env):
     os.environ['REFRESH_RESULT'] = 'success'
     os.environ['SKIPPED'] = 'false'
     os.environ['GITHUB_RUN_ID'] = '49796394041'
+    os.environ['PREFLIGHT_WHY'] = WHY      # the skip's own sentence, which the verdict reads the day's state from
     os.environ.update({k: v for k, v in env.items() if v is not None})
     real = notify.urllib.request.urlopen
     notify.urllib.request.urlopen = fake
@@ -104,12 +118,16 @@ def a_skip_over_the_schedule():
     notify.publishing_event = lambda run, opener=None: 'schedule'
 
 
-def test_a_delivered_alert_that_ends_red_says_it_was_delivered():
+def test_a_delivered_alert_over_a_published_day_ends_green():
+    """The red this replaces failed a run over a day that was published: on 18 December 2026 the 18:04 slot went red at
+    the verdict step over 2026-12-18, which a scheduled run and a dispatch had both already published. A skip over a
+    published day is benign, and the note still says who published it."""
     a_skip_over_a_hand_published_day()
     rc, text, _ = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true')
-    assert rc == 4, (rc, text)
+    assert rc == 0, (rc, text)
     assert 'ALERT DELIVERED (ntfy id abc123)' in text, text
     assert 'ALERT NOT DELIVERED' not in text, text
+    assert 'manual dispatch' in text, text
 
 
 def test_a_silent_run_says_the_alert_did_not_leave():
@@ -137,14 +155,15 @@ def test_a_message_that_never_reaches_the_topic_is_not_delivered():
     assert 'ALERT NOT DELIVERED' in text and 'is not on the topic' in text, text
 
 
-def test_the_send_step_passes_and_the_verdict_step_carries_the_red():
-    """What the workflow does: the send is green because the message landed, the red lands on the step that names it."""
+def test_the_send_step_passes_and_the_verdict_step_names_the_publisher():
+    """What the workflow does: the send is green because the message landed, and the verdict step reads the day's state
+    and says who published it."""
     a_skip_over_a_hand_published_day()
     out_file = Path(tempfile.mkdtemp()) / 'output'
     rc, text, _ = run(['--send-only'], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true',
                       GITHUB_OUTPUT=str(out_file))
     assert rc == 0, (rc, text)
-    assert '::notice::the alert is delivered (ntfy id abc123)' in text, text
+    assert '::notice::ALERT DELIVERED (ntfy id abc123)' in text, text
     assert 'alert_id=abc123' in out_file.read_text(encoding='utf-8'), out_file.read_text(encoding='utf-8')
     # the verdict step reads the record the send step just wrote, and never sends
     fake = Fake()
@@ -157,9 +176,8 @@ def test_the_send_step_passes_and_the_verdict_step_carries_the_red():
         sys.stdout = old
         notify.urllib.request.urlopen = real
     text = out.getvalue()
-    assert rc == 4, (rc, text)
-    assert 'ALERT DELIVERED (ntfy id abc123)' in text, text
-    assert 'manual dispatch (run 49709566989)' in text, text
+    assert rc == 0, (rc, text)
+    assert '2026-12-16 is already published by workflow_dispatch (run 49709566989)' in text, text
     assert fake.calls == [], f'the verdict step sent a message: {fake.calls}'
 
 
@@ -171,22 +189,19 @@ def test_a_scheduled_publication_stays_green_end_to_end():
     assert rc == 0, rc
 
 
-WHY = 'NO REFRESH: 2026-12-16; published manifest date 2026-12-16'
-
-
 def read_record():
     return json.loads(last_attempt.RECORD.read_text(encoding='utf-8'))
 
 
 def test_the_same_hand_published_day_is_noted_once():
-    """Every slot after a hand publication skips the same day and every skip is red. Three notes for one fact teach a
-    reader to ignore the pager, so only the first one is sent and the rest stay red and silent."""
+    """Every slot after a hand publication skips the same day. Three notes for one fact teach a reader to ignore the
+    pager, so only the first one is sent; the later slots stay silent and green, because the day is published."""
     a_skip_over_a_hand_published_day()
     rc, text, fake = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
-    assert rc == 4 and len(fake.calls) == 2, (rc, fake.calls, text)
+    assert rc == 0 and len(fake.calls) == 2, (rc, fake.calls, text)
     assert read_record()['verdict_alert']['ntfy_id'] == 'abc123', read_record().get('verdict_alert')
     rc, text, fake = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
-    assert rc == 4, (rc, text)
+    assert rc == 0, (rc, text)
     assert fake.calls == [], f'the same already-published day was noted again: {fake.calls}'
     assert 'no note is sent again' in text, text
     assert 'ALERT DELIVERED' in text, text
@@ -201,7 +216,7 @@ def test_a_changed_reason_brings_the_note_back():
     run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
     rc, text, fake = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true',
                          PREFLIGHT_WHY='NO REFRESH: 2026-12-17; published manifest date 2026-12-17')
-    assert rc == 4, (rc, text)
+    assert rc == 0, (rc, text)
     assert len(fake.calls) == 2, f'a changed reason was silenced: {fake.calls}'
 
 
@@ -213,7 +228,7 @@ def test_a_new_hand_publication_brings_the_note_back():
     record['last_publication'] = {'run': '49999999999', 'run_date': '2026-12-16'}
     last_attempt.RECORD.write_text(json.dumps(record), encoding='utf-8')
     rc, text, fake = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
-    assert rc == 4, (rc, text)
+    assert rc == 0, (rc, text)
     assert len(fake.calls) == 2, f'a new publication was silenced: {fake.calls}'
 
 
@@ -224,7 +239,7 @@ def test_a_send_that_failed_does_not_count_as_told():
     assert rc == 3, (rc, text)
     assert not read_record().get('verdict_alert'), read_record().get('verdict_alert')
     rc, text, fake = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
-    assert rc == 4 and len(fake.calls) == 2, (rc, fake.calls, text)
+    assert rc == 0 and len(fake.calls) == 2, (rc, fake.calls, text)
 
 
 def test_a_scheduled_skip_is_never_quieted():
@@ -246,7 +261,7 @@ def test_the_verdict_step_says_why_no_note_was_sent():
     finally:
         sys.stdout = old
     text = out.getvalue()
-    assert rc == 4, (rc, text)
+    assert rc == 0, (rc, text)
     assert 'no note repeated' in text, text
     assert 'ALERT NOT DELIVERED' not in text, text
 
@@ -353,6 +368,64 @@ def test_a_failed_send_never_reaches_the_verdict_step():
     assert 'run: python pipeline/notify.py\n' not in workflow, (
         'a step still runs notify.py bare, so one step sends the alert and decides the run colour again')
     assert 'id: send' in workflow, 'the send step has no id, so the verdict cannot name the ntfy id it delivered'
+
+
+
+def test_a_skip_over_a_day_the_tree_does_not_carry_still_ends_red():
+    """The guard is not gone, it moved: a skip may only stand when the day is actually published. The manifest in the
+    tree is the last word on that, and a manifest that does not carry the day is a real gap, not a benign skip."""
+    a_skip_over_a_hand_published_day()
+    real = notify.PUBLISHED_MANIFEST
+    stale = Path(tempfile.mkdtemp()) / 'manifest.json'
+    stale.write_text(json.dumps({'run_date': '2026-12-15'}), encoding='utf-8')
+    notify.PUBLISHED_MANIFEST = stale
+    try:
+        rc, text, _ = run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true', PREFLIGHT_WHY=WHY)
+        assert rc == 0, (rc, text)        # the send is green: the message landed
+        out = io.StringIO(); old = sys.stdout; sys.stdout = out
+        try:
+            rc = notify.main(['--verdict', '--alert-id', 'abc123'])
+        finally:
+            sys.stdout = old
+        text = out.getvalue()
+        assert rc == 4, (rc, text)
+        assert 'is not published' in text, text
+    finally:
+        notify.PUBLISHED_MANIFEST = real
+
+
+def test_a_skip_whose_preflight_does_not_name_the_day_still_ends_red():
+    """Unknown is not green: the verdict reads the preflight's own sentence, and a sentence that does not carry the day
+    in all three places leaves the state unknown."""
+    a_skip_over_a_hand_published_day()
+    run([], Fake(Resp(ACK), Resp(POLL)), SKIPPED='true', PREFLIGHT_SKIPPED='true',
+        PREFLIGHT_WHY='NO REFRESH: 2026-12-16; published manifest date 2026-12-16')
+    out = io.StringIO(); old = sys.stdout; sys.stdout = out
+    try:
+        rc = notify.main(['--verdict', '--alert-id', 'abc123'])
+    finally:
+        sys.stdout = old
+    assert rc == 4, (rc, out.getvalue())
+
+
+def test_the_verdict_reads_the_sentence_the_preflight_actually_writes():
+    """The verdict matches on the preflight's sentence, so that sentence is pinned to the code that writes it: a rewording
+    there must not silently turn every benign skip red again."""
+    import run as pipeline_run
+    d = Path(tempfile.mkdtemp())
+    history = d / 'skill_daily.csv'
+    history.write_text('run_date,postings\n2026-12-16,1\n', encoding='utf-8')
+    published = d / 'manifest.json'
+    published.write_text(json.dumps({'run_date': '2026-12-16'}), encoding='utf-8')
+    code, why = pipeline_run.ci_preflight(today='2026-12-16', history=history, published=published,
+                                          live=lambda: '2026-12-16', forced=False)
+    assert code == 3, why
+    published_state, day, who = notify.skipped_day_state(
+        {'last_publication': {'run': '49709566989', 'run_date': '2026-12-16'},
+         'published_by': {'run': '49709566989', 'event': 'schedule'},
+         'skipped_why': why}, manifest_path=published)
+    assert published_state, why
+    assert day == '2026-12-16' and '49709566989' in who, (day, who)
 
 
 if __name__ == '__main__':

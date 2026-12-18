@@ -122,14 +122,19 @@ def check_and_dispatch():
 
 
 SEND_STEP = 'Send the run result to the ntfy topic'
-VERDICT_STEP = 'Fail the run when a hand published the day the run skipped over'
+# The verdict step's name, and the name it had before 19 December 2026, when the verdict stopped failing a run over a day
+# that was published. Both are read: renaming the step in the workflow without this list would have made every daily run
+# look like one from before the split, and a sender that never left would have gone unreported by the one check built to
+# catch it. tests/test_watchdog.py pins this list to the workflow's own step names.
+VERDICT_STEPS = ('Fail the run only when the day it skipped over is not published',
+                 'Fail the run when a hand published the day the run skipped over')
 
 
 def sender_fault():
     """(True, detail) when the last completed daily run's alert never left, (False, why) otherwise.
 
-    The send step alone is judged. A red notify job is not enough: since 16 December 2026 the job also ends red when a hand
-    published the day the run skipped over, and that red means the alert was delivered. A run from before that split
+    The send step alone is judged. A red notify job is not enough: since 16 December 2026 the job also carries a verdict
+    step, and a red there means something other than the alert - the alert was delivered. A run from before that split
     carries the send and the verdict in one step, so its red cannot say whether the message left, and it is not judged
     rather than guessed at. Nothing here writes: it reads two answers from GitHub and returns."""
     _, page = call(f'{API}/repos/{REPO}/actions/workflows/{WORKFLOW}/runs?per_page=10')
@@ -144,9 +149,9 @@ def sender_fault():
     if job is None:
         return False, f'run {rid} has no notify job to read'
     steps = {s.get('name'): (s.get('conclusion') or '') for s in (job.get('steps') or [])}
-    if VERDICT_STEP not in steps:
-        return False, (f'run {rid} predates the split between sending and the verdict, so its red cannot say whether the '
-                       'alert left; the next run will')
+    if not any(name in steps for name in VERDICT_STEPS):
+        return False, (f'run {rid} has no verdict step this watchdog knows, so its red cannot say whether the alert left; '
+                       'the next run will')
     if steps.get(SEND_STEP) == 'failure':
         return True, (f'the alert for run {rid} did not leave: the step "{SEND_STEP}" failed, so a day that went wrong '
                       f'reached nobody. {run.get("html_url") or ""}').strip()

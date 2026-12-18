@@ -11,8 +11,10 @@ may still hold the previous day's files. Nothing here can change the data: it re
 
 A documents-only failure - the day published, then its documents job failed its own check - is sent too, and
 named in the message: it used to be suppressed as a green day, and three days of that pattern reached nobody.
-A run that published nothing ends red when the day it skipped over came from a manual dispatch: green would say the
-automatic path carried a day a hand carried, which is what 16 December 2026's 05:47 slot did.
+A run that published nothing is not a failure when the day it skipped over is already published - by the schedule, the
+watchdog or a manual dispatch - and the verdict reads that state rather than assuming a skip is one. Which run carried
+the day for the automation is in the record's published_by, not in a red tick: on 18 December 2026 the 18:04 slot failed
+over 2026-12-18, a day two legitimate publishers had already put there.
 
 A run whose alert did not arrive is a run nobody hears about, so this step fails the job when the message does not land.
 Landing means three things, all checked: ntfy answers 2xx, it acknowledges a message with an id and a time, and that id is
@@ -20,17 +22,18 @@ read back from the topic's own cache (GET /<topic>/json?poll=1&since=<time-2>). 
 because posting nowhere is the same silence. No account, no key: the publish acknowledgement and the public cache are what
 ntfy gives an anonymous topic.
 
-Exit 0 delivered and fine, 3 not delivered (no topic, the send failed, or the read-back did not find it), 4 delivered but
-the run does not stand for the automation because a hand published the day it skipped over. That last one is its own code
-and its own step (--verdict): on 16 December 2026 the notify job went red at the step named "Send the run result to the
-ntfy topic" while the alert had in fact been delivered and read back, so nothing on the run page told a delivered red
-apart from a silent one.
+Exit 0 delivered and fine, 3 not delivered (no topic, the send failed, or the read-back did not find it), 4 the run
+skipped over a day that is not actually published, which no skip may stand for. That last one is its own code and its own
+step (--verdict): on 16 December 2026 the notify job went red at the step named "Send the run result to the ntfy topic"
+while the alert had in fact been delivered and read back, so nothing on the run page told a delivered red apart from a
+silent one.
 """
 import csv, json, os, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EX = ROOT / 'data' / 'exports'
+PUBLISHED_MANIFEST = ROOT / 'data' / 'published' / 'manifest.json'
 RUN_URL = (f"https://github.com/{os.environ.get('GITHUB_REPOSITORY', 'AdhamrEDA11/skills-gap-courses-vs-jobs')}"
            f"/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}")
 
@@ -263,7 +266,8 @@ def build(body):
         msg = (f"Run {n(body.get('run_id'))}: nothing was published by this run. {body.get('why') or ''} "
                f"The day came from a manual dispatch (run {n(body.get('published_run'))}), not from the schedule or the "
                f"watchdog, so the automatic path did not carry it. This is the only note for this day: the later slots "
-               f"that skip the same already-published day still end red, but they do not repeat this message.")
+               f"that skip the same already-published day do not repeat this message, and they are not failures, because "
+               f"the day is published.")
         title = 'Skills gap: nothing published, the day came from a manual dispatch'
         warn = True
         return {'title': title, 'message': ' '.join(msg.split()), 'tags': ['warning'], 'priority': 4,
@@ -457,39 +461,69 @@ def send_docs_stale(command):
     return 0
 
 
+def skipped_day_state(record, manifest_path=None):
+    """What the day this run skipped over actually is: read from the record and the tree, not assumed from the skip.
+
+    A skip over a day a manual dispatch had published used to end red, on the reasoning that a green tick would credit the
+    automation with a day a hand carried. What it did instead was fail a run over a day that was published, correct and
+    live: on 18 December 2026 the 18:04 slot went red at the verdict step over 2026-12-18, which a scheduled run and a
+    dispatch had both already published that morning. The tick is not where that distinction lives - published_by in the
+    record is - so the verdict reads the day and a published day stands whoever published it.
+
+    Published means all of: the preflight skipped this run only after the history, the published manifest and the live
+    Pages all carried the day, which is its own sentence quoted back here, and the published manifest in this checkout
+    carries the day too. Anything less is unknown, and unknown is not green.
+
+    Returns (published, day, who)."""
+    day = str(((record.get('last_publication') or {}).get('run_date') or record.get('data_through') or '')).strip()
+    by = record.get('published_by') or {}
+    who = f"{by.get('event') or 'an unknown publisher'} (run {by.get('run') or 'unknown'})"
+    if not day:
+        return False, '', who
+    try:
+        manifest = json.loads(Path(manifest_path or PUBLISHED_MANIFEST).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        manifest = None
+    in_tree = isinstance(manifest, dict) and str(manifest.get('run_date') or '') == day
+    why = ' '.join(str(record.get('skipped_why') or '').split())
+    said = (f'history has rows for {day}' in why and f'published manifest date {day}' in why
+            and f'deployed Pages date {day}' in why)
+    return (in_tree and said), day, who
+
+
 def verdict(argv):
-    """The red that says this run does not stand for the automation, kept in a step of its own.
+    """Whether this run is a failure, decided from the state of the day rather than from the fact that it skipped.
 
     One step that both sent the alert and decided the run's colour made the run page say the wrong thing by omission: the
     job went red at the step called "Send the run result to the ntfy topic" and the message had been delivered and read
-    back, which reads exactly like a run whose alert never left. So the send now answers only whether the message landed,
-    and this answers only whether the run counts. It never sends, so running it twice cannot page anyone twice."""
+    back, which reads exactly like a run whose alert never left. So the send answers only whether the message landed, and
+    this answers only whether the run counts. It never sends, so running it twice cannot page anyone twice."""
     alert_id = ''
     if '--alert-id' in argv:
         at = argv.index('--alert-id')
         alert_id = (argv[at + 1] if len(argv) > at + 1 else '').strip()
     import last_attempt
     record = last_attempt.read() or {}
-    # Only a run that SKIPPED can be carried by a hand. A dispatch that publishes the day itself has a publisher that is a
-    # dispatch too, and reading that as "a hand carried the day" ended run 50019974303 red after it had published the 17th
-    # and named itself as the hand: the red said the day it skipped over came from a manual dispatch, and it had skipped
-    # over nothing.
-    if (record.get('refresh') or '') == 'skipped' and carried_by_hand(record):
-        run = (record.get('published_by') or {}).get('run') or 'unknown'
-        if alert_id:
-            where = f' (ntfy id {alert_id})'
-        elif already_told(record.get('verdict_alert'), record):
-            # Nothing was sent this run on purpose: the same already-published day was told once already. Saying "not
-            # delivered" here would be false, and saying nothing would leave the red unexplained.
-            where = (f', no note repeated: run {(record.get("verdict_alert") or {}).get("run")} already said this day '
-                     f'came from a manual dispatch')
-        else:
-            where = ''
-        print(f'::error::ALERT DELIVERED{where}, but nothing was published by this run: the day it skipped over came from '
-              f'a manual dispatch (run {run}), so this run does not stand for the automation carrying it', flush=True)
+    if (record.get('refresh') or '') == 'skipped':
+        published, day, who = skipped_day_state(record)
+        if published:
+            told = record.get('verdict_alert') or {}
+            quiet = ''
+            if not alert_id and already_told(told, record):
+                # Nothing was sent this run on purpose: this same already-published day was told once already. Saying
+                # "not delivered" here would be false, and saying nothing would leave the green unexplained.
+                quiet = (f', and no note repeated: run {told.get("run") or "an earlier slot"} already said who '
+                         f'published this day')
+            print(f'::notice::this run published nothing because {day} is already published by {who}{quiet}. The day '
+                  f'stands, so the skip is not a failure; which run carries it for the automation is in the record, not '
+                  f'in this colour.', flush=True)
+            return 0
+        print(f'::error::this run skipped the refresh, but {day or "the day it skipped over"} is not published as far as '
+              f'the preflight and this tree can say: the history, the published manifest and the live Pages have to carry '
+              f'it before a skip can stand as a good run', flush=True)
         return 4
     publisher = (record.get('published_by') or {}).get('event') or 'not a skip over a published day'
-    print(f'the alert is delivered and this run stands for the automation: {publisher}', flush=True)
+    print(f'the alert is delivered and this run stands: {publisher}', flush=True)
     return 0
 
 
@@ -561,8 +595,9 @@ def main(argv=None):
         except Exception as e:   # a malformed export must not cost us the alert: send it without the numbers
             print(f'::warning::the numbers could not be read ({type(e).__name__}), sending the alert without them')
     carried = skipped and carried_by_hand(last_attempt.read() or {})
-    # The day was already published by a hand and this exact day has already been told: red stays, the phone does not hear
-    # the same sentence again. Pinned to the publication, the day and the reason, so any change brings the note back.
+    # The day was already published by a hand and this exact day has already been told: the phone does not hear the same
+    # sentence again, and the run is not a failure (a published day is a benign skip: see skipped_day_state). Pinned to
+    # the publication, the day and the reason, so any change brings the note back.
     quiet = carried and already_told(prior_alert, last_attempt.read() or {})
     out = build(body)
     out['topic'] = topic
@@ -571,7 +606,7 @@ def main(argv=None):
         publication = (last_attempt.read() or {}).get('last_publication') or {}
         print(f'::notice::no note is sent again: run {prior_alert.get("run") or "an earlier slot"} already said the day '
               f'came from a manual dispatch (run {publication.get("run") or "unknown"}), and the published day and the '
-              f'reason are unchanged. This run still ends red.', flush=True)
+              f'reason are unchanged. The day is published, so this run is not a failure.', flush=True)
     else:
         try:
             mid, when = post(out)
@@ -597,8 +632,10 @@ def main(argv=None):
             with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out_file:
                 out_file.write(f'alert_id={mid}\n')
     if carried:
-        # Green here would say the automatic path carried the day when a hand did. The data is fine and the page is fine;
-        # what is not fine is the tick, so the run ends red naming the reason instead of leaving it in a log.
+        # The data is fine and the page is fine. The tick used to be withheld here because a hand had published the day,
+        # and what that produced was a red run over a day that was published, correct and live: 18 December 2026's 18:04
+        # slot. Which run carries the day is the record's answer, so the note still says who published it and the colour
+        # follows the day's state, which the verdict step reads.
         if mid:
             try:
                 record_alert(mid)       # only after the note actually landed: a failed send must not look like one
@@ -606,13 +643,9 @@ def main(argv=None):
                 print(f'::warning::the record could not say that the note for this day went out '
                       f'({type(e).__name__}: {e}), so the next slot over it may repeat it', flush=True)
         where = f' (ntfy id {mid})' if mid else ', no note sent again for this same already-published day'
-        if send_only:
-            print(f'::notice::the alert is delivered{where}. Whether this run stands for the automation is the verdict '
-                  'step\'s to say: the day it skipped over came from a manual dispatch.', flush=True)
-            return 0
-        print(f'::error::ALERT DELIVERED{where}, but nothing was published by this run, and the day it skipped over came '
-              'from a manual dispatch, so this run does not stand for the automation carrying it', flush=True)
-        return 4
+        print(f'::notice::ALERT DELIVERED{where}. Nothing was published by this run: the day it skipped over came from a '
+              'manual dispatch and is already published, so this is not a failure - the verdict step reads the day\'s '
+              'state and decides the colour.', flush=True)
     return 0
 
 

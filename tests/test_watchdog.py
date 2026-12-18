@@ -92,7 +92,7 @@ def test_every_daily_slot_has_a_watchdog_fire_behind_it():
     assert len(fires) >= 4, fires                                 # and one late fire for a day that failed throughout
 
 
-SEND, VERDICT = watchdog.SEND_STEP, watchdog.VERDICT_STEP
+SEND, VERDICT = watchdog.SEND_STEP, watchdog.VERDICT_STEPS[0]
 RUN = 49796394041
 
 
@@ -191,6 +191,17 @@ def test_a_jobs_answer_that_cannot_be_read_is_not_a_fault():
         watchdog.call, watchdog.tell, watchdog.published_day = real_call, real_tell, real_day
     assert code == 0, code
     assert said == [], said
+
+
+
+def test_the_watchdog_reads_the_verdict_step_the_workflow_actually_has():
+    """The names are the only handle the jobs API gives. Renaming the step in the workflow without this list made every
+    daily run look like one from before the split, so the one check built to catch a silent sender stopped judging - and
+    said so in a line nobody reads."""
+    workflow = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text(encoding='utf-8')
+    assert f'- name: {watchdog.SEND_STEP}' in workflow, watchdog.SEND_STEP
+    # the first name is the one the workflow carries today; the others are the names earlier runs still have on record
+    assert f'- name: {watchdog.VERDICT_STEPS[0]}' in workflow, watchdog.VERDICT_STEPS[0]
 
 
 if __name__ == '__main__':
