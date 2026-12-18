@@ -274,7 +274,20 @@ def main(argv=None, root=ROOT):
               f'{have.get("run_ts")} but records that the rebuild stopped partway, so docs/ and the PDFs are a '
               'partial rebuild of this run and must not be read as a finished one')
         return 1
-    if str(have.get('run_ts') or '') != str(now['run_ts']):
+    # In a run, the question is whether these documents were built by THIS run, and the stamp's run_id answers it
+    # directly: the documents step writes it from the running run. run_ts cannot answer it - it belongs to whichever
+    # collect last wrote data/history/pipeline_run.csv, and a run that republishes a day already collected does not
+    # rewrite that row. On 18 December 2026 run 50267604714 built its documents, passed their tests, and then failed
+    # this check because the row still carried the morning collect's timestamp: a red that no honest republish could
+    # clear, which is worse than no check at all.
+    running = str(now.get('run_id') or '')
+    stamped = str(have.get('run_id') or '')
+    if running and stamped != running:
+        print(f'::error::the documents are not this run\'s: {STAMP} names run {stamped}, this run is {running}. '
+              'docs/ and the PDFs were built by another run and must not be read as this one\'s')
+        return 1
+    # Outside a run there is no id to compare, so the run log is the only tie there is, and it is compared as before.
+    if not running and str(have.get('run_ts') or '') != str(now['run_ts']):
         behind = ('behind the site' if str(have.get('run_ts') or '') < str(now['run_ts'])
                   else 'stamped with a later run than the run log holds')
         print(f'::error::the documents are {behind}: {STAMP} says {have.get("run_date")} {have.get("run_ts")}, this '

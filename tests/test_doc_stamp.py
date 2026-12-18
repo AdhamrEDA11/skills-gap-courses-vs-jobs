@@ -46,6 +46,20 @@ assert DS.main(['--check'], root=tree('2026-12-10T05:25:00Z')) == 1
 # no stamp at all is a failure, not a pass
 assert DS.main(['--check'], root=tree()) == 1
 
+# A same-day republish. The run log's row for the day belongs to the morning's collect, because a run that republishes a
+# day already collected does not rewrite it; this run rebuilt the documents itself, so its stamp carries its own run id
+# and the check must pass. run_ts could never match here, and on 18 December 2026 run 50267604714 redded on exactly that
+# after building its documents and passing their tests.
+os.environ['GITHUB_RUN_ID'] = '9002'
+root = tree()
+assert DS.main(['--write'], root=root) == 0
+assert json.loads((root / 'docs' / 'run_stamp.json').read_text())['run_id'] == '9002'
+assert DS.main(['--check'], root=root) == 0, 'a republish that rebuilt its own documents must pass'
+# the same tree read by a run that did not build them is the failure the check exists for
+os.environ['GITHUB_RUN_ID'] = '9003'
+assert DS.main(['--check'], root=root) == 1, 'documents built by another run must fail'
+del os.environ['GITHUB_RUN_ID']
+
 # a stamp from a later run is not this run's either
 assert DS.main(['--check'], root=tree('2026-12-11T05:25:00Z')) == 1
 # a partial write is the step that died partway: it names the run and says so, and the check fails on it
