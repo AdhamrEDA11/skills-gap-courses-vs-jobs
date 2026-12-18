@@ -37,6 +37,8 @@ card('Date', 'c', 'dim', 'calculated table · marked as the date table', [('Date
 # left
 card('pipeline_run', 'l', 'log', 'N rows · run log, one row per source per run date', [('run_date', FK), ('source', FK), ('status', ''), ('+ 3 more columns', '')])
 card('gate_results', 'l', 'log', 'quality gates, every stored day', [('run_date', FK), ('source', FK), ('gate', ''), ('scope', ''), ('passed', ''), ('detail', '')])
+# the day index the Date table starts from: one row per day whose course tables the archive rebuilt, no measure on it
+card('course_day', 'l', 'log', 'the days the archive rebuilt the course tables for', [('run_date', FK), ('courses', '')])
 card('mart_country_coverage', 'l', 'mart', 'N rows · mart', [('run_date', FK), ('source', FK), ('country_method', ''), ('unresolved_reason', ''), ('jobs', '')])
 card('mart_source_region', 'l', 'mart', 'N rows · mart', [('run_date', FK), ('source', FK), ('region_group', FK), ('source_kind', ''), ('jobs', '')])
 card('mart_country_summary', 'l', 'mart', 'N rows · mart', [('run_date', FK), ('country_iso2', FK), ('country', ''), ('jobs', ''), ('+ 3 more columns', '')])
