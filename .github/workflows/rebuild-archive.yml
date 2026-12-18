@@ -76,7 +76,10 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           # only what may be public: the four marts and the publish switch's per-course rows. The full stg_course is a
           # work input and never staged, because Microsoft Learn's terms allow aggregates only.
-          git add data/history/course/*/mart_course_*.csv data/history/course/*/stg_course_published.csv
+          # and the day index the Date table starts from: without it here the rebuild leaves an unstaged file, and
+          # the pull --rebase below refuses to run over a dirty tree (run 50273832412, 18 December 2026).
+          git add data/history/course/*/mart_course_*.csv data/history/course/*/stg_course_published.csv \
+                  data/history/course_day.csv
           if git diff --cached --quiet; then
             echo "the rebuilt tables are unchanged"; exit 0
           fi
