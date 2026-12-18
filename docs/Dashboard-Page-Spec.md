@@ -65,7 +65,7 @@
 
 **Insights**
 
-1. Python (4,201 postings, 18.0%), Generative AI (4,661, 20.0%) and APIs (4,083, 17.5%) lead the technical skills; SQL is at 14.7% (3,434).
+1. With soft skills hidden - the page's default filter - the card's `[Top Skill]` is Recruiting (4,679 postings, 20.1%), then Generative AI (4,661, 20.0%) and Python (4,201 postings, 18.0%); SQL is at 14.7% (3,434). Recruiting is a role-family skill (family `hr`) rather than a soft one, so hiding soft skills does not remove it: the card reads what the measure returns, not a technical-only list the model does not have.
 2. Soft skills are 23.4% of all skill mentions, which is why the page hides them by default.
 3. Only 2,251 postings state usable annual USD pay (9.7% of the sample), so pay is a sample of a sample.
 

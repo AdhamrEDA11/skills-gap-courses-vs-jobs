@@ -258,16 +258,18 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
          template=('1. Sales and business development holds {sales_share}% of the unfiltered feed ({sales_jobs} '
                    'postings) and software development {software_share}% ({software_jobs}).'),
          kinds=dict(sales_share=PCT1, sales_jobs=INT, software_share=PCT1, software_jobs=INT)),
-    dict(doc='docs/Dashboard-Page-Spec.md', name='top technical skills',
-         pattern=(r'1\. Python \((?P<python_jobs>[\d,]+) postings, (?P<python_share>[\d.]+)%\), Generative AI '
-                  r'\((?P<genai_jobs>[\d,]+), (?P<genai_share>[\d.]+)%\) and APIs \((?P<apis_jobs>[\d,]+), '
-                  r'(?P<apis_share>[\d.]+)%\) lead the technical skills; SQL is at (?P<sql_share>[\d.]+)% '
-                  r'\((?P<sql_jobs>[\d,]+)\)\.'),
-         template=('1. Python ({python_jobs} postings, {python_share}%), Generative AI ({genai_jobs}, {genai_share}%) '
-                   'and APIs ({apis_jobs}, {apis_share}%) lead the technical skills; SQL is at {sql_share}% '
-                   '({sql_jobs}).'),
-         kinds=dict(python_jobs=INT, python_share=PCT1, genai_jobs=INT, genai_share=PCT1, apis_jobs=INT,
-                    apis_share=PCT1, sql_share=PCT1, sql_jobs=INT)),
+    dict(doc='docs/Dashboard-Page-Spec.md', name='top skill with soft skills hidden',
+         pattern=(r'1\. With soft skills hidden - the page\'s default filter - the card\'s `\[Top Skill\]` is '
+                  r'(?P<top_skill_name>[A-Za-z][A-Za-z /\-]+?) \((?P<top_skill_jobs>[\d,]+) postings, '
+                  r'(?P<top_skill_share>[\d.]+)%\), then Generative AI \((?P<genai_jobs>[\d,]+), '
+                  r'(?P<genai_share>[\d.]+)%\) and Python \((?P<python_jobs>[\d,]+) postings, '
+                  r'(?P<python_share>[\d.]+)%\); SQL is at (?P<sql_share>[\d.]+)% \((?P<sql_jobs>[\d,]+)\)\.'),
+         template=('1. With soft skills hidden - the page\'s default filter - the card\'s `[Top Skill]` is '
+                   '{top_skill_name} ({top_skill_jobs} postings, {top_skill_share}%), then Generative AI '
+                   '({genai_jobs}, {genai_share}%) and Python ({python_jobs} postings, {python_share}%); SQL is at '
+                   '{sql_share}% ({sql_jobs}).'),
+         kinds=dict(top_skill_name=TEXT, top_skill_jobs=INT, top_skill_share=PCT1, genai_jobs=INT, genai_share=PCT1, python_jobs=INT,
+                    python_share=PCT1, sql_share=PCT1, sql_jobs=INT)),
     dict(doc='docs/Dashboard-Page-Spec.md', name='soft skill share of mentions',
          pattern=r'2\. Soft skills are (?P<soft_mention_pct>[\d.]+)% of all skill mentions, which is why the page hides them by default\.',
          template=('2. Soft skills are {soft_mention_pct}% of all skill mentions, which is why the page hides them by '
@@ -471,7 +473,24 @@ DAX_LINE = re.compile(r'^(?P<prefix>\s*"(?P<label>[^"]+)",\s+\[[^\]]+\],?\s+-- )
 # Figures the manifest holds inside a table rather than at the top level. A rule names the figure by the key below and
 # reads it from the manifest's own table, so the document and the manifest cannot drift apart by being written twice.
 def _skill(name, field):
-    return lambda m: m['top_skills'][name][field]
+    # name is a skill's name, or a function of the manifest that answers which skill (the card's own top skill, which
+    # depends on the page's soft-skill filter and so on the run)
+    resolve = name if callable(name) else (lambda _m, _n=name: _n)
+    return lambda m: m['top_skills'][resolve(m)][field]
+
+
+def _top_skill_without_soft(_manifest=None):
+    """The skill the page's card names: the most-asked one once soft skills are hidden.
+
+    The card sits under the page's default soft-skill filter, so the sentence beside it has to name the skill that filter
+    leaves on top - not the technical-family wording the page used to carry, which named Python while the measure returned
+    Recruiting.
+    """
+    import json
+    from pathlib import Path as _P
+    m = json.loads((_P(__file__).resolve().parents[1] / 'data' / 'history' / 'run_manifest.json').read_text(encoding='utf-8'))
+    hard = {k: v for k, v in m.get('top_skills', {}).items() if not v.get('is_soft_skill')}
+    return max(hard, key=lambda k: hard[k].get('jobs', 0)) if hard else 'Collaboration'
 
 
 def _family(name, field):
@@ -520,6 +539,9 @@ DERIVED = {
     'sales_jobs': _family('Sales & Business Development', 'feed_jobs'),
     'software_share': _family('Software Development', 'feed_share_pct'),
     'software_jobs': _family('Software Development', 'feed_jobs'),
+    'top_skill_name': _top_skill_without_soft,
+    'top_skill_jobs': _skill(_top_skill_without_soft, 'jobs'),
+    'top_skill_share': _skill(_top_skill_without_soft, 'demand_share_pct'),
     'python_jobs': _skill('Python', 'jobs'),
     'python_share': _skill('Python', 'demand_share_pct'),
     'genai_jobs': _skill('Generative AI', 'jobs'),

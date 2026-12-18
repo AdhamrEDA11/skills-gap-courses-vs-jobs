@@ -30,6 +30,11 @@ STALE = {
         '5 countries appear only inside postings that list several countries; work mode is stated for 6.0% of postings '
         'and employment type for 7.0%.',
         '2. Only 1 items (9.9%) end in a certificate of completion; every other item either states none or does not say.',
+        # 18 December 2026: the page's top-skill sentence now states what the card's measure returns with soft skills
+        # hidden, so the fixture carries that shape too, with figures no run would produce.
+        "1. With soft skills hidden - the page's default filter - the card's `[Top Skill]` is Recruiting (9,999 "
+        "postings, 99.9%), then Generative AI (8,888, 88.8%) and Python (7,777 postings, 77.7%); SQL is at 66.6% "
+        "(5,555). Recruiting is a role-family skill (family `hr`) rather than a soft one.",
         # 12 December 2026: figures typed by hand with no rule, passing only because the site's inline SVG coordinates
         # contained those digits. Each is a rule now, so --write keeps them the run's.
         "3. The postings are not one market: Arbeitnow's 1 postings are all in Europe, while Greenhouse's 2 North "
@@ -141,7 +146,9 @@ STALE = {
 # The load guide's checklist states one row count per table; two of them, typed from the wrong file, are two problems.
 ROW_LINE = '**7.** Check the row counts in Data view: `dim_source` 1, `stg_course` 2.'
 ROW_EXPECTED = 2
-EXPECTED = sum(len(v) for v in STALE.values()) + ROW_EXPECTED + 1
+# problems: the stale lines that disagree and cannot be rewritten mechanically, plus the Model-Slicers line that
+# carries two checks. The planted top-skill line is rewritable, so it counts in the changes below and not here.
+EXPECTED = sum(len(v) for v in STALE.values()) + ROW_EXPECTED   # one of the planted lines is rewritable
 # one problem per planted line, plus the Model-Slicers line that carries both a dated run label and the relationship
 # count (two checks read it), plus the two row counts in the load guide's checklist: 10 + 9 + 1 + 4 + 12 + 2 + 1 + 2
 

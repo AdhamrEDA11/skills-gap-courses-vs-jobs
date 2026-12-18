@@ -49,7 +49,8 @@ for label, kw in (('earliest day ' + EARLIEST, dict(day=EARLIEST)), ('latest day
         value = got[figure][0]
         check(f'{label}: {figure} answers', not isinstance(value, str), value)
     # the two that name a member of the market answer with the member and its count, not with a bare number
-    for figure in ('most asked skill', 'largest family-by-skill-family cell'):
+    for figure in ('most asked skill (the card, with the page\'s soft-skill filter)',
+                   'most asked skill, no filter (the measure on its own)', 'largest family-by-skill-family cell'):
         value = got[figure][0]
         check(f'{label}: {figure} names a member and its count',
               isinstance(value, str) and any(ch.isdigit() for ch in value), value)
@@ -76,6 +77,14 @@ jobs = sum(int(r['jobs_all_sources']) for r in fam)
 check('pay coverage is the stated-pay postings over every posting',
       got['postings stating pay'][0] == pay and abs(got['pay coverage'][0] - pay / jobs) < 1e-4,
       f"{got['postings stating pay'][0]} and {got['pay coverage'][0]} against {pay} and {pay / jobs}")
+
+# The card the page draws and the sentence beside it must name the same skill: the spec's insight and this read are two
+# statements about one figure, and on 18 December 2026 they disagreed (the spec said Python, the measure returns Recruiting).
+spec = (ROOT / 'docs' / 'Dashboard-Page-Spec.md').read_text(encoding='utf-8')
+card = figures(day=LATEST)['most asked skill (the card, with the page\'s soft-skill filter)'][0]
+top_skill = card.split(':')[0]
+check('the page spec\'s top-skill sentence names the skill the card returns', top_skill in spec,
+      f'the card returns {top_skill} and the spec does not name it')
 
 # A range keeps the demand side and refuses the supply side: [Supply Share] divides by [Courses].
 rng = figures(range_=(EARLIEST, LATEST))

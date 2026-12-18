@@ -127,10 +127,12 @@ def page3(sel):
     tech = sk[sk.is_soft_skill != 1].sort_values('jobs', ascending=False)
     tech_top = tech.iloc[0] if len(tech) else top
     return [
-        ('most asked skill', f'{top.skill}: {int(top.jobs)} postings', '[Top Skill], from [Skill Job Count]'),
-        ('most asked skill, soft skills hidden (the page default)',
+        # what the page shows: the card sits under the page's default filter, so this is the figure a reader sees
+        ('most asked skill (the card, with the page\'s soft-skill filter)',
          f'{tech_top.skill}: {int(tech_top.jobs)} postings, {round(int(tech_top.jobs) / total, 4)} of the market',
          '[Top Skill] with dim_skill[is_soft_skill] = 0'),
+        ('most asked skill, no filter (the measure on its own)',
+         f'{top.skill}: {int(top.jobs)} postings', '[Top Skill], from [Skill Job Count]'),
         ('its demand share', round(float(top.demand_share), 4), '[Demand Share]'),
         ('its supply share', supply, '[Supply Share]'),
         ('soft skill mentions', soft, '[Soft Skill Mentions]'),
