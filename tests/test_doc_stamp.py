@@ -54,6 +54,11 @@ os.environ['GITHUB_RUN_ID'] = '9002'
 root = tree()
 assert DS.main(['--write'], root=root) == 0
 assert json.loads((root / 'docs' / 'run_stamp.json').read_text())['run_id'] == '9002'
+# the log then gains a later row from a collect this run did not make, which is the production shape: the stamp's
+# timestamp is now behind the log's, and the documents are still this run's.
+with open(root / 'data' / 'history' / 'pipeline_run.csv', 'a', encoding='utf-8') as fh:
+    fh.write('2026-12-10,2026-12-10T19:40:00Z,greenhouse,1,1,1,ok\n')
+assert DS.current(root)['run_ts'] == '2026-12-10T19:40:00Z'
 assert DS.main(['--check'], root=root) == 0, 'a republish that rebuilt its own documents must pass'
 # the same tree read by a run that did not build them is the failure the check exists for
 os.environ['GITHUB_RUN_ID'] = '9003'
