@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import measure_values as MV
 import gate_tally as GT
 import model_rels
+import pandas as pd
 
 
 def _first_selectable_day(root=None):
@@ -92,6 +93,57 @@ def page1(sel):
         ('course-skill links stored for the day', _v(lambda: int(len(sel.fcs))), 'fact_course_skill[course_key]'),
         ('postings in the market', _v(sel.market_jobs), '[Market Jobs]'),
         ('skills tracked', _v(sel.skills_tracked), '[Skills Tracked]'),
+    ]
+
+
+def page3(sel):
+    """Page 3, Skills and pay: which skills the postings ask for, and what the stated pay looks like.
+
+    The page's own measures, read from the tables the model reads: [Top Skill] and [Soft Skill Share] from the skill rows
+    the gap marts carry, [Skills Ranked], [Salary Stated Jobs] and [Salary Coverage %] from mart_skill_gap and
+    mart_family_summary, [Demand Share] and [Supply Share] per skill, and [Family Demand Share] from
+    mart_family_skill_gap. The pay-by-family and pay-by-seniority visuals read [Salary Mid USD], which divides the stated
+    minimum and maximum on stg_job - the posting-level table that is never kept by day and never published - so a stored
+    day cannot answer them and this read says so rather than returning a number the model does not have there. They are
+    the local-run model's measures (dashboard/measures-local.dax), and the page spec marks them so.
+    """
+    sk = sel.SK
+    total = sel.market_jobs()
+    top = sk.sort_values('jobs', ascending=False).iloc[0]
+    mentions = int(sk.jobs.sum())
+    soft = int(sk.loc[sk.is_soft_skill == 1, 'jobs'].sum())
+    mfs = sel.table('mart_family_skill_gap')
+    fam = mfs.groupby(['role_family', 'skill_family'], as_index=False).jobs.sum()
+    big = fam.sort_values('jobs', ascending=False).iloc[0]
+    # [Supply Share] divides [Skill Course Count] by [Courses], and a catalogue size has no value across several days, so
+    # on a range the supply side is empty and says so; the demand side is a count over posting-days and still answers.
+    supply = ('not defined: [Supply Share] divides by [Courses], which a range cannot give'
+              if pd.isna(top.supply_share) else round(float(top.supply_share), 4))
+    no_pay = ('not defined: it reads stg_job, which is never kept by day and never published, so a stored day cannot '
+              'answer it (dashboard/measures-local.dax, the local-run model)')
+    # The page hides soft skills by default (its second insight), so the ranked visuals and the card are read with that
+    # filter as well as without it: [Top Skill] itself does not exclude them, and reading only the measure would report
+    # "Collaboration" as the answer to a page whose own text says Python leads.
+    tech = sk[sk.is_soft_skill != 1].sort_values('jobs', ascending=False)
+    tech_top = tech.iloc[0] if len(tech) else top
+    return [
+        ('most asked skill', f'{top.skill}: {int(top.jobs)} postings', '[Top Skill], from [Skill Job Count]'),
+        ('most asked skill, soft skills hidden (the page default)',
+         f'{tech_top.skill}: {int(tech_top.jobs)} postings, {round(int(tech_top.jobs) / total, 4)} of the market',
+         '[Top Skill] with dim_skill[is_soft_skill] = 0'),
+        ('its demand share', round(float(top.demand_share), 4), '[Demand Share]'),
+        ('its supply share', supply, '[Supply Share]'),
+        ('soft skill mentions', soft, '[Soft Skill Mentions]'),
+        ('soft skill share of all skill mentions', round(soft / mentions, 4) if mentions else 'no skill mentions',
+         '[Soft Skill Share]'),
+        ('skills ranked (30 or more postings)', sel.skills_ranked(), '[Skills Ranked]'),
+        ('postings stating pay', sel.salary_stated_jobs(), '[Salary Stated Jobs]'),
+        ('pay coverage', round(sel.salary_coverage(), 4), '[Salary Coverage %]'),
+        ('largest family-by-skill-family cell',
+         f'{big.role_family} x {big.skill_family}: {int(big.jobs)} postings, {round(int(big.jobs) / total, 4)} of the market',
+         '[Family Demand Share], from mart_family_skill_gap'),
+        ('senior pay against entry pay', no_pay, '[Senior to Entry]'),
+        ('pay by family, midpoint', no_pay, '[Salary Mid USD]'),
     ]
 
 
@@ -255,7 +307,7 @@ def page8(sel):
     ]
 
 
-PAGES = {1: page1, 2: page2, 4: page4, 5: page5, 6: page6, 7: page7, 8: page8}
+PAGES = {1: page1, 2: page2, 3: page3, 4: page4, 5: page5, 6: page6, 7: page7, 8: page8}
 
 
 def read(page, sel):

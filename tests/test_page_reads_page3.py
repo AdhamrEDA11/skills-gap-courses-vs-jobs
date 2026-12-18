@@ -1,0 +1,91 @@
+"""Page 3 can be read at a stored day and at a range, and says so where the model has no answer.
+
+Page 3, Skills and pay, had no reader at all: pipeline/page_reads.py defined pages 1, 2, 4, 5, 6, 7 and 8, so its nine
+visuals could not be read at any selection while every other page could. This holds the new read to three things: it
+answers from the measures the model defines rather than from arithmetic invented here, the two visuals that read the
+posting-level stg_job say why a stored day cannot answer them instead of returning a number, and a range keeps the
+demand side while refusing the supply side it cannot have.
+
+Run: python tests/test_page_reads_page3.py
+"""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'pipeline'))
+import measure_values as MV  # noqa: E402
+import page_reads as PR  # noqa: E402
+
+EARLIEST, LATEST = '2026-12-05', '2026-12-18'
+# The page's own visuals, from docs/Dashboard-Page-Spec.md, in the order the reader lists them.
+SPEC = ('Top Skill', 'Soft Skill Share', 'Skills Ranked', 'Salary Coverage %', 'Salary Stated Jobs', 'Demand Share',
+        'Supply Share', 'Family Demand Share', 'Senior to Entry', 'Salary Mid USD')
+fails = []
+
+
+def check(name, ok, detail=''):
+    if not ok:
+        fails.append(f'{name}: {detail}' if detail else name)
+        print(f'FAIL | {name}' + (f' | {detail}' if detail else ''))
+        return
+    shown = str(detail)
+    print(f'PASS | {name}' + (f' | {shown}' if shown.startswith('reads') else ''))
+
+
+def figures(day=None, range_=None):
+    sel = MV.select(*range_) if range_ else MV.select(day)
+    return {name: (value, source) for name, value, source in PR.read(3, sel)}
+
+
+check('page 3 is registered, so the reader and the CLI can reach it', 3 in PR.PAGES, sorted(PR.PAGES))
+
+for label, kw in (('earliest day ' + EARLIEST, dict(day=EARLIEST)), ('latest day ' + LATEST, dict(day=LATEST)),
+                  ('range ' + EARLIEST + '..' + LATEST, dict(range_=(EARLIEST, LATEST)))):
+    got = figures(**kw)
+    named = ' '.join(f'{k} {v[1]}' for k, v in got.items())
+    for measure in SPEC:
+        check(f'{label}: {measure} is answered or refused by name', measure in named, 'no line names that measure')
+    for figure in ('soft skill mentions', 'skills ranked (30 or more postings)', 'postings stating pay', 'pay coverage'):
+        value = got[figure][0]
+        check(f'{label}: {figure} answers', not isinstance(value, str), value)
+    # the two that name a member of the market answer with the member and its count, not with a bare number
+    for figure in ('most asked skill', 'largest family-by-skill-family cell'):
+        value = got[figure][0]
+        check(f'{label}: {figure} names a member and its count',
+              isinstance(value, str) and any(ch.isdigit() for ch in value), value)
+
+# The two the posting-level table answers and a stored day cannot: refused, and the refusal names the reason.
+for figure in ('senior pay against entry pay', 'pay by family, midpoint'):
+    value = figures(day=LATEST)[figure][0]
+    check(f'a stored day refuses {figure} instead of inventing it', isinstance(value, str) and 'stg_job' in value, value)
+
+# The measures read are the model's, checked against the tables the model reads rather than against the reader.
+import csv  # noqa: E402
+with open(ROOT / 'data' / 'history' / 'mart_skill_gap.csv', newline='', encoding='utf-8') as fh:
+    rows = [r for r in csv.DictReader(fh) if r['run_date'] == LATEST]
+soft = sum(int(r['jobs']) for r in rows if r['is_soft_skill'] == '1')
+allm = sum(int(r['jobs']) for r in rows)
+got = figures(day=LATEST)
+check('soft skill share is soft mentions over every skill mention',
+      abs(got['soft skill share of all skill mentions'][0] - round(soft / allm, 4)) < 1e-9,
+      f"{got['soft skill share of all skill mentions'][0]} against {round(soft / allm, 4)}")
+with open(ROOT / 'data' / 'history' / 'mart_family_summary.csv', newline='', encoding='utf-8') as fh:
+    fam = [r for r in csv.DictReader(fh) if r['run_date'] == LATEST]
+pay = sum(int(r['usd_salary_jobs']) for r in fam)
+jobs = sum(int(r['jobs_all_sources']) for r in fam)
+check('pay coverage is the stated-pay postings over every posting',
+      got['postings stating pay'][0] == pay and abs(got['pay coverage'][0] - pay / jobs) < 1e-4,
+      f"{got['postings stating pay'][0]} and {got['pay coverage'][0]} against {pay} and {pay / jobs}")
+
+# A range keeps the demand side and refuses the supply side: [Supply Share] divides by [Courses].
+rng = figures(range_=(EARLIEST, LATEST))
+check('a range answers the demand side', not isinstance(rng['its demand share'][0], str), rng['its demand share'][0])
+check('a range refuses the supply side and says why',
+      isinstance(rng['its supply share'][0], str) and 'Courses' in rng['its supply share'][0], rng['its supply share'][0])
+
+if fails:
+    print(f'\nFAILED ({len(fails)}):')
+    for f in fails:
+        print('  ' + f)
+    sys.exit(1)
+print('\nall page 3 read checks passed')
