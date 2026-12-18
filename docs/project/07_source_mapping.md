@@ -46,22 +46,22 @@ Each source has one table. A row names the field in the source response, the col
 Raw records are what the source returned, counted before cleaning. Rows loaded are what reached the staging table after the rules in this document. The difference is explained per source in section 4.
 
 <!-- source-coverage -->
-**What this run actually read.** The figures on every page come from these pulls, and they are not the whole market. **himalayas** was read at a fixed depth: 7,800 of the 124,621 postings it reported when we read it (6.3%). That source is a recency window on the board, not the board: a share of this sample is not a share of it.
+**What this run actually read.** The figures on every page come from these pulls, and they are not the whole market. **himalayas** was read at a fixed depth: 7,800 of the 123,981 postings it reported when we read it (6.3%). That source is a recency window on the board, not the board: a share of this sample is not a share of it.
 
 | Source | Records read | Board reported | Coverage | Share |
 |---|---|---|---|---|
 | mit_ocw | 12,563 | 0 | full | &mdash; |
-| greenhouse | 10,968 | 0 | full | &mdash; |
-| himalayas | 7,800 | 124,621 | sampled | 6.3% |
+| greenhouse | 10,953 | 0 | full | &mdash; |
+| himalayas | 7,800 | 123,981 | sampled | 6.3% |
 | ms_learn | 4,672 | 0 | full | &mdash; |
-| arbeitnow | 4,630 | 4,630 | full | &mdash; |
+| arbeitnow | 4,646 | 4,646 | full | &mdash; |
 | ashby | 2,607 | 0 | full | &mdash; |
-| jobicy | 1,613 | 0 | full | &mdash; |
+| jobicy | 1,564 | 0 | full | &mdash; |
 | freecodecamp | 784 | 0 | full | &mdash; |
 | mitx_online | 490 | 0 | full | &mdash; |
 | lever | 108 | 0 | full | &mdash; |
 | remoteok | 100 | 0 | full | &mdash; |
-| remotive | 12 | 0 | unknown | &mdash; |
+| remotive | 13 | 0 | unknown | &mdash; |
 
 Coverage as the collector recorded it for the 2026-12-18 run: `full` is every page the endpoint offers, `sampled` a fixed depth of a board that reports a bigger total, `partial` a pull that stopped early, `unknown` no total stated and no proven end. The table is generated from `data/history/source_coverage.csv` at build time.
 <!-- /source-coverage -->

@@ -143,7 +143,7 @@ Table sizes move with every daily refresh, so this guide gives the grain of each
 
 ### 3.3 Relationships
 
-The model has 32 data tables and 33 relationships, plus the calculated `Date` table and its 17: 35 tables and 50 relationships in all. Every one is one to many, single direction, from the dimension to the mart, bridge or table that repeats its key.
+The model has 33 data tables and 33 relationships, plus the calculated `Date` table and its 18: 36 tables and 51 relationships in all. Every one is one to many, single direction, from the dimension to the mart, bridge or table that repeats its key.
 
 | From (one side) | To (many side) | Cardinality | Cross filter | State |
 |---|---|---|---|---|
@@ -181,7 +181,7 @@ The model has 32 data tables and 33 relationships, plus the calculated `Date` ta
 | `dim_source[source]` | `mart_course_provider_skill[source]` | One to many | Single | Active |
 | `dim_skill[skill_id]` | `mart_course_provider_skill[skill_id]` | One to many | Single | Active |
 
-That is 33 relationships between the 32 data tables, plus the 17 the Date table adds, 50 in all, each one to many, single direction, all active. The four course aggregates take no Date relationship: they are rebuilt every run and carry no `run_date`. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
+That is 33 relationships between the 33 data tables, plus the 18 the Date table adds, 51 in all, each one to many, single direction, all active. The four course aggregates take no Date relationship: they are rebuilt every run and carry no `run_date`. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
 
 **Related on purpose:** region is two dimensions. `dim_country_region` filters `dim_country` only; `dim_source_region` (including Worldwide) filters `mart_source_region` only. `dim_catalog` (the course sources) filters `stg_course`; `dim_source` (job and course sources) filters the job marts and `gate_results`.
 
@@ -279,8 +279,8 @@ How big are the two sides of the comparison, and what are the limits of the samp
 
 ### What the page says
 
-- The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in: 23,302 postings against 8,041 courses.
-- The posting sample is not a census: himalayas is read at a fixed depth, the most recent 7,800 of the 124,621 records the board reports (6.3%), so its rows are a recency window on that board rather than its total.
+- The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in: 23,098 postings against 8,041 courses.
+- The posting sample is not a census: himalayas is read at a fixed depth, the most recent 7,800 of the 123,981 records the board reports (6.3%), so its rows are a recency window on that board rather than its total.
 - A posting is counted once: separate listings for the same company and title count separately when they resolve to different countries, and a single listing that names several countries still counts once. That is the definition behind every duplicate figure on this page.
 - The two sides are not collected the same way: postings come from eight boards with their own geographies, courses come from eight catalogues with their own subjects.
 - The limits are on the page, not in a footnote: a reader who quotes a number can see what it does and does not cover.
@@ -311,8 +311,8 @@ How big are the two sides of the comparison, and what are the limits of the samp
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | 23,302 postings meet 8,041 courses | two samples of different worlds, and the catalogue is the smaller one |
-| What you do with it | Read every later page as a ratio, not a count | a share of 23,302 is a different claim from a share of 8,041 |
+| What this page says | 23,098 postings meet 8,041 courses | two samples of different worlds, and the catalogue is the smaller one |
+| What you do with it | Read every later page as a ratio, not a count | a share of 23,098 is a different claim from a share of 8,041 |
 | What it is worth | 570 items (7.1%) carry a certificate | so a recommendation from this report costs a learner time, not money |
 
 ### Filters
@@ -333,9 +333,9 @@ Who hires most, and how far does one job board move the ranking? The page exists
 
 ### What the page says
 
-- Two families hold 37.4% of the unfiltered feed: sales and business development 20.2% and software development 17.2%.
-- The ranking is partly a board effect: hardware and research is 10.1% of the sample and 3.8% of one board, a six point swing.
-- 9.6% of postings fit no family, and the page shows them rather than hiding them, because a hidden bucket inflates every other share.
+- Two families hold 37.3% of the unfiltered feed: sales and business development 20.3% and software development 17.0%.
+- The ranking is partly a board effect: hardware and research is 10.2% of the sample and 3.7% of one board, a six point swing.
+- 9.7% of postings fit no family, and the page shows them rather than hiding them, because a hidden bucket inflates every other share.
 
 ### KPI row, six cards
 
@@ -363,9 +363,9 @@ Who hires most, and how far does one job board move the ranking? The page exists
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | Two families hold 37.4% of the unfiltered feed | sales and software lead, and one board reorders the rest |
-| What you do with it | Never quote a family share without its board | hardware is 10.1% of the sample and 3.8% of one board |
-| What it is worth | 9.6% fits no family | a classifier that hid them would overstate every other family |
+| What this page says | Two families hold 37.3% of the unfiltered feed | sales and software lead, and one board reorders the rest |
+| What you do with it | Never quote a family share without its board | hardware is 10.2% of the sample and 3.7% of one board |
+| What it is worth | 9.7% fits no family | a classifier that hid them would overstate every other family |
 
 ### Filters
 
@@ -373,7 +373,7 @@ Same five shared slicers. `dim_role_family[role_family]` is the one a reader tou
 
 ### Build notes
 
-Panel 2 is the page's argument, so it gets the widest card and a legend rather than a note-only key. The heatmap's denominator is each board, not the sample, and the note says so; a reader who reads a column instead of a row gets a different question, which is why the column headers are rotated and the row labels are full board names. Panel 6 exists to make the unclassified bucket traceable: without it the 9.6% card is a number a reader has to trust.
+Panel 2 is the page's argument, so it gets the widest card and a legend rather than a note-only key. The heatmap's denominator is each board, not the sample, and the note says so; a reader who reads a column instead of a row gets a different question, which is why the column headers are rotated and the row labels are full board names. Panel 6 exists to make the unclassified bucket traceable: without it the 9.7% card is a number a reader has to trust.
 
 <div class="pg"><img src="assets/powerbi/p2.svg" alt="Page 2 design: six cards, postings per family, one board against the sample, family share inside each board, the largest family's skills, families that state pay, and where the unclassified postings come from"></div>
 
@@ -385,9 +385,9 @@ What do postings actually ask for, how much of it is taught, and where can pay b
 
 ### What the page says
 
-- Collaboration is named by 66.0% of postings, and the five most asked skills are all soft: 23.4% of every skill mention is a soft skill.
+- Collaboration is named by 66.1% of postings, and the five most asked skills are all soft: 23.4% of every skill mention is a soft skill.
 - The catalogue is built for the technical half: Recruiting is the most asked hard skill at 20.1% and is taught by 0 of the catalogue's courses.
-- Pay is visible in a usable annual USD figure for 9.7% of postings, and the panels show each posting's own currency, so they describe a sample of a sample and say so.
+- Pay is visible in a usable annual USD figure for 9.4% of postings, and the panels show each posting's own currency, so they describe a sample of a sample and say so.
 
 ### KPI row, six cards
 
@@ -415,7 +415,7 @@ What do postings actually ask for, how much of it is taught, and where can pay b
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | Collaboration is named by 66.0% of postings | and the five biggest skills are all soft, which the catalogue barely teaches |
+| What this page says | Collaboration is named by 66.1% of postings | and the five biggest skills are all soft, which the catalogue barely teaches |
 | What you do with it | Teach the soft skills as a module, not a course | no free catalogue here sells communication, so a path has to build it |
 | What it is worth | 23.4% of all demand | a learner who ignores soft skills ignores a fifth of what is asked |
 
@@ -439,7 +439,7 @@ What do the free catalogues actually teach, how long is it, and what do they lea
 
 - The catalogue is 8,041 items, 570 of them (7.1%) with a certificate, and it states a length only where the source does.
 - The length panel counts the items that state a length apart from those that state none, so no reader adds a share to a total it does not belong to.
-- The catalogue is deep in cloud, analysis and support, and absent where sales and HR demand sits: Recruiting is asked for in 4,679 postings and has no course.
+- The catalogue is deep in cloud, analysis and support, and absent where sales and HR demand sits: Recruiting is asked for in 4,650 postings and has no course.
 
 ### KPI row, six cards
 
@@ -489,9 +489,9 @@ Where does demand outrun supply, and how big is the gap when it is measured rath
 
 ### What the page says
 
-- 34 skills are asked for 30+ times and taught by nothing collected; the largest is Recruiting at 4,679 postings.
-- The sharpest measured gap is a soft skill: Communication sits at 61.3, because it is named in 32.0% of postings and has 42 courses.
-- 837 of the 2,361 family-skill pairs are thin, so the catalogue is broad and shallow exactly where the demand is deep.
+- 34 skills are asked for 30+ times and taught by nothing collected; the largest is Recruiting at 4,650 postings.
+- The sharpest measured gap is a soft skill: Communication sits at 61.2, because it is named in 32.0% of postings and has 42 courses.
+- 834 of the 2,351 family-skill pairs are thin, so the catalogue is broad and shallow exactly where the demand is deep.
 
 ### KPI row, six cards
 
@@ -499,7 +499,7 @@ Where does demand outrun supply, and how big is the gap when it is measured rath
 |---|---|---|---|---|
 | 1 | Skills no course teaches | `[Uncovered Skills]` | `gap` | with 30+ postings |
 | 2 | Worst gap | `[Gap Index]` of the top skill | the skill name | |
-| 3 | Thin pairs | `[Thin Coverage %]` | `[Thin Coverage Skills]` | of `2,361` family-skill pairs |
+| 3 | Thin pairs | `[Thin Coverage %]` | `[Thin Coverage Skills]` | of `2,351` family-skill pairs |
 | 4 | Skills ranked | `[Skills Ranked]` | `ranked` | the population a gap is read on |
 | 5 | Countries with a gap | `[Countries Ranked]` | `[Placed Jobs]` | with 30+ placed postings |
 | 6 | Course links | `[Course-Skill Links]` | `links` | the supply side of every index |
@@ -521,7 +521,7 @@ Where does demand outrun supply, and how big is the gap when it is measured rath
 |---|---|---|
 | What this page says | 34 skills are asked for and taught by nothing | and the sharpest gap is a soft skill, not a technical one |
 | What you do with it | Start with the uncovered list, not with the ranking | a zero-course skill cannot be fixed by a better path |
-| What it is worth | 837 of the 2,361 family-skill pairs are thin | the catalogue is broad and shallow exactly where the demand is deep |
+| What it is worth | 834 of the 2,351 family-skill pairs are thin | the catalogue is broad and shallow exactly where the demand is deep |
 
 ### Filters
 
@@ -646,7 +646,7 @@ The donut's two counts are in the legend rather than on the ring, so the card ab
 
 ## 12. Build order
 
-1. Load the 32 tables, set the types, and add the 33 relationships (plus the Date table and its 17). Nothing else until a `COUNTROWS` on each table returns what the file holds.
+1. Load the 33 tables, set the types, and add the 33 relationships (plus the Date table and its 18). Nothing else until a `COUNTROWS` on each table returns what the file holds.
 2. Build the date table and mark it. A wrong date table breaks page 7 quietly.
 3. Run the query in [DAX-Measures.md](DAX-Measures.md) once. If `[Total Jobs]` and `[Courses]` return numbers, the model is sound; if not, fix the model before touching a visual.
 4. Build page 1 and stop. Six cards and six panels that agree with the file mean the model is right, and every later page is repetition.
