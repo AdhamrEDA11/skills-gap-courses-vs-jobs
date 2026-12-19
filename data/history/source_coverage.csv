@@ -83,3 +83,15 @@ run_date,source,reported_total,records_read,coverage,share,note
 2026-12-18,ms_learn,0,4672,full,,"{'modules': 3535, 'units': 28566, 'learningPaths': 848, 'appliedSkills': 37, 'certifications': 153, 'mergedCertifications': 153, 'exams': 143, 'courses': 136, '"
 2026-12-18,remoteok,0,100,full,,
 2026-12-18,remotive,0,13,unknown,,"all categories, one call"
+2026-12-19,arbeitnow,4548,4548,full,,"paged to the end of the board: 27 requests, 4548 postings"
+2026-12-19,ashby,0,2628,full,,0 boards failed
+2026-12-19,freecodecamp,0,784,full,,superblock files; blocks counted
+2026-12-19,greenhouse,0,10895,full,,0 boards failed
+2026-12-19,himalayas,122853,7800,sampled,0.0635,"himalayas_feed: unfiltered most-recent feed, 60 pages; himalayas_queries: 55 role-family queries x up to 6 pages (stratified sample, not proportional)"
+2026-12-19,jobicy,0,1578,full,,"cursor paged to the end: 32 requests, 1578 postings"
+2026-12-19,lever,0,111,full,,0 boards failed
+2026-12-19,mit_ocw,0,12564,full,,api count 12564
+2026-12-19,mitx_online,0,490,full,,api count 490
+2026-12-19,ms_learn,0,4679,full,,"{'modules': 3542, 'units': 28628, 'learningPaths': 848, 'appliedSkills': 37, 'certifications': 153, 'mergedCertifications': 153, 'exams': 143, 'courses': 136, '"
+2026-12-19,remoteok,0,99,full,,
+2026-12-19,remotive,0,13,unknown,,"all categories, one call"
