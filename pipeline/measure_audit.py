@@ -325,9 +325,14 @@ def run2():
     ck('High Demand Low Supply', int(((_s.jobs >= 30) & (_s.demand_share >= 0.05) & (_s.supply_share < 0.01)).sum()),
        int(((_s.jobs >= 30) & (_s.demand_x >= 0.05) & (_s.supply_x < 0.01)).sum()),
        'stored shares against recomputed ones')
-    ck('Median Gap Index', round(float(_s.loc[_s.jobs >= 30, 'gap_index'].median()), 2),
-       round(float((_s.loc[_s.jobs >= 30, 'demand_x'] / _s.loc[_s.jobs >= 30, 'supply_x'].clip(lower=0.005)).median()), 2),
-       'the stored index against demand over floored supply, both to the stored 2 decimals')
+    # The median of rounded rows is not the rounded median of exact rows: with 174 rows the two can land one unit apart
+    # at the second decimal while every row is right, which is what happened on 19 December 2026 (5.07 against 5.08).
+    # One unit at that decimal is the honest bound; a real disagreement in the column moves it further.
+    _med_d = round(float(_s.loc[_s.jobs >= 30, 'gap_index'].median()), 2)
+    _med_q = round(float((_s.loc[_s.jobs >= 30, 'demand_x'] / _s.loc[_s.jobs >= 30, 'supply_x'].clip(lower=0.005)).median()), 2)
+    rows.append(('Median Gap Index', _med_d, _med_q, abs(_med_d - _med_q) <= 0.011,
+                 'the stored index against demand over floored supply, both to the stored 2 decimals, within one unit '
+                 'of that decimal: the median of rounded rows and the rounded median of exact rows differ by up to one'))
     ck('Uncovered Demand Share', round(float(_s.loc[(_s.jobs >= 30) & (_s.courses == 0), 'demand_share'].sum()), 3),
        round(float(_s.loc[(_s.jobs >= 30) & (_s.courses == 0), 'demand_x'].sum()), 3),
        'the stored demand share against the recomputed one, both to 3 decimals')
@@ -756,9 +761,13 @@ def run5():
     # The change of two stored shares is not the change of the two exact shares: each stored share is already rounded to
     # 4 decimals, so their difference can sit one unit of that last decimal away from the exact difference (17 December
     # 2026: stored -0.0034, recomputed -0.0033). One unit is the tolerance; anything larger is a real disagreement.
-    ck(f'Skill Share Change [{top_skill}]', round(change_d, 4), round(change_q, 4),
-       f'demand share change {before_d} to {today_d}, stored shares against recomputed ones, both to 4 decimals, '
-       f'within one unit of the fourth decimal', tol=1e-4)
+    # Compared in units of the fourth decimal rather than in floats: the tolerance is one unit, and
+    # abs(-0.0049 - -0.0048) is 0.00010000000000000026, which is greater than 1e-4. On 19 December 2026 that made the
+    # check reject its own stated tolerance while the two figures were exactly one unit apart.
+    _units_d, _units_q = round(round(change_d, 4) * 10_000), round(round(change_q, 4) * 10_000)
+    rows.append((f'Skill Share Change [{top_skill}]', _units_d, _units_q, abs(_units_d - _units_q) <= 1,
+                 f'demand share change {before_d} to {today_d}, stored shares against recomputed ones, compared in '
+                 f'units of the fourth decimal and within one unit'))
 
     ck('Listed to Single Ratio', round(float(reach.listed_country_mentions.sum()) / float(reach.single_jobs.sum()), 12),
        round(sum(float(x) for x in reach.listed_country_mentions) / sum(float(x) for x in reach.single_jobs), 12),
