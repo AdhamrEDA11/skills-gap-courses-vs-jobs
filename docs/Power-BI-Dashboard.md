@@ -279,7 +279,7 @@ How big are the two sides of the comparison, and what are the limits of the samp
 
 ### What the page says
 
-- The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in: 23,459 postings against 8,048 courses.
+- The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in: 23,397 postings against 8,048 courses.
 - The posting sample is not a census: himalayas is read at a fixed depth, the most recent 7,800 of the 122,853 records the board reports (6.3%), so its rows are a recency window on that board rather than its total.
 - A posting is counted once: separate listings for the same company and title count separately when they resolve to different countries, and a single listing that names several countries still counts once. That is the definition behind every duplicate figure on this page.
 - The two sides are not collected the same way: postings come from eight boards with their own geographies, courses come from eight catalogues with their own subjects.
@@ -311,8 +311,8 @@ How big are the two sides of the comparison, and what are the limits of the samp
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | 23,459 postings meet 8,048 courses | two samples of different worlds, and the catalogue is the smaller one |
-| What you do with it | Read every later page as a ratio, not a count | a share of 23,459 is a different claim from a share of 8,048 |
+| What this page says | 23,397 postings meet 8,048 courses | two samples of different worlds, and the catalogue is the smaller one |
+| What you do with it | Read every later page as a ratio, not a count | a share of 23,397 is a different claim from a share of 8,048 |
 | What it is worth | 570 items (7.1%) carry a certificate | so a recommendation from this report costs a learner time, not money |
 
 ### Filters
@@ -333,7 +333,7 @@ Who hires most, and how far does one job board move the ranking? The page exists
 
 ### What the page says
 
-- Two families hold 37.6% of the unfiltered feed: sales and business development 20.3% and software development 17.3%.
+- Two families hold 37.6% of the unfiltered feed: sales and business development 20.3% and software development 17.2%.
 - The ranking is partly a board effect: hardware and research is 10.2% of the sample and 4.5% of one board, a six point swing.
 - 9.6% of postings fit no family, and the page shows them rather than hiding them, because a hidden bucket inflates every other share.
 
@@ -386,8 +386,8 @@ What do postings actually ask for, how much of it is taught, and where can pay b
 ### What the page says
 
 - Collaboration is named by 65.6% of postings, and the five most asked skills are all soft: 23.4% of every skill mention is a soft skill.
-- The catalogue is built for the technical half: Recruiting is the most asked hard skill at 19.4% and is taught by 0 of the catalogue's courses.
-- Pay is visible in a usable annual USD figure for 9.0% of postings, and the panels show each posting's own currency, so they describe a sample of a sample and say so.
+- The catalogue is built for the technical half: Recruiting is the most asked hard skill at 19.5% and is taught by 0 of the catalogue's courses.
+- Pay is visible in a usable annual USD figure for 9.1% of postings, and the panels show each posting's own currency, so they describe a sample of a sample and say so.
 
 ### KPI row, six cards
 
@@ -439,7 +439,7 @@ What do the free catalogues actually teach, how long is it, and what do they lea
 
 - The catalogue is 8,048 items, 570 of them (7.1%) with a certificate, and it states a length only where the source does.
 - The length panel counts the items that state a length apart from those that state none, so no reader adds a share to a total it does not belong to.
-- The catalogue is deep in cloud, analysis and support, and absent where sales and HR demand sits: Recruiting is asked for in 4,562 postings and has no course.
+- The catalogue is deep in cloud, analysis and support, and absent where sales and HR demand sits: Recruiting is asked for in 4,554 postings and has no course.
 
 ### KPI row, six cards
 
@@ -489,8 +489,8 @@ Where does demand outrun supply, and how big is the gap when it is measured rath
 
 ### What the page says
 
-- 34 skills are asked for 30+ times and taught by nothing collected; the largest is Recruiting at 4,562 postings.
-- The sharpest measured gap is a soft skill: Communication sits at 61.5, because it is named in 32.1% of postings and has 42 courses.
+- 34 skills are asked for 30+ times and taught by nothing collected; the largest is Recruiting at 4,554 postings.
+- The sharpest measured gap is a soft skill: Communication sits at 61.6, because it is named in 32.1% of postings and has 42 courses.
 - 828 of the 2,354 family-skill pairs are thin, so the catalogue is broad and shallow exactly where the demand is deep.
 
 ### KPI row, six cards

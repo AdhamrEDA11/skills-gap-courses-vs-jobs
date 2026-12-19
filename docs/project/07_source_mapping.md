@@ -54,7 +54,7 @@ Raw records are what the source returned, counted before cleaning. Rows loaded a
 | greenhouse | 10,895 | 0 | full | &mdash; |
 | himalayas | 7,800 | 122,853 | sampled | 6.3% |
 | ms_learn | 4,679 | 0 | full | &mdash; |
-| arbeitnow | 4,548 | 4,548 | full | &mdash; |
+| arbeitnow | 4,533 | 4,533 | full | &mdash; |
 | ashby | 2,628 | 0 | full | &mdash; |
 | jobicy | 1,578 | 0 | full | &mdash; |
 | freecodecamp | 784 | 0 | full | &mdash; |

@@ -24,9 +24,9 @@
 
 **Insights**
 
-1. The sample is 23,459 current postings against 8,048 courses; 174 of the 181 tracked skills have 30 or more postings.
+1. The sample is 23,397 current postings against 8,048 courses; 174 of the 181 tracked skills have 30 or more postings.
 2. 570 items carry a certificate of completion (7.1% of the catalogue); the rest state none or do not say.
-3. The postings are not one market: Arbeitnow's 4,235 postings are all in Europe, while Greenhouse's 5,257 North American postings are its largest block and 2,285 of its postings are other or mixed.
+3. The postings are not one market: Arbeitnow's 4,173 postings are all in Europe, while Greenhouse's 5,257 North American postings are its largest block and 2,285 of its postings are other or mixed.
 
 ## Page 2: Roles
 
@@ -43,9 +43,9 @@
 
 **Insights**
 
-1. Sales and business development holds 20.3% of the unfiltered feed (3,887 postings) and software development 17.3% (3,304).
-2. Hardware, research and engineering is 11.9% of the feed (2,274) but only 61 postings on Himalayas: the two pictures disagree.
-3. 11.5% of the feed (2,197 postings) fits no family, so the unclassified group is shown, not hidden.
+1. Sales and business development holds 20.3% of the unfiltered feed (3,880 postings) and software development 17.2% (3,291).
+2. Hardware, research and engineering is 11.9% of the feed (2,266) but only 61 postings on Himalayas: the two pictures disagree.
+3. 11.5% of the feed (2,190 postings) fits no family, so the unclassified group is shown, not hidden.
 
 ## Page 3: Skills & Pay
 
@@ -65,9 +65,9 @@
 
 **Insights**
 
-1. With soft skills hidden - the page's default filter - the card's `[Top Skill]` is Generative AI (4,705 postings, 20.1%), then Generative AI (4,705, 20.1%) and Python (4,262 postings, 18.2%); SQL is at 14.7% (3,454). Recruiting is a role-family skill (family `hr`) rather than a soft one, so hiding soft skills does not remove it: the card reads what the measure returns, not a technical-only list the model does not have.
+1. With soft skills hidden - the page's default filter - the card's `[Top Skill]` is Generative AI (4,697 postings, 20.1%), then Generative AI (4,697, 20.1%) and Python (4,245 postings, 18.1%); SQL is at 14.8% (3,450). Recruiting is a role-family skill (family `hr`) rather than a soft one, so hiding soft skills does not remove it: the card reads what the measure returns, not a technical-only list the model does not have.
 2. Soft skills are 23.4% of all skill mentions, which is why the page hides them by default.
-3. Only 2,123 postings state usable annual USD pay (9.0% of the sample), so pay is a sample of a sample.
+3. Only 2,122 postings state usable annual USD pay (9.1% of the sample), so pay is a sample of a sample.
 
 ## Page 4: Courses
 
@@ -109,8 +109,8 @@
 
 **Insights**
 
-1. 34 skills with 30 or more postings have no course in the catalogue; the largest is Recruiting with 4,562 postings (19.4%).
-2. AWS appears in 2,983 postings (12.7%) and 1 course: a gap index of 25.4, against 5.6 for SQL, which has 212 courses.
+1. 34 skills with 30 or more postings have no course in the catalogue; the largest is Recruiting with 4,554 postings (19.5%).
+2. AWS appears in 2,978 postings (12.7%) and 1 course: a gap index of 25.5, against 5.6 for SQL, which has 212 courses.
 3. 828 of the 2,354 family and skill pairs are thinly covered; Data & AI has the most, 70.
 
 ## Page 6: Coverage paths per role family
@@ -155,7 +155,7 @@ The per-family coverage and step counts are in the run manifest (`path_by_family
 **Insights**
 
 1. 281 of 334 quality gates passed in the 19 December run.
-2. 12 sources reported (all ok); 33,533 of 46,189 raw rows (72.6%) survived cleaning.
+2. 12 sources reported (all ok); 33,468 of 46,174 raw rows (72.5%) survived cleaning.
 3. The history holds 18 run dates (2 December to 19 December), so the trend lines show a shape forming, not a trend.
 
 ## Page 8: Countries
@@ -179,9 +179,9 @@ The per-family coverage and step counts are in the run manifest (`path_by_family
 
 **Insights**
 
-1. 20,791 of 23,459 postings (88.6%) are placed in one country; 2,668 (11.4%) are not, mostly a location naming several countries (1,006), text no country could be read from (599) and region-only phrases (556).
-2. The United States holds 45.8% of placed postings, Germany 9.6%, the United Kingdom 9.2%; the top five hold 73.0%.
-3. 117 countries appear only inside postings that list several countries; work mode is stated for 53.8% of postings and employment type for 61.6%.
+1. 20,739 of 23,397 postings (88.6%) are placed in one country; 2,658 (11.4%) are not, mostly a location naming several countries (1,006), text no country could be read from (596) and region-only phrases (556).
+2. The United States holds 45.9% of placed postings, Germany 9.6%, the United Kingdom 9.2%; the top five hold 72.9%.
+3. 117 countries appear only inside postings that list several countries; work mode is stated for 53.9% of postings and employment type for 61.6%.
 
 ## Open guesses
 
