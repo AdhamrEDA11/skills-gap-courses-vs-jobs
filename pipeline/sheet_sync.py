@@ -29,6 +29,7 @@ import argparse
 import csv
 import json
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -177,6 +178,7 @@ def sync(client, run, dry=False, gids=None, spreadsheet=None, hist=None, exp=Non
     if gids is None:
         spreadsheet, gids = tabs_map()
     done = []
+    pending = []        # (tab, first sheet row, rows) for every day block rewritten in place this pass
     for action, table, head, rows in plan(run, hist=hist, exp=exp, gids=gids):
         if dry:
             done.append((table, action, len(rows), 'dry run, nothing written'))
@@ -217,7 +219,10 @@ def sync(client, run, dry=False, gids=None, spreadsheet=None, hist=None, exp=Non
                     span = _span(live_rows, day)
                     block = [r for r in file_rows if r[i] == day]
                     if span and len(block) == span[1]:
-                        client.replace_block(table, span[0] + 1, block)     # 1-based sheet row
+                        # queued, not written: every repair in the pass goes out as one batched request. Google allows 60
+                        # write requests a minute per user and a clear+update per snapshot tab already spends most of it;
+                        # on 19 December 2026 the sync died on a 429 at the eleventh repair with five tabs still stale.
+                        pending.append((table, span[0] + 1, block))
                         in_place.append(day)
                     else:
                         scattered.append(day)
@@ -254,6 +259,9 @@ def sync(client, run, dry=False, gids=None, spreadsheet=None, hist=None, exp=Non
             continue
         client.append(table, rows)
         done.append((table, action, len(rows), 'appended'))
+    if pending:
+        client.replace_blocks(pending)
+        print(f'{len(pending)} day block(s) rewritten in place in one request', flush=True)
     return done
 
 
@@ -300,21 +308,40 @@ class LiveClient:
                                                range=f"'{tab}'!A{first}:ZZ{last}").execute()
 
     def append(self, tab, values):
-        self.svc.spreadsheets().values().append(
+        self._retry(lambda: self.svc.spreadsheets().values().append(
             spreadsheetId=self.spreadsheet, range=f"'{tab}'!A1", valueInputOption='RAW',
-            insertDataOption='INSERT_ROWS', body={'values': values}).execute()
+            insertDataOption='INSERT_ROWS', body={'values': values}).execute())
 
-    def replace_block(self, tab, first_row, values):
-        """Overwrite one day's block in place, first_row being the 1-based sheet row it starts on."""
-        self.svc.spreadsheets().values().update(
-            spreadsheetId=self.spreadsheet, range=f"'{tab}'!A{first_row}", valueInputOption='RAW',
-            body={'values': values}).execute()
+    def replace_blocks(self, blocks):
+        """Overwrite several day blocks in place with one request: [(tab, first 1-based row, rows)].
+
+        One request rather than one per block, because Google allows 60 write requests a minute per user and a pass that
+        repairs a dozen tabs one write at a time runs into it - which is what left five tabs stale on 19 December 2026.
+        """
+        data = [{'range': f"'{tab}'!A{first}", 'values': values} for tab, first, values in blocks]
+        self._retry(lambda: self.svc.spreadsheets().values().batchUpdate(
+            spreadsheetId=self.spreadsheet,
+            body={'valueInputOption': 'RAW', 'data': data}).execute())
+
+    def _retry(self, call, attempts=4):
+        """Run a write, waiting out Google's rate limit instead of failing the pass on it."""
+        for attempt in range(1, attempts + 1):
+            try:
+                return call()
+            except Exception as error:
+                limited = '429' in str(error) or 'RATE_LIMIT_EXCEEDED' in str(error)
+                if not limited or attempt == attempts:
+                    raise
+                wait = 20 * attempt
+                print(f'sheets rate limit hit, waiting {wait}s (attempt {attempt} of {attempts})', flush=True)
+                time.sleep(wait)
 
     def replace(self, tab, values):
-        self.svc.spreadsheets().values().clear(spreadsheetId=self.spreadsheet, range=f"'{tab}'").execute()
-        self.svc.spreadsheets().values().update(
+        self._retry(lambda: self.svc.spreadsheets().values().clear(
+            spreadsheetId=self.spreadsheet, range=f"'{tab}'").execute())
+        self._retry(lambda: self.svc.spreadsheets().values().update(
             spreadsheetId=self.spreadsheet, range=f"'{tab}'!A1", valueInputOption='RAW',
-            body={'values': values}).execute()
+            body={'values': values}).execute())
 
 
 def record_state(spreadsheet, gids, run, day, path=None):

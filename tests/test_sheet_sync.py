@@ -39,10 +39,11 @@ class FakeClient:
         self.calls.append(('append', tab, len(values)))
         self.state.setdefault(tab, []).extend(values)
 
-    def replace_block(self, tab, first_row, values):
-        self.calls.append(('replace_block', tab, first_row, len(values)))
-        rows = self.state.setdefault(tab, [])
-        rows[first_row - 1:first_row - 1 + len(values)] = [list(v) for v in values]
+    def replace_blocks(self, blocks):
+        self.calls.append(('replace_blocks', len(blocks)))
+        for tab, first_row, values in blocks:
+            rows = self.state.setdefault(tab, [])
+            rows[first_row - 1:first_row - 1 + len(values)] = [list(v) for v in values]
 
     def replace(self, tab, values):
         self.calls.append(('replace', tab, len(values)))
@@ -193,7 +194,7 @@ def test_a_republished_day_with_the_same_row_count_is_rebuilt():
     assert 'disagreed on 2026-12-06' in note, note
     assert ['2026-12-06', 'b', '3'] in client.state['mart_x'], client.state['mart_x']
     # rewritten in place, not by clearing the tab: the 05 Dec rows are untouched and no whole-tab write happened
-    assert ('replace_block', 'mart_x', 3, 2) in client.calls, client.calls
+    assert ('replace_blocks', 1) in client.calls, client.calls
     assert not any(c[0] == 'replace' for c in client.calls), client.calls
     assert ['2026-12-05', 'a', '1'] in client.state['mart_x'], client.state['mart_x']
 
