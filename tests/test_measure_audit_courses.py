@@ -52,15 +52,23 @@ ran, _, _, note = M.courses_teaching_nothing(export=str(d / 'missing.csv'), reco
                                              published_dir=str(d / 'published') + '/', asof=DAY)
 assert not ran and 'no course export' in note, note
 
-# and run7 reports it as NOT RUN rather than counting it: the returned row list is empty, so a recount cannot see it
+# run7 answers one of two honest ways, and the test holds whichever this tree produces rather than assuming the tree:
+# no export for the day means NOT RUN and an empty row list (a recount cannot see it), and an export that is this run's
+# means a checked row whose two routes agree. On 19 December 2026 the tree gained the run's own exports and this test
+# failed while the audit was right - it had pinned the checkout, not the property.
 import contextlib
 import io
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
     rows = M.run7()
 printed = buf.getvalue()
-assert rows == [], rows
-assert printed.startswith('NOT RUN'), printed
+if rows:
+    name, dax, query, ok, note = rows[0]
+    assert name == 'Published Courses Teaching Nothing', rows
+    assert ok and dax == query and 'catalogue' in note, rows
+    assert printed.startswith('PASS'), printed
+else:
+    assert printed.startswith('NOT RUN'), printed
 assert 'Published Courses Teaching Nothing' in printed, printed
 
 print('ok: the course-export measure reports a checked number or a plain not-run, never a silent pass')
