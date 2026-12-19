@@ -392,9 +392,21 @@ def run(root=ROOT, expect_jobs=None):
     rel = {r[2] for r in model_rels.CALC_RELS if r[0] == 'Date'}
     chk(G, 'every history table is related to the Date table on run_date, so a Date filter reaches it',
         set(model_rels.HISTORY_TABLES) <= rel, f'{len(rel)} Date relationships; missing {sorted(set(model_rels.HISTORY_TABLES) - rel)}')
-    stale = [t for t in files if days_held[t] and days_held[t][-1] != runs[0]]
+    # course_day is the archive's day index and the archive rebuild writes it, starting when this run finishes. Requiring
+    # it to hold the newest run date would fail every fresh-day run before the rebuild that fills it could ever fire, and a
+    # failing run never fires the rebuild: on 19 December 2026 the 06:15 run died at this check with
+    # "newest run 2026-12-19; stale: ['course_day']" while the day's own tables were complete. It may sit one day behind
+    # the newest run and no further; two days is a rebuild that has stopped, and that is what this check is for.
+    def _days_behind(day):
+        return (_dt.date.fromisoformat(runs[0]) - _dt.date.fromisoformat(day)).days
+    LAG_ONE_DAY = {'course_day'}
+    stale = [t for t in files if days_held[t] and days_held[t][-1] != runs[0]
+             and not (t in LAG_ONE_DAY and _days_behind(days_held[t][-1]) == 1)]
+    lagging = [t for t in files if days_held[t] and days_held[t][-1] != runs[0] and t not in stale]
     chk(G, 'the newest stored day is the run date of the exports (history is not stale)', not stale,
-        f'newest run {runs[0]}; ' + (f'stale: {stale}' if stale else 'every history table holds it'))
+        f'newest run {runs[0]}; ' + (f'stale: {stale}' if stale else
+                                    (f'every history table holds it, except {lagging}, which the rebuild that follows '
+                                     f'this run writes' if lagging else 'every history table holds it')))
     first_complete = max(v[0] for v in days_held.values() if v)
     early = [d for d in days if d < first_complete]
     full_early = [d for d in early if all(d in days_held[t] for t in days_held)]

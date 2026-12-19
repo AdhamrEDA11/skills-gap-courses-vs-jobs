@@ -229,6 +229,38 @@ def test_the_course_dimension_is_checked_against_every_stored_day():
     assert got and 'stored day' in got[0][3] and gone in got[0][3], (gone, got)
 
 
+
+def test_a_day_index_one_rebuild_behind_is_not_stale():
+    """course_day is written by the archive rebuild, which starts when this run finishes. On 19 December 2026 the 06:15
+    run died at the stale-history check because the day's own row was not there yet, and a failing run never fires the
+    rebuild that writes it: every fresh day would have failed the same way. One day behind is the rebuild still to come;
+    two is a rebuild that has stopped. Asserted on the stale list itself, so this test does not depend on which day the
+    checkout's exports happen to hold."""
+    import datetime as dt
+
+    def stale_detail(d):
+        got = [x for x in model_guard.run(d) if 'history is not stale' in x[1]]
+        assert got, 'the stale-history check did not run'
+        return got[0][3]
+
+    def set_last(d, day):
+        f = d / 'data' / 'history' / 'course_day.csv'
+        rows = list(csv.reader(open(f, newline='', encoding='utf-8')))
+        csv.writer(open(f, 'w', newline='', encoding='utf-8')).writerows(
+            [rows[0]] + [r for r in rows[1:] if r[0] <= day])
+
+    d = scratch()
+    rows = list(csv.reader(open(d / 'data' / 'exports' / 'pipeline_run.csv', newline='', encoding='utf-8')))
+    newest_run = max(r[0] for r in rows[1:])
+    day = dt.date.fromisoformat(newest_run)
+    set_last(d, (day - dt.timedelta(days=1)).isoformat())
+    detail = stale_detail(d)
+    assert "'course_day'" not in detail, detail
+    set_last(d, (day - dt.timedelta(days=2)).isoformat())
+    detail = stale_detail(d)
+    assert "'course_day'" in detail, detail
+
+
 if __name__ == '__main__':
     # Every test runs, and every failure is printed, because stopping at the first one hid a real break for a day: on
     # 16 December 2026 the first test here failed on this checkout's stale exports, so nothing ever reached the course
