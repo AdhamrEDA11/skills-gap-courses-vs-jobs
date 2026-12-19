@@ -28,6 +28,9 @@ class FakeClient:
         rows = self.state.get(tab) or []
         return list(rows[0]) if rows else []
 
+    def values(self, tab):
+        return [list(r) for r in (self.state.get(tab) or [])]
+
     def clear_tail(self, tab, first, last):
         self.calls.append(('clear_tail', tab, last - first + 1))
         self.state[tab] = self.state[tab][:first - 1]
@@ -35,6 +38,11 @@ class FakeClient:
     def append(self, tab, values):
         self.calls.append(('append', tab, len(values)))
         self.state.setdefault(tab, []).extend(values)
+
+    def replace_block(self, tab, first_row, values):
+        self.calls.append(('replace_block', tab, first_row, len(values)))
+        rows = self.state.setdefault(tab, [])
+        rows[first_row - 1:first_row - 1 + len(values)] = [list(v) for v in values]
 
     def replace(self, tab, values):
         self.calls.append(('replace', tab, len(values)))
@@ -167,6 +175,39 @@ def test_the_state_file_dates_the_sharing_check():
     got = json.loads((d / 'state.json').read_text())
     assert got['checked'] == '2026-12-06' and got['link_readable'] is False
     assert 'sheets-sync@skills-gap-pipeline.iam.gserviceaccount.com' in got['shared_with']
+
+
+
+def test_a_republished_day_with_the_same_row_count_is_rebuilt():
+    """The tab was compared by header, day set and row count only, so a day published twice kept the first pull: on 18
+    December 2026 the tab said 23,302 postings while the file, the marts and the documents said 23,098, with the same
+    fifteen rows under the same header. The comparison is value by value now."""
+    d = fixture()
+    client = FakeClient({'mart_x': [['run_date', 'skill', 'jobs'],
+                                    ['2026-12-05', 'a', '1'],
+                                    ['2026-12-06', 'a', '2'],
+                                    ['2026-12-06', 'b', '99']]})
+    done = S.sync(client, '2026-12-06', gids={'mart_x': 1}, hist=d / 'history', exp=d / 'exports')
+    action, note = done[0][1], done[0][3]
+    assert action == 'repaired', (done, client.calls)
+    assert 'disagreed on 2026-12-06' in note, note
+    assert ['2026-12-06', 'b', '3'] in client.state['mart_x'], client.state['mart_x']
+    # rewritten in place, not by clearing the tab: the 05 Dec rows are untouched and no whole-tab write happened
+    assert ('replace_block', 'mart_x', 3, 2) in client.calls, client.calls
+    assert not any(c[0] == 'replace' for c in client.calls), client.calls
+    assert ['2026-12-05', 'a', '1'] in client.state['mart_x'], client.state['mart_x']
+
+
+def test_a_tab_that_already_matches_is_left_alone():
+    """The comparison must not rewrite a tab that agrees: a rebuild on every run is churn a reader sees."""
+    d = fixture()
+    client = FakeClient({'mart_x': [['run_date', 'skill', 'jobs'],
+                                    ['2026-12-05', 'a', '1'],
+                                    ['2026-12-06', 'a', '2'],
+                                    ['2026-12-06', 'b', '3']]})
+    done = S.sync(client, '2026-12-06', gids={'mart_x': 1}, hist=d / 'history', exp=d / 'exports')
+    assert done[0][1] == 'append' and done[0][2] == 0, done
+    assert not any(c[0] == 'replace' for c in client.calls), client.calls
 
 
 if __name__ == '__main__':

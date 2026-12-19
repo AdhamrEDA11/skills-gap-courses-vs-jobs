@@ -122,6 +122,56 @@ def check_tabs(client, gids):
     return bad
 
 
+def _norm(v):
+    """A cell as text, so 23098, 23098.0 and '23098' compare equal and a float never looks like a change."""
+    if v is None:
+        return ''
+    if isinstance(v, float) and v == int(v):
+        return str(int(v))
+    s = str(v).strip()
+    try:
+        f = float(s)
+    except ValueError:
+        return s
+    return str(int(f)) if f == int(f) else f'{f:.10g}'
+
+
+def days_that_disagree(client, table, file_head, file_rows):
+    """The days present in both the tab and the file whose rows differ, compared value by value.
+
+    The tab was only ever compared by header, day set and row count, so a day published more than once kept the earlier
+    pull: on 18 December 2026 the day was published at 05:47 and republished at 10:50, the tab received the first block,
+    and the second sync skipped the day because it was already there with the same number of rows. The tab then said
+    23,302 postings while the file, the marts and the documents said 23,098 - and the Sheet is what Power BI loads."""
+    live = client.values(table)
+    if not live or not live[0]:
+        return []
+    i = file_head.index('run_date')
+    j = live[0].index('run_date') if 'run_date' in live[0] else 0
+
+    def block(rows, k, width):
+        out = {}
+        for r in rows:
+            if len(r) <= k:
+                continue
+            cells = tuple(_norm(c) for c in r) + ('',) * (width - len(r))
+            out.setdefault(str(r[k]), []).append(cells)
+        return {day: sorted(v) for day, v in out.items()}
+
+    width = max(len(file_head), len(live[0]))
+    live_days = block(live[1:], j, width)
+    file_days = block(file_rows, i, width)
+    return sorted(day for day in live_days if day in file_days and live_days[day] != file_days[day])
+
+
+def _span(live_rows, day):
+    """(first index, count) of a day's rows when they are contiguous, else None."""
+    idx = [k for k, r in enumerate(live_rows) if r and str(r[0]) == day]
+    if not idx or idx != list(range(idx[0], idx[0] + len(idx))):
+        return None
+    return idx[0], len(idx)
+
+
 def sync(client, run, dry=False, gids=None, spreadsheet=None, hist=None, exp=None):
     """Apply the plan. Returns a list of (table, action, rows, note)."""
     if gids is None:
@@ -151,6 +201,35 @@ def sync(client, run, dry=False, gids=None, spreadsheet=None, hist=None, exp=Non
             why = f'the tab holds day(s) the file no longer does: {", ".join(extra)}'
         elif not missing and len(live_col) - 1 != len(file_rows):
             why = f'the tab holds {len(live_col) - 1} row(s) over the same days and the file holds {len(file_rows)}'
+        elif not missing:
+            drift = days_that_disagree(client, table, file_head, file_rows)
+            if drift:
+                # A day whose values moved is rewritten in place when its rows are contiguous, which they are: a day's
+                # block is appended in order. Only a day that is not contiguous forces the whole-tab rewrite, because a
+                # partial write over scattered rows cannot be checked. Small writes, and the next run compares again.
+                live_rows = client.values(table)
+                in_place, scattered = [], []
+                for day in drift:
+                    span = _span(live_rows, day)
+                    block = [r for r in file_rows if r[i] == day]
+                    if span and len(block) == span[1]:
+                        client.replace_block(table, span[0] + 1, block)     # 1-based sheet row
+                        in_place.append(day)
+                    else:
+                        scattered.append(day)
+                if scattered:
+                    client.replace(table, [file_head] + file_rows)
+                    if len(live_col) - 1 > len(file_rows):
+                        client.clear_tail(table, len(file_rows) + 2, len(live_col))
+                    done.append((table, 'rebuilt', len(file_rows),
+                                 f'the tab and the file disagree on {", ".join(drift)} and '
+                                 f'{", ".join(scattered)} could not be rewritten in place: the whole tab was rewritten'))
+                else:
+                    done.append((table, 'repaired', len(in_place),
+                                 f'the tab and the file disagreed on {", ".join(in_place)} with the same number of rows '
+                                 '(a day published more than once kept the earlier pull): those day blocks were '
+                                 'rewritten in place'))
+                continue
         if why:
             client.replace(table, [file_head] + file_rows)
             if len(live_col) - 1 > len(file_rows):
@@ -199,6 +278,12 @@ class LiveClient:
         v = r.get('values') or [[]]
         return v[0] if v else []
 
+    def values(self, tab):
+        """The whole tab, for the value comparison a republished day needs."""
+        r = self.svc.spreadsheets().values().get(
+            spreadsheetId=self.spreadsheet, range=f"'{tab}'", majorDimension='ROWS').execute()
+        return r.get('values') or []
+
     def clear_tail(self, tab, first, last):
         """Blank the rows a shorter write left behind, first and last being 1-based sheet rows."""
         if last < first:
@@ -210,6 +295,12 @@ class LiveClient:
         self.svc.spreadsheets().values().append(
             spreadsheetId=self.spreadsheet, range=f"'{tab}'!A1", valueInputOption='RAW',
             insertDataOption='INSERT_ROWS', body={'values': values}).execute()
+
+    def replace_block(self, tab, first_row, values):
+        """Overwrite one day's block in place, first_row being the 1-based sheet row it starts on."""
+        self.svc.spreadsheets().values().update(
+            spreadsheetId=self.spreadsheet, range=f"'{tab}'!A{first_row}", valueInputOption='RAW',
+            body={'values': values}).execute()
 
     def replace(self, tab, values):
         self.svc.spreadsheets().values().clear(spreadsheetId=self.spreadsheet, range=f"'{tab}'").execute()
