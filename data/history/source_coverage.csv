@@ -83,7 +83,7 @@ run_date,source,reported_total,records_read,coverage,share,note
 2026-12-18,ms_learn,0,4672,full,,"{'modules': 3535, 'units': 28566, 'learningPaths': 848, 'appliedSkills': 37, 'certifications': 153, 'mergedCertifications': 153, 'exams': 143, 'courses': 136, '"
 2026-12-18,remoteok,0,100,full,,
 2026-12-18,remotive,0,13,unknown,,"all categories, one call"
-2026-12-19,arbeitnow,4548,4548,full,,"paged to the end of the board: 27 requests, 4548 postings"
+2026-12-19,arbeitnow,4533,4533,full,,"paged to the end of the board: 27 requests, 4533 postings"
 2026-12-19,ashby,0,2628,full,,0 boards failed
 2026-12-19,freecodecamp,0,784,full,,superblock files; blocks counted
 2026-12-19,greenhouse,0,10895,full,,0 boards failed

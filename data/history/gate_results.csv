@@ -3654,7 +3654,7 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-18,G8 source_name and source_url present,remotive,1,,remotive,blocking
 2026-12-18,G9 data dictionary matches warehouse columns,all,1,undocumented: [] unknown: [] deferred: [],,blocking
 2026-12-18,R1 dropped rows with empty title,all,1,see notebook 02 output,,blocking
-2026-12-19,G1 rows loaded > 0,arbeitnow,1,4535,arbeitnow,blocking
+2026-12-19,G1 rows loaded > 0,arbeitnow,1,4470,arbeitnow,blocking
 2026-12-19,G1 rows loaded > 0,ashby,1,2618,ashby,blocking
 2026-12-19,G1 rows loaded > 0,freecodecamp,1,101,freecodecamp,blocking
 2026-12-19,G1 rows loaded > 0,greenhouse,1,10857,greenhouse,blocking
@@ -3667,7 +3667,7 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-19,G1 rows loaded > 0,remoteok,1,99,remoteok,blocking
 2026-12-19,G1 rows loaded > 0,remotive,1,13,remotive,blocking
 2026-12-19,G10 country fields consistent with the lookup,all,1,0 inconsistent rows,,blocking
-2026-12-19,G10 country resolved for >= 50% of current postings (sources with 30+ postings),arbeitnow,1,3665/4235,arbeitnow,blocking
+2026-12-19,G10 country resolved for >= 50% of current postings (sources with 30+ postings),arbeitnow,1,3613/4173,arbeitnow,blocking
 2026-12-19,G10 country resolved for >= 50% of current postings (sources with 30+ postings),ashby,1,2382/2478,ashby,blocking
 2026-12-19,G10 country resolved for >= 50% of current postings (sources with 30+ postings),greenhouse,1,8429/9368,greenhouse,blocking
 2026-12-19,G10 country resolved for >= 50% of current postings (sources with 30+ postings),himalayas,1,4986/5666,himalayas,blocking
@@ -3676,7 +3676,7 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-19,G10 country resolved for >= 50% of current postings (sources with 30+ postings),remoteok,1,59/84,remoteok,blocking
 2026-12-19,G10 country resolved for >= 50% of current postings (sources with 30+ postings),remotive,0,"NOT CHECKED: 12 current posting(s), needs 30; 3/12 resolved",remotive,blocking
 2026-12-19,G11 employment type and work mode are in their closed sets,all,1,0 rows outside the sets,,blocking
-2026-12-19,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),arbeitnow,1,3251/4235,arbeitnow,blocking
+2026-12-19,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),arbeitnow,1,3212/4173,arbeitnow,blocking
 2026-12-19,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),ashby,1,2478/2478,ashby,blocking
 2026-12-19,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),himalayas,1,5666/5666,himalayas,blocking
 2026-12-19,G11 employment type stated for >= 20% of current postings (sources with 30+ postings),jobicy,1,1512/1512,jobicy,blocking
@@ -3686,7 +3686,7 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-19,"G12 dedup_key is set, unique among current postings, and every duplicate points at a kept posting",all,1,"0 without key, 0 repeated keys, 0 orphan duplicates",,blocking
 2026-12-19,G12 dim_country is complete and covers every resolved country,all,1,"235 countries, 0 incomplete, 0 postings outside it",,blocking
 2026-12-19,G12 job_country bridge keeps single-country postings once and lists only countries a posting names,all,1,"0 orphans, 0 single-country mismatches, 0 bad lists, 0 listed rows on a resolved posting",,blocking
-2026-12-19,G13 pull status is ok or partial and its counts match the rows served,arbeitnow,1,status ok; requests 27; raw records 4548; rows served 4535,arbeitnow,blocking
+2026-12-19,G13 pull status is ok or partial and its counts match the rows served,arbeitnow,1,status ok; requests 27; raw records 4533; rows served 4470,arbeitnow,blocking
 2026-12-19,G13 pull status is ok or partial and its counts match the rows served,ashby,1,status ok; requests 23; raw records 2628; rows served 2618,ashby,blocking
 2026-12-19,G13 pull status is ok or partial and its counts match the rows served,freecodecamp,1,status ok; requests 103; raw records 784; rows served 101,freecodecamp,blocking
 2026-12-19,G13 pull status is ok or partial and its counts match the rows served,greenhouse,1,status ok; requests 67; raw records 10895; rows served 10857,greenhouse,blocking
@@ -3698,7 +3698,7 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-19,G13 pull status is ok or partial and its counts match the rows served,ms_learn,1,status ok; requests 1; raw records 4679; rows served 4679,ms_learn,blocking
 2026-12-19,G13 pull status is ok or partial and its counts match the rows served,remoteok,1,status ok; requests 1; raw records 99; rows served 99,remoteok,blocking
 2026-12-19,G13 pull status is ok or partial and its counts match the rows served,remotive,1,status ok; requests 1; raw records 13; rows served 13,remotive,blocking
-2026-12-19,G14 every served row was collected in this run,arbeitnow,1,0 of 4535 rows not collected on 2026-12-19,arbeitnow,blocking
+2026-12-19,G14 every served row was collected in this run,arbeitnow,1,0 of 4470 rows not collected on 2026-12-19,arbeitnow,blocking
 2026-12-19,G14 every served row was collected in this run,ashby,1,0 of 2618 rows not collected on 2026-12-19,ashby,blocking
 2026-12-19,G14 every served row was collected in this run,freecodecamp,1,0 of 101 rows not collected on 2026-12-19,freecodecamp,blocking
 2026-12-19,G14 every served row was collected in this run,greenhouse,1,0 of 10857 rows not collected on 2026-12-19,greenhouse,blocking
@@ -3710,7 +3710,7 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-19,G14 every served row was collected in this run,ms_learn,1,0 of 4679 rows not collected on 2026-12-19,ms_learn,blocking
 2026-12-19,G14 every served row was collected in this run,remoteok,1,0 of 99 rows not collected on 2026-12-19,remoteok,blocking
 2026-12-19,G14 every served row was collected in this run,remotive,1,0 of 13 rows not collected on 2026-12-19,remotive,blocking
-2026-12-19,G15 clean rows are at least 60% of the source median of its last 7 runs,arbeitnow,1,4535 clean rows today against a median of 4338 over its last 7 run(s) with rows,arbeitnow,blocking
+2026-12-19,G15 clean rows are at least 60% of the source median of its last 7 runs,arbeitnow,1,4470 clean rows today against a median of 4338 over its last 7 run(s) with rows,arbeitnow,blocking
 2026-12-19,G15 clean rows are at least 60% of the source median of its last 7 runs,ashby,1,2618 clean rows today against a median of 2622 over its last 7 run(s) with rows,ashby,blocking
 2026-12-19,G15 clean rows are at least 60% of the source median of its last 7 runs,freecodecamp,1,101 clean rows today against a median of 100 over its last 7 run(s) with rows,freecodecamp,blocking
 2026-12-19,G15 clean rows are at least 60% of the source median of its last 7 runs,greenhouse,1,10857 clean rows today against a median of 10972 over its last 7 run(s) with rows,greenhouse,blocking
@@ -3722,7 +3722,7 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-19,G15 clean rows are at least 60% of the source median of its last 7 runs,ms_learn,1,4679 clean rows today against a median of 4671 over its last 7 run(s) with rows,ms_learn,blocking
 2026-12-19,G15 clean rows are at least 60% of the source median of its last 7 runs,remoteok,1,99 clean rows today against a median of 100 over its last 7 run(s) with rows,remoteok,blocking
 2026-12-19,G15 clean rows are at least 60% of the source median of its last 7 runs,remotive,1,13 clean rows today against a median of 12 over its last 7 run(s) with rows,remotive,blocking
-2026-12-19,G16 clean rows are no more than twice the source median of its last 7 runs,arbeitnow,1,"4535 clean rows today against a median of 4338 over its last 7 run(s) with rows, 1.05x",arbeitnow,advisory
+2026-12-19,G16 clean rows are no more than twice the source median of its last 7 runs,arbeitnow,1,"4470 clean rows today against a median of 4338 over its last 7 run(s) with rows, 1.03x",arbeitnow,advisory
 2026-12-19,G16 clean rows are no more than twice the source median of its last 7 runs,ashby,1,"2618 clean rows today against a median of 2622 over its last 7 run(s) with rows, 1.00x",ashby,advisory
 2026-12-19,G16 clean rows are no more than twice the source median of its last 7 runs,freecodecamp,1,"101 clean rows today against a median of 100 over its last 7 run(s) with rows, 1.01x",freecodecamp,advisory
 2026-12-19,G16 clean rows are no more than twice the source median of its last 7 runs,greenhouse,1,"10857 clean rows today against a median of 10972 over its last 7 run(s) with rows, 0.99x",greenhouse,advisory
@@ -3734,7 +3734,7 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-19,G16 clean rows are no more than twice the source median of its last 7 runs,ms_learn,1,"4679 clean rows today against a median of 4671 over its last 7 run(s) with rows, 1.00x",ms_learn,advisory
 2026-12-19,G16 clean rows are no more than twice the source median of its last 7 runs,remoteok,1,"99 clean rows today against a median of 100 over its last 7 run(s) with rows, 0.99x",remoteok,advisory
 2026-12-19,G16 clean rows are no more than twice the source median of its last 7 runs,remotive,1,"13 clean rows today against a median of 12 over its last 7 run(s) with rows, 1.08x",remotive,advisory
-2026-12-19,G17 median listing age by board,arbeitnow,1,"4535 postings, 0 without a date (0%); median age 3 days; newest posting 0 days before the run",arbeitnow,advisory
+2026-12-19,G17 median listing age by board,arbeitnow,1,"4470 postings, 0 without a date (0%); median age 3 days; newest posting 0 days before the run",arbeitnow,advisory
 2026-12-19,G17 median listing age by board,ashby: Alchemy,0,"14 postings, 0 without a date (0%); median age 82 days; older than 45 days; newest posting 8 days before the run",,advisory
 2026-12-19,G17 median listing age by board,ashby: Alchemy (volume),1,14 postings against a median of 14 over its last 7 runs (100%),,advisory
 2026-12-19,G17 median listing age by board,ashby: Amplitude,1,"49 postings, 0 without a date (0%); median age 29 days; newest posting 1 days before the run",,advisory
@@ -3919,7 +3919,7 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-19,G17 median listing age by board,lever: SonarSource (volume),1,111 postings against a median of 108 over its last 7 runs (103%),,advisory
 2026-12-19,G17 median listing age by board,remoteok,1,"99 postings, 0 without a date (0%); median age 3 days; newest posting 1 days before the run",remoteok,advisory
 2026-12-19,G17 median listing age by board,remotive,1,"13 postings, 0 without a date (0%); median age 14 days; newest posting 2 days before the run",remotive,advisory
-2026-12-19,G18 clean rows are no more than 10x the source median of its last 7 runs,arbeitnow,1,"4535 clean rows today against a median of 4338, 1.05x, hard ceiling 10x",arbeitnow,blocking
+2026-12-19,G18 clean rows are no more than 10x the source median of its last 7 runs,arbeitnow,1,"4470 clean rows today against a median of 4338, 1.03x, hard ceiling 10x",arbeitnow,blocking
 2026-12-19,G18 clean rows are no more than 10x the source median of its last 7 runs,ashby,1,"2618 clean rows today against a median of 2622, 1.00x, hard ceiling 10x",ashby,blocking
 2026-12-19,G18 clean rows are no more than 10x the source median of its last 7 runs,freecodecamp,1,"101 clean rows today against a median of 100, 1.01x, hard ceiling 10x",freecodecamp,blocking
 2026-12-19,G18 clean rows are no more than 10x the source median of its last 7 runs,greenhouse,1,"10857 clean rows today against a median of 10972, 0.99x, hard ceiling 10x",greenhouse,blocking
@@ -3931,7 +3931,7 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-19,G18 clean rows are no more than 10x the source median of its last 7 runs,ms_learn,1,"4679 clean rows today against a median of 4671, 1.00x, hard ceiling 10x",ms_learn,blocking
 2026-12-19,G18 clean rows are no more than 10x the source median of its last 7 runs,remoteok,1,"99 clean rows today against a median of 100, 0.99x, hard ceiling 10x",remoteok,blocking
 2026-12-19,G18 clean rows are no more than 10x the source median of its last 7 runs,remotive,1,"13 clean rows today against a median of 12, 1.08x, hard ceiling 10x",remotive,blocking
-2026-12-19,G19 posted_at is present and parses on at least 80% of a source postings,arbeitnow,1,"4535 postings, 0 without a date (0%); median age 3 days",arbeitnow,blocking
+2026-12-19,G19 posted_at is present and parses on at least 80% of a source postings,arbeitnow,1,"4470 postings, 0 without a date (0%); median age 3 days",arbeitnow,blocking
 2026-12-19,G19 posted_at is present and parses on at least 80% of a source postings,ashby,1,"2618 postings, 0 without a date (0%); median age 46 days; older than 45 days",ashby,blocking
 2026-12-19,G19 posted_at is present and parses on at least 80% of a source postings,greenhouse,1,"10857 postings, 0 without a date (0%); median age 52 days; older than 45 days",greenhouse,blocking
 2026-12-19,G19 posted_at is present and parses on at least 80% of a source postings,himalayas,1,"5681 postings, 0 without a date (0%); median age 2 days",himalayas,blocking
@@ -3951,7 +3951,7 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-19,G2 no null/empty title or url,ms_learn,1,,ms_learn,blocking
 2026-12-19,G2 no null/empty title or url,remoteok,1,,remoteok,blocking
 2026-12-19,G2 no null/empty title or url,remotive,1,,remotive,blocking
-2026-12-19,G3 no duplicate key,arbeitnow,1,"4535 rows, 0 duplicate job_key (the staging table is keyed on job_key)",arbeitnow,blocking
+2026-12-19,G3 no duplicate key,arbeitnow,1,"4470 rows, 0 duplicate job_key (the staging table is keyed on job_key)",arbeitnow,blocking
 2026-12-19,G3 no duplicate key,ashby,1,"2618 rows, 0 duplicate job_key (the staging table is keyed on job_key)",ashby,blocking
 2026-12-19,G3 no duplicate key,freecodecamp,1,"101 rows, 0 duplicate course_key (the staging table is keyed on course_key)",freecodecamp,blocking
 2026-12-19,G3 no duplicate key,greenhouse,1,"10857 rows, 0 duplicate job_key (the staging table is keyed on job_key)",greenhouse,blocking
@@ -3965,7 +3965,7 @@ run_date,gate,scope,passed,detail,source,severity
 2026-12-19,G3 no duplicate key,remotive,1,"13 rows, 0 duplicate job_key (the staging table is keyed on job_key)",remotive,blocking
 2026-12-19,G4 no future posted dates,all,1,,,blocking
 2026-12-19,G5 salary min<=max,all,1,,,blocking
-2026-12-19,G6 skill hit rate >= 50% of current postings,arbeitnow,1,3929/4235,arbeitnow,blocking
+2026-12-19,G6 skill hit rate >= 50% of current postings,arbeitnow,1,3868/4173,arbeitnow,blocking
 2026-12-19,G6 skill hit rate >= 50% of current postings,ashby,1,2475/2478,ashby,blocking
 2026-12-19,G6 skill hit rate >= 50% of current postings,greenhouse,1,9351/9368,greenhouse,blocking
 2026-12-19,G6 skill hit rate >= 50% of current postings,himalayas,1,5582/5666,himalayas,blocking

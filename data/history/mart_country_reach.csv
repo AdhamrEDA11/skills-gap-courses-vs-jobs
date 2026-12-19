@@ -3300,7 +3300,7 @@ run_date,country_iso2,country,continent,region_group,single_jobs,listed_country_
 2026-12-19,CD,Congo (Democratic Republic),Africa,Other / mixed,0,30
 2026-12-19,CF,Central African Republic,Africa,Other / mixed,0,29
 2026-12-19,CG,Congo,Africa,Other / mixed,0,29
-2026-12-19,CH,Switzerland,Europe,Europe,335,165
+2026-12-19,CH,Switzerland,Europe,Europe,333,165
 2026-12-19,CI,Côte d'Ivoire,Africa,Other / mixed,1,38
 2026-12-19,CK,Cook Islands,Oceania,Other / mixed,0,22
 2026-12-19,CL,Chile,South America,Other / mixed,12,126
@@ -3313,7 +3313,7 @@ run_date,country_iso2,country,continent,region_group,single_jobs,listed_country_
 2026-12-19,CW,Curaçao,North America,Other / mixed,0,51
 2026-12-19,CY,Cyprus,Europe,Europe,7,160
 2026-12-19,CZ,Czechia,Europe,Europe,17,176
-2026-12-19,DE,Germany,Europe,Europe,1996,255
+2026-12-19,DE,Germany,Europe,Europe,1982,255
 2026-12-19,DJ,Djibouti,Africa,Other / mixed,0,29
 2026-12-19,DK,Denmark,Europe,Europe,29,172
 2026-12-19,DM,Dominica,North America,Other / mixed,0,107
@@ -3331,9 +3331,9 @@ run_date,country_iso2,country,continent,region_group,single_jobs,listed_country_
 2026-12-19,FK,Falkland Islands,South America,Other / mixed,0,98
 2026-12-19,FM,Micronesia,Oceania,Other / mixed,0,9
 2026-12-19,FO,Faroe Islands,Europe,Other / mixed,0,128
-2026-12-19,FR,France,Europe,Europe,778,217
+2026-12-19,FR,France,Europe,Europe,765,217
 2026-12-19,GA,Gabon,Africa,Other / mixed,0,38
-2026-12-19,GB,United Kingdom,Europe,Europe,1918,369
+2026-12-19,GB,United Kingdom,Europe,Europe,1900,369
 2026-12-19,GD,Grenada,North America,Other / mixed,0,107
 2026-12-19,GF,French Guiana,South America,Other / mixed,0,42
 2026-12-19,GG,Guernsey,Europe,Other / mixed,0,128
@@ -3415,7 +3415,7 @@ run_date,country_iso2,country,continent,region_group,single_jobs,listed_country_
 2026-12-19,NE,Niger,Africa,Other / mixed,0,29
 2026-12-19,NG,Nigeria,Africa,Other / mixed,3,39
 2026-12-19,NI,Nicaragua,North America,Other / mixed,1,116
-2026-12-19,NL,Netherlands,Europe,Europe,608,225
+2026-12-19,NL,Netherlands,Europe,Europe,603,225
 2026-12-19,NO,Norway,Europe,Europe,10,153
 2026-12-19,NP,Nepal,Asia,Other / mixed,2,22
 2026-12-19,NR,Nauru,Oceania,Other / mixed,0,9
