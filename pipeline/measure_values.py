@@ -167,7 +167,14 @@ class Eval:
         sg = self.sg
         d = sg[['skill_id', 'skill', 'is_soft_skill']].drop_duplicates('skill_id').copy()
         d['jobs'] = d.skill_id.map(lambda i: int(sg.loc[sg.skill_id == i, 'jobs'].sum()))
-        d['courses'] = d.skill_id.map(self.skill_course_count)
+        try:
+            d['courses'] = d.skill_id.map(self.skill_course_count)
+        except NotStored as why:
+            # The course table is a HEAVY history table and keeps 14 days, so an older stored day can be inside the
+            # demand tables and outside this one. The count is not zero - it is unknown - so it is left empty and the
+            # page refuses the supply figures by name instead of calling every skill uncovered.
+            d['courses'] = float('nan')
+            self._courses_why = str(why)
         d['demand_share'] = d.jobs / self.market_jobs()
         try:
             d['supply_share'] = d.courses / self.courses()

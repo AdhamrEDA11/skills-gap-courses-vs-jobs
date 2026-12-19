@@ -92,6 +92,44 @@ check('a range answers the demand side', not isinstance(rng['its demand share'][
 check('a range refuses the supply side and says why',
       isinstance(rng['its supply share'][0], str) and 'Courses' in rng['its supply share'][0], rng['its supply share'][0])
 
+# A day inside the demand tables and outside the course window. fact_course_skill is a HEAVY history table and keeps 14
+# days, so an older stored day sits inside mart_skill_gap and outside it: on 19 December 2026 the data-tests step failed
+# here because 2026-12-05 had left that window, and the read raised NotStored instead of refusing the figure by name.
+import csv as _csv  # noqa: E402
+import os  # noqa: E402
+import shutil  # noqa: E402
+import tempfile  # noqa: E402
+
+
+def root_without_course_day(day):
+    """A checkout root whose fact_course_skill.csv has no rows for that day, everything else untouched."""
+    src = ROOT / 'data'
+    dst = Path(tempfile.mkdtemp())
+    (dst / 'data' / 'history').mkdir(parents=True)
+    shutil.copytree(src / 'published', dst / 'data' / 'published')
+    for f in (src / 'history').glob('*.csv'):
+        if f.name == 'fact_course_skill.csv':
+            with open(f, newline='', encoding='utf-8') as fh:
+                rows = list(_csv.reader(fh))
+            with open(dst / 'data' / 'history' / f.name, 'w', newline='', encoding='utf-8') as fh:
+                _csv.writer(fh).writerows([rows[0]] + [r for r in rows[1:] if r[0] != day])
+        else:
+            os.symlink(f, dst / 'data' / 'history' / f.name)
+    return dst
+
+
+thin = root_without_course_day('2026-12-05')
+got_thin = {name: (value, source) for name, value, source in PR.read(3, MV.select('2026-12-05', root=thin))}
+check('a day outside the course window refuses the supply side by name',
+      isinstance(got_thin['its supply share'][0], str) and 'fact_course_skill' in got_thin['its supply share'][0],
+      got_thin['its supply share'][0])
+check('a day outside the course window still answers the demand side',
+      not isinstance(got_thin['its demand share'][0], str), got_thin['its demand share'][0])
+check('a day outside the course window still names the card\'s skill',
+      isinstance(got_thin['most asked skill (the card, with the page\'s soft-skill filter)'][0], str)
+      and any(ch.isdigit() for ch in got_thin['most asked skill (the card, with the page\'s soft-skill filter)'][0]),
+      got_thin['most asked skill (the card, with the page\'s soft-skill filter)'][0])
+
 if fails:
     print(f'\nFAILED ({len(fails)}):')
     for f in fails:

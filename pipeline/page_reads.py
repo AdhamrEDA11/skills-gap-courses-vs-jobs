@@ -112,12 +112,22 @@ def page3(sel):
     top = sk.sort_values('jobs', ascending=False).iloc[0]
     mentions = int(sk.jobs.sum())
     soft = int(sk.loc[sk.is_soft_skill == 1, 'jobs'].sum())
-    mfs = sel.table('mart_family_skill_gap')
-    fam = mfs.groupby(['role_family', 'skill_family'], as_index=False).jobs.sum()
-    big = fam.sort_values('jobs', ascending=False).iloc[0]
+    # mart_family_skill_gap is a HEAVY history table too (14 days), so an older stored day can sit inside the demand
+    # tables and outside this one: the cell is then refused by name rather than crashing the whole read.
+    try:
+        mfs = sel.table('mart_family_skill_gap')
+        fam = mfs.groupby(['role_family', 'skill_family'], as_index=False).jobs.sum()
+        big = fam.sort_values('jobs', ascending=False).iloc[0]
+        big_text = (f'{big.role_family} x {big.skill_family}: {int(big.jobs)} postings, '
+                    f'{round(int(big.jobs) / total, 4)} of the market')
+    except MV.NotStored as why:
+        big_text = f'not defined ({why})'
     # [Supply Share] divides [Skill Course Count] by [Courses], and a catalogue size has no value across several days, so
     # on a range the supply side is empty and says so; the demand side is a count over posting-days and still answers.
-    supply = ('not defined: [Supply Share] divides by [Courses], which a range cannot give'
+    courses_why = getattr(sel, '_courses_why', '')
+    supply = ((f'not defined: [Skill Course Count] reads fact_course_skill and {courses_why}'
+               if courses_why else
+               'not defined: [Supply Share] divides by [Courses], which a range cannot give')
               if pd.isna(top.supply_share) else round(float(top.supply_share), 4))
     no_pay = ('not defined: it reads stg_job, which is never kept by day and never published, so a stored day cannot '
               'answer it (dashboard/measures-local.dax, the local-run model)')
@@ -141,9 +151,7 @@ def page3(sel):
         ('skills ranked (30 or more postings)', sel.skills_ranked(), '[Skills Ranked]'),
         ('postings stating pay', sel.salary_stated_jobs(), '[Salary Stated Jobs]'),
         ('pay coverage', round(sel.salary_coverage(), 4), '[Salary Coverage %]'),
-        ('largest family-by-skill-family cell',
-         f'{big.role_family} x {big.skill_family}: {int(big.jobs)} postings, {round(int(big.jobs) / total, 4)} of the market',
-         '[Family Demand Share], from mart_family_skill_gap'),
+        ('largest family-by-skill-family cell', big_text, '[Family Demand Share], from mart_family_skill_gap'),
         ('senior pay against entry pay', no_pay, '[Senior to Entry]'),
         ('pay by family, midpoint', no_pay, '[Salary Mid USD]'),
     ]
