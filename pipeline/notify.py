@@ -297,11 +297,22 @@ def build(body):
         msg += f" Sources with failed pulls: {body['failed_sources']}."
     # The documents job itself did not pass, after the day published: the documents are then not the set the run
     # vouches for, which is not something a reader of "run green" would ever guess.
-    documents_job_failed = ok and not skipped and (body.get('documents') or '').strip() not in ('', 'success')
+    # A documents job that never ran is not a documents failure. daily.yml gates it on the refresh having reached the
+    # documents step, so a skipped job means the run died before there were any documents to read and docs/ is still the
+    # last good set. It is named separately below, because a check nobody ran must not read as one that passed.
+    documents_answer = (body.get('documents') or '').strip()
+    documents_not_checked = documents_answer == 'skipped' and (body.get('docs_reached') or '').strip() != 'true'
+    documents_job_failed = (ok and not skipped and not documents_not_checked
+                            and documents_answer not in ('', 'success'))
     if documents_job_failed:
         msg += (' DOCUMENTS JOB FAILED: the data and the pages went out, but the job that builds and checks docs/ and '
                 'the PDFs did not pass, so the documents are not the ones this run vouches for. Open the run for what '
                 'failed.')
+    if not skipped and documents_not_checked:
+        # The other half of the gate: the job is skipped, and the message says so rather than leaving a reader to assume
+        # the documents were checked. A skip is the honest answer only when the run names it.
+        msg += (' DOCUMENTS NOT CHECKED: the refresh never reached the documents step, so nothing built or read docs/ '
+                'this run; the documents and the PDFs stay at the last good build and the documents job did not run.')
     # A documents failure no longer stops the day, so the message has to say the documents are behind: otherwise a run
     # that published its data while every PDF stayed at yesterday's would read as a clean green run.
     stale = ok and not skipped and (body.get('docs') or '').strip().lower() not in ('', 'success')
@@ -577,6 +588,7 @@ def main(argv=None):
             'run_id': os.environ.get('GITHUB_RUN_ID', ''), 'run_url': RUN_URL, 'result': result,
             'why': ' '.join((os.environ.get('PREFLIGHT_WHY') or '').split()),
             'documents': os.environ.get('DOCUMENTS_RESULT', ''),
+            'docs_reached': os.environ.get('DOCS_REACHED', ''),
             'docs': os.environ.get('DOCS_OUTCOME', ''), 'publish': os.environ.get('PUBLISH_OUTCOME', ''), 'sheet': os.environ.get('SHEET_OUTCOME', ''),
             'docs_tests': os.environ.get('DOCS_TESTS_OUTCOME', ''),
             'raw_ready': os.environ.get('RAW_READY', ''),

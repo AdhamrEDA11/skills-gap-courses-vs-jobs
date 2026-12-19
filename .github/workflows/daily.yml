@@ -59,6 +59,7 @@ jobs:
       monday: ${{ steps.day.outputs.monday }}
       failed_sources: ${{ steps.pipeline.outputs.failed_sources }}
       docs: ${{ steps.docs.outcome }}
+      documents_reached: ${{ steps.docs_reached.outputs.reached }}
       docs_tests: ${{ steps.docs_tests.outcome }}
       publish: ${{ steps.publish.outcome }}
       sheet: ${{ steps.sheet.outcome }}
@@ -164,7 +165,7 @@ jobs:
           # the day is one fix away and dispatching again to find out. The list stays on one line: pipeline/commit_tests.py
           # reads it from here so the two cannot drift.
           failed=''
-          for t in test_history test_readme_run test_job_store_sql test_job_store_day_note test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_measure_values_dates test_na_country test_fetch_run_exports test_collect_retry test_model_diagram test_notify test_notify_alert_path test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_pull_status test_attempt_commit test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates test_notify_records_attempt test_site_write_guard test_path_replay_evidence test_path_change test_path_evidence_map_required test_commit_size test_pdf_release test_map_geometry test_certificate_share test_source_coverage test_site_coverage test_site_headline_is_the_model test_site_sources_match_the_model test_marts_have_no_run_date test_coverage_sentence test_documents_note test_documents_repair_record test_stg_course_lift test_rebuild_course_day test_rebuild_archive_days test_course_measures_follow_the_model test_page_reads_courses test_page_reads_page3 test_date_starts_where_pages_answer test_gate_tally_card; do python tests/$t.py || failed="$failed $t"; done
+          for t in test_history test_readme_run test_job_store_sql test_job_store_day_note test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_measure_values_dates test_na_country test_fetch_run_exports test_collect_retry test_model_diagram test_notify test_notify_alert_path test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_pull_status test_attempt_commit test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates test_notify_records_attempt test_site_write_guard test_path_replay_evidence test_path_change test_path_evidence_map_required test_commit_size test_pdf_release test_map_geometry test_certificate_share test_source_coverage test_site_coverage test_site_headline_is_the_model test_site_sources_match_the_model test_marts_have_no_run_date test_coverage_sentence test_documents_note test_documents_repair_record test_stg_course_lift test_rebuild_course_day test_rebuild_archive_days test_course_measures_follow_the_model test_page_reads_courses test_page_reads_page3 test_date_starts_where_pages_answer test_gate_tally_card test_commit_order_guard test_documents_gate; do python tests/$t.py || failed="$failed $t"; done
           if [ -n "$failed" ]; then echo "::error::these test files failed:$failed"; exit 1; fi
       - name: Publish the aggregate and catalogue exports the public model reads
         # Two allowlists in pipeline/publish.py: which tables, and which columns of each. Posting-level tables never
@@ -380,6 +381,15 @@ jobs:
           fi
           if [ "$pushed" != 1 ]; then echo "::error::data commit could not be pushed after 8 attempts of fetch, rebase and backoff; the artifact holds today's data"; exit 1; fi
           if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
+      - name: Mark that this run reached the documents step
+        id: docs_reached
+        # The documents job reads this. It used to run on always() alone, so a run that died in the notebooks or the data
+        # tests still started it, and it went red on the stamp for a documents fault that had not happened: the fault was
+        # the data, which the run already reported. The condition is the build step's own, so this is true exactly when
+        # the documents were going to be built. A build that then fails still runs the documents job, because in that
+        # case the documents are the fault and the job is the one that says so.
+        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
+        run: echo "reached=true" >> "$GITHUB_OUTPUT"
       - name: Documents and the model diagram (one build, after the data commit, and it is what ships)
         id: docs
         # After the data commit, and that is the point. This step used to run before the data tests, so the documents it
@@ -624,6 +634,17 @@ jobs:
             if ! git rebase -X theirs origin/main; then
               echo "rebase onto origin/main failed on attempt $i"; git rebase --abort 2>/dev/null || true
             fi
+            # A commit may not carry pages and marts that disagree, and the rebase above is where they come apart: -X
+            # theirs takes the remote's data/history and data/published when another run pushed its data commit first,
+            # while site/ stays ours wherever the remote did not touch it. The two page tests run in the data tests step,
+            # before this rebase, so nothing looked at the bytes about to be pushed. On 18 December 2026 a served page
+            # said 23,302 postings for a day every stored table said 23,098. The guard runs those same two checks here,
+            # where the tree is final, and stops the push rather than making the disagreement permanent: the data commit
+            # has already landed, so the site stays at its last good day and the run says why.
+            if ! python pipeline/check_commit_order.py; then
+              echo "::error::the pages and the marts in this tree disagree after the rebase onto origin/main, so this run will not push them: the data commit has landed and the site stays at its last good day"
+              exit 1
+            fi
             if git push origin HEAD:main; then pushed=1; break; fi
             echo "site push attempt $i rejected: the remote moved, retrying after backoff"
             sleep $((i*10))
@@ -681,7 +702,12 @@ jobs:
     # exists to report. Here it depends on nothing downstream: refresh publishes, commits and deploys whatever the
     # documents did, and this job goes red on its own with the reason in its own log.
     needs: [preflight, refresh]
-    if: always() && needs.preflight.outputs.skipped != 'true' && needs.refresh.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
+    # Gated on the refresh having reached the documents step, not on always() alone. A run that dies in the notebooks or
+    # the data tests commits no documents, so this job could only read the previous run's stamp and go red for a
+    # documents fault that did not happen - four times on 19 December 2026 the run was red at step 13 and the documents
+    # job was red beside it saying the documents were not this run's, which was true and beside the point. The skip is
+    # named in the run's notification (pipeline/notify.py), so nothing here goes quiet.
+    if: always() && needs.preflight.outputs.skipped != 'true' && needs.refresh.outputs.skipped != 'true' && needs.refresh.outputs.documents_reached == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -786,6 +812,9 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           REFRESH_RESULT: ${{ needs.refresh.result }}
           DOCUMENTS_RESULT: ${{ needs.documents.result }}
+          # true only when the refresh reached the documents build: a skipped documents job is then a run that never
+          # got there, not a documents failure
+          DOCS_REACHED: ${{ needs.refresh.outputs.documents_reached }}
           DEPLOY_RESULT: ${{ needs.deploy.result }}
           SKIPPED: ${{ needs.refresh.outputs.skipped }}
           # a run that found nothing to do: the refresh job never started, so its own skipped output is empty
