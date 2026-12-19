@@ -181,7 +181,9 @@ jobs:
         # public artifact in the clear. Encrypted with a repository secret and uploaded as its own artifact, the day can
         # still be replayed if the Neon store is lost. Without the secret nothing is written and the run says so.
         id: raw
-        if: steps.pipeline.outputs.skipped != 'true'
+        # always(): the day's replay input must not depend on the run reaching this step. On 19 December 2026 the run died
+        # at the model guard in notebook 04, every later step was skipped, and the day's raw data went with the runner.
+        if: always() && steps.pipeline.outputs.skipped != 'true'
         env:
           JOB_RAW_KEY: ${{ secrets.JOB_RAW_KEY }}
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
@@ -198,7 +200,9 @@ jobs:
         # model layer and the parsed job day are both downstream of the ingestion this is meant to check. One immutable,
         # content-addressed snapshot per run, encrypted with JOB_RAW_KEY because it holds job-level rows.
         id: rawsnap
-        if: steps.pipeline.outputs.skipped != 'true'
+        # always(), for the same reason as the encrypted job day above: this is the file a recompute starts from, and a
+        # failure anywhere after the collection is exactly when it is needed most.
+        if: always() && steps.pipeline.outputs.skipped != 'true'
         continue-on-error: true
         env:
           JOB_RAW_KEY: ${{ secrets.JOB_RAW_KEY }}
@@ -224,6 +228,22 @@ jobs:
           name: raw-snapshot-${{ github.run_id }}
           path: data/raw_snapshots
           retention-days: 90
+      - name: The day has a replay input, or the run says it does not
+        # The two steps above now run whatever happened before them, so a failure cannot quietly take the day's replay
+        # input with the runner. This says it out loud: a day with neither the encrypted job day nor the raw landing store
+        # cannot be recomputed from source, and that must be a red run rather than a sentence on a page.
+        if: always() && steps.pipeline.outputs.skipped != 'true'
+        env:
+          RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
+        run: |
+          raw_job="${{ steps.raw.outputs.ready }}"
+          raw_snap="${{ steps.rawsnap.outputs.ready }}"
+          echo "replay inputs for ${RUN_DATE:-this day}: encrypted job day ${raw_job:-not produced}; raw landing store ${raw_snap:-not produced}"
+          if [ "$raw_job" != "true" ] && [ "$raw_snap" != "true" ]; then
+            echo "::error::${RUN_DATE:-this day} has no replay input: neither the encrypted job day nor the raw landing store was kept, so the day cannot be recomputed from source"
+            exit 1
+          fi
+
       - name: A table that lost most of its rows stops the run here
         # fact_family_path.csv held 19 rows on 10 December against 40, 41 and 42 the three days before it, and every gate
         # passed: nothing compared a table with its own recent size, so a mart that lost two thirds of its rows looked

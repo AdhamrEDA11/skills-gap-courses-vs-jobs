@@ -119,8 +119,29 @@ def test_the_model_definition_step_needs_the_exports():
     assert "steps.pipeline.outputs.skipped != 'true'" in bim[0].split('run:')[0], 'the .bim step still runs on a skipped day'
 
 
+
+def test_the_replay_inputs_do_not_depend_on_the_run_reaching_them():
+    """On 19 December 2026 the run died at the model guard in notebook 04 and the day's raw data went with the runner: both
+    steps that keep a replay input were gated on the notebooks step having succeeded, so a failure anywhere after the
+    collection threw the day away. They carry always() now, and a day with neither of them is a red run, not a sentence
+    on a page."""
+    t, jobs = _jobs()
+    steps = _steps(jobs['refresh'])
+    keepers = [s for s in steps
+               if 'run: python pipeline/job_raw_backup.py --encrypt' in s or 'run: python pipeline/raw_snapshot.py' in s]
+    assert len(keepers) == 2, [s.split('\n')[0].strip() for s in keepers]
+    for s in keepers:
+        head = s.split('run:')[0]
+        assert 'always()' in head, f'a replay-input step still depends on the run reaching it: {s.splitlines()[0].strip()}'
+        assert "steps.pipeline.outputs.skipped != 'true'" in head, s.splitlines()[0].strip()
+    verdict = [s for s in steps if 'has no replay input' in s]
+    assert len(verdict) == 1, [s.split('\n')[0].strip() for s in steps if 'replay' in s]
+    assert 'always()' in verdict[0].split('run:')[0], 'the replay-input check does not run after a failure'
+
+
 if __name__ == '__main__':
     test_requirements_are_exact(); test_python_patch_is_pinned(); test_workflow_does_not_float()
     test_a_red_run_commits_and_deploys_nothing(); test_a_documents_failure_cannot_lose_the_day()
     test_the_documents_are_built_once()
-    test_the_model_definition_step_needs_the_exports(); print('7 tests passed')
+    test_the_model_definition_step_needs_the_exports()
+    test_the_replay_inputs_do_not_depend_on_the_run_reaching_them(); print('8 tests passed')
