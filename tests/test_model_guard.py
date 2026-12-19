@@ -243,11 +243,26 @@ def test_a_day_index_one_rebuild_behind_is_not_stale():
         assert got, 'the stale-history check did not run'
         return got[0][3]
 
+    def stale_names(detail):
+        """The tables the check names as stale, read from its own `stale: [...]` segment. The pass line also names
+        course_day - as the one table it is letting through - so a substring test on the whole detail is wrong, and on 19
+        December 2026 that wrong test failed a run whose check had passed."""
+        import re
+        m = re.search(r"stale: \[(.*?)\]", detail)
+        return re.findall(r"'([^']+)'", m.group(1)) if m else []
+
     def set_last(d, day):
         f = d / 'data' / 'history' / 'course_day.csv'
         rows = list(csv.reader(open(f, newline='', encoding='utf-8')))
         csv.writer(open(f, 'w', newline='', encoding='utf-8')).writerows(
             [rows[0]] + [r for r in rows[1:] if r[0] <= day])
+
+    # the exact line the 19 December run failed on: a pass that names course_day as the one table it lets through
+    assert 'course_day' not in stale_names(
+        "newest run 2026-12-19; every history table holds it, except ['course_day'], which the rebuild that follows "
+        "this run writes"), 'the pass line is read as a failure'
+    assert 'course_day' in stale_names("newest run 2026-12-19; stale: ['mart_family_summary', 'course_day']"), \
+        'a stale list naming course_day is not read as one'
 
     d = scratch()
     rows = list(csv.reader(open(d / 'data' / 'exports' / 'pipeline_run.csv', newline='', encoding='utf-8')))
@@ -255,10 +270,10 @@ def test_a_day_index_one_rebuild_behind_is_not_stale():
     day = dt.date.fromisoformat(newest_run)
     set_last(d, (day - dt.timedelta(days=1)).isoformat())
     detail = stale_detail(d)
-    assert "'course_day'" not in detail, detail
+    assert 'course_day' not in stale_names(detail), detail
     set_last(d, (day - dt.timedelta(days=2)).isoformat())
     detail = stale_detail(d)
-    assert "'course_day'" in detail, detail
+    assert 'course_day' in stale_names(detail), detail
 
 
 if __name__ == '__main__':
