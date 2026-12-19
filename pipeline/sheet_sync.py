@@ -201,7 +201,11 @@ def sync(client, run, dry=False, gids=None, spreadsheet=None, hist=None, exp=Non
             why = f'the tab holds day(s) the file no longer does: {", ".join(extra)}'
         elif not missing and len(live_col) - 1 != len(file_rows):
             why = f'the tab holds {len(live_col) - 1} row(s) over the same days and the file holds {len(file_rows)}'
-        elif not missing:
+        else:
+            # This runs on the ordinary day too, when the only day the tab lacks is the one being added: the earlier
+            # blocks are what a republished day leaves behind, and requiring the day sets to match skipped the comparison
+            # exactly when it was needed. On 19 December 2026 that is why the Sheet kept 23,302 for the 18th through a
+            # run whose sync reported success.
             drift = days_that_disagree(client, table, file_head, file_rows)
             if drift:
                 # A day whose values moved is rewritten in place when its rows are contiguous, which they are: a day's
@@ -229,6 +233,10 @@ def sync(client, run, dry=False, gids=None, spreadsheet=None, hist=None, exp=Non
                                  f'the tab and the file disagreed on {", ".join(in_place)} with the same number of rows '
                                  '(a day published more than once kept the earlier pull): those day blocks were '
                                  'rewritten in place'))
+                    # the day being synced still has to go in: a repair must not cost the day it was run for
+                    if rows and run not in live_days:
+                        client.append(table, rows)
+                        done.append((table, 'append', len(rows), 'appended after the repair'))
                 continue
         if why:
             client.replace(table, [file_head] + file_rows)

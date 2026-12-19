@@ -210,6 +210,26 @@ def test_a_tab_that_already_matches_is_left_alone():
     assert not any(c[0] == 'replace' for c in client.calls), client.calls
 
 
+
+def test_a_new_day_is_appended_and_an_older_drifted_day_is_repaired_in_the_same_pass():
+    """The ordinary case: the tab lacks today and holds an older day that was republished. The comparison used to run
+    only when the tab lacked nothing, which is never true on the day being added - so the older block was never
+    compared, and on 19 December 2026 the Sheet kept 23,302 for the 18th through a sync that reported success."""
+    d = fixture()
+    client = FakeClient({'mart_x': [['run_date', 'skill', 'jobs'],
+                                    ['2026-12-05', 'a', '1'],
+                                    ['2026-12-06', 'a', '99'],
+                                    ['2026-12-06', 'b', '99']]})
+    with open(d / 'history' / 'mart_x.csv', 'a', encoding='utf-8') as fh:
+        fh.write('2026-12-07,a,4\n')
+    done = S.sync(client, '2026-12-07', gids={'mart_x': 1}, hist=d / 'history', exp=d / 'exports')
+    actions = [(t, a, n) for t, a, n, _note in done]
+    assert ('mart_x', 'repaired', 1) in actions, actions          # the 06 day block, rewritten in place
+    assert ('mart_x', 'append', 1) in actions, actions            # and today still goes in
+    assert ['2026-12-06', 'a', '2'] in client.state['mart_x'], client.state['mart_x']
+    assert ['2026-12-07', 'a', '4'] in client.state['mart_x'], client.state['mart_x']   # and today appended
+
+
 if __name__ == '__main__':
     for k, v in list(globals().items()):
         if k.startswith('test_'):
