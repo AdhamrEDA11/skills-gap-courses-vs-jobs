@@ -121,22 +121,44 @@ def test_the_model_definition_step_needs_the_exports():
 
 
 def test_the_replay_inputs_do_not_depend_on_the_run_reaching_them():
-    """On 19 December 2026 the run died at the model guard in notebook 04 and the day's raw data went with the runner: both
-    steps that keep a replay input were gated on the notebooks step having succeeded, so a failure anywhere after the
-    collection threw the day away. They carry always() now, and a day with neither of them is a red run, not a sentence
-    on a page."""
+    """On 19 December 2026 the run died at the model guard in notebook 04 and the day's raw data went with the runner. Both
+    steps that write a replay input were gated on the notebooks step having succeeded; then the three steps that actually
+    keep one were gated on ready == 'true' with no always(), and GitHub puts an implicit success() into every condition,
+    so a failure still threw the day away after the files had been written. Every step on that path carries always() now,
+    the verdict counts what left the runner, and a day with neither input is a red run with the day named."""
     t, jobs = _jobs()
     steps = _steps(jobs['refresh'])
+
+    def head(s):
+        return s.split('run:')[0]
+
     keepers = [s for s in steps
                if 'run: python pipeline/job_raw_backup.py --encrypt' in s or 'run: python pipeline/raw_snapshot.py' in s]
-    assert len(keepers) == 2, [s.split('\n')[0].strip() for s in keepers]
+    assert len(keepers) == 2, [s.splitlines()[0].strip() for s in keepers]
     for s in keepers:
-        head = s.split('run:')[0]
-        assert 'always()' in head, f'a replay-input step still depends on the run reaching it: {s.splitlines()[0].strip()}'
-        assert "steps.pipeline.outputs.skipped != 'true'" in head, s.splitlines()[0].strip()
-    verdict = [s for s in steps if 'has no replay input' in s]
-    assert len(verdict) == 1, [s.split('\n')[0].strip() for s in steps if 'replay' in s]
-    assert 'always()' in verdict[0].split('run:')[0], 'the replay-input check does not run after a failure'
+        assert 'always()' in head(s), f'a replay-input step still depends on the run reaching it: {s.splitlines()[0].strip()}'
+        assert "steps.pipeline.outputs.skipped != 'true'" in head(s), s.splitlines()[0].strip()
+
+    # the steps that keep the inputs outside the runner: the two uploads and the release
+    retention = [s for s in steps if 'upload-artifact' in s and ('job-raw-' in s or 'raw-snapshot-' in s)]
+    retention += [s for s in steps if 'gh release create' in s and 'raw-' in s]
+    assert len(retention) == 3, [s.splitlines()[0].strip() for s in retention]
+    for s in retention:
+        assert 'always()' in head(s), f'a retention step is skipped after a failure: {s.splitlines()[0].strip()}'
+        assert 'ready == \'true\'' in head(s), s.splitlines()[0].strip()
+
+    # the verdict counts what left the runner, not what was written on it
+    verdict = [s for s in steps if 'has no replay input outside the runner' in s]
+    assert len(verdict) == 1, [s.splitlines()[0].strip() for s in steps if 'replay' in s]
+    body = verdict[0]
+    assert 'always()' in head(body), 'the replay-input check does not run after a failure'
+    for token in ('steps.rawjob_artifact.outputs.artifact-id', 'steps.rawsnap_artifact.outputs.artifact-id',
+                  'steps.rawsnap_release.outputs.kept'):
+        assert token in body, f'the verdict does not read {token}, so it counts files written on the runner'
+    # and the release reads its own asset back, so "kept" is a confirmed asset and not a create that exited 0
+    release = retention[-1]
+    assert 'gh release view' in release and '.assets[].name' in release, 'the release is not read back'
+    assert 'kept=true' in release, 'the release reports nothing the verdict can read'
 
 
 if __name__ == '__main__':

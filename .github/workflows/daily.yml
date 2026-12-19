@@ -189,7 +189,11 @@ jobs:
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
         run: python pipeline/job_raw_backup.py --encrypt
       - name: Keep the encrypted raw job day (workflow artifact, 90 days)
-        if: steps.raw.outputs.ready == 'true'
+        # always(): a condition without it carries GitHub's implicit success(), so after a notebook failure this step was
+        # skipped even though the encrypted day had just been written - the files existed on the runner, reported ready,
+        # and died with it. Eligibility is "the encrypted input is ready", not "nothing before this failed".
+        id: rawjob_artifact
+        if: always() && steps.raw.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: job-raw-${{ github.run_id }}
@@ -211,18 +215,35 @@ jobs:
       - name: Keep the raw snapshot past the artifact window (a release asset, not a repo file)
         # Artifacts expire in 90 days and a release asset does not, so the archive outlives the runner without a byte in
         # the repository. One release per run, tagged with the date and the run id, so no snapshot can replace another.
-        if: steps.rawsnap.outputs.ready == 'true'
+        # always() for the same reason as the upload above: the release is the copy that outlives the 90-day artifacts,
+        # and it is exactly a failed run that needs it. The asset is read back from the release afterwards, so "kept"
+        # means GitHub answered with the file rather than the step having written one.
+        id: rawsnap_release
+        if: always() && steps.rawsnap.outputs.ready == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
         run: |
-          gh release create "raw-${RUN_DATE}-${GITHUB_RUN_ID}" \
+          # the day the run fixed, not the clock: run.py writes this output before the first notebook runs, so it is set
+          # on the failure paths too. The clock is the fallback only if the pipeline never started, and it says so.
+          if [ -z "${RUN_DATE:-}" ]; then RUN_DATE="$(date -u +%F)"; echo "::warning::the run date output is empty, so the snapshot is named from the clock: ${RUN_DATE}"; fi
+          tag="raw-${RUN_DATE}-${GITHUB_RUN_ID}"
+          gh release create "$tag" \
             --title "Raw snapshot ${RUN_DATE} (run ${GITHUB_RUN_ID})" \
             --notes "The encrypted landing store for ${RUN_DATE}: data/raw.db, gzipped and encrypted with JOB_RAW_KEY, plus its manifest (plaintext sha256, byte sizes, rows per source, pull_log statuses). Recompute with pipeline/raw_snapshot.py --verify and pipeline/job_store_load.py; see README, 'Recomputing a run from its raw snapshot'." \
             data/raw_snapshots/*.enc data/raw_snapshots/*.json
+          # read back what the release actually holds: the .enc asset is the replay input, and a release without it is not
+          # a kept day however the create exited
+          names="$(gh release view "$tag" --json assets -q '.assets[].name' 2>/dev/null || true)"
+          echo "release $tag holds: ${names:-nothing}"
+          case "$names" in
+            *.enc*) echo "kept=true" >> "$GITHUB_OUTPUT"; echo "the release asset is there: $tag" ;;
+            *) echo "::error::the release $tag carries no .enc asset, so the day is not kept outside the runner"; exit 1 ;;
+          esac
       - name: Keep the raw snapshot (workflow artifact, 90 days)
-        if: steps.rawsnap.outputs.ready == 'true'
+        id: rawsnap_artifact
+        if: always() && steps.rawsnap.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: raw-snapshot-${{ github.run_id }}
@@ -236,11 +257,15 @@ jobs:
         env:
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
         run: |
-          raw_job="${{ steps.raw.outputs.ready }}"
-          raw_snap="${{ steps.rawsnap.outputs.ready }}"
-          echo "replay inputs for ${RUN_DATE:-this day}: encrypted job day ${raw_job:-not produced}; raw landing store ${raw_snap:-not produced}"
-          if [ "$raw_job" != "true" ] && [ "$raw_snap" != "true" ]; then
-            echo "::error::${RUN_DATE:-this day} has no replay input: neither the encrypted job day nor the raw landing store was kept, so the day cannot be recomputed from source"
+          # What counts is what left the runner, not what was written on it: an artifact id from the upload action and a
+          # read-back .enc asset from the release. A run that generated the files and lost them is the failure this step
+          # exists to name.
+          job_artifact="${{ steps.rawjob_artifact.outputs.artifact-id }}"
+          snap_artifact="${{ steps.rawsnap_artifact.outputs.artifact-id }}"
+          snap_release="${{ steps.rawsnap_release.outputs.kept }}"
+          echo "replay inputs for ${RUN_DATE:-this day}: job-day artifact ${job_artifact:-none}; snapshot artifact ${snap_artifact:-none}; snapshot release ${snap_release:-not kept}"
+          if [ -z "$job_artifact" ] && [ -z "$snap_artifact" ] && [ "$snap_release" != "true" ]; then
+            echo "::error::${RUN_DATE:-this day} has no replay input outside the runner: neither the encrypted job day nor the raw landing store was uploaded or released, so the day cannot be recomputed from source"
             exit 1
           fi
 
