@@ -333,9 +333,14 @@ def run2():
     rows.append(('Median Gap Index', _med_d, _med_q, abs(_med_d - _med_q) <= 0.011,
                  'the stored index against demand over floored supply, both to the stored 2 decimals, within one unit '
                  'of that decimal: the median of rounded rows and the rounded median of exact rows differ by up to one'))
-    ck('Uncovered Demand Share', round(float(_s.loc[(_s.jobs >= 30) & (_s.courses == 0), 'demand_share'].sum()), 3),
-       round(float(_s.loc[(_s.jobs >= 30) & (_s.courses == 0), 'demand_x'].sum()), 3),
-       'the stored demand share against the recomputed one, both to 3 decimals')
+    # Summing rounded shares accumulates one rounding step per row: on 20 December 2026, 34 rows each within 0.00005
+    # of the recomputed share summed to 0.896 against 0.895, so the totals disagreed while every row was right. The
+    # rows are the honest instrument: a stored share that stopped matching its own counts moves far past half a unit
+    # of the 3 decimals it is stored to, and no accumulation can hide that.
+    _unc = _s.loc[(_s.jobs >= 30) & (_s.courses == 0)]
+    ck('Uncovered Demand Share', round(float((_unc.demand_share - _unc.demand_x).abs().max()), 6), 0.0,
+       'the stored demand share against the recomputed one, row by row over the skills with 30+ jobs and no course, '
+       'within half a unit of the stored 3 decimals', tol=0.0005)
     # paths
     cov = path.groupby('role_family').apply(lambda d: d.covered_after.max() / d.required.max(), include_groups=False)
     # one source holds the paths, so both sides read it: the per-family ratio averaged, against the same ratio taken
