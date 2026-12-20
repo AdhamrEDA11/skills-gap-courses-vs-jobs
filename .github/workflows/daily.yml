@@ -165,7 +165,7 @@ jobs:
           # the day is one fix away and dispatching again to find out. The list stays on one line: pipeline/commit_tests.py
           # reads it from here so the two cannot drift.
           failed=''
-          for t in test_history test_readme_run test_job_store_sql test_job_store_day_note test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_measure_values_dates test_na_country test_fetch_run_exports test_collect_retry test_model_diagram test_notify test_notify_alert_path test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_pull_status test_attempt_commit test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates test_notify_records_attempt test_site_write_guard test_path_replay_evidence test_path_change test_path_evidence_map_required test_commit_size test_pdf_release test_map_geometry test_certificate_share test_source_coverage test_site_coverage test_site_headline_is_the_model test_site_sources_match_the_model test_marts_have_no_run_date test_coverage_sentence test_documents_note test_documents_repair_record test_stg_course_lift test_rebuild_course_day test_rebuild_archive_days test_course_measures_follow_the_model test_page_reads_courses test_page_reads_page3 test_date_starts_where_pages_answer test_gate_tally_card test_commit_order_guard test_documents_gate; do python tests/$t.py || failed="$failed $t"; done
+          for t in test_history test_readme_run test_job_store_sql test_job_store_day_note test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_measure_values_dates test_na_country test_fetch_run_exports test_collect_retry test_model_diagram test_notify test_notify_alert_path test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_pull_status test_attempt_commit test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates test_notify_records_attempt test_site_write_guard test_path_replay_evidence test_path_change test_path_evidence_map_required test_commit_size test_pdf_release test_map_geometry test_certificate_share test_source_coverage test_site_coverage test_site_headline_is_the_model test_site_sources_match_the_model test_marts_have_no_run_date test_coverage_sentence test_documents_note test_documents_repair_record test_stg_course_lift test_rebuild_course_day test_rebuild_archive_days test_course_measures_follow_the_model test_page_reads_courses test_page_reads_page3 test_date_starts_where_pages_answer test_gate_tally_card test_commit_order_guard test_documents_gate test_archive_before_documents; do python tests/$t.py || failed="$failed $t"; done
           if [ -n "$failed" ]; then echo "::error::these test files failed:$failed"; exit 1; fi
       - name: Publish the aggregate and catalogue exports the public model reads
         # Two allowlists in pipeline/publish.py: which tables, and which columns of each. Posting-level tables never
@@ -284,6 +284,29 @@ jobs:
         # use), advisory between 60% and 80%, and nothing judged until three earlier days exist.
         if: steps.pipeline.outputs.skipped != 'true'
         run: python pipeline/mart_floor.py
+      - name: Rebuild the archived course tables before anything counts them
+        # The archive rebuild writes a day's per-course tables and one row of data/history/course_day.csv, and every row
+        # count the load guide prints comes from run_manifest.table_rows over the file the model loads - so the guide's
+        # number for course_day IS that file's row count. The rebuild used to run as its own workflow minutes AFTER the
+        # daily run had built and committed its documents: on 20 December 2026 run 50590816996 built the guide counting
+        # 10 course days at 06:58Z, the rebuild added the eleventh at 07:02Z, and the guide was one behind the repository
+        # before the PDFs were read. Here, before the day is committed and before the documents are built, so the files
+        # the model loads are final when the documents describe them.
+        # Before the artifact upload below on purpose, so the copy kept for the poster and for a local rebuild carries
+        # the same tables the documents counted.
+        # Not a gate on the day. If it cannot run, the day still publishes and the documents count the archive as it
+        # stands, and the warning says the rebuild workflow may add a day afterwards.
+        if: steps.pipeline.outputs.skipped != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_RAW_KEY: ${{ secrets.JOB_RAW_KEY }}
+        run: |
+          if [ -z "${JOB_RAW_KEY}" ]; then
+            echo "::warning::JOB_RAW_KEY is unset, so this run cannot rebuild its own course tables; the rebuild workflow will add them after the run and any document that counts the archive will be one behind it"
+            exit 0
+          fi
+          python pipeline/rebuild_archive.py --missing \
+            || echo "::warning::the archived course tables could not be rebuilt in this run, so the documents count the archive as it stands and the rebuild workflow may add a day after this run"
       - name: Keep a second copy of the day's data (workflow artifact, 90 days), only after the gate has passed
         # Uploaded after mart_floor on purpose: this artifact is the validated day (the poster job draws from it), so a
         # day the gate stopped never leaves the runner. The raw job day and the raw snapshot above are different: they
