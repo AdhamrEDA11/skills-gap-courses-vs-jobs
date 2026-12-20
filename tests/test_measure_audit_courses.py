@@ -66,7 +66,10 @@ if rows:
     name, dax, query, ok, note = rows[0]
     assert name == 'Published Courses Teaching Nothing', rows
     assert ok and dax == query and 'catalogue' in note, rows
-    assert printed.startswith('PASS'), printed
+    # run7 prints its batch summary line before the row, so the PASS is found in the text rather than at its start: this
+    # branch asserted startswith('PASS') and could not pass on any tree that held the run's export, which is how it
+    # stayed green in CI - the daily run reaches this test before publish, so it took the NOT RUN branch there.
+    assert 'PASS | Published Courses Teaching Nothing' in printed, printed
 else:
     assert printed.startswith('NOT RUN'), printed
 assert 'Published Courses Teaching Nothing' in printed, printed
