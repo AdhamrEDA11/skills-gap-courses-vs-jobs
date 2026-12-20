@@ -11,8 +11,14 @@ the full stg_course stays in the workspace that built them.
   python pipeline/rebuild_archive.py --out data/history/course            # every archived day, in order
   python pipeline/rebuild_archive.py --missing                            # the days that need it: what the daily run calls
   python pipeline/rebuild_archive.py --days 2026-12-10 2026-12-11 --out /tmp/x
+  python pipeline/rebuild_archive.py --from-db data/raw.db --days 2026-12-20  # the run's own day, before it publishes
   python pipeline/rebuild_archive.py --list                               # what the archive holds, no download
   python pipeline/rebuild_archive.py --compare-only                        # diff the published day, no download
+
+--from-db is what the daily run calls before it publishes: the run still holds the raw landing store it collected, so
+its own day is rebuilt here from that file, with no download and no key, and the manifest generated afterwards counts a
+course_day the run has already written instead of one a later workflow is still going to add. The archive rebuild that
+fires when the run completes then finds the day already rebuilt to the same numbers and commits nothing.
 
 --missing is the automatic path: the days the archive holds that have no rebuilt directory yet, plus the newest archived
 day, because a later run of a date supersedes the earlier one and that day's figures change with it. It is what
@@ -131,6 +137,10 @@ def main(argv=None):
     ap.add_argument('--out', default=str(ROOT / 'data' / 'history' / 'course'))
     ap.add_argument('--days', nargs='*', default=None)
     ap.add_argument('--list', action='store_true')
+    ap.add_argument('--from-db', default=None,
+                    help='rebuild from a local raw landing store instead of downloading the archive: no token and no '
+                         'key, one day, named by --days or RUN_DATE. The daily run calls this for its own day before it '
+                         'publishes, so the manifest cannot count a course_day the rebuild has not written yet')
     ap.add_argument('--missing', action='store_true',
                     help='rebuild only the days with no rebuilt directory yet, plus the newest archived day')
     ap.add_argument('--compare-published', action='store_true',
@@ -141,6 +151,27 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.missing and a.days:
         raise SystemExit('rebuild_archive: --missing and --days answer the same question; give one')
+    if a.from_db:
+        # The run's own day, from the raw store it collected. Written before publish.py so the day index is final when
+        # the manifest counts it: on 20 December 2026 the manifest recorded course_day at 10 rows and the rebuild that
+        # ran afterwards took it to 11, so the published row total was one short of the files it described.
+        days = a.days or ([os.environ['RUN_DATE']] if os.environ.get('RUN_DATE') else [])
+        if len(days) != 1:
+            raise SystemExit('rebuild_archive: --from-db rebuilds one day; name it with --days or set RUN_DATE')
+        db = Path(a.from_db)
+        if not db.exists():
+            raise SystemExit(f'rebuild_archive: {db} is not there, so {days[0]} cannot be rebuilt from it')
+        try:
+            written, stats, pages = rebuild_course_day.rebuild(db, days[0], a.out)
+        except SystemExit:
+            raise
+        except Exception as exc:  # a store with no course pages, a table missing, a column renamed
+            raise SystemExit(f'rebuild_archive: {days[0]} could not be rebuilt from {db}: {exc}')
+        print(json.dumps({days[0]: {'from_db': str(db), 'course_pages': pages, 'written': written}}, sort_keys=True))
+        import archive_window as AW
+        index = AW.write_index(course_dir=a.out)
+        print(json.dumps({'course_day': len(index), 'first': index[0]['run_date'] if index else None}, sort_keys=True))
+        return 0
     if a.compare_only:
         # no release list and no token: this reads the day the rebuild already wrote and the set that shipped
         return _compare(a.out)

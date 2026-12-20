@@ -165,8 +165,20 @@ jobs:
           # the day is one fix away and dispatching again to find out. The list stays on one line: pipeline/commit_tests.py
           # reads it from here so the two cannot drift.
           failed=''
-          for t in test_history test_readme_run test_job_store_sql test_job_store_day_note test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_measure_values_dates test_na_country test_fetch_run_exports test_collect_retry test_model_diagram test_notify test_notify_alert_path test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_pull_status test_attempt_commit test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates test_notify_records_attempt test_site_write_guard test_path_replay_evidence test_path_change test_path_evidence_map_required test_commit_size test_pdf_release test_map_geometry test_certificate_share test_source_coverage test_site_coverage test_site_headline_is_the_model test_site_sources_match_the_model test_marts_have_no_run_date test_coverage_sentence test_documents_note test_documents_repair_record test_stg_course_lift test_rebuild_course_day test_rebuild_archive_days test_course_measures_follow_the_model test_page_reads_courses test_page_reads_page3 test_date_starts_where_pages_answer test_gate_tally_card test_commit_order_guard test_documents_gate test_archive_before_documents; do python tests/$t.py || failed="$failed $t"; done
+          for t in test_history test_readme_run test_job_store_sql test_job_store_day_note test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_measure_values_dates test_na_country test_fetch_run_exports test_collect_retry test_model_diagram test_notify test_notify_alert_path test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_pull_status test_attempt_commit test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates test_notify_records_attempt test_site_write_guard test_path_replay_evidence test_path_change test_path_evidence_map_required test_commit_size test_pdf_release test_map_geometry test_certificate_share test_source_coverage test_site_coverage test_site_headline_is_the_model test_site_sources_match_the_model test_marts_have_no_run_date test_coverage_sentence test_documents_note test_documents_repair_record test_stg_course_lift test_rebuild_course_day test_rebuild_archive_days test_course_measures_follow_the_model test_page_reads_courses test_page_reads_page3 test_date_starts_where_pages_answer test_gate_tally_card test_commit_order_guard test_documents_gate test_archive_before_documents test_the_run_finalises_the_tree_before_it_counts_it; do python tests/$t.py || failed="$failed $t"; done
           if [ -n "$failed" ]; then echo "::error::these test files failed:$failed"; exit 1; fi
+      - name: Rebuild this day's course tables from its own raw landing store, before anything counts the tree
+        # The manifest counts every history file it ships, and the archive rebuild that writes this day's course_day row
+        # used to run after the run had published: on 20 December 2026 the manifest recorded course_day at 10 rows while
+        # the file held 11, so Published Rows read 366,921 against 366,922 in the files. The day is rebuilt here, from
+        # the raw store this run already collected, so nothing the run publishes is counted from a tree that is still
+        # moving. rebuild-archive still fires when the run completes; it finds the day already at these numbers and
+        # commits nothing.
+        id: course_day
+        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
+        env:
+          RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
+        run: python pipeline/rebuild_archive.py --from-db data/raw.db --days "$RUN_DATE"
       - name: Publish the aggregate and catalogue exports the public model reads
         # Two allowlists in pipeline/publish.py: which tables, and which columns of each. Posting-level tables never
         # reach data/published/, and a course column is published only when it is catalogue metadata or a number, so a
@@ -184,6 +196,13 @@ jobs:
         run: |
           python pipeline/publish.py
           python pipeline/publish.py --check
+      - name: The manifest counts the files beside it, table by table
+        # The auditor's check, made mechanical and run against the manifest this run has just written: on 20 December
+        # 2026 it read 366,921 against 366,922 in the files, because the archive rebuild added course_day's row after
+        # the manifest had counted it. Guarded on the publish, because a publish that could not finish leaves the last
+        # complete day in place and is named in the notification; this must not turn that into a red run.
+        if: steps.publish.outcome == 'success'
+        run: python tests/test_the_manifest_counts_the_tree_it_ships.py
       - name: Encrypt the raw job day (the replay input for the job store)
         # data/job_store/raw holds job-level rows: it cannot be committed to a public repository and it must not sit in a
         # public artifact in the clear. Encrypted with a repository secret and uploaded as its own artifact, the day can
