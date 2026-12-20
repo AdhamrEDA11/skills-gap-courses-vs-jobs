@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-20T06:56:28Z",
+ "generated_at": "2026-12-20T08:47:53Z",
  "history": {
   "course_day": {
    "path": "data/history/course_day.csv",
-   "rows": 10,
-   "sha256": "91a3f43f16e1a472883c1db552b68546f2cbf6fc72d80911864ed440618f02f6"
+   "rows": 11,
+   "sha256": "25b5280f165a18912ba77a094153a19e879a0454823e739cbc918e306355634b"
   },
   "fact_course_skill": {
    "path": "data/history/fact_course_skill.csv",
