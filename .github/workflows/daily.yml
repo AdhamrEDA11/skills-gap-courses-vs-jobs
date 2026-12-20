@@ -303,29 +303,6 @@ jobs:
         # use), advisory between 60% and 80%, and nothing judged until three earlier days exist.
         if: steps.pipeline.outputs.skipped != 'true'
         run: python pipeline/mart_floor.py
-      - name: Rebuild the archived course tables before anything counts them
-        # The archive rebuild writes a day's per-course tables and one row of data/history/course_day.csv, and every row
-        # count the load guide prints comes from run_manifest.table_rows over the file the model loads - so the guide's
-        # number for course_day IS that file's row count. The rebuild used to run as its own workflow minutes AFTER the
-        # daily run had built and committed its documents: on 20 December 2026 run 50590816996 built the guide counting
-        # 10 course days at 06:58Z, the rebuild added the eleventh at 07:02Z, and the guide was one behind the repository
-        # before the PDFs were read. Here, before the day is committed and before the documents are built, so the files
-        # the model loads are final when the documents describe them.
-        # Before the artifact upload below on purpose, so the copy kept for the poster and for a local rebuild carries
-        # the same tables the documents counted.
-        # Not a gate on the day. If it cannot run, the day still publishes and the documents count the archive as it
-        # stands, and the warning says the rebuild workflow may add a day afterwards.
-        if: steps.pipeline.outputs.skipped != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          JOB_RAW_KEY: ${{ secrets.JOB_RAW_KEY }}
-        run: |
-          if [ -z "${JOB_RAW_KEY}" ]; then
-            echo "::warning::JOB_RAW_KEY is unset, so this run cannot rebuild its own course tables; the rebuild workflow will add them after the run and any document that counts the archive will be one behind it"
-            exit 0
-          fi
-          python pipeline/rebuild_archive.py --missing \
-            || echo "::warning::the archived course tables could not be rebuilt in this run, so the documents count the archive as it stands and the rebuild workflow may add a day after this run"
       - name: Keep a second copy of the day's data (workflow artifact, 90 days), only after the gate has passed
         # Uploaded after mart_floor on purpose: this artifact is the validated day (the poster job draws from it), so a
         # day the gate stopped never leaves the runner. The raw job day and the raw snapshot above are different: they
