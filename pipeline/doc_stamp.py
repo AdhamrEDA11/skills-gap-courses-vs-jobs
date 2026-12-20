@@ -36,6 +36,22 @@ STAMP = Path('docs') / 'run_stamp.json'
 SITE_SPAN = re.compile(r"<span id=[\"\']docstamp[\"\']>.*?</span>", re.S)
 
 
+def head_commit(root=ROOT):
+    """The commit this tree is at, which inside a run is the commit the day's data landed as.
+
+    Not GITHUB_SHA: that is the commit the run was dispatched from, a different fact. The documents step runs after the
+    data commit, so HEAD is that commit and the stamp is written with it; reading GITHUB_SHA here made the two disagree.
+    On 19 December 2026 every released PDF's first page said "commit 8b82d4a" (run 50475507195's dispatch head) while
+    docs/run_stamp.json named a04952d, the commit the day's data landed as: two records of one fact, written in two
+    places, which is the fault this file exists to prevent.
+    """
+    try:
+        return subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True,
+                              timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ''
+
+
 def current(root=ROOT):
     """The run the repository is at now, read from the run log the pipeline writes: its date and its start stamp."""
     path = Path(root) / 'data' / 'history' / 'pipeline_run.csv'
@@ -45,7 +61,7 @@ def current(root=ROOT):
     run = max(r['run_date'] for r in rows)
     stamp = max(r['run_ts'] for r in rows if r['run_date'] == run)
     return dict(run_date=run, run_ts=stamp, run_id=os.environ.get('GITHUB_RUN_ID', ''),
-                sha=os.environ.get('GITHUB_SHA', ''))
+                sha=head_commit(root) or os.environ.get('GITHUB_SHA', ''))
 
 
 def provenance(root=ROOT):
@@ -67,13 +83,7 @@ def provenance(root=ROOT):
                     'data_cutoff': held['run_date'],
                     'built_at': datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')}
     run = current(root)
-    commit = run.get('sha') or ''
-    if not commit:
-        try:
-            commit = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True,
-                                    timeout=10).stdout.strip()
-        except (OSError, subprocess.SubprocessError):
-            commit = ''
+    commit = run.get('sha') or head_commit(root)
     return {'run_id': run.get('run_id') or 'local',
             'commit': commit,
             'data_cutoff': run['run_date'],

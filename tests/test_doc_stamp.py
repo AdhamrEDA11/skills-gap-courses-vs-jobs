@@ -7,6 +7,7 @@ run log at the end of the run, and the site prints it. A stamp the run did not w
 """
 import json
 import os
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -63,6 +64,30 @@ assert DS.main(['--check'], root=root) == 0, 'a republish that rebuilt its own d
 # the same tree read by a run that did not build them is the failure the check exists for
 os.environ['GITHUB_RUN_ID'] = '9003'
 assert DS.main(['--check'], root=root) == 1, 'documents built by another run must fail'
+del os.environ['GITHUB_RUN_ID']
+
+# The cover line and the stamp must name the same commit: the one the data landed as, not the dispatch head. On 19
+# December 2026 all 31 released PDFs said "commit 8b82d4a" - run 50475507195's dispatch head - while docs/run_stamp.json
+# named a04952d, the commit that run's data landed as. provenance() read GITHUB_SHA; the stamp is written with HEAD.
+root = tree()
+for cmd in (['init', '-q'], ['config', 'user.email', 't@example.com'], ['config', 'user.name', 't']):
+    subprocess.run(['git', *cmd], cwd=root, capture_output=True, check=True)
+(root / 'data' / 'history' / 'pipeline_run.csv').write_text(
+    (root / 'data' / 'history' / 'pipeline_run.csv').read_text() + '2026-12-10,2026-12-10T16:12:00Z,greenhouse,1,1,1,ok\n',
+    encoding='utf-8')
+subprocess.run(['git', 'add', '-A'], cwd=root, capture_output=True, check=True)
+subprocess.run(['git', 'commit', '-qm', 'the day\'s data'], cwd=root, capture_output=True, check=True)
+landed = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True, check=True).stdout.strip()
+os.environ['GITHUB_SHA'] = 'f' * 40           # the dispatch head, which is not where the data landed
+os.environ['GITHUB_RUN_ID'] = '9004'
+prov = DS.provenance(root)
+assert prov['commit'] == landed, (f'the documents name {prov["commit"]!r}, but the data landed as {landed[:7]}: the '
+                                  'cover line and the stamp must not describe one fact two ways')
+assert DS.main(['--write'], root=root) == 0
+stamped = json.loads((root / 'docs' / 'run_stamp.json').read_text())
+assert stamped['commit'] == landed, (f'the stamp names {stamped["commit"]!r} and the documents {prov["commit"]!r}; '
+                                     'the two must be the same commit')
+del os.environ['GITHUB_SHA']
 del os.environ['GITHUB_RUN_ID']
 
 # a stamp from a later run is not this run's either
