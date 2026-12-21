@@ -1,23 +1,27 @@
 name: daily-watchdog
 # Backstop for GitHub's scheduler. daily.yml asks for 01:17, 05:47 and 13:07 UTC, and the scheduler drops
-# and delays those fires: nine slots were expected between 3 and 5 December 2026 and four fires arrived, and
-# on 5 December the 01:17Z slot never fired at all. This workflow checks shortly after the first two slots
-# and, when the day has no run that succeeded or is still going, dispatches daily.yml and posts one ntfy
-# note. It never touches data; the same-day guard in pipeline/run.py makes any extra run a no-op. One fire
-# follows each of the three daily slots, and one comes late in the day, so a run that failed at every slot
-# still gets a last attempt instead of leaving the site a day behind until the next morning.
+# and delays those fires: nine slots were expected between 3 and 5 December 2026 and four fires arrived, on
+# 5 December the 01:17Z slot never fired at all, and on 21 December 2026 ten slots across three workflows
+# produced no run between 21:54Z the night before and 06:56Z, when the day was published by a hand dispatch.
+# This workflow runs hourly and, when the day has no run that succeeded or is still going, dispatches
+# daily.yml and posts one ntfy note. It never touches data; the same-day guard in pipeline/run.py makes any
+# extra run a no-op, which is why an hourly check costs nothing on a day that is already published: the
+# first fire after the day lands finds a successful run and does nothing at all.
+# Hourly rather than four fires a day because the wait was the fault: four chances a day left a dropped
+# slot unnoticed for up to five hours, and the 21st's day was still unpublished when Adham woke. Twenty-four
+# chances bound that wait at an hour whenever the scheduler is delivering anything at all.
 # It also reads the last daily run's send step and goes red when the alert did not leave, because a pager whose own
 # failure is silent is not a pager. It reports that; it never dispatches on it.
-# A total silence is outside this job's reach: if every daily slot and every watchdog fire are dropped, nothing here
-# runs and nothing here can say so. That case is covered from outside the repository by an external reader that reads
-# the published run once a day and asks whether the day fired at all. The two are one arrangement: the watchdog covers a
-# dropped slot, the external reader covers a dropped day. See README, 'How a run starts, and what covers it'.
+# A total silence is still outside this job's reach: if the scheduler delivers nothing at all, this workflow does not
+# run either, and no in-repo schedule can notice. That case needs a trigger from outside GitHub, which is the known
+# next step and is not stood up: it costs a host, and the decision to spend on one is the owner's. Until then the
+# honest bound is this - an hourly check catches a dropped slot within the hour, and a total stall is caught by the
+# first fire GitHub delivers afterwards, not by anything here. See README, 'How a run starts, and what covers it'.
 on:
   schedule:
-    - cron: "40 2 * * *"   # 83 minutes after the 01:17Z slot
-    - cron: "40 6 * * *"   # 53 minutes after the 05:47Z slot
-    - cron: "30 14 * * *"  # 83 minutes after the 13:07Z slot: a dropped third slot used to wait for tomorrow
-    - cron: "40 18 * * *"  # late in the day: a run that failed after every slot still gets one more attempt
+    # Every hour at :05, so a dropped or delayed daily slot is caught within the hour instead of at the next
+    # of four fixed times. A fire that finds the day already published does nothing.
+    - cron: "5 * * * *"
   workflow_dispatch:
 permissions:
   actions: write   # dispatch daily.yml

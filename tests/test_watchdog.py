@@ -80,13 +80,26 @@ def test_a_day_the_manifest_already_carries_needs_no_dispatch():
 
 
 def test_every_daily_slot_has_a_watchdog_fire_behind_it():
-    """daily.yml asks for 01:17, 05:47 and 13:07 UTC; a slot with no fire behind it can be dropped in silence."""
+    """daily.yml asks for 01:17, 05:47 and 13:07 UTC; a slot with no fire behind it can be dropped in silence.
+
+    The watchdog moved to an hourly fire on 21 December 2026, after ten slots across three workflows produced no run
+    between 21:54Z and 06:56Z and the day was published by hand. An hourly line is read here as the twenty-four fires it
+    is, so the property is unchanged - every daily slot still has a fire behind it within two hours, and the day still
+    gets fires after every slot - while a schedule that names only one hour of the day would fail this.
+    """
     t = (ROOT / '.github' / 'workflows' / 'watchdog.yml').read_text()
     daily = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text()
     import re
-    at = lambda text: [int(hour) * 60 + int(minute)          # a cron line is "minute hour day month weekday"
-                       for minute, hour in re.findall(r'cron: "(\d+) (\d+) \* \* \*"', text)]
-    slots, fires = at(daily)[0:3], at(t)
+
+    def fires_in(text):
+        """Every fire in a file, as minutes after midnight: "minute hour day month weekday", hour may be *."""
+        out = []
+        for minute, hour in re.findall(r'cron: "(\d+) (\d+|\*) \* \* \*"', text):
+            m = int(minute)
+            out.extend([m + 60 * h for h in range(24)] if hour == '*' else [m + 60 * int(hour)])
+        return sorted(out)
+
+    slots, fires = fires_in(daily)[0:3], fires_in(t)
     for s in slots:
         assert any(0 < f - s <= 120 for f in fires), (s, fires)   # a fire within two hours after each slot
     assert len(fires) >= 4, fires                                 # and one late fire for a day that failed throughout
