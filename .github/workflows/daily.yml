@@ -779,6 +779,12 @@ jobs:
           if git diff --cached --quiet; then echo "no poster change"; exit 0; fi
           git commit -m "Poster $(date -u +%F)"
           stashed=0
+          # The artifact carries data/history as the run built it, and the run's data commit now commits the day's
+          # rebuilt course tables, so the pull refuses to overwrite the untracked copies of files it is bringing in: on
+          # 21 December 2026 the poster failed five times on data/history/course/2026-12-21/*.csv, after the day had
+          # already published, and the run went red on it. Those copies are the same bytes the commit carries, so the
+          # artifact's are removed before the pull. A clean without -x leaves the ignored files (data/exports) alone.
+          git clean -fdq data/history/course 2>/dev/null || true
           if ! git diff --quiet; then git stash push -m "leftovers before the pull" >/dev/null && stashed=1; fi
           pushed=0
           for i in 1 2 3 4 5; do

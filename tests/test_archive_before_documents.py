@@ -88,6 +88,18 @@ assert course_day == rows == dirs, (
     'under data/history/course: the day index and the rebuilt days must be the same set, or the count the guide prints '
     'is not the archive a reader will load')
 
+# ---- and the job that pulls a tree carrying them clears its own untracked copies first ------------------------------
+POSTER = 'Commit the poster'
+start_p = at(POSTER)
+end_p = TEXT.find('\n      - name:', start_p + 10)
+poster = TEXT[start_p:end_p if end_p > 0 else len(TEXT)]
+assert 'git clean -fdq data/history/course' in poster, (
+    "the poster job pulls main with the artifact's untracked data/history/course/<day>/ files in its tree, and the run's "
+    'data commit now carries them: on 21 December 2026 that refused the checkout five times and the run went red on the '
+    'poster after the day had already published')
+assert poster.index('git clean -fdq data/history/course') < poster.index('git pull --rebase'), (
+    'the clean has to come before the pull it protects')
+
 print(f'ok archive before documents: {name!r} rebuilds the day before the publish, the artifact, the commit and the '
       f'documents ({course_day} course days, matching the day index and the rebuilt directories), and the guide\'s counts '
       'come from run_manifest.table_rows over the files the model loads')
