@@ -1,8 +1,15 @@
 name: daily-refresh
 on:
   schedule:
+    # More chances in the hours that matter, and no change to what a run does: a fire that finds today already
+    # published exits before collecting, so an extra slot on a good day costs about a minute. On 21 December 2026 the
+    # 01:17Z slot produced no run until 07:17Z, and the day was published by hand at 06:56Z; three of these slots sit
+    # in that gap.
+    - cron: "17 0 * * *"   # first chance: the day's cut as soon as the UTC date turns
     - cron: "17 1 * * *"   # primary
-    - cron: "47 5 * * *"   # fallback if the primary was dropped (exits early if today is already refreshed)
+    - cron: "17 2 * * *"   # third chance in the morning window
+    - cron: "47 3 * * *"
+    - cron: "47 5 * * *"   # fallback if the earlier ones were dropped (exits early if today is already refreshed)
     - cron: "7 13 * * *"   # second fallback
   workflow_dispatch:
     inputs:

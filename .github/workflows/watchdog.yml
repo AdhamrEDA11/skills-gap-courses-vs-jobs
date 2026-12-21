@@ -19,9 +19,11 @@ name: daily-watchdog
 # first fire GitHub delivers afterwards, not by anything here. See README, 'How a run starts, and what covers it'.
 on:
   schedule:
-    # Every hour at :05, so a dropped or delayed daily slot is caught within the hour instead of at the next
-    # of four fixed times. A fire that finds the day already published does nothing.
-    - cron: "5 * * * *"
+    # Every second hour, at :05: twelve fires a day, so a dropped or delayed daily slot is still met soon after it.
+    # Fixed hours rather than an every-hour line: on 21 December 2026 the every-hour line had come due seven times
+    # since it reached main and produced no run at all, while this repository's fixed-hour crons fired on every day
+    # they were checked. A fire that finds the day already published does nothing.
+    - cron: "5 0,2,4,6,8,10,12,14,16,18,20,22 * * *"
   workflow_dispatch:
 permissions:
   actions: write   # dispatch daily.yml

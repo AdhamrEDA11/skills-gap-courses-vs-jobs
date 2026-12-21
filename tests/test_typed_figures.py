@@ -84,7 +84,7 @@ allow(r'build_pipeline_canvas', r'notebooks 01 to 06|Notebook 0[45] raises',
 allow(r'build_drawio|build_diagrams', r'canvas is 900 units|about 0\.2 mm|6\.5 pt|16 x 9 mini glyph',
       'drawing scale stated in the module docstring: canvas width and unit size are the design of the diagram builder')
 allow(r'build_diagrams', r'04  Quality gates', 'figure number in the diagram title')
-allow(r'build_diagrams', r'cron 01:17 UTC', 'the schedule in .github/workflows/daily.yml; tests/test_readme_run and the workflow own it')
+allow(r'build_diagrams', r'cron 00:17 UTC', 'the first slot in .github/workflows/daily.yml; tests/test_readme_run and the workflow own it')
 allow(r'build_diagrams', r'403 to automated|403 on robots|returns 403|403 with its|403, approved|405, no published|200, no key|'
                          r'Public JSON API, 100 per page|Public JSON, 300 per page',
       'HTTP status or page size a source documents or returned when its terms were read (SOURCES-AND-TERMS.md), part of the source register, not of a run')

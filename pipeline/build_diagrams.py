@@ -147,8 +147,8 @@ def flow():
     c.rect(0,576,W,116,fill=BG,stroke=LINE,sw=1.3)
     c.text(16,600,"Automation — no one at the keyboard",14.5,NAVY,"bold")
     c.text(16,616,"GitHub Actions runs the whole pipeline; n8n can start the same run from outside",11.2,MUTE)
-    chips=["cron 01:17 UTC","daily.yml","pipeline/run.py","tests","document PDFs","commit and push","pages.yml deploy"]
-    subs=["05:47 / 13:07","starts the run","notebooks 1 to 6","gates must pass","markdown to PDF","one a day","publishes site/"]
+    chips=["cron 00:17 UTC","daily.yml","pipeline/run.py","tests","document PDFs","commit and push","pages.yml deploy"]
+    subs=["six slots","starts the run","notebooks 1 to 6","gates must pass","markdown to PDF","one a day","publishes site/"]
     cw,gap=112,12
     for i,(ch,sub) in enumerate(zip(chips,subs)):
         x=16+i*(cw+gap)
@@ -489,7 +489,7 @@ def architecture():
             y+=h+gap
     c.line(266,72,266,bottom-2,LINE,1.2,dash="4 4")
     c.line(632,72,632,bottom-2,LINE,1.2,dash="4 4")
-    c.text(14,bottom+18,"GitHub Actions runs this unattended: cron 01:17 UTC (05:47 and 13:07 as fallbacks), pipeline/run.py, the tests, the document PDFs, a commit, then pages.yml deploys site/. n8n can dispatch the same run.",9.6,MUTE)
+    c.text(14,bottom+18,"GitHub Actions runs this unattended: cron 00:17 UTC (five more slots through the morning), pipeline/run.py, the tests, the document PDFs, a commit, then pages.yml deploys site/. n8n can dispatch the same run.",9.6,MUTE)
     c.text(14,bottom+34,"The same-day guard stops a second run on a day that already has rows, unless the run is forced. Section 5 has the table.",9.6,MUTE)
     return c.save("architecture.svg")
 

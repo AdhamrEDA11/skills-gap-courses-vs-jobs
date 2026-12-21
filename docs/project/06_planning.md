@@ -82,7 +82,7 @@ Likelihood and impact are judged for the project as it runs today, and each risk
 | R8 | The same posting appears on several sources | High | Double-counted demand | Duplicate detection on company, title and country (`dedup_key`), with a source priority order | Gate G12, `stg_job.is_duplicate` |
 | R9 | A run publishes a broken warehouse | Low | A wrong published number | The gates and then the model checks (keys, references, the country bridge, totals) stop the run before the site is written | `04_quality_gates.ipynb`, `pipeline/verify_model.py` |
 | R10 | Republishing job postings breaches API terms | Low if the rule holds | Legal exposure and loss of access | Raw databases and job-level exports are git-ignored; only aggregates are published | `.gitignore`, `03_source_register.md` |
-| R11 | The daily run fails and nobody notices | Medium | A stale site shown as current | Three scheduled attempts, an early exit when today is already done, and the run date printed on every page | `daily.yml`, site footer |
+| R11 | The daily run fails and nobody notices | Medium | A stale site shown as current | Six scheduled attempts, an early exit when today is already done, and the run date printed on every page | `daily.yml`, site footer |
 
 ## 6. What would be planned next
 

@@ -38,7 +38,7 @@ import os
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time as dtime, timedelta, timezone
 
 API = 'https://api.github.com'
 REPO = os.environ.get('REPO', 'AdhamrEDA11/skills-gap-courses-vs-jobs')
@@ -60,15 +60,25 @@ def needs_dispatch(runs, today):
     return True, 'no successful or in-progress run for today'
 
 
-def hourly_offset(cron):
-    """The minute past the hour an hourly cron asks for, or None when the line is not one."""
+def slots_for_day(cron, day):
+    """The slots a day-scoped cron asks for on that day, in order, or None when the line is not that form.
+
+    Read: a minute, then either * or a comma list of hours, then * in the three date fields. That is the shape of every
+    schedule in this repository, and anything else is refused rather than guessed at."""
     fields = (cron or '').split()
     if len(fields) != 5:
         return None
-    minute, hour, dom, month, dow = fields
-    if hour != '*' or dom != '*' or month != '*' or dow != '*' or not minute.isdigit():
+    minute, hours, dom, month, dow = fields
+    if dom != '*' or month != '*' or dow != '*' or not minute.isdigit():
         return None
-    return int(minute) % 60
+    if hours == '*':
+        wanted = range(24)
+    else:
+        try:
+            wanted = sorted({int(h) % 24 for h in hours.split(',') if h.strip()})
+        except ValueError:
+            return None
+    return [datetime.combine(day, dtime(h, int(minute) % 60), tzinfo=timezone.utc) for h in wanted]
 
 
 def say_how_late(now=None, runs=None):
@@ -86,16 +96,16 @@ def say_how_late(now=None, runs=None):
     if event != 'schedule':
         print(f'this fire came from {event or "no event"}, not a schedule, so it has no slot to be late for')
         return 0
-    offset = hourly_offset(cron)
-    if offset is None:
-        print(f'the schedule that fired is "{cron}", which this cannot turn into a slot; only an hourly cron is read')
-        return 0
     now = now or datetime.now(timezone.utc)
     today = now.strftime('%Y-%m-%d')
-    first = datetime.strptime(f'{today}T00:{offset:02d}:00Z', '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
-    if now < first:
-        print(f'this fire came before today\'s first slot ({first.strftime("%H:%M")}Z), so it belongs to yesterday\'s '
-              'schedule and no slot is worked out for it')
+    slots = slots_for_day(cron, now.date())
+    if not slots:
+        print(f'the schedule that fired is "{cron}", which this cannot turn into a slot; only a cron of the form '
+              '"minute hours * * *" is read')
+        return 0
+    if now < slots[0]:
+        print(f'this fire came before today\'s first slot ({slots[0].strftime("%H:%M")}Z), so it belongs to '
+              'yesterday\'s schedule and no slot is worked out for it')
         return 0
     if runs is None:
         _, page = call(f'{API}/repos/{REPO}/actions/workflows/{WATCHDOG}/runs?created={today}&per_page=50')
@@ -107,13 +117,13 @@ def say_how_late(now=None, runs=None):
         print("this fire is not in the workflow's own run list yet, so the slot it belongs to cannot be worked out")
         return 0
     index = next((i for i, r in enumerate(todays, 1) if str(r.get('id')) == run_id), len(todays))
-    slot = first + timedelta(hours=index - 1)
+    slot = slots[min(index, len(slots)) - 1]
     started_at = next((r.get('created_at') for r in todays if str(r.get('id')) == run_id), None)
     started = (datetime.strptime(started_at, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
                if started_at else now)
     minutes = max(int((started - slot).total_seconds() // 60), 0)
     hours, mins = divmod(minutes, 60)
-    due = int((now - first).total_seconds() // 3600) + 1
+    due = sum(1 for when in slots if when <= now)
     if len(todays) == due:
         how = 'every slot due has fired, so this is the delay'
     else:

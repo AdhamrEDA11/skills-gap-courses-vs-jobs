@@ -92,17 +92,18 @@ def test_every_daily_slot_has_a_watchdog_fire_behind_it():
     import re
 
     def fires_in(text):
-        """Every fire in a file, as minutes after midnight: "minute hour day month weekday", hour may be *."""
+        """Every fire in a file, as minutes after midnight: "minute hours day month weekday", hours may be * or a list."""
         out = []
-        for minute, hour in re.findall(r'cron: "(\d+) (\d+|\*) \* \* \*"', text):
+        for minute, hours in re.findall(r'cron: "(\d+) ([\d,]+|\*) \* \* \*"', text):
             m = int(minute)
-            out.extend([m + 60 * h for h in range(24)] if hour == '*' else [m + 60 * int(hour)])
+            named = range(24) if hours == '*' else [int(h) for h in hours.split(',')]
+            out.extend(m + 60 * h for h in named)
         return sorted(out)
 
-    slots, fires = fires_in(daily)[0:3], fires_in(t)
-    for s in slots:
-        assert any(0 < f - s <= 120 for f in fires), (s, fires)   # a fire within two hours after each slot
-    assert len(fires) >= 4, fires                                 # and one late fire for a day that failed throughout
+    slots, fires = fires_in(daily), fires_in(t)
+    for slot in slots:
+        assert any(0 < f - slot <= 120 for f in fires), (slot, fires)   # a fire within two hours after each slot
+    assert len(fires) >= 4, fires                                       # and late fires for a day that failed throughout
 
 
 
@@ -159,10 +160,23 @@ def test_a_hand_dispatch_has_no_slot_to_be_late_for():
     assert 'not a schedule, so it has no slot to be late for' in printed, printed
 
 
-def test_a_cron_that_is_not_hourly_is_not_guessed_at():
+def test_a_cron_that_is_not_day_scoped_is_not_guessed_at():
+    """A line pinned to a day of the month asks for one slot a month, and working that out from today's fires would be a
+    guess: it is refused by name instead."""
     printed = _late(watchdog.datetime(2026, 12, 21, 10, 33, tzinfo=watchdog.timezone.utc),
-                    _scheduled_fires(6), run_id=906, cron='40 18 * * *')
-    assert 'only an hourly cron is read' in printed, printed
+                    _scheduled_fires(6), run_id=906, cron='0 6 1 * *')
+    assert 'cannot turn into a slot' in printed, printed
+
+
+def test_a_cron_that_names_hours_still_names_the_slot_it_was_meant_for():
+    """The watchdog's line names hours rather than *, and a late fire still has to be identifiable: fire three of the
+    day is the third hour in the list, whatever the delay."""
+    printed = _late(watchdog.datetime(2026, 12, 21, 10, 33, tzinfo=watchdog.timezone.utc),
+                    _scheduled_fires(2, 4, 6, 8), run_id=906, cron='5 0,2,4,6,8,10,12,14,16,18,20,22 * * *')
+    assert 'scheduled fire 3 of 4 today' in printed, printed
+    assert 'slot 04:05Z' in printed, printed
+    assert 'started 06:12Z' in printed, printed
+    assert 'late by 2h07m' in printed, printed
 
 
 def test_the_workflow_hands_the_fired_cron_and_the_event_to_the_job():

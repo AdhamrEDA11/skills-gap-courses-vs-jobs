@@ -89,7 +89,7 @@ The run needs Python 3 and the seven packages in `requirements.txt`. WeasyPrint 
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `daily.yml` | 01:17, 05:47 and 13:07 UTC | Runs stages 1 to 6 (including the model checks), the tests, the PDFs, then commits the refreshed notebooks, site, docs and history |
+| `daily.yml` | 00:17, 01:17, 02:17, 03:47, 05:47 and 13:07 UTC | Runs stages 1 to 6 (including the model checks), the tests, the PDFs, then commits the refreshed notebooks, site, docs and history |
 | `docs.yml` | A push that touches `docs/` | Builds every PDF and fails if a document produces no pages |
 | `pages.yml` | A push to `site/` | Publishes the site folder to GitHub Pages |
 | `notify`, a job inside `daily.yml` | After every refresh, whatever its result | Posts the run result straight to the ntfy topic, which delivers one message to the phone: the numbers on a green run, the run link on a failure, and one line when the run found today already refreshed. The step fails the job when the message does not land: ntfy must acknowledge it with an id, and the id must be read back from the topic |
