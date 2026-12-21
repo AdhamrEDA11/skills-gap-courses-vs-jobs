@@ -20,8 +20,12 @@ import argparse
 import collections
 import csv
 import json
+import os
 import statistics
+import subprocess
 import sys
+import tarfile
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,7 +83,25 @@ def failed_sources(run, path=None):
     return out
 
 
-def judge(run, path=HISTORY, days=H.FLOOR_DAYS, min_days=H.FLOOR_MIN_DAYS, changes=None, failed=None):
+def pinned_history(commit, root=None):
+    """`data/history` as it stood at `commit`, extracted to a temporary directory.
+
+    The gate has to judge the same pull the page was rendered from, not whatever the working tree holds when it runs: a
+    row that exists only in the working tree - a partial write, another run's leftover, a hand edit - must not move the
+    median the day is judged against. The day under test still comes from the working tree, because the run writes it
+    after the pinned commit was made; every earlier day comes from the commit."""
+    root = Path(root or ROOT)
+    tmp = Path(tempfile.mkdtemp(prefix='mart-floor-base-'))
+    archive = tmp / 'history.tar'
+    with open(archive, 'wb') as fh:
+        subprocess.run(['git', '-C', str(root), 'archive', '--format=tar', commit, 'data/history'],
+                       check=True, stdout=fh, stderr=subprocess.PIPE)
+    with tarfile.open(archive) as tf:
+        tf.extractall(tmp)
+    return tmp / 'data' / 'history'
+
+
+def judge(run, path=HISTORY, days=H.FLOOR_DAYS, min_days=H.FLOOR_MIN_DAYS, changes=None, failed=None, pinned=None):
     """[(table, rows, median, share, verdict)] for every history table that carries a run_date.
 
     A table whose coverage changed on a recorded date is compared only against days after that date, the way the source
@@ -93,6 +115,15 @@ def judge(run, path=HISTORY, days=H.FLOOR_DAYS, min_days=H.FLOOR_MIN_DAYS, chang
         with open(path, newline='', encoding='utf-8') as f:
             by_source = 'source' in (csv.DictReader(f).fieldnames or [])
         by_day = series(path, drop=set(failed) if by_source else ())
+        if pinned is not None:
+            # The day under test is the run's own output and is read where the run wrote it; every earlier day is read
+            # from the pinned commit, so the median cannot be moved by anything that exists only in the working tree.
+            today = by_day.get(run)
+            pinned_path = Path(pinned) / path.name
+            by_day = series(pinned_path, drop=set(failed) if by_source else ()) if pinned_path.exists() else {}
+            by_day.pop(run, None)
+            if today is not None:
+                by_day[run] = today
         if run not in by_day:
             continue
         since = changes.get(path.stem, '')
@@ -318,8 +349,16 @@ def _expected(root, run, hist, pub):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    base = os.environ.get('RUN_BASE') or ''
+    if '--base' in argv:
+        i = argv.index('--base')
+        base = argv[i + 1] if i + 1 < len(argv) else ''
+        argv = argv[:i] + argv[i + 2:]
+    pinned = pinned_history(base) if base else None
+    if base:
+        print(f'the gate reads every earlier day from {base}, the commit this job pinned and rendered the page from')
     run = max(d for p in Path(HISTORY).glob('*.csv') for d in series(p))     # the newest day any history file carries
-    rows = judge(run)
+    rows = judge(run, pinned=pinned)
     if '--show' in argv:
         for table, n, med, share, verdict in rows:
             print(f'{table:28s} {n:>8,} rows  median {med:>10,.0f}  {share * 100:5.1f}%  {verdict}')
