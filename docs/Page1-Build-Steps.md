@@ -76,18 +76,18 @@ Check query. Run it after the library and compare with the values in the comment
 ```
 EVALUATE
 ROW (
-    "Total Jobs",            [Total Jobs],            -- 23,277
+    "Total Jobs",            [Total Jobs],            -- 23,333
     "Courses",               [Courses],               -- 8,048
     "Unassigned Share",      [Unassigned Share],      -- 0.0970
-    "Skills Ranked",         [Skills Ranked],         -- 174
-    "Uncovered Skills",      [Uncovered Skills],      -- 34
+    "Skills Ranked",         [Skills Ranked],         -- 176
+    "Uncovered Skills",      [Uncovered Skills],      -- 36
     "Over-Represented",      [Over-Represented Skills], -- 4
-    "Placed Jobs",           [Placed Jobs],           -- 20,738
-    "Several Countries",     [Several Countries Jobs], -- 927
-    "Not Placeable",         [Not Placeable Jobs],    -- 1,612
-    "Salary Stated",         [Salary Stated Jobs],    -- 2,290
+    "Placed Jobs",           [Placed Jobs],           -- 20,814
+    "Several Countries",     [Several Countries Jobs], -- 934
+    "Not Placeable",         [Not Placeable Jobs],    -- 1,585
+    "Salary Stated",         [Salary Stated Jobs],    -- 2,322
     "Top Source Share",      [Top Source Share],      -- 0.4433
-    "Gates",                 [Gates Passed Text]      -- Quality gates passed (280/334)
+    "Gates",                 [Gates Passed Text]      -- Quality gates passed (274/334)
 )
 ```
 

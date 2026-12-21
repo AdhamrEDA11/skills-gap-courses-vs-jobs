@@ -46,24 +46,24 @@ Each source has one table. A row names the field in the source response, the col
 Raw records are what the source returned, counted before cleaning. Rows loaded are what reached the staging table after the rules in this document. The difference is explained per source in section 4.
 
 <!-- source-coverage -->
-**What this run actually read.** The figures on every page come from these pulls, and they are not the whole market. **himalayas** was read at a fixed depth: 7,800 of the 124,803 postings it reported when we read it (6.2%). That source is a recency window on the board, not the board: a share of this sample is not a share of it.
+**What this run actually read.** The figures on every page come from these pulls, and they are not the whole market. **himalayas** was read at a fixed depth: 7,800 of the 126,325 postings it reported when we read it (6.2%). That source is a recency window on the board, not the board: a share of this sample is not a share of it.
 
 | Source | Records read | Board reported | Coverage | Share |
 |---|---|---|---|---|
-| mit_ocw | 12,567 | 0 | full | &mdash; |
-| greenhouse | 10,887 | 0 | full | &mdash; |
-| himalayas | 7,800 | 124,803 | sampled | 6.2% |
+| mit_ocw | 12,568 | 0 | full | &mdash; |
+| greenhouse | 10,836 | 0 | full | &mdash; |
+| himalayas | 7,800 | 126,325 | sampled | 6.2% |
 | ms_learn | 4,679 | 0 | full | &mdash; |
-| arbeitnow | 4,377 | 4,377 | full | &mdash; |
-| ashby | 2,626 | 0 | full | &mdash; |
-| jobicy | 1,573 | 0 | full | &mdash; |
-| freecodecamp | 784 | 0 | full | &mdash; |
+| arbeitnow | 4,547 | 4,547 | full | &mdash; |
+| ashby | 2,625 | 0 | full | &mdash; |
+| jobicy | 1,621 | 0 | full | &mdash; |
+| freecodecamp | 781 | 0 | full | &mdash; |
 | mitx_online | 490 | 0 | full | &mdash; |
 | lever | 111 | 0 | full | &mdash; |
 | remoteok | 99 | 0 | full | &mdash; |
-| remotive | 13 | 0 | unknown | &mdash; |
+| remotive | 14 | 0 | unknown | &mdash; |
 
-Coverage as the collector recorded it for the 2026-12-20 run: `full` is every page the endpoint offers, `sampled` a fixed depth of a board that reports a bigger total, `partial` a pull that stopped early, `unknown` no total stated and no proven end. The table is generated from `data/history/source_coverage.csv` at build time.
+Coverage as the collector recorded it for the 2026-12-21 run: `full` is every page the endpoint offers, `sampled` a fixed depth of a board that reports a bigger total, `partial` a pull that stopped early, `unknown` no total stated and no proven end. The table is generated from `data/history/source_coverage.csv` at build time.
 <!-- /source-coverage -->
 
 ## 3. Course catalogs
