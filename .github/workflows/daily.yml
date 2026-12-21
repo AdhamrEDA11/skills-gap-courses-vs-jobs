@@ -784,7 +784,18 @@ jobs:
           # 21 December 2026 the poster failed five times on data/history/course/2026-12-21/*.csv, after the day had
           # already published, and the run went red on it. Those copies are the same bytes the commit carries, so the
           # artifact's are removed before the pull. A clean without -x leaves the ignored files (data/exports) alone.
+          # Counted on both sides of the clean, so the log says whether it reached the exports rather than leaving that
+          # to the reasoning that it cannot: the artifact puts them in data/exports and the poster is drawn from them.
+          exports_before=$(find data/exports -type f 2>/dev/null | wc -l)
           git clean -fdq data/history/course 2>/dev/null || true
+          exports_after=$(find data/exports -type f 2>/dev/null | wc -l)
+          echo "data/exports: $exports_before files before the clean, $exports_after after"
+          if [ "$exports_before" -eq 0 ]; then
+            echo "::error::the artifact carried no files under data/exports, so this step cannot tell whether the clean reached them"; exit 1
+          fi
+          if [ "$exports_before" != "$exports_after" ]; then
+            echo "::error::git clean touched data/exports: $exports_before files before, $exports_after after"; exit 1
+          fi
           if ! git diff --quiet; then git stash push -m "leftovers before the pull" >/dev/null && stashed=1; fi
           pushed=0
           for i in 1 2 3 4 5; do

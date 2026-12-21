@@ -109,6 +109,9 @@ assert 'x' not in flags.lstrip('-'), (
 ignore = Path('.gitignore').read_text()
 assert 'data/exports/' in ignore and 'data/history/course/.work/' in ignore, (
     'the exports and the rebuild scratch are only safe from that clean while .gitignore keeps them ignored')
+assert poster.index('exports_before=$(find data/exports') < poster.index('git clean -fdq data/history/course') < poster.index('exports_after=$(find data/exports'), (
+    'the poster counts the exports on both sides of the clean, so the run log shows whether it reached them instead of '
+    'leaving that to the argument that it cannot')
 
 print(f'ok archive before documents: {name!r} rebuilds the day before the publish, the artifact, the commit and the '
       f'documents ({course_day} course days, matching the day index and the rebuilt directories), and the guide\'s counts '
