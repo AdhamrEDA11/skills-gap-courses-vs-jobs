@@ -46,4 +46,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          # Which cron fired, and whether anything fired it at all: the job turns those two into the delay between the
+          # slot it was meant for and the moment it started, so a fire that lands hours late says so in its own log.
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
         run: python pipeline/watchdog.py

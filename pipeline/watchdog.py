@@ -25,20 +25,26 @@ job is a second runner, so it is the one place that can see a silent sender with
 goes red. It never dispatches on it: the dispatch above has already been decided and made before this check runs, so a
 broken alert can neither cause a run nor stop one.
 
+Each run also states how late it is: EVENT_NAME and SCHEDULE (the cron that fired) are turned into the slot this
+fire was meant for and the delay between that slot and this run's start, with the difference stated when the figure is an
+upper bound rather than the delay. It is printed, never acted on.
+
 Environment: GH_TOKEN (the workflow token, needs actions:write), REPO, NTFY_TOPIC (optional; the note is
-skipped when it is unset). Nothing here reads or writes project data.
+skipped when it is unset), EVENT_NAME and SCHEDULE (from the workflow, empty on a hand dispatch), GITHUB_RUN_ID.
+Nothing here reads or writes project data.
 """
 import json
 import os
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 API = 'https://api.github.com'
 REPO = os.environ.get('REPO', 'AdhamrEDA11/skills-gap-courses-vs-jobs')
 TOKEN = os.environ.get('GH_TOKEN', '')
 WORKFLOW = 'daily.yml'
+WATCHDOG = 'watchdog.yml'
 LIVE = ('queued', 'in_progress', 'waiting', 'requested', 'pending')
 
 
@@ -52,6 +58,72 @@ def needs_dispatch(runs, today):
         if (r.get('conclusion') or '') == 'success':
             return False, f"run {r.get('id')} already succeeded"
     return True, 'no successful or in-progress run for today'
+
+
+def hourly_offset(cron):
+    """The minute past the hour an hourly cron asks for, or None when the line is not one."""
+    fields = (cron or '').split()
+    if len(fields) != 5:
+        return None
+    minute, hour, dom, month, dow = fields
+    if hour != '*' or dom != '*' or month != '*' or dow != '*' or not minute.isdigit():
+        return None
+    return int(minute) % 60
+
+
+def say_how_late(now=None, runs=None):
+    """Say which slot this fire was meant for and how late it is, as a fact in the run rather than a deduction later.
+
+    GitHub hands a scheduled run the cron that fired and nothing else: it never says which occurrence a late fire belongs
+    to. For an hourly cron the mapping is recoverable from the fires themselves. If the workflow has fired once for every
+    slot that has come due, fire k is slot k and the difference is the delay. If fewer have fired than were due, a dropped
+    fire would make the true delay smaller, so the figure is an upper bound - and both cases say which one they are,
+    because a number whose meaning is unstated is the kind of evidence that caused this. It reads only, never fails a run,
+    and never dispatches."""
+    event = os.environ.get('EVENT_NAME', '').strip()
+    cron = os.environ.get('SCHEDULE', '').strip()
+    run_id = os.environ.get('GITHUB_RUN_ID', '').strip()
+    if event != 'schedule':
+        print(f'this fire came from {event or "no event"}, not a schedule, so it has no slot to be late for')
+        return 0
+    offset = hourly_offset(cron)
+    if offset is None:
+        print(f'the schedule that fired is "{cron}", which this cannot turn into a slot; only an hourly cron is read')
+        return 0
+    now = now or datetime.now(timezone.utc)
+    today = now.strftime('%Y-%m-%d')
+    first = datetime.strptime(f'{today}T00:{offset:02d}:00Z', '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+    if now < first:
+        print(f'this fire came before today\'s first slot ({first.strftime("%H:%M")}Z), so it belongs to yesterday\'s '
+              'schedule and no slot is worked out for it')
+        return 0
+    if runs is None:
+        _, page = call(f'{API}/repos/{REPO}/actions/workflows/{WATCHDOG}/runs?created={today}&per_page=50')
+        runs = page.get('workflow_runs') or []
+    todays = sorted((r for r in runs if (r.get('event') or '') == 'schedule'
+                     and (r.get('created_at') or '')[:10] == today),
+                    key=lambda r: r.get('created_at') or '')
+    if not todays:
+        print("this fire is not in the workflow's own run list yet, so the slot it belongs to cannot be worked out")
+        return 0
+    index = next((i for i, r in enumerate(todays, 1) if str(r.get('id')) == run_id), len(todays))
+    slot = first + timedelta(hours=index - 1)
+    started_at = next((r.get('created_at') for r in todays if str(r.get('id')) == run_id), None)
+    started = (datetime.strptime(started_at, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+               if started_at else now)
+    minutes = max(int((started - slot).total_seconds() // 60), 0)
+    hours, mins = divmod(minutes, 60)
+    due = int((now - first).total_seconds() // 3600) + 1
+    if len(todays) == due:
+        how = 'every slot due has fired, so this is the delay'
+    else:
+        how = (f'{max(due - len(todays), 0)} slot(s) due today have not fired, so a dropped fire would make the delay '
+               'smaller and this figure is an upper bound')
+    print(f'scheduled fire {index} of {len(todays)} today: slot {slot.strftime("%H:%M")}Z, started '
+          f'{started.strftime("%H:%M")}Z, late by {hours}h{mins:02d}m ({how})', flush=True)
+    if minutes > 90:
+        print(f'::warning::this watchdog fire landed {hours}h{mins:02d}m after the slot it was meant for', flush=True)
+    return 0
 
 
 PUBLISHED = 'data/published/manifest.json'
@@ -173,6 +245,12 @@ def report_sender_fault():
 
 def main():
     """A watchdog that dies silently is the failure it exists to catch: any error is posted, then the job goes red."""
+    # First, and never able to stop anything: how late this fire is, so the delay is a fact in the run. A read that
+    # cannot be made is printed and left alone; the dispatch decision below does not depend on it.
+    try:
+        say_how_late()
+    except Exception as e:
+        print(f'how late this fire is could not be worked out: {type(e).__name__}: {e}', flush=True)
     try:
         code = check_and_dispatch()
     except Exception as e:

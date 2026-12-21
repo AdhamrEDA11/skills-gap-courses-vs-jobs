@@ -105,6 +105,74 @@ def test_every_daily_slot_has_a_watchdog_fire_behind_it():
     assert len(fires) >= 4, fires                                 # and one late fire for a day that failed throughout
 
 
+
+def _scheduled_fires(*hours, day='2026-12-21'):
+    """The workflow's own scheduled runs for a day, as the API answers them."""
+    return [{'id': 900 + h, 'event': 'schedule', 'created_at': f'{day}T{h:02d}:12:00Z'} for h in hours]
+
+
+def _late(now, runs, run_id, event='schedule', cron='5 * * * *'):
+    """watchdog.say_how_late() with the event and the run list handed to it, and what it printed."""
+    import contextlib, io
+    env = {'EVENT_NAME': event, 'SCHEDULE': cron, 'GITHUB_RUN_ID': str(run_id)}
+    real = {k: os.environ.get(k) for k in env}
+    out = io.StringIO()
+    try:
+        os.environ.update(env)
+        with contextlib.redirect_stdout(out):
+            watchdog.say_how_late(now=now, runs=runs)
+    finally:
+        for k, v in real.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    return out.getvalue()
+
+
+def test_a_fire_says_which_slot_it_was_meant_for_and_how_late_it_is():
+    """Fire eleven of the day, due at 10:05Z, started at 10:12Z, with every slot so far fired: seven minutes late, and it
+    says so in its own log instead of the delay being worked out afterwards from the API."""
+    now = watchdog.datetime(2026, 12, 21, 10, 33, tzinfo=watchdog.timezone.utc)
+    printed = _late(now, _scheduled_fires(*range(11)), run_id=910)     # 00:12Z to 10:12Z
+    assert 'scheduled fire 11 of 11 today' in printed, printed
+    assert 'slot 10:05Z' in printed, printed
+    assert 'started 10:12Z' in printed, printed
+    assert 'late by 0h07m' in printed, printed
+    assert 'this is the delay' in printed, printed
+
+
+def test_a_fire_that_has_dropped_slots_says_its_figure_is_an_upper_bound():
+    """Five fires by 10:33Z when eleven slots had come due. Fire k is slot k only while nothing has been dropped, so the
+    six hours seven minutes it prints is an upper bound, and the line says which it is instead of implying precision."""
+    now = watchdog.datetime(2026, 12, 21, 10, 33, tzinfo=watchdog.timezone.utc)
+    printed = _late(now, _scheduled_fires(6, 7, 8, 9, 10), run_id=910)
+    assert 'scheduled fire 5 of 5 today' in printed, printed
+    assert 'slot 04:05Z' in printed, printed
+    assert 'late by 6h07m' in printed, printed
+    assert 'upper bound' in printed, printed
+
+
+def test_a_hand_dispatch_has_no_slot_to_be_late_for():
+    printed = _late(watchdog.datetime(2026, 12, 21, 10, 33, tzinfo=watchdog.timezone.utc),
+                    _scheduled_fires(6), run_id=906, event='workflow_dispatch', cron='')
+    assert 'not a schedule, so it has no slot to be late for' in printed, printed
+
+
+def test_a_cron_that_is_not_hourly_is_not_guessed_at():
+    printed = _late(watchdog.datetime(2026, 12, 21, 10, 33, tzinfo=watchdog.timezone.utc),
+                    _scheduled_fires(6), run_id=906, cron='40 18 * * *')
+    assert 'only an hourly cron is read' in printed, printed
+
+
+def test_the_workflow_hands_the_fired_cron_and_the_event_to_the_job():
+    """Without these two the job cannot tell a slot from a dispatch, and a late fire goes back to being worked out by
+    hand from the API afterwards."""
+    workflow = (ROOT / '.github' / 'workflows' / 'watchdog.yml').read_text(encoding='utf-8')
+    assert 'EVENT_NAME: ${{ github.event_name }}' in workflow, 'the workflow does not pass the event'
+    assert 'SCHEDULE: ${{ github.event.schedule }}' in workflow, 'the workflow does not pass the cron that fired'
+
+
 SEND, VERDICT = watchdog.SEND_STEP, watchdog.VERDICT_STEPS[0]
 RUN = 49796394041
 
