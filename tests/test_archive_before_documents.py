@@ -100,6 +100,16 @@ assert 'git clean -fdq data/history/course' in poster, (
 assert poster.index('git clean -fdq data/history/course') < poster.index('git pull --rebase'), (
     'the clean has to come before the pull it protects')
 
+# the clean must not reach the ignored files: the exports are the day's build output and data/history/course/.work holds
+# the rebuild's inputs. A clean without -x skips ignored paths, and data/exports/ is ignored, so both survive it.
+clean = [l for l in poster.splitlines() if 'git clean' in l][0]
+flags = [t for t in clean.split() if t.startswith('-')][0]
+assert 'x' not in flags.lstrip('-'), (
+    f'git clean {flags} would delete the ignored files in the tree, data/exports/ among them: the poster needs them')
+ignore = Path('.gitignore').read_text()
+assert 'data/exports/' in ignore and 'data/history/course/.work/' in ignore, (
+    'the exports and the rebuild scratch are only safe from that clean while .gitignore keeps them ignored')
+
 print(f'ok archive before documents: {name!r} rebuilds the day before the publish, the artifact, the commit and the '
       f'documents ({course_day} course days, matching the day index and the rebuilt directories), and the guide\'s counts '
       'come from run_manifest.table_rows over the files the model loads')
