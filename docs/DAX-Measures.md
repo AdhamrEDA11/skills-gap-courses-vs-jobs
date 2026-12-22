@@ -208,7 +208,7 @@ The model keeps every stored day, not one snapshot: 16 tables are read from `dat
 
 ### 3.2 One total
 
-`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, **23,333** on the 21 Dec 2026 run. Every other total either is this measure or is checked against it: `[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, local runs only) must equal it, and `pipeline/verify_model.py` fails the run when they do not. A card that shows a posting total must use `[Total Jobs]`; no visual sums a column of a skill table to get one.
+`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, **23,583** on the 22 Dec 2026 run. Every other total either is this measure or is checked against it: `[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, local runs only) must equal it, and `pipeline/verify_model.py` fails the run when they do not. A card that shows a posting total must use `[Total Jobs]`; no visual sums a column of a skill table to get one.
 
 ### 3.2 Columns that must never be summed
 
@@ -216,30 +216,30 @@ A posting names several skills, so it sits in several skill rows. The skill tabl
 
 | Column | Sum of its rows | The true total | Why it is wrong to add |
 |---|---|---|---|
-| `mart_skill_gap[jobs]` | 222,416 | 23,333 postings | one posting counts once for every skill it names (9.5 on average) |
-| `mart_family_skill_gap[jobs]` | 222,416 | 23,333 postings | same reason, inside each role family |
-| `mart_country_skill_gap[jobs]` | 194,176 | 20,814 placed postings | same reason, inside each country |
-| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,535 (market table) | 8,048 courses | one course teaches several skills; the table counts it once per skill (7,535 course and skill pairs) |
-| `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 4,223,273 | 23,333 | a constant repeated on every row (181 rows) |
+| `mart_skill_gap[jobs]` | 223,976 | 23,583 postings | one posting counts once for every skill it names (9.5 on average) |
+| `mart_family_skill_gap[jobs]` | 223,976 | 23,583 postings | same reason, inside each role family |
+| `mart_country_skill_gap[jobs]` | 195,342 | 21,004 placed postings | same reason, inside each country |
+| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,540 (market table) | 8,049 courses | one course teaches several skills; the table counts it once per skill (7,540 course and skill pairs) |
+| `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 4,268,523 | 23,583 | a constant repeated on every row (181 rows) |
 | `family_jobs`, `country_jobs` | repeated per skill | the family or country total | a constant repeated on every skill row of that family or country |
-| `mart_country_reach[listed_country_mentions]` | 12,235 | n/a | a posting that lists several countries is counted in each |
+| `mart_country_reach[listed_country_mentions]` | 15,278 | n/a | a posting that lists several countries is counted in each |
 | every `*_share`, `demand_share`, `supply_share`, `gap_index` | n/a | n/a | rates: neither the sum nor the average of rows is a rate of the whole |
 
-The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,048). `fact_course_skill` has 7,535 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,587, the courses that teach at least one tracked skill (`[Published Courses Teaching a Skill]`).
+The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,049). `fact_course_skill` has 7,540 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,587, the courses that teach at least one tracked skill (`[Published Courses Teaching a Skill]`).
 
 ### 3.3 Denominators are in the names
 
 | Column or measure | Denominator | Value |
 |---|---|---|
-| `mart_skill_gap[demand_share]`, `[Demand Share]` | all current postings | 23,333 |
-| `mart_country_summary[share_of_all_jobs]`, `[Country Share of All Jobs]` | all current postings | 23,333 |
-| `mart_country_summary[share_of_placed_jobs]`, `[Country Share of Placed Jobs]` | postings placed in one country | 20,814 |
-| `mart_family_summary[share_of_unfiltered_feed]`, `[Family Share of Feed]` | postings from unfiltered feeds | 19,132 |
-| `mart_family_summary[share_of_himalayas_feed]`, `[Family Share of Himalayas Feed]` | the Himalayas unfiltered feed | 1,323 |
+| `mart_skill_gap[demand_share]`, `[Demand Share]` | all current postings | 23,583 |
+| `mart_country_summary[share_of_all_jobs]`, `[Country Share of All Jobs]` | all current postings | 23,583 |
+| `mart_country_summary[share_of_placed_jobs]`, `[Country Share of Placed Jobs]` | postings placed in one country | 21,004 |
+| `mart_family_summary[share_of_unfiltered_feed]`, `[Family Share of Feed]` | postings from unfiltered feeds | 19,016 |
+| `mart_family_summary[share_of_himalayas_feed]`, `[Family Share of Himalayas Feed]` | the Himalayas unfiltered feed | 1,342 |
 | `mart_family_skill_gap[demand_share]`, `[Family Demand Share]` | the family's postings | `[Total Jobs]` in that family |
-| `mart_skill_gap[supply_share]`, `[Supply Share]` | all courses | 8,048 |
+| `mart_skill_gap[supply_share]`, `[Supply Share]` | all courses | 8,049 |
 
-`jobs_all_sources` is the only family column that sums to the total (23,333). `jobs_unfiltered_feed` (19,132) is a subset, kept apart because the keyword sources would otherwise decide which family looks biggest. `[Total Jobs]` is the one canonical total; the other denominators are named and never mixed in one visual.
+`jobs_all_sources` is the only family column that sums to the total (23,583). `jobs_unfiltered_feed` (19,016) is a subset, kept apart because the keyword sources would otherwise decide which family looks biggest. `[Total Jobs]` is the one canonical total; the other denominators are named and never mixed in one visual.
 
 ### 3.4 The gap index and its 0.005 floor
 
@@ -257,13 +257,13 @@ A family or country page never averages the skill-level index. The three tables 
 
 **The three indexes are not comparable with each other.** The market index divides market demand by market supply. A family or country index divides that family's or country's OWN demand share by the SAME market-wide supply share (courses are not family or country specific). So a family index of 3.0 and a market index of 3.0 do not mean the same thing; compare skills inside one view, never across views. The floor (0.5% of courses) applies in all three. `[Gap Index Basis]` returns a text that says which one is in context.
 
-**Country coverage.** `mart_country_skill_gap` holds only the 32 countries with 30 or more placed postings. Other countries (Egypt has 0) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the 30 and `[Country Skill Coverage]` says whether the selected country is inside it.
+**Country coverage.** `mart_country_skill_gap` holds only the 33 countries with 30 or more placed postings. Other countries (Egypt has 0) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the 30 and `[Country Skill Coverage]` says whether the selected country is inside it.
 
 **Course supply and the catalog slicer.** The `courses` and `supply_share` columns in the skill marts count all catalogs and ignore the `dim_catalog` slicer, because a mart is a fixed snapshot. The measures (`[Skill Course Count]`, `[Supply Share]`, `[Courses In Skill Scope]`) respond to it. On a page with a catalog slicer use the measures and never the mart columns. The mart `gap_index` column is also all-catalog, so with a catalog selected use the `[Gap Index]` measure.
 
 **Which course figures are market-wide and which are per-course.** `stg_course` carries the providers on the publish switch only, so a figure counted from its rows is a published-row figure, not a market total: `[Published Courses Teaching a Skill]` (scoped by `dim_course[metadata_published] = 1`), `[Published Courses Teaching Nothing]`, and any visual that lists course titles from it. `dim_course` carries a row for every course key so the two facts resolve, with the attributes blanked and `metadata_published` = 0 where a provider may not publish them: filter that column before showing a title, or the list shows blank ones. The two course facts carry every source, so `[Course-Skill Links]`, `[Skill Course Count]`, `[Course Skill Matches]`, `[Supply Share]`, `[Catalogue Depth]` and the path measures are market-wide. The market figures from the four provider aggregates (`mart_course_provider`, `mart_course_level`, `mart_course_hours`, `mart_course_provider_skill`), which carry every source at provider and skill level only: `[Courses]`, `[Free Courses]`, `[Avg Hours]`, `[Median Hours Band]`, `[Certificate Share]`, `[Beginner Share]`, `[Courses In Skill Scope]`, `[Provider Share]`, `[Top Provider]`, `[Catalog Share]`, `[Top Catalog Share]`, `[Courses Updated Recently]`.
 
-**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (20,814 of 23,333). `single_jobs + listed_country_mentions` (33,049) is not a posting count and no total may add them.
+**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (21,004 of 23,583). `single_jobs + listed_country_mentions` (36,282) is not a posting count and no total may add them.
 
 ### 3.5 Column types in the exports
 
@@ -731,7 +731,7 @@ DEFINE
     // 8 Countries · Postings placed in the country, from the reach table
     MEASURE 'Measures'[Single Country Jobs] =
         VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[single_jobs]), 'Date'[Date] = _asof)
-    // 8 Countries · Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,814 of 23,333). Single plus listed (33,049) is NOT a posting count and no total may add them
+    // 8 Countries · Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (21,004 of 23,583). Single plus listed (36,282) is NOT a posting count and no total may add them
     MEASURE 'Measures'[Listed Country Mentions] =
         VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[listed_country_mentions]), 'Date'[Date] = _asof)
     // 8 Countries · Countries named by any posting, alone or in a list
@@ -1068,7 +1068,7 @@ DATATABLE(
             { "Top Country Share", "8 Countries", "0.0%", "Share of placed postings the top country holds" },
             { "Top Five Countries Share", "8 Countries", "0.0%", "Share of placed postings the five largest countries hold" },
             { "Single Country Jobs", "8 Countries", "#,##0", "Postings placed in the country, from the reach table" },
-            { "Listed Country Mentions", "8 Countries", "#,##0", "Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,814 of 23,333). Single plus listed (33,049) is NOT a posting count and no total may add them" },
+            { "Listed Country Mentions", "8 Countries", "#,##0", "Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (21,004 of 23,583). Single plus listed (36,282) is NOT a posting count and no total may add them" },
             { "Countries Reached", "8 Countries", "#,##0", "Countries named by any posting, alone or in a list" },
             { "Countries Listed Only", "8 Countries", "#,##0", "Countries that appear only inside multi-country postings" },
             { "Listed to Single Ratio", "8 Countries", "0.00", "Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two)" },
@@ -1311,7 +1311,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Top Country Share` | `0.0%` | Share of placed postings the top country holds |
 | `Top Five Countries Share` | `0.0%` | Share of placed postings the five largest countries hold |
 | `Single Country Jobs` | `#,##0` | Postings placed in the country, from the reach table |
-| `Listed Country Mentions` | `#,##0` | Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,814 of 23,333). Single plus listed (33,049) is NOT a posting count and no total may add them |
+| `Listed Country Mentions` | `#,##0` | Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (21,004 of 23,583). Single plus listed (36,282) is NOT a posting count and no total may add them |
 | `Countries Reached` | `#,##0` | Countries named by any posting, alone or in a list |
 | `Countries Listed Only` | `#,##0` | Countries that appear only inside multi-country postings |
 | `Listed to Single Ratio` | `0.00` | Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two) |
