@@ -143,15 +143,16 @@ def test_a_fire_says_which_slot_it_was_meant_for_and_how_late_it_is():
     assert 'this is the delay' in printed, printed
 
 
-def test_a_fire_that_has_dropped_slots_says_its_figure_is_an_upper_bound():
-    """Five fires by 10:33Z when eleven slots had come due. Fire k is slot k only while nothing has been dropped, so the
-    six hours seven minutes it prints is an upper bound, and the line says which it is instead of implying precision."""
+def test_a_fire_that_has_dropped_slots_names_a_range_not_a_slot():
+    """Five fires by 10:33Z when eleven slots had come due. Fire k is slot k only while nothing has been dropped, and on
+    22 December 2026 naming one slot put the wrong one on the record twice - 00:05Z for a fire that was the 06:05Z slot.
+    So when the fires cannot be matched one for one, the line prints both ends and says it cannot be pinned."""
     now = watchdog.datetime(2026, 12, 21, 10, 33, tzinfo=watchdog.timezone.utc)
     printed = _late(now, _scheduled_fires(6, 7, 8, 9, 10), run_id=910)
     assert 'scheduled fire 5 of 5 today' in printed, printed
-    assert 'slot 04:05Z' in printed, printed
-    assert 'late by 6h07m' in printed, printed
-    assert 'upper bound' in printed, printed
+    assert 'slot somewhere between 04:05Z and 10:05Z' in printed, printed
+    assert 'late by between 0h07m and 6h07m' in printed, printed
+    assert 'cannot be pinned' in printed, printed
 
 
 def test_a_hand_dispatch_has_no_slot_to_be_late_for():
@@ -169,14 +170,15 @@ def test_a_cron_that_is_not_day_scoped_is_not_guessed_at():
 
 
 def test_a_cron_that_names_hours_still_names_the_slot_it_was_meant_for():
-    """The watchdog's line names hours rather than *, and a late fire still has to be identifiable: fire three of the
-    day is the third hour in the list, whatever the delay."""
+    """The watchdog's line names hours rather than *, and when every slot due has fired a late fire is identifiable: fire
+    three of the day is the third hour in the list, whatever the delay."""
     printed = _late(watchdog.datetime(2026, 12, 21, 10, 33, tzinfo=watchdog.timezone.utc),
-                    _scheduled_fires(2, 4, 6, 8), run_id=906, cron='5 0,2,4,6,8,10,12,14,16,18,20,22 * * *')
-    assert 'scheduled fire 3 of 4 today' in printed, printed
+                    _scheduled_fires(0, 2, 4, 6, 8, 10), run_id=904,
+                    cron='5 0,2,4,6,8,10,12,14,16,18,20,22 * * *')
+    assert 'scheduled fire 3 of 6 today' in printed, printed
     assert 'slot 04:05Z' in printed, printed
-    assert 'started 06:12Z' in printed, printed
-    assert 'late by 2h07m' in printed, printed
+    assert 'started 04:12Z' in printed, printed
+    assert 'late by 0h07m' in printed, printed
 
 
 def test_the_workflow_hands_the_fired_cron_and_the_event_to_the_job():

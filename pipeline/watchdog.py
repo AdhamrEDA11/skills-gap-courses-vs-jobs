@@ -117,22 +117,38 @@ def say_how_late(now=None, runs=None):
         print("this fire is not in the workflow's own run list yet, so the slot it belongs to cannot be worked out")
         return 0
     index = next((i for i, r in enumerate(todays, 1) if str(r.get('id')) == run_id), len(todays))
-    slot = slots[min(index, len(slots)) - 1]
     started_at = next((r.get('created_at') for r in todays if str(r.get('id')) == run_id), None)
     started = (datetime.strptime(started_at, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
                if started_at else now)
-    minutes = max(int((started - slot).total_seconds() // 60), 0)
-    hours, mins = divmod(minutes, 60)
     due = sum(1 for when in slots if when <= now)
+
+    def late(when):
+        mins = max(int((started - when).total_seconds() // 60), 0)
+        return divmod(mins, 60)
+
     if len(todays) == due:
-        how = 'every slot due has fired, so this is the delay'
+        # every slot that has come due fired, so fire k is slot k and the difference is the delay
+        slot = slots[min(index, len(slots)) - 1]
+        hours, mins = late(slot)
+        print(f'scheduled fire {index} of {len(todays)} today: slot {slot.strftime("%H:%M")}Z, started '
+              f'{started.strftime("%H:%M")}Z, late by {hours}h{mins:02d}m (every slot due has fired, so this is the '
+              'delay)', flush=True)
+        least = (hours, mins)
     else:
-        how = (f'{max(due - len(todays), 0)} slot(s) due today have not fired, so a dropped fire would make the delay '
-               'smaller and this figure is an upper bound')
-    print(f'scheduled fire {index} of {len(todays)} today: slot {slot.strftime("%H:%M")}Z, started '
-          f'{started.strftime("%H:%M")}Z, late by {hours}h{mins:02d}m ({how})', flush=True)
-    if minutes > 90:
-        print(f'::warning::this watchdog fire landed {hours}h{mins:02d}m after the slot it was meant for', flush=True)
+        # fewer fires than slots due: fire k is somewhere between slot k and the last slot that has come due, and naming
+        # one of them would be a guess dressed as a fact. Both ends are printed, so the delay is a range, not a number.
+        first = slots[min(index, len(slots)) - 1]
+        last = slots[min(due, len(slots)) - 1]
+        lo_h, lo_m = late(last)
+        hi_h, hi_m = late(first)
+        print(f'scheduled fire {index} of {len(todays)} today: slot somewhere between {first.strftime("%H:%M")}Z and '
+              f'{last.strftime("%H:%M")}Z, started {started.strftime("%H:%M")}Z, late by between {lo_h}h{lo_m:02d}m '
+              f'and {hi_h}h{hi_m:02d}m ({due - len(todays)} of the {due} slots this cron asks for today have not '
+              'fired, so the slot cannot be pinned)', flush=True)
+        least = (lo_h, lo_m)
+    if least[0] * 60 + least[1] > 90:
+        print(f'::warning::this watchdog fire landed at least {least[0]}h{least[1]:02d}m after the earliest slot it '
+              'could have been for', flush=True)
     return 0
 
 
