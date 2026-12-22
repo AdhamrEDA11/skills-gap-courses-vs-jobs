@@ -2,6 +2,7 @@ source,provider,skill_id,courses
 freecodecamp,freeCodeCamp,1,4
 freecodecamp,freeCodeCamp,107,3
 freecodecamp,freeCodeCamp,110,5
+freecodecamp,freeCodeCamp,126,2
 freecodecamp,freeCodeCamp,13,1
 freecodecamp,freeCodeCamp,15,1
 freecodecamp,freeCodeCamp,2,20
@@ -13,9 +14,10 @@ freecodecamp,freeCodeCamp,54,1
 freecodecamp,freeCodeCamp,55,10
 freecodecamp,freeCodeCamp,59,1
 freecodecamp,freeCodeCamp,69,1
-freecodecamp,freeCodeCamp,72,19
+freecodecamp,freeCodeCamp,72,20
 freecodecamp,freeCodeCamp,73,1
 freecodecamp,freeCodeCamp,74,1
+freecodecamp,freeCodeCamp,87,1
 freecodecamp,freeCodeCamp,89,1
 freecodecamp,freeCodeCamp,91,2
 mit_ocw,MIT OpenCourseWare,1,6
@@ -43,7 +45,7 @@ mit_ocw,MIT OpenCourseWare,13,3
 mit_ocw,MIT OpenCourseWare,131,19
 mit_ocw,MIT OpenCourseWare,132,9
 mit_ocw,MIT OpenCourseWare,14,134
-mit_ocw,MIT OpenCourseWare,141,46
+mit_ocw,MIT OpenCourseWare,141,47
 mit_ocw,MIT OpenCourseWare,142,7
 mit_ocw,MIT OpenCourseWare,143,2
 mit_ocw,MIT OpenCourseWare,144,8
@@ -95,7 +97,7 @@ mit_ocw,MIT OpenCourseWare,54,2
 mit_ocw,MIT OpenCourseWare,55,136
 mit_ocw,MIT OpenCourseWare,56,23
 mit_ocw,MIT OpenCourseWare,57,4
-mit_ocw,MIT OpenCourseWare,58,322
+mit_ocw,MIT OpenCourseWare,58,323
 mit_ocw,MIT OpenCourseWare,59,28
 mit_ocw,MIT OpenCourseWare,60,41
 mit_ocw,MIT OpenCourseWare,69,1
@@ -173,7 +175,7 @@ mitx_online,MITx Online,50,1
 mitx_online,MITx Online,54,2
 mitx_online,MITx Online,55,11
 mitx_online,MITx Online,57,2
-mitx_online,MITx Online,58,47
+mitx_online,MITx Online,58,46
 mitx_online,MITx Online,59,22
 mitx_online,MITx Online,60,3
 mitx_online,MITx Online,61,1
@@ -413,7 +415,7 @@ ms_learn,Microsoft Learn (module),17,12
 ms_learn,Microsoft Learn (module),170,49
 ms_learn,Microsoft Learn (module),171,2
 ms_learn,Microsoft Learn (module),172,9
-ms_learn,Microsoft Learn (module),173,107
+ms_learn,Microsoft Learn (module),173,106
 ms_learn,Microsoft Learn (module),174,3
 ms_learn,Microsoft Learn (module),175,2
 ms_learn,Microsoft Learn (module),179,16
@@ -452,7 +454,7 @@ ms_learn,Microsoft Learn (module),58,5
 ms_learn,Microsoft Learn (module),59,14
 ms_learn,Microsoft Learn (module),60,10
 ms_learn,Microsoft Learn (module),61,3
-ms_learn,Microsoft Learn (module),62,6
+ms_learn,Microsoft Learn (module),62,7
 ms_learn,Microsoft Learn (module),63,2
 ms_learn,Microsoft Learn (module),64,7
 ms_learn,Microsoft Learn (module),65,60
