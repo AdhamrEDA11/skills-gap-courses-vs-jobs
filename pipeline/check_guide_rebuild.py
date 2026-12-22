@@ -14,6 +14,8 @@ named.
   python pipeline/check_guide_rebuild.py          rebuild, compare with HEAD, exit 1 on any difference
   python pipeline/check_guide_rebuild.py --keep   leave the rebuilt files in place instead of restoring the tree
 """
+import csv
+import json
 import re
 import subprocess
 import sys
@@ -72,6 +74,73 @@ def text_of(pdf_bytes):
     return r.stdout.decode('utf-8', 'replace')
 
 
+STAMP_LINE = re.compile(r'Data through (\d{4}-\d{2}-\d{2}) · run (\S+) · commit ([0-9a-f]{7})')
+
+
+def stamp_of(root=ROOT):
+    """The run stamp the tree carries, or None. It names the run and the day the documents beside it were built for."""
+    path = Path(root) / 'docs' / 'run_stamp.json'
+    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
+
+
+def stored_day(root=ROOT):
+    """The newest day the repository's own data holds, read from the run log the pipeline writes."""
+    path = Path(root) / 'data' / 'history' / 'pipeline_run.csv'
+    if not path.exists():
+        return None
+    with open(path, newline='', encoding='utf-8') as f:
+        days = [r.get('run_date') or '' for r in csv.DictReader(f)]
+    return max((d for d in days if d), default=None)
+
+
+def printed_by(name, root=ROOT):
+    """(name, day, run, commit) as one guide PDF prints them on its first page, or (name, None, None, None)."""
+    pdf = Path(root) / 'docs' / 'pdf' / name
+    if not pdf.exists():
+        return (name, None, None, None)
+    m = STAMP_LINE.search(text_of(pdf.read_bytes()))
+    return (name, m.group(1), m.group(2), m.group(3)) if m else (name, None, None, None)
+
+
+def day_problems(stamp, stored, printed):
+    """[(why)] for every way the guide can describe a day that is not the day this tree's data is at.
+
+    Rebuilding the guide and comparing it with the committed copy answers "is this the guide this tree draws". It
+    cannot answer "does this tree's guide describe this tree's data", and those are different questions. On 22 December
+    2026 the committed guide and its PDFs agreed with each other, both said "Data through 2026-12-21", and the
+    repository held data through 2026-12-22: the run that published the 22nd built its documents and could not commit
+    them, so the documents job went red while this check passed on a guide a day behind the data it sits beside. The day
+    is therefore read from three places - the run stamp in the tree, the newest stored day in data/history, and the line
+    every guide PDF prints - and they must be one day and one run.
+
+    Pure, so a test can hand it the shapes the repository has actually held instead of building a guide to look at.
+    `printed` is a list of (file, day, run, commit).
+    """
+    out = []
+    if not stamp:
+        return ['docs/run_stamp.json is missing, so the guide cannot be shown to describe any run']
+    day = str(stamp.get('data_cutoff') or '')
+    run = str(stamp.get('run_id') or '')
+    commit = str(stamp.get('commit') or '')[:7]
+    if not day:
+        out.append('docs/run_stamp.json names no data_cutoff, so the day the guide describes cannot be read from it')
+    if stored and day and day != stored:
+        out.append(f'the run stamp says the guide describes the {day} data and the repository holds data through '
+                   f'{stored}: the guide is behind the data it sits beside')
+    for name, pday, prun, pcommit in printed:
+        if pday is None:
+            out.append(f'docs/pdf/{name} does not print the line naming the data it describes, so its day cannot be '
+                       'checked against the tree')
+            continue
+        if day and pday != day:
+            out.append(f'docs/pdf/{name} says "Data through {pday}" and the run stamp says {day}')
+        if run and prun != run:
+            out.append(f'docs/pdf/{name} names run {prun} and the run stamp names run {run}')
+        if commit and pcommit != commit:
+            out.append(f'docs/pdf/{name} names commit {pcommit} and the run stamp names commit {commit}')
+    return out
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     built = run([sys.executable, 'pipeline/build_powerbi.py'])
@@ -101,6 +170,9 @@ def main(argv=None):
     if pdfs.returncode != 0:
         problems += [line for line in pdfs.stdout.splitlines() if line.startswith('STALE')]
 
+    # And the guide must describe the day this tree's data is at, which agreeing with its own PDFs cannot establish.
+    problems += day_problems(stamp_of(), stored_day(), [printed_by(Path(p).name) for p in GUIDE_PDF])
+
     if '--keep' not in argv:
         run(['git', 'checkout', '--', *GUIDE_MD, *GUIDE_PDF])
 
@@ -111,7 +183,8 @@ def main(argv=None):
               'with `python pipeline/build_powerbi.py` and commit the result.')
         return 1
     print(f'the committed Power BI guide is what the repository builds from the run: {len(GUIDE_MD)} documents, '
-          f'{len(GUIDE_PDF)} PDFs, and every PDF current against its source')
+          f'{len(GUIDE_PDF)} PDFs, every PDF current against its source, and all of them naming the day the run stamp '
+          'names and the data this tree holds')
     return 0
 
 

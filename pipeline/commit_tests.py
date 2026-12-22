@@ -45,6 +45,9 @@ NEEDS = {
     'test_execution_audit': 'data/exports/stg_course.csv',
     'test_headline': 'data/exports/stg_course.csv',
     'test_model_guard': 'data/exports/dim_source.csv',
+    # a documents test, in the list this now reads: it classifies every export by the load guides, so with no exports
+    # it has nothing to classify. Without this it failed here on a fresh clone for an input it cannot have.
+    'test_load_docs_classify': 'data/exports/stg_course.csv',
 }
 
 # What the daily workflow runs before the test loop. The site write guard compares the tree with a snapshot taken at
@@ -53,14 +56,27 @@ PREAMBLE = [('tests/test_site_write_guard.py', '--start')]
 
 
 def tests_from_workflow(path=WORKFLOW):
-    """The names in the daily run's `for t in ...; do python tests/$t.py; done` line, in its order."""
+    """The names in every `for t in ...; do python tests/$t.py; done` line in the daily run, in its order.
+
+    There is more than one list in that workflow: the data tests, and the documents tests the documents step runs. This
+    read only the first, so the documents tests were never run on a commit, and on 22 December 2026 a broken notebook
+    reached the daily run: tests/test_site_footer.py execs a slice of notebook 06, the stale-copy guard had been added
+    inside that slice, and the documents tests died with NameError while commit-tests stayed green. Every list is read
+    now, and the two are one list here because they are one run there.
+    """
     text = Path(path).read_text(encoding='utf-8')
+    names = []
     for line in text.splitlines():
         m = re.search(r'for t in ([^;]+);\s*do python tests/\$t\.py', line)
         if m:
-            return m.group(1).split()
-    raise SystemExit(f'commit_tests: no "for t in ..." test loop in {path}, so there is nothing to run. The list lives '
-                     'in the daily workflow on purpose: one list, so this cannot drift from the run it stands in for.')
+            for name in m.group(1).split():
+                if name not in names:
+                    names.append(name)
+    if not names:
+        raise SystemExit(f'commit_tests: no "for t in ..." test loop in {path}, so there is nothing to run. The lists '
+                         'live in the daily workflow on purpose: one place, so this cannot drift from the run it stands '
+                         'in for.')
+    return names
 
 
 def run(name):
