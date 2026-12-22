@@ -75,8 +75,13 @@ def sentence(data_through, path=None):
         by = record.get('published_by') or {}
         if str(by.get('event') or '') == 'workflow_dispatch':
             named = str(by.get('run') or '').strip()
-            text += (f' The day was published by a manual dispatch'
-                     + (f' (run {named})' if named else '') + ', not by the schedule or the watchdog.')
+            why = str(by.get('reason') or '').strip()
+            if why:
+                text += (f' The day was published by the backstop'
+                         + (f' (run {named})' if named else '') + f' because {why}, not by the schedule.')
+            else:
+                text += (f' The day was published by a manual dispatch'
+                         + (f' (run {named})' if named else '') + ', not by the schedule or the watchdog.')
         return text
     if outcome == OK:
         if record.get('refresh_conclusion') == OK and record.get('documents_conclusion') == FAILED:
@@ -94,8 +99,13 @@ def sentence(data_through, path=None):
         by = record.get('published_by') or {}
         if str(by.get('event') or '') == 'workflow_dispatch':
             named = str(by.get('run') or '').strip()
-            text += (' The day was published by a manual dispatch'
-                     + (f' (run {named})' if named else '') + ', not by the schedule or the watchdog.')
+            why = str(by.get('reason') or '').strip()
+            if why:
+                text += (' The day was published by the backstop'
+                         + (f' (run {named})' if named else '') + f' because {why}, not by the schedule.')
+            else:
+                text += (' The day was published by a manual dispatch'
+                         + (f' (run {named})' if named else '') + ', not by the schedule or the watchdog.')
         return text
     # No clause here about what is or is not published. On 11 December 2026 a page carrying run 122's data printed
     # "failed (run 48863552966), so nothing newer is published": the record's data date matched the page's, so the

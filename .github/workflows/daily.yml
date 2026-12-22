@@ -21,6 +21,10 @@ on:
         description: "Verify the refresh without rebuilding the poster"
         type: boolean
         default: false
+      reason:
+        description: "Why this run exists, when it is not the schedule: the backstop passes its own reason here, and the record and the page say so"
+        type: string
+        default: ""
   repository_dispatch:
     types: [daily-refresh]
 permissions:
@@ -907,6 +911,9 @@ jobs:
           SHEET_OUTCOME: ${{ needs.refresh.outputs.sheet }}
           RAW_READY: ${{ needs.refresh.outputs.raw }}
           RUN_DATE: ${{ needs.refresh.outputs.run_date }}   # the day the run fixed, so the record can say whose data landed
+          # Empty on a scheduled run. The backstop fills it, so a day it had to publish reads as the backstop's in the
+          # record and on every page, instead of looking like an ordinary hand dispatch.
+          RUN_REASON: ${{ inputs.reason }}
           GH_TOKEN: ${{ github.token }}   # read the repository size, so the message says what the history costs
         run: python pipeline/notify.py --send-only
       - name: Fail the run only when the day it skipped over is not published

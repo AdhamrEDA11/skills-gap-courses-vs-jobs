@@ -75,6 +75,9 @@ def record_attempt(result, skipped):
                        'run_url': RUN_URL, 'raw_backup': raw_backup}
         repair = None
         new_publication = True
+    # Why this run exists, when it is not the schedule. The backstop dispatches with its reason, so a day it had to
+    # publish says so in the record and on every page instead of reading as an ordinary hand dispatch.
+    reason = (os.environ.get('RUN_REASON') or '').strip()
     documents = (os.environ.get('DOCUMENTS_RESULT') or '').strip()
     documents_run = os.environ.get('GITHUB_RUN_ID', '')
     if skipped:
@@ -83,12 +86,16 @@ def record_attempt(result, skipped):
         publication = publication or {}
         record_published_by = {'run': str(publication.get('run') or ''),
                                'event': publishing_event(publication.get('run')) or 'unknown'}
+        if reason:
+            record_published_by['reason'] = reason
     elif new_publication:
         # The day this run published, and how it started. A successful run reads the same whoever started it, so without
         # this a hand dispatch that published a day the scheduler had dropped would look on the page exactly like the
         # automation carrying it. 17 December 2026 was published that way.
         record_published_by = {'run': os.environ.get('GITHUB_RUN_ID', ''),
                                'event': publishing_event(os.environ.get('GITHUB_RUN_ID', '')) or 'unknown'}
+        if reason:
+            record_published_by['reason'] = reason
     else:
         record_published_by = None
     if skipped:

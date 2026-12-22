@@ -259,3 +259,28 @@ assert body.count('not kept') == 1, body
 assert LA.check_site(pairs, failed_record) == [], LA.check_site(pairs, failed_record)
 
 print('ok: the backup note is read once, from the record the attempt span is stamped from')
+
+# ---- a day the backstop had to publish says so, and a hand dispatch still says what it is ------------------------------
+# Main's condition on the 07:45Z guarantee: if the backstop ever has to fire, the record must show it was used. The
+# sentence reads from the record's own published_by, so the workflow input and the record are checked here together.
+backstop = rec('backstop', {'outcome': 'success', 'workflow_conclusion': 'success', 'run': '777',
+                            'attempted_at_display': '23 December 2026, 07:58 UTC',
+                            'published_by': {'run': '777', 'event': 'workflow_dispatch',
+                                             'reason': 'the schedule had not fired by 07:45Z'}})
+said = LA.sentence('2026-12-23', backstop)
+assert said == ('Last refresh attempt: 23 December 2026, 07:58 UTC, succeeded (run 777). The day was published by the '
+                'backstop (run 777) because the schedule had not fired by 07:45Z, not by the schedule.'), said
+
+hand = rec('hand', {'outcome': 'success', 'workflow_conclusion': 'success', 'run': '778',
+                    'attempted_at_display': '23 December 2026, 09:00 UTC',
+                    'published_by': {'run': '778', 'event': 'workflow_dispatch', 'reason': ''}})
+said = LA.sentence('2026-12-23', hand)
+assert 'published by a manual dispatch (run 778), not by the schedule or the watchdog' in said, said
+assert 'backstop' not in said, said
+
+# and the two ends of that: the workflow declares the input and hands it to the job that writes the record
+workflow = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text(encoding='utf-8')
+assert '      reason:' in workflow, 'daily.yml has no reason input for the backstop to fill'
+assert 'RUN_REASON: ${{ inputs.reason }}' in workflow, 'daily.yml does not pass the reason to the job that writes it'
+
+print('ok: the backstop reason reaches the record and the page, and a hand dispatch still reads as one')
