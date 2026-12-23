@@ -5,4 +5,4 @@ date,path,run,evidence
 2026-12-20,daily slot,50590816996,"scheduled fire 06:23:20Z, refresh job ran"
 2026-12-21,hand dispatch,50746942704,"dispatch 06:55:59Z; the scheduled fires at 07:17:34, 13:35:37 and 21:38:31Z all skipped over the published day"
 2026-12-22,hand dispatch,50967067612,"dispatch 03:53:22Z on instruction; the scheduled fires at 06:49:52, 07:34:41, 08:51:25, 10:50:27 and 12:59:31Z all skipped"
-2026-12-23,watchdog,51224585310,"scheduled watchdog fire 02:05:17Z found the day unpublished and dispatched run 51224625156"
+2026-12-23,hand dispatch,51231025543,"the scheduled watchdog fire 02:05:17Z dispatched 51224625156, which failed at test_model_guard before publishing; the day was published by the re-dispatch 51231025543 at 02:44:59Z after the fixture fix in ee4cde1"
