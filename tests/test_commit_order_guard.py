@@ -15,6 +15,7 @@ them.
 
 Run: python tests/test_commit_order_guard.py
 """
+import json
 import re
 import shutil
 import sys
@@ -30,6 +31,11 @@ WORKFLOW = ROOT / '.github' / 'workflows' / 'daily.yml'
 # what the two page tests read, and nothing else: the checks themselves, the two pipeline modules they import, the day's
 # marts and the page. Copied rather than written here, so this test cannot pass on a fixture that drifted from the repo.
 COPIES = (
+    'tests/test_site_course_commit.py',
+    'site/index.html',
+    'site/p5.html',
+    'data/published/manifest.json',
+    'data/published/mart_course_provider.csv',
     'pipeline/measure_values.py',
     'pipeline/gate_tally.py',
     'pipeline/csv_read.py',
@@ -49,6 +55,13 @@ def fixture():
         dst = root / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / rel, dst)
+    # This test runs before publish.py. Even on a same-day rebuild the
+    # provider file can still be the previous generation. Exercise fallback
+    # here and use a matching synthetic provider below for the final check.
+    manifest = root / 'data/published/manifest.json'
+    info = json.loads(manifest.read_text(encoding='utf-8'))
+    info['run_date'] = '2000-01-01'
+    manifest.write_text(json.dumps(info), encoding='utf-8')
     return root
 
 
@@ -62,6 +75,37 @@ CARD = r'<b>([\d,]+)</b><span>postings the employer still lists</span>'
 # ---- the tree as it stands: the guard passes it ----------------------------------------------------------------
 fx = fixture()
 assert G.problems(fx) == [], f'the guard reds the tree the repository is in: {G.problems(fx)}'
+
+# The card and the paid note must remain consistent even on a model fallback.
+home = fx / 'site/index.html'
+original = home.read_text(encoding='utf-8')
+for pattern, replacement in [(r'course items, [\d.]+% free', 'course items, 101.0% free'),
+                             (r'<b>[\d,]+</b><span>course items', '<b>0</b><span>course items')]:
+    home.write_text(re.sub(pattern, replacement, original), encoding='utf-8')
+    assert any('test_site_course_commit' in msg for msg in G.problems(fx))
+home.write_text(original, encoding='utf-8')
+gap = fx / 'site/p5.html'
+before = gap.read_text(encoding='utf-8')
+gap.write_text(before + '<h4>Recent postings</h4>', encoding='utf-8')
+assert any('posting-level' in msg for msg in G.problems(fx))
+gap.write_text(before, encoding='utf-8')
+
+published = fx / 'data/published'
+manifest = published / 'manifest.json'
+info = json.loads(manifest.read_text(encoding='utf-8'))
+info['run_date'] = re.search(r'Data collected (\d{4}-\d\d-\d\d)', original)[1]
+manifest.write_text(json.dumps(info), encoding='utf-8')
+count = int(re.search(r'<b>([\d,]+)</b><span>course items', original)[1].replace(',', ''))
+paid = int(re.search(r'([\d,]+) MITx Online courses are paid', original)[1].replace(',', ''))
+provider = published / 'mart_course_provider.csv'
+header = 'source,provider,courses,free_share\n'
+provider.write_text(header + f'mitx_online,MITx Online,{count},{(count-paid)/count:.4f}\n', encoding='utf-8')
+assert G.problems(fx) == []
+provider.write_text(header + f'mitx_online,MITx Online,{count+1},1\n', encoding='utf-8')
+assert any('provider mart counts' in msg for msg in G.problems(fx))
+# Restore the fallback fixture for independent posting checks.
+shutil.rmtree(fx)
+fx = fixture()
 
 # ---- one figure changed: the guard names it ---------------------------------------------------------------------
 html = page(fx).read_text(encoding='utf-8')

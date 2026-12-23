@@ -316,7 +316,7 @@ def main(force=False,diagrams=True):
                      for i,(g,(label,_c)) in enumerate(GROUPS.items(),1))
         chips=''.join(f'<span style="background:{c}">{l}</span>' for l,c in GROUPS.values())
         cover=(f'<section class="cover"><div class="kicker">Project documentation</div><h1>{PROJECT}</h1>'
-               '<p>What jobs across the market ask for, against what free online courses teach, per role family. '
+               '<p>Skills mentioned in sampled job postings and collected course items, by role family. '
                'Analysis, design, build phases and reference for the data pipeline and dashboard.</p>'
                f'<div class="chips">{chips}</div>'
                f'<p class="stamp" style="margin:4mm 0 0;font-size:8.5pt;color:#5a6b7d">{html.escape(run_stamp())}</p>'

@@ -29,7 +29,7 @@ END = '<!-- coverage-finding:end -->'
 
 # One sentence, two homes: the page 6 paragraph and the limits box on every page. Kept here so a copy edit cannot make
 # the box say something the page does not.
-CLAIM = "No role family's required skills are fully covered by the free catalogues."
+CLAIM = "No role family's required skills are fully covered by the catalogs used for learning paths."
 RESULT = 'That is a result about the catalogues, not a gap in the analysis.'
 
 
@@ -95,7 +95,7 @@ def paragraph(rows):
         return ''
     n = s['families']
     if s['full']:
-        lead = (f'<b>{E(names(s["full"]))} cover every required skill in the free catalogues.</b> '
+        lead = (f'<b>{E(names(s["full"]))} cover every required skill in the catalogs used for learning paths.</b> '
                 f'The other {n - len(s["full"])} of the {n} families fall short of the skills their roles ask for.')
     else:
         lead = f'<b>{E(CLAIM)}</b> All {n} families fall short of the skills their roles ask for.'

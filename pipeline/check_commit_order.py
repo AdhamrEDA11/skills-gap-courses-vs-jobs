@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # (file, what it holds together) - the pair that failed on 18 December 2026 and the block beside it
 CHECKS = (
+    ('tests/test_site_course_commit.py', 'course cards, provider counts and aggregate-only job evidence'),
     ('tests/test_site_headline_is_the_model.py', 'the posting headline against the day\'s mart'),
     ('tests/test_site_sources_match_the_model.py', 'the per-source block against the day\'s mart'),
 )
