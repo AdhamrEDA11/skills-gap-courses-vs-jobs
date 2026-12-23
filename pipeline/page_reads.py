@@ -8,8 +8,7 @@ drawn from), or a column of a stored table. Nothing here computes a figure the m
     python pipeline/page_reads.py --page 6 --day 2026-12-05
     python pipeline/page_reads.py --page 6 --range 2026-12-05:2026-12-15
 
-The earliest selectable day is the Date table's own first day: the newest first day among the history tables the model
-relates to Date (dashboard/date-table.dax is generated the same way), so a day before the marts start is never offered.
+Dates offered on the snapshot pages are shared by every dated partition.
 """
 import argparse
 import sys
@@ -18,28 +17,18 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import measure_values as MV
 import gate_tally as GT
-import model_rels
+import archive_window
 import pandas as pd
 
 
 def _first_selectable_day(root=None):
-    """The Date table's FirstDate: the newest first day among the history tables the model reads."""
-    root = Path(root) if root is not None else MV.ROOT
-    hist = root / 'data' / 'history'
-    firsts = []
-    for t in list(model_rels.HISTORY_TABLES) + ['skill_daily']:
-        p = hist / f'{t}.csv'
-        if p.exists():
-            days = MV.pd.read_csv(p, usecols=['run_date']).run_date
-            if len(days):
-                firsts.append(min(days))
-    return max(firsts) if firsts else None
+    days = archive_window.selectable_days(root or MV.ROOT)
+    return days[0] if days else None
 
 
 def _last_stored_day(root=None):
-    root = Path(root) if root is not None else MV.ROOT
-    days = MV.pd.read_csv(root / 'data' / 'history' / 'pipeline_run.csv', usecols=['run_date']).run_date
-    return max(days)
+    days = archive_window.selectable_days(root or MV.ROOT)
+    return days[-1] if days else None
 
 
 def _v(fn):

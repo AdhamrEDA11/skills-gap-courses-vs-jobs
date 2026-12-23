@@ -1,36 +1,66 @@
 // Calculated table. New table, paste, then Table tools > Mark as date table > Date.
-// The first day is the newest first day among the tables the model relates, course_day included: pages 1 and 4
-// read the course tables, those are rebuilt per day from the run's own raw snapshot, and course_day holds the
-// days that rebuild covers. So the slicer starts on the first day every page can answer, and a day it cannot
-// answer is not offered rather than returning nothing.
+// Use Date[Date] as a single-select list. Filter that visual to Date[Is Available] = True.
+// Keep the calendar continuous for time intelligence. Intersect actual run dates to remove interior gaps.
 Date =
 VAR FirstDate =
     MAXX (
         {
-            MIN ( course_day[run_date] ),
-            MIN ( fact_course_skill[run_date] ),
-            MIN ( fact_family_path[run_date] ),
-            MIN ( gate_results[run_date] ),
+            MIN ( skill_daily[run_date] ),
+            MIN ( pipeline_run[run_date] ),
+            MIN ( mart_skill_gap[run_date] ),
+            MIN ( mart_family_summary[run_date] ),
+            MIN ( mart_family_skill_gap[run_date] ),
+            MIN ( mart_country_summary[run_date] ),
+            MIN ( mart_country_skill_gap[run_date] ),
             MIN ( mart_country_coverage[run_date] ),
             MIN ( mart_country_reach[run_date] ),
-            MIN ( mart_country_skill_gap[run_date] ),
-            MIN ( mart_country_summary[run_date] ),
-            MIN ( mart_family_skill_gap[run_date] ),
-            MIN ( mart_family_summary[run_date] ),
-            MIN ( mart_job_mix[run_date] ),
-            MIN ( mart_skill_gap[run_date] ),
-            MIN ( mart_source_country[run_date] ),
             MIN ( mart_source_family[run_date] ),
-            MIN ( mart_source_family_skill[run_date] ),
             MIN ( mart_source_region[run_date] ),
-            MIN ( skill_daily[run_date] )
+            MIN ( mart_source_family_skill[run_date] ),
+            MIN ( mart_source_country[run_date] ),
+            MIN ( mart_job_mix[run_date] ),
+            MIN ( fact_family_path[run_date] ),
+            MIN ( fact_course_skill[run_date] ),
+            MIN ( gate_results[run_date] ),
+            MIN ( course_day[run_date] ),
+            MIN ( stg_course[run_date] ),
+            MIN ( mart_course_provider[run_date] ),
+            MIN ( mart_course_level[run_date] ),
+            MIN ( mart_course_hours[run_date] ),
+            MIN ( mart_course_provider_skill[run_date] )
         },
         [Value]
     )
-VAR LastDate = MAX ( skill_daily[run_date] )
+VAR Days1 = DISTINCT ( skill_daily[run_date] )
+VAR Days2 = INTERSECT ( Days1, DISTINCT ( pipeline_run[run_date] ) )
+VAR Days3 = INTERSECT ( Days2, DISTINCT ( mart_skill_gap[run_date] ) )
+VAR Days4 = INTERSECT ( Days3, DISTINCT ( mart_family_summary[run_date] ) )
+VAR Days5 = INTERSECT ( Days4, DISTINCT ( mart_family_skill_gap[run_date] ) )
+VAR Days6 = INTERSECT ( Days5, DISTINCT ( mart_country_summary[run_date] ) )
+VAR Days7 = INTERSECT ( Days6, DISTINCT ( mart_country_skill_gap[run_date] ) )
+VAR Days8 = INTERSECT ( Days7, DISTINCT ( mart_country_coverage[run_date] ) )
+VAR Days9 = INTERSECT ( Days8, DISTINCT ( mart_country_reach[run_date] ) )
+VAR Days10 = INTERSECT ( Days9, DISTINCT ( mart_source_family[run_date] ) )
+VAR Days11 = INTERSECT ( Days10, DISTINCT ( mart_source_region[run_date] ) )
+VAR Days12 = INTERSECT ( Days11, DISTINCT ( mart_source_family_skill[run_date] ) )
+VAR Days13 = INTERSECT ( Days12, DISTINCT ( mart_source_country[run_date] ) )
+VAR Days14 = INTERSECT ( Days13, DISTINCT ( mart_job_mix[run_date] ) )
+VAR Days15 = INTERSECT ( Days14, DISTINCT ( fact_family_path[run_date] ) )
+VAR Days16 = INTERSECT ( Days15, DISTINCT ( fact_course_skill[run_date] ) )
+VAR Days17 = INTERSECT ( Days16, DISTINCT ( gate_results[run_date] ) )
+VAR Days18 = INTERSECT ( Days17, DISTINCT ( course_day[run_date] ) )
+VAR Days19 = INTERSECT ( Days18, DISTINCT ( stg_course[run_date] ) )
+VAR Days20 = INTERSECT ( Days19, DISTINCT ( mart_course_provider[run_date] ) )
+VAR Days21 = INTERSECT ( Days20, DISTINCT ( mart_course_level[run_date] ) )
+VAR Days22 = INTERSECT ( Days21, DISTINCT ( mart_course_hours[run_date] ) )
+VAR Days23 = INTERSECT ( Days22, DISTINCT ( mart_course_provider_skill[run_date] ) )
+VAR Available = FILTER ( Days23, NOT ISBLANK ( [run_date] ) && [run_date] >= FirstDate )
+VAR Earliest = MINX ( Available, [run_date] )
+VAR Latest = MAXX ( Available, [run_date] )
 RETURN
 ADDCOLUMNS (
-    CALENDAR ( FirstDate, LastDate ),
+    CALENDAR ( IF ( ISBLANK ( Earliest ), ERROR ( "No common snapshot date" ), Earliest ), Latest ),
+    "Is Available", [Date] IN Available,
     "Year", YEAR ( [Date] ),
     "Quarter", QUARTER ( [Date] ),
     "Month", MONTH ( [Date] ),

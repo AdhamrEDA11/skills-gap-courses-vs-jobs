@@ -8,7 +8,9 @@ Which skills appear in sampled job postings, and how often do collected course i
 
 **Free-course comparison.** The first section of [page 5](site/p5.html#free-gap) counts distinct items mentioning a skill with `stg_course.is_free = 1` and divides by all items with that flag. That includes free items with no matched skill. Microsoft Learn and freeCodeCamp are classified at source level. A mention does not establish teaching depth or guarantee free certification. For each skill with at least 30 postings in scope, the index divides demand share by the larger of the free supply share and 0.5%. Soft skills are excluded from these rankings.
 
-**Power BI.** Use `dim_skill[skill]` and optionally `dim_role_family[role_family]` with Free Gap Items, Free Gap Base, Free Gap Supply and Free Gap Index on the published date. The model checks the eligible key count against the provider totals because some providers have hidden price metadata. These measures return blank for an earlier date. The original Gap Index, historical series and lower section of page 5 retain the full catalog, including paid items.
+**Power BI dates.** Use a single-select list of `Date[Date]` filtered to `Date[Is Available] = True`. Show `[Snapshot Status]` next to it. Clear the selection to use the latest common run. The calendar stays continuous for time intelligence. The selectable dates are the intersection of the stored tables and the course archives, so the detail retention window limits the history. A missing date is never replaced with a different run.
+
+**Free gap measures.** Use `dim_skill[skill]` and optionally `dim_role_family[role_family]` with Free Gap Items, Free Gap Base, Free Gap Supply and Free Gap Index. The model subtracts the selected day's paid keys from that day's distinct matched keys and reconciles the free count with the archived provider totals. The original Gap Index retains the full catalog, including paid items.
 
 **The dashboard:** [`dashboard/`](dashboard/) holds this project's report as a PDF you can open without Power BI (`Skills-Gap-Dashboard.pdf`), and the model source the Power BI files are built from.
 

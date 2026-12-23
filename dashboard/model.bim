@@ -1513,6 +1513,11 @@
             "name": "next_run_year",
             "dataType": "int64",
             "sourceColumn": "next_run_year"
+          },
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
           }
         ],
         "partitions": [
@@ -1523,10 +1528,19 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"stg_course.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "    Read = (path as text) as table => Table.PromoteHeaders(Csv.Document(Web.Contents(HistoryBase, [RelativePath=path]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Index = Read(\"course_day.csv\"),",
+                "    Days = List.LastN(List.Sort(List.Distinct(Index[run_date])), 14),",
+                "    Snapshot = (day as text) as table => let",
+                "        Stamp = Date.FromText(day, [Format=\"yyyy-MM-dd\", Culture=\"en-US\"]),",
+                "        Raw = Read(\"course/\" & Date.ToText(Stamp, \"yyyy-MM-dd\", \"en-US\") & \"/stg_course_published.csv\"),",
+                "        Checked = Table.SelectColumns(Raw, {\"course_key\", \"source\", \"source_id\", \"title\", \"provider\", \"level\", \"level_raw\", \"duration_hours\", \"language\", \"certificate\", \"price_usd\", \"is_free\", \"rating\", \"popularity_count\", \"popularity_score\", \"last_modified\", \"year_taught\", \"has_prerequisites\", \"source_name\", \"source_url\", \"collected_at\", \"next_run_year\"}),",
+                "        Projected = Table.SelectColumns(Checked, {\"course_key\", \"source\", \"source_id\", \"title\", \"provider\", \"level\", \"level_raw\", \"duration_hours\", \"language\", \"certificate\", \"price_usd\", \"is_free\", \"rating\", \"popularity_count\", \"popularity_score\", \"last_modified\", \"year_taught\", \"instructors\", \"has_prerequisites\", \"topics\", \"source_name\", \"source_url\", \"collected_at\", \"next_run_year\"}, MissingField.UseNull),",
+                "        Dated = Table.AddColumn(Projected, \"run_date\", each Stamp, type date)",
+                "    in Dated,",
+                "    Combined = Table.Combine(List.Transform(Days, Snapshot))",
                 "in",
-                "    Promoted"
+                "    Combined"
               ]
             }
           }
@@ -1706,6 +1720,11 @@
             "name": "updated_recent_share",
             "dataType": "double",
             "sourceColumn": "updated_recent_share"
+          },
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
           }
         ],
         "partitions": [
@@ -1716,10 +1735,19 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"mart_course_provider.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "    Read = (path as text) as table => Table.PromoteHeaders(Csv.Document(Web.Contents(HistoryBase, [RelativePath=path]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Index = Read(\"course_day.csv\"),",
+                "    Days = List.LastN(List.Sort(List.Distinct(Index[run_date])), 14),",
+                "    Snapshot = (day as text) as table => let",
+                "        Stamp = Date.FromText(day, [Format=\"yyyy-MM-dd\", Culture=\"en-US\"]),",
+                "        Raw = Read(\"course/\" & Date.ToText(Stamp, \"yyyy-MM-dd\", \"en-US\") & \"/mart_course_provider.csv\"),",
+                "        Checked = Table.SelectColumns(Raw, {\"source\", \"provider\", \"courses\", \"free_share\", \"hours_stated\", \"hours_avg\", \"hours_median\", \"certificate_share\", \"updated_recent_share\"}),",
+                "        Projected = Table.SelectColumns(Checked, {\"source\", \"provider\", \"courses\", \"free_share\", \"hours_stated\", \"hours_avg\", \"hours_median\", \"certificate_share\", \"updated_recent_share\"}, MissingField.UseNull),",
+                "        Dated = Table.AddColumn(Projected, \"run_date\", each Stamp, type date)",
+                "    in Dated,",
+                "    Combined = Table.Combine(List.Transform(Days, Snapshot))",
                 "in",
-                "    Promoted"
+                "    Combined"
               ]
             }
           }
@@ -1752,6 +1780,11 @@
             "name": "share",
             "dataType": "double",
             "sourceColumn": "share"
+          },
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
           }
         ],
         "partitions": [
@@ -1762,10 +1795,19 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"mart_course_level.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "    Read = (path as text) as table => Table.PromoteHeaders(Csv.Document(Web.Contents(HistoryBase, [RelativePath=path]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Index = Read(\"course_day.csv\"),",
+                "    Days = List.LastN(List.Sort(List.Distinct(Index[run_date])), 14),",
+                "    Snapshot = (day as text) as table => let",
+                "        Stamp = Date.FromText(day, [Format=\"yyyy-MM-dd\", Culture=\"en-US\"]),",
+                "        Raw = Read(\"course/\" & Date.ToText(Stamp, \"yyyy-MM-dd\", \"en-US\") & \"/mart_course_level.csv\"),",
+                "        Checked = Table.SelectColumns(Raw, {\"source\", \"provider\", \"level\", \"courses\", \"share\"}),",
+                "        Projected = Table.SelectColumns(Checked, {\"source\", \"provider\", \"level\", \"courses\", \"share\"}, MissingField.UseNull),",
+                "        Dated = Table.AddColumn(Projected, \"run_date\", each Stamp, type date)",
+                "    in Dated,",
+                "    Combined = Table.Combine(List.Transform(Days, Snapshot))",
                 "in",
-                "    Promoted"
+                "    Combined"
               ]
             }
           }
@@ -1801,6 +1843,11 @@
             "type": "calculated",
             "expression": "SWITCH(mart_course_hours[hours_bucket], \"under 1\", 1, \"1 to 2\", 2, \"2 to 5\", 3, \"5 to 10\", 4, \"10 to 20\", 5, \"20 to 40\", 6, \"40 or more\", 7, \"not stated\", 8, 99)",
             "isHidden": true
+          },
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
           }
         ],
         "partitions": [
@@ -1811,10 +1858,19 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"mart_course_hours.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "    Read = (path as text) as table => Table.PromoteHeaders(Csv.Document(Web.Contents(HistoryBase, [RelativePath=path]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Index = Read(\"course_day.csv\"),",
+                "    Days = List.LastN(List.Sort(List.Distinct(Index[run_date])), 14),",
+                "    Snapshot = (day as text) as table => let",
+                "        Stamp = Date.FromText(day, [Format=\"yyyy-MM-dd\", Culture=\"en-US\"]),",
+                "        Raw = Read(\"course/\" & Date.ToText(Stamp, \"yyyy-MM-dd\", \"en-US\") & \"/mart_course_hours.csv\"),",
+                "        Checked = Table.SelectColumns(Raw, {\"source\", \"provider\", \"hours_bucket\", \"courses\"}),",
+                "        Projected = Table.SelectColumns(Checked, {\"source\", \"provider\", \"hours_bucket\", \"courses\"}, MissingField.UseNull),",
+                "        Dated = Table.AddColumn(Projected, \"run_date\", each Stamp, type date)",
+                "    in Dated,",
+                "    Combined = Table.Combine(List.Transform(Days, Snapshot))",
                 "in",
-                "    Promoted"
+                "    Combined"
               ]
             }
           }
@@ -1842,6 +1898,11 @@
             "name": "courses",
             "dataType": "int64",
             "sourceColumn": "courses"
+          },
+          {
+            "name": "run_date",
+            "dataType": "dateTime",
+            "sourceColumn": "run_date"
           }
         ],
         "partitions": [
@@ -1852,10 +1913,19 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(Web.Contents(PublishedBase, [RelativePath = \"mart_course_provider_skill.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "    Read = (path as text) as table => Table.PromoteHeaders(Csv.Document(Web.Contents(HistoryBase, [RelativePath=path]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Index = Read(\"course_day.csv\"),",
+                "    Days = List.LastN(List.Sort(List.Distinct(Index[run_date])), 14),",
+                "    Snapshot = (day as text) as table => let",
+                "        Stamp = Date.FromText(day, [Format=\"yyyy-MM-dd\", Culture=\"en-US\"]),",
+                "        Raw = Read(\"course/\" & Date.ToText(Stamp, \"yyyy-MM-dd\", \"en-US\") & \"/mart_course_provider_skill.csv\"),",
+                "        Checked = Table.SelectColumns(Raw, {\"source\", \"provider\", \"skill_id\", \"courses\"}),",
+                "        Projected = Table.SelectColumns(Checked, {\"source\", \"provider\", \"skill_id\", \"courses\"}, MissingField.UseNull),",
+                "        Dated = Table.AddColumn(Projected, \"run_date\", each Stamp, type date)",
+                "    in Dated,",
+                "    Combined = Table.Combine(List.Transform(Days, Snapshot))",
                 "in",
-                "    Promoted"
+                "    Combined"
               ]
             }
           }
@@ -1908,6 +1978,10 @@
           {
             "name": "Is Weekend",
             "dataType": "boolean"
+          },
+          {
+            "name": "Is Available",
+            "dataType": "boolean"
           }
         ],
         "partitions": [
@@ -1916,7 +1990,7 @@
             "mode": "import",
             "source": {
               "type": "calculated",
-              "expression": "VAR FirstDate =\n    MAXX (\n        {\n            MIN ( course_day[run_date] ),\n            MIN ( fact_course_skill[run_date] ),\n            MIN ( fact_family_path[run_date] ),\n            MIN ( gate_results[run_date] ),\n            MIN ( mart_country_coverage[run_date] ),\n            MIN ( mart_country_reach[run_date] ),\n            MIN ( mart_country_skill_gap[run_date] ),\n            MIN ( mart_country_summary[run_date] ),\n            MIN ( mart_family_skill_gap[run_date] ),\n            MIN ( mart_family_summary[run_date] ),\n            MIN ( mart_job_mix[run_date] ),\n            MIN ( mart_skill_gap[run_date] ),\n            MIN ( mart_source_country[run_date] ),\n            MIN ( mart_source_family[run_date] ),\n            MIN ( mart_source_family_skill[run_date] ),\n            MIN ( mart_source_region[run_date] ),\n            MIN ( skill_daily[run_date] )\n        },\n        [Value]\n    )\nVAR LastDate = MAX ( skill_daily[run_date] )\nRETURN\nADDCOLUMNS (\n    CALENDAR ( FirstDate, LastDate ),\n    \"Year\", YEAR ( [Date] ),\n    \"Quarter\", QUARTER ( [Date] ),\n    \"Month\", MONTH ( [Date] ),\n    \"Month Name\", FORMAT ( [Date], \"MMMM\" ),\n    \"Month Year\", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),\n    \"Day Name\", FORMAT ( [Date], \"dddd\" ),\n    \"Day of Week\", WEEKDAY ( [Date], 2 ),\n    \"Week\", WEEKNUM ( [Date], 21 ),\n    \"Week Start\", [Date] - WEEKDAY ( [Date], 2 ) + 1,\n    \"Is Weekend\", WEEKDAY ( [Date], 2 ) > 5\n)"
+              "expression": "VAR FirstDate =\n    MAXX (\n        {\n            MIN ( skill_daily[run_date] ),\n            MIN ( pipeline_run[run_date] ),\n            MIN ( mart_skill_gap[run_date] ),\n            MIN ( mart_family_summary[run_date] ),\n            MIN ( mart_family_skill_gap[run_date] ),\n            MIN ( mart_country_summary[run_date] ),\n            MIN ( mart_country_skill_gap[run_date] ),\n            MIN ( mart_country_coverage[run_date] ),\n            MIN ( mart_country_reach[run_date] ),\n            MIN ( mart_source_family[run_date] ),\n            MIN ( mart_source_region[run_date] ),\n            MIN ( mart_source_family_skill[run_date] ),\n            MIN ( mart_source_country[run_date] ),\n            MIN ( mart_job_mix[run_date] ),\n            MIN ( fact_family_path[run_date] ),\n            MIN ( fact_course_skill[run_date] ),\n            MIN ( gate_results[run_date] ),\n            MIN ( course_day[run_date] ),\n            MIN ( stg_course[run_date] ),\n            MIN ( mart_course_provider[run_date] ),\n            MIN ( mart_course_level[run_date] ),\n            MIN ( mart_course_hours[run_date] ),\n            MIN ( mart_course_provider_skill[run_date] )\n        },\n        [Value]\n    )\nVAR Days1 = DISTINCT ( skill_daily[run_date] )\nVAR Days2 = INTERSECT ( Days1, DISTINCT ( pipeline_run[run_date] ) )\nVAR Days3 = INTERSECT ( Days2, DISTINCT ( mart_skill_gap[run_date] ) )\nVAR Days4 = INTERSECT ( Days3, DISTINCT ( mart_family_summary[run_date] ) )\nVAR Days5 = INTERSECT ( Days4, DISTINCT ( mart_family_skill_gap[run_date] ) )\nVAR Days6 = INTERSECT ( Days5, DISTINCT ( mart_country_summary[run_date] ) )\nVAR Days7 = INTERSECT ( Days6, DISTINCT ( mart_country_skill_gap[run_date] ) )\nVAR Days8 = INTERSECT ( Days7, DISTINCT ( mart_country_coverage[run_date] ) )\nVAR Days9 = INTERSECT ( Days8, DISTINCT ( mart_country_reach[run_date] ) )\nVAR Days10 = INTERSECT ( Days9, DISTINCT ( mart_source_family[run_date] ) )\nVAR Days11 = INTERSECT ( Days10, DISTINCT ( mart_source_region[run_date] ) )\nVAR Days12 = INTERSECT ( Days11, DISTINCT ( mart_source_family_skill[run_date] ) )\nVAR Days13 = INTERSECT ( Days12, DISTINCT ( mart_source_country[run_date] ) )\nVAR Days14 = INTERSECT ( Days13, DISTINCT ( mart_job_mix[run_date] ) )\nVAR Days15 = INTERSECT ( Days14, DISTINCT ( fact_family_path[run_date] ) )\nVAR Days16 = INTERSECT ( Days15, DISTINCT ( fact_course_skill[run_date] ) )\nVAR Days17 = INTERSECT ( Days16, DISTINCT ( gate_results[run_date] ) )\nVAR Days18 = INTERSECT ( Days17, DISTINCT ( course_day[run_date] ) )\nVAR Days19 = INTERSECT ( Days18, DISTINCT ( stg_course[run_date] ) )\nVAR Days20 = INTERSECT ( Days19, DISTINCT ( mart_course_provider[run_date] ) )\nVAR Days21 = INTERSECT ( Days20, DISTINCT ( mart_course_level[run_date] ) )\nVAR Days22 = INTERSECT ( Days21, DISTINCT ( mart_course_hours[run_date] ) )\nVAR Days23 = INTERSECT ( Days22, DISTINCT ( mart_course_provider_skill[run_date] ) )\nVAR Available = FILTER ( Days23, NOT ISBLANK ( [run_date] ) && [run_date] >= FirstDate )\nVAR Earliest = MINX ( Available, [run_date] )\nVAR Latest = MAXX ( Available, [run_date] )\nRETURN\nADDCOLUMNS (\n    CALENDAR ( IF ( ISBLANK ( Earliest ), ERROR ( \"No common snapshot date\" ), Earliest ), Latest ),\n    \"Is Available\", [Date] IN Available,\n    \"Year\", YEAR ( [Date] ),\n    \"Quarter\", QUARTER ( [Date] ),\n    \"Month\", MONTH ( [Date] ),\n    \"Month Name\", FORMAT ( [Date], \"MMMM\" ),\n    \"Month Year\", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),\n    \"Day Name\", FORMAT ( [Date], \"dddd\" ),\n    \"Day of Week\", WEEKDAY ( [Date], 2 ),\n    \"Week\", WEEKNUM ( [Date], 21 ),\n    \"Week Start\", [Date] - WEEKDAY ( [Date], 2 ) + 1,\n    \"Is Weekend\", WEEKDAY ( [Date], 2 ) > 5\n)"
             }
           }
         ]
@@ -1983,11 +2057,11 @@
           },
           {
             "name": "Courses",
-            "expression": "SUM(mart_course_provider[courses])"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_course_provider[courses]), 'Date'[Date] = _asof)"
           },
           {
             "name": "Free Courses",
-            "expression": "ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[free_share]), 0)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[free_share]), 0), 'Date'[Date] = _asof)"
           },
           {
             "name": "Free Share",
@@ -2031,7 +2105,11 @@
           },
           {
             "name": "Run Date",
-            "expression": "VAR Selected = MAX('Date'[Date]) RETURN Selected"
+            "expression": "CALCULATE(MAX('Date'[Date]), KEEPFILTERS('Date'[Is Available] = TRUE()))"
+          },
+          {
+            "name": "Snapshot Status",
+            "expression": "IF(ISBLANK([Run Date]), \"No complete snapshot for this selection\", \"Snapshot \" & FORMAT([Run Date], \"yyyy-MM-dd\"))"
           },
           {
             "name": "Feed Jobs",
@@ -2079,11 +2157,11 @@
           },
           {
             "name": "Catalogs Collected",
-            "expression": "DISTINCTCOUNT(mart_course_provider[source])"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(mart_course_provider[source]), 'Date'[Date] = _asof)"
           },
           {
             "name": "Catalog Share",
-            "expression": "DIVIDE([Courses], CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source)))"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Courses], CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source))), 'Date'[Date] = _asof)"
           },
           {
             "name": "Source Share of Jobs",
@@ -2099,7 +2177,7 @@
           },
           {
             "name": "Top Catalog Share",
-            "expression": "DIVIDE(MAXX(VALUES(mart_course_provider[source]), [Courses]), CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source)))"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(MAXX(VALUES(mart_course_provider[source]), [Courses]), CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source))), 'Date'[Date] = _asof)"
           },
           {
             "name": "Salary Not Stated Jobs",
@@ -2215,7 +2293,7 @@
           },
           {
             "name": "Courses In Skill Scope",
-            "expression": "IF(ISFILTERED(dim_skill) || ISCROSSFILTERED(dim_skill), SUM(mart_course_provider_skill[courses]), [Courses])"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(ISFILTERED(dim_skill) || ISCROSSFILTERED(dim_skill), SUM(mart_course_provider_skill[courses]), [Courses]), 'Date'[Date] = _asof)"
           },
           {
             "name": "Supply Share",
@@ -2223,7 +2301,7 @@
           },
           {
             "name": "Courses With Hours",
-            "expression": "SUM(mart_course_provider[hours_stated])"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_course_provider[hours_stated]), 'Date'[Date] = _asof)"
           },
           {
             "name": "Hours Known %",
@@ -2231,27 +2309,27 @@
           },
           {
             "name": "Avg Hours",
-            "expression": "DIVIDE(SUMX(mart_course_provider, mart_course_provider[hours_stated] * mart_course_provider[hours_avg]), SUM(mart_course_provider[hours_stated]))"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(SUMX(mart_course_provider, mart_course_provider[hours_stated] * mart_course_provider[hours_avg]), SUM(mart_course_provider[hours_stated])), 'Date'[Date] = _asof)"
           },
           {
             "name": "Median Hours Band",
-            "expression": "VAR T = FILTER(VALUES(mart_course_hours[hours_bucket]), mart_course_hours[hours_bucket] <> \"not stated\") VAR Tab = ADDCOLUMNS(T, \"@b\", mart_course_hours[hours_bucket], \"@o\", CALCULATE(MIN(mart_course_hours[hours_order])), \"@c\", CALCULATE(SUM(mart_course_hours[courses]))) VAR Run = ADDCOLUMNS(Tab, \"@run\", SUMX(FILTER(Tab, [@o] <= EARLIER([@o])), [@c])) VAR Total = SUMX(Tab, [@c]) VAR Band = MINX(FILTER(Run, [@run] >= Total / 2), [@o]) RETURN MAXX(FILTER(Run, [@o] = Band), [@b])"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(VAR T = FILTER(VALUES(mart_course_hours[hours_bucket]), mart_course_hours[hours_bucket] <> \"not stated\") VAR Tab = ADDCOLUMNS(T, \"@b\", mart_course_hours[hours_bucket], \"@o\", CALCULATE(MIN(mart_course_hours[hours_order])), \"@c\", CALCULATE(SUM(mart_course_hours[courses]))) VAR Run = ADDCOLUMNS(Tab, \"@run\", SUMX(FILTER(Tab, [@o] <= EARLIER([@o])), [@c])) VAR Total = SUMX(Tab, [@c]) VAR Band = MINX(FILTER(Run, [@run] >= Total / 2), [@o]) RETURN MAXX(FILTER(Run, [@o] = Band), [@b]), 'Date'[Date] = _asof)"
           },
           {
             "name": "Certificate Share",
-            "expression": "DIVIDE(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[certificate_share]), [Courses])"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[certificate_share]), [Courses]), 'Date'[Date] = _asof)"
           },
           {
             "name": "Beginner Share",
-            "expression": "DIVIDE(CALCULATE(SUM(mart_course_level[courses]), mart_course_level[level] = \"Beginner\"), [Courses])"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_course_level[courses]), mart_course_level[level] = \"Beginner\"), [Courses]), 'Date'[Date] = _asof)"
           },
           {
             "name": "Provider Share",
-            "expression": "DIVIDE([Courses], CALCULATE([Courses], ALL(mart_course_provider[provider])))"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Courses], CALCULATE([Courses], ALL(mart_course_provider[provider]))), 'Date'[Date] = _asof)"
           },
           {
             "name": "Top Provider",
-            "expression": "CONCATENATEX(TOPN(1, VALUES(mart_course_provider[provider]), [Courses], DESC), mart_course_provider[provider], \", \")"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_course_provider[provider]), [Courses], DESC), mart_course_provider[provider], \", \"), 'Date'[Date] = _asof)"
           },
           {
             "name": "Published Courses Teaching a Skill",
@@ -2259,11 +2337,27 @@
           },
           {
             "name": "Published Courses Teaching Nothing",
-            "expression": "COUNTROWS(stg_course) - [Published Courses Teaching a Skill]"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(stg_course) - [Published Courses Teaching a Skill], 'Date'[Date] = _asof)"
           },
           {
             "name": "Courses Updated Recently",
-            "expression": "ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[updated_recent_share]), 0)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[updated_recent_share]), 0), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Free Gap Base",
+            "expression": "VAR _day = [Run Date] VAR _n = CALCULATE([Free Courses], REMOVEFILTERS(mart_course_provider), REMOVEFILTERS(dim_source), 'Date'[Date] = _day) VAR _total = CALCULATE(MAX(course_day[courses]), 'Date'[Date] = _day) VAR _paid = COUNTROWS(FILTER(ALL(stg_course), stg_course[run_date] = _day && stg_course[is_free] == 0)) RETURN IF(_n > 0 && _n + _paid = _total, _n)"
+          },
+          {
+            "name": "Free Gap Items",
+            "expression": "VAR _day = [Run Date] VAR _paid = SELECTCOLUMNS(FILTER(ALL(stg_course), stg_course[run_date] = _day && stg_course[is_free] == 0), \"K\", stg_course[course_key]) VAR _links = CALCULATETABLE(DISTINCT(fact_course_skill[course_key]), 'Date'[Date] = _day) RETURN IF([Free Gap Base] > 0 && HASONEVALUE(dim_skill[skill_id]), COALESCE(COUNTROWS(EXCEPT(_links, _paid)), 0))"
+          },
+          {
+            "name": "Free Gap Supply",
+            "expression": "DIVIDE([Free Gap Items], [Free Gap Base])"
+          },
+          {
+            "name": "Free Gap Index",
+            "expression": "VAR _s = [Free Gap Supply] VAR _d = [Demand Share] RETURN IF(NOT ISBLANK(_s) && NOT ISBLANK(_d) && [Skill Job Count] >= 30 && SELECTEDVALUE(dim_skill[is_soft_skill]) == 0, DIVIDE(_d, MAX(_s, [Gap Floor])))"
           },
           {
             "name": "Gap Index",
@@ -2616,22 +2710,6 @@
           {
             "name": "Source Family Share",
             "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Source Family Jobs], CALCULATE([Source Family Jobs], ALL(mart_source_family[role_family]))), 'Date'[Date] = _asof)"
-          },
-          {
-            "name": "Free Gap Base",
-            "expression": "VAR _day = [Published Run Date] VAR _eligible = FILTER(ALL(dim_course), dim_course[in_current_run] = 1 && (dim_course[is_free] == 1 || (dim_course[metadata_published] = 0 && dim_course[source] IN {\"ms_learn\", \"freecodecamp\"}))) VAR _n = COUNTROWS(_eligible) RETURN IF([Run Date] = _day && _n > 0 && _n = CALCULATE([Free Courses], REMOVEFILTERS(mart_course_provider), REMOVEFILTERS(dim_source)), _n)"
-          },
-          {
-            "name": "Free Gap Items",
-            "expression": "VAR _day = [Published Run Date] VAR _eligible = FILTER(ALL(dim_course), dim_course[in_current_run] = 1 && (dim_course[is_free] == 1 || (dim_course[metadata_published] = 0 && dim_course[source] IN {\"ms_learn\", \"freecodecamp\"}))) RETURN IF([Free Gap Base] > 0 && HASONEVALUE(dim_skill[skill_id]), COALESCE(CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), _eligible, 'Date'[Date] = _day), 0))"
-          },
-          {
-            "name": "Free Gap Supply",
-            "expression": "DIVIDE([Free Gap Items], [Free Gap Base])"
-          },
-          {
-            "name": "Free Gap Index",
-            "expression": "VAR _s = [Free Gap Supply] VAR _d = [Demand Share] RETURN IF(NOT ISBLANK(_s) && NOT ISBLANK(_d) && [Skill Job Count] >= 30 && SELECTEDVALUE(dim_skill[is_soft_skill]) == 0, DIVIDE(_d, MAX(_s, [Gap Floor])))"
           }
         ]
       },
@@ -3195,6 +3273,56 @@
       {
         "name": "Date_course_day_run_date",
         "fromTable": "course_day",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_stg_course_run_date",
+        "fromTable": "stg_course",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_course_provider_run_date",
+        "fromTable": "mart_course_provider",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_course_level_run_date",
+        "fromTable": "mart_course_level",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_course_hours_run_date",
+        "fromTable": "mart_course_hours",
+        "fromColumn": "run_date",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Date_mart_course_provider_skill_run_date",
+        "fromTable": "mart_course_provider_skill",
         "fromColumn": "run_date",
         "toTable": "Date",
         "toColumn": "Date",

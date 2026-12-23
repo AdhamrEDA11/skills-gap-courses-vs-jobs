@@ -69,6 +69,31 @@ def m_source(expr_name, table):
             '    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])', 'in', '    Promoted']
 
 
+def archive_source(table, columns):
+    """Read only the drill window. The repository already stores the dated, publishable CSVs."""
+    import history_tables
+    file = 'stg_course_published' if table == 'stg_course' else table
+    # Restricted course fields are absent by design. Preserve their model columns as nulls.
+    nulls = [k for k in ('topics', 'instructors') if k in columns]
+    required = [k for k in columns if k not in nulls]
+    return [
+        'let',
+        '    Read = (path as text) as table => Table.PromoteHeaders(Csv.Document(Web.Contents(HistoryBase, '
+        '[RelativePath=path]), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),',
+        '    Index = Read("course_day.csv"),',
+        f'    Days = List.LastN(List.Sort(List.Distinct(Index[run_date])), {history_tables.KEEP_DAYS_HEAVY}),',
+        '    Snapshot = (day as text) as table => let',
+        '        Stamp = Date.FromText(day, [Format="yyyy-MM-dd", Culture="en-US"]),',
+        f'        Raw = Read("course/" & Date.ToText(Stamp, "yyyy-MM-dd", "en-US") & "/{file}.csv"),',
+        '        Checked = Table.SelectColumns(Raw, {' + ', '.join(json.dumps(k) for k in required) + '}),',
+        '        Projected = Table.SelectColumns(Checked, {' + ', '.join(json.dumps(k) for k in columns) +
+        '}, MissingField.UseNull),',
+        '        Dated = Table.AddColumn(Projected, "run_date", each Stamp, type date)',
+        '    in Dated,',
+        '    Combined = Table.Combine(List.Transform(Days, Snapshot))',
+        'in', '    Combined']
+
+
 def manifest_source(expr_name):
     """The M expression of manifest.json: one row per published table, with the run date and the row count it declares.
 
@@ -120,10 +145,17 @@ def build(root=ROOT):
                        'partitions': [{'name': name, 'mode': 'import',
                                        'source': {'type': 'm', 'expression': m_source(base_expr(spec.get('folder')), name)}}]})
 
+    import model_rels
+    for table in tables:
+        if table['name'] in model_rels.ARCHIVE_TABLES:
+            fields = [x['sourceColumn'] for x in table['columns'] if 'sourceColumn' in x]
+            table['partitions'][0]['source']['expression'] = archive_source(table['name'], fields)
+            table['columns'].append({'name': 'run_date', 'dataType': 'dateTime', 'sourceColumn': 'run_date'})
+
     # the Date table: a calculated table, its columns are the ones dashboard/date-table.dax adds
     date_cols = [('Date', 'dateTime'), ('Year', 'int64'), ('Quarter', 'int64'), ('Month', 'int64'), ('Month Name', 'string'),
                  ('Month Year', 'dateTime'), ('Day Name', 'string'), ('Day of Week', 'int64'), ('Week', 'int64'),
-                 ('Week Start', 'dateTime'), ('Is Weekend', 'boolean')]
+                 ('Week Start', 'dateTime'), ('Is Weekend', 'boolean'), ('Is Available', 'boolean')]
     tables.append({'name': 'Date', 'dataCategory': 'Time',
                    'columns': [{'name': n, 'dataType': t} for n, t in date_cols],
                    'partitions': [{'name': 'Date', 'mode': 'import', 'source': {'type': 'calculated', 'expression': date_dax(root)}}]})
@@ -147,7 +179,6 @@ def build(root=ROOT):
                    'partitions': [{'name': 'published_manifest', 'mode': 'import',
                                    'source': {'type': 'm', 'expression': manifest_source('PublishedBase')}}]})
 
-    import model_rels
     for one, one_key, many, many_key, card in model_rels.RELS:
         rels.append({'name': f'{one}_{many}_{many_key}', 'fromTable': many, 'fromColumn': many_key,
                      'toTable': one, 'toColumn': one_key, 'fromCardinality': 'many', 'toCardinality': 'one',

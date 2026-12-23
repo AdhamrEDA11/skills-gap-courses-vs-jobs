@@ -52,7 +52,51 @@ check('the published set points the model at the index', 'course_day' in (ROOT /
       'publish.py does not point at data/history/course_day.csv')
 
 first = PR._first_selectable_day()
-check('the first selectable day is the first rebuilt day', first == readable[0], f'starts {first}, archive {readable[0]}')
+import json
+from history_tables import KEEP_DAYS_HEAVY
+import build_bim
+date_code = (ROOT / 'dashboard/date-table.dax').read_text(encoding='utf-8')
+model = json.loads((ROOT / 'dashboard/model.bim').read_text(encoding='utf-8'))['model']
+tables = {t['name']: t for t in model['tables']}
+relations = {r['fromTable'] for r in model['relationships'] if r['toTable'] == 'Date'}
+expected = set(days[-KEEP_DAYS_HEAVY:])
+for _, _, name, key, _ in model_rels.CALC_RELS:
+    assert name in relations and f'DISTINCT ( {name}[run_date] )' in date_code, name
+    if name in model_rels.ARCHIVE_TABLES:
+        source = tables[name]['partitions'][0]['source']['expression']
+        fields = [c['sourceColumn'] for c in tables[name]['columns'] if c.get('sourceColumn') not in (None, 'run_date')]
+        assert source == build_bim.archive_source(name, fields), name
+    else:
+        with (ROOT / 'data/history' / f'{name}.csv').open(newline='', encoding='utf-8') as fh:
+            expected.intersection_update({r[key] for r in csv.DictReader(fh)})
+assert expected and sorted(expected) == AW.selectable_days(ROOT)
+assert '"Is Available", [Date] IN Available' in date_code
+assert 'INTERSECT' in date_code and 'Is Available' in next(
+    m['expression'] for m in tables['Measures']['measures'] if m['name'] == 'Run Date')
+check('the first and last selectable dates are shared by every table',
+      first == min(expected) and PR._last_stored_day() == max(expected), f'starts {first}')
+# Interior gaps, late refresh and rolling retention are independent failure modes.
+assert AW.intersect_days([[1, 2, 3], [1, 3]]) == [1, 3]
+assert AW.intersect_days([[1, 2, 3], [1, 2]]) == [1, 2]
+assert AW.intersect_days([[1, 2, 3], [2, 3, 4]]) == [2, 3]
+assert AW.intersect_days([[1, 2], []]) == []
+for day in sorted(expected):
+    sel = MV.select(day)
+    folder = ROOT / 'data/history/course' / day
+    with (folder / 'stg_course_published.csv').open(newline='', encoding='utf-8') as fh:
+        paid = {r['course_key'] for r in csv.DictReader(fh) if r['is_free'] == '0'}
+    total = next(int(r['courses']) for r in rows if r['run_date'] == day)
+    assert total == sel.courses() == int(sel.table('mart_course_provider').courses.sum()), day
+    assert total - len(paid) == sel.free_courses(), day
+    assert len(sel.fcs) and sel.market_jobs() > 0, day
+    counts = sel.fcs.groupby('skill_id').course_key.nunique()
+    assert (sel.sg.skill_id.map(counts).fillna(0) == sel.sg.courses).all(), day
+    assert (sel.sg.denominator_courses == total).all(), day
+    assert (sel.sg.denominator_jobs == sel.market_jobs()).all(), day
+    for page in (1, 4):
+        result = PR.read(page, sel)
+        assert result and all('no rebuild' not in str(v) for _, v, _ in result), (day, page)
+print(f'PASS | checked {len(expected)} shared snapshot dates against the archive')
 
 for page in (1, 4):
     got = {name: value for name, value, _ in PR.read(page, MV.select(first))}
