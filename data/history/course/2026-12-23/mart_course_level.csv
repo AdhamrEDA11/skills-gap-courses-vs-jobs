@@ -4,10 +4,10 @@ courses,level,provider,share,source
 11,Beginner,MIT OpenCourseWare,0.0042,mit_ocw
 1381,Intermediate,MIT OpenCourseWare,0.533,mit_ocw
 69,Not stated,MIT OpenCourseWare,0.0266,mit_ocw
-13,Advanced,MITx,0.0688,mit_ocw
-3,Beginner,MITx,0.0159,mit_ocw
-42,Intermediate,MITx,0.2222,mit_ocw
-131,Not stated,MITx,0.6931,mit_ocw
+13,Advanced,MITx,0.0684,mit_ocw
+3,Beginner,MITx,0.0158,mit_ocw
+42,Intermediate,MITx,0.2211,mit_ocw
+132,Not stated,MITx,0.6947,mit_ocw
 490,Not stated,MITx Online,1.0,mitx_online
 29,Advanced,Microsoft Learn (certification),0.1895,ms_learn
 27,Beginner,Microsoft Learn (certification),0.1765,ms_learn
@@ -19,5 +19,5 @@ courses,level,provider,share,source
 317,Beginner,Microsoft Learn (learning path),0.3738,ms_learn
 466,Intermediate,Microsoft Learn (learning path),0.5495,ms_learn
 336,Advanced,Microsoft Learn (module),0.0948,ms_learn
-1366,Beginner,Microsoft Learn (module),0.3855,ms_learn
-1841,Intermediate,Microsoft Learn (module),0.5196,ms_learn
+1367,Beginner,Microsoft Learn (module),0.3857,ms_learn
+1841,Intermediate,Microsoft Learn (module),0.5195,ms_learn

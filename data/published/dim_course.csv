@@ -68,7 +68,6 @@ freecodecamp:learn-algorithms-in-python,freecodecamp,learn-algorithms-in-python,
 freecodecamp:learn-audio-and-video-events-with-javascript,freecodecamp,learn-audio-and-video-events-with-javascript,,freeCodeCamp,,,,,freeCodeCamp curriculum,,2026-12-23,2026-12-23,1,0
 freecodecamp:learn-bash-scripting,freecodecamp,learn-bash-scripting,,freeCodeCamp,,,,,freeCodeCamp curriculum,,2026-12-23,2026-12-23,1,0
 freecodecamp:learn-basic-regex-with-javascript,freecodecamp,learn-basic-regex-with-javascript,,freeCodeCamp,,,,,freeCodeCamp curriculum,,2026-12-23,2026-12-23,1,0
-freecodecamp:learn-data-visualization-with-d3,freecodecamp,learn-data-visualization-with-d3,,,,,,,freeCodeCamp curriculum,,2026-12-09,2026-12-09,0,0
 freecodecamp:learn-dom-manipulation-and-events-with-javascript,freecodecamp,learn-dom-manipulation-and-events-with-javascript,,freeCodeCamp,,,,,freeCodeCamp curriculum,,2026-12-23,2026-12-23,1,0
 freecodecamp:learn-dynamic-programming-in-python,freecodecamp,learn-dynamic-programming-in-python,,freeCodeCamp,,,,,freeCodeCamp curriculum,,2026-12-23,2026-12-23,1,0
 freecodecamp:learn-error-handling-in-python,freecodecamp,learn-error-handling-in-python,,freeCodeCamp,,,,,freeCodeCamp curriculum,,2026-12-23,2026-12-23,1,0
@@ -285,6 +284,7 @@ mit_ocw:19144,mit_ocw,19144,"Climate, Environment, and Sustainability Infusion F
 mit_ocw:19215,mit_ocw,19215,Secure Hardware Design,MIT OpenCourseWare,Intermediate,"Graduate, Undergraduate",1,,MIT Learn (OCW),https://ocw.mit.edu/courses/6-5950-secure-hardware-design-spring-2025/,2026-12-23,2026-12-23,1,1
 mit_ocw:19342,mit_ocw,19342,Chinese Calligraphy,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/21g-111-chinese-calligraphy-spring-2024/,2026-12-23,2026-12-23,1,1
 mit_ocw:19343,mit_ocw,19343,Becoming an Entrepreneur,MITx,Not stated,,1,,MIT Learn (OCW),https://learn.mit.edu/courses/course-v1:MITxT+LaunchX,2026-12-23,2026-12-23,1,1
+mit_ocw:19344,mit_ocw,19344,Introduction to Biology - The Secret of Life,MITx,Not stated,,1,,MIT Learn (OCW),https://learn.mit.edu/courses/course-v1:MITxT+7.00x,2026-12-23,2026-12-23,1,1
 mit_ocw:19345,mit_ocw,19345,"Systems Thinking in Energy: Navigating Costs, Emissions, and Impact",MITx,Not stated,,1,,MIT Learn (OCW),https://learn.mit.edu/courses/course-v1:MITxT+ENE.002x,2026-12-23,2026-12-23,1,1
 mit_ocw:19476,mit_ocw,19476,The Science Fiction of Freedom,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/21l-434-the-science-fiction-of-freedom-fall-2024/,2026-12-23,2026-12-23,1,1
 mit_ocw:19647,mit_ocw,19647,Projection Theory,MIT OpenCourseWare,Advanced,Graduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/18-156-projection-theory-spring-2025/,2026-12-23,2026-12-23,1,1
@@ -742,7 +742,7 @@ mit_ocw:3643,mit_ocw,3643,Studies in Poetry - British Poetry and the Sciences of
 mit_ocw:3644,mit_ocw,3644,Introduction to Media Studies,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/21l-015-introduction-to-media-studies-fall-2003/,2026-12-23,2026-12-23,1,1
 mit_ocw:3645,mit_ocw,3645,Physiology of the Ear,MIT OpenCourseWare,Advanced,Graduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/hst-720-physiology-of-the-ear-fall-2004/,2026-12-23,2026-12-23,1,1
 mit_ocw:3646,mit_ocw,3646,"Introduction to Housing, Community and Economic Development",MIT OpenCourseWare,Advanced,Graduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/11-401-introduction-to-housing-community-and-economic-development-fall-2003/,2026-12-23,2026-12-23,1,1
-mit_ocw:3647,mit_ocw,3647,7.03x Genetics,MIT OpenCourseWare,Not stated,Non-Credit,,,MIT Learn (OCW),https://ocw.mit.edu/courses/res-7-006-7-03x-genetics/,2026-12-09,2026-12-10,0,1
+mit_ocw:3647,mit_ocw,3647,7.03x Genetics,MIT OpenCourseWare,Not stated,Non-Credit,,,MIT Learn (OCW),https://ocw.mit.edu/courses/res-7-006-7-03x-genetics/,2026-12-10,2026-12-10,0,1
 mit_ocw:3648,mit_ocw,3648,Symphony and Concerto,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/21m-271-symphony-and-concerto-spring-2007/,2026-12-23,2026-12-23,1,1
 mit_ocw:3649,mit_ocw,3649,Social Study of Science and Technology,MIT OpenCourseWare,Advanced,Graduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/sts-350-social-study-of-science-and-technology-spring-2004/,2026-12-23,2026-12-23,1,1
 mit_ocw:3650,mit_ocw,3650,Linguistic Theory and the Japanese Language,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/24-946-linguistic-theory-and-the-japanese-language-fall-2004/,2026-12-23,2026-12-23,1,1
@@ -1260,7 +1260,7 @@ mit_ocw:4180,mit_ocw,4180,Macroeconomic Theory I,MIT OpenCourseWare,Advanced,Gra
 mit_ocw:4181,mit_ocw,4181,Music and Technology: Algorithmic and Generative Music,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/21m-380-music-and-technology-algorithmic-and-generative-music-spring-2010/,2026-12-23,2026-12-23,1,1
 mit_ocw:4182,mit_ocw,4182,Finance Theory II,MIT OpenCourseWare,Advanced,Graduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/15-402-finance-theory-ii-spring-2003/,2026-12-23,2026-12-23,1,1
 mit_ocw:4184,mit_ocw,4184,Sensory Systems,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/9-04-sensory-systems-fall-2013/,2026-12-23,2026-12-23,1,1
-mit_ocw:4185,mit_ocw,4185,,,,,,,MIT Learn (OCW),,2026-12-09,2026-12-10,0,1
+mit_ocw:4185,mit_ocw,4185,,,,,,,MIT Learn (OCW),,2026-12-10,2026-12-10,0,1
 mit_ocw:4186,mit_ocw,4186,"COVID-19, SARS-CoV-2, and the Pandemic",MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/7-00-covid-19-sars-cov-2-and-the-pandemic-fall-2021/,2026-12-23,2026-12-23,1,1
 mit_ocw:4187,mit_ocw,4187,Molecular Structure of Biological Materials (BE.442),MIT OpenCourseWare,Advanced,Graduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/20-442-molecular-structure-of-biological-materials-be-442-fall-2005/,2026-12-23,2026-12-23,1,1
 mit_ocw:4188,mit_ocw,4188,Communication Systems Engineering,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/16-36-communication-systems-engineering-spring-2009/,2026-12-23,2026-12-23,1,1
@@ -2055,7 +2055,7 @@ mit_ocw:4998,mit_ocw,4998,Furniture Making,MIT OpenCourseWare,Advanced,Graduate,
 mit_ocw:4999,mit_ocw,4999,Transport Processes in the Environment,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/1-061-transport-processes-in-the-environment-fall-2008/,2026-12-23,2026-12-23,1,1
 mit_ocw:5000,mit_ocw,5000,Social Theory and Analysis,MIT OpenCourseWare,Advanced,Graduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/21a-859j-social-theory-and-analysis-spring-2021/,2026-12-23,2026-12-23,1,1
 mit_ocw:5001,mit_ocw,5001,Systems Engineering,MIT OpenCourseWare,Advanced,Graduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/esd-33-systems-engineering-summer-2010/,2026-12-23,2026-12-23,1,1
-mit_ocw:5002,mit_ocw,5002,,,,,,,MIT Learn (OCW),,2026-12-09,2026-12-17,0,1
+mit_ocw:5002,mit_ocw,5002,,,,,,,MIT Learn (OCW),,2026-12-10,2026-12-17,0,1
 mit_ocw:5003,mit_ocw,5003,The Age of Reason: Europe from the 17th to the Early 19th Centuries,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/21h-433-the-age-of-reason-europe-from-the-17th-to-the-early-19th-centuries-spring-2011/,2026-12-23,2026-12-23,1,1
 mit_ocw:5004,mit_ocw,5004,New Executive Thinking Social-Impact Technology Projects,MIT OpenCourseWare,Advanced,Graduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/15-960-new-executive-thinking-social-impact-technology-projects-fall-2017-spring-2018/,2026-12-23,2026-12-23,1,1
 mit_ocw:5005,mit_ocw,5005,Inventions and Patents,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/6-901-inventions-and-patents-fall-2005/,2026-12-23,2026-12-23,1,1
@@ -3621,7 +3621,7 @@ ms_learn:course.edu.practice-collaborative-skills-21cld-collaboration,ms_learn,c
 ms_learn:course.edu.support-building-mathematics-skills-math-progress,ms_learn,course.edu.support-building-mathematics-skills-math-progress,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:course.edu.support-reading-fluency-practice-with-reading-progress,ms_learn,course.edu.support-reading-fluency-practice-with-reading-progress,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:course.edu.transform-learning-21st-century-learning-design,ms_learn,course.edu.transform-learning-21st-century-learning-design,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
-ms_learn:course.edu.transition-prepare-fundamentals-level-security-compliance-identity,ms_learn,course.edu.transition-prepare-fundamentals-level-security-compliance-identity,,,,,,,Microsoft Learn Catalog,,2026-12-09,2026-12-17,0,0
+ms_learn:course.edu.transition-prepare-fundamentals-level-security-compliance-identity,ms_learn,course.edu.transition-prepare-fundamentals-level-security-compliance-identity,,,,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-17,0,0
 ms_learn:course.edu.transition-python-minecraft-education-edition,ms_learn,course.edu.transition-python-minecraft-education-edition,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:course.edu.unlock-power-microsoft-agents-1hr,ms_learn,course.edu.unlock-power-microsoft-agents-1hr,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:course.edu.unlock-power-microsoft-agents-3hr,ms_learn,course.edu.unlock-power-microsoft-agents-3hr,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
@@ -5300,7 +5300,7 @@ ms_learn:learn.azure.monitor-azure-vm-using-diagnostic-data,ms_learn,learn.azure
 ms_learn:learn.azure.monitor-protection-of-workloads-in-azure-backup,ms_learn,learn.azure.monitor-protection-of-workloads-in-azure-backup,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.azure.mount-azure-netapp-files-volumes,ms_learn,learn.azure.mount-azure-netapp-files-volumes,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.azure.network-fundamentals,ms_learn,learn.azure.network-fundamentals,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
-ms_learn:learn.azure.open-ai-dotnet-text-completions,ms_learn,learn.azure.open-ai-dotnet-text-completions,,,,,,,Microsoft Learn Catalog,,2026-12-09,2026-12-17,0,0
+ms_learn:learn.azure.open-ai-dotnet-text-completions,ms_learn,learn.azure.open-ai-dotnet-text-completions,,,,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-17,0,0
 ms_learn:learn.azure.operationalize-ai-responsibly,ms_learn,learn.azure.operationalize-ai-responsibly,,Microsoft Learn (learning path),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.azure.optimize-hpc-application-azure-virtual-machines-series,ms_learn,learn.azure.optimize-hpc-application-azure-virtual-machines-series,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.azure.oracle-application-azure-paas,ms_learn,learn.azure.oracle-application-azure-paas,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
@@ -5517,6 +5517,7 @@ ms_learn:learn.dpu.copilot-productivity-workflows,ms_learn,learn.dpu.copilot-pro
 ms_learn:learn.dpu.create-analyze-surface,ms_learn,learn.dpu.create-analyze-surface,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.dpu.create-copilot-agent,ms_learn,learn.dpu.create-copilot-agent,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.dpu.create-copilot-studio-agent,ms_learn,learn.dpu.create-copilot-studio-agent,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
+ms_learn:learn.dpu.create-images-cocreator-paint,ms_learn,learn.dpu.create-images-cocreator-paint,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.dpu.deploy-windows,ms_learn,learn.dpu.deploy-windows,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.dpu.draft-a-campaign-brief,ms_learn,learn.dpu.draft-a-campaign-brief,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.dpu.enterprise-ai-strategy,ms_learn,learn.dpu.enterprise-ai-strategy,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
@@ -5961,7 +5962,7 @@ ms_learn:learn.mec.minecraft-python-coding-academy,ms_learn,learn.mec.minecraft-
 ms_learn:learn.mec.onenote-class-notebook-teacher-all-in-one-notebook,ms_learn,learn.mec.onenote-class-notebook-teacher-all-in-one-notebook,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.mec.onenote-staff-notebook,ms_learn,learn.mec.onenote-staff-notebook,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.mec.onenote-teacher-academy,ms_learn,learn.mec.onenote-teacher-academy,,Microsoft Learn (learning path),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
-ms_learn:learn.mec.power-classroom-sharepoint,ms_learn,learn.mec.power-classroom-sharepoint,,,,,,,Microsoft Learn Catalog,,2026-12-09,2026-12-22,0,0
+ms_learn:learn.mec.power-classroom-sharepoint,ms_learn,learn.mec.power-classroom-sharepoint,,,,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-22,0,0
 ms_learn:learn.mec.practice-collaborative-skills-21cld-collaboration,ms_learn,learn.mec.practice-collaborative-skills-21cld-collaboration,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.mec.prepare-child-cybersecurity-essentials,ms_learn,learn.mec.prepare-child-cybersecurity-essentials,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.mec.prompt-with-purpose,ms_learn,learn.mec.prompt-with-purpose,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
@@ -5974,7 +5975,7 @@ ms_learn:learn.mec.teach-ap-computer-science-principles-makecode,ms_learn,learn.
 ms_learn:learn.mec.teach-cybersecurity-concepts-minecraft-education,ms_learn,learn.mec.teach-cybersecurity-concepts-minecraft-education,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.mec.teach-information-literacy-search-coach-search-progress,ms_learn,learn.mec.teach-information-literacy-search-coach-search-progress,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.mec.transform-learning-21st-century-learning-design,ms_learn,learn.mec.transform-learning-21st-century-learning-design,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
-ms_learn:learn.mec.transition-prepare-fundamentals-level-security-compliance-identity,ms_learn,learn.mec.transition-prepare-fundamentals-level-security-compliance-identity,,,,,,,Microsoft Learn Catalog,,2026-12-09,2026-12-17,0,0
+ms_learn:learn.mec.transition-prepare-fundamentals-level-security-compliance-identity,ms_learn,learn.mec.transition-prepare-fundamentals-level-security-compliance-identity,,,,,,,Microsoft Learn Catalog,,2026-12-10,2026-12-17,0,0
 ms_learn:learn.mec.transition-python-minecraft-education-edition,ms_learn,learn.mec.transition-python-minecraft-education-edition,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.mec.understand-ai-literacy-framework,ms_learn,learn.mec.understand-ai-literacy-framework,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
 ms_learn:learn.mec.understand-security-operations-centers-manage-cybersecurity,ms_learn,learn.mec.understand-security-operations-centers-manage-cybersecurity,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-23,2026-12-23,1,0
