@@ -2,9 +2,9 @@
 
 > Eight pages. For each: the question, the visuals with the field or measure in each well, and three insights with numbers from the 23 December 2026 run.
 >
-> **A date filter answers for that day.** Every table the pages read keeps every stored day, and each is related to `Date[Date]`. Put `Date[Date]` on a slicer and pick an earlier day: the cards, bars and tables return that day's rows. With no date selected the pages show the newest stored run, never the sum of every stored day, because every measure that reads a history table is pinned to `[Run Date]`. `Date` carries `Week` and `Week Start` for a weekly axis. Days before the current schema was in force are not stored, so a date with no run returns blank rather than a guess.
+> **Snapshot pages.** Use a single-select list of `Date[Date]`, not a continuous range slider. Set the visual filter `Date[Is Available] = True`. This restricts selection to actual runs shared by the history and course partitions. Sync this slicer across snapshot pages. Show `[Snapshot Status]` beside it. Save the default view with the date cleared so that it opens on the latest shared run. If a saved date expires, clear it. Never replace an unavailable selection silently.
 
-**A range answers differently, and the page says so.** With more than one day selected, a count of postings adds the stored days, so a posting that appears on several days is counted once per day: it is posting-days, not distinct postings, and the visual's caption says so. A catalogue figure has no value across several days, because the catalogue is stored once per run and not by day: `[Courses]`, `[Supply Share]`, `[Gap Index]` and anything reading them stay blank on a range with a note saying why, rather than showing zero. `pipeline/page_reads.py` prints the same distinction when it reads a page over a range.
+**Trends.** Keep the trend axis independent of the single-day slicer. Each point represents a stored day. Leave gaps visible where runs are missing. A snapshot card uses the latest shared day in context. Use a separate posting-day calculation for any period total. The Python range audit in `pipeline/page_reads.py` reports posting-days and declines to add daily catalogs.
 
 ## Page 1: Overview
 
@@ -57,11 +57,13 @@
 | 2 | Soft skill share | Card | `[Soft Skill Share]` |
 | 3 | Skills ranked | Card | `[Skills Ranked]` |
 | 4 | Pay coverage | Card | `[Salary Coverage %]`, note `[Salary Stated Jobs]` |
-| 5 | Senior against entry | Card | `[Senior to Entry]` |
+| 5 | Postings without stated pay | Card | `[Salary Not Stated Jobs]` |
 | 6 | Demand against supply | Bullet | `dim_skill[skill]` x `[Demand Share]`, `[Supply Share]` |
 | 7 | Family by skill family | Matrix | `mart_family_skill_gap[role_family]` x `dim_skill[family]`, `[Family Demand Share]` |
-| 8 | Pay by family | Range bar | `role_family` x `[Salary Mid USD]` |
-| 9 | Pay by seniority | Column | `stg_job[seniority]` x `[Salary Mid USD]` |
+| 8 | Salary coverage by family | Bar | `dim_role_family[role_family]` × `[Salary Coverage %]` |
+| 9 | Stated pay by family | Column | `dim_role_family[role_family]` × `[Salary Stated Jobs]` |
+
+Exclude `[Senior to Entry]` and `[Salary Mid USD]` from historical pages. They require individual postings that the public model does not store.
 
 **Insights**
 

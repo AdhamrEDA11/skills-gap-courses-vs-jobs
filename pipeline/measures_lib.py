@@ -96,8 +96,12 @@ MEASURES = [
      'DIVIDE([Course-Skill Links], [Courses])'),
     ('Postings per Skill', '1 Market', 'Skill mentions behind the average tracked skill', '#,##0',
      'DIVIDE([Skill Mentions], [Skills Tracked])'),
-    ('Run Date', '0 Model', 'The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. The Date table holds only stored run dates, so every day a reader can pick has data and a day with no data cannot be picked; the selection is never swapped for another day\'s numbers. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day', 'dd mmm yyyy',
-     "VAR Selected = MAX('Date'[Date]) RETURN Selected"),
+    ('Run Date', '0 Model', 'Most recent complete snapshot inside the selection', 'dd mmm yyyy', "CALCULATE(MAX('Date'[Date]), KEEPFILTERS('Date'[Is Available] = TRUE()))"),
+    ('Snapshot Status', '0 Model', 'Show the selected snapshot or a missing-date warning', '', 'IF(ISBLANK([Run Date]), "No complete snapshot for this selection", "Snapshot " & FORMAT([Run Date], "yyyy-MM-dd"))'),
+    ('Free Gap Base', '5 Gap', 'Free items on this day after reconciling paid keys with provider totals', '#,##0', "VAR _day = [Run Date] VAR _n = CALCULATE([Free Courses], REMOVEFILTERS(mart_course_provider), REMOVEFILTERS(dim_source), 'Date'[Date] = _day) VAR _total = CALCULATE(MAX(course_day[courses]), 'Date'[Date] = _day) VAR _paid = COUNTROWS(FILTER(ALL(stg_course), stg_course[run_date] = _day && stg_course[is_free] == 0)) RETURN IF(_n > 0 && _n + _paid = _total, _n)"),
+    ('Free Gap Items', '5 Gap', 'Distinct matched course keys excluding paid items on this day', '#,##0', 'VAR _day = [Run Date] VAR _paid = SELECTCOLUMNS(FILTER(ALL(stg_course), stg_course[run_date] = _day && stg_course[is_free] == 0), "K", stg_course[course_key]) VAR _links = CALCULATETABLE(DISTINCT(fact_course_skill[course_key]), \'Date\'[Date] = _day) RETURN IF([Free Gap Base] > 0 && HASONEVALUE(dim_skill[skill_id]), COALESCE(COUNTROWS(EXCEPT(_links, _paid)), 0))'),
+    ('Free Gap Supply', '5 Gap', 'Share of free items mentioning one skill', '0.00%', 'DIVIDE([Free Gap Items], [Free Gap Base])'),
+    ('Free Gap Index', '5 Gap', 'Demand divided by free supply with the gap floor for eligible skills', '0.00', 'VAR _s = [Free Gap Supply] VAR _d = [Demand Share] RETURN IF(NOT ISBLANK(_s) && NOT ISBLANK(_d) && [Skill Job Count] >= 30 && SELECTEDVALUE(dim_skill[is_soft_skill]) == 0, DIVIDE(_d, MAX(_s, [Gap Floor])))'),
     ('Stored Day Demand Share', '1 Market', 'Demand share of one skill on the day in context, read from the stored daily series (skill_daily) rather than from the mart snapshot. The one measure to use when the Date table is set to an earlier day or a range', '0.00%',
      'AVERAGE(skill_daily[demand_share])'),
     ('Last Run Date', '1 Market', 'The run date the report is answering for: the selected date, or the newest stored run (same as Run Date). Named for the header chip', 'dd mmm yyyy',
@@ -487,7 +491,9 @@ PIN_ALSO = {'Published Courses Teaching a Skill': 'dim_course[metadata_published
 
 def pin(name, dax):
     """The DAX written to dashboard/measures.dax: the authored expression, pinned to the day in context."""
-    if not any(_reads(dax, t) for t in HISTORY_TABLES) or _spans_days(dax):
+    if name in ('Free Gap Base', 'Free Gap Items'):
+        return dax  # paid keys and links are explicitly restricted to [Run Date]
+    if not any(_reads(dax, t) for t in HISTORY_TABLES + _mr.ARCHIVE_TABLES) or _spans_days(dax):
         return dax
     arg = "'Date'[Date] = _asof"
     if PIN_ALSO.get(name):

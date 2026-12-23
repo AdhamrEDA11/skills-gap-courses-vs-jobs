@@ -29,7 +29,7 @@ RELS = [('dim_skill','skill_id','mart_skill_gap','skill_id','*'),('dim_skill','s
 
 # The four published course aggregates: every source at provider and skill level only, so a provider whose per-course rows may
 # not be published still appears in a market count. (source, provider) is the key of three of them; the skill summary joins
-# dim_skill on skill_id. None of them carries run_date, so none of them is related to Date.
+# dim_skill on skill_id. The model appends run_date from each archive directory before relating these tables to Date.
 AGG_RELS = [('dim_source','source','mart_course_provider','source','*'),
 ('dim_source','source','mart_course_level','source','*'),
 ('dim_source','source','mart_course_hours','source','*'),
@@ -53,8 +53,10 @@ HISTORY_TABLES = ['mart_skill_gap', 'mart_family_summary', 'mart_family_skill_ga
 # The Date table is not a sheet tab: Power BI builds it in DAX (dashboard/date-table.dax) from skill_daily[run_date]. Its
 # relationships are listed here so the diagram and the documents read them from one place; the guard checks them separately
 # (every run_date is a real date, the Date table covers them, and every history table is related).
+ARCHIVE_TABLES = ['stg_course', 'mart_course_provider', 'mart_course_level', 'mart_course_hours',
+                  'mart_course_provider_skill']
 CALC_TABLES = ['Date']
-CALC_RELS = [('Date','Date','skill_daily','run_date','*'), ('Date','Date','pipeline_run','run_date','*')] + [('Date','Date',t,'run_date','*') for t in HISTORY_TABLES]
+CALC_RELS = [('Date','Date','skill_daily','run_date','*'), ('Date','Date','pipeline_run','run_date','*')] + [('Date','Date',t,'run_date','*') for t in HISTORY_TABLES + ARCHIVE_TABLES]
 
 # The local model: the two edges that only exist when the posting-level tables are loaded from a local run. They are declared
 # here so the diagram, the documents and the guard read them from one place instead of the diagram alone. stg_job[posted_at]

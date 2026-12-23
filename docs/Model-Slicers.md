@@ -1,6 +1,8 @@
 # Slicer map: which slicer reaches which numbers
 
-Checked against the 51 relationships (and the Date table's eighteen) in `pipeline/model_rels.py` and the 23 Dec 2026 exports. The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
+Use `Date[Date]` as a single-select list with a visual filter of `Date[Is Available] = True`. Clear the saved date before publishing. Show `[Snapshot Status]` on every snapshot page. Test the oldest and newest selectable dates after refresh and clear any expired bookmark. For trend visuals use an independent date axis. The calendar remains continuous even when a snapshot is absent.
+
+The model definition and stored data are checked separately. Running the report in Power BI Desktop remains necessary to verify slicer interactions.
 
 ## Fixed
 
@@ -16,8 +18,8 @@ Checked against the 51 relationships (and the Date table's eighteen) in `pipelin
 
 | Slicer | Reaches | How | Evidence |
 |---|---|---|---|
-| Skill | `skill_daily` (the trend by run date) | `dim_skill[skill_id]` to `skill_daily[skill_id]` | 724 rows = 4 run dates x 181 skills; skill_id and skill name agree with `dim_skill` on every row (guard, group "Daily history") |
-| Date | `skill_daily` | calculated `Date[Date]` to `skill_daily[run_date]` | not run in Power BI; the guard checks that every run_date is a real date and that no day is missing in the range |
+| Skill | `skill_daily` | `dim_skill[skill_id]` to `skill_daily[skill_id]` | Compare skill trends across stored run dates. |
+| Date | All dated facts, marts and course partitions | `Date[Date]` to each `run_date` | The list uses the intersection of actual snapshot dates. |
 
 Trend measures use only days whose `run_quality` is `full` (every job source pulled ok): a day with a failed source has a different job denominator, so its shares are not comparable. `Runs Recorded` counts the full days, `Runs Not Comparable` the rest, and `Skill Share Change` is blank unless both the day and the day before are full. Today the four run dates are all `unknown` (they predate the flag), so the trend measures are blank until a full day is recorded. `skill_daily` is the only table that keeps more than the latest run. Every other table in the model holds the latest run only. No other slicer reaches it (declared in `reference/model_contract.json`).
 
@@ -30,7 +32,7 @@ Trend measures use only days whose `run_quality` is `full` (every job source pul
 | Role family | Country numbers | No family x country table. A family x country x skill table would be large and thin (many cells under 30 postings). Not planned. |
 | Role family and country together | Skill numbers | Same: blank, with Scope Note. |
 | Role family | Salary, feed counts by source | `usd_salary_jobs` and the feed counts exist per family only, not per source. |
-| Role family | Course counts, supply share | A course belongs to a skill, not to a family. Supply is market-wide by design (the same 8,051 courses in the denominator). |
+| Role family | Course counts, supply share | A course belongs to a skill, not to a family. Supply is market-wide by design (the same catalog for the selected day in the denominator). |
 | Employment type, work mode | Everything except `mart_job_mix` | Only that mart carries them (source_kind x type x mode). The posting-level table is unpublished. |
 | Job source | Course measures | **Fixed.** `stg_course[source]` now relates to `dim_catalog` (the 4 course sources, `sql/marts/35_dim_catalog.sql`), so a job source never filters courses and a catalog never filters jobs. `dim_source` stays for the job marts, `pipeline_run` and `gate_results`. Use `dim_source` as the job source slicer and `dim_catalog` as the catalog slicer. |
 

@@ -29,6 +29,39 @@ def readable_days(root=ROOT):
                   if p.is_dir() and (p / 'stg_course_published.csv').exists())
 
 
+def intersect_days(sets):
+    """Intersect actual dates. Endpoints alone cannot detect a missing middle run."""
+    groups = [set(group) for group in sets]
+    return sorted(set.intersection(*groups)) if groups else []
+
+
+def selectable_days(root=ROOT):
+    """Mirror Date[Is Available], including the bounded Power Query archive partitions."""
+    import csv
+    import model_rels
+    from history_tables import KEEP_DAYS_HEAVY
+    hist = Path(root) / 'data' / 'history'
+    dates = {}
+    for _, _, table, key, _ in model_rels.CALC_RELS:
+        if table in model_rels.ARCHIVE_TABLES:
+            continue
+        with (hist / (table + '.csv')).open(encoding='utf-8', newline='') as fh:
+            reader = csv.reader(fh)
+            pos = next(reader).index(key)
+            dates[table] = {r[pos] for r in reader if r and r[pos]}
+    window = sorted(dates['course_day'])[-KEEP_DAYS_HEAVY:]
+    for table in model_rels.ARCHIVE_TABLES:
+        file = 'stg_course_published' if table == 'stg_course' else table
+        dates[table] = set()
+        for day in window:
+            path = hist / 'course' / day / (file + '.csv')
+            with path.open(encoding='utf-8', newline='') as fh:
+                if next(csv.DictReader(fh), None) is None:
+                    raise ValueError(f'Empty snapshot: {path}')
+            dates[table].add(day)
+    return intersect_days(dates.values())
+
+
 def stored_days(root=ROOT):
     """The run dates the warehouse holds, from the run log, oldest first."""
     log = Path(root) / 'data' / 'history' / 'pipeline_run.csv'
