@@ -161,8 +161,35 @@ def day_problems(stamp, stored, printed):
     return out
 
 
+def snapshot(paths, root=ROOT):
+    """The bytes of every path a rebuild can touch, or None for one that is not there yet."""
+    out = {}
+    for rel in paths:
+        p = Path(root) / rel
+        out[rel] = p.read_bytes() if p.exists() else None
+    return out
+
+
+def restore(saved, root=ROOT):
+    """Put the tree back exactly as it was, including the paths git does not track.
+
+    This used to be `git checkout -- <paths>`, which is a no-op the moment one of them is untracked: docs/pdf is not
+    committed, so the whole command failed and the rebuilt guide stayed in the tree, silently - the check had compared,
+    but the tree it left behind was not the tree it found. A path that did not exist before the rebuild is removed; one
+    that did is written back byte for byte.
+    """
+    for rel, data in saved.items():
+        p = Path(root) / rel
+        if data is None:
+            p.unlink(missing_ok=True)
+        else:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(data)
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    saved = snapshot(GUIDE_MD + GUIDE_PDF)
     built = run([sys.executable, 'pipeline/build_powerbi.py'])
     if built.returncode != 0:
         tail = (built.stderr or built.stdout).strip().splitlines()[-3:]
@@ -194,7 +221,7 @@ def main(argv=None):
     problems += day_problems(stamp_of(), stored_day(), [printed_by(Path(p).name) for p in GUIDE_PDF])
 
     if '--keep' not in argv:
-        run(['git', 'checkout', '--', *GUIDE_MD, *GUIDE_PDF])
+        restore(saved)
 
     if problems:
         for line in problems:
