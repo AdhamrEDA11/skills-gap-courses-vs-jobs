@@ -204,11 +204,11 @@ Nine columns, and each one is used by a page:
 
 ### 3.1 One day at a time
 
-The model keeps every stored day, not one snapshot: 16 tables are read from `data/history`, one block of rows per run date with `run_date` as the first column, and each is related to `Date[Date]`. A date filter therefore reaches the rows of that day. With no date selected the tables would hold every stored day at once, so every measure that reads one of them is pinned to the day in context: 73 of the 169 measures in this query are written to `dashboard/measures.dax` as `VAR _asof = [Run Date] RETURN CALCULATE(<the expression below>, 'Date'[Date] = _asof)`. `[Run Date]` is the selected date, or the newest stored run when nothing is selected, so a page with no date filter shows the latest day and never the sum of every day. Three measures keep their plain form because they mean to span days: `[Runs Recorded]`, `[Runs Not Comparable]` and `[Skill Share Change]`. The text below is the authored expression, without the wrapper.
+The model keeps every stored day, not one snapshot: 16 tables are read from `data/history`, one block of rows per run date with `run_date` as the first column, and each is related to `Date[Date]`. A date filter therefore reaches the rows of that day. With no date selected the tables would hold every stored day at once, so every measure that reads one of them is pinned to the day in context: 74 of the 169 measures in this query are written to `dashboard/measures.dax` as `VAR _asof = [Run Date] RETURN CALCULATE(<the expression below>, 'Date'[Date] = _asof)`. `[Run Date]` is the selected date, or the newest stored run when nothing is selected, so a page with no date filter shows the latest day and never the sum of every day. Three measures keep their plain form because they mean to span days: `[Runs Recorded]`, `[Runs Not Comparable]` and `[Skill Share Change]`. The text below is the authored expression, without the wrapper.
 
 ### 3.2 One total
 
-`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, **23,184** on the 23 Dec 2026 run. Every other total either is this measure or is checked against it: `[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, local runs only) must equal it, and `pipeline/verify_model.py` fails the run when they do not. A card that shows a posting total must use `[Total Jobs]`; no visual sums a column of a skill table to get one.
+`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, **23,288** on the 23 Dec 2026 run. Every other total either is this measure or is checked against it: `[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, local runs only) must equal it, and `pipeline/verify_model.py` fails the run when they do not. A card that shows a posting total must use `[Total Jobs]`; no visual sums a column of a skill table to get one.
 
 ### 3.2 Columns that must never be summed
 
@@ -216,30 +216,30 @@ A posting names several skills, so it sits in several skill rows. The skill tabl
 
 | Column | Sum of its rows | The true total | Why it is wrong to add |
 |---|---|---|---|
-| `mart_skill_gap[jobs]` | 220,868 | 23,184 postings | one posting counts once for every skill it names (9.5 on average) |
-| `mart_family_skill_gap[jobs]` | 220,868 | 23,184 postings | same reason, inside each role family |
-| `mart_country_skill_gap[jobs]` | 192,158 | 20,634 placed postings | same reason, inside each country |
-| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,539 (market table) | 8,051 courses | one course teaches several skills; the table counts it once per skill (7,539 course and skill pairs) |
-| `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 4,196,304 | 23,184 | a constant repeated on every row (181 rows) |
+| `mart_skill_gap[jobs]` | 221,422 | 23,288 postings | one posting counts once for every skill it names (9.5 on average) |
+| `mart_family_skill_gap[jobs]` | 221,422 | 23,288 postings | same reason, inside each role family |
+| `mart_country_skill_gap[jobs]` | 192,932 | 20,734 placed postings | same reason, inside each country |
+| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,539 (market table) | 8,053 courses | one course teaches several skills; the table counts it once per skill (7,539 course and skill pairs) |
+| `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 4,215,128 | 23,288 | a constant repeated on every row (181 rows) |
 | `family_jobs`, `country_jobs` | repeated per skill | the family or country total | a constant repeated on every skill row of that family or country |
-| `mart_country_reach[listed_country_mentions]` | 14,795 | n/a | a posting that lists several countries is counted in each |
+| `mart_country_reach[listed_country_mentions]` | 14,270 | n/a | a posting that lists several countries is counted in each |
 | every `*_share`, `demand_share`, `supply_share`, `gap_index` | n/a | n/a | rates: neither the sum nor the average of rows is a rate of the whole |
 
-The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,051). `fact_course_skill` has 7,539 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,586, the courses that teach at least one tracked skill (`[Published Courses Teaching a Skill]`).
+The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,053). `fact_course_skill` has 7,539 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,586, the courses that teach at least one tracked skill (`[Published Courses Teaching a Skill]`).
 
 ### 3.3 Denominators are in the names
 
 | Column or measure | Denominator | Value |
 |---|---|---|
-| `mart_skill_gap[demand_share]`, `[Demand Share]` | all current postings | 23,184 |
-| `mart_country_summary[share_of_all_jobs]`, `[Country Share of All Jobs]` | all current postings | 23,184 |
-| `mart_country_summary[share_of_placed_jobs]`, `[Country Share of Placed Jobs]` | postings placed in one country | 20,634 |
-| `mart_family_summary[share_of_unfiltered_feed]`, `[Family Share of Feed]` | postings from unfiltered feeds | 18,963 |
-| `mart_family_summary[share_of_himalayas_feed]`, `[Family Share of Himalayas Feed]` | the Himalayas unfiltered feed | 1,339 |
+| `mart_skill_gap[demand_share]`, `[Demand Share]` | all current postings | 23,288 |
+| `mart_country_summary[share_of_all_jobs]`, `[Country Share of All Jobs]` | all current postings | 23,288 |
+| `mart_country_summary[share_of_placed_jobs]`, `[Country Share of Placed Jobs]` | postings placed in one country | 20,734 |
+| `mart_family_summary[share_of_unfiltered_feed]`, `[Family Share of Feed]` | postings from unfiltered feeds | 18,738 |
+| `mart_family_summary[share_of_himalayas_feed]`, `[Family Share of Himalayas Feed]` | the Himalayas unfiltered feed | 1,347 |
 | `mart_family_skill_gap[demand_share]`, `[Family Demand Share]` | the family's postings | `[Total Jobs]` in that family |
-| `mart_skill_gap[supply_share]`, `[Supply Share]` | all courses | 8,051 |
+| `mart_skill_gap[supply_share]`, `[Supply Share]` | all courses | 8,053 |
 
-`jobs_all_sources` is the only family column that sums to the total (23,184). `jobs_unfiltered_feed` (18,963) is a subset, kept apart because the keyword sources would otherwise decide which family looks biggest. `[Total Jobs]` is the one canonical total; the other denominators are named and never mixed in one visual.
+`jobs_all_sources` is the only family column that sums to the total (23,288). `jobs_unfiltered_feed` (18,738) is a subset, kept apart because the keyword sources would otherwise decide which family looks biggest. `[Total Jobs]` is the one canonical total; the other denominators are named and never mixed in one visual.
 
 ### 3.4 The gap index and its 0.005 floor
 
@@ -257,13 +257,13 @@ A family or country page never averages the skill-level index. The three tables 
 
 **The three indexes are not comparable with each other.** The market index divides market demand by market supply. A family or country index divides that family's or country's OWN demand share by the SAME market-wide supply share (courses are not family or country specific). So a family index of 3.0 and a market index of 3.0 do not mean the same thing; compare skills inside one view, never across views. The floor (0.5% of courses) applies in all three. `[Gap Index Basis]` returns a text that says which one is in context.
 
-**Country coverage.** `mart_country_skill_gap` holds only the 31 countries with 30 or more placed postings. Other countries (Egypt has 0) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the 30 and `[Country Skill Coverage]` says whether the selected country is inside it.
+**Country coverage.** `mart_country_skill_gap` holds only the 33 countries with 30 or more placed postings. Other countries (Egypt has 0) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the 30 and `[Country Skill Coverage]` says whether the selected country is inside it.
 
-**Course supply and the catalog slicer.** The `courses` and `supply_share` columns in the skill marts count all catalogs and ignore the `dim_catalog` slicer, because a mart is a fixed snapshot. The measures (`[Skill Course Count]`, `[Supply Share]`, `[Courses In Skill Scope]`) respond to it. On a page with a catalog slicer use the measures and never the mart columns. The mart `gap_index` column is also all-catalog, so with a catalog selected use the `[Gap Index]` measure.
+**Course supply and filters.** Supply counts free and paid entries. For historical comparisons use [Supply Share] with the date and skill dimensions. For a provider comparison on the published date, select one skill and use mart_course_provider[provider] or dim_catalog[source]. Historical provider splits and filtered multi-skill totals return blank because no dated provider breakdown is published. The skill mart columns always describe all catalogs.
 
-**Which course figures are market-wide and which are per-course.** `stg_course` carries the providers on the publish switch only, so a figure counted from its rows is a published-row figure, not a market total: `[Published Courses Teaching a Skill]` (scoped by `dim_course[metadata_published] = 1`), `[Published Courses Teaching Nothing]`, and any visual that lists course titles from it. `dim_course` carries a row for every course key so the two facts resolve, with the attributes blanked and `metadata_published` = 0 where a provider may not publish them: filter that column before showing a title, or the list shows blank ones. The two course facts carry every source, so `[Course-Skill Links]`, `[Skill Course Count]`, `[Course Skill Matches]`, `[Supply Share]`, `[Catalogue Depth]` and the path measures are market-wide. The market figures from the four provider aggregates (`mart_course_provider`, `mart_course_level`, `mart_course_hours`, `mart_course_provider_skill`), which carry every source at provider and skill level only: `[Courses]`, `[Free Courses]`, `[Avg Hours]`, `[Median Hours Band]`, `[Certificate Share]`, `[Beginner Share]`, `[Courses In Skill Scope]`, `[Provider Share]`, `[Top Provider]`, `[Catalog Share]`, `[Top Catalog Share]`, `[Courses Updated Recently]`.
+**Which course figures are market-wide and which are per-course.** `stg_course` carries the providers on the publish switch only, so a figure counted from its rows is a published-row figure, not a market total: `[Published Courses Teaching a Skill]` (scoped by `dim_course[metadata_published] = 1`), `[Published Courses Teaching Nothing]`, and any visual that lists course titles from it. `dim_course` carries a row for every course key so the two facts resolve, with the attributes blanked and `metadata_published` = 0 where a provider may not publish them: filter that column before showing a title, or the list shows blank ones. The skill bridge spans all sources. Without provider filters, `[Course-Skill Links]`, `[Skill Course Count]`, `[Course Skill Matches]`, `[Supply Share]` and `[Catalogue Depth]` are market-wide. Path measures cover only publishable MIT listings. The market figures from the four provider aggregates (`mart_course_provider`, `mart_course_level`, `mart_course_hours`, `mart_course_provider_skill`), which carry every source at provider and skill level only: `[Courses]`, `[Free Courses]`, `[Avg Hours]`, `[Median Hours Band]`, `[Certificate Share]`, `[Beginner Share]`, `[Courses In Skill Scope]`, `[Provider Share]`, `[Top Provider]`, `[Catalog Share]`, `[Top Catalog Share]`, `[Courses Updated Recently]`.
 
-**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (20,634 of 23,184). `single_jobs + listed_country_mentions` (35,429) is not a posting count and no total may add them.
+**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (20,734 of 23,288). `single_jobs + listed_country_mentions` (35,004) is not a posting count and no total may add them.
 
 ### 3.5 Column types in the exports
 
@@ -500,18 +500,18 @@ DEFINE
     // 3 Demand · The most asked skill in the current filter
     MEASURE 'Measures'[Top Skill] =
         CONCATENATEX(TOPN(1, VALUES(dim_skill[skill]), [Skill Job Count], DESC), dim_skill[skill], ", ")
-    // 4 Supply · Courses that teach the skill
+    // 4 Supply · Distinct catalog items with a skill mention. Provider and catalog filters require one skill on the published date
     MEASURE 'Measures'[Skill Course Count] =
-        VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof)
+        VAR _asof = [Run Date] RETURN CALCULATE(VAR _scoped = ISCROSSFILTERED(mart_course_provider) || ISFILTERED(dim_catalog) VAR _pairs = CALCULATETABLE(SUMMARIZE(mart_course_provider, mart_course_provider[source], mart_course_provider[provider]), KEEPFILTERS(TREATAS(VALUES(dim_catalog[source]), mart_course_provider[source]))) RETURN IF(_scoped, IF([Run Date] = [Published Run Date] && HASONEVALUE(dim_skill[skill_id]) && NOT ISEMPTY(_pairs), COALESCE(CALCULATE(SUM(mart_course_provider_skill[courses]), TREATAS(_pairs, mart_course_provider_skill[source], mart_course_provider_skill[provider])), 0)), IF(MAX(course_day[courses]) > 0, COALESCE(DISTINCTCOUNT(fact_course_skill[course_key]), 0))), 'Date'[Date] = _asof)
     // 4 Supply · Skill and course pairs in the current selection. Put it in a course list as a visual filter (is not blank) so that a skill slicer narrows the list: the skill filters fact_course_skill, the course row filters it too, and only courses that teach the skill keep a pair. Uses the normal one-to-many direction, no reverse filtering
     MEASURE 'Measures'[Course Skill Matches] =
         VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_course_skill), 'Date'[Date] = _asof)
     // 4 Supply · Courses that teach the selected skills, from the provider-by-skill summary: a skill filter reaches it through dim_skill. With no skill selected it falls back to Courses, because adding every skill's count would count one course once per skill
     MEASURE 'Measures'[Courses In Skill Scope] =
         IF(ISFILTERED(dim_skill) || ISCROSSFILTERED(dim_skill), SUM(mart_course_provider_skill[courses]), [Courses])
-    // 4 Supply · Share of the catalogue that teaches the skill
+    // 4 Supply · Share of free and paid items with a skill mention, using the same run and provider selection
     MEASURE 'Measures'[Supply Share] =
-        DIVIDE([Skill Course Count], [Courses])
+        VAR _asof = [Run Date] RETURN CALCULATE(VAR _scoped = ISCROSSFILTERED(mart_course_provider) || ISFILTERED(dim_catalog) VAR _base = IF(_scoped, CALCULATE([Courses], KEEPFILTERS(TREATAS(VALUES(dim_catalog[source]), mart_course_provider[source]))), MAX(course_day[courses])) RETURN DIVIDE([Skill Course Count], _base), 'Date'[Date] = _asof)
     // 4 Supply · Courses that state a length: the summary counts them per provider
     MEASURE 'Measures'[Courses With Hours] =
         SUM(mart_course_provider[hours_stated])
@@ -545,9 +545,9 @@ DEFINE
     // 4 Supply · Items touched in the last year: each provider's recent share applied to its own course count, then added up
     MEASURE 'Measures'[Courses Updated Recently] =
         ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[updated_recent_share]), 0)
-    // 5 Gap · Market-wide gap for one skill: demand share over supply share, with supply floored at Gap Floor. Matches mart_skill_gap[gap_index]
+    // 5 Gap · Demand share divided by supply share with a floor. Unavailable supply returns blank
     MEASURE 'Measures'[Gap Index] =
-        DIVIDE([Demand Share], MAX([Supply Share], [Gap Floor]))
+        VAR _share = [Supply Share] RETURN IF(NOT ISBLANK(_share), DIVIDE([Demand Share], MAX(_share, [Gap Floor])))
     // 5 Gap · Which corner of the scatter the skill sits in
     MEASURE 'Measures'[Gap Quadrant] =
         SWITCH(TRUE(), [Demand Share] >= 0.05 && [Supply Share] < 0.01, "High demand, low supply", [Demand Share] >= 0.05, "High demand, well supplied", [Supply Share] >= 0.05, "Low demand, oversupplied", "Low demand, low supply")
@@ -731,7 +731,7 @@ DEFINE
     // 8 Countries · Postings placed in the country, from the reach table
     MEASURE 'Measures'[Single Country Jobs] =
         VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[single_jobs]), 'Date'[Date] = _asof)
-    // 8 Countries · Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,634 of 23,184). Single plus listed (35,429) is NOT a posting count and no total may add them
+    // 8 Countries · Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,734 of 23,288). Single plus listed (35,004) is NOT a posting count and no total may add them
     MEASURE 'Measures'[Listed Country Mentions] =
         VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[listed_country_mentions]), 'Date'[Date] = _asof)
     // 8 Countries · Countries named by any posting, alone or in a list
@@ -991,10 +991,10 @@ DATATABLE(
             { "Soft Skill Mentions", "3 Demand", "#,##0", "Mentions of soft skills (pairs, not postings)" },
             { "Soft Skill Share", "3 Demand", "0.0%", "Soft skills as a share of every skill mention" },
             { "Top Skill", "3 Demand", "", "The most asked skill in the current filter" },
-            { "Skill Course Count", "4 Supply", "#,##0", "Courses that teach the skill" },
+            { "Skill Course Count", "4 Supply", "#,##0", "Distinct catalog items with a skill mention. Provider and catalog filters require one skill on the published date" },
             { "Course Skill Matches", "4 Supply", "#,##0", "Skill and course pairs in the current selection. Put it in a course list as a visual filter (is not blank) so that a skill slicer narrows the list: the skill filters fact_course_skill, the course row filters it too, and only courses that teach the skill keep a pair. Uses the normal one-to-many direction, no reverse filtering" },
             { "Courses In Skill Scope", "4 Supply", "#,##0", "Courses that teach the selected skills, from the provider-by-skill summary: a skill filter reaches it through dim_skill. With no skill selected it falls back to Courses, because adding every skill's count would count one course once per skill" },
-            { "Supply Share", "4 Supply", "0.0%", "Share of the catalogue that teaches the skill" },
+            { "Supply Share", "4 Supply", "0.0%", "Share of free and paid items with a skill mention, using the same run and provider selection" },
             { "Courses With Hours", "4 Supply", "#,##0", "Courses that state a length: the summary counts them per provider" },
             { "Hours Known %", "4 Supply", "0.0%", "How much of the catalogue states its length" },
             { "Avg Hours", "4 Supply", "0.0 "h"", "Average stated length, weighted by each provider's count of courses that state one, so a catalogue that publishes no duration cannot drag the average down. A blank provider average stays blank, never zero" },
@@ -1006,7 +1006,7 @@ DATATABLE(
             { "Published Courses Teaching a Skill", "4 Supply", "#,##0", "Courses in the published per-course rows that name at least one tracked skill. The published rows are the providers on the publish switch, so this is not a market count: use Courses In Skill Scope for that" },
             { "Published Courses Teaching Nothing", "4 Supply", "#,##0", "Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds, both sides scoped to the rows whose attributes are published. It cannot go negative: on 2026-12-08 it did, because the two sides counted different universes" },
             { "Courses Updated Recently", "4 Supply", "#,##0", "Items touched in the last year: each provider's recent share applied to its own course count, then added up" },
-            { "Gap Index", "5 Gap", "0.00", "Market-wide gap for one skill: demand share over supply share, with supply floored at Gap Floor. Matches mart_skill_gap[gap_index]" },
+            { "Gap Index", "5 Gap", "0.00", "Demand share divided by supply share with a floor. Unavailable supply returns blank" },
             { "Gap Quadrant", "5 Gap", "", "Which corner of the scatter the skill sits in" },
             { "High Demand Low Supply", "5 Gap", "#,##0", "Skills in the quadrant that needs action" },
             { "Uncovered Skills", "5 Gap", "#,##0", "Skills asked for often and taught by nothing" },
@@ -1068,7 +1068,7 @@ DATATABLE(
             { "Top Country Share", "8 Countries", "0.0%", "Share of placed postings the top country holds" },
             { "Top Five Countries Share", "8 Countries", "0.0%", "Share of placed postings the five largest countries hold" },
             { "Single Country Jobs", "8 Countries", "#,##0", "Postings placed in the country, from the reach table" },
-            { "Listed Country Mentions", "8 Countries", "#,##0", "Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,634 of 23,184). Single plus listed (35,429) is NOT a posting count and no total may add them" },
+            { "Listed Country Mentions", "8 Countries", "#,##0", "Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,734 of 23,288). Single plus listed (35,004) is NOT a posting count and no total may add them" },
             { "Countries Reached", "8 Countries", "#,##0", "Countries named by any posting, alone or in a list" },
             { "Countries Listed Only", "8 Countries", "#,##0", "Countries that appear only inside multi-country postings" },
             { "Listed to Single Ratio", "8 Countries", "0.00", "Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two)" },
@@ -1209,10 +1209,10 @@ Every measure, by folder. The purpose column is the same line the model carries,
 
 | Measure | Format | What it answers |
 |---|---|---|
-| `Skill Course Count` | `#,##0` | Courses that teach the skill |
+| `Skill Course Count` | `#,##0` | Distinct catalog items with a skill mention. Provider and catalog filters require one skill on the published date |
 | `Course Skill Matches` | `#,##0` | Skill and course pairs in the current selection. Put it in a course list as a visual filter (is not blank) so that a skill slicer narrows the list: the skill filters fact_course_skill, the course row filters it too, and only courses that teach the skill keep a pair. Uses the normal one-to-many direction, no reverse filtering |
 | `Courses In Skill Scope` | `#,##0` | Courses that teach the selected skills, from the provider-by-skill summary: a skill filter reaches it through dim_skill. With no skill selected it falls back to Courses, because adding every skill's count would count one course once per skill |
-| `Supply Share` | `0.0%` | Share of the catalogue that teaches the skill |
+| `Supply Share` | `0.0%` | Share of free and paid items with a skill mention, using the same run and provider selection |
 | `Courses With Hours` | `#,##0` | Courses that state a length: the summary counts them per provider |
 | `Hours Known %` | `0.0%` | How much of the catalogue states its length |
 | `Avg Hours` | `0.0 "h"` | Average stated length, weighted by each provider's count of courses that state one, so a catalogue that publishes no duration cannot drag the average down. A blank provider average stays blank, never zero |
@@ -1229,7 +1229,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 
 | Measure | Format | What it answers |
 |---|---|---|
-| `Gap Index` | `0.00` | Market-wide gap for one skill: demand share over supply share, with supply floored at Gap Floor. Matches mart_skill_gap[gap_index] |
+| `Gap Index` | `0.00` | Demand share divided by supply share with a floor. Unavailable supply returns blank |
 | `Gap Quadrant` | `text` | Which corner of the scatter the skill sits in |
 | `High Demand Low Supply` | `#,##0` | Skills in the quadrant that needs action |
 | `Uncovered Skills` | `#,##0` | Skills asked for often and taught by nothing |
@@ -1311,7 +1311,7 @@ Every measure, by folder. The purpose column is the same line the model carries,
 | `Top Country Share` | `0.0%` | Share of placed postings the top country holds |
 | `Top Five Countries Share` | `0.0%` | Share of placed postings the five largest countries hold |
 | `Single Country Jobs` | `#,##0` | Postings placed in the country, from the reach table |
-| `Listed Country Mentions` | `#,##0` | Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,634 of 23,184). Single plus listed (35,429) is NOT a posting count and no total may add them |
+| `Listed Country Mentions` | `#,##0` | Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (20,734 of 23,288). Single plus listed (35,004) is NOT a posting count and no total may add them |
 | `Countries Reached` | `#,##0` | Countries named by any posting, alone or in a list |
 | `Countries Listed Only` | `#,##0` | Countries that appear only inside multi-country postings |
 | `Listed to Single Ratio` | `0.00` | Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two) |

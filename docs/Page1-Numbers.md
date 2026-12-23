@@ -10,90 +10,90 @@ Power BI Desktop is not available where the pipeline runs, so the DAX could not 
 
 | Area | Shown as | Value | Measure |
 |---|---|---:|---|
-| Header | Quality gates passed | 282 of 335 passed · 0 blocking failures · 51 advisory · 2 not checked | `[Gates Passed] / [Gates Run] / [Gates Not Checked], counted by pipeline/gate_tally.py` |
+| Header | Quality gates passed | 284 of 335 passed · 0 blocking failures · 49 advisory · 2 not checked | `[Gates Passed] / [Gates Run] / [Gates Not Checked], counted by pipeline/gate_tally.py` |
 | Header | What the gate figures mean | an advisory flag is a check that does not gate (median listing age by board); a not-checked gate covers nothing in this run because the source was below the row floor the check needs | `gate_tally.note, one line under the card` |
 | Header | RUN | 23 DEC 2026 | `[Last Run Date]` |
-| KPI 1.1 | Current postings | 23,184 | `[Total Jobs]` |
-| KPI 1.2 | Course items | 8,051 | `[Courses]` |
+| KPI 1.1 | Current postings | 23,288 | `[Total Jobs]` |
+| KPI 1.2 | Course items | 8,053 | `[Courses]` |
 | KPI 1.3 | Role families | 14 | `[Role Families]` |
 | KPI 1.4 | Skills mapped | 181 | `[Skills Tracked]` |
-| KPI 1.5 | Unassigned postings | 9.5% | `[Unassigned Share]` |
-| Map panel | postings placeable (numerator) | 20,634 | `[Placed Jobs]` |
-| Map panel | postings placeable (denominator) | 23,184 | `[Market Jobs]` |
-| Map caption | United States | 9,552 | `[Country Jobs] for US` |
-| Map caption | Germany | 1,965 | `[Country Jobs] for DE` |
-| Map caption | United Kingdom | 1,937 | `[Country Jobs] for GB` |
-| Map caption | countries placed | 115 | `[Countries Placed]` |
-| Map strip | ONE COUNTRY | 20,634 | `[Placed Jobs]` |
+| KPI 1.5 | Unassigned postings | 9.3% | `[Unassigned Share]` |
+| Map panel | postings placeable (numerator) | 20,734 | `[Placed Jobs]` |
+| Map panel | postings placeable (denominator) | 23,288 | `[Market Jobs]` |
+| Map caption | United States | 9,609 | `[Country Jobs] for US` |
+| Map caption | Germany | 1,904 | `[Country Jobs] for DE` |
+| Map caption | United Kingdom | 1,762 | `[Country Jobs] for GB` |
+| Map caption | countries placed | 112 | `[Countries Placed]` |
+| Map strip | ONE COUNTRY | 20,734 | `[Placed Jobs]` |
 | Map strip | ONE COUNTRY share | 89.0% | `[Placed Share]` |
-| Map strip | SEVERAL COUNTRIES | 930 | `[Several Countries Jobs]` |
-| Map strip | SEVERAL COUNTRIES share | 4.0% | `[Several Countries Jobs] / [Market Jobs]` |
-| Map strip | NOT PLACEABLE | 1,620 | `[Not Placeable Jobs]` |
-| Map strip | NOT PLACEABLE share | 7.0% | `[Not Placeable Jobs] / [Market Jobs]` |
-| Top demanded skills | Generative AI: job mentions | 4,645 | `[Skill Job Count]` |
+| Map strip | SEVERAL COUNTRIES | 962 | `[Several Countries Jobs]` |
+| Map strip | SEVERAL COUNTRIES share | 4.1% | `[Several Countries Jobs] / [Market Jobs]` |
+| Map strip | NOT PLACEABLE | 1,592 | `[Not Placeable Jobs]` |
+| Map strip | NOT PLACEABLE share | 6.8% | `[Not Placeable Jobs] / [Market Jobs]` |
+| Top demanded skills | Generative AI: job mentions | 4,584 | `[Skill Job Count]` |
 | Top demanded skills | Generative AI: course mentions | 103 | `[Skill Course Count]` |
 | Top demanded skills | Generative AI: gap signal | High | `[Gap Signal]` |
-| Top demanded skills | Recruiting: job mentions | 4,562 | `[Skill Job Count]` |
+| Top demanded skills | Recruiting: job mentions | 4,537 | `[Skill Job Count]` |
 | Top demanded skills | Recruiting: course mentions | 0 | `[Skill Course Count]` |
 | Top demanded skills | Recruiting: gap signal | No mentions | `[Gap Signal]` |
-| Top demanded skills | Python: job mentions | 4,205 | `[Skill Job Count]` |
+| Top demanded skills | Python: job mentions | 4,150 | `[Skill Job Count]` |
 | Top demanded skills | Python: course mentions | 97 | `[Skill Course Count]` |
-| Top demanded skills | Python: gap signal | High | `[Gap Signal]` |
-| Top demanded skills | APIs: job mentions | 4,012 | `[Skill Job Count]` |
+| Top demanded skills | Python: gap signal | Medium | `[Gap Signal]` |
+| Top demanded skills | APIs: job mentions | 3,985 | `[Skill Job Count]` |
 | Top demanded skills | APIs: course mentions | 81 | `[Skill Course Count]` |
 | Top demanded skills | APIs: gap signal | High | `[Gap Signal]` |
-| Top demanded skills | Supply Chain / Logistics: job mentions | 3,541 | `[Skill Job Count]` |
-| Top demanded skills | Supply Chain / Logistics: course mentions | 175 | `[Skill Course Count]` |
-| Top demanded skills | Supply Chain / Logistics: gap signal | Low | `[Gap Signal]` |
-| Top demanded skills | CRM: job mentions | 3,474 | `[Skill Job Count]` |
+| Top demanded skills | CRM: job mentions | 3,557 | `[Skill Job Count]` |
 | Top demanded skills | CRM: course mentions | 7 | `[Skill Course Count]` |
 | Top demanded skills | CRM: gap signal | High | `[Gap Signal]` |
-| Top demanded skills | SQL: job mentions | 3,418 | `[Skill Job Count]` |
+| Top demanded skills | Supply Chain / Logistics: job mentions | 3,543 | `[Skill Job Count]` |
+| Top demanded skills | Supply Chain / Logistics: course mentions | 175 | `[Skill Course Count]` |
+| Top demanded skills | Supply Chain / Logistics: gap signal | Low | `[Gap Signal]` |
+| Top demanded skills | SQL: job mentions | 3,403 | `[Skill Job Count]` |
 | Top demanded skills | SQL: course mentions | 212 | `[Skill Course Count]` |
 | Top demanded skills | SQL: gap signal | Low | `[Gap Signal]` |
 | Insight | ranked skills with no course | 35 | `[Uncovered Skills]` |
-| Insight | ranked skills | 175 | `[Skills Ranked]` |
-| Insight | Recruiting postings | 4,562 | `[Skill Job Count] for the skill [Top Uncovered Skill]` |
-| Insight | Recruiting share of postings | 19.7% | `[Demand Share]` |
+| Insight | ranked skills | 176 | `[Skills Ranked]` |
+| Insight | Recruiting postings | 4,537 | `[Skill Job Count] for the skill [Top Uncovered Skill]` |
+| Insight | Recruiting share of postings | 19.5% | `[Demand Share]` |
 | Insight | postings that fit no single country, share | 11.0% | `[Unplaced Jobs] / [Market Jobs]` |
-| Insight | postings that fit no single country | 2,550 | `[Unplaced Jobs]` |
-| Insight | postings with unrecognised location text | 633 | `[Unrecognised Location Jobs]` |
+| Insight | postings that fit no single country | 2,554 | `[Unplaced Jobs]` |
+| Insight | postings with unrecognised location text | 623 | `[Unrecognised Location Jobs]` |
 | Page 8 | United States share of placed postings | 46.3% | `[Country Jobs] for US / [Placed Jobs]` |
-| Page 8 | Germany share of placed postings | 9.5% | `[Country Jobs] for DE / [Placed Jobs]` |
-| Page 8 | United Kingdom share of placed postings | 9.4% | `[Country Jobs] for GB / [Placed Jobs]` |
-| Page 8 | top five countries share of placed postings | 73.6% | `top five [Country Jobs] / [Placed Jobs]` |
-| Page 8 | countries that appear only in postings naming several countries | 118 | `mart_country_reach: single_jobs 0 and listed_country_mentions above 0` |
-| Page 8 | work mode stated | 53.3% | `1 - the unknown member of mart_job_mix[work_mode]` |
-| Page 8 | employment type stated | 61.5% | `1 - the unknown member of mart_job_mix[employment_type_std]` |
-| Job source mix | Greenhouse | 9,337 | `[Source Region Jobs] by source` |
-| Job source mix | Himalayas | 5,560 | `[Source Region Jobs] by source` |
-| Job source mix | Arbeitnow | 4,219 | `[Source Region Jobs] by source` |
-| Job source mix | Ashby | 2,446 | `[Source Region Jobs] by source` |
-| Job source mix | Jobicy | 1,430 | `[Source Region Jobs] by source` |
-| Job source mix | Lever | 97 | `[Source Region Jobs] by source` |
-| Job source mix | Remote OK | 84 | `[Source Region Jobs] by source` |
-| Job source mix | Remotive | 11 | `[Source Region Jobs] by source` |
-| Job source mix | Greenhouse share | 40.3% | `[Source Share of Jobs]` |
-| Job source mix | top two sources share | 64.3% | `[Top Two Sources Share]` |
-| Free course supply | Microsoft Learn | 4,680 | `[Courses] by catalog` |
-| Free course supply | MIT Learn | 2,780 | `[Courses] by catalog` |
+| Page 8 | Germany share of placed postings | 9.2% | `[Country Jobs] for DE / [Placed Jobs]` |
+| Page 8 | United Kingdom share of placed postings | 8.5% | `[Country Jobs] for GB / [Placed Jobs]` |
+| Page 8 | top five countries share of placed postings | 72.8% | `top five [Country Jobs] / [Placed Jobs]` |
+| Page 8 | countries that appear only in postings naming several countries | 121 | `mart_country_reach: single_jobs 0 and listed_country_mentions above 0` |
+| Page 8 | work mode stated | 55.0% | `1 - the unknown member of mart_job_mix[work_mode]` |
+| Page 8 | employment type stated | 62.4% | `1 - the unknown member of mart_job_mix[employment_type_std]` |
+| Job source mix | Greenhouse | 9,306 | `[Source Region Jobs] by source` |
+| Job source mix | Himalayas | 5,897 | `[Source Region Jobs] by source` |
+| Job source mix | Arbeitnow | 3,905 | `[Source Region Jobs] by source` |
+| Job source mix | Ashby | 2,441 | `[Source Region Jobs] by source` |
+| Job source mix | Jobicy | 1,545 | `[Source Region Jobs] by source` |
+| Job source mix | Lever | 99 | `[Source Region Jobs] by source` |
+| Job source mix | Remote OK | 85 | `[Source Region Jobs] by source` |
+| Job source mix | Remotive | 10 | `[Source Region Jobs] by source` |
+| Job source mix | Greenhouse share | 40.0% | `[Source Share of Jobs]` |
+| Job source mix | top two sources share | 65.3% | `[Top Two Sources Share]` |
+| Free course supply | Microsoft Learn | 4,681 | `[Courses] by catalog` |
+| Free course supply | MIT Learn | 2,781 | `[Courses] by catalog` |
 | Free course supply | MITx | 490 | `[Courses] by catalog` |
 | Free course supply | freeCodeCamp | 101 | `[Courses] by catalog` |
-| Free course supply | total items | 8,051 | `[Courses]` |
+| Free course supply | total items | 8,053 | `[Courses]` |
 | Free course supply | collected catalogs | 4 | `[Catalogs Collected]` |
 | Free course supply | Microsoft Learn share | 58.1% | `[Catalog Share]` |
 | Free course supply | free share | 96.9% | `[Free Share]` |
-| Higher course representation | Azure: jobs | 2,052 | `[Skill Job Count]` |
+| Higher course representation | Azure: jobs | 2,018 | `[Skill Job Count]` |
 | Higher course representation | Azure: courses | 1,620 | `[Skill Course Count]` |
-| Higher course representation | Windows / Active Directory: jobs | 362 | `[Skill Job Count]` |
+| Higher course representation | Windows / Active Directory: jobs | 381 | `[Skill Job Count]` |
 | Higher course representation | Windows / Active Directory: courses | 390 | `[Skill Course Count]` |
-| Higher course representation | Teaching: jobs | 472 | `[Skill Job Count]` |
+| Higher course representation | Teaching: jobs | 498 | `[Skill Job Count]` |
 | Higher course representation | Teaching: courses | 241 | `[Skill Course Count]` |
 | Higher course representation | ranked skills with a bigger share of courses | 4 | `[Over-Represented Skills]` |
-| Salary coverage | postings with annual USD pay | 2,250 | `[Salary Stated Jobs]` |
-| Salary coverage | of postings (denominator) | 23,184 | `[Market Jobs]` |
-| Salary coverage | reported share | 9.7% | `[Salary Coverage %]` |
-| Salary coverage | not reported share | 90.3% | `[Salary Not Stated Share]` |
+| Salary coverage | postings with annual USD pay | 2,306 | `[Salary Stated Jobs]` |
+| Salary coverage | of postings (denominator) | 23,288 | `[Market Jobs]` |
+| Salary coverage | reported share | 9.9% | `[Salary Coverage %]` |
+| Salary coverage | not reported share | 90.1% | `[Salary Not Stated Share]` |
 
 Lever covers one board from 10 Dec 2026. Spotify's Lever board stopped answering with postings (an empty list with HTTP 200, while SonarSource's board on the same system answered in the same run), so that employer left the curated list. Lever's count is one board's postings; the fall from two boards is the list getting smaller, not fewer jobs at the employers still covered.
 
@@ -105,17 +105,17 @@ Three values on the page are parameters, not measures: the minimum group size (1
 
 | Check | Route A | Route B | Result |
 |---|---:|---:|---|
-| Total Jobs = Coverage Jobs (mart_country_coverage) | 23,184 | 23,184 | pass |
-| Total Jobs = Source Region Jobs (mart_source_region) | 23,184 | 23,184 | pass |
-| Placed Jobs = mart_country_summary jobs | 20,634 | 20,634 | pass |
-| Total Jobs = denominator_jobs in mart_skill_gap | 23,184 | 23,184 | pass |
-| Total Jobs = sum of family_jobs, one value per family (mart_family_skill_gap) | 23,184 | 23,184 | pass |
-| skill job counts equal mart_skill_gap[jobs] (measure mirror vs column) | 220,868 | 220,868 | pass |
+| Total Jobs = Coverage Jobs (mart_country_coverage) | 23,288 | 23,288 | pass |
+| Total Jobs = Source Region Jobs (mart_source_region) | 23,288 | 23,288 | pass |
+| Placed Jobs = mart_country_summary jobs | 20,734 | 20,734 | pass |
+| Total Jobs = denominator_jobs in mart_skill_gap | 23,288 | 23,288 | pass |
+| Total Jobs = sum of family_jobs, one value per family (mart_family_skill_gap) | 23,288 | 23,288 | pass |
+| skill job counts equal mart_skill_gap[jobs] (measure mirror vs column) | 221,422 | 221,422 | pass |
 | skill course counts equal mart_skill_gap[courses] | 7,539 | 7,539 | pass |
-| Courses = denominator_courses in mart_skill_gap | 8,051 | 8,051 | pass |
-| Courses = distinct course_key in stg_course | 8,051 | 8,051 | pass |
+| Courses = denominator_courses in mart_skill_gap | 8,053 | 8,053 | pass |
+| Courses = distinct course_key in stg_course | 8,053 | 8,053 | pass |
 | Gap Index equals mart_skill_gap[gap_index] to 2 decimals on every skill | 181 | 181 | pass |
-| family_jobs = jobs_all_sources for every family row | 2,356 | 2,356 | pass |
+| family_jobs = jobs_all_sources for every family row | 2,345 | 2,345 | pass |
 | every published course-skill pair is in the stored set | 1 | 1 | pass |
 | the pairs the export withholds are courses whose metadata is not published | 1 | 1 | pass |
 
