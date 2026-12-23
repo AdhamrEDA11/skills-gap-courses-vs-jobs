@@ -1,0 +1,17 @@
+name: Request full refresh after 8884523
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-8884523.yml']
+permissions:
+  actions: write
+jobs:
+  verify:
+    if: github.event.before == '8884523b99365a6a2842ab6256e278cfb6f6c34f' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Request daily refresh with all outputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run daily.yml --repo "$GITHUB_REPOSITORY" --ref main -f force=true -f refresh_only=false -f reason="Full validation after 8884523"
