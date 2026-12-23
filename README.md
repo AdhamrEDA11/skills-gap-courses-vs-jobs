@@ -12,7 +12,7 @@ In Power BI, use the Date and skill dimensions for historical supply. For provid
 
 **The dashboard:** [`dashboard/`](dashboard/) holds this project's report as a PDF you can open without Power BI (`Skills-Gap-Dashboard.pdf`), and the model source the Power BI files are built from.
 
-**All figures below are from the run of 23 December 2026** (published data generated 2026-12-23T03:18Z). The project is live, so the next run will move them; that date is how to tell whether what you are reading is the current run or an earlier one.
+**All figures below are from the run of 23 December 2026** (published data generated 2026-12-23T22:20Z). The project is live, so the next run will move them; that date is how to tell whether what you are reading is the current run or an earlier one.
 
 - Live site: https://adhamreda11.github.io/skills-gap-courses-vs-jobs/
 - Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs

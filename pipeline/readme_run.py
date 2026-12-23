@@ -2,7 +2,7 @@
 
 The repository is refreshed every day, so a README that names a run it no longer describes is worse than one that names
 none: a reader cannot tell current from history. This rewrites that one line from the run date and the published
-manifest, and leaves the file alone whenever it cannot name both: when the line already names that date, and when there
+manifest, and leaves the file alone whenever it cannot name both: when the line already matches the publication, and when there
 is no manifest for this run, so the line never carries a date without the publish behind it. Nothing else in the README
 is read, moved or rewritten, and the replacement is atomic, so a failure leaves the old line in place.
 
@@ -50,8 +50,6 @@ def stamp(readme=README, manifest=MANIFEST, run=None):
     m = LINE.search(text)
     if not m:
         raise SystemExit(f'{readme} has no "All figures below are from the run of" line to update')
-    if f'from the run of {long_date(run)}' in m.group(0):
-        return None, 'already'    # names this run: the file must not change, so a quiet day commits nothing
     try:
         published = json.loads(Path(manifest).read_text(encoding='utf-8'))
     except (OSError, ValueError):
@@ -59,6 +57,9 @@ def stamp(readme=README, manifest=MANIFEST, run=None):
     if published.get('run_date') != run or not published.get('generated_at'):
         return None, 'no-manifest'   # publish did not run or failed: the old line stays rather than a date with no publish
     new = line_for(run, published['generated_at'])
+    # A forced refresh can replace a previous publication on the same UTC day.
+    if m.group(0) == new:
+        return None, 'already'
     tmp = readme.with_suffix(readme.suffix + '.tmp')
     tmp.write_text(text[:m.start()] + new + text[m.end():], encoding='utf-8')
     os.replace(tmp, readme)      # whole line or none: a failure here cannot leave half a line behind

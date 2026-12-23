@@ -39,6 +39,15 @@ def test_the_same_date_leaves_the_file_alone():
     assert readme.read_text(encoding='utf-8') == before, 'the file changed on a quiet day'
 
 
+def test_second_publication_on_the_same_day():
+    readme, manifest = repo()
+    manifest.write_text(json.dumps({'run_date': '2026-12-09', 'generated_at': '2026-12-09T19:12:24Z'}), encoding='utf-8')
+    new, note = stamp(readme, manifest, run='2026-12-09')
+    assert note == 'written' and '2026-12-09T19:12Z' in new
+    assert readme.read_text(encoding='utf-8') == HEAD + new + TAIL
+    assert stamp(readme, manifest, run='2026-12-09') == (None, 'already')
+
+
 def test_a_manifest_from_another_run_keeps_the_old_line():
     """Publish failed, so the manifest still belongs to yesterday: the line keeps its old date rather than take a new
     date with no publish behind it."""
@@ -102,7 +111,8 @@ def test_workflow_count_uses_distinct_executed_scripts():
 
 
 if __name__ == '__main__':
+    test_second_publication_on_the_same_day()
     test_the_line_follows_the_run_and_touches_nothing_else(); test_the_same_date_leaves_the_file_alone()
     test_a_manifest_from_another_run_keeps_the_old_line(); test_a_missing_or_unreadable_manifest_keeps_the_old_line()
     test_a_missing_line_is_a_fault_not_a_rewrite(); test_the_timestamp_quotes_the_minute()
-    test_the_step_cannot_cost_the_day_its_site(); test_workflow_count_uses_distinct_executed_scripts(); print('8 tests passed')
+    test_the_step_cannot_cost_the_day_its_site(); test_workflow_count_uses_distinct_executed_scripts(); print('9 tests passed')
