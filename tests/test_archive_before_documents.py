@@ -113,6 +113,38 @@ assert poster.index('exports_before=$(find data/exports') < poster.index('git cl
     'the poster counts the exports on both sides of the clean, so the run log shows whether it reached them instead of '
     'leaving that to the argument that it cannot')
 
+# ---- the poster's clean is exercised, not inferred from its flags --------------------------------------------------
+# Main read "33 files before, 33 after" on the exports as "the clean did nothing". It is the guard, not the target: the
+# clean is pointed at data/history/course. Both counts are printed now, so the log distinguishes a clean with nothing to
+# do from a clean that does nothing, and the command itself is exercised here on a real repository.
+assert 'data/history/course: $course_before files before the clean, $course_after after' in poster, (
+    'the poster step does not print what its own clean target held, so a no-op and a no-target read the same in the log')
+
+
+def test_the_clean_removes_untracked_course_files_and_leaves_the_exports_alone():
+    import subprocess, tempfile
+    d = Path(tempfile.mkdtemp())
+
+    def run(*a):
+        return subprocess.run(['git', *a], cwd=d, capture_output=True, text=True)
+
+    run('init', '-q'); run('config', 'user.email', 't@t'); run('config', 'user.name', 't')
+    (d / '.gitignore').write_text('data/exports/\n')
+    (d / 'data/history/course/2026-12-23').mkdir(parents=True)
+    (d / 'data/exports').mkdir(parents=True)
+    (d / 'data/history/course/2026-12-23/kept.csv').write_text('a\n1\n')
+    run('add', '-A'); run('commit', '-qm', 'base')
+    (d / 'data/history/course/2026-12-23/untracked.csv').write_text('a\n2\n')
+    (d / 'data/exports/x.csv').write_text('a\n3\n')
+    r = run('clean', '-fdq', 'data/history/course')
+    assert r.returncode == 0, r.stderr
+    assert not (d / 'data/history/course/2026-12-23/untracked.csv').exists(), 'the clean left the untracked file'
+    assert (d / 'data/history/course/2026-12-23/kept.csv').exists(), 'the clean removed a committed file'
+    assert (d / 'data/exports/x.csv').exists(), 'the clean reached the ignored exports'
+
+
+test_the_clean_removes_untracked_course_files_and_leaves_the_exports_alone()
+
 print(f'ok archive before documents: {name!r} rebuilds the day before the publish, the artifact, the commit and the '
       f'documents ({course_day} course days, matching the day index and the rebuilt directories), and the guide\'s counts '
       'come from run_manifest.table_rows over the files the model loads')

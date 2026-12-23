@@ -841,9 +841,15 @@ jobs:
           # Counted on both sides of the clean, so the log says whether it reached the exports rather than leaving that
           # to the reasoning that it cannot: the artifact puts them in data/exports and the poster is drawn from them.
           exports_before=$(find data/exports -type f 2>/dev/null | wc -l)
+          course_before=$(find data/history/course -type f 2>/dev/null | wc -l)
           git clean -fdq data/history/course 2>/dev/null || true
           exports_after=$(find data/exports -type f 2>/dev/null | wc -l)
+          course_after=$(find data/history/course -type f 2>/dev/null | wc -l)
           echo "data/exports: $exports_before files before the clean, $exports_after after"
+          # The target of the clean, counted the same way. Equal counts here mean there was nothing untracked to remove,
+          # which is the no-op case; a drop is the clean doing its work. Printing both makes the difference between
+          # "the clean had nothing to do" and "the clean did nothing" a fact in the log instead of an inference.
+          echo "data/history/course: $course_before files before the clean, $course_after after"
           if [ "$exports_before" -eq 0 ]; then
             echo "::error::the artifact carried no files under data/exports, so this step cannot tell whether the clean reached them"; exit 1
           fi
