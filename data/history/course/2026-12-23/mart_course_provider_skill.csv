@@ -1,0 +1,484 @@
+courses,provider,skill_id,source
+4,freeCodeCamp,1,freecodecamp
+3,freeCodeCamp,107,freecodecamp
+5,freeCodeCamp,110,freecodecamp
+2,freeCodeCamp,126,freecodecamp
+1,freeCodeCamp,13,freecodecamp
+1,freeCodeCamp,15,freecodecamp
+20,freeCodeCamp,2,freecodecamp
+2,freeCodeCamp,35,freecodecamp
+4,freeCodeCamp,37,freecodecamp
+2,freeCodeCamp,45,freecodecamp
+27,freeCodeCamp,5,freecodecamp
+1,freeCodeCamp,54,freecodecamp
+10,freeCodeCamp,55,freecodecamp
+1,freeCodeCamp,59,freecodecamp
+1,freeCodeCamp,69,freecodecamp
+20,freeCodeCamp,72,freecodecamp
+1,freeCodeCamp,73,freecodecamp
+1,freeCodeCamp,74,freecodecamp
+1,freeCodeCamp,87,freecodecamp
+1,freeCodeCamp,89,freecodecamp
+2,freeCodeCamp,91,freecodecamp
+6,MIT OpenCourseWare,1,mit_ocw
+5,MIT OpenCourseWare,100,mit_ocw
+3,MIT OpenCourseWare,103,mit_ocw
+1,MIT OpenCourseWare,105,mit_ocw
+19,MIT OpenCourseWare,106,mit_ocw
+1,MIT OpenCourseWare,107,mit_ocw
+1,MIT OpenCourseWare,108,mit_ocw
+10,MIT OpenCourseWare,109,mit_ocw
+2,MIT OpenCourseWare,110,mit_ocw
+1,MIT OpenCourseWare,113,mit_ocw
+4,MIT OpenCourseWare,114,mit_ocw
+1,MIT OpenCourseWare,115,mit_ocw
+1,MIT OpenCourseWare,116,mit_ocw
+1,MIT OpenCourseWare,117,mit_ocw
+1,MIT OpenCourseWare,119,mit_ocw
+2,MIT OpenCourseWare,120,mit_ocw
+6,MIT OpenCourseWare,123,mit_ocw
+3,MIT OpenCourseWare,126,mit_ocw
+4,MIT OpenCourseWare,127,mit_ocw
+23,MIT OpenCourseWare,128,mit_ocw
+1,MIT OpenCourseWare,129,mit_ocw
+3,MIT OpenCourseWare,13,mit_ocw
+19,MIT OpenCourseWare,131,mit_ocw
+9,MIT OpenCourseWare,132,mit_ocw
+134,MIT OpenCourseWare,14,mit_ocw
+47,MIT OpenCourseWare,141,mit_ocw
+7,MIT OpenCourseWare,142,mit_ocw
+2,MIT OpenCourseWare,143,mit_ocw
+8,MIT OpenCourseWare,144,mit_ocw
+18,MIT OpenCourseWare,146,mit_ocw
+4,MIT OpenCourseWare,147,mit_ocw
+2,MIT OpenCourseWare,149,mit_ocw
+83,MIT OpenCourseWare,15,mit_ocw
+13,MIT OpenCourseWare,151,mit_ocw
+4,MIT OpenCourseWare,152,mit_ocw
+30,MIT OpenCourseWare,153,mit_ocw
+11,MIT OpenCourseWare,154,mit_ocw
+5,MIT OpenCourseWare,156,mit_ocw
+10,MIT OpenCourseWare,157,mit_ocw
+16,MIT OpenCourseWare,16,mit_ocw
+72,MIT OpenCourseWare,161,mit_ocw
+1,MIT OpenCourseWare,163,mit_ocw
+20,MIT OpenCourseWare,165,mit_ocw
+3,MIT OpenCourseWare,167,mit_ocw
+4,MIT OpenCourseWare,168,mit_ocw
+130,MIT OpenCourseWare,169,mit_ocw
+4,MIT OpenCourseWare,17,mit_ocw
+146,MIT OpenCourseWare,170,mit_ocw
+117,MIT OpenCourseWare,172,mit_ocw
+54,MIT OpenCourseWare,173,mit_ocw
+42,MIT OpenCourseWare,174,mit_ocw
+3,MIT OpenCourseWare,175,mit_ocw
+13,MIT OpenCourseWare,176,mit_ocw
+5,MIT OpenCourseWare,178,mit_ocw
+3,MIT OpenCourseWare,18,mit_ocw
+1,MIT OpenCourseWare,180,mit_ocw
+12,MIT OpenCourseWare,19,mit_ocw
+18,MIT OpenCourseWare,2,mit_ocw
+5,MIT OpenCourseWare,21,mit_ocw
+2,MIT OpenCourseWare,22,mit_ocw
+1,MIT OpenCourseWare,24,mit_ocw
+1,MIT OpenCourseWare,28,mit_ocw
+2,MIT OpenCourseWare,3,mit_ocw
+2,MIT OpenCourseWare,30,mit_ocw
+2,MIT OpenCourseWare,35,mit_ocw
+16,MIT OpenCourseWare,4,mit_ocw
+2,MIT OpenCourseWare,43,mit_ocw
+1,MIT OpenCourseWare,45,mit_ocw
+1,MIT OpenCourseWare,46,mit_ocw
+36,MIT OpenCourseWare,48,mit_ocw
+22,MIT OpenCourseWare,49,mit_ocw
+1,MIT OpenCourseWare,50,mit_ocw
+2,MIT OpenCourseWare,53,mit_ocw
+2,MIT OpenCourseWare,54,mit_ocw
+136,MIT OpenCourseWare,55,mit_ocw
+23,MIT OpenCourseWare,56,mit_ocw
+4,MIT OpenCourseWare,57,mit_ocw
+323,MIT OpenCourseWare,58,mit_ocw
+28,MIT OpenCourseWare,59,mit_ocw
+41,MIT OpenCourseWare,60,mit_ocw
+1,MIT OpenCourseWare,69,mit_ocw
+2,MIT OpenCourseWare,7,mit_ocw
+7,MIT OpenCourseWare,70,mit_ocw
+10,MIT OpenCourseWare,79,mit_ocw
+2,MIT OpenCourseWare,8,mit_ocw
+1,MIT OpenCourseWare,80,mit_ocw
+2,MIT OpenCourseWare,82,mit_ocw
+1,MIT OpenCourseWare,87,mit_ocw
+26,MIT OpenCourseWare,88,mit_ocw
+10,MIT OpenCourseWare,91,mit_ocw
+3,MIT OpenCourseWare,92,mit_ocw
+4,MIT OpenCourseWare,93,mit_ocw
+2,MIT OpenCourseWare,94,mit_ocw
+3,MIT OpenCourseWare,98,mit_ocw
+1,MITx,131,mit_ocw
+14,MITx,14,mit_ocw
+11,MITx,141,mit_ocw
+4,MITx,142,mit_ocw
+1,MITx,143,mit_ocw
+1,MITx,146,mit_ocw
+1,MITx,147,mit_ocw
+21,MITx,15,mit_ocw
+7,MITx,153,mit_ocw
+8,MITx,16,mit_ocw
+7,MITx,161,mit_ocw
+1,MITx,165,mit_ocw
+1,MITx,167,mit_ocw
+13,MITx,170,mit_ocw
+4,MITx,172,mit_ocw
+5,MITx,173,mit_ocw
+1,MITx,174,mit_ocw
+1,MITx,19,mit_ocw
+2,MITx,2,mit_ocw
+1,MITx,21,mit_ocw
+2,MITx,4,mit_ocw
+1,MITx,50,mit_ocw
+1,MITx,54,mit_ocw
+9,MITx,55,mit_ocw
+52,MITx,58,mit_ocw
+10,MITx,59,mit_ocw
+1,MITx,60,mit_ocw
+2,MITx Online,106,mitx_online
+4,MITx Online,128,mitx_online
+5,MITx Online,131,mitx_online
+23,MITx Online,14,mitx_online
+13,MITx Online,141,mitx_online
+4,MITx Online,142,mitx_online
+1,MITx Online,143,mitx_online
+1,MITx Online,146,mitx_online
+1,MITx Online,147,mitx_online
+19,MITx Online,15,mitx_online
+1,MITx Online,151,mitx_online
+15,MITx Online,153,mitx_online
+11,MITx Online,16,mitx_online
+4,MITx Online,161,mitx_online
+1,MITx Online,165,mitx_online
+1,MITx Online,167,mitx_online
+1,MITx Online,168,mitx_online
+2,MITx Online,17,mitx_online
+8,MITx Online,170,mitx_online
+12,MITx Online,172,mitx_online
+2,MITx Online,173,mitx_online
+2,MITx Online,174,mitx_online
+1,MITx Online,177,mitx_online
+8,MITx Online,18,mitx_online
+2,MITx Online,19,mitx_online
+6,MITx Online,2,mitx_online
+1,MITx Online,21,mitx_online
+2,MITx Online,4,mitx_online
+1,MITx Online,48,mitx_online
+1,MITx Online,49,mitx_online
+1,MITx Online,50,mitx_online
+2,MITx Online,54,mitx_online
+11,MITx Online,55,mitx_online
+2,MITx Online,57,mitx_online
+46,MITx Online,58,mitx_online
+22,MITx Online,59,mitx_online
+3,MITx Online,60,mitx_online
+1,MITx Online,61,mitx_online
+1,MITx Online,63,mitx_online
+1,MITx Online,70,mitx_online
+3,MITx Online,88,mitx_online
+5,Microsoft Learn (certification),1,ms_learn
+1,Microsoft Learn (certification),101,ms_learn
+1,Microsoft Learn (certification),129,ms_learn
+1,Microsoft Learn (certification),136,ms_learn
+1,Microsoft Learn (certification),139,ms_learn
+26,Microsoft Learn (certification),140,ms_learn
+1,Microsoft Learn (certification),141,ms_learn
+2,Microsoft Learn (certification),145,ms_learn
+1,Microsoft Learn (certification),15,ms_learn
+4,Microsoft Learn (certification),153,ms_learn
+2,Microsoft Learn (certification),173,ms_learn
+28,Microsoft Learn (certification),179,ms_learn
+1,Microsoft Learn (certification),2,ms_learn
+1,Microsoft Learn (certification),27,ms_learn
+7,Microsoft Learn (certification),35,ms_learn
+23,Microsoft Learn (certification),39,ms_learn
+1,Microsoft Learn (certification),4,ms_learn
+1,Microsoft Learn (certification),5,ms_learn
+3,Microsoft Learn (certification),54,ms_learn
+2,Microsoft Learn (certification),72,ms_learn
+9,Microsoft Learn (certification),8,ms_learn
+1,Microsoft Learn (certification),9,ms_learn
+1,Microsoft Learn (certification),97,ms_learn
+11,Microsoft Learn (course),1,ms_learn
+5,Microsoft Learn (course),100,ms_learn
+6,Microsoft Learn (course),101,ms_learn
+1,Microsoft Learn (course),110,ms_learn
+1,Microsoft Learn (course),120,ms_learn
+1,Microsoft Learn (course),129,ms_learn
+4,Microsoft Learn (course),13,ms_learn
+5,Microsoft Learn (course),136,ms_learn
+2,Microsoft Learn (course),137,ms_learn
+3,Microsoft Learn (course),138,ms_learn
+3,Microsoft Learn (course),139,ms_learn
+32,Microsoft Learn (course),140,ms_learn
+2,Microsoft Learn (course),141,ms_learn
+1,Microsoft Learn (course),143,ms_learn
+1,Microsoft Learn (course),144,ms_learn
+4,Microsoft Learn (course),145,ms_learn
+1,Microsoft Learn (course),146,ms_learn
+1,Microsoft Learn (course),149,ms_learn
+4,Microsoft Learn (course),15,ms_learn
+6,Microsoft Learn (course),153,ms_learn
+2,Microsoft Learn (course),154,ms_learn
+1,Microsoft Learn (course),156,ms_learn
+5,Microsoft Learn (course),161,ms_learn
+1,Microsoft Learn (course),166,ms_learn
+1,Microsoft Learn (course),17,ms_learn
+16,Microsoft Learn (course),170,ms_learn
+1,Microsoft Learn (course),172,ms_learn
+25,Microsoft Learn (course),173,ms_learn
+2,Microsoft Learn (course),174,ms_learn
+8,Microsoft Learn (course),179,ms_learn
+14,Microsoft Learn (course),18,ms_learn
+2,Microsoft Learn (course),181,ms_learn
+11,Microsoft Learn (course),2,ms_learn
+1,Microsoft Learn (course),20,ms_learn
+2,Microsoft Learn (course),21,ms_learn
+4,Microsoft Learn (course),22,ms_learn
+2,Microsoft Learn (course),23,ms_learn
+4,Microsoft Learn (course),24,ms_learn
+2,Microsoft Learn (course),27,ms_learn
+3,Microsoft Learn (course),28,ms_learn
+11,Microsoft Learn (course),35,ms_learn
+3,Microsoft Learn (course),36,ms_learn
+1,Microsoft Learn (course),37,ms_learn
+45,Microsoft Learn (course),39,ms_learn
+1,Microsoft Learn (course),4,ms_learn
+3,Microsoft Learn (course),41,ms_learn
+1,Microsoft Learn (course),42,ms_learn
+1,Microsoft Learn (course),43,ms_learn
+7,Microsoft Learn (course),45,ms_learn
+1,Microsoft Learn (course),46,ms_learn
+2,Microsoft Learn (course),48,ms_learn
+2,Microsoft Learn (course),5,ms_learn
+4,Microsoft Learn (course),54,ms_learn
+2,Microsoft Learn (course),57,ms_learn
+3,Microsoft Learn (course),58,ms_learn
+8,Microsoft Learn (course),59,ms_learn
+5,Microsoft Learn (course),60,ms_learn
+1,Microsoft Learn (course),61,ms_learn
+1,Microsoft Learn (course),62,ms_learn
+1,Microsoft Learn (course),63,ms_learn
+2,Microsoft Learn (course),64,ms_learn
+8,Microsoft Learn (course),65,ms_learn
+1,Microsoft Learn (course),66,ms_learn
+1,Microsoft Learn (course),72,ms_learn
+1,Microsoft Learn (course),73,ms_learn
+2,Microsoft Learn (course),8,ms_learn
+3,Microsoft Learn (course),80,ms_learn
+4,Microsoft Learn (course),9,ms_learn
+2,Microsoft Learn (course),90,ms_learn
+2,Microsoft Learn (course),95,ms_learn
+2,Microsoft Learn (course),97,ms_learn
+2,Microsoft Learn (course),98,ms_learn
+2,Microsoft Learn (course),99,ms_learn
+39,Microsoft Learn (learning path),1,ms_learn
+12,Microsoft Learn (learning path),100,ms_learn
+6,Microsoft Learn (learning path),101,ms_learn
+1,Microsoft Learn (learning path),107,ms_learn
+9,Microsoft Learn (learning path),110,ms_learn
+1,Microsoft Learn (learning path),113,ms_learn
+1,Microsoft Learn (learning path),114,ms_learn
+5,Microsoft Learn (learning path),120,ms_learn
+1,Microsoft Learn (learning path),123,ms_learn
+2,Microsoft Learn (learning path),127,ms_learn
+1,Microsoft Learn (learning path),129,ms_learn
+6,Microsoft Learn (learning path),13,ms_learn
+4,Microsoft Learn (learning path),130,ms_learn
+1,Microsoft Learn (learning path),131,ms_learn
+13,Microsoft Learn (learning path),136,ms_learn
+2,Microsoft Learn (learning path),138,ms_learn
+7,Microsoft Learn (learning path),139,ms_learn
+1,Microsoft Learn (learning path),14,ms_learn
+83,Microsoft Learn (learning path),140,ms_learn
+46,Microsoft Learn (learning path),141,ms_learn
+1,Microsoft Learn (learning path),142,ms_learn
+3,Microsoft Learn (learning path),144,ms_learn
+9,Microsoft Learn (learning path),145,ms_learn
+2,Microsoft Learn (learning path),146,ms_learn
+10,Microsoft Learn (learning path),15,ms_learn
+3,Microsoft Learn (learning path),151,ms_learn
+2,Microsoft Learn (learning path),152,ms_learn
+25,Microsoft Learn (learning path),153,ms_learn
+4,Microsoft Learn (learning path),154,ms_learn
+1,Microsoft Learn (learning path),156,ms_learn
+4,Microsoft Learn (learning path),157,ms_learn
+1,Microsoft Learn (learning path),16,ms_learn
+3,Microsoft Learn (learning path),166,ms_learn
+1,Microsoft Learn (learning path),167,ms_learn
+2,Microsoft Learn (learning path),17,ms_learn
+10,Microsoft Learn (learning path),170,ms_learn
+1,Microsoft Learn (learning path),172,ms_learn
+32,Microsoft Learn (learning path),173,ms_learn
+4,Microsoft Learn (learning path),175,ms_learn
+6,Microsoft Learn (learning path),179,ms_learn
+19,Microsoft Learn (learning path),18,ms_learn
+2,Microsoft Learn (learning path),181,ms_learn
+1,Microsoft Learn (learning path),19,ms_learn
+4,Microsoft Learn (learning path),2,ms_learn
+2,Microsoft Learn (learning path),20,ms_learn
+6,Microsoft Learn (learning path),21,ms_learn
+2,Microsoft Learn (learning path),22,ms_learn
+4,Microsoft Learn (learning path),23,ms_learn
+4,Microsoft Learn (learning path),24,ms_learn
+7,Microsoft Learn (learning path),27,ms_learn
+2,Microsoft Learn (learning path),28,ms_learn
+2,Microsoft Learn (learning path),33,ms_learn
+12,Microsoft Learn (learning path),34,ms_learn
+43,Microsoft Learn (learning path),35,ms_learn
+6,Microsoft Learn (learning path),36,ms_learn
+5,Microsoft Learn (learning path),37,ms_learn
+301,Microsoft Learn (learning path),39,ms_learn
+3,Microsoft Learn (learning path),4,ms_learn
+28,Microsoft Learn (learning path),41,ms_learn
+6,Microsoft Learn (learning path),42,ms_learn
+16,Microsoft Learn (learning path),45,ms_learn
+1,Microsoft Learn (learning path),46,ms_learn
+4,Microsoft Learn (learning path),5,ms_learn
+12,Microsoft Learn (learning path),54,ms_learn
+1,Microsoft Learn (learning path),55,ms_learn
+2,Microsoft Learn (learning path),58,ms_learn
+8,Microsoft Learn (learning path),59,ms_learn
+8,Microsoft Learn (learning path),60,ms_learn
+1,Microsoft Learn (learning path),61,ms_learn
+1,Microsoft Learn (learning path),63,ms_learn
+6,Microsoft Learn (learning path),64,ms_learn
+20,Microsoft Learn (learning path),65,ms_learn
+2,Microsoft Learn (learning path),66,ms_learn
+2,Microsoft Learn (learning path),72,ms_learn
+2,Microsoft Learn (learning path),73,ms_learn
+1,Microsoft Learn (learning path),8,ms_learn
+18,Microsoft Learn (learning path),80,ms_learn
+3,Microsoft Learn (learning path),83,ms_learn
+3,Microsoft Learn (learning path),84,ms_learn
+1,Microsoft Learn (learning path),87,ms_learn
+3,Microsoft Learn (learning path),89,ms_learn
+14,Microsoft Learn (learning path),9,ms_learn
+1,Microsoft Learn (learning path),90,ms_learn
+1,Microsoft Learn (learning path),91,ms_learn
+3,Microsoft Learn (learning path),95,ms_learn
+8,Microsoft Learn (learning path),97,ms_learn
+10,Microsoft Learn (learning path),98,ms_learn
+5,Microsoft Learn (learning path),99,ms_learn
+147,Microsoft Learn (module),1,ms_learn
+51,Microsoft Learn (module),100,ms_learn
+16,Microsoft Learn (module),101,ms_learn
+1,Microsoft Learn (module),105,ms_learn
+2,Microsoft Learn (module),106,ms_learn
+4,Microsoft Learn (module),107,ms_learn
+2,Microsoft Learn (module),108,ms_learn
+30,Microsoft Learn (module),110,ms_learn
+1,Microsoft Learn (module),114,ms_learn
+23,Microsoft Learn (module),120,ms_learn
+10,Microsoft Learn (module),123,ms_learn
+6,Microsoft Learn (module),127,ms_learn
+5,Microsoft Learn (module),128,ms_learn
+3,Microsoft Learn (module),129,ms_learn
+36,Microsoft Learn (module),13,ms_learn
+11,Microsoft Learn (module),130,ms_learn
+3,Microsoft Learn (module),131,ms_learn
+6,Microsoft Learn (module),132,ms_learn
+39,Microsoft Learn (module),136,ms_learn
+26,Microsoft Learn (module),138,ms_learn
+30,Microsoft Learn (module),139,ms_learn
+5,Microsoft Learn (module),14,ms_learn
+249,Microsoft Learn (module),140,ms_learn
+155,Microsoft Learn (module),141,ms_learn
+1,Microsoft Learn (module),142,ms_learn
+4,Microsoft Learn (module),143,ms_learn
+10,Microsoft Learn (module),144,ms_learn
+48,Microsoft Learn (module),145,ms_learn
+11,Microsoft Learn (module),146,ms_learn
+1,Microsoft Learn (module),147,ms_learn
+1,Microsoft Learn (module),149,ms_learn
+31,Microsoft Learn (module),15,ms_learn
+9,Microsoft Learn (module),151,ms_learn
+5,Microsoft Learn (module),152,ms_learn
+88,Microsoft Learn (module),153,ms_learn
+7,Microsoft Learn (module),154,ms_learn
+1,Microsoft Learn (module),155,ms_learn
+3,Microsoft Learn (module),156,ms_learn
+16,Microsoft Learn (module),157,ms_learn
+6,Microsoft Learn (module),16,ms_learn
+7,Microsoft Learn (module),161,ms_learn
+2,Microsoft Learn (module),163,ms_learn
+2,Microsoft Learn (module),164,ms_learn
+6,Microsoft Learn (module),166,ms_learn
+7,Microsoft Learn (module),167,ms_learn
+12,Microsoft Learn (module),17,ms_learn
+48,Microsoft Learn (module),170,ms_learn
+2,Microsoft Learn (module),171,ms_learn
+9,Microsoft Learn (module),172,ms_learn
+106,Microsoft Learn (module),173,ms_learn
+3,Microsoft Learn (module),174,ms_learn
+2,Microsoft Learn (module),175,ms_learn
+16,Microsoft Learn (module),179,ms_learn
+59,Microsoft Learn (module),18,ms_learn
+2,Microsoft Learn (module),181,ms_learn
+5,Microsoft Learn (module),19,ms_learn
+35,Microsoft Learn (module),2,ms_learn
+10,Microsoft Learn (module),20,ms_learn
+8,Microsoft Learn (module),21,ms_learn
+6,Microsoft Learn (module),22,ms_learn
+8,Microsoft Learn (module),23,ms_learn
+12,Microsoft Learn (module),24,ms_learn
+29,Microsoft Learn (module),27,ms_learn
+10,Microsoft Learn (module),28,ms_learn
+8,Microsoft Learn (module),33,ms_learn
+27,Microsoft Learn (module),34,ms_learn
+194,Microsoft Learn (module),35,ms_learn
+21,Microsoft Learn (module),36,ms_learn
+18,Microsoft Learn (module),37,ms_learn
+1,Microsoft Learn (module),38,ms_learn
+1251,Microsoft Learn (module),39,ms_learn
+15,Microsoft Learn (module),4,ms_learn
+1,Microsoft Learn (module),40,ms_learn
+64,Microsoft Learn (module),41,ms_learn
+14,Microsoft Learn (module),42,ms_learn
+3,Microsoft Learn (module),43,ms_learn
+55,Microsoft Learn (module),45,ms_learn
+3,Microsoft Learn (module),48,ms_learn
+2,Microsoft Learn (module),49,ms_learn
+25,Microsoft Learn (module),5,ms_learn
+2,Microsoft Learn (module),52,ms_learn
+20,Microsoft Learn (module),54,ms_learn
+4,Microsoft Learn (module),55,ms_learn
+3,Microsoft Learn (module),57,ms_learn
+5,Microsoft Learn (module),58,ms_learn
+14,Microsoft Learn (module),59,ms_learn
+10,Microsoft Learn (module),60,ms_learn
+3,Microsoft Learn (module),61,ms_learn
+7,Microsoft Learn (module),62,ms_learn
+2,Microsoft Learn (module),63,ms_learn
+7,Microsoft Learn (module),64,ms_learn
+60,Microsoft Learn (module),65,ms_learn
+4,Microsoft Learn (module),66,ms_learn
+2,Microsoft Learn (module),67,ms_learn
+2,Microsoft Learn (module),69,ms_learn
+1,Microsoft Learn (module),70,ms_learn
+1,Microsoft Learn (module),71,ms_learn
+6,Microsoft Learn (module),72,ms_learn
+3,Microsoft Learn (module),73,ms_learn
+2,Microsoft Learn (module),74,ms_learn
+19,Microsoft Learn (module),8,ms_learn
+97,Microsoft Learn (module),80,ms_learn
+4,Microsoft Learn (module),83,ms_learn
+2,Microsoft Learn (module),84,ms_learn
+2,Microsoft Learn (module),86,ms_learn
+8,Microsoft Learn (module),87,ms_learn
+6,Microsoft Learn (module),89,ms_learn
+50,Microsoft Learn (module),9,ms_learn
+12,Microsoft Learn (module),90,ms_learn
+4,Microsoft Learn (module),91,ms_learn
+4,Microsoft Learn (module),92,ms_learn
+1,Microsoft Learn (module),93,ms_learn
+10,Microsoft Learn (module),95,ms_learn
+27,Microsoft Learn (module),97,ms_learn
+39,Microsoft Learn (module),98,ms_learn
+10,Microsoft Learn (module),99,ms_learn

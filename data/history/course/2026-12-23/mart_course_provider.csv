@@ -1,0 +1,9 @@
+certificate_share,courses,free_share,hours_avg,hours_median,hours_stated,provider,source,updated_recent_share
+0.0,101,1.0,,,0,freeCodeCamp,freecodecamp,0.0
+0.0,2591,1.0,,,0,MIT OpenCourseWare,mit_ocw,0.9981
+0.418,189,1.0,,,0,MITx,mit_ocw,0.0
+1.0,490,0.4959,,,0,MITx Online,mitx_online,0.0
+0.0,153,1.0,,,0,Microsoft Learn (certification),ms_learn,0.6601
+0.0,136,1.0,39.19,24.0,136,Microsoft Learn (course),ms_learn,0.8015
+0.0,848,1.0,4.0,3.37,848,Microsoft Learn (learning path),ms_learn,1.0
+0.0,3543,1.0,0.86,0.75,3543,Microsoft Learn (module),ms_learn,1.0
