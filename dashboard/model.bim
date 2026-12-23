@@ -2616,6 +2616,22 @@
           {
             "name": "Source Family Share",
             "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Source Family Jobs], CALCULATE([Source Family Jobs], ALL(mart_source_family[role_family]))), 'Date'[Date] = _asof)"
+          },
+          {
+            "name": "Free Gap Base",
+            "expression": "VAR _day = [Published Run Date] VAR _eligible = FILTER(ALL(dim_course), dim_course[in_current_run] = 1 && (dim_course[is_free] == 1 || (dim_course[metadata_published] = 0 && dim_course[source] IN {\"ms_learn\", \"freecodecamp\"}))) VAR _n = COUNTROWS(_eligible) RETURN IF([Run Date] = _day && _n > 0 && _n = CALCULATE([Free Courses], REMOVEFILTERS(mart_course_provider), REMOVEFILTERS(dim_source)), _n)"
+          },
+          {
+            "name": "Free Gap Items",
+            "expression": "VAR _day = [Published Run Date] VAR _eligible = FILTER(ALL(dim_course), dim_course[in_current_run] = 1 && (dim_course[is_free] == 1 || (dim_course[metadata_published] = 0 && dim_course[source] IN {\"ms_learn\", \"freecodecamp\"}))) RETURN IF([Free Gap Base] > 0 && HASONEVALUE(dim_skill[skill_id]), COALESCE(CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), _eligible, 'Date'[Date] = _day), 0))"
+          },
+          {
+            "name": "Free Gap Supply",
+            "expression": "DIVIDE([Free Gap Items], [Free Gap Base])"
+          },
+          {
+            "name": "Free Gap Index",
+            "expression": "VAR _s = [Free Gap Supply] VAR _d = [Demand Share] RETURN IF(NOT ISBLANK(_s) && NOT ISBLANK(_d) && [Skill Job Count] >= 30 && SELECTEDVALUE(dim_skill[is_soft_skill]) == 0, DIVIDE(_d, MAX(_s, [Gap Floor])))"
           }
         ]
       },

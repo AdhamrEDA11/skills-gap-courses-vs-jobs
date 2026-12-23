@@ -46,6 +46,9 @@ def check():
                 if not size or round((size - expected) / size, 4) != float(row['free_share']):
                     return f"{name}: paid attribution disagrees with {row['provider']}"
     gap = (ROOT / 'site/p5.html').read_text(encoding='utf-8')
+    marker = f'id="free-gap" data-free-items="{n - paid}" data-run="{day[1]}"'
+    if gap.count(marker) != 1 or f'{n - paid:,} items classified as free' not in gap:
+        return 'p5 free denominator or run disagrees with the course cards'
     if any(token in gap for token in ('<h4>Recent postings</h4>', '>posting</a>', '<th>Company</th>')):
         return 'p5 contains a posting-level table or link'
     if 'Free courses that mention it' in gap:

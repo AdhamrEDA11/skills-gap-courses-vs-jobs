@@ -406,3 +406,9 @@ Source Region Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Source Reg
 Source Family Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_source_family[jobs]), 'Date'[Date] = _asof)
 // Share of a source's postings in the role family
 Source Family Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Source Family Jobs], CALCULATE([Source Family Jobs], ALL(mart_source_family[role_family]))), 'Date'[Date] = _asof)
+
+// Current publication only. Keys-only sources hide is_free. Include them by source only when the provider mart confirms the resulting free total.
+Free Gap Base = VAR _day = [Published Run Date] VAR _eligible = FILTER(ALL(dim_course), dim_course[in_current_run] = 1 && (dim_course[is_free] == 1 || (dim_course[metadata_published] = 0 && dim_course[source] IN {"ms_learn", "freecodecamp"}))) VAR _n = COUNTROWS(_eligible) RETURN IF([Run Date] = _day && _n > 0 && _n = CALCULATE([Free Courses], REMOVEFILTERS(mart_course_provider), REMOVEFILTERS(dim_source)), _n)
+Free Gap Items = VAR _day = [Published Run Date] VAR _eligible = FILTER(ALL(dim_course), dim_course[in_current_run] = 1 && (dim_course[is_free] == 1 || (dim_course[metadata_published] = 0 && dim_course[source] IN {"ms_learn", "freecodecamp"}))) RETURN IF([Free Gap Base] > 0 && HASONEVALUE(dim_skill[skill_id]), COALESCE(CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), _eligible, 'Date'[Date] = _day), 0))
+Free Gap Supply = DIVIDE([Free Gap Items], [Free Gap Base])
+Free Gap Index = VAR _s = [Free Gap Supply] VAR _d = [Demand Share] RETURN IF(NOT ISBLANK(_s) && NOT ISBLANK(_d) && [Skill Job Count] >= 30 && SELECTEDVALUE(dim_skill[is_soft_skill]) == 0, DIVIDE(_d, MAX(_s, [Gap Floor])))

@@ -4,7 +4,11 @@
 
 # Skills Gap: Courses vs Jobs
 
-What jobs across the market ask for, against what free online courses teach, per role family.
+Which skills appear in sampled job postings, and how often do collected course items mention them? Page 5 compares skills across the sample and within role families.
+
+**Free-course comparison.** The first section of [page 5](site/p5.html#free-gap) counts distinct items mentioning a skill with `stg_course.is_free = 1` and divides by all items with that flag. That includes free items with no matched skill. Microsoft Learn and freeCodeCamp are classified at source level. A mention does not establish teaching depth or guarantee free certification. For each skill with at least 30 postings in scope, the index divides demand share by the larger of the free supply share and 0.5%. Soft skills are excluded from these rankings.
+
+**Power BI.** Use `dim_skill[skill]` and optionally `dim_role_family[role_family]` with Free Gap Items, Free Gap Base, Free Gap Supply and Free Gap Index on the published date. The model checks the eligible key count against the provider totals because some providers have hidden price metadata. These measures return blank for an earlier date. The original Gap Index, historical series and lower section of page 5 retain the full catalog, including paid items.
 
 **The dashboard:** [`dashboard/`](dashboard/) holds this project's report as a PDF you can open without Power BI (`Skills-Gap-Dashboard.pdf`), and the model source the Power BI files are built from.
 
@@ -13,7 +17,7 @@ What jobs across the market ask for, against what free online courses teach, per
 - Live site: https://adhamreda11.github.io/skills-gap-courses-vs-jobs/
 - Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs
 
-The data is one slice of the market (remote-first and European job APIs plus a curated list of employer career boards, technical-heavy free catalogs). Limits are stated on every page and in `docs/analysis-design/02_target_question.md`. Every fact keeps its source name and URL. Nothing is invented, estimated or currency-converted.
+The data is one slice of the market (remote-first and European job APIs plus a curated list of employer career boards, catalogs weighted toward technical subjects). Limits are stated on every page and in `docs/analysis-design/02_target_question.md`. Every fact keeps its source name and URL. Nothing is invented, estimated or currency-converted.
 
 ## Folder map
 ```

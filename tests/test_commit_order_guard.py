@@ -26,6 +26,29 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
 import check_commit_order as G  # noqa: E402
 
+from free_gap import COUNTS, ranking
+import sqlite3
+
+# One paid-only skill, one repeated link and one free item with no match.
+with sqlite3.connect(':memory:') as db:
+    db.executescript("""
+        create table stg_course(course_key text, is_free int);
+        create table fact_course_skill(course_key text, skill_id int);
+        insert into stg_course values ('a',1),('b',1),('c',0);
+        insert into fact_course_skill values ('a',1),('a',1),('c',1),('c',2);
+    """)
+    counts = dict(db.execute(COUNTS))
+    assert counts == {1: 1}
+    ranked = ranking([(1, 'mixed', 30, 100, 2), (2, 'paid only', 40, 100, 1)], counts, 2)
+    assert ranked[0][4:] == (0, 0, 80)
+    assert ranked[1][4:] == (1, .5, .6)
+    try:
+        ranking([], {}, 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('an empty free catalogue must stop the comparison')
+
 WORKFLOW = ROOT / '.github' / 'workflows' / 'daily.yml'
 
 # what the two page tests read, and nothing else: the checks themselves, the two pipeline modules they import, the day's
@@ -88,6 +111,8 @@ gap = fx / 'site/p5.html'
 before = gap.read_text(encoding='utf-8')
 gap.write_text(before + '<h4>Recent postings</h4>', encoding='utf-8')
 assert any('posting-level' in msg for msg in G.problems(fx))
+gap.write_text(before.replace('data-free-items="', 'data-free-items="9'), encoding='utf-8')
+assert any('free denominator' in msg for msg in G.problems(fx))
 gap.write_text(before, encoding='utf-8')
 
 published = fx / 'data/published'
