@@ -1,13 +1,13 @@
 {
-  "run_id": "50967067612",
-  "commit": "95d10521cc58134f4b4abf61d3ea380538b7d49a",
-  "data_cutoff": "2026-12-22",
-  "built_at": "2026-12-22T04:51:12Z",
-  "run_date": "2026-12-22",
-  "run_ts": "2026-12-22T03:54:40Z",
+  "run_id": "51231025543",
+  "commit": "560719836d7e8e3dd8edb63896236230f9167295",
+  "data_cutoff": "2026-12-23",
+  "built_at": "2026-12-23T03:34:50Z",
+  "run_date": "2026-12-23",
+  "run_ts": "2026-12-23T02:46:33Z",
   "complete": true,
   "documents": {
-    "sha256": "8755f96b517b3e1100da1fa4d5e3517c760903b3bed1c1f05cb9c7c4e7bb6a73",
+    "sha256": "12c94506cae38da9cd0e49e6a1e71079801faadf46f01f954e2c969d38002883",
     "files": 76
   }
 }

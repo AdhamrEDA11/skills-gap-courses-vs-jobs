@@ -74,7 +74,9 @@ def text_of(pdf_bytes):
     return r.stdout.decode('utf-8', 'replace')
 
 
-STAMP_LINE = re.compile(r'Data through (\d{4}-\d{2}-\d{2}) · run (\S+) · commit ([0-9a-f]{7})')
+STAMP_DAY = re.compile(r'Data through (\d{4}-\d{2}-\d{2})')
+STAMP_RUN = re.compile(r'\brun (\d{4,})\b')
+STAMP_COMMIT = re.compile(r'\bcommit ([0-9a-f]{7})\b')
 
 
 def stamp_of(root=ROOT):
@@ -94,12 +96,30 @@ def stored_day(root=ROOT):
 
 
 def printed_by(name, root=ROOT):
-    """(name, day, run, commit) as one guide PDF prints them on its first page, or (name, None, None, None)."""
+    """(name, day, run, commit) as one guide PDF prints them on its first page, or (name, None, None, None).
+
+    Read with pymupdf, which check_pdfs already requires, and not with pdftotext: this runs inside the daily run's
+    documents tests as well as in the docs workflow, and pdftotext is a system binary only the docs workflow installs.
+    On 23 December 2026 it did not exist on the refresh runner, so this raised FileNotFoundError inside the documents
+    tests, the documents were gated out of the commit, and the day's documents job went red - a check failing on its own
+    tool rather than on the thing it guards. The three facts are matched separately because a PDF's extracted text does
+    not keep the order or the separator the page shows.
+    """
     pdf = Path(root) / 'docs' / 'pdf' / name
     if not pdf.exists():
         return (name, None, None, None)
-    m = STAMP_LINE.search(text_of(pdf.read_bytes()))
-    return (name, m.group(1), m.group(2), m.group(3)) if m else (name, None, None, None)
+    try:
+        import pymupdf
+    except ModuleNotFoundError:
+        raise SystemExit('check_guide_rebuild: pymupdf is not installed, so the day the guide prints cannot be read and '
+                         'this check cannot say the guide describes this tree\'s data. It is in requirements.txt; a '
+                         'check that cannot run must not report a pass.')
+    doc = pymupdf.open(pdf)
+    text = doc[0].get_text() if doc.page_count else ''
+    day, run, commit = STAMP_DAY.search(text), STAMP_RUN.search(text), STAMP_COMMIT.search(text)
+    if not (day and run and commit):
+        return (name, None, None, None)
+    return (name, day.group(1), run.group(1), commit.group(1))
 
 
 def day_problems(stamp, stored, printed):
