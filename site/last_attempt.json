@@ -1,8 +1,8 @@
 {
- "attempted_at": "2026-12-23T03:23:13Z",
- "attempted_at_display": "23 December 2026, 03:23 UTC",
+ "attempted_at": "2026-12-23T03:36:34Z",
+ "attempted_at_display": "23 December 2026, 03:36 UTC",
  "data_through": "2026-12-23",
- "documents_conclusion": "failure",
+ "documents_conclusion": "success",
  "documents_conclusion_run": "51231025543",
  "documents_repair": null,
  "last_publication": {
