@@ -200,19 +200,37 @@ def test_skill_daily_gap_and_orphan_fail():
 
 
 def _drop_a_course_only_an_older_block_names(d):
-    """Remove from dim_course the key that an older history block names and no current snapshot holds. Returns the key."""
+    """Remove from dim_course a key an older history block names, no newer block does, and no current snapshot holds.
+
+    The precondition has three halves and today's exports only sometimes hold all three at once: on 23 December 2026 no
+    course that had left the catalogue was named by an older block, so this helper asserted and the guard's own two tests
+    failed without the guard being wrong. A fixture that depends on which courses the day happens to carry breaks on the
+    day it changes, so the key is chosen from the real data where possible and written into an older block where it is
+    not - the row it copies is a real row of that block, so nothing but the course key is invented."""
     rd = lambda t: list(csv.reader(open(tfile(d, t), newline='', encoding='utf-8')))
     stg = {r[0] for r in rd('stg_course')[1:]}
     rows = rd('dim_course')
     k = rows[0].index('course_key')
-    old = [r[k] for r in rows[1:] if r[k] not in stg]
-    assert old, 'the fixture holds no course that has left its catalogue'
+    gone = [r[k] for r in rows[1:] if r[k] not in stg]
+    assert gone, 'the fixture holds no course that has left its catalogue'
     fs = rd('fact_course_skill')
     newest = max(r[0] for r in fs[1:])
-    assert old[0] in {r[1] for r in fs[1:] if r[0] != newest}, 'the key is not named by an older block'
-    assert old[0] not in {r[1] for r in fs[1:] if r[0] == newest}, 'the key is in the newest block, so the newest-block check would catch it'
-    edit(tfile(d, 'dim_course'), lambda rs: [rs[0]] + [r for r in rs[1:] if r[k] != old[0]])
-    return old[0]
+    older = [r for r in fs[1:] if r[0] != newest]
+    older_keys = {r[1] for r in older}
+    newest_keys = {r[1] for r in fs[1:] if r[0] == newest}
+    pick = next((c for c in gone if c in older_keys and c not in newest_keys), None)
+    if pick is None:
+        assert older, 'the fixture holds no older block to write into'
+        pick = next(c for c in gone if c not in newest_keys)
+        row = list(older[0])
+        row[1] = pick
+        edit(tfile(d, 'fact_course_skill'), lambda rs: rs + [row])
+    fs = rd('fact_course_skill')                     # read it back: the synthesised row is in the file, not in the list
+    assert pick in {r[1] for r in fs[1:] if r[0] != newest}, pick
+    assert pick not in {r[1] for r in fs[1:] if r[0] == newest}, (
+        'the key is in the newest block, so the newest-block check would catch it')
+    edit(tfile(d, 'dim_course'), lambda rs: [rs[0]] + [r for r in rs[1:] if r[k] != pick])
+    return pick
 
 
 def test_an_orphan_in_an_older_history_block_fails():
