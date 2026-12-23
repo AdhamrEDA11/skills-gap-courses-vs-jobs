@@ -34,6 +34,7 @@ skipped when it is unset), EVENT_NAME and SCHEDULE (from the workflow, empty on 
 Nothing here reads or writes project data.
 """
 import json
+from run import deployed_date, site_date
 import os
 import sys
 import urllib.error
@@ -202,20 +203,38 @@ def check_and_dispatch():
     """Read today's runs and dispatch daily.yml when none succeeded and none is still going."""
     today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
     day = published_day()
+    target = WORKFLOW
     if day == today:
-        print(f'the published manifest already carries {today}, so no dispatch is needed')
-        return 0
+        live = deployed_date()
+        if live == today:
+            print(f'Pages and the manifest agree on {today}')
+            return 0
+        if not live or live > today:
+            raise RuntimeError(f'Cannot confirm an older Pages date ({live!r}). Check the deployment.')
+        # Retry delivery only if the committed site is already current. Otherwise
+        # the daily preflight must repair the unfinished build first.
+        if site_date() == today:
+            target = 'pages.yml'
     status, page = call(f'{API}/repos/{REPO}/actions/workflows/{WORKFLOW}/runs?created={today}&per_page=50')
     runs = page.get('workflow_runs') or []
-    dispatch, reason = needs_dispatch(runs, today)
-    print(f'{len(runs)} run(s) for {today}; {reason}')
-    if not dispatch:
-        return 0
-    status, _ = call(f'{API}/repos/{REPO}/actions/workflows/{WORKFLOW}/dispatches', {'ref': 'main'})
-    print(f'dispatched {WORKFLOW} on main, HTTP {status}')
-    tell(os.environ.get('NTFY_TOPIC', '').strip(), 'Skills gap: watchdog dispatched the daily run',
-         f'No daily refresh had run for {today} by {datetime.now(timezone.utc).strftime("%H:%M")}Z, '
-         f'so the watchdog dispatched one. Reason: {reason}.')
+    if day == today:
+        if target == 'pages.yml':
+            _, pages = call(f'{API}/repos/{REPO}/actions/workflows/pages.yml/runs?per_page=20')
+            runs = runs + pages['workflow_runs']
+        if any(r.get('status') in LIVE for r in runs):
+            print('A refresh or deployment is active. Check Pages on the next watchdog run.')
+            return 0
+        reason = f'Pages shows {live} and the manifest shows {today}'
+    else:
+        dispatch, reason = needs_dispatch(runs, today)
+        print(f'{len(runs)} run(s) for {today}; {reason}')
+        if not dispatch:
+            return 0
+    status, _ = call(f'{API}/repos/{REPO}/actions/workflows/{target}/dispatches', {'ref': 'main'})
+    print(f'dispatched {target} on main, HTTP {status}')
+    tell(os.environ.get('NTFY_TOPIC', '').strip(), f'Skills gap: watchdog dispatched {target}',
+         f'{today} UTC. '
+         f'{reason}.')
     return 0
 
 
@@ -282,8 +301,8 @@ def main():
     except Exception as e:
         print(f'watchdog failed: {type(e).__name__}: {e}', flush=True)
         tell(os.environ.get('NTFY_TOPIC', '').strip(), 'Skills gap: the watchdog itself failed',
-             f'The watchdog could not read today\'s runs or dispatch one ({type(e).__name__}: {e}), so nothing was '
-             f'dispatched and a missing daily run would go unnoticed. Check the daily-watchdog run.')
+             f'The watchdog could not read today\'s runs or dispatch one ({type(e).__name__}: {e}), so recovery could not be confirmed. '
+             f'Check the daily-watchdog run.')
         return 1
     # After the publish decision, never before it: a broken alert must not be able to cause a run or stop one. A read
     # that cannot be made is not a fault it can prove, so it is printed and left alone.

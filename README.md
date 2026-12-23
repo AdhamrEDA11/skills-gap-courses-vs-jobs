@@ -4,7 +4,11 @@
 
 # Skills Gap: Courses vs Jobs
 
-What jobs across the market ask for, against what free online courses teach, per role family.
+Which skills appear in the sampled job postings, and how often do free and paid course listings mention them?
+
+Supply counts catalog entries across all collected sources. A course can appear in multiple catalogs. Access labels reflect the listings, and conflicting labels for the same link are flagged. A mention establishes neither proficiency nor course depth. Paths and linked examples use MIT listings only. Microsoft Learn and freeCodeCamp contribute to aggregate supply.
+
+In Power BI, use the Date and skill dimensions for historical supply. For provider comparisons, select one skill on the published date and use the provider column in `mart_course_provider` or the source column in `dim_catalog`. Unsupported historical provider splits return blank.
 
 **The dashboard:** [`dashboard/`](dashboard/) holds this project's report as a PDF you can open without Power BI (`Skills-Gap-Dashboard.pdf`), and the model source the Power BI files are built from.
 
@@ -13,7 +17,7 @@ What jobs across the market ask for, against what free online courses teach, per
 - Live site: https://adhamreda11.github.io/skills-gap-courses-vs-jobs/
 - Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs
 
-The data is one slice of the market (remote-first and European job APIs plus a curated list of employer career boards, technical-heavy free catalogs). Limits are stated on every page and in `docs/analysis-design/02_target_question.md`. Every fact keeps its source name and URL. Nothing is invented, estimated or currency-converted.
+The data is one slice of the market (remote-first and European job APIs plus a curated list of employer career boards, mostly technical catalogs). Limits are stated on every page and in `docs/analysis-design/02_target_question.md`. Every fact keeps its source name and URL. Nothing is invented, estimated or currency-converted.
 
 ## Folder map
 ```
@@ -73,7 +77,7 @@ The logic lives in the notebooks, one per stage, with markdown before each step 
 
 ### How a run starts, and what covers it
 
-`daily.yml` asks for six runs, at 00:17, 01:17, 02:17, 03:47, 05:47 and 13:07 UTC. A second workflow, `watchdog.yml`, fires every second hour and dispatches `daily.yml` itself when the day has no run that succeeded or is still going, then posts one note to the same ntfy topic; it exists because GitHub's scheduler drops and delays cron fires. Each attempt exits early when
+`daily.yml` asks for six runs, at 00:17, 01:17, 02:17, 03:47, 05:47 and 13:07 UTC. A second workflow, `watchdog.yml`, fires every second hour and dispatches `daily.yml` itself when the day has no run that succeeded or is still going, then posts one note to the same ntfy topic; it exists because GitHub's scheduler drops and delays cron fires. When the manifest is current but Pages is behind, the watchdog requests a Pages deployment if the committed site is current, or a refresh if it is incomplete. Each daily attempt exits early when
 the day is already in the history, so an extra start costs seconds and changes nothing. A run can also be started by
 hand from the Actions tab, with `force` set to refresh even when today is already loaded, or by any service that posts a
 `daily-refresh` repository dispatch with a token; that is the path an outside scheduler would use, and it is proven.

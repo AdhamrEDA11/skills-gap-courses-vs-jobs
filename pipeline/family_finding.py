@@ -15,7 +15,7 @@ What the paragraph says, all of it computed:
     catalogues rather than a gap in the analysis);
   * the closest and the furthest family, with each family's own requirement as the denominator, naming every family
     that ties;
-  * the size of the eligible pool, in courses and in families.
+  * the number of selected courses, in courses and in families.
 
 Rows are the run's fact_family_path: one row per (family, step) with the skills covered after that step and the
 family's requirement. The last step is the coverage the path reaches.
@@ -29,8 +29,8 @@ END = '<!-- coverage-finding:end -->'
 
 # One sentence, two homes: the page 6 paragraph and the limits box on every page. Kept here so a copy edit cannot make
 # the box say something the page does not.
-CLAIM = "No role family's required skills are fully covered by the free catalogues."
-RESULT = 'That is a result about the catalogues, not a gap in the analysis.'
+CLAIM = "Paths use a subset of the catalog entries and can leave skills uncovered."
+RESULT = 'Coverage measures matches in the selected MIT listings only.'
 
 
 def last_step(rows):
@@ -51,7 +51,7 @@ def families(rows):
 
 
 def pool(rows):
-    """Courses in the eligible publishable pool behind the paths."""
+    """Courses in the set selected for the paths."""
     return len({r.get('course_key') for r in rows if r.get('course_key')})
 
 
@@ -95,13 +95,13 @@ def paragraph(rows):
         return ''
     n = s['families']
     if s['full']:
-        lead = (f'<b>{E(names(s["full"]))} cover every required skill in the free catalogues.</b> '
+        lead = (f'<b>{E(names(s["full"]))} cover every required skill in their selected paths.</b> '
                 f'The other {n - len(s["full"])} of the {n} families fall short of the skills their roles ask for.')
     else:
-        lead = f'<b>{E(CLAIM)}</b> All {n} families fall short of the skills their roles ask for.'
+        lead = f'<b>No path covers every required skill.</b> All {n} families fall short of the skills their roles ask for.'
     closest = ('The closest is ' if len(s['best']) == 1 else 'The closest are ') + E(figures(s['best'])) + '.'
     furthest = ('The furthest is ' if len(s['worst']) == 1 else 'The furthest are ') + E(figures(s['worst'])) + '.'
-    size = (f'The eligible pool behind these paths is {s["pool"]} courses across {n} families.')
+    size = (f'The paths select {s["pool"]} courses across {n} families.')
     return ' '.join([lead, closest, furthest, size, RESULT])
 
 

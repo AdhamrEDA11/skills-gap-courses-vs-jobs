@@ -209,3 +209,20 @@ if himalayas:
 print(f'ok site coverage: {len(SCV.PAGES)} pages on the {served} run, {len(served_rows)} source(s) in the record, '
       f'himalayas {himalayas[0]["records_read"]} of {himalayas[0]["reported_total"]}' if himalayas
       else f'ok site coverage: {len(SCV.PAGES)} pages on the {served} run, which recorded no coverage')
+
+# Price is a listing attribute. A shared URL with opposite flags cannot promise free access.
+import re
+from course_scope import access_labels, scope_note
+
+assert access_labels([('a', 1), ('b', 0), ('c', 1), ('c', 0), ('d', None)]) == {
+    'a': 'Listed free', 'b': 'Listed paid', 'c': 'Conflicting listings', 'd': 'Check access'}
+assert '2 listed free · 1 listed paid' in scope_note('p5.html', 3, 2)
+for name in ('index.html', 'p1.html', 'p4.html', 'p5.html', 'p6.html', 'p8.html'):
+    rendered = (ROOT / 'site' / name).read_text(encoding='utf-8')
+    assert rendered.count('data-course-scope="mixed"') == 1, name
+    assert 'No free course in the collected catalogs' not in rendered, name
+    if name in ('p5.html', 'p6.html'):
+        for table in re.findall(r'<table>.*?</table>', rendered, re.S):
+            if '<th>Course</th>' in table and '<th>Link</th>' in table:
+                assert '<th>Access</th>' in table, name
+                assert len(re.findall(r'<td>(?:Listed free|Listed paid|Conflicting listings|Check access)</td>', table)) == table.count('</tr>') - 1, name

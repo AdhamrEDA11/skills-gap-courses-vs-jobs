@@ -562,7 +562,7 @@ def p3():
     cells = [('What this page says', f'{ms.loc[ms.jobs.idxmax(), "skill"]} is named by {pct(ms.jobs.max() / JOBS)} of postings',
               f'and the five biggest skills are all soft, which the catalogue barely teaches'),
              ('What you do with it', 'Teach the soft skills as a module, not a course',
-              'no free catalogue here sells communication, so a path has to build it'),
+              'a mention alone cannot establish communication proficiency'),
              ('What it is worth', f'{pct(SOFT_MENTIONS / ALL_MENTIONS)} of all demand',
               'a learner who ignores soft skills ignores a fifth of what is asked')]
     return page(3, 'Skill demand', 'What postings ask for, how much of it is taught, and where pay can be seen', kpis, panels, cells, TABS_SOURCES)
@@ -611,10 +611,10 @@ def p4():
     cells = [('What this page says', f'{pct(FREE / COURSES, 0)} free, and mostly short',
               f'MIT states no length at all'),
              ('What you do with it', 'Build a path from modules, not from courses',
-              'the free catalogue is a library of parts, not of programmes'),
+              'catalog items include modules and learning paths'),
              ('What it is worth', f'{pct(HOURS_STATED / COURSES)} of items state a length',
               'any "hours to learn" figure would be invented for the other ' + pct(1 - HOURS_STATED / COURSES, 0))]
-    return page(4, 'Course supply', 'What the free catalogues actually teach, and what they leave out', kpis, panels, cells, TABS_SOURCES)
+    return page(4, 'Course supply', 'Which skills free and paid catalog entries mention', kpis, panels, cells, TABS_SOURCES)
 
 
 # ---------------------------------------------------------------- page 5
@@ -1098,9 +1098,9 @@ def rules_markdown():
     CC = country_coverage()
     a(f'**Country coverage.** `mart_country_skill_gap` holds only the {CC["COUNTRIES"]} countries with {CC["THRESHOLD"]} or more placed postings. Other countries (Egypt has {CC["EGYPT_JOBS"]}) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the {CC["THRESHOLD"]} and `[Country Skill Coverage]` says whether the selected country is inside it.')
     a('')
-    a('**Course supply and the catalog slicer.** The `courses` and `supply_share` columns in the skill marts count all catalogs and ignore the `dim_catalog` slicer, because a mart is a fixed snapshot. The measures (`[Skill Course Count]`, `[Supply Share]`, `[Courses In Skill Scope]`) respond to it. On a page with a catalog slicer use the measures and never the mart columns. The mart `gap_index` column is also all-catalog, so with a catalog selected use the `[Gap Index]` measure.')
+    a('**Course supply and filters.** Supply counts free and paid entries. For historical comparisons use [Supply Share] with the date and skill dimensions. For a provider comparison on the published date, select one skill and use mart_course_provider[provider] or dim_catalog[source]. Historical provider splits and filtered multi-skill totals return blank because no dated provider breakdown is published. The skill mart columns always describe all catalogs.')
     a('')
-    a('**Which course figures are market-wide and which are per-course.** `stg_course` carries the providers on the publish switch only, so a figure counted from its rows is a published-row figure, not a market total: `[Published Courses Teaching a Skill]` (scoped by `dim_course[metadata_published] = 1`), `[Published Courses Teaching Nothing]`, and any visual that lists course titles from it. `dim_course` carries a row for every course key so the two facts resolve, with the attributes blanked and `metadata_published` = 0 where a provider may not publish them: filter that column before showing a title, or the list shows blank ones. The two course facts carry every source, so `[Course-Skill Links]`, `[Skill Course Count]`, `[Course Skill Matches]`, `[Supply Share]`, `[Catalogue Depth]` and the path measures are market-wide. The market figures from the four provider aggregates (`mart_course_provider`, `mart_course_level`, `mart_course_hours`, `mart_course_provider_skill`), which carry every source at provider and skill level only: `[Courses]`, `[Free Courses]`, `[Avg Hours]`, `[Median Hours Band]`, `[Certificate Share]`, `[Beginner Share]`, `[Courses In Skill Scope]`, `[Provider Share]`, `[Top Provider]`, `[Catalog Share]`, `[Top Catalog Share]`, `[Courses Updated Recently]`.')
+    a('**Which course figures are market-wide and which are per-course.** `stg_course` carries the providers on the publish switch only, so a figure counted from its rows is a published-row figure, not a market total: `[Published Courses Teaching a Skill]` (scoped by `dim_course[metadata_published] = 1`), `[Published Courses Teaching Nothing]`, and any visual that lists course titles from it. `dim_course` carries a row for every course key so the two facts resolve, with the attributes blanked and `metadata_published` = 0 where a provider may not publish them: filter that column before showing a title, or the list shows blank ones. The skill bridge spans all sources. Without provider filters, `[Course-Skill Links]`, `[Skill Course Count]`, `[Course Skill Matches]`, `[Supply Share]` and `[Catalogue Depth]` are market-wide. Path measures cover only publishable MIT listings. The market figures from the four provider aggregates (`mart_course_provider`, `mart_course_level`, `mart_course_hours`, `mart_course_provider_skill`), which carry every source at provider and skill level only: `[Courses]`, `[Free Courses]`, `[Avg Hours]`, `[Median Hours Band]`, `[Certificate Share]`, `[Beginner Share]`, `[Courses In Skill Scope]`, `[Provider Share]`, `[Top Provider]`, `[Catalog Share]`, `[Top Catalog Share]`, `[Courses Updated Recently]`.')
     a('')
     a('**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (' + f"{HF['SINGLE']:,} of {HF['JOBS']:,}" + '). `single_jobs + listed_country_mentions` (' + f"{HF['SINGLE_PLUS_MENTIONS']:,}" + ') is not a posting count and no total may add them.')
     a('')

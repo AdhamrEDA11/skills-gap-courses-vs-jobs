@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
 import watchdog
+from unittest.mock import patch
 
 TODAY = '2026-12-05'
 
@@ -47,14 +48,16 @@ def test_a_broken_watchdog_says_so_and_goes_red():
     # the day is behind, so the run gets as far as the call that fails: the point of this test
     watchdog.published_day = lambda path=watchdog.PUBLISHED: None
     try:
-        code = watchdog.main()
+        with patch.object(watchdog, 'deployed_date', return_value=watchdog.datetime.now(watchdog.timezone.utc).date().isoformat()):
+            code = watchdog.main()
     finally:
         watchdog.call, watchdog.tell, watchdog.published_day = real_call, real_tell, real_day
     assert code == 1, code
     assert said and 'watchdog itself failed' in said[0][0], said
-    assert 'nothing was dispatched' in said[0][1], said
+    assert 'recovery could not be confirmed' in said[0][1], said
 
 
+@patch.object(watchdog, "deployed_date", lambda: watchdog.datetime.now(watchdog.timezone.utc).date().isoformat())
 def test_a_day_the_manifest_already_carries_needs_no_dispatch():
     """The watchdog's question is whether the site is a day behind, not whether a run was green.
 
@@ -223,7 +226,8 @@ def run_watchdog(steps, day_is_published=True):
     watchdog.published_day = lambda path=watchdog.PUBLISHED: (
         watchdog.datetime.now(watchdog.timezone.utc).strftime('%Y-%m-%d') if day_is_published else None)
     try:
-        code = watchdog.main()
+        with patch.object(watchdog, 'deployed_date', return_value=watchdog.datetime.now(watchdog.timezone.utc).date().isoformat()):
+            code = watchdog.main()
     finally:
         watchdog.call, watchdog.tell, watchdog.published_day = real_call, real_tell, real_day
     return code, said, calls
@@ -283,7 +287,8 @@ def test_a_jobs_answer_that_cannot_be_read_is_not_a_fault():
     watchdog.tell = lambda topic, title, message: said.append((title, message))
     watchdog.published_day = lambda path=watchdog.PUBLISHED: watchdog.datetime.now(watchdog.timezone.utc).strftime('%Y-%m-%d')
     try:
-        code = watchdog.main()
+        with patch.object(watchdog, 'deployed_date', return_value=watchdog.datetime.now(watchdog.timezone.utc).date().isoformat()):
+            code = watchdog.main()
     finally:
         watchdog.call, watchdog.tell, watchdog.published_day = real_call, real_tell, real_day
     assert code == 0, code
@@ -299,6 +304,24 @@ def test_the_watchdog_reads_the_verdict_step_the_workflow_actually_has():
     assert f'- name: {watchdog.SEND_STEP}' in workflow, watchdog.SEND_STEP
     # the first name is the one the workflow carries today; the others are the names earlier runs still have on record
     assert f'- name: {watchdog.VERDICT_STEPS[0]}' in workflow, watchdog.VERDICT_STEPS[0]
+
+
+def test_stale_pages_retries_only_the_missing_stage():
+    today = watchdog.datetime.now(watchdog.timezone.utc).date().isoformat()
+    old = '2000-01-01'
+    for built, active, expected in [(today, False, ['pages.yml']), (old, False, ['daily.yml']), (today, True, [])]:
+        sent = []
+        def fake(url, data=None):
+            if url.endswith('/dispatches'):
+                assert data == {'ref': 'main'}
+                sent.append(url.split('/')[-2])
+                return 204, {}
+            return 200, {'workflow_runs': [{'status': 'queued' if active else 'completed',
+                                            'created_at': today, 'conclusion': 'success'}]}
+        with patch.multiple(watchdog, published_day=lambda: today, deployed_date=lambda: old,
+                            site_date=lambda: built, call=fake, tell=lambda *args: None):
+            assert watchdog.check_and_dispatch() == 0
+        assert sent == expected, sent
 
 
 if __name__ == '__main__':

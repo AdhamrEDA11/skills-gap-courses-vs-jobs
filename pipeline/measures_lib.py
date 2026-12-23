@@ -190,14 +190,18 @@ MEASURES = [
      'DIVIDE(CALCULATE([Salary Mid USD], stg_job[seniority] = "Senior"), CALCULATE([Salary Mid USD], stg_job[seniority] = "Entry-level"))'),
 
     # ---------------------------------------------------------------- page 4
-    ('Skill Course Count', '4 Supply', 'Courses that teach the skill', '#,##0',
-     'DISTINCTCOUNT(fact_course_skill[course_key])'),
+    ('Skill Course Count', '4 Supply', 'Distinct catalog items with a skill mention. Provider and catalog filters require one skill on the published date', '#,##0',
+     'VAR _scoped = ISCROSSFILTERED(mart_course_provider) || ISFILTERED(dim_catalog) '
+     'VAR _pairs = CALCULATETABLE(SUMMARIZE(mart_course_provider, mart_course_provider[source], mart_course_provider[provider]), KEEPFILTERS(TREATAS(VALUES(dim_catalog[source]), mart_course_provider[source]))) '
+     'RETURN IF(_scoped, IF([Run Date] = [Published Run Date] && HASONEVALUE(dim_skill[skill_id]) && NOT ISEMPTY(_pairs), COALESCE(CALCULATE(SUM(mart_course_provider_skill[courses]), TREATAS(_pairs, mart_course_provider_skill[source], mart_course_provider_skill[provider])), 0)), IF(MAX(course_day[courses]) > 0, COALESCE(DISTINCTCOUNT(fact_course_skill[course_key]), 0)))'),
     ('Course Skill Matches', '4 Supply', 'Skill and course pairs in the current selection. Put it in a course list as a visual filter (is not blank) so that a skill slicer narrows the list: the skill filters fact_course_skill, the course row filters it too, and only courses that teach the skill keep a pair. Uses the normal one-to-many direction, no reverse filtering', '#,##0',
      'COUNTROWS(fact_course_skill)'),
     ('Courses In Skill Scope', '4 Supply', 'Courses that teach the selected skills, from the provider-by-skill summary: a skill filter reaches it through dim_skill. With no skill selected it falls back to Courses, because adding every skill\'s count would count one course once per skill', '#,##0',
      'IF(ISFILTERED(dim_skill) || ISCROSSFILTERED(dim_skill), SUM(mart_course_provider_skill[courses]), [Courses])'),
-    ('Supply Share', '4 Supply', 'Share of the catalogue that teaches the skill', '0.0%',
-     'DIVIDE([Skill Course Count], [Courses])'),
+    ('Supply Share', '4 Supply', 'Share of free and paid items with a skill mention, using the same run and provider selection', '0.0%',
+     'VAR _scoped = ISCROSSFILTERED(mart_course_provider) || ISFILTERED(dim_catalog) '
+     'VAR _base = IF(_scoped, CALCULATE([Courses], KEEPFILTERS(TREATAS(VALUES(dim_catalog[source]), mart_course_provider[source]))), MAX(course_day[courses])) '
+     'RETURN DIVIDE([Skill Course Count], _base)'),
     ('Courses With Hours', '4 Supply', 'Courses that state a length: the summary counts them per provider', '#,##0',
      'SUM(mart_course_provider[hours_stated])'),
     ('Hours Known %', '4 Supply', 'How much of the catalogue states its length', '0.0%',
@@ -222,8 +226,9 @@ MEASURES = [
      'ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[updated_recent_share]), 0)'),
 
     # ---------------------------------------------------------------- page 5
-    ('Gap Index', '5 Gap', 'Market-wide gap for one skill: demand share over supply share, with supply floored at Gap Floor. Matches mart_skill_gap[gap_index]', '0.00',
-     'DIVIDE([Demand Share], MAX([Supply Share], [Gap Floor]))'),
+    ('Gap Index', '5 Gap', 'Demand share divided by supply share with a floor. Unavailable supply returns blank', '0.00',
+     'VAR _share = [Supply Share] '
+     'RETURN IF(NOT ISBLANK(_share), DIVIDE([Demand Share], MAX(_share, [Gap Floor])))'),
     ('Gap Quadrant', '5 Gap', 'Which corner of the scatter the skill sits in', '',
      'SWITCH(TRUE(), [Demand Share] >= 0.05 && [Supply Share] < 0.01, "High demand, low supply", [Demand Share] >= 0.05, "High demand, well supplied", [Supply Share] >= 0.05, "Low demand, oversupplied", "Low demand, low supply")'),
     ('High Demand Low Supply', '5 Gap', 'Skills in the quadrant that needs action', '#,##0',
