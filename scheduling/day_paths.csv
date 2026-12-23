@@ -1,0 +1,8 @@
+date,path,run,evidence
+2026-12-17,hand dispatch,50019974303,"scheduled fire 07:19:45Z failed and 11:56:50Z skipped; the first run whose refresh job ran was a dispatch at 09:23:45Z"
+2026-12-18,daily slot,50241575562,"scheduled fire 06:38:16Z, refresh job ran"
+2026-12-19,hand dispatch,50470976355,"scheduled fire 06:15:19Z failed; the first run whose refresh job ran was a dispatch at 09:30:06Z"
+2026-12-20,daily slot,50590816996,"scheduled fire 06:23:20Z, refresh job ran"
+2026-12-21,hand dispatch,50746942704,"dispatch 06:55:59Z; the scheduled fires at 07:17:34, 13:35:37 and 21:38:31Z all skipped over the published day"
+2026-12-22,hand dispatch,50967067612,"dispatch 03:53:22Z on instruction; the scheduled fires at 06:49:52, 07:34:41, 08:51:25, 10:50:27 and 12:59:31Z all skipped"
+2026-12-23,watchdog,51224585310,"scheduled watchdog fire 02:05:17Z found the day unpublished and dispatched run 51224625156"
