@@ -1,8 +1,8 @@
-date,path,run,evidence
-2026-12-17,hand dispatch,50019974303,"scheduled fire 07:19:45Z failed and 11:56:50Z skipped; the first run whose refresh job ran was a dispatch at 09:23:45Z"
-2026-12-18,daily slot,50241575562,"scheduled fire 06:38:16Z, refresh job ran"
-2026-12-19,hand dispatch,50470976355,"scheduled fire 06:15:19Z failed; the first run whose refresh job ran was a dispatch at 09:30:06Z"
-2026-12-20,daily slot,50590816996,"scheduled fire 06:23:20Z, refresh job ran"
-2026-12-21,hand dispatch,50746942704,"dispatch 06:55:59Z; the scheduled fires at 07:17:34, 13:35:37 and 21:38:31Z all skipped over the published day"
-2026-12-22,hand dispatch,50967067612,"dispatch 03:53:22Z on instruction; the scheduled fires at 06:49:52, 07:34:41, 08:51:25, 10:50:27 and 12:59:31Z all skipped"
-2026-12-23,hand dispatch,51231025543,"the scheduled watchdog fire 02:05:17Z dispatched 51224625156, which failed at test_model_guard before publishing; the day was published by the re-dispatch 51231025543 at 02:44:59Z after the fixture fix in ee4cde1"
+date,published_at,path,run,evidence
+2026-12-17,2026-12-17T08:27:30Z,hand dispatch,50019974303,"the day's data commit landed at 08:27:30Z from a dispatch that then failed; the first run whose refresh job ran to green was 50019974303 at 09:23:45Z. Scheduled fires at 07:19:45 and 11:56:50Z failed or skipped"
+2026-12-18,2026-12-18T07:13:10Z,daily slot,50241575562,"scheduled fire 06:38:16Z, refresh job ran"
+2026-12-19,2026-12-19T10:02:31Z,hand dispatch,50470976355,"scheduled fire 06:15:19Z failed; the day landed from a dispatch"
+2026-12-20,2026-12-20T06:56:51Z,daily slot,50590816996,"scheduled fire 06:23:20Z, refresh job ran"
+2026-12-21,2026-12-21T07:29:09Z,hand dispatch,50746942704,"dispatch 06:55:59Z; the scheduled fires at 07:17:34, 13:35:37 and 21:38:31Z all skipped over the published day"
+2026-12-22,2026-12-22T04:28:40Z,hand dispatch,50967067612,"dispatch 03:53:22Z on instruction; the scheduled fires at 06:49:52, 07:34:41, 08:51:25, 10:50:27 and 12:59:31Z all skipped"
+2026-12-23,2026-12-23T03:18:52Z,hand dispatch,51231025543,"the scheduled watchdog fire 02:05:17Z dispatched 51224625156, which failed at test_model_guard before publishing; the day was published by the re-dispatch 51231025543 at 02:44:59Z after the fixture fix in ee4cde1"
