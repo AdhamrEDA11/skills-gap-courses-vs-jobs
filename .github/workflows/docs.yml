@@ -83,15 +83,10 @@ jobs:
       - name: The run and the documents name the same commit, when they name one at all
         # Same reason as the step above: the documents print no run, so there is no second record to compare.
         run: echo "documents name no run, so there is no commit to compare"
-      - name: Render the guide templates from the validated release data
-        run: |
-          if [ ! -f docs/Page1-Numbers.md ]; then
-            python pipeline/docs/build_page1_numbers.py
-            # Older artifacts were archived before the page-one totals were final.
-            python pipeline/warehouse/run_manifest.py --write
-            python pipeline/docs/guide_sources.py
-            python pipeline/docs/doc_numbers.py
-          fi
+      - name: The run's own manifest, before anything is built from it
+        # The page-one numbers document was retired on 24 December 2026, so there is no template left to render; the
+        # manifest is still what the builders read the run's figures from.
+        run: python pipeline/warehouse/run_manifest.py --write
       - name: Build every PDF
         run: python pipeline/docs/build_docs.py --force
       - name: Build the one-document master
