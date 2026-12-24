@@ -131,6 +131,12 @@ def check(doc=DOC, hist=HIST):
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if '--check' in argv:
+        if not DOC.exists():
+            # The page-one numbers document was retired on 24 December 2026, so there is no section 4 to compare. Saying
+            # so is the point: the line below claims the section "names the stored days exactly", and a check that
+            # printed that over a document that is not there would be a pass nobody earned.
+            print('ok: docs/Page1-Numbers.md is retired, so there is no section 4 to check against the stored days')
+            return 0
         problem = check()
         if problem:
             print(f'::error::{problem}')
