@@ -133,7 +133,7 @@ def test_the_replay_inputs_do_not_depend_on_the_run_reaching_them():
         return s.split('run:')[0]
 
     keepers = [s for s in steps
-               if 'run: python pipeline/job_raw_backup.py --encrypt' in s or 'run: python pipeline/raw_snapshot.py' in s]
+               if 'run: python pipeline/collect/job_raw_backup.py --encrypt' in s or 'run: python pipeline/collect/raw_snapshot.py' in s]
     assert len(keepers) == 2, [s.splitlines()[0].strip() for s in keepers]
     for s in keepers:
         assert 'always()' in head(s), f'a replay-input step still depends on the run reaching it: {s.splitlines()[0].strip()}'

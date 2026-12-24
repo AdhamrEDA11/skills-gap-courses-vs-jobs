@@ -4,7 +4,7 @@ name: commit-tests
 # and both were caught by the daily run four hours later. This names a broken commit in minutes instead.
 #
 # It is not a gate on the push: it runs after the push, and it only turns red on a test that ran and failed. A test that
-# needs this run's exports or the SQL Server warehouse cannot answer on a fresh clone; pipeline/commit_tests.py reports
+# needs this run's exports or the SQL Server warehouse cannot answer on a fresh clone; pipeline/ops/commit_tests.py reports
 # it as NOT RUN with its reason, prints how many ran, and never counts a test it could not run as a pass.
 on:
   push:
@@ -29,4 +29,4 @@ jobs:
       - name: Install what the tests import
         run: pip install -r requirements.txt
       - name: Run the list the daily run uses, and say what could not run here
-        run: python pipeline/commit_tests.py
+        run: python pipeline/ops/commit_tests.py

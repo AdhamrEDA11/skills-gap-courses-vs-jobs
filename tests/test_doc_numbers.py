@@ -1,4 +1,4 @@
-"""The four documents that describe the run must quote the run's figures (pipeline/doc_numbers.py).
+"""The four documents that describe the run must quote the run's figures (pipeline/docs/doc_numbers.py).
 
 The check exists because nothing compared them: on 9 Dec 2026 the documents still carried the 4 December run's
 postings, courses and coverage while every generated figure was current. These tests prove the comparison bites, that
@@ -12,7 +12,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import doc_numbers as DN
 import run_manifest as RM
 
@@ -63,7 +66,7 @@ STALE = {
         'All three sum to 1',
         'Supply is market-wide by design (the same 2 courses in the denominator).',
         'only `single_jobs` sums to postings (1 of 2). The listed mentions sum to 3, which is not a posting count.',
-        "Checked against the 28 relationships (and the Date table's one) in `pipeline/model_rels.py` and the 4 December "
+        "Checked against the 28 relationships (and the Date table's one) in `pipeline/warehouse/model_rels.py` and the 4 December "
         '2026 exports.',
         '`mart_source_family_skill` (source x family x skill, one row per pair per source in the 4 December 2026 '
         'export, 2 job sources) is kept as history',

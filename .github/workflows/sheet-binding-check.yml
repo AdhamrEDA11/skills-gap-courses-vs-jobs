@@ -40,9 +40,9 @@ jobs:
           service_account: sheets-sync@skills-gap-pipeline.iam.gserviceaccount.com
       - name: Sheet sync --check, then --live only when the dispatch asked for it
         run: |
-          python pipeline/sheet_sync.py --check
+          python pipeline/ops/sheet_sync.py --check
           if [ "${{ inputs.live }}" = "true" ]; then
-            python pipeline/sheet_sync.py --live
+            python pipeline/ops/sheet_sync.py --live
           else
             echo "live was not requested: --check only, nothing was written to the Sheet"
           fi

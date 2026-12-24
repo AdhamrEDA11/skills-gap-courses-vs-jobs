@@ -1,4 +1,4 @@
-"""A table that publishes a fraction of its usual rows must stop the run (pipeline/mart_floor.py).
+"""A table that publishes a fraction of its usual rows must stop the run (pipeline/warehouse/mart_floor.py).
 
 fact_family_path.csv held 19 rows on 10 December 2026 against 40, 41 and 42 on the three days before it, and every gate
 passed. This proves the floor reads a table's own history, blocks under 60% of the median, flags between 60% and 80%
@@ -10,7 +10,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import mart_floor as MF
 
 
@@ -69,7 +72,7 @@ def fixture(rows, families=('Data & AI', 'Finance & Accounting'), dim=('c:1', 'c
         w = csv.writer(f); w.writerow(['course_key'])
         for k in dim:
             w.writerow([k])
-    # A course carries a skill only when its own words evidence it (pipeline/path_evidence.py, the rule the builder and
+    # A course carries a skill only when its own words evidence it (pipeline/site/path_evidence.py, the rule the builder and
     # the replay now share), so the fixture's courses state the skills they are meant to carry. Without that text the
     # replay drops them as ineligible and the table is reported inconsistent with a rule it never had a chance to meet.
     course_skills = [('c:1', 's1'), ('c:1', 's2'), ('c:1', 'f1'), ('c:2', 's3')]

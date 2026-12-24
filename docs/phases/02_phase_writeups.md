@@ -37,7 +37,7 @@ Live requests to every candidate and its terms page. The result is in the source
 
 - Common shapes `stg_course` and `stg_job`.
 - Role family from the source category label first, then title rules in `reference/role_families.csv` (English and German).
-- A cross-source duplicate flag from `dedup_key` (company, title and country), an active flag, and the country of each posting from `pipeline/geo.py`, with `dim_country` and the `job_country` bridge.
+- A cross-source duplicate flag from `dedup_key` (company, title and country), an active flag, and the country of each posting from `pipeline/collect/geo.py`, with `dim_country` and the `job_country` bridge.
 
 ## Phase 4: skills
 
@@ -58,7 +58,7 @@ The gates and the reported-only check write to `gate_results`. Any failure raise
 **Notebook:** `notebooks/05_marts.ipynb`. **SQL:** `sql/views/`, `sql/marts/`.
 
 - The skill, family and country marts, the job-mix and source marts, and the country reach mart (twelve marts in `sql/marts/`).
-- After the marts and the exports, `pipeline/verify_model.py` checks the warehouse and `pipeline/model_guard.py` checks the exported files, the last step of the notebook; either one stops the run on a failure.
+- After the marts and the exports, `pipeline/warehouse/verify_model.py` checks the warehouse and `pipeline/warehouse/model_guard.py` checks the exported files, the last step of the notebook; either one stops the run on a failure.
 - `fact_family_path` is a greedy course path per family: the course that adds the most still-uncovered required skills comes first.
 - A daily block of skill shares is appended to `data/history/skill_daily.csv`.
 
@@ -72,7 +72,7 @@ The gates and the reported-only check write to `gate_results`. Any failure raise
 
 ## Phase 8: scheduling
 
-`daily.yml` runs `pipeline/run.py` (the notebooks), the tests and the document build, commits, and calls `pages.yml`. A same-day guard and fallback schedules keep the site fresh without double refreshes. See `scheduling/README.md`.
+`daily.yml` runs `pipeline/ops/run.py` (the notebooks), the tests and the document build, commits, and calls `pages.yml`. A same-day guard and fallback schedules keep the site fresh without double refreshes. See `scheduling/README.md`.
 
 ## Phase 9: let it run
 

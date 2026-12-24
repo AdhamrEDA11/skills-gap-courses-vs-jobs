@@ -7,7 +7,7 @@ name: docs-pdf
 # so the only thing available was a guess about whether a push had touched the guide's inputs. That guess went red on a
 # push that had rebuilt everything correctly, and it would have stayed green on a guide that was stale for a reason it
 # did not list. The builders now fall back to data/history and data/published, so this workflow rebuilds the guide and
-# compares it with the committed copy (pipeline/check_guide_rebuild.py): a stale PDF, a stale source and a changed
+# compares it with the committed copy (pipeline/docs/check_guide_rebuild.py): a stale PDF, a stale source and a changed
 # builder all fail, and the file that differs is named. The commit itself still belongs to the refresh, so there is one
 # builder per document.
 # It commits docs/pdf only: the markdown and the assets are the inputs, and committing those here would retrigger this
@@ -21,17 +21,17 @@ on:
   #   paths:
 #       - "docs/**/*.md"
 #       - "docs/assets/**"
-#       - "pipeline/build_docs.py"
-#       - "pipeline/build_master.py"
-#       - "pipeline/build_powerbi.py"
-#       - "pipeline/powerbi_kit.py"
-#       - "pipeline/measures_lib.py"
-#       - "pipeline/headline.py"
-#       - "pipeline/check_guide_rebuild.py"
+#       - "pipeline/docs/build_docs.py"
+#       - "pipeline/docs/build_master.py"
+#       - "pipeline/docs/build_powerbi.py"
+#       - "pipeline/model/powerbi_kit.py"
+#       - "pipeline/model/measures_lib.py"
+#       - "pipeline/model/headline.py"
+#       - "pipeline/docs/check_guide_rebuild.py"
 #       - "docs/run_stamp.json"
-#       - "pipeline/check_docs_commit.py"
-#       - "pipeline/check_stamp_commit.py"
-#       - "pipeline/check_readme_links.py"
+#       - "pipeline/docs/check_docs_commit.py"
+#       - "pipeline/docs/check_stamp_commit.py"
+#       - "pipeline/docs/check_readme_links.py"
 #       - "README.md"
 #       - "docs/README.md"
 #       - "docs/Power-BI-Dashboard.md"
@@ -79,23 +79,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sudo apt-get install -y -qq poppler-utils
-          python pipeline/fetch_run_exports.py
+          python pipeline/collect/fetch_run_exports.py
       - name: The run and the documents name the same commit, when they name one at all
         # Same reason as the step above: the documents print no run, so there is no second record to compare.
         run: echo "documents name no run, so there is no commit to compare"
       - name: Render the guide templates from the validated release data
         run: |
           if [ ! -f docs/Page1-Numbers.md ]; then
-            python pipeline/build_page1_numbers.py
+            python pipeline/docs/build_page1_numbers.py
             # Older artifacts were archived before the page-one totals were final.
-            python pipeline/run_manifest.py --write
-            python pipeline/guide_sources.py
-            python pipeline/doc_numbers.py
+            python pipeline/warehouse/run_manifest.py --write
+            python pipeline/docs/guide_sources.py
+            python pipeline/docs/doc_numbers.py
           fi
       - name: Build every PDF
-        run: python pipeline/build_docs.py --force
+        run: python pipeline/docs/build_docs.py --force
       - name: Build the one-document master
-        run: python pipeline/build_master.py --force
+        run: python pipeline/docs/build_master.py --force
       - name: The Power BI guide is published, not compared with a committed copy
         # The PDFs left the repository for one permanent release on 11 December 2026, so there is no committed
         # guide left to compare a rebuild with: check_guide_rebuild compared the rebuilt guide against a file that
@@ -109,7 +109,7 @@ jobs:
         # failing on a network hiccup.
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python pipeline/check_readme_links.py
+        run: python pipeline/docs/check_readme_links.py
       - name: Publish the PDFs as release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -117,7 +117,7 @@ jobs:
           # The PDFs are not committed any more: docs/pdf is 11 MB rebuilt on every build, and committing it put a fresh
           # copy of all 11 MB into history every day until the repository reached 183 MB. They are published on one
           # permanent release instead, whose tag never moves, so a link printed in a document keeps resolving
-          # (pipeline/pdf_release.py). Uploading replaces the asset in place: no new tag, no new URL.
+          # (pipeline/ops/pdf_release.py). Uploading replaces the asset in place: no new tag, no new URL.
           TAG=$(python -c "import sys;sys.path.insert(0,'pipeline');import pdf_release;print(pdf_release.TAG)")
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
             --title "Document PDFs" --latest=false \
@@ -158,4 +158,4 @@ jobs:
         # before the upload it compares against the previous build and fails on every day the documents change. That is
         # how docs-pdf stayed red for three runs on 12 December 2026 while the release kept an older build.
         run: |
-          python pipeline/pdf_release.py --verify docs/pdf
+          python pipeline/ops/pdf_release.py --verify docs/pdf

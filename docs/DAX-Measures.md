@@ -18,7 +18,7 @@
 
 ## 1. What this file is
 
-One list of measures, written once and used four times: this document, the paste-ready `dashboard/measures.dax`, the single-query `dashboard/Measures.dax` that defines every measure on the table `Measures` and returns one row per measure with its value, and the query in section 4. The list lives in `pipeline/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
+One list of measures, written once and used four times: this document, the paste-ready `dashboard/measures-model.dax`, the single-query `dashboard/Measures-query.dax` that defines every measure on the table `Measures` and returns one row per measure with its value, and the query in section 4. The list lives in `pipeline/model/measures_lib.py` and the document is generated from it, so a measure cannot drift between the file you read and the model you build.
 
 The main query holds the 169 measures that need only the 33 published tables; 22 more read job-level tables that are not in the published set and live in `dashboard/measures-local.dax` and the rows marked (local run) below. Putting them in the main query would make it fail on the missing tables, so they are kept out.
 
@@ -73,7 +73,7 @@ The library reads these tables. Load them first, with the query name in the midd
 
 ### 2.2 Relationships
 
-The model has 34 data tables and 51 relationships, plus the calculated `Date` table and `Measures`, to make 36 tables in all. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/verify_model.py`, group "Keys").
+The model has 34 data tables and 51 relationships, plus the calculated `Date` table and `Measures`, to make 36 tables in all. Every relationship joins a table whose key is unique (the "from" side) to the table that repeats it, so a filter flows one way and nothing is counted twice. The key uniqueness is checked on every run (`pipeline/warehouse/verify_model.py`, group "Keys").
 
 | From (unique key) | To | Cardinality | Cross filter |
 |---|---|---|---|
@@ -198,7 +198,7 @@ Nine columns, and each one is used by a page:
 
 ### 2.4 What is not published
 
-`stg_job` and `fact_job_skill` carry posting text and are excluded from the repository by the job APIs' terms. Without a local run of `pipeline/run.py`, every measure that reads them returns blank. That is a missing table, not a broken measure: the checks in section 7 tell the two apart.
+`stg_job` and `fact_job_skill` carry posting text and are excluded from the repository by the job APIs' terms. Without a local run of `pipeline/ops/run.py`, every measure that reads them returns blank. That is a missing table, not a broken measure: the checks in section 7 tell the two apart.
 
 ## 3. Rules that keep totals honest
 
@@ -222,7 +222,7 @@ Market demand divides matching postings by all current postings. Supply divides 
 
 ### 3.5 Column types in the exports
 
-Typed once at export (`pipeline/export_types.py`) and checked on the files: `skill_id` is a whole number everywhere; `run_date`, `collected_at` and `last_modified` are dates (`YYYY-MM-DD`; `last_modified` is the UTC calendar day); `duration_hours`, `rating`, `price_usd` and `popularity` are plain decimals with an empty cell for unknown; `language` is the two-letter code (`en-us` and `en` are both `en`). `stg_course[level]` is one scale and `level_raw` keeps the source label:
+Typed once at export (`pipeline/warehouse/export_types.py`) and checked on the files: `skill_id` is a whole number everywhere; `run_date`, `collected_at` and `last_modified` are dates (`YYYY-MM-DD`; `last_modified` is the UTC calendar day); `duration_hours`, `rating`, `price_usd` and `popularity` are plain decimals with an empty cell for unknown; `language` is the two-letter code (`en-us` and `en` are both `en`). `stg_course[level]` is one scale and `level_raw` keeps the source label:
 
 | `level` | Source labels |
 |---|---|
@@ -855,7 +855,7 @@ One row, one column per measure, in the order of section 6. A value or a blank i
 If your build of Power BI Desktop has no DAX query view, you have two other routes to the same model:
 
 - **DAX Studio**: connect to the file, open *Advanced > Define Measures*, paste the `DEFINE MEASURE` lines without the `EVALUATE` block, and execute. DAX Studio writes them to the model.
-- **By hand**: every line of `dashboard/measures.dax` is one complete measure, `Name = expression`. Paste one into the formula bar with the `Measures` table selected, press Enter, and repeat. Slower, and the only route that works in every version.
+- **By hand**: every line of `dashboard/measures-model.dax` is one complete measure, `Name = expression`. Paste one into the formula bar with the `Measures` table selected, press Enter, and repeat. Slower, and the only route that works in every version.
 
 ## 5. The table named Measures
 
@@ -1354,7 +1354,7 @@ These are the five cards on page 7. They read only `gate_results` and `pipeline_
 
 | What you see | What it usually is | What to do |
 |---|---|---|
-| Posting measures blank, catalogue measures fine | `stg_job` or `fact_job_skill` not loaded | Run `pipeline/run.py` locally and load the two files |
+| Posting measures blank, catalogue measures fine | `stg_job` or `fact_job_skill` not loaded | Run `pipeline/ops/run.py` locally and load the two files |
 | One skill measure blank, its neighbours fine | A relationship missing on `fact_job_skill` or `fact_course_skill` | Check the relationships in 2.2 |
 | Salary blank for one family | The sample is under the suppression threshold | Read the count column: blank is the rule working |
 | `Skill Share Change` blank | No marked date table, or `skill_daily` not related to it | Build the date table in 2.3 |

@@ -6,7 +6,7 @@ Not tested in Power BI yet: the DAX below is written against the published table
 
 ## 1. Model before you start
 
-Load the tables from the public repository over the Web connector (`Power-BI-Sheet-Load.md`) and create the {model_relationships_total} relationships listed in the model section of `DAX-Measures` (the same list as `pipeline/model_rels.py` and the model diagram). Every one is one-to-many, single direction. `pipeline_run` relates only to the Date table on its run date, and to no dimension. This page needs these tables only: `dim_source`, `dim_country`, `stg_course`, `mart_country_summary`, `mart_country_coverage`, `mart_skill_gap`, `mart_source_region`, `mart_family_summary`, `pipeline_run`, `gate_results`, plus the dimensions they relate to: `dim_catalog` (course sources, for `stg_course`), `dim_country_region` (3 values, for `dim_country`) and `dim_source_region` (5 values, for `mart_source_region`).
+Load the tables from the public repository over the Web connector (`Power-BI-Sheet-Load.md`) and create the {model_relationships_total} relationships listed in the model section of `DAX-Measures` (the same list as `pipeline/warehouse/model_rels.py` and the model diagram). Every one is one-to-many, single direction. `pipeline_run` relates only to the Date table on its run date, and to no dimension. This page needs these tables only: `dim_source`, `dim_country`, `stg_course`, `mart_country_summary`, `mart_country_coverage`, `mart_skill_gap`, `mart_source_region`, `mart_family_summary`, `pipeline_run`, `gate_results`, plus the dimensions they relate to: `dim_catalog` (course sources, for `stg_course`), `dim_country_region` (3 values, for `dim_country`) and `dim_source_region` (5 values, for `mart_source_region`).
 
 Add three small tables (Modeling, New table):
 
@@ -69,9 +69,9 @@ Page-level filters: none. `[Total Jobs]` already holds the duplicate rule.
 
 ## 3. Measures
 
-Page 1 uses the measure library in `dashboard/measures.dax` and nothing else. There is no second set of page measures: the names in section 2 are the library names, and `docs/Page1-Numbers.md` lists every figure on this page with its measure and its value. Paste `dashboard/measures.dax` once (DAX query view, then Update model with changes) before you build the cards.
+Page 1 uses the measure library in `dashboard/measures-model.dax` and nothing else. There is no second set of page measures: the names in section 2 are the library names, and `docs/Page1-Numbers.md` lists every figure on this page with its measure and its value. Paste `dashboard/measures-model.dax` once (DAX query view, then Update model with changes) before you build the cards.
 
-Check query. Run it after the library and compare with the values in the comments. They come from `pipeline/measure_values.py`, which defines each measure again in pandas and is checked against the mart columns on every build.
+Check query. Run it after the library and compare with the values in the comments. They come from `pipeline/model/measure_values.py`, which defines each measure again in pandas and is checked against the mart columns on every build.
 
 ```
 EVALUATE

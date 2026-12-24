@@ -15,7 +15,10 @@ Run: python tests/test_notify_alert_path.py"""
 import io, json, os, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import notify
 import last_attempt
 
@@ -362,10 +365,10 @@ def test_a_failed_send_never_reaches_the_verdict_step():
     """The workflow runs the verdict only when the send succeeded, so the job's red lands on the fault that came first."""
     a_skip_over_a_hand_published_day()
     workflow = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text(encoding='utf-8')
-    assert 'run: python pipeline/notify.py --send-only' in workflow, 'the send step no longer sends only'
-    assert "run: python pipeline/notify.py --verdict --alert-id '${{ steps.send.outputs.alert_id }}'" in workflow, (
+    assert 'run: python pipeline/ops/notify.py --send-only' in workflow, 'the send step no longer sends only'
+    assert "run: python pipeline/ops/notify.py --verdict --alert-id '${{ steps.send.outputs.alert_id }}'" in workflow, (
         'the verdict step is not the only place the run can go red for a hand-published day')
-    assert 'run: python pipeline/notify.py\n' not in workflow, (
+    assert 'run: python pipeline/ops/notify.py\n' not in workflow, (
         'a step still runs notify.py bare, so one step sends the alert and decides the run colour again')
     assert 'id: send' in workflow, 'the send step has no id, so the verdict cannot name the ntfy id it delivered'
 

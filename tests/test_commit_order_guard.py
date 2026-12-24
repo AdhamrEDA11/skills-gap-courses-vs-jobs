@@ -22,7 +22,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import check_commit_order as G  # noqa: E402
 
 WORKFLOW = ROOT / '.github' / 'workflows' / 'daily.yml'
@@ -30,9 +33,9 @@ WORKFLOW = ROOT / '.github' / 'workflows' / 'daily.yml'
 # what the two page tests read, and nothing else: the checks themselves, the two pipeline modules they import, the day's
 # marts and the page. Copied rather than written here, so this test cannot pass on a fixture that drifted from the repo.
 COPIES = (
-    'pipeline/measure_values.py',
-    'pipeline/gate_tally.py',
-    'pipeline/csv_read.py',
+    'pipeline/model/measure_values.py',
+    'pipeline/warehouse/gate_tally.py',
+    'pipeline/warehouse/csv_read.py',
     'tests/test_site_headline_is_the_model.py',
     'tests/test_site_sources_match_the_model.py',
     'data/history/mart_family_summary.csv',
@@ -108,16 +111,16 @@ loop = site.index('for i in 1 2 3 4 5 6 7 8; do')
 end = site.index('done', loop)
 body = site[loop:end]
 assert 'git rebase' in body, 'the site commit no longer rebases: this guard reads the wrong step'
-assert 'pipeline/check_commit_order.py' in body, (
+assert 'pipeline/ops/check_commit_order.py' in body, (
     'the site commit rebases onto origin/main and pushes without re-checking the pages against the marts, so a rebase '
     'can push one run\'s pages beside another run\'s marts - the 18 December 2026 page that said 23,302 beside a day '
     'every table said was 23,098')
-assert body.index('git rebase') < body.index('pipeline/check_commit_order.py') < body.index('git push'), (
+assert body.index('git rebase') < body.index('pipeline/ops/check_commit_order.py') < body.index('git push'), (
     'the check must run after the rebase that can change the marts and before the push that ships the pages')
 
 # the data commit does not stage site/, so it carries no pages and needs no guard
 data = step("Commit the day's history first, with retries")
-assert 'pipeline/check_commit_order.py' not in data, 'the data commit stages no pages, so a page check there is noise'
+assert 'pipeline/ops/check_commit_order.py' not in data, 'the data commit stages no pages, so a page check there is noise'
 
 print('ok commit order: the guard reds a tree whose page and marts are two days, passes the tree as it stands, treats a '
       'missing check as a problem, and runs in the site commit between the rebase and the push')

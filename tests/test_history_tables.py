@@ -1,9 +1,12 @@
-"""Tests for pipeline/history_tables.py: a column an export gains is added to the stored blocks as null and written down,
+"""Tests for pipeline/warehouse/history_tables.py: a column an export gains is added to the stored blocks as null and written down,
 and a column an export loses or renames still fails the run. No warehouse needed. Run: python tests/test_history_tables.py"""
 import sys, csv, json, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import history_tables as h
 
 SIX = ['run_date', 'source', 'requests', 'records_raw', 'records_clean', 'status']

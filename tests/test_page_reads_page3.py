@@ -1,6 +1,6 @@
 """Page 3 can be read at a stored day and at a range, and says so where the model has no answer.
 
-Page 3, Skills and pay, had no reader at all: pipeline/page_reads.py defined pages 1, 2, 4, 5, 6, 7 and 8, so its nine
+Page 3, Skills and pay, had no reader at all: pipeline/site/page_reads.py defined pages 1, 2, 4, 5, 6, 7 and 8, so its nine
 visuals could not be read at any selection while every other page could. This holds the new read to three things: it
 answers from the measures the model defines rather than from arithmetic invented here, the two visuals that read the
 posting-level stg_job say why a stored day cannot answer them instead of returning a number, and a range keeps the
@@ -12,7 +12,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import measure_values as MV  # noqa: E402
 import page_reads as PR  # noqa: E402
 

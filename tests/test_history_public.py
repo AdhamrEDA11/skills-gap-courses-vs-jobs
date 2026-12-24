@@ -5,7 +5,10 @@ Run: python tests/test_history_public.py"""
 import csv, json, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import history_tables, publish
 
 PUBLISH_FROM = '2026-12-08'      # the first run written through the switch; what came before is disclosed, not rewritten

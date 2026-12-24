@@ -1,10 +1,13 @@
-"""Tests for pipeline/build_model_diagram.py: the picture must show the model the exports declare, and it must be readable.
+"""Tests for pipeline/model/build_model_diagram.py: the picture must show the model the exports declare, and it must be readable.
 Run: python tests/test_model_diagram.py
 No warehouse and no renderer: the tables, the boxes, the routes and the SVG are built in memory."""
 import sys, json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import build_model_diagram as bmd
 
 C = json.loads((ROOT / 'reference' / 'model_contract.json').read_text())

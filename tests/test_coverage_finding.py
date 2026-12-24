@@ -9,7 +9,7 @@ Two things make this a check rather than a copy edit.
 
 The paragraph is computed. The best family has moved within the stored days (10 of 12, then 6 of 12, then 8 of 12) and
 one family's requirement is seven skills rather than twelve, so a figure typed into the notebook would be stale within a
-day. pipeline/family_finding.py builds the sentence from the run's own fact_family_path rows, the notebook passes the
+day. pipeline/site/family_finding.py builds the sentence from the run's own fact_family_path rows, the notebook passes the
 rows it reads from the warehouse, and this test rebuilds the same sentence from data/history/fact_family_path.csv for
 the day the page names and compares it with the page byte for byte. A page that carries yesterday's figures, or a
 figure the record does not hold, fails here and names both strings.
@@ -34,7 +34,10 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import family_finding as FF
 import site_coverage as SCV
 
@@ -75,7 +78,7 @@ assert day, 'p6.html does not say which day it shows, so its figures cannot be c
 day = day.group(1)
 block = FINDING.search(page6)
 assert block, ('p6.html carries no coverage finding. The page opens with the fourteen family cards and never says that '
-               'no family is fully covered; pipeline/family_finding.py builds the paragraph and the notebook cell that '
+               'no family is fully covered; pipeline/site/family_finding.py builds the paragraph and the notebook cell that '
                'writes this page places it above the cards.')
 assert block.group(1) == day, (f'the finding block names {block.group(1)} and the page shows {day}: the paragraph was '
                                'built for another day')
@@ -118,7 +121,7 @@ def printed_strings(path):
             if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docstrings]
 
 
-sources = {'pipeline/family_finding.py': printed_strings(ROOT / 'pipeline' / 'family_finding.py')}
+sources = {'pipeline/site/family_finding.py': printed_strings(ROOT / 'pipeline' / 'family_finding.py')}
 notebook = json.loads(NOTEBOOK.read_text(encoding='utf-8'))
 for index, cell in enumerate(notebook['cells']):
     text = ''.join(cell['source'])

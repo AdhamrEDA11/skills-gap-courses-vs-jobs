@@ -6,10 +6,10 @@ On 17 December 2026 the documents step failed with:
   docs/Page1-Numbers.md. One of the two is stale, so neither can be the figure the documents are checked against
 
 Both said 282 of 334. The card had been rewritten (a78dd39) to show its parts so a reader would not take the remainder
-for failures, and pipeline/run_manifest.py went on matching "282/334" against the whole cell. Two agreeing counts, read
+for failures, and pipeline/warehouse/run_manifest.py went on matching "282/334" against the whole cell. Two agreeing counts, read
 as a disagreement, stopped the day's documents.
 
-The writer and the reader now sit in pipeline/gate_tally.py, one above the other: card() writes the cell, parse_card()
+The writer and the reader now sit in pipeline/warehouse/gate_tally.py, one above the other: card() writes the cell, parse_card()
 takes any of its shapes apart, and run_manifest.cross() uses it instead of carrying its own pattern. This holds them to
 each other: every shape the card and the headline produce must parse back to the tally they were built from, the older
 "N/M (counted by the run, not audited)" cell a committed document may still carry must parse too, and a card whose
@@ -21,7 +21,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import gate_tally as GT  # noqa: E402
 import run_manifest as RM  # noqa: E402
 

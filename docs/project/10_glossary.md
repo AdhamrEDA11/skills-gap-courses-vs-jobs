@@ -70,7 +70,7 @@
 | Stage | One numbered notebook, from collect to site and docs |
 | Gate | One of the checks over the warehouse that must pass before anything is published |
 | Gate group | A family of checks that run together, such as G1 rows loaded or G3 duplicate keys |
-| Model check | One of the checks that `pipeline/verify_model.py` runs after the marts are built: keys, references, the country bridge, joins on keys and totals |
+| Model check | One of the checks that `pipeline/warehouse/verify_model.py` runs after the marts are built: keys, references, the country bridge, joins on keys and totals |
 | Bridge | A table of links between two entities, such as `fact_job_skill` (postings to skills) and `job_country` (postings to countries) |
 | Same-day guard | The rule that a second run on the same day does nothing, unless `FORCE_REFRESH=1` is set |
 | Forced refresh | A run with `FORCE_REFRESH=1`, which re-pulls a day that is already refreshed. It cannot reproduce the day's counts: the job boards move inside a day, so a second pull holds a different set of postings, and the job store keeps the first load of a day and reports the difference instead of reloading it |

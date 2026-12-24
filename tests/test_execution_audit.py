@@ -1,4 +1,4 @@
-"""Tests for pipeline/execution_audit.py: the audit passes the real exports and fails on every planted break.
+"""Tests for pipeline/model/execution_audit.py: the audit passes the real exports and fails on every planted break.
 
 Run: python tests/test_execution_audit.py   (needs data/exports, which the pipeline has written by the time the tests run)
 A planted break that survives means the audit is blind to that class of mistake, so this test fails with it."""
@@ -6,7 +6,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import execution_audit
 
 

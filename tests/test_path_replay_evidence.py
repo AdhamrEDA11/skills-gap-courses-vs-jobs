@@ -3,7 +3,7 @@
 On 11 December 2026 run 111 stopped at the row-loss gate with 131 faults across all 14 families. Every fault was the
 replay finding fewer course-to-skill links than the table: "mit_ocw:4735 adds no uncovered required skill" with
 "new_skills ['Java','Python','System Design'] != []", "mit_ocw:4474 is not an eligible published course". The table was
-right. pipeline/export_types.py drops description from the stg_course export ("it is catalogue text for the site, not a
+right. pipeline/warehouse/export_types.py drops description from the stg_course export ("it is catalogue text for the site, not a
 model column"), and path_evidence.evidences() accepts a multi-word alias anywhere in the description, so the replay
 re-deriving evidence from the export rejected pairs the builder had accepted from the database.
 
@@ -21,7 +21,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import path_replay as PR
 
 RUN = '2026-12-11'

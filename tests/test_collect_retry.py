@@ -271,7 +271,10 @@ def test_himalayas_collector_still_stops_when_the_throttle_persists():
 
 # ---- the notice the site shows still reads the status the retry path produces ----
 def test_pull_notice_still_applies():
-    sys.path.insert(0, str(ROOT / 'pipeline'))
+    for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
     import notices
     html = notices.pull_notice([('himalayas', 'partial:429')], {'himalayas': 'Himalayas'})
     assert 'Partial pull in the latest run' in html and 'Himalayas' in html and '429' in html
@@ -425,7 +428,7 @@ def test_collector_coverage_names_match_daily_sources():
         return next(c.source for c in nb.cells if c.cell_type == 'code' and marker in c.source)
 
     # Use the staging source names and the exact collector dispatch/finalize cell. Inject fixture pulls, not coverage rows.
-    # The register moved out of the notebook into pipeline/source_register.py when the course cleaning was lifted, so
+    # The register moved out of the notebook into pipeline/collect/source_register.py when the course cleaning was lifted, so
     # this reads it there: one list, and the coverage names are held to the same one the run inserts into dim_source.
     staging = ast.parse((ROOT / 'pipeline' / 'source_register.py').read_text(encoding='utf-8'))
     src = ast.literal_eval(next(n.value for n in staging.body if isinstance(n, ast.Assign)

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def run_notify(env_extra):
-    """Run pipeline/notify.py in a throwaway tree shaped like the repo, with no ntfy topic, as the failure path does."""
+    """Run pipeline/ops/notify.py in a throwaway tree shaped like the repo, with no ntfy topic, as the failure path does."""
     root = Path(tempfile.mkdtemp())
     (root / 'pipeline').mkdir()
     for name in ('notify.py', 'last_attempt.py'):
@@ -32,7 +32,7 @@ def run_notify(env_extra):
     drop = ('NTFY_', 'GITHUB_', 'JOB_RAW', 'REFRESH_', 'SKIPPED', 'PREFLIGHT_', 'RAW_READY')
     env = {k: v for k, v in os.environ.items() if not k.startswith(drop)}
     env.update(env_extra)
-    proc = subprocess.run([sys.executable, 'pipeline/notify.py'], cwd=root, env=env, capture_output=True, text=True)
+    proc = subprocess.run([sys.executable, 'pipeline/ops/notify.py'], cwd=root, env=env, capture_output=True, text=True)
     return root, proc
 
 
@@ -160,7 +160,10 @@ def a_skip_records_who_published_the_day():
 def a_hand_published_day_is_not_reported_as_the_automation_carrying_it():
     """16 December 2026: the scheduled slot failed, two dispatches were needed, the 05:47 slot skipped over that day and
     went green. Green said the automatic path had carried the day when a hand had."""
-    sys.path.insert(0, str(ROOT / 'pipeline'))
+    for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
     import notify
     assert notify.carried_by_hand({'published_by': {'run': '49709566989', 'event': 'workflow_dispatch'}})
     for event in ('schedule', 'repository_dispatch', 'unknown', None):
@@ -181,7 +184,10 @@ def a_hand_published_day_is_not_reported_as_the_automation_carrying_it():
 
 def the_page_says_when_a_hand_published_the_day():
     """A skip reads the same whoever published the day; the page now says which it was, as the alert does."""
-    sys.path.insert(0, str(ROOT / 'pipeline'))
+    for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
     import json as _json
     import last_attempt as L
     import tempfile
@@ -206,7 +212,7 @@ def nothing_to_do_preserves_publication_and_repair():
     assert published['last_publication']['run'] == '131', published
     published['documents_repair'] = {'run': '152', 'data_run': '131'}
     path.write_text(json.dumps(published))
-    p = subprocess.run([sys.executable, 'pipeline/notify.py'], cwd=root, capture_output=True,
+    p = subprocess.run([sys.executable, 'pipeline/ops/notify.py'], cwd=root, capture_output=True,
                        env=dict(os.environ, PREFLIGHT_SKIPPED='true', REFRESH_RESULT='skipped',
                                 GITHUB_RUN_ID='132', NTFY_TOPIC=''))
     after = record(root)

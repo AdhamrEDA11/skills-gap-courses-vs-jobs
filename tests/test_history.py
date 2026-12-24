@@ -1,8 +1,11 @@
-"""Tests for pipeline/history.py, run.py's run date, and the committed history. No warehouse needed. Run: python tests/test_history.py"""
+"""Tests for pipeline/warehouse/history.py, run.py's run date, and the committed history. No warehouse needed. Run: python tests/test_history.py"""
 import sys, csv, tempfile, os, datetime
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import history as h
 IDS = {'SQL': 1, 'Python': 2, 'Excel': 3}
 NEW = [('SQL', 10, 100, .1, 1, 50, .02), ('Python', 20, 100, .2, 2, 50, .04), ('Excel', 5, 100, .05, 3, 50, .06)]

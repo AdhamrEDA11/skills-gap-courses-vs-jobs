@@ -1,10 +1,13 @@
-"""Tests for pipeline/schema_contract.py and its use in notebook 02 and 04. No warehouse needed. Run: python tests/test_schema_contract.py"""
+"""Tests for pipeline/warehouse/schema_contract.py and its use in notebook 02 and 04. No warehouse needed. Run: python tests/test_schema_contract.py"""
 import re
 import sys, json, sqlite3, re, datetime, html
 from html.parser import HTMLParser
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import schema_contract as SC
 import gate_tally as gt      # notebook 04 imports it as gt in its setup cell; the slice this file runs needs it in scope
 

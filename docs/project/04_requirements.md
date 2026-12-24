@@ -38,21 +38,21 @@ Each requirement has an identifier, a statement that can be tested, the place in
 | FR-12 | Rank a short path of courses per family by the number of new skills each adds | `fact_family_path`. Checked by Every family with courses has a path; steps start at 1 and are unbroken |
 | FR-13 | Write a daily snapshot and one history block per day | `fact_daily_snapshot`, `data/history/skill_daily.csv`. Checked by `test_history_has_one_block_per_day` |
 | FR-14 | Run the quality gates and stop the run before publication on any failure | `notebooks/04_quality_gates.ipynb`. Checked by Gate results table; `test_no_failed_gates` |
-| FR-15 | Publish the dashboard pages and a sources page, and build every PDF from markdown | `notebooks/06_site_and_docs.ipynb`, `pipeline/build_docs.py`. Checked by The site folder holds every page; `docs.yml` fails if any document produces no PDF |
+| FR-15 | Publish the dashboard pages and a sources page, and build every PDF from markdown | `notebooks/06_site_and_docs.ipynb`, `pipeline/docs/build_docs.py`. Checked by The site folder holds every page; `docs.yml` fails if any document produces no PDF |
 | FR-16 | Export the CSVs the private Sheet and the poster read, keeping every export and every job-level file out of the repository | `data/exports/`, `.gitignore`, the Sheet sync. Checked by `git ls-files data/exports` printing nothing |
-| FR-17 | Run the whole pipeline from one entry point, all stages or a range | `pipeline/run.py`. Checked by running a range of stages through `pipeline/run.py` |
-| FR-18 | Skip a run when the history already holds today, with a documented override | `already_refreshed()` in `pipeline/run.py`. Checked by `test_same_day_guard` |
+| FR-17 | Run the whole pipeline from one entry point, all stages or a range | `pipeline/ops/run.py`. Checked by running a range of stages through `pipeline/ops/run.py` |
+| FR-18 | Skip a run when the history already holds today, with a documented override | `already_refreshed()` in `pipeline/ops/run.py`. Checked by `test_same_day_guard` |
 | FR-19 | Record what each source returned and whether it failed | `pipeline_run`. Checked by one row per source, with requests, raw records and clean rows |
-| FR-20 | Resolve one country per posting from its location text, from committed lookups, and say how it was found or why it was not | `pipeline/geo.py`, `reference/country_lookup.csv`, `place_lookup.csv`, `location_phrases.csv`, `stg_job.country_*`. Checked by Gate G10, `test_country_*` |
+| FR-20 | Resolve one country per posting from its location text, from committed lookups, and say how it was found or why it was not | `pipeline/collect/geo.py`, `reference/country_lookup.csv`, `place_lookup.csv`, `location_phrases.csv`, `stg_job.country_*`. Checked by Gate G10, `test_country_*` |
 | FR-21 | Publish country aggregates and a country map with the excluded share stated, and keep the listed-countries count out of every total | `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, site page 8. Checked by `test_country_marts_add_up`, `test_dim_country_bridge_and_dedup_key`, `test_namibia_code_survives_and_map_geometry_matches` |
 | FR-22 | Show on every page when a source failed to answer in the latest run, without failing the run | `pipeline_run.status`, the notice and the pulled-in-run columns built by `notebooks/06_site_and_docs.ipynb` |
-| FR-23 | Check the whole model after the marts are built (keys, references, the country bridge, joins on keys, totals that must agree) and stop the run on any failure | `pipeline/verify_model.py`, notebook 05, `data/exports/model_verification.csv`. Checked by `test_model_verification_passes` |
+| FR-23 | Check the whole model after the marts are built (keys, references, the country bridge, joins on keys, totals that must agree) and stop the run on any failure | `pipeline/warehouse/verify_model.py`, notebook 05, `data/exports/model_verification.csv`. Checked by `test_model_verification_passes` |
 
 ## Non-functional requirements
 
 | ID | The system must | Target | Where it is satisfied, and what checks it |
 |---|---|---|---|
-| NFR-01 | Rebuild the warehouse from raw data in one command | Any machine with Python and the listed packages in `requirements.txt` | `pipeline/run.py`, SQL files under `sql/`. Checked by The daily workflow does it from a clean checkout |
+| NFR-01 | Rebuild the warehouse from raw data in one command | Any machine with Python and the listed packages in `requirements.txt` | `pipeline/ops/run.py`, SQL files under `sql/`. Checked by The daily workflow does it from a clean checkout |
 | NFR-02 | Carry provenance on every published row | Every staging row | `stg_job`, `stg_course`. Checked by Gate G8: no row without source name or URL |
 | NFR-03 | Keep classification rules as data, not code | Dictionary entries and family rules in CSV | `reference/`. Checked by The files are the only place a rule lives; a change there changes the run |
 | NFR-04 | Collect politely | A polite delay between requests, every page of a board read until the source says there is no more, a safety bound on pages that fails the run rather than reporting a short sample as whole, named user agent, stop on 403, and a capped retry on 429 (a few tries per request, with a bounded wait added per source and per run) before the pull stops | `01_collect.ipynb`. Checked by `pipeline_run.requests` per source in the latest run |
@@ -61,7 +61,7 @@ Each requirement has an identifier, a statement that can be tested, the place in
 | NFR-07 | Hold no personal data | Postings and catalog metadata only | The whole pipeline. Checked by No table has a candidate, applicant or contact field |
 | NFR-08 | Run without a server of our own | SQL Server runs as a service container on the runner; the raw store is a local file on the runner that never enters the repo; no paid or external service | `data/`, `requirements.txt`. Checked by The workflow runs on a stock runner |
 | NFR-09 | Finish a full run in a bounded time | Bounded by rate-limited collection | `README.md`, the workflow timeout. Checked by The daily run completes inside the job limit |
-| NFR-10 | Keep the published surface derivable | Every PDF and page generated, no hand-edited output | `pipeline/build_docs.py`, `06_site_and_docs.ipynb`. Checked by The markdown is the source; CI rebuilds and diffs |
+| NFR-10 | Keep the published surface derivable | Every PDF and page generated, no hand-edited output | `pipeline/docs/build_docs.py`, `06_site_and_docs.ipynb`. Checked by The markdown is the source; CI rebuilds and diffs |
 | NFR-11 | Respect every source's terms | Blocked sources recorded, not bypassed; postings not republished | `03_source_register.md`, `.gitignore`. Checked by `git ls-files` shows no raw or job-level data file |
 
 ## Traceability

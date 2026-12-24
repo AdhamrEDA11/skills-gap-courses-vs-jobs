@@ -1,8 +1,11 @@
-"""Checks on the last pipeline run. Run: python tests/test_pipeline.py (needs the SQL Server warehouse that pipeline/run.py just built: MSSQL_SA_PASSWORD and, if not local, MSSQL_HOST)."""
+"""Checks on the last pipeline run. Run: python tests/test_pipeline.py (needs the SQL Server warehouse that pipeline/ops/run.py just built: MSSQL_SA_PASSWORD and, if not local, MSSQL_HOST)."""
 import sys,json,re,csv
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import wh
 w=wh.connect()
 def test_every_row_has_source():
@@ -12,7 +15,7 @@ def test_no_failed_gates():
     # A blocking gate that failed is a broken day. An advisory row (volume against the source's own median, median posting
     # age) is recorded and shown and does not stop the run, so it is not a failed gate here either. A row recorded as not
     # checked or exempt covers nothing in that run: it is stored with passed=0 because it did not pass, and it is not a
-    # failure, so it is left out here by the same rule pipeline/gate_tally.py applies everywhere else.
+    # failure, so it is left out here by the same rule pipeline/warehouse/gate_tally.py applies everywhere else.
     assert w.execute("select count(*) from gate_results where passed=0 and coalesce(severity,'blocking')='blocking' "
                      "and detail not like 'NOT CHECKED%' and detail not like 'EXEMPT%'").fetchone()[0]==0
 def test_shares_in_range():
@@ -45,7 +48,10 @@ def test_skill_matching():
     assert not any(p.search("professional networking events") for p in _compile('Networking'))
 def test_same_day_guard(tmp_path=None):
     import sys,tempfile
-    sys.path.insert(0,str(ROOT/'pipeline'))
+    for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
     from run import already_refreshed
     d=Path(tempfile.mkdtemp());h=d/'skill_daily.csv'
     assert already_refreshed('2026-12-03',h) is False      # no history file yet
@@ -86,9 +92,12 @@ def test_site_states_a_short_pull():
         if fail:
             assert 'Pull failed in the latest run' in h,p.name
 
-# ---- country resolution (pipeline/geo.py and the lookups in reference/) ----
+# ---- country resolution (pipeline/collect/geo.py and the lookups in reference/) ----
 import sys
-sys.path.insert(0,str(ROOT/'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import geo
 def test_country_named_and_place():
     assert geo.resolve('United States')[:3]==('US','United States','named')
@@ -141,7 +150,10 @@ def test_country_marts_add_up():
     assert q("select sum(jobs) from mart_country_coverage")==cur
     assert q("select count(*) from mart_country_skill_gap where demand_share<0 or demand_share>1")==0
 def test_employment_type_rules_and_closed_set():
-    import sys; sys.path.insert(0,str(ROOT/'pipeline')); import normalise as n
+    import sys; for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p); import normalise as n
     for raw,exp in [('Full Time','full_time'),('Part Time','part_time'),('Contract','contract'),('Intern','internship'),
                     ('Werkstudent','internship'),('Unbefristeter arbeitsvertrag','full_time'),('Befristeter arbeitsvertrag','temporary'),
                     ('Minijob','part_time'),('Freelance','freelance'),('berufserfahren','other'),('',"unknown"),(None,'unknown')]:
@@ -189,7 +201,7 @@ def test_namibia_code_survives_and_map_geometry_matches():
     # Every code the reach table places a posting in must be drawable: a country the map cannot draw is a gap to fill
     # with geometry, not a rounding error to allow. Run 48880896544 placed postings in Gibraltar, Martinique and
     # Guadeloupe and the 1:50m layer the map was cut from had none of them; the geometry now comes from
-    # pipeline/build_world_countries.py, which fills every territory that layer omits, and tests/test_map_geometry.py
+    # pipeline/site/build_world_countries.py, which fills every territory that layer omits, and tests/test_map_geometry.py
     # reads the committed geometry and the committed reach table so the gap is caught before a run needs the warehouse.
     assert codes<=wc, codes-wc
     site=(ROOT/'site'/'p8.html')

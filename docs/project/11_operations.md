@@ -19,15 +19,15 @@
 
 | Task | Command | What it does |
 |---|---|---|
-| Full run | `python pipeline/run.py` | Every stage in order, stopping on a failed gate |
-| Part of a run | `python pipeline/run.py 3 5` | Only the stages named, against the existing warehouse |
-| Force a second run in a day | `FORCE_REFRESH=1 python pipeline/run.py` | Bypasses the same-day guard |
-| One source only | `SOURCES=arb,rema python pipeline/run.py 1` | Collects only the named collectors |
+| Full run | `python pipeline/ops/run.py` | Every stage in order, stopping on a failed gate |
+| Part of a run | `python pipeline/ops/run.py 3 5` | Only the stages named, against the existing warehouse |
+| Force a second run in a day | `FORCE_REFRESH=1 python pipeline/ops/run.py` | Bypasses the same-day guard |
+| One source only | `SOURCES=arb,rema python pipeline/ops/run.py 1` | Collects only the named collectors |
 | Tests | `python tests/test_pipeline.py` | Every test in the file, against the last warehouse, including the model verification |
-| Rebuild the PDFs | `python pipeline/build_docs.py --force` | Every document, from its markdown |
-| Rebuild the diagrams | `python pipeline/build_diagrams.py` | The SVGs in `docs/assets/` (the draw.io set in `docs/analysis-design/diagrams/` is `build_drawio.py`) |
-| Verify the model | `python pipeline/verify_model.py` | Every key, reference, bridge and total check, one line each; exits non-zero on any failure and writes `data/exports/model_verification.csv` |
-| Rebuild the poster | `python pipeline/build_poster.py` | `poster/poster.html`, `.png` and `.pdf` from the exports. The daily run rebuilds it after the tests, so it always shows the current run |
+| Rebuild the PDFs | `python pipeline/docs/build_docs.py --force` | Every document, from its markdown |
+| Rebuild the diagrams | `python pipeline/model/build_diagrams.py` | The SVGs in `docs/assets/` (the draw.io set in `docs/analysis-design/diagrams/` is `build_drawio.py`) |
+| Verify the model | `python pipeline/warehouse/verify_model.py` | Every key, reference, bridge and total check, one line each; exits non-zero on any failure and writes `data/exports/model_verification.csv` |
+| Rebuild the poster | `python pipeline/docs/build_poster.py` | `poster/poster.html`, `.png` and `.pdf` from the exports. The daily run rebuilds it after the tests, so it always shows the current run |
 
 The run needs Python and the packages in `requirements.txt`. WeasyPrint also needs the pango libraries, which the workflows install.
 
@@ -69,10 +69,10 @@ The run needs Python and the packages in `requirements.txt`. WeasyPrint also nee
 | A source reports `error:capped` | Its pull reached the safety bound on pages while the source still had more | The rows kept are real and the day is short; the status is not `ok`, so the run is red and the site keeps the last complete run. Read the source's terms before raising `PAGE_CAP` in `01_collect.ipynb`, then re-run | Nothing to fix in the data: no row is estimated or filled in |
 | A source fails outright and returns no rows | The source is stopped for that run, its status is recorded as `error`, and a red "Pull failed in the latest run" notice naming it appears on every site page | Nothing to fix; its rows come from the earlier stored pull, and its row count is not today's |
 | A run stops at gate G10, G11 or G12 | Country fields disagree with the lookup, a value is outside its closed set, or the country tables or `dedup_key` disagree with the postings | Read the gate detail; fix the lookup file or the loader, not the rows |
-| A run stops at the model checks | A key repeats, a reference does not resolve, or a total disagrees | Run `python pipeline/verify_model.py` and read the lines marked FAIL |
+| A run stops at the model checks | A key repeats, a reference does not resolve, or a total disagrees | Run `python pipeline/warehouse/verify_model.py` and read the lines marked FAIL |
 | A run stops at gate G8 | Rows without source name or URL | A collector stopped writing the URL field; fix the collector, do not patch the rows |
 | The site shows an old date | The site stage did not finish, or the run was skipped by the guard | Rerun with `FORCE_REFRESH=1` after the cause is fixed |
-| A PDF is missing | `docs.yml` failed | Run `python pipeline/build_docs.py --force` and read the error; the check fails when a document produces no pages |
+| A PDF is missing | `docs.yml` failed | Run `python pipeline/docs/build_docs.py --force` and read the error; the check fails when a document produces no pages |
 
 ## Changing a rule
 
@@ -83,7 +83,7 @@ The run needs Python and the packages in `requirements.txt`. WeasyPrint also nee
 | Add a source | A collector in `notebooks/01_collect.ipynb`, a row in `dim_source`, a mapping in `02_clean_load.ipynb` | `03_source_register.md` and the terms decision first; gate G1 after |
 | Add a country name or a place | `reference/country_lookup.csv`, `place_lookup.csv`, `location_phrases.csv` | Gate G10 and `mart_country_coverage` (the not-placed reasons); a name shared by two countries must stay out of the place lookup |
 | Change a gate | `notebooks/04_quality_gates.ipynb` | The gate count in `03_quality_gate_results.md` is generated from the run, so it updates itself |
-| Change the document design | `docs/assets/docs.css` and `pipeline/build_docs.py` | Every PDF rebuilds; check a first page and a figure page before committing |
+| Change the document design | `docs/assets/docs.css` and `pipeline/docs/build_docs.py` | Every PDF rebuilds; check a first page and a figure page before committing |
 
 ## Automation
 

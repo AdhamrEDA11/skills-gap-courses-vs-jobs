@@ -2,7 +2,7 @@
 
 The store keeps the first load of a day: a forced re-run pulls the day again, commits it, and the store does not move. On
 17 December 2026 that left 25,399 postings in the store against 25,481 in the committed day, and the only place it was
-said was the run log. pipeline/job_store_load.py now writes both counts, and pipeline/run_manifest.py carries them into
+said was the run log. pipeline/collect/job_store_load.py now writes both counts, and pipeline/warehouse/run_manifest.py carries them into
 data/history/run_manifest.json for that run - and for no other run, so a normal day's record is unchanged.
 
 Run: python tests/test_job_store_day_note.py
@@ -13,7 +13,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import job_store_load as L  # noqa: E402
 import run_manifest as RM  # noqa: E402
 

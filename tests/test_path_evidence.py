@@ -1,4 +1,4 @@
-"""A path step's course must evidence the skill in its own words (pipeline/path_evidence.py).
+"""A path step's course must evidence the skill in its own words (pipeline/site/path_evidence.py).
 
 On 11 December 2026 the Paths page recommended "Revitalizing Urban Main Streets" to add Account Management, "Writing
 About Race" for Jira / Confluence and "7.03x Genetics" for Financial Reporting: 79 of its 109 steps failed to name their
@@ -9,7 +9,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import path_evidence as PE
 
 A, O = PE.aliases(), PE.ordinary()

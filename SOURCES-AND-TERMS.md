@@ -26,13 +26,13 @@ Verified and parked rather than refused: the Swedish Public Employment Service J
 | MIT Learn (OCW) | CC BY-NC-SA, attribution and non-commercial | Course title, subject metadata and link, published in `data/published/`, credited on the Sources page |
 | MITx Online | MIT terms, metadata only | Metadata and link, published in `data/published/`, credited on the Sources page |
 | Microsoft Learn Catalog | Microsoft API terms, section 3.b: no scraping, no building databases from the data, no copying, no redistribution or resale of data obtained through the API | Aggregate statistics only: courses, free share, hours (average, median, histogram), level mix, certificate share and updated-recently share, by provider and by skill. No Microsoft Learn row, title, source_id, URL, description or free text is published, in `data/published/` or in any history file |
-| freeCodeCamp | BSD-3-Clause | Curriculum structure. Counted in the totals; no per-course row is published, which one line in `pipeline/publish.py` would change |
+| freeCodeCamp | BSD-3-Clause | Curriculum structure. Counted in the totals; no per-course row is published, which one line in `pipeline/warehouse/publish.py` would change |
 
 Catalogues that block automated access or limit it by their terms are not collected: Kaggle Learn, Google Cloud Skills Boost, Stanford Online, OpenLearn, HarvardX and Saylor Academy. Nothing bypasses a bot challenge.
 
 ## The published set
 
-Power BI reads `data/published/` in this repository, not the private spreadsheet. The folder is rebuilt by every successful run from `data/exports/`, and `pipeline/publish.py` holds three allowlists: which tables are published, which columns of each, and which course providers may have per-course rows at all. A column that is neither published nor excluded with a written reason stops that table from publishing, and `tests/test_publish.py` fails the run on any column outside those lists, so a new column is a decision rather than a leak.
+Power BI reads `data/published/` in this repository, not the private spreadsheet. The folder is rebuilt by every successful run from `data/exports/`, and `pipeline/warehouse/publish.py` holds three allowlists: which tables are published, which columns of each, and which course providers may have per-course rows at all. A column that is neither published nor excluded with a written reason stops that table from publishing, and `tests/test_publish.py` fails the run on any column outside those lists, so a new column is a decision rather than a leak.
 
 Published, fifteen tables: the eight dimensions, `dim_catalog`, and then the course catalogue per provider with the aggregates that stand in for a provider whose rows may not be published (`mart_course_provider`, `mart_course_level`, `mart_course_hours`, `mart_course_provider_skill`). Everything else the model reads is already committed under `data/history/` - the twelve marts, `gate_results`, `pipeline_run`, `fact_course_skill` and `fact_family_path` - so the manifest points at those files instead of copying them a second time.
 
@@ -64,10 +64,10 @@ Takedown path: if Microsoft asks for removal, the Microsoft Learn rows are dropp
 
 ## A disclosed exposure in the commit history, 16 December 2026
 
-The archive rebuild (`.github/workflows/rebuild-archive.yml`, `pipeline/rebuild_course_day.py`) wrote the full per-course
+The archive rebuild (`.github/workflows/rebuild-archive.yml`, `pipeline/warehouse/rebuild_course_day.py`) wrote the full per-course
 table for seven archived days into `data/history/course/<day>/stg_course.csv` and committed it. That table carries
 Microsoft Learn's per-course rows and the catalogues' description and instructor text, which this project's own switch in
-`pipeline/publish.py` keeps out of everything it publishes. The files were removed from the tree and from `HEAD` in
+`pipeline/warehouse/publish.py` keeps out of everything it publishes. The files were removed from the tree and from `HEAD` in
 225bc37, and the rebuild now writes its inputs to an ignored `.work/` directory, stages only the four course marts and the
 publish switch's rows, and has a test that fails if a full `stg_course.csv` appears in a committed day again.
 

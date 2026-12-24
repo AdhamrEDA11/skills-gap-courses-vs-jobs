@@ -25,7 +25,7 @@
 
 The page images are design references, drawn from one run of the pipeline so the shapes, the ranking and the density are real. Every value on them is computed live by the report you build, so read the images for layout, order and intent, and never as fixed numbers. Each image names the published day it was drawn from in its own footer, and the figures on it are that day's: the images are computed from the published set the model reads, which is written after the prose around them, so the footer is how a reader tells which day a shape belongs to. Where a page needs posting-level detail that is not published in the repository, the image borrows the same figures the public site shows for that run.
 
-Each page section has the same parts: the question the page answers, what the page says in words, the six cards of the KPI row with the measure behind each, a table with all six panels and the field in each well, the three cells of the insight strip, the filters and build notes, and a full-page design of the finished page at the end. The measures are named here and defined in [DAX-Measures.md](DAX-Measures.md): `dashboard/Measures.dax` defines every one of them once, on the table `Measures`, and returns one row per measure with its value, so nothing in this document repeats the DAX.
+Each page section has the same parts: the question the page answers, what the page says in words, the six cards of the KPI row with the measure behind each, a table with all six panels and the field in each well, the three cells of the insight strip, the filters and build notes, and a full-page design of the finished page at the end. The measures are named here and defined in [DAX-Measures.md](DAX-Measures.md): `dashboard/Measures-query.dax` defines every one of them once, on the table `Measures`, and returns one row per measure with its value, so nothing in this document repeats the DAX.
 
 Power BI Desktop was not available while this was written, so none of it has been executed in the product. The DAX is written against the column names the exports carry and checked with equivalent SQL against the warehouse. Expect to fix small things on the first pass, mostly field names and sort orders.
 
@@ -123,7 +123,7 @@ Get Data > Text/CSV, one query per file, then Close & Apply. Name each query aft
 | `gate_results.csv` as `gate_results` | One row per quality gate | Latest run |
 | `pipeline_run.csv` as `pipeline_run` | One row per source per run | Stand-alone run log, no relationship |
 | `data/history/skill_daily.csv` as `skill_daily` | One row per skill per run date | The history the trend page reads |
-| `stg_job.csv` and `fact_job_skill.csv` | Job level, not published | Run `pipeline/run.py` locally to create them |
+| `stg_job.csv` and `fact_job_skill.csv` | Job level, not published | Run `pipeline/ops/run.py` locally to create them |
 
 Table sizes move with every daily refresh, so this guide gives the grain of each table rather than a count that would be wrong by tomorrow. The number of rows each query returns is on the Power BI side, in the query's status bar, after the refresh.
 
@@ -181,7 +181,7 @@ The model has {model_tables} data tables and {model_relationships} relationships
 | `dim_source[source]` | `mart_course_provider_skill[source]` | One to many | Single | Active |
 | `dim_skill[skill_id]` | `mart_course_provider_skill[skill_id]` | One to many | Single | Active |
 
-That is 33 relationships between the 33 data tables, plus the 18 the Date table adds, 51 in all, each one to many, single direction, all active. The four course aggregates take no Date relationship: they are rebuilt every run and carry no `run_date`. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
+That is 33 relationships between the 34 data tables, plus the 18 the Date table adds, 51 in all, each one to many, single direction, all active. The four course aggregates take no Date relationship: they are rebuilt every run and carry no `run_date`. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
 
 **Related on purpose:** region is two dimensions. `dim_country_region` filters `dim_country` only; `dim_source_region` (including Worldwide) filters `mart_source_region` only. `dim_catalog` (the course sources) filters `stg_course`; `dim_source` (job and course sources) filters the job marts and `gate_results`.
 
@@ -646,7 +646,7 @@ The donut's two counts are in the legend rather than on the ring, so the card ab
 
 ## 12. Build order
 
-1. Load the 33 tables, set the types, and add the 33 relationships (plus the Date table and its 18). Nothing else until a `COUNTROWS` on each table returns what the file holds.
+1. Load the 34 tables, set the types, and add the 33 relationships (plus the Date table and its 18). Nothing else until a `COUNTROWS` on each table returns what the file holds.
 2. Build the date table and mark it. A wrong date table breaks page 7 quietly.
 3. Run the query in [DAX-Measures.md](DAX-Measures.md) once. If `[Total Jobs]` and `[Courses]` return numbers, the model is sound; if not, fix the model before touching a visual.
 4. Build page 1 and stop. Six cards and six panels that agree with the file mean the model is right, and every later page is repetition.

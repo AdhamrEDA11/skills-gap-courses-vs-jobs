@@ -1,11 +1,14 @@
-"""Tests for pipeline/publish.py: the folder holds the table allowlist and nothing else, every column of every published
+"""Tests for pipeline/warehouse/publish.py: the folder holds the table allowlist and nothing else, every column of every published
 table is either published or excluded with a reason, no content column or content-shaped cell can reach a published file or
 a history file the manifest points at, and no row from a provider that may not be published can get through.
 No network, no warehouse. Run: python tests/test_publish.py"""
 import csv, json, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import publish
 
 MIT = {'source': 'mit_ocw', 'provider': 'MIT OpenCourseWare'}

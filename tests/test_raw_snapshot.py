@@ -1,4 +1,4 @@
-"""A run's raw snapshot must be restorable, provably, or it is not an archive (pipeline/raw_snapshot.py).
+"""A run's raw snapshot must be restorable, provably, or it is not an archive (pipeline/collect/raw_snapshot.py).
 
 The check the snapshot exists for is a recompute from raw, and that check is worthless if the archived file cannot be
 proved to be the store that was archived. This builds a small landing store, snapshots it, restores it, and proves the

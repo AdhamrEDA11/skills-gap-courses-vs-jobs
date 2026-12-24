@@ -35,11 +35,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python pipeline/reconcile_attempt.py
+          python pipeline/ops/reconcile_attempt.py
           # This workflow checks the last refresh record, not its own workflow run ID.
-          env -u GITHUB_RUN_ID python pipeline/last_attempt.py --stamp-site --check
-          python pipeline/site_coverage.py --write
-          python pipeline/site_coverage.py --check
+          env -u GITHUB_RUN_ID python pipeline/ops/last_attempt.py --stamp-site --check
+          python pipeline/site/site_coverage.py --write
+          python pipeline/site/site_coverage.py --check
           python tests/test_site_coverage.py
       - name: Commit the pages when the copy or the numbers changed
         run: |

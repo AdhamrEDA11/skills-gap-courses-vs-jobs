@@ -4,7 +4,7 @@ On 11 December 2026 the path replay gained data/exports/path_evidence.csv, and t
 "data/exports holds a file the load guides do not classify: ['path_evidence']". The guard was right and the file was
 missing from the lists; the fault was that nothing in the test loop read the rule, so the run found it instead.
 
-This reads the lists out of pipeline/build_load_docs.py and applies the rule to the exports the tree actually holds.
+This reads the lists out of pipeline/docs/build_load_docs.py and applies the rule to the exports the tree actually holds.
 """
 import ast
 import re

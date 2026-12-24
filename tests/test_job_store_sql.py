@@ -1,4 +1,4 @@
-"""Tests for pipeline/job_store_load.py: the job_current rebuild, and the connection string never reaching a log.
+"""Tests for pipeline/collect/job_store_load.py: the job_current rebuild, and the connection string never reaching a log.
 No Postgres, no network: the loader's own SQL is run against SQLite, and redact() is called with a local host.
 Run: python tests/test_job_store_sql.py"""
 import sqlite3
@@ -6,7 +6,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import job_store_load as jl
 
 

@@ -1,11 +1,14 @@
-"""Tests for the volume band and the freshness rule in pipeline/history.py, including the day they would have caught:
+"""Tests for the volume band and the freshness rule in pipeline/warehouse/history.py, including the day they would have caught:
 jobicy went from a median of 499 clean rows to 1,686 on 2026-12-07 and nothing flagged it. Reads the committed history, so
 the proof is against the data the repository actually holds. No network, no warehouse.
 Run: python tests/test_band.py"""
 import csv, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import history
 
 

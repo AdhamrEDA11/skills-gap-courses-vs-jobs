@@ -26,7 +26,7 @@ machine.
 |---|---|---|---|
 | Warehouse engine | one file on the runner, `data/warehouse.db` | SQL Server 2022 Developer in a service container | It is the engine the roles in the data ask for, and the schema can be written the way it would be in a real warehouse |
 | Schema | DDL inside the notebooks | T-SQL in `sql/schema/*.sql`, applied at the start of each run | Types are explicit, views and marts are real objects, and the schema is versioned in the repo |
-| Connection layer | the built-in driver | `pipeline/wh.py` over pyodbc and ODBC Driver 18 | One place for the connection, the parameter handling and the small query API the notebooks use |
+| Connection layer | the built-in driver | `pipeline/warehouse/wh.py` over pyodbc and ODBC Driver 18 | One place for the connection, the parameter handling and the small query API the notebooks use |
 | Ordering | whatever the file returned | explicit `ORDER BY` tie-breakers on every ranked query | With no ties left open, the same data gives the same order on any engine |
 | Text comparison | byte comparison in the file | `Latin1_General_100_BIN2` collation | Case sensitive comparison, as before, so identifiers do not silently fold |
 | Status of a short pull | recorded as `ok` | `partial:403` or `partial:429`, and a notice on every site page | A source that stops partway is now stated instead of looking fine |
@@ -61,7 +61,7 @@ destroyed with it, so there is no server to patch, pay for or back up.
 
 ### 3.2 The connection
 
-`pipeline/wh.py` builds the connection string from the environment:
+`pipeline/warehouse/wh.py` builds the connection string from the environment:
 
 | Setting | Default | Note |
 |---|---|---|
@@ -76,7 +76,7 @@ correct for a throwaway container on the same machine. The wrapper reads every r
 never meets an open result on the same connection, sends float NaN and numpy scalars as NULL, and offers `execute`,
 `executemany`, `bulk`, `script` (batches separated by `GO`), `commit`, `rollback` and `close`.
 
-A readiness step runs before the notebooks: `python pipeline/wh.py wait` polls for a login for up to 180 seconds and
+A readiness step runs before the notebooks: `python pipeline/warehouse/wh.py wait` polls for a login for up to 180 seconds and
 prints the server version when it gets one. On the first main run it printed `Microsoft SQL Server 2022 (RTM-CU28)
 (KB5125472) - 16.0.4325.4`.
 
@@ -123,8 +123,8 @@ The `refresh` job, in order:
 1. `actions/checkout@v4`, then Python 3.12 with the pip cache.
 2. `pip install -r requirements.txt`.
 3. ODBC Driver 18, installed only when the runner image lacks it.
-4. `python pipeline/wh.py wait`, the readiness gate.
-5. `python pipeline/run.py 1 6`: the six notebooks in order, collect, clean and load, skills, gates, marts, site and
+4. `python pipeline/warehouse/wh.py wait`, the readiness gate.
+5. `python pipeline/ops/run.py 1 6`: the six notebooks in order, collect, clean and load, skills, gates, marts, site and
    documents. The same-day guard exits here with `skipped=true` when `data/history/skill_daily.csv` already has rows
    for today and `site/index.html` already shows today's date; when the rows exist but the site is behind, it carries on
    and republishes instead of leaving the site stale for the rest of the day.
@@ -167,7 +167,7 @@ The `N8N_WEBHOOK_URL` secret and the n8n workflows still exist and are unused by
 - The topic is kept in the repository secret `NTFY_TOPIC` and is masked in the log. When the secret is unset the job
   prints one line and stops, so a fork does not fail. Any network or parsing error prints a warning and exits 0, so a
   notice can never fail a refresh.
-- `pipeline/notify.py` builds the facts: `status`, `skipped`, `run_id`, `run_url` and, for a successful run,
+- `pipeline/ops/notify.py` builds the facts: `status`, `skipped`, `run_id`, `run_url` and, for a successful run,
   `postings`, `courses`, `checks_passed`, `checks_total`, `sources_not_ok`, all read from the exports the run
   committed. On a failure the numbers are left out, because the checkout may still hold the previous day's files.
 - The same script turns them into a title, message, tags and priority and posts one JSON body to `https://ntfy.sh`.
@@ -317,10 +317,10 @@ day on which the wake does not fire.
 | `.github/workflows/daily.yml` | the refresh, the deploy call and the notification job |
 | `.github/workflows/pages.yml` | uploads `site/` and deploys it |
 | `.github/workflows/docs.yml` | builds every PDF on a clean machine, without committing |
-| `pipeline/wh.py` | the SQL Server connection and the readiness gate |
-| `pipeline/run.py` | runs the notebooks in order, with the same-day guard |
-| `pipeline/notify.py` | posts the run result to the ntfy topic |
-| `pipeline/notices.py` | the notice text for a failed or partial pull |
+| `pipeline/warehouse/wh.py` | the SQL Server connection and the readiness gate |
+| `pipeline/ops/run.py` | runs the notebooks in order, with the same-day guard |
+| `pipeline/ops/notify.py` | posts the run result to the ntfy topic |
+| `pipeline/ops/notices.py` | the notice text for a failed or partial pull |
 | `sql/schema/*.sql` | the T-SQL schema, applied on every run |
 | `scheduling/n8n_trigger_workflow.json` | the manual run button, importable |
 | `n8n.md` | how the two n8n workflows are wired |

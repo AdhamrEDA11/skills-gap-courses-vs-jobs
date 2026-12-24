@@ -21,7 +21,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import run_manifest as RM  # noqa: E402
 
 TEXT = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text(encoding='utf-8')
@@ -73,7 +76,7 @@ after = TEXT[at(DOCS):]
 assert 'rebuild_archive' not in after, 'a later step rebuilds the course tables, so the documents can be stale again'
 
 # ---- the number the guide prints is the file the model loads --------------------------------------------------------
-LOAD = (ROOT / 'pipeline' / 'build_load_docs.py').read_text(encoding='utf-8')
+LOAD = (ROOT / 'pipeline' / 'docs' / 'build_load_docs.py').read_text(encoding='utf-8')
 assert 'ROWS = RM.table_rows(ROOT)' in LOAD, (
     'the load guide no longer takes its row counts from run_manifest.table_rows, so the count it prints is a second '
     'count of something else and this ordering would not keep it true')

@@ -20,7 +20,7 @@
 | Free course metadata from public catalogs | Four sources | `stg_course` |
 | One skill dictionary for both sides | Hard and soft skills with alias patterns | `reference/skill_dictionary.csv`, `dim_skill` |
 | Role family classification | Fifteen families, rules held as data, per-source labels first then title and tag patterns | `reference/role_families.csv`, `stg_job.role_family` |
-| Countries | Country of each posting from its location text, the country dimension and the job-country bridge, aggregates with the unplaced share, a world map | `pipeline/geo.py`, `dim_country`, `job_country`, `mart_country_*` |
+| Countries | Country of each posting from its location text, the country dimension and the job-country bridge, aggregates with the unplaced share, a world map | `pipeline/collect/geo.py`, `dim_country`, `job_country`, `mart_country_*` |
 | Demand and supply measures | Demand share, supply share, gap index, thin coverage, per skill and per family | `mart_skill_gap`, `mart_family_skill_gap` |
 | Coverage paths | A short ordered path of courses per family, ranked by new skills added | `fact_family_path` |
 | Quality control | Gate checks and model checks that stop a run before publication | `notebooks/04_quality_gates.ipynb`, `gate_results` |
@@ -38,7 +38,7 @@
 | Soft-skill measurement depth | Free-text mentions of soft skills are lexical matches, not assessments | Soft skills are flagged in every table and hidden by default |
 | Posting-level republication | Job API terms forbid passing postings on | `data/raw.db`, the SQL Server warehouse, `stg_job.csv`, `fact_job_skill.csv` and `fact_daily_snapshot.csv` are git-ignored |
 | Real-time figures | Collection is a daily batch, rate-limited by the sources | Every page states the run date |
-| Rendering the Power BI report | Power BI Desktop is not run in automation | `dashboard/measures.dax` and `build-guide.md` ship; the measures are not executed here |
+| Rendering the Power BI report | Power BI Desktop is not run in automation | `dashboard/measures-model.dax` and `build-guide.md` ship; the measures are not executed here |
 | Non-English catalogs and postings | The catalogs collected are English-language | Language is recorded where the source states it, and no translation is attempted |
 | Job-level deduplication across markets | Duplicates are detected by company plus title plus country within a run | A posting seen on two sites in the same country counts once, and the surviving row keeps the higher-priority source. Separate listings for the same company and title count separately when they resolve to different countries, and a single listing that names several countries still counts once |
 

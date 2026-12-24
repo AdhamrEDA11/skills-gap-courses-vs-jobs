@@ -17,10 +17,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-TARGETS = ['pipeline/build_poster.py', 'pipeline/render_model_full.py', 'pipeline/render_model1.py',
-           'pipeline/render_model_mock.py', 'pipeline/build_pipeline_canvas.py', 'pipeline/build_drawio.py',
-           'pipeline/build_diagrams.py', 'pipeline/build_powerbi.py', 'pipeline/build_page1_numbers.py',
-           'pipeline/build_load_docs.py', 'pipeline/build_master.py', 'pipeline/build_docs.py',
+TARGETS = ['pipeline/docs/build_poster.py', 'pipeline/model/render_model_full.py', 'pipeline/model/render_model1.py',
+           'pipeline/model/render_model_mock.py', 'pipeline/model/build_pipeline_canvas.py', 'pipeline/model/build_drawio.py',
+           'pipeline/model/build_diagrams.py', 'pipeline/docs/build_powerbi.py', 'pipeline/docs/build_page1_numbers.py',
+           'pipeline/docs/build_load_docs.py', 'pipeline/docs/build_master.py', 'pipeline/docs/build_docs.py',
            'notebooks/06_site_and_docs.ipynb', 'poster/poster.template.html']
 
 NUM = re.compile(r'(?<![\w.#/-])(\d[\d,]*\.\d+|\d{1,3}(?:,\d{3})+|\d{2,})(%?)(?![\w-])')

@@ -1,4 +1,4 @@
-"""Every figure a hand-written document states must be one the run owns (pipeline/doc_figures.py).
+"""Every figure a hand-written document states must be one the run owns (pipeline/docs/doc_figures.py).
 
 doc_numbers proves a known figure is right. This proves the other half: that the figure is the run's at all. The test
 plants a figure no run would produce and proves the check names it, proves a figure the manifest computes passes, proves
@@ -11,7 +11,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import doc_figures as DF
 import run_manifest as RM
 
@@ -101,7 +104,7 @@ assert len(problems) == 1, problems
 doc, line, message = problems[0]
 assert doc == 'docs/Power-BI-Sheet-Load.md' and line == 1, problems
 assert '8,029' in message and '8,031' in message and 'table_rows[dim_course]' in message, message
-assert 'pipeline/build_load_docs.py' in message, message
+assert 'pipeline/docs/build_load_docs.py' in message, message
 assert DF.generated_counts(fixture(['**7.** `stg_course` 3,261, `dim_course` 8,031.'],
                                    doc='docs/Power-BI-Sheet-Load.md'), rows) == []
 

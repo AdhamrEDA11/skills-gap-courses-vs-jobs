@@ -58,7 +58,7 @@ Two choices inside those definitions matter and are deliberate. The gap index fl
 
 ### Employment type, work mode and pay
 
-Employment type and work mode are normalised once, in `pipeline/normalise.py`, from committed rules, and the source's own string is kept beside the result. Salary stays in the currency the source states, with its sample size; the project does not convert currencies or estimate pay, because a conversion rate would be a second source of error that the postings do not state.
+Employment type and work mode are normalised once, in `pipeline/collect/normalise.py`, from committed rules, and the source's own string is kept beside the result. Salary stays in the currency the source states, with its sample size; the project does not convert currencies or estimate pay, because a conversion rate would be a second source of error that the postings do not state.
 
 ### Geography
 

@@ -1,6 +1,6 @@
 # Slicer map: which slicer reaches which numbers
 
-Checked against the {model_relationships_total} relationships (and the Date table's {model_date_relationships}) in `pipeline/model_rels.py` and the {run_label_short} exports. The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
+Checked against the {model_relationships_total} relationships (and the Date table's {model_date_relationships}) in `pipeline/warehouse/model_rels.py` and the {run_label_short} exports. The DAX has not been executed (no Power BI engine here), so "reaches" means the relationship and the measure are in place and the data checks pass.
 
 ## Fixed
 
@@ -36,7 +36,7 @@ Trend measures use only days whose `run_quality` is `full` (every job source pul
 
 ## Notes
 * Skill 7 (Julia) is in `dim_skill` and `mart_skill_gap` with jobs = 0 and 2 courses. The family and country marts are built from postings that name a skill, so a skill with no postings has no rows there. That is correct. It is also why the 1:* relationships show 180 of 181 skills used.
-* Country code `NA` (Namibia) is a real code in `dim_country`. It is text in the exports and in the private Sheet (read back: one row, "NA"). Pandas reads "NA" as null by default, so the country reads in `pipeline/build_powerbi.py` now pass `keep_default_na=False`. In Power Query keep the column as Text and do not use a null-replacement step. It has no placed postings in this run, so no number is affected.
+* Country code `NA` (Namibia) is a real code in `dim_country`. It is text in the exports and in the private Sheet (read back: one row, "NA"). Pandas reads "NA" as null by default, so the country reads in `pipeline/docs/build_powerbi.py` now pass `keep_default_na=False`. In Power Query keep the column as Text and do not use a null-replacement step. It has no placed postings in this run, so no number is affected.
 
 ## Region, run log and one-to-one tables
 * **Region is two dimensions.** `dim_country_region` (3 values) filters `dim_country` only. `dim_source_region` (5 values, including Worldwide and Europe + North America) filters `mart_source_region` only. Picking Worldwide no longer touches any country page.

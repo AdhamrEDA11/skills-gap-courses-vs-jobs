@@ -7,7 +7,7 @@ The data refresh itself runs in GitHub Actions (`.github/workflows/daily.yml`). 
 - **`Skills gap pipeline: run, follow, report`** (21 nodes): the hand-operated run button. It has no schedule node and runs only when someone presses Execute. It dispatches `daily.yml`, follows the run and reports it.
 - **`Skills gap: notify on run end`** (3 nodes, active): the automatic reporter. GitHub calls its webhook at the end of every refresh run, whatever the result, and it sends one ntfy message. It has no schedule of its own and never starts a pipeline run.
 - The automatic daily refresh is carried by GitHub's own schedule in `daily.yml` (01:17 UTC primary, 05:47 and 13:07 UTC fallbacks). The fallbacks start, see that today is already loaded, and exit before collecting, and the notify job still reports that outcome.
-- Same-day guard: `pipeline/run.py` exits successfully when `data/history/skill_daily.csv` already has rows for today (UTC date). A manual press on a day that is already refreshed collects nothing and duplicates nothing. The message says so and the numbers are from the earlier run. `FORCE_REFRESH=1` (the `force` input of Run workflow on the Actions page) overrides it.
+- Same-day guard: `pipeline/ops/run.py` exits successfully when `data/history/skill_daily.csv` already has rows for today (UTC date). A manual press on a day that is already refreshed collects nothing and duplicates nothing. The message says so and the numbers are from the earlier run. `FORCE_REFRESH=1` (the `force` input of Run workflow on the Actions page) overrides it.
 - Status of the GitHub schedule: at the time of writing no run with event `schedule` has been observed yet, so the automatic path is not yet proven. It is being checked against the 01:17 UTC cron.
 
 ## The chain (21 nodes, each does real work)
@@ -26,7 +26,7 @@ The data refresh itself runs in GitHub Actions (`.github/workflows/daily.yml`). 
 Tested on n8n Cloud: green path (ending at the same-day guard) and red path (against a failed run); both messages arrived.
 
 ## Automatic notification after every run
-`daily.yml` ends with a `notify` job. It runs after the refresh job whatever its result (`if: always()`), checks out `main`, and runs `pipeline/notify.py`, which posts one JSON body to the workflow's production webhook:
+`daily.yml` ends with a `notify` job. It runs after the refresh job whatever its result (`if: always()`), checks out `main`, and runs `pipeline/ops/notify.py`, which posts one JSON body to the workflow's production webhook:
 
 ```
 https://adham-reda.app.n8n.cloud/webhook/skills-gap-run-end

@@ -1,4 +1,4 @@
-"""The certificate share is a share of one population, not of two (pipeline/run_manifest.py).
+"""The certificate share is a share of one population, not of two (pipeline/warehouse/run_manifest.py).
 
 On 12 December 2026 the documents read "563 items (7.0%) carry a certificate". The numerator counted the rows on the
 per-course publish switch, the 3,263 MIT courses, and the denominator was the whole catalogue, 8,031 items, so the
@@ -11,7 +11,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import run_manifest as RM
 
 

@@ -11,7 +11,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import check_docs_commit as G
 
 
@@ -30,7 +33,7 @@ assert problems('docs/run_stamp.json') != [], 'a stamp on its own, with a digest
 assert problems('docs/run_stamp.json', digest_matches=True) == [], \
     'correcting the commit a stamp names leaves the digest alone, so it is not a new claim'
 assert problems('data/history/run_manifest.json', 'data/published/manifest.json') == [], 'a data-only push must be quiet'
-assert problems('site/index.html', 'pipeline/build_docs.py') == [], 'code and site pushes change no document'
+assert problems('site/index.html', 'pipeline/docs/build_docs.py') == [], 'code and site pushes change no document'
 assert problems('docs/pdf/00_summary.pdf') == [], 'docs/pdf is not committed, so it cannot move the digest'
 assert problems() == [], 'an empty push is quiet'
 assert G.problems(None) == [], 'an unreadable range says nothing rather than crying wolf'

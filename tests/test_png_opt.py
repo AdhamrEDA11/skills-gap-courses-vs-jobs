@@ -1,4 +1,4 @@
-"""png_opt writes a diagram in fewer bytes without changing what it shows (pipeline/png_opt.py).
+"""png_opt writes a diagram in fewer bytes without changing what it shows (pipeline/docs/png_opt.py).
 
 The three model PNGs are 1.9 MB of every daily commit and docs/assets is the second heaviest folder the run rewrites. The
 shrink must keep the pixel size (check_assets compares dimensions) and must happen before the stamp (Pillow drops the tEXt
@@ -10,7 +10,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import png_opt
 
 try:

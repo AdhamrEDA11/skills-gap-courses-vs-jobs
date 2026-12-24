@@ -4,7 +4,7 @@ name: daily-watchdog
 # 5 December the 01:17Z slot never fired at all, and on 21 December 2026 ten slots across three workflows
 # produced no run between 21:54Z the night before and 06:56Z, when the day was published by a hand dispatch.
 # This workflow runs hourly and, when the day has no run that succeeded or is still going, dispatches
-# daily.yml and posts one ntfy note. It never touches data; the same-day guard in pipeline/run.py makes any
+# daily.yml and posts one ntfy note. It never touches data; the same-day guard in pipeline/ops/run.py makes any
 # extra run a no-op, which is why an hourly check costs nothing on a day that is already published: the
 # first fire after the day lands finds a successful run and does nothing at all.
 # Hourly rather than four fires a day because the wait was the fault: four chances a day left a dropped
@@ -27,7 +27,7 @@ on:
   workflow_dispatch:
 permissions:
   actions: write   # dispatch daily.yml
-  contents: read   # check out pipeline/watchdog.py
+  contents: read   # check out pipeline/ops/watchdog.py
 concurrency:
   group: daily-watchdog
   cancel-in-progress: false
@@ -52,4 +52,4 @@ jobs:
           # slot it was meant for and the moment it started, so a fire that lands hours late says so in its own log.
           EVENT_NAME: ${{ github.event_name }}
           SCHEDULE: ${{ github.event.schedule }}
-        run: python pipeline/watchdog.py
+        run: python pipeline/ops/watchdog.py

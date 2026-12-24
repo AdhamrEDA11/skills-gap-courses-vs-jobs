@@ -24,9 +24,9 @@
 | 3 | Clean to common shapes, role families, load to the warehouse | `notebooks/02_clean_load.ipynb`, `sql/schema/` | Idempotent re-run |
 | 4 | Skill dictionary and matching | `notebooks/03_skills.ipynb`, `reference/` | Matched-string spot check |
 | 5 | Quality gates | `notebooks/04_quality_gates.ipynb` | A failed gate raises |
-| 6 | Marts | `notebooks/05_marts.ipynb`, `sql/views/`, `sql/marts/`, `pipeline/verify_model.py` | Counts add up (tests) and the model checks pass |
+| 6 | Marts | `notebooks/05_marts.ipynb`, `sql/views/`, `sql/marts/`, `pipeline/warehouse/verify_model.py` | Counts add up (tests) and the model checks pass |
 | 7 | Site (the pages and Sources) and generated docs | `notebooks/06_site_and_docs.ipynb` | Pages read and viewed |
-| 8 | Scheduling | `.github/workflows/`, `pipeline/run.py` | A green CI run |
+| 8 | Scheduling | `.github/workflows/`, `pipeline/ops/run.py` | A green CI run |
 | 9 | Let it run | `data/history/` | The trend page needs more days |
 
 ## Order and dependencies

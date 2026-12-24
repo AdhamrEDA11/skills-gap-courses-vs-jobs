@@ -3,7 +3,10 @@ Run: python tests/test_readme_run.py"""
 import json, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 from readme_run import line_for, minutes, stamp, stamp_test_count
 
 HEAD = '# Skills Gap: Courses vs Jobs\n\nWhat jobs ask for, against what free courses teach.\n\n'
@@ -94,7 +97,7 @@ def test_the_step_cannot_cost_the_day_its_site():
     stamp_step = [s for s in steps if 'Stamp the README with the run it describes' in s]
     assert len(stamp_step) == 1, stamp_step
     assert 'continue-on-error: true' in stamp_step[0].split('run:')[0], 'a failed stamp would fail the run'
-    assert 'python pipeline/readme_run.py' in stamp_step[0]
+    assert 'python pipeline/site/readme_run.py' in stamp_step[0]
     site_commit = [s for s in steps if 'Commit the site and notebooks every day' in s]
     assert len(site_commit) == 1, site_commit
     assert 'git add site notebooks dashboard README.md' in site_commit[0], 'the README would never be committed'

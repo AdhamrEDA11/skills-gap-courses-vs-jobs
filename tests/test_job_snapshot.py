@@ -1,9 +1,12 @@
-"""Tests for pipeline/job_snapshot.py: the change log, the as-of query, and the snapshot fallback. No warehouse, no
+"""Tests for pipeline/collect/job_snapshot.py: the change log, the as-of query, and the snapshot fallback. No warehouse, no
 network, no real postings: every row here is built in a temp dir. Run: python tests/test_job_snapshot.py"""
 import sys, csv, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import job_snapshot as js
 import duckdb
 

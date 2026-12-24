@@ -11,7 +11,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import last_attempt as LA
 
 
@@ -123,7 +126,7 @@ assert "<span id='docstamp'>Documents.</span>" in stamped, 'the restamp disturbe
 assert LA.stamp_site(plain, fresh) == [], 'a second restamp changed a page that was already the record\'s'
 
 # the script is run as a program by the workflow, so it must have an entry point: until 11 December 2026 it had none,
-# and every `python pipeline/last_attempt.py --stamp-site` defined a function and exited 0 without touching a page. Run
+# and every `python pipeline/ops/last_attempt.py --stamp-site` defined a function and exited 0 without touching a page. Run
 # 122 committed a record naming its own attempt beside a footer still carrying run 121's, and nothing failed. This runs
 # it the way the workflow does, from a copy of the repository.
 import os
@@ -138,7 +141,7 @@ shutil.copy(ROOT / 'pipeline' / 'last_attempt.py', prog / 'pipeline' / 'last_att
 (prog / 'site' / 'last_attempt.json').write_text(json.dumps({'outcome': 'failure', 'run': '123',
                                                              'attempted_at_display': '11 December 2026, 18:55 UTC',
                                                              'data_through': '2026-12-10'}), encoding='utf-8')
-ran = subprocess.run([sys.executable, 'pipeline/last_attempt.py', '--stamp-site', '--check'], cwd=prog,
+ran = subprocess.run([sys.executable, 'pipeline/ops/last_attempt.py', '--stamp-site', '--check'], cwd=prog,
                      capture_output=True, text=True, env=dict(os.environ, GITHUB_RUN_ID='123'))
 assert ran.returncode == 0, ran.stdout + ran.stderr
 assert '18:55 UTC' in (prog / 'site' / 'p1.html').read_text(encoding='utf-8'), \
@@ -181,11 +184,11 @@ cancelled.write_text(json.dumps({'outcome': 'failure', 'run': '48840856581',
 env = dict(os.environ, GITHUB_RUN_ID='48946881419', RUN_DATE='2026-12-10')
 
 # the step's two commands, in the order the workflow runs them, starting from a record a cancelled run left behind
-wrote = subprocess.run([sys.executable, 'pipeline/notify.py', '--record-attempt', 'success'], cwd=cli,
+wrote = subprocess.run([sys.executable, 'pipeline/ops/notify.py', '--record-attempt', 'success'], cwd=cli,
                        capture_output=True, text=True, env=env)
 assert wrote.returncode == 0, wrote.stdout + wrote.stderr
 assert json.loads(cancelled.read_text(encoding='utf-8'))['run'] == '48946881419', cancelled.read_text()
-stamped = subprocess.run([sys.executable, 'pipeline/last_attempt.py', '--stamp-site', '--check'], cwd=cli,
+stamped = subprocess.run([sys.executable, 'pipeline/ops/last_attempt.py', '--stamp-site', '--check'], cwd=cli,
                          capture_output=True, text=True, env=env)
 assert stamped.returncode == 0, stamped.stdout + stamped.stderr
 assert 'succeeded' in page.read_text(encoding='utf-8'), page.read_text()
@@ -194,7 +197,7 @@ assert 'succeeded' in page.read_text(encoding='utf-8'), page.read_text()
 cancelled.write_text(json.dumps({'outcome': 'failure', 'run': '48840856581',
                                  'attempted_at_display': '11 December 2026, 18:55 UTC',
                                  'data_through': '2026-12-10'}), encoding='utf-8')
-stamped = subprocess.run([sys.executable, 'pipeline/last_attempt.py', '--stamp-site', '--check'], cwd=cli,
+stamped = subprocess.run([sys.executable, 'pipeline/ops/last_attempt.py', '--stamp-site', '--check'], cwd=cli,
                          capture_output=True, text=True, env=env)
 assert stamped.returncode == 1, stamped.stdout + stamped.stderr
 assert 'names run 48840856581' in (stamped.stdout + stamped.stderr), stamped.stdout + stamped.stderr

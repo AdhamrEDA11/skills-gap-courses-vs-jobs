@@ -3,7 +3,7 @@
 The footer carries one sentence for auditability: "The published set this page was built from is the manifest generated
 <ts>." The pages are built in the notebook step and the manifest is written by the publish step afterwards, so on
 12 December 2026 site/index.html named 2026-12-11T18:53:51Z while data/published/manifest.json said 21:22:56Z - a
-different set, six rows apart in two tables. pipeline/publish.py --stamp-site rewrites the sentence from the committed
+different set, six rows apart in two tables. pipeline/warehouse/publish.py --stamp-site rewrites the sentence from the committed
 manifest; this holds the two together.
 """
 import json

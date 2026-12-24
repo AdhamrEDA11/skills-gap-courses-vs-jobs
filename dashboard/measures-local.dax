@@ -1,5 +1,5 @@
 // LOCAL-RUN MEASURES. These read stg_job or fact_job_skill (or measures built on them), which are posting-level, never published and not in this model.
-// Add them only after loading those tables from a local run of pipeline/run.py. Run measures.dax first: these use [Total Jobs] and the core measures.
+// Add them only after loading those tables from a local run of pipeline/run.py. Run measures-model.dax first: these use [Total Jobs] and the core measures.
 // Job Rows must equal Total Jobs; the difference is the check that the two sources agree.
 
 // ---- 0 Model

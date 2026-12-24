@@ -1,4 +1,4 @@
-"""The site says how deep each pull went, in words that come from the run's own record (pipeline/site_coverage.py).
+"""The site says how deep each pull went, in words that come from the run's own record (pipeline/site/site_coverage.py).
 
 On 12 December 2026 the served page carried a limits paragraph that said the sources are remote-first and Europe-based
 and that this is not the whole labour market, and nothing about himalayas being read 7,800 records deep out of a board
@@ -36,7 +36,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import site_coverage as SCV
 import source_coverage as SC
 

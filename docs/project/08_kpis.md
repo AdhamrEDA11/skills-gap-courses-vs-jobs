@@ -67,9 +67,9 @@
 ## How to reproduce every number above
 
 ```
-python pipeline/run.py            # collect, clean, match, gate, marts, site
+python pipeline/ops/run.py            # collect, clean, match, gate, marts, site
 python tests/test_pipeline.py     # the tests (provenance, gates, country resolution, the bridge, model verification)
-python pipeline/build_docs.py     # rebuild the PDFs from the markdown
+python pipeline/docs/build_docs.py     # rebuild the PDFs from the markdown
 ```
 
 The warehouse is rebuilt by every run, so each figure can be re-derived by querying the SQL Server warehouse during a run. `09_assumptions_limitations.md` states what each figure cannot support.

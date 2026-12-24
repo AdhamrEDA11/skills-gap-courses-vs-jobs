@@ -1,9 +1,12 @@
-"""Tests for pipeline/notify.py: the message, the empty-source flag, and every way a send can fail. No network.
+"""Tests for pipeline/ops/notify.py: the message, the empty-source flag, and every way a send can fail. No network.
 Run: python tests/test_notify.py"""
 import io, json, os, sys, tempfile, urllib.error
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import notify
 import last_attempt
 
@@ -276,9 +279,9 @@ def test_failure_message_has_no_numbers():
 
 
 def test_the_docs_stale_alert_names_the_command():
-    b = notify.docs_stale('python pipeline/build_powerbi.py')
+    b = notify.docs_stale('python pipeline/docs/build_powerbi.py')
     assert b['title'] == 'Skills gap: DOCUMENTS STALE', b['title']
-    assert 'python pipeline/build_powerbi.py' in b['message'], b['message']
+    assert 'python pipeline/docs/build_powerbi.py' in b['message'], b['message']
     # sent the moment a builder fails, before the steps that commit the data or mirror the Sheet have run: it may say
     # the run carries on, it may not say what happened to them (run 48644809210 committed nothing and the message had
     # already called the data and the Sheet unaffected)
@@ -294,7 +297,7 @@ def test_the_docs_stale_alert_is_sent_and_verified():
     os.environ['NTFY_TOPIC'] = 'test-topic'
     out = io.StringIO(); old = sys.stdout; sys.stdout = out
     try:
-        rc = notify.main(['--docs-stale', 'python pipeline/build_docs.py'])
+        rc = notify.main(['--docs-stale', 'python pipeline/docs/build_docs.py'])
     finally:
         sys.stdout = old
         notify.urllib.request.urlopen = real
@@ -309,7 +312,7 @@ def test_the_docs_stale_alert_without_a_topic_says_so():
     os.environ['NTFY_TOPIC'] = ''
     out = io.StringIO(); old = sys.stdout; sys.stdout = out
     try:
-        rc = notify.main(['--docs-stale', 'python pipeline/build_docs.py'])
+        rc = notify.main(['--docs-stale', 'python pipeline/docs/build_docs.py'])
     finally:
         sys.stdout = old
     # 3, not 1: same for the stale-docs alert

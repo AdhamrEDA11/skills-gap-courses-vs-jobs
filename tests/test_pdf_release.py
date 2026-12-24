@@ -16,7 +16,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import pdf_release
 
 
@@ -151,7 +154,7 @@ def main():
     for name, text in (('daily.yml', daily), ('docs.yml', docs)):
         assert 'gh release upload' in text, f'{name} does not publish the PDFs anywhere'
         assert 'git add docs/pdf' not in text, f'{name} still commits the PDFs'
-        assert 'pipeline/pdf_release.py --verify' in text, (
+        assert 'pipeline/ops/pdf_release.py --verify' in text, (
             f'{name} publishes the PDFs and never fetches one back: a link that is well formed is not a link that '
             'resolves, and after this change every document link is a network dependency')
     assert "git add docs ':!docs/pdf'" in daily, (

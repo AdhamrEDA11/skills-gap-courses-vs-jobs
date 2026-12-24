@@ -5,7 +5,10 @@
 import ast, sys, re, tokenize, glob, csv
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import headline as H
 def flat(x):
     """The source with every run of whitespace removed: an assertion about what a builder draws must not break on a

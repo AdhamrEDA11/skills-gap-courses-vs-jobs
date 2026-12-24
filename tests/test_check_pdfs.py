@@ -3,7 +3,10 @@ import json,os,sys,tempfile,zlib
 from datetime import date
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import check_pdfs as C
 import build_docs as B
 
@@ -55,7 +58,7 @@ def test_fill_rows_counts_the_export():
 
 def test_every_committed_pdf_matches_its_markdown():
     """On a plain day every committed PDF must match its markdown. The build-day rebuild rule is checked by
-    pipeline/check_pdfs.py in the step that runs before this one, with the real environment."""
+    pipeline/docs/check_pdfs.py in the step that runs before this one, with the real environment."""
     bad=no_dispatch(C.check)
     assert not bad,bad
 

@@ -16,7 +16,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import stg_course_build  # noqa: E402
 import normalise  # noqa: E402
 import source_register  # noqa: E402
@@ -176,7 +179,7 @@ def the_notebook_calls_the_module():
     """One implementation, two callers: a copy left behind in the notebook would drift from the module silently."""
     nb = json.loads((ROOT / 'notebooks' / '02_clean_load.ipynb').read_text(encoding='utf-8'))
     body = '\n'.join(''.join(c.get('source', [])) for c in nb['cells'])
-    assert 'stg_course_build' in body, 'the notebook no longer calls pipeline/stg_course_build.py'
+    assert 'stg_course_build' in body, 'the notebook no longer calls pipeline/warehouse/stg_course_build.py'
     assert 'def addc(' not in body, 'the notebook kept its own copy of the course cleaning, so the two will drift'
     print('ok the notebook builds its courses through the module')
 
@@ -191,7 +194,7 @@ def the_register_and_the_text_helper_are_lifted_unchanged():
     assert normalise.text_of(None) == '' and normalise.text_of('') == ''
     body = '\n'.join(''.join(c.get('source', []))
                       for c in json.loads((ROOT / 'notebooks' / '02_clean_load.ipynb').read_text(encoding='utf-8'))['cells'])
-    assert 'source_register' in body, 'the notebook no longer reads the register from pipeline/source_register.py'
+    assert 'source_register' in body, 'the notebook no longer reads the register from pipeline/collect/source_register.py'
     assert 'from normalise import text_of as txt' in body, 'the notebook no longer uses the lifted text helper'
     assert 'class T(HTMLParser)' not in body, 'the notebook kept its own text helper'
     assert "SRC=[('mit_ocw'" not in body, 'the notebook kept its own copy of the register'

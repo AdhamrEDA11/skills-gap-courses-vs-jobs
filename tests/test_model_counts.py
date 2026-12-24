@@ -1,4 +1,4 @@
-"""Every count in reference/model_contract.json is the count of what it names (pipeline/model_guard.py).
+"""Every count in reference/model_contract.json is the count of what it names (pipeline/warehouse/model_guard.py).
 
 On 11 December 2026 docs/DAX-Measures.md said "The model has 28 tables and 28 relationships" about a model of 35 tables
 and 49 relationships. Both numbers were real: 28 is what data/exports holds, 35 is what the .bim contains. Nothing tied
@@ -10,7 +10,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import model_guard as G
 import model_rels as M
 

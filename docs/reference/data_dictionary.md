@@ -195,7 +195,7 @@ Table, defined in `sql/schema/11_staging.sql`.
 | `source_name` | nvarchar(max) | Source name. |
 | `source_url` | nvarchar(max) | Link to the posting. |
 | `collected_at` | nvarchar(450) | Collection date of the run that loaded the row. |
-| `country_iso2` | nvarchar(450) | ISO 3166-1 alpha-2 code of the one country the location text means, from pipeline/geo.py and the lookups in reference/. Null when no single country can be named. |
+| `country_iso2` | nvarchar(450) | ISO 3166-1 alpha-2 code of the one country the location text means, from pipeline/collect/geo.py and the lookups in reference/. Null when no single country can be named. |
 | `country` | nvarchar(450) | Country name for country_iso2, as in reference/country_lookup.csv. |
 | `country_method` | nvarchar(450) | How the country was found: named (the text names the country), place (a city or region in reference/place_lookup.csv belongs to one country) or unresolved. |
 | `country_unresolved_reason` | nvarchar(450) | Why no country was set: no_text, remote_only, region_only, region_and_country, multiple_countries or unrecognised. Null when a country was set. |

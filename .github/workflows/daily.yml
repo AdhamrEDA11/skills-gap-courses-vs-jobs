@@ -59,7 +59,7 @@ jobs:
         id: check
         env:
           FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '' }}
-        run: python3 pipeline/run.py --ci-preflight
+        run: python3 pipeline/ops/run.py --ci-preflight
   refresh:
     needs: preflight
     # Nothing to do means nothing to run. The refresh job is skipped, not failed, and the notify job still reports it.
@@ -110,7 +110,7 @@ jobs:
           ls /opt/microsoft/msodbcsql18/lib64 | head -2
       - name: Wait until SQL Server accepts logins
         timeout-minutes: 5   # the wait gives up in 3; a hung login attempt must fail the job, not burn the slot
-        run: python pipeline/wh.py wait
+        run: python pipeline/warehouse/wh.py wait
       - name: Pin the run's base, and work on that commit for the rest of the job
         id: base
         # One commit for the whole job. The page is rendered at notebook 06 and the day's data is committed two steps
@@ -134,7 +134,7 @@ jobs:
           # raises the api.github.com limit for the freeCodeCamp pull (60/hour per IP unauthenticated); the collector sends
           # it to that host and no other
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python pipeline/run.py 1 6
+        run: python pipeline/ops/run.py 1 6
       - name: Job store (Neon), append the day's postings
         # No continue-on-error: a load that fails or lands nothing must turn the run red. The loader asserts afterwards
         # that the day is in the store ledger and that job_current holds one open row per job.
@@ -149,11 +149,11 @@ jobs:
             # passed=0 (the site prints it as not checked and no tally can count it as a pass), and the run goes on to
             # publish the day. Until 11 December 2026 this exited 1, which killed the run before it published anything.
             echo "::warning::NEON_DATABASE_URL is not set: the job store is NOT CHECKED this run, so the day's change history is not in it; the postings are in data/history and the marts, which is what the site and the model read"
-            python pipeline/job_store_state.py --reason "NEON_DATABASE_URL is not set"
+            python pipeline/collect/job_store_state.py --reason "NEON_DATABASE_URL is not set"
             exit 0
           fi
-          python pipeline/job_snapshot.py
-          python pipeline/job_store_load.py
+          python pipeline/collect/job_snapshot.py
+          python pipeline/collect/job_store_load.py
       - name: Pillow, so the three model diagram PNGs are written in 256 colours (optional)
         # png_opt rewrites each diagram at the same pixel size with a 256-colour palette: 1,069 KB to 342 KB, 518 to 200,
         # 316 to 109 on the 9 Dec drawings. Without Pillow the diagrams are simply left as Chrome drew them, which is why
@@ -167,8 +167,8 @@ jobs:
         # nothing to build it from: without this the step ran anyway and turned a no-op run red.
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
-          python pipeline/build_bim.py
-          python pipeline/build_bim.py --check
+          python pipeline/model/build_bim.py
+          python pipeline/model/build_bim.py --check
           curl -sSL -o pbi-tools.zip https://github.com/pbi-tools/pbi-tools/releases/download/1.2.0/pbi-tools.core.1.2.0_linux-x64.zip
           # the pinned version is not a pinned artifact: check the bytes before unzipping anything,
           # because this job later carries the database URL and the checkout token
@@ -176,7 +176,7 @@ jobs:
           unzip -oq pbi-tools.zip -d pbi-tools
           chmod +x pbi-tools/pbi-tools.core
           pbi-tools/pbi-tools.core convert dashboard/model.bim bim-tmdl -modelSerialization Tmdl
-          python pipeline/build_bim.py --check-tmdl bim-tmdl
+          python pipeline/model/build_bim.py --check-tmdl bim-tmdl
       - name: Tests (the data)
         # These gate publication: a failure here stops the data commit and the Sheet mirror, because the day's numbers
         # would be wrong. Nothing here reads the documents.
@@ -188,7 +188,7 @@ jobs:
           # Every file runs and every failure is named: with the loop as it was, a shell with -e stopped at the
           # first failing file, so a run could not say what else was broken - on 19 December 2026 a run failed here
           # and the two page tests behind that failure were never executed, which is the difference between knowing
-          # the day is one fix away and dispatching again to find out. The list stays on one line: pipeline/commit_tests.py
+          # the day is one fix away and dispatching again to find out. The list stays on one line: pipeline/ops/commit_tests.py
           # reads it from here so the two cannot drift.
           failed=''
           for t in test_history test_readme_run test_job_store_sql test_job_store_day_note test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_measure_values_dates test_na_country test_fetch_run_exports test_collect_retry test_model_diagram test_notify test_notify_alert_path test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_pull_status test_attempt_commit test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates test_notify_records_attempt test_site_write_guard test_path_replay_evidence test_path_change test_path_evidence_map_required test_commit_size test_pdf_release test_map_geometry test_certificate_share test_source_coverage test_site_coverage test_site_headline_is_the_model test_site_sources_match_the_model test_marts_have_no_run_date test_coverage_sentence test_documents_note test_documents_repair_record test_stg_course_lift test_rebuild_course_day test_rebuild_archive_days test_course_measures_follow_the_model test_page_reads_courses test_page_reads_page3 test_date_starts_where_pages_answer test_gate_tally_card test_commit_order_guard test_documents_gate test_archive_before_documents test_the_run_finalises_the_tree_before_it_counts_it test_gate_reads_the_pinned_commit test_commit_tree_is_the_pinned_base test_stale_banner test_manifest_before_artifact; do python tests/$t.py || failed="$failed $t"; done
@@ -204,9 +204,9 @@ jobs:
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
         env:
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
-        run: python pipeline/rebuild_archive.py --from-db data/raw.db --days "$RUN_DATE"
+        run: python pipeline/warehouse/rebuild_archive.py --from-db data/raw.db --days "$RUN_DATE"
       - name: Publish the aggregate and catalogue exports the public model reads
-        # Two allowlists in pipeline/publish.py: which tables, and which columns of each. Posting-level tables never
+        # Two allowlists in pipeline/warehouse/publish.py: which tables, and which columns of each. Posting-level tables never
         # reach data/published/, and a course column is published only when it is catalogue metadata or a number, so a
         # description cannot ride in on a table that was already approved. manifest.json carries the run date and the
         # row count and sha256 of each file, so a stale or half-written day is visible from outside.
@@ -220,8 +220,8 @@ jobs:
           # after it would otherwise stamp the manifest with a day its data does not belong to
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
         run: |
-          python pipeline/publish.py
-          python pipeline/publish.py --check
+          python pipeline/warehouse/publish.py
+          python pipeline/warehouse/publish.py --check
       - name: The manifest counts the files beside it, table by table
         # The auditor's check, made mechanical and run against the manifest this run has just written: on 20 December
         # 2026 it read 366,921 against 366,922 in the files, because the archive rebuild added course_day's row after
@@ -240,7 +240,7 @@ jobs:
         env:
           JOB_RAW_KEY: ${{ secrets.JOB_RAW_KEY }}
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
-        run: python pipeline/job_raw_backup.py --encrypt
+        run: python pipeline/collect/job_raw_backup.py --encrypt
       - name: Keep the encrypted raw job day (workflow artifact, 90 days)
         # always(): a condition without it carries GitHub's implicit success(), so after a notebook failure this step was
         # skipped even though the encrypted day had just been written - the files existed on the runner, reported ready,
@@ -264,7 +264,7 @@ jobs:
         env:
           JOB_RAW_KEY: ${{ secrets.JOB_RAW_KEY }}
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
-        run: python pipeline/raw_snapshot.py
+        run: python pipeline/collect/raw_snapshot.py
       - name: Keep the raw snapshot past the artifact window (a release asset, not a repo file)
         # Artifacts expire in 90 days and a release asset does not, so the archive outlives the runner without a byte in
         # the repository. One release per run, tagged with the date and the run id, so no snapshot can replace another.
@@ -284,7 +284,7 @@ jobs:
           tag="raw-${RUN_DATE}-${GITHUB_RUN_ID}"
           gh release create "$tag" \
             --title "Raw snapshot ${RUN_DATE} (run ${GITHUB_RUN_ID})" \
-            --notes "The encrypted landing store for ${RUN_DATE}: data/raw.db, gzipped and encrypted with JOB_RAW_KEY, plus its manifest (plaintext sha256, byte sizes, rows per source, pull_log statuses). Recompute with pipeline/raw_snapshot.py --verify and pipeline/job_store_load.py; see README, 'Recomputing a run from its raw snapshot'." \
+            --notes "The encrypted landing store for ${RUN_DATE}: data/raw.db, gzipped and encrypted with JOB_RAW_KEY, plus its manifest (plaintext sha256, byte sizes, rows per source, pull_log statuses). Recompute with pipeline/collect/raw_snapshot.py --verify and pipeline/collect/job_store_load.py; see README, 'Recomputing a run from its raw snapshot'." \
             data/raw_snapshots/*.enc data/raw_snapshots/*.json
           # read back what the release actually holds: the .enc asset is the replay input, and a release without it is not
           # a kept day however the create exited
@@ -330,7 +330,7 @@ jobs:
         if: steps.pipeline.outputs.skipped != 'true'
         # The same commit the page was rendered from: the day under test comes from the working tree, every earlier day
         # from the pinned base, so a history row that exists only in the working tree cannot move the median.
-        run: python pipeline/mart_floor.py --base "${{ steps.base.outputs.base }}"
+        run: python pipeline/warehouse/mart_floor.py --base "${{ steps.base.outputs.base }}"
       - name: Write the run's own manifest before the day leaves the runner
         # The artifact below is what a rebuild consumes, and it carried the previous day's manifest: on 21 December 2026
         # the daily-data-50746942704 artifact held data/history/run_manifest.json naming 2026-12-20 while that run's data
@@ -339,7 +339,7 @@ jobs:
         # manifest is written here, before the upload, so the exports a rebuild consumes carry the run they came from.
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
-          python pipeline/run_manifest.py --write --record-only || echo "::warning::the run manifest could not be written, so data/history/run_manifest.json stays at the previous day while the CSVs carry this one"
+          python pipeline/warehouse/run_manifest.py --write --record-only || echo "::warning::the run manifest could not be written, so data/history/run_manifest.json stays at the previous day while the CSVs carry this one"
 
       - name: Keep a second copy of the day's data (workflow artifact, 90 days), only after the gate has passed
         # Uploaded after mart_floor on purpose: this artifact is the validated day (the poster job draws from it), so a
@@ -488,25 +488,25 @@ jobs:
           # The stamp is written before anything is drawn, so every PDF prints the commit the day's data landed as; the
           # commit exists now because this step runs after the data commit. It is marked incomplete here, so a builder
           # that dies leaves a stamp saying the rebuild stopped partway rather than one claiming a finished set.
-          python pipeline/doc_stamp.py --write --commit "$(git rev-parse HEAD)" --partial
-          build python pipeline/build_docs.py
-          build python pipeline/build_master.py
+          python pipeline/docs/doc_stamp.py --write --commit "$(git rev-parse HEAD)" --partial
+          build python pipeline/docs/build_docs.py
+          build python pipeline/docs/build_master.py
           # before build_powerbi: this writes docs/Page1-Numbers.md, which build_powerbi turns into a PDF
-          build python pipeline/build_page1_numbers.py
+          build python pipeline/docs/build_page1_numbers.py
           # The four documents that describe the run quote its totals in prose, typed by hand, so each run left them
           # further behind: on 9 Dec 2026 they still said 21,626 postings and 8,007 courses while the run held 24,261
           # and 8,024. run_manifest is the run's own figures in one place; doc_numbers rewrites those lines from it,
           # printing every figure it changes, before build_powerbi draws the PDFs from them.
-          build python pipeline/run_manifest.py --write
-          build python pipeline/guide_sources.py
-          build python pipeline/doc_numbers.py --write
+          build python pipeline/warehouse/run_manifest.py --write
+          build python pipeline/docs/guide_sources.py
+          build python pipeline/docs/doc_numbers.py --write
           # ORDER MATTERS, and only here: build_load_docs writes last on every line it shares with doc_numbers
           # (the guides' row counts, and the figures in Power-BI-Dashboard.md it regenerates). Run it before
           # doc_numbers --write and doc_numbers rewrites those lines to the manifest's numbers, build_load_docs puts
           # its own back, and doc_figures then reports about forty unowned figures in a run whose builders are all
           # correct. One owner per line is what makes that visible; this order is what keeps it quiet.
-          build python pipeline/build_load_docs.py
-          build python pipeline/build_powerbi.py
+          build python pipeline/docs/build_load_docs.py
+          build python pipeline/docs/build_powerbi.py
           # The dashboard snapshot is a document the run draws, not one a person drew: a hand-built PDF that a run then
           # vouches for is exactly what the currency check cannot tell from a current one. Chrome is not on every
           # runner, so when it is missing the snapshot is recorded as not rebuilt this run rather than left silently
@@ -515,37 +515,37 @@ jobs:
           # builders write now on 11 December 2026 (model-full, model-page1, model-mock, pipeline-canvas and the use-case
           # diagram). The run draws them here, before the stamp, and check_assets compares them afterwards.
           # pipeline-canvas needs no browser, so it is drawn either way
-          python pipeline/build_pipeline_canvas.py
-          if python pipeline/build_snapshot.py --have-browser; then
-            python pipeline/render_model_full.py
-            python pipeline/render_model1.py
-            python pipeline/render_model_mock.py
-            python pipeline/build_drawio.py
-            python pipeline/build_snapshot.py
-            python pipeline/build_snapshot.py --check
+          python pipeline/model/build_pipeline_canvas.py
+          if python pipeline/model/build_snapshot.py --have-browser; then
+            python pipeline/model/render_model_full.py
+            python pipeline/model/render_model1.py
+            python pipeline/model/render_model_mock.py
+            python pipeline/model/build_drawio.py
+            python pipeline/model/build_snapshot.py
+            python pipeline/model/build_snapshot.py --check
           else
-            python pipeline/build_snapshot.py --not-rebuilt
+            python pipeline/model/build_snapshot.py --not-rebuilt
             echo "::warning::no browser on this runner, so the model pictures, the use-case diagram and the dashboard snapshot were not drawn this run"
           fi
           # The other half of doc_numbers: not "is this figure right" but "is this figure the run's at all". Every figure
           # in the hand-written documents must be one run_manifest computes or one the site published this run, so a
           # number typed from an older run, or from a different file, stops the run instead of shipping beside a page
           # that disagrees with it.
-          build python pipeline/doc_figures.py
+          build python pipeline/docs/doc_figures.py
           # Every picture is drawn from the contract, the model and this run's exports on every run, so none can be left
           # behind by a change nobody redrew by hand. They write the committed paths and are committed with docs/.
           # check_diagram and check_assets in the Tests step then assert that what is committed is what is drawn now.
-          build python pipeline/build_model_diagram.py
-          build python pipeline/render_model_full.py
-          build python pipeline/render_model1.py
-          build python pipeline/render_model_mock.py
-          build python pipeline/build_pipeline_canvas.py
-          build python pipeline/build_drawio.py
+          build python pipeline/model/build_model_diagram.py
+          build python pipeline/model/render_model_full.py
+          build python pipeline/model/render_model1.py
+          build python pipeline/model/render_model_mock.py
+          build python pipeline/model/build_pipeline_canvas.py
+          build python pipeline/model/build_drawio.py
           # Last, and only when every builder above succeeded: the stamp is written again over the finished tree, so
           # its digest describes exactly the files that get committed and its complete flag says the rebuild finished.
           # A step that failed leaves the incomplete stamp, the documents job at the end of the run fails the run, and
           # the site prints it, so a stale document set cannot sit silently beside a current page.
-          python pipeline/doc_stamp.py --write --commit "$(git rev-parse HEAD)"
+          python pipeline/docs/doc_stamp.py --write --commit "$(git rev-parse HEAD)"
       - name: The published model counts what the page and the documents state
         # This is the one check that compares the card on the page, KPI 1.2 in the documents and the model Power BI reads,
         # so all three have to come from this run. It used to run after publish and before the documents were built, which
@@ -578,17 +578,17 @@ jobs:
         # a run whose data was not.
         if: always() && steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
         run: |
-          python pipeline/check_pdfs.py
-          python pipeline/check_diagram.py
-          python pipeline/check_assets.py
+          python pipeline/docs/check_pdfs.py
+          python pipeline/docs/check_diagram.py
+          python pipeline/docs/check_assets.py
           # Nothing above reads the four hand-written documents. This does: a document that quotes a figure the run did
           # not produce fails the run, instead of shipping.
-          python pipeline/doc_numbers.py
-          python pipeline/doc_figures.py
+          python pipeline/docs/doc_numbers.py
+          python pipeline/docs/doc_figures.py
           # Section 4 of Page1-Numbers names the first day each table covers, read from data/history when the document
           # is written. A committed section that names a different day than the stored data is a page telling a reader
           # the wrong day, so it fails here rather than shipping.
-          python pipeline/history_coverage.py --check
+          python pipeline/warehouse/history_coverage.py --check
           for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_history_coverage test_load_docs_classify test_denominator_changes test_site_footer test_site_cutoff test_coverage_finding test_archive_window test_png_opt test_guide_names_the_data test_manifest_lands_with_the_documents test_guide_restore; do python tests/$t.py; done
       - name: Which weekday is the run (UTC)
         id: day
@@ -607,8 +607,8 @@ jobs:
         continue-on-error: true
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
         run: |
-          python pipeline/sheet_sync.py --check
-          python pipeline/sheet_sync.py --live
+          python pipeline/ops/sheet_sync.py --check
+          python pipeline/ops/sheet_sync.py --live
       - name: Name the Sheet with the run it carries (title, run dates, repo SHA)
         # The title is the one label read before the file is opened, and nothing used to write it: it was typed by hand
         # and on 7 Dec 2026 still said "history to 2026-12-06, 5 run dates - repo main 907c0cb" while every history tab
@@ -617,7 +617,7 @@ jobs:
         # No --sha: the default is git rev-parse --short HEAD, which by now is the data commit this step follows. It
         # used to pass ${GITHUB_SHA:0:7}, the commit the workflow was triggered by, which is that commit's parent, so
         # on 9 Dec 2026 the title said "repo main ca1e0fb" while the data it mirrored was 3a01dc4.
-        run: python pipeline/sheet_title.py --live
+        run: python pipeline/ops/sheet_title.py --live
       - name: Stamp the README with the run it describes
         # The README's run line names the run whose figures the repository carries, so a reader can tell current from
         # history without opening anything. It runs here, after the data commit and after publish, because the line
@@ -630,7 +630,7 @@ jobs:
         continue-on-error: true
         env:
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
-        run: python pipeline/readme_run.py --tests-only
+        run: python pipeline/site/readme_run.py --tests-only
       - name: Commit the site and notebooks every day, docs when they were rebuilt (after the data)
         # No continue-on-error: a push that fails here would leave the site showing yesterday under a green run. The
         # retries below are the answer to a push race, and a failure after them is a failure of the run.
@@ -648,13 +648,13 @@ jobs:
           # The attempt record goes into this commit, not only into the notify job's: the deploy publishes this tree,
           # and a page built before the run started carries the previous run's attempt beside this run's data. The
           # sentence is restamped from the record being committed, so the two cannot disagree.
-          python pipeline/notify.py --record-attempt success
+          python pipeline/ops/notify.py --record-attempt success
           # and the pages are read back: a restamp that finds nothing to rewrite is silent, so the commit must fail
           # rather than publish a footer naming another run beside this run's data
-          python pipeline/last_attempt.py --stamp-site --check
+          python pipeline/ops/last_attempt.py --stamp-site --check
           # the pages were built before the publish step wrote the manifest, so the sentence naming the published set
           # named the previous generation (12 December 2026: 18:53:51Z on the page, 21:22:56Z in the manifest)
-          python pipeline/publish.py --stamp-site
+          python pipeline/warehouse/publish.py --stamp-site
           python tests/test_site_pubnote.py
           # The stamp and the PDFs name the commit the day's data landed as, not the head this run was dispatched from.
           # Run 49483648208 stamped aefcef5 while every released PDF said b5fa189, two records of one fact written in two
@@ -673,8 +673,8 @@ jobs:
           if [ "${{ steps.docs.outcome }}" = "success" ] && [ "${{ steps.docs_tests.outcome }}" = "success" ]; then
             # Only the templates belong to the repository. The tested PDFs keep
             # the rendered measurements on the release.
-            python pipeline/guide_sources.py --compact
-            python pipeline/doc_stamp.py --digest-only
+            python pipeline/docs/guide_sources.py --compact
+            python pipeline/docs/doc_stamp.py --digest-only
             git add docs ':!docs/pdf'
             # And the manifest the documents step wrote, on the same gate. run_manifest reads its page-1 block out of
             # docs/Page1-Numbers.md, which the documents step rewrites after the data commit, so the data commit's copy
@@ -692,7 +692,7 @@ jobs:
             # asserting a rebuild that may never have happened (run 48960305171 failed this step and the page still
             # claimed one)
             DOCS_OUTCOME="${{ steps.docs.outcome }}" DOCS_TESTS_OUTCOME="${{ steps.docs_tests.outcome }}" \
-              python pipeline/doc_stamp.py --stamp-site-committed
+              python pipeline/docs/doc_stamp.py --stamp-site-committed
             git add site
           fi
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
@@ -724,7 +724,7 @@ jobs:
             # said 23,302 postings for a day every stored table said 23,098. The guard runs those same two checks here,
             # where the tree is final, and stops the push rather than making the disagreement permanent: the data commit
             # has already landed, so the site stays at its last good day and the run says why.
-            if ! python pipeline/check_commit_order.py; then
+            if ! python pipeline/ops/check_commit_order.py; then
               echo "::error::the pages and the marts in this tree disagree after the rebase onto origin/main, so this run will not push them: the data commit has landed and the site stays at its last good day"
               exit 1
             fi
@@ -754,7 +754,7 @@ jobs:
         #
         # The PDFs are not committed at all: docs/pdf is 11 MB rebuilt on every build, and committing it put a fresh copy
         # into history every day until the repository reached 183 MB. They go to one permanent release whose tag never
-        # moves, so a link printed in a document keeps resolving (pipeline/pdf_release.py).
+        # moves, so a link printed in a document keeps resolving (pipeline/ops/pdf_release.py).
         #
         # The body is written from the committed stamp, in the same step that replaces the assets, so the two cannot drift:
         # until this change the body named one run while the assets named another.
@@ -776,7 +776,7 @@ jobs:
           gh release upload "$TAG" docs/pdf/*.pdf --clobber
           echo "published $(ls docs/pdf/*.pdf | wc -l) PDFs to the $TAG release"
           gh release edit "$TAG" --notes "The current build of every document PDF, built by the $RUN_DATE refresh (run $RUN_ID). The tag is fixed on purpose: these download URLs are stable, so a link printed in a document still resolves after a rebuild."
-          python pipeline/pdf_release.py --verify docs/pdf
+          python pipeline/ops/pdf_release.py --verify docs/pdf
 
   documents:
     # A documents fault must be red in the run and must not cost the day. On 10 December run 96 proved the first half
@@ -789,7 +789,7 @@ jobs:
     # the data tests commits no documents, so this job could only read the previous run's stamp and go red for a
     # documents fault that did not happen - four times on 19 December 2026 the run was red at step 13 and the documents
     # job was red beside it saying the documents were not this run's, which was true and beside the point. The skip is
-    # named in the run's notification (pipeline/notify.py), so nothing here goes quiet.
+    # named in the run's notification (pipeline/ops/notify.py), so nothing here goes quiet.
     if: always() && needs.preflight.outputs.skipped != 'true' && needs.refresh.outputs.skipped != 'true' && needs.refresh.outputs.documents_reached == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -805,7 +805,7 @@ jobs:
         # thing that can tie docs/ to a run from outside the runner. doc_numbers and doc_figures run inside the
         # documents step, where the exports exist.
         run: |
-          python pipeline/doc_stamp.py --check
+          python pipeline/docs/doc_stamp.py --check
           python tests/test_doc_stamp.py
   poster:
     # Its own job so a poster that will not render is red in the run without holding back the site deploy: the refresh
@@ -834,7 +834,7 @@ jobs:
           name: daily-data-${{ github.run_id }}
           path: data
       - name: Draw the poster from the exports the refresh built
-        run: python pipeline/build_poster.py
+        run: python pipeline/docs/build_poster.py
       - name: Commit the poster
         run: |
           git config user.name "daily-refresh"
@@ -937,7 +937,7 @@ jobs:
           # record and on every page, instead of looking like an ordinary hand dispatch.
           RUN_REASON: ${{ inputs.reason }}
           GH_TOKEN: ${{ github.token }}   # read the repository size, so the message says what the history costs
-        run: python pipeline/notify.py --send-only
+        run: python pipeline/ops/notify.py --send-only
       - name: Fail the run only when the day it skipped over is not published
         # The step above answers one question: did the message land. This answers the other: does this run count. One step
         # doing both made the run page lie by omission - on 16 December 2026 the job went red at the step named "Send the
@@ -947,7 +947,7 @@ jobs:
         # is a benign skip: on 18 December 2026 this step failed run 50356283942 over 2026-12-18, which a scheduled run
         # and a dispatch had both already published that morning, and a red over a published day teaches nothing.
         # No `if:` needed: a failed send skips this step, so the job's red lands on the fault that came first.
-        run: python pipeline/notify.py --verdict --alert-id '${{ steps.send.outputs.alert_id }}'
+        run: python pipeline/ops/notify.py --verdict --alert-id '${{ steps.send.outputs.alert_id }}'
       - name: Record the attempt so the site can say why its data stops where it does
         id: attempt
         # A failed run commits no data, so without this the pages keep a date with no sign that a refresh was tried.
@@ -970,7 +970,7 @@ jobs:
           # The pages come from the commit, not from this run's tree: a run that failed before its site commit has
           # rebuilt pages in the tree, and committing them would publish a red run's data. Only the sentence changes here.
           git checkout -- 'site/*.html' 2>/dev/null || true
-          python pipeline/last_attempt.py --stamp-site
+          python pipeline/ops/last_attempt.py --stamp-site
           git add site
           if git diff --cached --quiet; then echo "the attempt record did not change"; exit 0; fi
           git commit -q -m "Record refresh attempt ${{ github.run_id }}: ${{ needs.refresh.result }}"

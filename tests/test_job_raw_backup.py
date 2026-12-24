@@ -1,4 +1,4 @@
-"""tests for pipeline/job_raw_backup.py: the raw job day is encrypted, restored byte for byte, and never silently skipped.
+"""tests for pipeline/collect/job_raw_backup.py: the raw job day is encrypted, restored byte for byte, and never silently skipped.
 
 Run: python tests/test_job_raw_backup.py
 """
@@ -6,7 +6,10 @@ import json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import job_raw_backup as J
 
 KEY = 'test-key-not-a-real-one'

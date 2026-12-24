@@ -97,4 +97,4 @@ The static site holds one page per question, `site/p1.html` onwards. The Power B
 | Marts | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, `mart_source_region` |
 | Operations | `gate_results`, `pipeline_run` |
 
-The full description is in the data model document. Power BI measures are in `dashboard/measures.dax`; they are written against the exported CSV columns and were not run in Power BI Desktop.
+The full description is in the data model document. Power BI measures are in `dashboard/measures-model.dax`; they are written against the exported CSV columns and were not run in Power BI Desktop.

@@ -47,6 +47,7 @@ Every document is markdown in [`docs/`](docs/) and a PDF built from it. The case
 | [Analysis and design](docs/analysis-design/01_system_concept.md) | What the system answers, where each fact comes from, how it is built and modelled |
 | [Build record](docs/phases/01_phase_plan.md) | The phases, what each one produced, and what the quality gates check |
 | [Reference](docs/reference/data_dictionary.md) | The warehouse tables and columns, and the meaning of every field |
+| [Poster](poster/poster.pdf) | The project on one page, drawn from the same run |
 
 The documents state no figures on purpose: the dashboard and the published JSON carry the current run, and a figure typed into a document is a figure that goes stale.
 
@@ -54,9 +55,9 @@ The documents state no figures on purpose: the dashboard and the published JSON 
 
 ```bash
 pip install -r requirements.txt
-python pipeline/run.py        # collect, clean, match, gate, marts, site and documents
+python pipeline/ops/run.py        # collect, clean, match, gate, marts, site and documents
 python tests/test_pipeline.py # the pipeline tests
-python pipeline/build_docs.py # the document PDFs, from the markdown
+python pipeline/docs/build_docs.py # the document PDFs, from the markdown
 ```
 
 The pipeline needs Python and the packages in `requirements.txt`; the document build also needs the pango libraries that WeasyPrint draws with. A full run is rate-limited by the sources and takes a while; the site is rebuilt from the warehouse at the end.

@@ -70,11 +70,14 @@ def run(tmp, with_record):
     for cmd in (['git', 'config', 'user.email', 'a@b'], ['git', 'config', 'user.name', 'a']):
         subprocess.run(cmd, cwd=work, check=True)
     (work / 'site').mkdir(exist_ok=True)
-    # the step rewrites the page's attempt sentence with pipeline/last_attempt.py, so the fixture carries the pipeline:
+    # the step rewrites the page's attempt sentence with pipeline/ops/last_attempt.py, so the fixture carries the pipeline:
     # without it the step died on a missing file and this test read that as the step failing with the record present
     (work / 'pipeline').mkdir(exist_ok=True)
-    for src in sorted((ROOT / 'pipeline').glob('*.py')):
-        (work / 'pipeline' / src.name).write_text(src.read_text(encoding='utf-8'), encoding='utf-8')
+    for src in sorted((ROOT / 'pipeline').rglob('*.py')):
+        if src.parent == (ROOT / 'pipeline'): continue
+        dst = work / 'pipeline' / src.parent.name / src.name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(src.read_text(encoding='utf-8'), encoding='utf-8')
     (work / 'README').write_text('x', encoding='utf-8')
     subprocess.run(['git', 'add', '.'], cwd=work, check=True)
     subprocess.run(['git', 'commit', '-qm', 'init'], cwd=work, check=True)

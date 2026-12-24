@@ -1,4 +1,4 @@
-"""What each board says it has, and whether the run recorded how much of it we read (pipeline/source_coverage.py).
+"""What each board says it has, and whether the run recorded how much of it we read (pipeline/collect/source_coverage.py).
 
 On 12 December 2026 the headline fell 992 postings and the Muse desk put 728 of it on himalayas. That board is read at a
 fixed depth: 390 requests and 7,800 records on 10, 11 and 12 December, the same two numbers three days running, while the
@@ -15,7 +15,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import source_coverage as SC
 
 

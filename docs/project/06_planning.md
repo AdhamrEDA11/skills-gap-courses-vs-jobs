@@ -28,8 +28,8 @@ The project is ten work packages, each with a deliverable that exists in the rep
 | WP6 | Warehouse | Schema, views and marts in SQL | SQL split into schema, views and marts |
 | WP7 | Quality gates | Checks that stop the run | Gate groups, `gate_results` |
 | WP8 | Presentation | The dashboard pages, sources page, Power BI exports, data dictionary, poster | Site pages, exports, described columns |
-| WP9 | Documentation | Markdown source and generated PDFs | Generated documents, `pipeline/build_docs.py` |
-| WP10 | Automation | Daily run, tests, PDF build, deploy, notification | The workflows, the test suite, `pipeline/run.py` |
+| WP9 | Documentation | Markdown source and generated PDFs | Generated documents, `pipeline/docs/build_docs.py` |
+| WP10 | Automation | Daily run, tests, PDF build, deploy, notification | The workflows, the test suite, `pipeline/ops/run.py` |
 
 ## Milestones and their evidence
 
@@ -39,7 +39,7 @@ There are no calendar dates, because the work was not scheduled against one. Eac
 |---|---|---|
 | M1 Question fixed | One question, two sides, one dictionary, stated limits | `02_target_question.md` |
 | M2 Sources settled | Every probed source has an access decision, and no blocked source is worked around | `03_source_register.md` |
-| M3 First end to end run | Collect to site in one command | `pipeline/run.py`, `pipeline_run` rows for every source |
+| M3 First end to end run | Collect to site in one command | `pipeline/ops/run.py`, `pipeline_run` rows for every source |
 | M4 Trustworthy run | Every gate passes, and a failure stops the run | `gate_results` |
 | M5 Published | Site, PDFs and exports generated from the same run | `site/`, `docs/pdf/`, `data/exports/` |
 | M6 Unattended | Daily run with tests, PDF build, deploy and a message to the phone, no keyboard | `.github/workflows/daily.yml`, `docs.yml`, `pages.yml` |
@@ -80,7 +80,7 @@ Likelihood and impact are judged for the project as it runs today, and each risk
 | R6 | The sample is skewed to remote-first and European boards and to a curated, technology-heavy employer list | Certain | Totals read as market totals | Stated on every page; hiring volume read only from unfiltered feeds; limits documented with the posting count beside each share | Site pages, `09_assumptions_limitations.md` |
 | R7 | Salary data is sparse | Certain | Pay comparisons are weak | Salary shown as stated, with the count of postings that state one; no conversion, no imputation | `04_dashboard_pages.md` page 3 |
 | R8 | The same posting appears on several sources | High | Double-counted demand | Duplicate detection on company, title and country (`dedup_key`), with a source priority order | Gate G12, `stg_job.is_duplicate` |
-| R9 | A run publishes a broken warehouse | Low | A wrong published number | The gates and then the model checks (keys, references, the country bridge, totals) stop the run before the site is written | `04_quality_gates.ipynb`, `pipeline/verify_model.py` |
+| R9 | A run publishes a broken warehouse | Low | A wrong published number | The gates and then the model checks (keys, references, the country bridge, totals) stop the run before the site is written | `04_quality_gates.ipynb`, `pipeline/warehouse/verify_model.py` |
 | R10 | Republishing job postings breaches API terms | Low if the rule holds | Legal exposure and loss of access | Raw databases and job-level exports are git-ignored; only aggregates are published | `.gitignore`, `03_source_register.md` |
 | R11 | The daily run fails and nobody notices | Medium | A stale site shown as current | Several scheduled attempts, an early exit when today is already done, and the run date printed on every page | `daily.yml`, site footer |
 

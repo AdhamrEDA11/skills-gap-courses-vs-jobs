@@ -2,8 +2,8 @@
 
 On 16 December 2026 run 49709566989 committed its data as b2c3351 ("Daily data") and its pages as 7014d6a ("Daily site").
 docs/run_stamp.json named b2c3351, correctly: the data commit is the one that identifies the data. The record
-pipeline/fetch_run_exports.py writes for a rebuild named 7014d6a, because it looked for "Daily site", so
-pipeline/check_stamp_commit.py failed the docs-pdf workflow on a stamp that was right.
+pipeline/collect/fetch_run_exports.py writes for a rebuild named 7014d6a, because it looked for "Daily site", so
+pipeline/docs/check_stamp_commit.py failed the docs-pdf workflow on a stamp that was right.
 
 This holds the record to the data commit, and to the pages commit only when the run made no data commit at all.
 
@@ -13,7 +13,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import fetch_run_exports as F
 
 DATA = 'b2c3351' + '0' * 33

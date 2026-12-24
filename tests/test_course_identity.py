@@ -12,7 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PUB, HIST = ROOT / 'data' / 'published', ROOT / 'data' / 'history'
 CONTRACT = json.loads((ROOT / 'reference' / 'model_contract.json').read_text())
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import publish                                 # the publish switch, and the folder this run would publish
 from publish import PROVIDER_PUBLISH           # the per-course publish switch: one place, no second copy here
 
@@ -96,7 +99,7 @@ def test_the_dimension_covers_every_published_per_course_row():
 def test_no_course_count_measure_can_go_negative():
     """Recompute the two measures from the published files, the way the DAX does, and require both to be countable.
     The DAX text is pinned: an edit to either measure fails here instead of drifting away from the number it checks."""
-    dax = (ROOT / 'dashboard' / 'measures.dax').read_text()
+    dax = (ROOT / 'dashboard' / 'measures-model.dax').read_text()
     pin_skill = ("Published Courses Teaching a Skill = VAR _asof = [Run Date] RETURN CALCULATE("
                  "DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof, dim_course[metadata_published] = 1)")
     pin_nothing = "Published Courses Teaching Nothing = COUNTROWS(stg_course) - [Published Courses Teaching a Skill]"

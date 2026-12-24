@@ -16,7 +16,7 @@
 
 ## Pipeline at a glance
 
-The raw, clean and warehouse pattern, applied to the whole job market. Each stage is one numbered notebook that owns its logic. A thin entry point, `pipeline/run.py`, runs the notebooks in order; the daily automation calls only that entry point.
+The raw, clean and warehouse pattern, applied to the whole job market. Each stage is one numbered notebook that owns its logic. A thin entry point, `pipeline/ops/run.py`, runs the notebooks in order; the daily automation calls only that entry point.
 
 <img src="analysis-design/diagrams/07-deployment.png" alt="Deployment diagram: the public sources, n8n Cloud, the GitHub repository and Actions runner, GitHub Pages and the reader, and the run result going back to n8n by webhook">
 
@@ -46,7 +46,7 @@ The raw, clean and warehouse pattern, applied to the whole job market. Each stag
 | Marts | `05_marts` | Views | Marts, family paths, `data/history/skill_daily.csv`, `data/exports/` |
 | Site and docs | `06_site_and_docs` | Marts | `site/` (the pages and a sources page), data dictionary, gate report |
 
-Cleaning also resolves the country of each posting (`pipeline/geo.py` with the committed lookups) and fills `dim_country` and the bridge `job_country`; gate group G12 checks that the country tables agree with the postings. The country is part of the `dedup_key`, so the same title at the same company in two countries is two current postings.
+Cleaning also resolves the country of each posting (`pipeline/collect/geo.py` with the committed lookups) and fills `dim_country` and the bridge `job_country`; gate group G12 checks that the country tables agree with the postings. The country is part of the `dedup_key`, so the same title at the same company in two countries is two current postings.
 
 Source status is shown, not enforced: the site stage reads `pipeline_run` and puts a notice on every page when a source returned an error in the latest run, and the source tables show for each source whether it was pulled in that run. A failed pull never fails the run; that source's postings come from its earlier stored rows.
 
@@ -61,7 +61,7 @@ Source status is shown, not enforced: the site stage reads `pipeline_run` and pu
 | A posting not seen in a run is marked inactive, not deleted. | The Himalayas terms ask for expired jobs to be removed from display, and history stays complete. |
 | `source` and `source_url` are required columns, checked by a gate. | A row without a link back cannot load. |
 | Hiring volume per family comes only from unfiltered feeds. | Family-targeted queries are used only for skills, so they cannot inflate a family. |
-| Notebooks hold the logic; `pipeline/run.py` only executes them. | The work is readable and shows its outputs, and it still runs unattended. |
+| Notebooks hold the logic; `pipeline/ops/run.py` only executes them. | The work is readable and shows its outputs, and it still runs unattended. |
 
 
 ## Risks
@@ -104,7 +104,7 @@ Any failed gate raises an error, so the daily run stops before the site is rebui
 
 | Part | Behaviour |
 |---|---|
-| `daily.yml` | Runs once a day with two fallback times, on manual dispatch and on a `repository_dispatch` event. Installs requirements, runs `pipeline/run.py`, runs the tests, builds the document PDFs, commits and calls `pages.yml`. |
-| Same-day guard | `pipeline/run.py` exits successfully before collecting when `data/history/skill_daily.csv` already has rows for today **and** `site/index.html` already shows today's date, so extra triggers do not refresh twice. When the rows exist but the site is behind (a run that stopped before publishing), it carries on and republishes. `FORCE_REFRESH=1` overrides it. |
+| `daily.yml` | Runs once a day with two fallback times, on manual dispatch and on a `repository_dispatch` event. Installs requirements, runs `pipeline/ops/run.py`, runs the tests, builds the document PDFs, commits and calls `pages.yml`. |
+| Same-day guard | `pipeline/ops/run.py` exits successfully before collecting when `data/history/skill_daily.csv` already has rows for today **and** `site/index.html` already shows today's date, so extra triggers do not refresh twice. When the rows exist but the site is behind (a run that stopped before publishing), it carries on and republishes. `FORCE_REFRESH=1` overrides it. |
 | `pages.yml` | Builds and deploys `site/` to GitHub Pages. |
 | n8n (optional) | A visible external trigger that sends the dispatch event. GitHub's own schedule is the permanent driver. |

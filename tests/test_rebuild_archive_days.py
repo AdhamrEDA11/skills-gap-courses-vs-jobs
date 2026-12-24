@@ -1,7 +1,7 @@
 """A published day gets its course tables rebuilt without anyone dispatching it.
 
 What went wrong on 17 December: the daily run built the course tables from its own exports for its own build and never
-kept them per day, and pipeline/rebuild_archive.py only ever ran when a hand dispatched it. So the day the site was
+kept them per day, and pipeline/warehouse/rebuild_archive.py only ever ran when a hand dispatched it. So the day the site was
 serving had no rebuilt tables, and every course measure on pages 1 and 4 failed on it while nothing looked broken.
 
 Two things are pinned here: which days the automatic run picks, and that the workflow actually fires itself.
@@ -13,7 +13,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'pipeline'))
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(ROOT / 'pipeline' / _d)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import rebuild_archive as RA  # noqa: E402
 
 WORKFLOW = ROOT / '.github' / 'workflows' / 'rebuild-archive.yml'

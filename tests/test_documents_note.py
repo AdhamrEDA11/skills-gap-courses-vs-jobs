@@ -32,7 +32,8 @@ def tree(record):
     """A throwaway repository shaped like the one the notify job commits in."""
     root = Path(tempfile.mkdtemp())
     (root / 'pipeline').mkdir()
-    for name in ('last_attempt.py', 'doc_stamp.py'):
+    for name in ('ops/last_attempt.py', 'docs/doc_stamp.py'):
+        (root / 'pipeline' / Path(name).parent).mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / 'pipeline' / name, root / 'pipeline' / name)
     (root / 'docs').mkdir()
     (root / 'docs' / 'run_stamp.json').write_text(json.dumps(STAMP), encoding='utf-8')
@@ -123,7 +124,7 @@ def a_skip_keeps_the_day_documents_answer():
     env.update({'REFRESH_RESULT': 'skipped', 'SKIPPED': 'true', 'DOCUMENTS_RESULT': 'skipped',
                 'GITHUB_RUN_ID': '49735334800', 'GITHUB_REPOSITORY': 'AdhamrEDA11/skills-gap-courses-vs-jobs'})
     shutil.copy(ROOT / 'pipeline' / 'notify.py', root / 'pipeline' / 'notify.py')
-    proc = subprocess.run([sys.executable, 'pipeline/notify.py'], cwd=root, env=env, capture_output=True, text=True)
+    proc = subprocess.run([sys.executable, 'pipeline/ops/notify.py'], cwd=root, env=env, capture_output=True, text=True)
     assert 'Traceback' not in proc.stdout + proc.stderr, proc.stdout + proc.stderr
     data = json.loads((root / 'site' / 'last_attempt.json').read_text(encoding='utf-8'))
     assert data['outcome'] == 'no refresh needed', data

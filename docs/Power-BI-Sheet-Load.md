@@ -1,6 +1,6 @@
 # Load the model from the public repository over the Web connector
 
-One CSV per table at `https://raw.githubusercontent.com/AdhamrEDA11/skills-gap-courses-vs-jobs/main/data/published/<table>.csv` or `https://raw.githubusercontent.com/AdhamrEDA11/skills-gap-courses-vs-jobs/main/data/history/<table>.csv`, plus `manifest.json` in `data/published`, loaded by two functions instead of one paste per table. Loads all 33 tables of the model.
+One CSV per table at `https://raw.githubusercontent.com/AdhamrEDA11/skills-gap-courses-vs-jobs/main/data/published/<table>.csv` or `https://raw.githubusercontent.com/AdhamrEDA11/skills-gap-courses-vs-jobs/main/data/history/<table>.csv`, plus `manifest.json` in `data/published`, loaded by two functions instead of one paste per table. Loads all 34 tables of the model.
 
 ## Route and why
 
@@ -66,7 +66,7 @@ Power BI reads each file with the Web connector. Two functions hold the two base
 | `dim_source[source]` | `mart_course_provider_skill[source]` | One to many | Single | Active |
 | `dim_skill[skill_id]` | `mart_course_provider_skill[skill_id]` | One to many | Single | Active |
 
-That is 33 relationships between the 33 data tables, plus the 18 the Date table adds, 51 in all, each one to many, single direction, all active. The four course aggregates take no Date relationship: they are rebuilt every run and carry no `run_date`. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
+That is 33 relationships between the 34 data tables, plus the 18 the Date table adds, 51 in all, each one to many, single direction, all active. The four course aggregates take no Date relationship: they are rebuilt every run and carry no `run_date`. Four marts hold one row per key (`mart_skill_gap`, `mart_family_summary`, `mart_country_summary`, `mart_country_reach`). Still set them to One to many: Power BI forces a one-to-one relationship to filter both ways, and a filter on a mart must never climb into its dimension. (Not run in Power BI here: if Desktop will not accept One to many on a unique column, drop those four relationships and filter the marts by their own key column.)
 
 **Related on purpose:** region is two dimensions. `dim_country_region` filters `dim_country` only; `dim_source_region` (including Worldwide) filters `mart_source_region` only. `dim_catalog` (the course sources) filters `stg_course`; `dim_source` (job and course sources) filters the job marts and `gate_results`.
 
@@ -74,7 +74,7 @@ That is 33 relationships between the 33 data tables, plus the 18 the Date table 
 
 **Rules for Power Query:** reference columns by name, never by position (columns are added between runs; `level_raw` was added to `stg_course`). Keep `country_iso2` as Text: the code NA is Namibia. Do not add null-replacement steps to key columns.
 
-**9.** DAX query view: run `dashboard/measures.dax`, check against `docs/Page1-Numbers.md`, Update model with changes. The build steps are in `Page1-Build-Steps.md`.
+**9.** DAX query view: run `dashboard/measures-model.dax`, check against `docs/Page1-Numbers.md`, Update model with changes. The build steps are in `Page1-Build-Steps.md`.
 
 To refresh later: Home > Refresh. The data tracks `main`, so a refresh picks up the newest published day; `[Stale Days]` on the model says whether the files are behind the warehouse.
 

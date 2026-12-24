@@ -2,7 +2,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "pipeline/interactive_dashboard.py", "pipeline/interactive_model.py", "pipeline/check_interactive_dashboard.py", ".github/workflows/pages.yml"]
+    paths: ["site/**", "pipeline/site/interactive_dashboard.py", "pipeline/model/interactive_model.py", "pipeline/site/check_interactive_dashboard.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -29,7 +29,7 @@ jobs:
         with:
           ref: main
       - name: Package validated aggregates for the dashboard without committing the feed
-        run: python3 pipeline/interactive_dashboard.py
+        run: python3 pipeline/site/interactive_dashboard.py
       - name: Open every dashboard page and verify the latest totals in Chrome
         id: verify
         run: |
@@ -37,7 +37,7 @@ jobs:
           source "$RUNNER_TEMP/report-check/bin/activate"
           python -m pip install -q playwright==1.62.0
           if ! command -v google-chrome >/dev/null; then python -m playwright install chromium --only-shell; fi
-          python pipeline/check_interactive_dashboard.py
+          python pipeline/site/check_interactive_dashboard.py
           cd site/Dashboard
           echo "digest=$(cat Skills-Gap-Interactive.html live.json world.json model.svg | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
