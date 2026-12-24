@@ -204,66 +204,21 @@ Nine columns, and each one is used by a page:
 
 ### 3.1 One day at a time
 
-The model keeps every stored day, not one snapshot: 16 tables are read from `data/history`, one block of rows per run date with `run_date` as the first column, and each is related to `Date[Date]`. A date filter therefore reaches the rows of that day. With no date selected the tables would hold every stored day at once, so every measure that reads one of them is pinned to the day in context: 74 of the 169 measures in this query are written to `dashboard/measures-model.dax` as `VAR _asof = [Run Date] RETURN CALCULATE(<the expression below>, 'Date'[Date] = _asof)`. `[Run Date]` is the selected date, or the newest stored run when nothing is selected, so a page with no date filter shows the latest day and never the sum of every day. Three measures keep their plain form because they mean to span days: `[Runs Recorded]`, `[Runs Not Comparable]` and `[Skill Share Change]`. The text below is the authored expression, without the wrapper.
+Select one snapshot date. Adding daily posting counts would count a listing again on every day it appears.
 
 ### 3.2 One total
 
-`[Total Jobs]` is the authoritative count of current postings: `SUM(mart_family_summary[jobs_all_sources])`, **23,345** on the 24 Dec 2026 run. Every other total either is this measure or is checked against it: `[Market Jobs]` is the same measure with the role family filter removed and is the denominator of every market-wide share; `[Coverage Jobs]` (country coverage table) and `[Job Rows]` (row count of `stg_job`, local runs only) must equal it, and `pipeline/warehouse/verify_model.py` fails the run when they do not. A card that shows a posting total must use `[Total Jobs]`; no visual sums a column of a skill table to get one.
+Use `[Total Jobs]` for posting volume. A posting can mention several skills and several countries. Summing the skills or country mentions would count that posting more than once. Count catalog entries by course key.
 
-### 3.2 Columns that must never be summed
+### 3.3 Denominators
 
-A posting names several skills, so it sits in several skill rows. The skill tables count each skill separately, which makes the column right on a row and wrong as a total. The measures that read these columns (`[Skill Job Count]`, `[Family Skill Jobs]`, `[Country Skill Jobs]`) return blank unless exactly one skill is in context, so a total row shows nothing instead of a wrong number. `[Skill Mentions]` is the one place a sum is allowed, and it is named as mentions (skill and posting pairs), never as postings.
-
-| Column | Sum of its rows | The true total | Why it is wrong to add |
-|---|---|---|---|
-| `mart_skill_gap[jobs]` | 220,545 | 23,345 postings | one posting counts once for every skill it names (9.4 on average) |
-| `mart_family_skill_gap[jobs]` | 220,545 | 23,345 postings | same reason, inside each role family |
-| `mart_country_skill_gap[jobs]` | 191,736 | 20,718 placed postings | same reason, inside each country |
-| `mart_skill_gap[courses]`, `mart_family_skill_gap[courses]`, `mart_country_skill_gap[courses]` | 7,544 (market table) | 8,053 courses | one course teaches several skills; the table counts it once per skill (7,544 course and skill pairs) |
-| `mart_skill_gap[denominator_jobs]`, `[denominator_courses]` | 4,225,445 | 23,345 | a constant repeated on every row (181 rows) |
-| `family_jobs`, `country_jobs` | repeated per skill | the family or country total | a constant repeated on every skill row of that family or country |
-| `mart_country_reach[listed_country_mentions]` | 15,760 | n/a | a posting that lists several countries is counted in each |
-| every `*_share`, `demand_share`, `supply_share`, `gap_index` | n/a | n/a | rates: neither the sum nor the average of rows is a rate of the whole |
-
-The courses total has one more trap: count `course_key` in `stg_course` (one row per course, 8,053). `fact_course_skill` has 7,544 rows because it repeats a course once per skill it teaches; its distinct `course_key` count is 4,586, the courses that teach at least one tracked skill (`[Published Courses Teaching a Skill]`).
-
-### 3.3 Denominators are in the names
-
-| Column or measure | Denominator | Value |
-|---|---|---|
-| `mart_skill_gap[demand_share]`, `[Demand Share]` | all current postings | 23,345 |
-| `mart_country_summary[share_of_all_jobs]`, `[Country Share of All Jobs]` | all current postings | 23,345 |
-| `mart_country_summary[share_of_placed_jobs]`, `[Country Share of Placed Jobs]` | postings placed in one country | 20,718 |
-| `mart_family_summary[share_of_unfiltered_feed]`, `[Family Share of Feed]` | postings from unfiltered feeds | 18,823 |
-| `mart_family_summary[share_of_himalayas_feed]`, `[Family Share of Himalayas Feed]` | the Himalayas unfiltered feed | 1,339 |
-| `mart_family_skill_gap[demand_share]`, `[Family Demand Share]` | the family's postings | `[Total Jobs]` in that family |
-| `mart_skill_gap[supply_share]`, `[Supply Share]` | all courses | 8,053 |
-
-`jobs_all_sources` is the only family column that sums to the total (23,345). `jobs_unfiltered_feed` (18,823) is a subset, kept apart because the keyword sources would otherwise decide which family looks biggest. `[Total Jobs]` is the one canonical total; the other denominators are named and never mixed in one visual.
+Market demand divides matching postings by all current postings. Supply divides matching catalog entries by all catalog entries. Family hiring shares use unfiltered feeds. Country shares specify whether the denominator covers all jobs or only jobs assigned to one country.
 
 ### 3.4 The gap index and its 0.005 floor
 
-`gap_index = demand_share / max(supply_share, 0.005)`. The floor, `[Gap Floor]`, is 0.5% of the catalogue (40 courses). It does two things: a skill with no course would divide by zero, and a skill with one or two courses would otherwise score an enormous index from a tiny supply. Below the floor, every skill is treated as if 40 courses taught it. On this run 143 of 181 skills sit under the floor (38 have no course at all), so their index is demand share times 200 and the ranking among them follows demand alone. The index is a ratio of shares, not a count of anything: it has no unit and cannot be added.
+`gap_index = demand_share / max(supply_share, 0.005)`. Family and country measures use their own demand denominators. Keep the supply denominator market-wide and compare like populations.
 
-Where the index is shown:
-
-| Page | Column | Measure |
-|---|---|---|
-| Market, gap analysis | `mart_skill_gap[gap_index]` | `[Gap Index]` |
-| Role family pages | `mart_family_skill_gap[gap_index]` (the family's own demand share) | `[Family Gap Index]` |
-| Country pages | `mart_country_skill_gap[gap_index]` (the country's own demand share) | `[Country Gap Index]` |
-
-A family or country page never averages the skill-level index. The three tables use different demand shares, so an average would mix denominators; each measure reads one mart row and returns blank when more than one skill or group is in context.
-
-**The three indexes are not comparable with each other.** The market index divides market demand by market supply. A family or country index divides that family's or country's OWN demand share by the SAME market-wide supply share (courses are not family or country specific). So a family index of 3.0 and a market index of 3.0 do not mean the same thing; compare skills inside one view, never across views. The floor (0.5% of courses) applies in all three. `[Gap Index Basis]` returns a text that says which one is in context.
-
-**Country coverage.** `mart_country_skill_gap` holds only the 34 countries with 30 or more placed postings. Other countries (Egypt has 0) have no skill rows, so skill measures are blank for them. `[Country Skill Threshold]` holds the 30 and `[Country Skill Coverage]` says whether the selected country is inside it.
-
-**Course supply and filters.** Supply counts free and paid entries. For historical comparisons use [Supply Share] with the date and skill dimensions. For a provider comparison on the published date, select one skill and use mart_course_provider[provider] or dim_catalog[source]. Historical provider splits and filtered multi-skill totals return blank because no dated provider breakdown is published. The skill mart columns always describe all catalogs.
-
-**Which course figures are market-wide and which are per-course.** `stg_course` carries the providers on the publish switch only, so a figure counted from its rows is a published-row figure, not a market total: `[Published Courses Teaching a Skill]` (scoped by `dim_course[metadata_published] = 1`), `[Published Courses Teaching Nothing]`, and any visual that lists course titles from it. `dim_course` carries a row for every course key so the two facts resolve, with the attributes blanked and `metadata_published` = 0 where a provider may not publish them: filter that column before showing a title, or the list shows blank ones. The skill bridge spans all sources. Without provider filters, `[Course-Skill Links]`, `[Skill Course Count]`, `[Course Skill Matches]`, `[Supply Share]` and `[Catalogue Depth]` are market-wide. Path measures cover only publishable MIT listings. The market figures from the four provider aggregates (`mart_course_provider`, `mart_course_level`, `mart_course_hours`, `mart_course_provider_skill`), which carry every source at provider and skill level only: `[Courses]`, `[Free Courses]`, `[Avg Hours]`, `[Median Hours Band]`, `[Certificate Share]`, `[Beginner Share]`, `[Courses In Skill Scope]`, `[Provider Share]`, `[Top Provider]`, `[Catalog Share]`, `[Top Catalog Share]`, `[Courses Updated Recently]`.
-
-**Posting-country mentions.** `mart_country_reach[listed_country_mentions]` counts a posting once for every country it lists. Only `single_jobs` adds up to a posting count (20,718 of 23,345). `single_jobs + listed_country_mentions` (36,478) is not a posting count and no total may add them.
+[View the latest figures](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html) · [Worked DAX examples](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/DAX-Measures.pdf)
 
 ### 3.5 Column types in the exports
 

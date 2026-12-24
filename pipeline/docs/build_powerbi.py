@@ -986,12 +986,16 @@ def build_doc(src_name, out_name, label, color, keyword, force=False, css_extra=
         return
     out = PDF_DIR / out_name
     text, title, purpose, body, heads = B.parse(src)
+    # The keyword hashes the document as committed, before the row-count markers are filled: check_pdfs hashes the
+    # markdown file itself, and a document that carries `{{rows:table|}}` could otherwise never match the PDF it built.
+    raw = body
     body = fill_rows(body)
     if B.refresh_md_toc(src, text, heads):
         text, title, purpose, body, heads = B.parse(src)
+        raw = body
         body = fill_rows(body)
     doc = dict(group='master', title=title, purpose=purpose, body=body, heads=heads)
-    h = hashlib.sha256((body + title + purpose).encode()).hexdigest()[:12]
+    h = hashlib.sha256((raw + title + purpose).encode()).hexdigest()[:12]
     style = hashlib.sha256(B.CSS.read_bytes() + Path(__file__).read_bytes()).hexdigest()[:12]
     import doc_stamp
     prov = doc_stamp.provenance()
