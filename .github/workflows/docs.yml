@@ -149,6 +149,23 @@ jobs:
           print(f'verified {url}: {status}, {size} bytes, matching the built file')
           PY
 
+      - name: Commit the measure library and the aggregate record this build wrote
+        # build_powerbi writes docs/DAX-Measures.md from the measures and the model, and this workflow used to publish
+        # the PDF and leave the markdown behind: the published DAX-Measures.pdf carried a hash of text the repository
+        # did not hold, so check_pdfs named it stale on every run after 24 December 2026. The aggregate record goes with
+        # it, because the two aggregate PDFs are rebuilt here and docs/pdf/aggregates.json is what says which keyword
+        # the published files carry.
+        run: |
+          git config user.name "daily-refresh"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/DAX-Measures.md dashboard/measures-model.dax dashboard/measures-local.dax dashboard/date-table.dax docs/pdf/aggregates.json
+          if git diff --cached --quiet; then
+            echo "the measure library and the aggregate record are what the build wrote; nothing to commit"
+          else
+            git commit -m "The measure library and the aggregate record are what this run built"
+            git push origin HEAD:main
+          fi
+
       - name: Check that the asset the pages link is the file this run built
         # AFTER the upload, never before: this fetches the published asset and compares it with the built file, so run
         # before the upload it compares against the previous build and fails on every day the documents change. That is
