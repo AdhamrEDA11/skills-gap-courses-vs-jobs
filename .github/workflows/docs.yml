@@ -91,11 +91,12 @@ jobs:
         run: python pipeline/docs/build_docs.py --force
       - name: Build the one-document master
         run: python pipeline/docs/build_master.py --force
-      - name: The Power BI guide is published, not compared with a committed copy
-        # The PDFs left the repository for one permanent release on 11 December 2026, so there is no committed
-        # guide left to compare a rebuild with: check_guide_rebuild compared the rebuilt guide against a file that
-        # this checkout does not have. The guide is built below and published with the rest.
-        run: echo "the guide is built and published with the other PDFs; there is no committed copy to compare"
+      - name: The measure library is rebuilt, not compared with a committed copy
+        # The PDFs left the repository for one permanent release on 11 December 2026, so there is no committed guide to
+        # compare a rebuild with. This step used to only say the guide was built below, and nothing below built it:
+        # build_docs builds the documents from their markdown and does not call build_powerbi, so DAX-Measures.pdf kept
+        # the build it had on 24 December 2026 while its markdown moved on, and check_pdfs named it stale.
+        run: python pipeline/docs/build_powerbi.py --force
 
       - name: Every link in the two READMEs resolves
         # The first thing on the repository page was a 404: README line 1 wrapped the cover in a release asset that the
