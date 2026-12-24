@@ -80,7 +80,12 @@ def job_store_note(hist, run, path=None):
 def _page1(path):
     """{('KPI 1.1', 'Current postings'): '<the run's figure>'} from the table Page1-Numbers.md carries, which the run writes."""
     rows = {}
-    for line in Path(path).read_text(encoding='utf-8').splitlines():
+    source = Path(path)
+    if not source.exists():
+        # The page-one numbers document was retired on 24 December 2026, so there is no table to read: the manifest
+        # carries the run's own figures and the second route through the document is simply not available.
+        return rows
+    for line in source.read_text(encoding='utf-8').splitlines():
         line = line.strip()
         if not line.startswith('|') or line.startswith('|---') or line.startswith('| Area'):
             continue
@@ -577,7 +582,8 @@ def build(root=ROOT, cross_check=True):
     if store_note:
         m['job_store'] = store_note
     if cross_check:
-        cross(m, page1)
+        if page1:
+            cross(m, page1)
     return m
 
 
