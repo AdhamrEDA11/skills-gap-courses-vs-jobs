@@ -39,7 +39,6 @@ import check_diagram as CD
 ASSETS = [
     ('model-full', 'pipeline/model/render_model_full.py', 'docs/assets/powerbi/new',
      ['model-full.html', 'model-full.png']),
-    ('page1-numbers', 'pipeline/docs/build_page1_numbers.py', 'docs', ['Page1-Numbers.md']),
     ('pipeline-canvas', 'pipeline/model/build_pipeline_canvas.py', 'docs/assets', ['pipeline-canvas.svg']),
     ('drawio-diagrams', 'pipeline/model/build_drawio.py', 'docs/analysis-design/diagrams', []),
 ]
