@@ -658,6 +658,11 @@ def same(got, want, kind):
 
 def _dax(root, manifest, write, changes):
     path = Path(root) / DAX_DOC
+    if not path.exists():
+        return []          # the page-one build steps were retired on 24 December 2026 with the page-one numbers table,
+                           # so the query comments this reads are not in the repository. The rule set stays, the way
+                           # _table_rows keeps its own: a document that comes back is checked against the manifest
+                           # again on the run after it lands, with nothing to re-enable here.
     lines = path.read_text(encoding='utf-8').splitlines(True)
     problems, seen, touched = [], set(), False
     for i, line in enumerate(lines):

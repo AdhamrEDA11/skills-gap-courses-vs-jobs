@@ -197,14 +197,13 @@ def main(argv=None):
     saved = snapshot(GUIDE_MD + GUIDE_PDF)
     import guide_sources as guides
     from json import loads
-    compact = committed(guides.NUMBERS) is None
-    if compact and saved[guides.NUMBERS] is None:
-        # Recreate the temporary QA table from the archived exports, then
-        # independently validate every rendered number against the run.
-        subprocess.run([sys.executable, 'pipeline/docs/build_page1_numbers.py'], cwd=ROOT, check=True)
-        subprocess.run([sys.executable, 'pipeline/warehouse/run_manifest.py', '--write'], cwd=ROOT, check=True)
-        guides.render()
-        subprocess.run([sys.executable, 'pipeline/docs/doc_numbers.py'], cwd=ROOT, check=True)
+    # There used to be a `compact` branch here, keyed on whether docs/Page1-Numbers.md was committed. When it was not,
+    # the branch rebuilt that table from the archived exports, wrote the manifest and ran doc_numbers over the table
+    # before comparing anything. The document and its builder were retired on 24 December 2026 (6058b86..14ac09f,
+    # 14ac09f), and guide_sources stopped naming it, so the branch could only raise AttributeError on the NUMBERS name
+    # that module no longer defines, or run a script that is not in the repository: running this check by hand crashed
+    # before it compared a single file.
+    # What it guarded is gone with the document, and the comparison below is what the check still owes.
     m = loads((ROOT / 'data/history/run_manifest.json').read_text())
     built = run([sys.executable, 'pipeline/docs/build_powerbi.py'])
     if built.returncode != 0:
@@ -217,17 +216,14 @@ def main(argv=None):
     # that moved a figure all show up here, and no two machines disagree about them.
     for rel in GUIDE_MD + tuple(str(p.relative_to(ROOT)) for p in sorted((ROOT / 'docs' / 'assets' / 'powerbi').glob('*'))
                                 if p.suffix in ('.svg', '.png')):
-        if compact and rel == guides.NUMBERS:
-            # Generated above and checked against the exports by doc_numbers.
-            continue
         old = committed(rel)
-        if compact and rel in guides.SOURCES and old is not None:
+        if rel in guides.SOURCES and old is not None:
             old = guides.transform(rel, old.decode('utf-8'), m, False).encode('utf-8')
         if old is None:
             problems.append(f'{rel} is not in the repository at all')
             continue
         generated = (ROOT / rel).read_bytes()
-        if compact and rel == guides.MEASURES:
+        if rel == guides.MEASURES:
             generated = guides.stable_measures(generated.decode('utf-8')).encode('utf-8')
         if old != generated:
             problems.append(f'{rel} is stale: the committed source is not what the builder writes from this run')
