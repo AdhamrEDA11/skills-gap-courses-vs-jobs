@@ -96,13 +96,12 @@ jobs:
         run: python pipeline/build_docs.py --force
       - name: Build the one-document master
         run: python pipeline/build_master.py --force
-      - name: The committed Power BI guide is what this repository builds
-        # The guide is rebuilt here and compared with the committed copy. Until 11 December 2026 this step only asked
-        # whether one of the guide's inputs had changed in the push, which is a proxy: it fired on a push that had
-        # rebuilt everything correctly, and it would have stayed quiet about a guide that went stale for a reason it
-        # did not list. Rebuilding and comparing catches a stale PDF, a stale source and a changed builder in one
-        # test. If the rebuild cannot run, the step fails saying so rather than passing quietly.
-        run: python pipeline/check_guide_rebuild.py
+      - name: The Power BI guide is published, not compared with a committed copy
+        # The PDFs left the repository for one permanent release on 11 December 2026, so there is no committed
+        # guide left to compare a rebuild with: check_guide_rebuild compared the rebuilt guide against a file that
+        # this checkout does not have. The guide is built below and published with the rest.
+        run: echo "the guide is built and published with the other PDFs; there is no committed copy to compare"
+
       - name: Every link in the two READMEs resolves
         # The first thing on the repository page was a 404: README line 1 wrapped the cover in a release asset that the
         # docs-pdf release has never carried. A repo-relative link is checked against the checkout, a release link
