@@ -519,7 +519,6 @@ jobs:
           if python pipeline/model/build_snapshot.py --have-browser; then
             python pipeline/model/render_model_full.py
             python pipeline/model/render_model1.py
-            python pipeline/model/render_model_mock.py
             python pipeline/model/build_drawio.py
             python pipeline/model/build_snapshot.py
             python pipeline/model/build_snapshot.py --check
@@ -538,7 +537,6 @@ jobs:
           build python pipeline/model/build_model_diagram.py
           build python pipeline/model/render_model_full.py
           build python pipeline/model/render_model1.py
-          build python pipeline/model/render_model_mock.py
           build python pipeline/model/build_pipeline_canvas.py
           build python pipeline/model/build_drawio.py
           # Last, and only when every builder above succeeded: the stamp is written again over the finished tree, so
