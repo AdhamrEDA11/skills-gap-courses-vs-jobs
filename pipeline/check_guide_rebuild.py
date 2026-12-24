@@ -190,6 +190,16 @@ def restore(saved, root=ROOT):
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     saved = snapshot(GUIDE_MD + GUIDE_PDF)
+    import guide_sources as guides
+    from json import loads
+    m = loads((ROOT / 'data/history/run_manifest.json').read_text())
+    compact = saved[guides.NUMBERS] is None
+    if compact:
+        # Recreate the temporary QA table from the archived exports, then
+        # independently validate every rendered number against the run.
+        subprocess.run([sys.executable, 'pipeline/build_page1_numbers.py'], cwd=ROOT, check=True)
+        guides.render()
+        subprocess.run([sys.executable, 'pipeline/doc_numbers.py'], cwd=ROOT, check=True)
     built = run([sys.executable, 'pipeline/build_powerbi.py'])
     if built.returncode != 0:
         tail = (built.stderr or built.stdout).strip().splitlines()[-3:]
@@ -201,7 +211,12 @@ def main(argv=None):
     # that moved a figure all show up here, and no two machines disagree about them.
     for rel in GUIDE_MD + tuple(str(p.relative_to(ROOT)) for p in sorted((ROOT / 'docs' / 'assets' / 'powerbi').glob('*'))
                                 if p.suffix in ('.svg', '.png')):
+        if compact and rel == guides.NUMBERS:
+            # Generated above and checked against the exports by doc_numbers.
+            continue
         old = committed(rel)
+        if compact and rel in guides.SOURCES and old is not None:
+            old = guides.transform(rel, old.decode('utf-8'), m, False).encode('utf-8')
         if old is None:
             problems.append(f'{rel} is not in the repository at all')
             continue

@@ -81,6 +81,11 @@ check('pay coverage is the stated-pay postings over every posting',
 # The card the page draws and the sentence beside it must name the same skill: the spec's insight and this read are two
 # statements about one figure, and on 18 December 2026 they disagreed (the spec said Python, the measure returns Recruiting).
 spec = (ROOT / 'docs' / 'Dashboard-Page-Spec.md').read_text(encoding='utf-8')
+if '{top_skill_name}' in spec:
+    # The persisted guide has no daily figures. Read its selection from the
+    # same day's complete skill mart, independently of the card measure.
+    leaders = [row for row in rows if row['is_soft_skill'] == '0']
+    spec = spec.replace('{top_skill_name}', max(leaders, key=lambda row: int(row['jobs']))['skill'])
 card = figures(day=LATEST)['most asked skill (the card, with the page\'s soft-skill filter)'][0]
 top_skill = card.split(':')[0]
 check('the page spec\'s top-skill sentence names the skill the card returns', top_skill in spec,

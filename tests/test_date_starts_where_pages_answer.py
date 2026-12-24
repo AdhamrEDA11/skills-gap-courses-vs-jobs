@@ -52,7 +52,20 @@ check('the published set points the model at the index', 'course_day' in (ROOT /
       'publish.py does not point at data/history/course_day.csv')
 
 first = PR._first_selectable_day()
-check('the first selectable day is the first rebuilt day', first == readable[0], f'starts {first}, archive {readable[0]}')
+# The archive outlives the rolling detail tables. Reproduce the DAX boundary
+# independently from the CSVs and require every related table to answer.
+import re
+dax = (ROOT / 'dashboard/date-table.dax').read_text(encoding='utf-8')
+tables = set(re.findall(r'MIN\s*\(\s*(\w+)\[run_date\]', dax))
+check('DAX covers exactly the date inputs', tables == set(model_rels.HISTORY_TABLES) | {'skill_daily'}, tables)
+available = {}
+for table in tables:
+    with (index_path.parent / (table + '.csv')).open(encoding='utf-8-sig', newline='') as src:
+        available[table] = {r['run_date'] for r in csv.DictReader(src)}
+common = set(readable).intersection(*available.values())
+check('first day is the earliest common day', bool(common) and first == min(common),
+      f'starts {first}, archive {readable[0]}, first common {min(common, default=None)}')
+check('first day has a rebuilt course snapshot', first in readable, first)
 
 for page in (1, 4):
     got = {name: value for name, value, _ in PR.read(page, MV.select(first))}

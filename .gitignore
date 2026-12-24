@@ -32,3 +32,6 @@ pbi-tools.zip
 # stays tracked: it records what each PDF was built from, and check_pdfs reads it.
 docs/pdf/*.pdf
 data/history/course/.work/
+
+# Rebuilt from the run exports for PDF checks only.
+/docs/Page1-Numbers.md

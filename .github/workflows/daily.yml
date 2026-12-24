@@ -493,6 +493,7 @@ jobs:
           # and 8,024. run_manifest is the run's own figures in one place; doc_numbers rewrites those lines from it,
           # printing every figure it changes, before build_powerbi draws the PDFs from them.
           build python pipeline/run_manifest.py --write
+          build python pipeline/guide_sources.py
           build python pipeline/doc_numbers.py --write
           # ORDER MATTERS, and only here: build_load_docs writes last on every line it shares with doc_numbers
           # (the guides' row counts, and the figures in Power-BI-Dashboard.md it regenerates). Run it before
@@ -624,7 +625,7 @@ jobs:
         continue-on-error: true
         env:
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
-        run: python pipeline/readme_run.py
+        run: python pipeline/readme_run.py --tests-only
       - name: Commit the site and notebooks every day, docs when they were rebuilt (after the data)
         # No continue-on-error: a push that fails here would leave the site showing yesterday under a green run. The
         # retries below are the answer to a push race, and a failure after them is a failure of the run.
@@ -665,6 +666,10 @@ jobs:
           # asserted a run for a set that was an earlier run's, and the documents job said so. A stamp without its set
           # is worse than no stamp: the commit keeps the previous run's stamp and documents, which are a matched pair.
           if [ "${{ steps.docs.outcome }}" = "success" ] && [ "${{ steps.docs_tests.outcome }}" = "success" ]; then
+            # Only the templates belong to the repository. The tested PDFs keep
+            # the rendered measurements on the release.
+            python pipeline/guide_sources.py --compact
+            python pipeline/doc_stamp.py --digest-only
             git add docs ':!docs/pdf'
             # And the manifest the documents step wrote, on the same gate. run_manifest reads its page-1 block out of
             # docs/Page1-Numbers.md, which the documents step rewrites after the data commit, so the data commit's copy

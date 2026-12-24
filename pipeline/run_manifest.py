@@ -311,7 +311,7 @@ def build(root=ROOT, cross_check=True):
     """
     root = Path(root)
     hist = root / 'data' / 'history'
-    page1 = _page1(root / 'docs' / 'Page1-Numbers.md')
+    page1 = _page1(root / 'docs' / 'Page1-Numbers.md') if cross_check else {}
 
     def p1(area, shown):
         try:
@@ -343,6 +343,23 @@ def build(root=ROOT, cross_check=True):
                          'the documents quote cannot be read')
     dates = sorted({r['run_date'] for r in skills})
     _tally = GT.tally(gates)
+
+    # The data commit precedes the PDF build. Its manifest must not read yesterday's guide.
+    if not cross_check:
+        families = [row for row in _rows(hist / 'mart_family_summary.csv') if row['run_date'] == run]
+        ranked_rows = [row for row in today if _int(row['jobs']) >= 30]
+        other = sum(_int(row['jobs_all_sources']) for row in families if row['role_family'] == 'Other / unclassified')
+        several = reasons['multiple_countries']
+        page1.update({
+            ('Insight', 'ranked skills'): len(ranked_rows),
+            ('Insight', 'ranked skills with no course'): sum(_int(row['courses']) == 0 for row in ranked_rows),
+            ('Higher course representation', 'ranked skills with a bigger share of courses'):
+                sum(float(row['supply_share']) > float(row['demand_share']) for row in ranked_rows),
+            ('KPI 1.5', 'Unassigned postings'): f'{100 * other / postings:.1f}%',
+            ('Map strip', 'SEVERAL COUNTRIES'): several,
+            ('Map strip', 'NOT PLACEABLE'): unplaced - several,
+            ('Salary coverage', 'postings with annual USD pay'): sum(_int(row['usd_salary_jobs']) for row in families),
+        })
 
     def clean_status(status):
         return all(part.strip() == 'ok' for part in str(status).split(','))
