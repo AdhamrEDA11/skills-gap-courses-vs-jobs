@@ -75,11 +75,9 @@ assert start < at(DOCS), (
 after = TEXT[at(DOCS):]
 assert 'rebuild_archive' not in after, 'a later step rebuilds the course tables, so the documents can be stale again'
 
-# ---- the number the guide prints is the file the model loads --------------------------------------------------------
-LOAD = (ROOT / 'pipeline' / 'docs' / 'build_load_docs.py').read_text(encoding='utf-8')
-assert 'ROWS = RM.table_rows(ROOT)' in LOAD, (
-    'the load guide no longer takes its row counts from run_manifest.table_rows, so the count it prints is a second '
-    'count of something else and this ordering would not keep it true')
+# ---- the number a guide prints is the file the model loads -----------------------------------------------------------
+# The load guide that printed these counts was retired on 24 December 2026; run_manifest.table_rows is still the one
+# count, and the assertions below still hold it to the archive the reader loads.
 
 course_day = RM.table_rows(ROOT).get('course_day')
 assert course_day is not None, 'run_manifest.table_rows has no count for course_day, so no guide can state one'

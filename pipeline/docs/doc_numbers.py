@@ -482,6 +482,11 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
          kinds=dict(catalogs=WORD)),
 ]
 
+# Five Power BI documents were retired on 24 December 2026 (Adham kept the measure library and dropped the
+# build guide, the page spec, the slicer map, the page-one steps and the sheet load), so their rules are dropped
+# with them rather than left to fail on a file that is not there.
+SPEC = [r for r in SPEC if (ROOT / r['doc']).exists()]
+
 DAX_DOC = 'docs/Page1-Build-Steps.md'
 DAX = {   # the check query's comment lines: measure label -> the manifest figure that comment must carry
     'Total Jobs': ('postings', INT),

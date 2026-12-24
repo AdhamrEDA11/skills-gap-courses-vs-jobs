@@ -128,9 +128,7 @@ def owned(manifest):
 # manifest is reported as a conflict that names the builder and the key, instead of reading like a person typed a wrong
 # number. A generated document left out of this map is checked as if a person typed it, which is what happened to
 # docs/Power-BI-Sheet-Load.md: its row counts are written by build_load_docs, and the check could not tell.
-GENERATED = {
-    'docs/Power-BI-Sheet-Load.md': 'pipeline/docs/build_load_docs.py',
-}
+GENERATED = {}   # the one generated document, Power-BI-Sheet-Load.md, was retired on 24 December 2026
 
 # A table and the count a generated document prints for it: "`dim_course` 8,029".
 COUNT_CELL = re.compile(r'`([a-z_][a-z0-9_]*)`\s+(\d{1,3}(?:,\d{3})*|\d+)')

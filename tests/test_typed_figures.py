@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGETS = ['pipeline/docs/build_poster.py', 'pipeline/model/render_model_full.py', 'pipeline/model/render_model1.py',
            'pipeline/model/build_pipeline_canvas.py', 'pipeline/model/build_drawio.py',
            'pipeline/model/build_diagrams.py', 'pipeline/docs/build_powerbi.py', 'pipeline/docs/build_page1_numbers.py',
-           'pipeline/docs/build_load_docs.py', 'pipeline/docs/build_master.py', 'pipeline/docs/build_docs.py',
+           'pipeline/docs/build_master.py', 'pipeline/docs/build_docs.py',
            'notebooks/06_site_and_docs.ipynb', 'poster/poster.template.html']
 
 NUM = re.compile(r'(?<![\w.#/-])(\d[\d,]*\.\d+|\d{1,3}(?:,\d{3})+|\d{2,})(%?)(?![\w-])')

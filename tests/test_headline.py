@@ -69,7 +69,7 @@ def test_the_allowlist_does_not_outlive_its_figure():
 
 
 def test_diagram_counts_equal_exports():
-    for f in ('render_model1.py', 'render_model_full.py'):
+    for f in ('render_model_full.py',):
         path = next(ROOT / 'pipeline' / d / f for d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops')
                     if (ROOT / 'pipeline' / d / f).exists())
         assert 'headline.row_label(name' in path.read_text(), f
@@ -77,24 +77,9 @@ def test_diagram_counts_equal_exports():
     assert H.row_label('dim_source', '99 rows · x') == f"{H.rows('dim_source'):,} rows · x"
 
 
-def test_mockup_facts_equal_exports():
-    """Page 3's facts are read from the mart, never typed: the top skill, the hard-skill leader and the soft share are
-    each a column of mart_skill_gap, and the numbers this test recomputes from the export are the ones headline.py
-    reports. A fact that stops being drawn from the mart fails here even when the page still renders."""
-    ms = list(csv.DictReader(open(ROOT / 'data' / 'exports' / 'mart_skill_gap.csv')))
-    leader = max((r for r in ms if r['is_soft_skill'] == '0'), key=lambda r: int(r['jobs']))
-    src = flat((ROOT / 'pipeline' / 'docs/build_powerbi.py').read_text())
-    for code in ("('Top skill named', pct(ms.jobs.max() / JOBS), ms.loc[ms.jobs.idxmax(), 'skill']",
-                 "('Hard skill leader', pct(ms[ms.is_soft_skill == 0].jobs.max() / JOBS)",
-                 "ms[ms.is_soft_skill == 0].loc[ms[ms.is_soft_skill == 0].jobs.idxmax(), 'skill']",
-                 "('Soft skills', pct(SOFT_MENTIONS / ALL_MENTIONS)",
-                 "SOFT_MENTIONS = float(ms.loc[ms.is_soft_skill == 1, 'jobs'].sum())",
-                 "ALL_MENTIONS = float(ms.jobs.sum())"):
-        assert flat(code) in src, f'page 3 no longer draws this fact from the mart: {code[:60]}'
-    tot = sum(int(r['jobs']) for r in ms)
-    assert abs(H.soft_share_of_mentions() - sum(int(r['jobs']) for r in ms if r['is_soft_skill'] == '1') / tot) < 1e-12
-    assert H.skill(leader['skill'])[0] == int(leader['jobs'])
-    assert leader['skill']
+# test_mockup_facts_equal_exports went with the eight Power BI page designs on 24 December 2026: it asserted
+# that page 3 drew its top skill, hard-skill leader and soft share from mart_skill_gap, and the page that
+# drew them is retired. headline.py still owns those facts, and the tests below still check them.
 
 
 def test_figures_match_the_marts():

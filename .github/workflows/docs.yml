@@ -118,7 +118,7 @@ jobs:
           # copy of all 11 MB into history every day until the repository reached 183 MB. They are published on one
           # permanent release instead, whose tag never moves, so a link printed in a document keeps resolving
           # (pipeline/ops/pdf_release.py). Uploading replaces the asset in place: no new tag, no new URL.
-          TAG=$(python -c "import sys;sys.path.insert(0,'pipeline');import pdf_release;print(pdf_release.TAG)")
+          TAG=$(python -c "import sys;sys.path.insert(0,'pipeline/ops');import pdf_release;print(pdf_release.TAG)")
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
             --title "Document PDFs" --latest=false \
             --notes "The current build of every document PDF. The tag is fixed on purpose: these download URLs are stable, so a link printed in a document still resolves after a rebuild."
@@ -134,7 +134,7 @@ jobs:
           gh release edit "$TAG" --notes "The current build of every document PDF, built from the $RUN_DATE data by run $RUN_ID. The tag is fixed on purpose: these download URLs are stable, so a link printed in a document still resolves after a rebuild."
           python - <<'PY'
           import pathlib, sys, urllib.request
-          sys.path.insert(0, 'pipeline')
+          sys.path.insert(0, 'pipeline/ops')
           import pdf_release
           built = {p.name: p.stat().st_size for p in pathlib.Path('docs/pdf').glob('*.pdf')}
           if not built:

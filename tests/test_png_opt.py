@@ -25,7 +25,7 @@ except ImportError:                     # the runner may not have Pillow: the di
 d = Path(tempfile.mkdtemp())
 png = d / 'diagram.png'
 # a real diagram, not a synthetic one: the palette only pays on a drawing Chrome wrote in 24 bits
-shutil.copy(ROOT / 'docs' / 'assets' / 'powerbi' / 'new' / 'model-page1.png', png)
+shutil.copy(ROOT / 'docs' / 'assets' / 'powerbi' / 'new' / 'model-full.png', png)
 # The committed copy is the renderer's output, which shrinks it before committing: it is already a palette PNG, so
 # shrinking it again saves nothing and the assertion below would fail on a correct file. Put it back in the shape
 # headless Chrome writes it (24-bit) first, which is the input this test is about.

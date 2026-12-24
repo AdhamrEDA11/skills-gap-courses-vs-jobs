@@ -191,7 +191,7 @@ jobs:
           # the day is one fix away and dispatching again to find out. The list stays on one line: pipeline/ops/commit_tests.py
           # reads it from here so the two cannot drift.
           failed=''
-          for t in test_history test_readme_run test_job_store_sql test_job_store_day_note test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_measure_values_dates test_na_country test_fetch_run_exports test_collect_retry test_model_diagram test_notify test_notify_alert_path test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_pull_status test_attempt_commit test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates test_notify_records_attempt test_site_write_guard test_path_replay_evidence test_path_change test_path_evidence_map_required test_commit_size test_pdf_release test_map_geometry test_certificate_share test_source_coverage test_site_coverage test_site_headline_is_the_model test_site_sources_match_the_model test_marts_have_no_run_date test_coverage_sentence test_documents_note test_documents_repair_record test_stg_course_lift test_rebuild_course_day test_rebuild_archive_days test_course_measures_follow_the_model test_page_reads_courses test_page_reads_page3 test_date_starts_where_pages_answer test_gate_tally_card test_commit_order_guard test_documents_gate test_archive_before_documents test_the_run_finalises_the_tree_before_it_counts_it test_gate_reads_the_pinned_commit test_commit_tree_is_the_pinned_base test_stale_banner test_manifest_before_artifact; do python tests/$t.py || failed="$failed $t"; done
+          for t in test_history test_readme_run test_job_store_sql test_job_store_day_note test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_measure_values_dates test_na_country test_fetch_run_exports test_collect_retry test_model_diagram test_notify test_notify_alert_path test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_pull_status test_attempt_commit test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates test_notify_records_attempt test_site_write_guard test_path_replay_evidence test_path_change test_path_evidence_map_required test_commit_size test_pdf_release test_map_geometry test_certificate_share test_source_coverage test_site_coverage test_site_headline_is_the_model test_site_sources_match_the_model test_marts_have_no_run_date test_coverage_sentence test_documents_note test_documents_repair_record test_stg_course_lift test_rebuild_course_day test_rebuild_archive_days test_course_measures_follow_the_model test_page_reads_courses test_date_starts_where_pages_answer test_gate_tally_card test_commit_order_guard test_documents_gate test_archive_before_documents test_the_run_finalises_the_tree_before_it_counts_it test_gate_reads_the_pinned_commit test_commit_tree_is_the_pinned_base test_stale_banner test_manifest_before_artifact; do python tests/$t.py || failed="$failed $t"; done
           if [ -n "$failed" ]; then echo "::error::these test files failed:$failed"; exit 1; fi
       - name: Rebuild this day's course tables from its own raw landing store, before anything counts the tree
         # The manifest counts every history file it ships, and the archive rebuild that writes this day's course_day row
@@ -505,7 +505,6 @@ jobs:
           # doc_numbers --write and doc_numbers rewrites those lines to the manifest's numbers, build_load_docs puts
           # its own back, and doc_figures then reports about forty unowned figures in a run whose builders are all
           # correct. One owner per line is what makes that visible; this order is what keeps it quiet.
-          build python pipeline/docs/build_load_docs.py
           build python pipeline/docs/build_powerbi.py
           # The dashboard snapshot is a document the run draws, not one a person drew: a hand-built PDF that a run then
           # vouches for is exactly what the currency check cannot tell from a current one. Chrome is not on every
@@ -518,7 +517,6 @@ jobs:
           python pipeline/model/build_pipeline_canvas.py
           if python pipeline/model/build_snapshot.py --have-browser; then
             python pipeline/model/render_model_full.py
-            python pipeline/model/render_model1.py
             python pipeline/model/build_drawio.py
             python pipeline/model/build_snapshot.py
             python pipeline/model/build_snapshot.py --check
@@ -536,7 +534,6 @@ jobs:
           # check_diagram and check_assets in the Tests step then assert that what is committed is what is drawn now.
           build python pipeline/model/build_model_diagram.py
           build python pipeline/model/render_model_full.py
-          build python pipeline/model/render_model1.py
           build python pipeline/model/build_pipeline_canvas.py
           build python pipeline/model/build_drawio.py
           # Last, and only when every builder above succeeded: the stamp is written again over the finished tree, so
@@ -587,7 +584,7 @@ jobs:
           # is written. A committed section that names a different day than the stored data is a page telling a reader
           # the wrong day, so it fails here rather than shipping.
           python pipeline/warehouse/history_coverage.py --check
-          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_history_coverage test_load_docs_classify test_denominator_changes test_site_footer test_site_cutoff test_coverage_finding test_archive_window test_png_opt test_guide_names_the_data test_manifest_lands_with_the_documents test_guide_restore; do python tests/$t.py; done
+          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_history_coverage test_denominator_changes test_site_footer test_site_cutoff test_coverage_finding test_archive_window test_png_opt test_guide_names_the_data test_manifest_lands_with_the_documents test_guide_restore; do python tests/$t.py; done
       - name: Which weekday is the run (UTC)
         id: day
         run: echo "monday=$([ "$(date -u +%u)" = 1 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
@@ -760,7 +757,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG=$(python -c "import sys;sys.path.insert(0,'pipeline');import pdf_release;print(pdf_release.TAG)")
+          TAG=$(python -c "import sys;sys.path.insert(0,'pipeline/ops');import pdf_release;print(pdf_release.TAG)")
           # the committed state, not this run's tree: HEAD is the commit that was just pushed
           RUN_DATE=$(git show HEAD:docs/run_stamp.json | python -c "import json,sys;print(json.load(sys.stdin)['run_date'])")
           RUN_ID=$(git show HEAD:docs/run_stamp.json | python -c "import json,sys;print(json.load(sys.stdin)['run_id'])")

@@ -13,7 +13,7 @@ for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
         sys.path.insert(0, _p)
 import headline as H
 
-for name in ('render_model_full.py', 'render_model1.py'):
+for name in ('render_model_full.py',):
     src = (ROOT / 'pipeline' / GROUP[name]).read_text() if False else next((ROOT / 'pipeline' / d / name).read_text() for d in ('collect','warehouse','model','docs','site','ops') if (ROOT / 'pipeline' / d / name).exists())
     typed = re.findall(r"'\d[\d,]* rows?\b[^']*'", src)
     assert not typed, f'{name} types a row count into a diagram label: {typed[:3]}'

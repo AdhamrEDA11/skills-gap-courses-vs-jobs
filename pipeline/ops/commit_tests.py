@@ -53,7 +53,6 @@ NEEDS = {
     'test_model_guard': 'data/exports/dim_source.csv',
     # a documents test, in the list this now reads: it classifies every export by the load guides, so with no exports
     # it has nothing to classify. Without this it failed here on a fresh clone for an input it cannot have.
-    'test_load_docs_classify': 'data/exports/stg_course.csv',
 }
 
 # What the daily workflow runs before the test loop. The site write guard compares the tree with a snapshot taken at

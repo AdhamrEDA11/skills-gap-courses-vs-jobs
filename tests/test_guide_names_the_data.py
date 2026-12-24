@@ -20,7 +20,7 @@ for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
         sys.path.insert(0, _p)
 import check_guide_rebuild as C
 
-GUIDE = 'Power-BI-Dashboard.pdf'
+GUIDE = 'DAX-Measures.pdf'
 
 # docs/run_stamp.json as committed at babb4d8, the commit the 22nd's data landed under, and the guide PDFs built for
 # the 21st. Both said 2026-12-21; the repository's data said 2026-12-22.
