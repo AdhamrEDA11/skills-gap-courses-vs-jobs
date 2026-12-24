@@ -1,15 +1,20 @@
 """The manifest that lands must describe the day the run shipped, not the day before it.
 
 data/history/run_manifest.json is written twice in a run. The data commit writes it before the documents step, and the
-documents step writes it again - after build_page1_numbers has rewritten docs/Page1-Numbers.md, which is where
-run_manifest reads its page-1 block from. Only the first version was committed, so the repository held a manifest
-carrying the previous day's page-1 figures beside documents carrying this run's, every day. On 22 and 23 December 2026
-that was reconciled by hand twice, which is not a pipeline: it is a person noticing.
+documents step writes it again. Only the first version was committed, so the repository held a manifest carrying the
+previous day's page-1 figures beside documents carrying this run's, every day. On 22 and 23 December 2026 that was
+reconciled by hand twice, which is not a pipeline: it is a person noticing.
 
 Two things stop it coming back. The site commit stages the manifest the documents step wrote, on the same gate as
-docs/, so the two are one run's numbers. And in a committed tree the manifest's page-1 block and the committed
-Page1-Numbers.md never disagree, which is what this reads directly.
+docs/, so the two are one run's numbers. And in a committed tree the manifest never describes an older day than the data
+beside it, which this reads directly.
+
+The page-one half of the second check follows the page-one document. docs/Page1-Numbers.md was retired on 24 December
+2026 (6058b86..14ac09f) and run_manifest stopped reading it, and stopped carrying page1_* at all when it is not there
+(f6bd6fc). While the document is in the tree the manifest's page-1 block is compared with it row by row; with no
+document there is no table to compare, and the day check below is what still holds the manifest to the run it describes.
 """
+import csv
 import json
 import re
 import sys
@@ -46,7 +51,27 @@ outside = site[:start] + site[site.index('\n          else', start):]
 assert 'git add data/history/run_manifest.json' not in outside, (
     'the manifest is staged whether or not the documents passed, so a failed documents step still moves it')
 
-# The two never disagree in a committed tree. The mapping is run_manifest's own: these keys are read out of that table.
+manifest = json.loads((ROOT / 'data' / 'history' / 'run_manifest.json').read_text(encoding='utf-8'))
+
+# The day the manifest describes is not older than the data beside it. This is the committed form of the bug this test
+# was written for: a manifest that landed before the day it describes, next to documents from the run that moved on.
+# Only files that carry a run_date column answer; the per-day course folders are filed by date, not stamped with one.
+newest = None
+for path in sorted((ROOT / 'data' / 'history').rglob('*.csv')):
+    with path.open(newline='', encoding='utf-8') as fh:
+        reader = csv.DictReader(fh)
+        if 'run_date' not in (reader.fieldnames or []):
+            continue
+        for row in reader:
+            day = (row.get('run_date') or '').strip()
+            if day and (newest is None or day > newest):
+                newest = day
+assert newest, 'no committed history file carries a run_date, so the manifest cannot be compared with the data'
+assert str(manifest['run_date']) >= newest, (
+    f"the manifest describes {manifest['run_date']} while data/history carries a file for {newest}: the manifest landed "
+    'before the day it describes, so it and the documents beside it are different runs')
+
+# The mapping is run_manifest's own: these keys are read out of that table.
 KEYS = {
     'page1_ranked': ('Insight', 'ranked skills'),
     'page1_uncovered': ('Insight', 'ranked skills with no course'),
@@ -57,20 +82,25 @@ KEYS = {
     'page1_salary': ('Salary coverage', 'postings with annual USD pay'),
 }
 
-manifest = json.loads((ROOT / 'data' / 'history' / 'run_manifest.json').read_text(encoding='utf-8'))
-rows = RM._page1(ROOT / 'docs' / 'Page1-Numbers.md')
+DOC = ROOT / 'docs' / 'Page1-Numbers.md'
 
 
 def number(cell):
     return float(re.sub(r'[^0-9.]', '', cell))
 
 
-for key, where in KEYS.items():
-    assert where in rows, f'docs/Page1-Numbers.md has no row {" | ".join(where)}, so {key} cannot be read'
-    stated, recorded = number(rows[where]), float(manifest[key])
-    assert abs(stated - recorded) < 0.051, (
-        f'{key}: the manifest says {recorded:g} and docs/Page1-Numbers.md states {rows[where]!r} - the committed '
-        'manifest and the documents beside it are different runs\' numbers')
+compared = 0
+if DOC.exists():
+    rows = RM._page1(DOC)
+    for key, where in KEYS.items():
+        assert where in rows, f'docs/Page1-Numbers.md has no row {" | ".join(where)}, so {key} cannot be read'
+        stated, recorded = number(rows[where]), float(manifest[key])
+        assert abs(stated - recorded) < 0.051, (
+            f'{key}: the manifest says {recorded:g} and docs/Page1-Numbers.md states {rows[where]!r} - the committed '
+            'manifest and the documents beside it are different runs\' numbers')
+        compared += 1
 
 print(f'ok manifest lands with the documents: the site commit stages it under the documents gate, and the committed '
-      f'manifest and Page1-Numbers.md agree on all {len(KEYS)} page-1 figures for {manifest["run_date"]}')
+      f'manifest describes {manifest["run_date"]}, the newest day data/history carries ({newest})'
+      + (f', with all {compared} page-1 figures matching docs/Page1-Numbers.md' if compared else
+         '; the page-one document is retired, so there is no page-1 table to compare with it'))
