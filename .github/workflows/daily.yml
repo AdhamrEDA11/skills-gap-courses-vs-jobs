@@ -491,8 +491,6 @@ jobs:
           python pipeline/docs/doc_stamp.py --write --commit "$(git rev-parse HEAD)" --partial
           build python pipeline/docs/build_docs.py
           build python pipeline/docs/build_master.py
-          # before build_powerbi: this writes docs/Page1-Numbers.md, which build_powerbi turns into a PDF
-          build python pipeline/docs/build_page1_numbers.py
           # The four documents that describe the run quote its totals in prose, typed by hand, so each run left them
           # further behind: on 9 Dec 2026 they still said 21,626 postings and 8,007 courses while the run held 24,261
           # and 8,024. run_manifest is the run's own figures in one place; doc_numbers rewrites those lines from it,
