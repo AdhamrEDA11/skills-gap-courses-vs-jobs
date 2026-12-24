@@ -48,7 +48,7 @@ The report is a working document before it is a pretty one, but it should still 
 | Line | `#d7e1ee` | Card borders and gridlines |
 | Soft | `#f3f7fc` | Table zebra, chart tracks |
 
-One colour means one thing on all eight pages: blue is always the posting side or the primary series, teal always the course side or a pass, amber always the second feed or a caution, red always a gap. A reader who learns the palette on page 1 reads the other six faster.
+One colour means one thing on all eight pages: blue is always the posting side or the primary series, teal always the course side or a pass, amber always the second feed or a caution, red always a gap. A reader who learns the palette on page 1 reads the other seven faster.
 
 ### 2.2 Type
 
@@ -283,7 +283,7 @@ How big are the two sides of the comparison, and what are the limits of the samp
 - The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in: 23,345 postings against 8,053 courses.
 - The posting sample is not a census: himalayas is read at a fixed depth, the most recent 7,800 of the 123,478 records the board reports (6.3%), so its rows are a recency window on that board rather than its total.
 - A posting is counted once: separate listings for the same company and title count separately when they resolve to different countries, and a single listing that names several countries still counts once. That is the definition behind every duplicate figure on this page.
-- The two sides are not collected the same way: postings come from eight boards with their own geographies, courses come from eight catalogues with their own subjects.
+- The two sides are not collected the same way: postings come from eight boards with their own geographies, courses come from four catalogues with their own subjects.
 - The limits are on the page, not in a footnote: a reader who quotes a number can see what it does and does not cover.
 
 ### KPI row, six cards
@@ -302,7 +302,7 @@ How big are the two sides of the comparison, and what are the limits of the samp
 | # | Panel | Type | Axis or category | Values | Note |
 |---|---|---|---|---|---|
 | 1 | Postings by source | Bar | `dim_source[source_name]` | `[Total Jobs]` | share of the total on the right; the tail is folded |
-| 2 | Course catalogue by provider | Bar | `stg_course[provider]` | `[Courses]` | the eight catalogues, none folded |
+| 2 | Course catalogue by provider | Bar | `stg_course[provider]` | `[Courses]` | the four catalogues, none folded |
 | 3 | Where each source posts | 100% stacked bar | `dim_source[source_name]` | `[Total Jobs]` | legend `dim_source_region[region_group]`; job boards only |
 | 4 | Postings by country | Bar | `dim_country[country]` | `[Placed Jobs]` | share of the placed total, not of the sample |
 | 5 | Level, as each source states it | Column | `mart_course_level[level]` | `[Courses]` | the source's own word; 783 state none |
@@ -460,7 +460,7 @@ What do the free catalogues actually teach, how long is it, and what do they lea
 | 1 | Course-skill links by skill family | Bar | `dim_skill[family]` | `[Course Skill Matches]` | a course counts once for each skill it teaches; the tail is folded |
 | 2 | Level, as each source states it | Column | `mart_course_level[level]` | `[Courses]` | the source's own word; 783 state none |
 | 3 | Length, as each item states it | Column | `mart_course_hours[hours_bucket]` | `[Courses]` | items that state no length are counted apart; the bars count every item once |
-| 4 | The eight catalogues | Table | `stg_course[provider]` | items, free, median length, updated in the last year | median is blank where the catalogue states no length |
+| 4 | The four catalogues | Table | `stg_course[provider]` | items, free, median length, updated in the last year | median is blank where the catalogue states no length |
 | 5 | Skills the catalogue does not teach | Table | `dim_skill[skill]` | `[Skill Job Count]` | asked for 30+ times, taught by nothing collected |
 | 6 | What this page cannot see | Text | | | five limits: MIT-only metadata, no course bodies, no per-course rows for Microsoft, blank length, a link is a word match |
 
@@ -474,13 +474,13 @@ What do the free catalogues actually teach, how long is it, and what do they lea
 
 ### Filters
 
-Same five shared slicers; `dim_source[source_name]` is the useful one here, because the eight catalogues behave differently and panel 4 shows which. The catalogue side ignores the role family and country slicers, and the model returns blank rather than a wrong number when they are set.
+Same five shared slicers; `dim_source[source_name]` is the useful one here, because the four catalogues behave differently and panel 4 shows which. The catalogue side ignores the role family and country slicers, and the model returns blank rather than a wrong number when they are set.
 
 ### Build notes
 
 Panel 3 is deliberately a full distribution: the buckets and the not-stated bar share one axis, so a reader can see that the stated-length sample is a bit over half. Panel 4's median column is blank, never zero, wherever the catalogue states no length; a zero would read as an instant course. Panel 5 is the page's link to page 5: the same table is the uncovered list there, sorted by postings.
 
-<div class="pg"><img src="assets/powerbi/p4.svg" alt="Page 4 design: six cards, course-skill links by family, level as stated, length as stated, the eight catalogues, the skills with no course, and what the page cannot see"></div>
+<div class="pg"><img src="assets/powerbi/p4.svg" alt="Page 4 design: six cards, course-skill links by family, level as stated, length as stated, the four catalogues, the skills with no course, and what the page cannot see"></div>
 
 ## 9. Page 5: Gap analysis
 
@@ -598,9 +598,9 @@ Can the numbers be believed, and how do they move? A reader who quotes any figur
 
 ### What the page says
 
-- 282 of 335 quality gates pass and no blocking gate fails; the 51 advisory failures are named (G16 on Jobicy, G17 on Ashby, Greenhouse and Lever).
+- 282 of 335 quality gates pass and no blocking gate fails; the 51 advisory failures are named on the health page.
 - Each source's survival rate through cleaning is on the page, so a source that returns fewer rows is named rather than smoothed away.
-- The history holds 8 stored days, 4 of them full quality; the demand trend is drawn from the full runs only, because a run with fewer sources moves every share.
+- The history holds 23 stored days, 19 of them full quality; the demand trend is drawn from the full runs only, because a run with fewer sources moves every share.
 
 ### KPI row, six cards
 
@@ -629,9 +629,6 @@ Can the numbers be believed, and how do they move? A reader who quotes any figur
 | Cell | Headline | Line |
 |---|---|---|
 | What this page says | 282 of 335 gates pass and no blocking gate failed | the 51 that fail are advisory and named, not hidden |
-
-The 148 is the count this run recorded. A gate the run did not check is counted as not applied, never as a pass, and no seat outside the run has audited the list yet.
-
 | What you do with it | Quote the gate result with the day | a page without a date is a claim, not a measurement |
 | What it is worth | the rows that survive cleaning are counted per source | the rest are duplicates, empty rows and expired postings |
 
@@ -723,5 +720,4 @@ The bar and the matrix share one rule: a country missing from the matrix has too
 11. `[Placed Share]` and `[Unplaced Share]` add to 100% on page 1, and the country card states the unplaced share in the same words as the panel.
 12. `[Dedup Check]` is zero, and no page adds `[Listed Country Mentions]` into a total.
 
-<div class="pg"><img src="assets/powerbi/p7.svg" alt="Page 7 design: weekly family share, posting dates per source, rows kept per source, and the quality gates"></div>
 

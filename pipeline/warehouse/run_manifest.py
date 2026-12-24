@@ -417,6 +417,7 @@ def build(root=ROOT, cross_check=True):
         'raw_rows': sum(_int(r['records_raw']) for r in runs),
         'clean_rows': sum(_int(r['records_clean']) for r in runs),
         'dates_count': len(dates),
+        'full_days': len({r['run_date'] for r in skills if r.get('run_quality') == 'full'}),
         'span_from': label(dates[0]),
         'span_to': label(dates[-1]),
     }
@@ -565,6 +566,7 @@ def build(root=ROOT, cross_check=True):
         'families_named': named_families,
         'families_rows': family_rows,
         'table_rows': table_rows(root),
+        'catalogs': table_rows(root).get('dim_catalog', 0),   # the course catalogs, the one count a guide spells out
         'site_figures': _site_figures(root),
         'source_coverage': _source_coverage(hist, run),
         'pages_word': WORDS.get(_pages(root), str(_pages(root))),

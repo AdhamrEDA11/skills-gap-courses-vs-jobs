@@ -460,6 +460,26 @@ SPEC = [   # every figure the documents quote, with the sentence it lives in
          template=('Communication sits at {comm_gap}, because it is named in {comm_share}% of postings and has '
                    '{comm_courses} courses.'),
          kinds=dict(comm_gap=PCT1, comm_share=PCT1, comm_courses=INT)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='stored days',
+         pattern=(r'The history holds (?P<dates_count>[\d,]+) stored days, (?P<full_days>[\d,]+) of them full quality'),
+         template='The history holds {dates_count} stored days, {full_days} of them full quality',
+         kinds=dict(dates_count=INT, full_days=INT)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='catalogue count, prose',
+         pattern=r'courses come from (?P<catalogs>\w+) catalogues with their own subjects',
+         template='courses come from {catalogs} catalogues with their own subjects',
+         kinds=dict(catalogs=WORD)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='catalogue count, panel note',
+         pattern=r'the (?P<catalogs>\w+) catalogues, none folded',
+         template='the {catalogs} catalogues, none folded',
+         kinds=dict(catalogs=WORD)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='catalogue count, panel title',
+         pattern=r'\| 4 \| The (?P<catalogs>\w+) catalogues \| Table \|',
+         template='| 4 | The {catalogs} catalogues | Table |',
+         kinds=dict(catalogs=WORD)),
+    dict(doc='docs/Power-BI-Dashboard.md', name='catalogue count, slicer note',
+         pattern=r'because the (?P<catalogs>\w+) catalogues behave differently',
+         template='because the {catalogs} catalogues behave differently',
+         kinds=dict(catalogs=WORD)),
 ]
 
 DAX_DOC = 'docs/Page1-Build-Steps.md'
