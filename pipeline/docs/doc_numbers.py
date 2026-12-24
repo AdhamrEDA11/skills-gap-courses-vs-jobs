@@ -697,6 +697,8 @@ def _table_rows(root, manifest, write, changes):
     where the model loads 3,261 (the published rows), and pipeline_run 12 (this run's export) where it loads 105 (the
     stored history). The other 27 matched, which is why the two survived."""
     path = Path(root) / ROW_DOC
+    if not path.exists():
+        return []          # the load guide was retired on 24 December 2026, so there is no checklist left to check
     text = path.read_text(encoding='utf-8')
     line = next((l for l in text.splitlines() if ROW_LINE.search(l)), None)
     if line is None:
