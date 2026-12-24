@@ -106,6 +106,14 @@ def test_every_registered_builder_is_one_of_the_committed_pictures():
         assert (ROOT / script).exists(), script
         assert (ROOT / out_dir).is_dir(), out_dir
         for f in must:
+            if name == 'page1-numbers' and not (ROOT / 'data/exports/stg_course.csv').exists():
+                # This table is generated from the private exports only in a release build.
+                # On a bare checkout, verify that both builders still generate it.
+                assert (script, out_dir, f) == ('pipeline/build_page1_numbers.py', 'docs', 'Page1-Numbers.md')
+                assert '/docs/Page1-Numbers.md' in (ROOT / '.gitignore').read_text().splitlines()
+                for workflow in ('daily.yml', 'docs.yml'):
+                    assert 'python ' + script in (ROOT / '.github/workflows' / workflow).read_text()
+                continue
             assert (ROOT / out_dir / f).exists(), f'{out_dir}/{f}'
 
 

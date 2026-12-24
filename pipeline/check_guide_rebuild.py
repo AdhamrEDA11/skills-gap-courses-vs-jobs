@@ -192,14 +192,15 @@ def main(argv=None):
     saved = snapshot(GUIDE_MD + GUIDE_PDF)
     import guide_sources as guides
     from json import loads
-    m = loads((ROOT / 'data/history/run_manifest.json').read_text())
     compact = committed(guides.NUMBERS) is None
     if compact and saved[guides.NUMBERS] is None:
         # Recreate the temporary QA table from the archived exports, then
         # independently validate every rendered number against the run.
         subprocess.run([sys.executable, 'pipeline/build_page1_numbers.py'], cwd=ROOT, check=True)
+        subprocess.run([sys.executable, 'pipeline/run_manifest.py', '--write'], cwd=ROOT, check=True)
         guides.render()
         subprocess.run([sys.executable, 'pipeline/doc_numbers.py'], cwd=ROOT, check=True)
+    m = loads((ROOT / 'data/history/run_manifest.json').read_text())
     built = run([sys.executable, 'pipeline/build_powerbi.py'])
     if built.returncode != 0:
         tail = (built.stderr or built.stdout).strip().splitlines()[-3:]

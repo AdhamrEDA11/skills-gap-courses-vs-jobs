@@ -92,6 +92,8 @@ jobs:
         run: |
           if [ ! -f docs/Page1-Numbers.md ]; then
             python pipeline/build_page1_numbers.py
+            # Older artifacts were archived before the page-one totals were final.
+            python pipeline/run_manifest.py --write
             python pipeline/guide_sources.py
             python pipeline/doc_numbers.py
           fi
