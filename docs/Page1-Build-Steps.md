@@ -6,7 +6,7 @@ Not tested in Power BI yet: the DAX below is written against the published table
 
 ## 1. Model before you start
 
-Load the tables from the public repository over the Web connector (`Power-BI-Sheet-Load.md`) and create the 51 relationships listed in the model section of `DAX-Measures` (the same list as `pipeline/model_rels.py` and the model diagram). Every one is one-to-many, single direction. `pipeline_run` relates only to the Date table on its run date, and to no dimension. This page needs these tables only: `dim_source`, `dim_country`, `stg_course`, `mart_country_summary`, `mart_country_coverage`, `mart_skill_gap`, `mart_source_region`, `mart_family_summary`, `pipeline_run`, `gate_results`, plus the dimensions they relate to: `dim_catalog` (course sources, for `stg_course`), `dim_country_region` (3 values, for `dim_country`) and `dim_source_region` (5 values, for `mart_source_region`).
+Load the tables from the public repository over the Web connector (`Power-BI-Sheet-Load.md`) and create the {model_relationships_total} relationships listed in the model section of `DAX-Measures` (the same list as `pipeline/model_rels.py` and the model diagram). Every one is one-to-many, single direction. `pipeline_run` relates only to the Date table on its run date, and to no dimension. This page needs these tables only: `dim_source`, `dim_country`, `stg_course`, `mart_country_summary`, `mart_country_coverage`, `mart_skill_gap`, `mart_source_region`, `mart_family_summary`, `pipeline_run`, `gate_results`, plus the dimensions they relate to: `dim_catalog` (course sources, for `stg_course`), `dim_country_region` (3 values, for `dim_country`) and `dim_source_region` (5 values, for `mart_source_region`).
 
 Add three small tables (Modeling, New table):
 
@@ -76,18 +76,18 @@ Check query. Run it after the library and compare with the values in the comment
 ```
 EVALUATE
 ROW (
-    "Total Jobs",            [Total Jobs],            -- 23,288
-    "Courses",               [Courses],               -- 8,053
-    "Unassigned Share",      [Unassigned Share],      -- 0.0930
-    "Skills Ranked",         [Skills Ranked],         -- 176
-    "Uncovered Skills",      [Uncovered Skills],      -- 35
-    "Over-Represented",      [Over-Represented Skills], -- 4
-    "Placed Jobs",           [Placed Jobs],           -- 20,734
-    "Several Countries",     [Several Countries Jobs], -- 962
-    "Not Placeable",         [Not Placeable Jobs],    -- 1,592
-    "Salary Stated",         [Salary Stated Jobs],    -- 2,306
+    "Total Jobs",            [Total Jobs],            -- {postings}
+    "Courses",               [Courses],               -- {courses}
+    "Unassigned Share",      [Unassigned Share],      -- {page1_unassigned_pct}
+    "Skills Ranked",         [Skills Ranked],         -- {page1_ranked}
+    "Uncovered Skills",      [Uncovered Skills],      -- {page1_uncovered}
+    "Over-Represented",      [Over-Represented Skills], -- {page1_over}
+    "Placed Jobs",           [Placed Jobs],           -- {placed}
+    "Several Countries",     [Several Countries Jobs], -- {page1_several}
+    "Not Placeable",         [Not Placeable Jobs],    -- {page1_not_placeable}
+    "Salary Stated",         [Salary Stated Jobs],    -- {page1_salary}
     "Top Source Share",      [Top Source Share],      -- 0.4433
-    "Gates",                 [Gates Passed Text]      -- Quality gates passed (284/335)
+    "Gates",                 [Gates Passed Text]      -- {gates}
 )
 ```
 

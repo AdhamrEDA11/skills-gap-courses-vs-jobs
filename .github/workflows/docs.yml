@@ -88,6 +88,13 @@ jobs:
         # workflow resolves it from the run's own record. The data commit is the one that identifies the data, so this
         # fails when the two disagree, and stays quiet when the record is absent and there is nothing to compare.
         run: python pipeline/check_stamp_commit.py
+      - name: Render the guide templates from the validated release data
+        run: |
+          if [ ! -f docs/Page1-Numbers.md ]; then
+            python pipeline/build_page1_numbers.py
+            python pipeline/guide_sources.py
+            python pipeline/doc_numbers.py
+          fi
       - name: Build every PDF
         run: python pipeline/build_docs.py --force
       - name: Build the one-document master

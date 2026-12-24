@@ -193,8 +193,8 @@ def main(argv=None):
     import guide_sources as guides
     from json import loads
     m = loads((ROOT / 'data/history/run_manifest.json').read_text())
-    compact = saved[guides.NUMBERS] is None
-    if compact:
+    compact = committed(guides.NUMBERS) is None
+    if compact and saved[guides.NUMBERS] is None:
         # Recreate the temporary QA table from the archived exports, then
         # independently validate every rendered number against the run.
         subprocess.run([sys.executable, 'pipeline/build_page1_numbers.py'], cwd=ROOT, check=True)
@@ -220,7 +220,10 @@ def main(argv=None):
         if old is None:
             problems.append(f'{rel} is not in the repository at all')
             continue
-        if old != (ROOT / rel).read_bytes():
+        generated = (ROOT / rel).read_bytes()
+        if compact and rel == guides.MEASURES:
+            generated = guides.stable_measures(generated.decode('utf-8')).encode('utf-8')
+        if old != generated:
             problems.append(f'{rel} is stale: the committed source is not what the builder writes from this run')
 
     # The PDFs are checked by the thing that already knows how: check_pdfs hashes each document into its PDF, so a PDF

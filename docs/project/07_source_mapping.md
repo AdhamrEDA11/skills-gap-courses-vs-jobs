@@ -46,24 +46,7 @@ Each source has one table. A row names the field in the source response, the col
 Raw records are what the source returned, counted before cleaning. Rows loaded are what reached the staging table after the rules in this document. The difference is explained per source in section 4.
 
 <!-- source-coverage -->
-**What this run actually read.** The figures on every page come from these pulls, and they are not the whole market. **himalayas** was read at a fixed depth: 7,800 of the 125,309 postings it reported when we read it (6.2%). That source is a recency window on the board, not the board: a share of this sample is not a share of it.
-
-| Source | Records read | Board reported | Coverage | Share |
-|---|---|---|---|---|
-| mit_ocw | 12,606 | 0 | full | &mdash; |
-| greenhouse | 10,784 | 0 | full | &mdash; |
-| himalayas | 7,800 | 125,309 | sampled | 6.2% |
-| ms_learn | 4,681 | 0 | full | &mdash; |
-| arbeitnow | 4,449 | 4,449 | full | &mdash; |
-| ashby | 2,585 | 0 | full | &mdash; |
-| jobicy | 1,607 | 0 | full | &mdash; |
-| freecodecamp | 781 | 0 | full | &mdash; |
-| mitx_online | 490 | 0 | full | &mdash; |
-| lever | 110 | 0 | full | &mdash; |
-| remoteok | 100 | 0 | full | &mdash; |
-| remotive | 12 | 0 | unknown | &mdash; |
-
-Coverage as the collector recorded it for the 2026-12-23 run: `full` is every page the endpoint offers, `sampled` a fixed depth of a board that reports a bigger total, `partial` a pull that stopped early, `unknown` no total stated and no proven end. The table is generated from `data/history/source_coverage.csv` at build time.
+See [Dashboard trends](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html#p7) for the latest source activity.
 <!-- /source-coverage -->
 
 ## 3. Course catalogs

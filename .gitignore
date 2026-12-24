@@ -35,3 +35,8 @@ data/history/course/.work/
 
 # Rebuilt from the run exports for PDF checks only.
 /docs/Page1-Numbers.md
+
+# Staged by Pages from public aggregates. The tracked HTML reads these at open.
+/site/Dashboard/live.json
+/site/Dashboard/world.json
+/site/Dashboard/model.svg

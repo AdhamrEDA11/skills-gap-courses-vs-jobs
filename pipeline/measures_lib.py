@@ -13,9 +13,7 @@ Rules this list follows:
 import sys as _sys
 from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parent))
-import headline as _hl
 import model_rels as _mr
-_H = _hl.figures()   # figures quoted in purpose lines come from the exports, never typed
 HISTORY_TABLES = _mr.HISTORY_TABLES   # the tables the model reads from data/history, one block of rows per run date
 
 MEASURES = [
@@ -362,7 +360,7 @@ MEASURES = [
      'DIVIDE(SUMX(TOPN(5, VALUES(mart_country_summary[country]), [Country Jobs], DESC), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary)))'),
     ('Single Country Jobs', '8 Countries', 'Postings placed in the country, from the reach table', '#,##0',
      'SUM(mart_country_reach[single_jobs])'),
-    ('Listed Country Mentions', '8 Countries', 'Posting and country mentions: a posting that lists n countries is counted n times. Only Single Country Jobs adds up to a real posting count (' + f"{_H['SINGLE']:,} of {_H['JOBS']:,}" + '). Single plus listed (' + f"{_H['SINGLE_PLUS_MENTIONS']:,}" + ') is NOT a posting count and no total may add them', '#,##0',
+    ('Listed Country Mentions', '8 Countries', 'Posting and country mentions: a posting that lists n countries is counted n times. Use Single Country Jobs to count postings assigned to one country. Never add listed mentions to the posting count', '#,##0',
      'SUM(mart_country_reach[listed_country_mentions])'),
     ('Countries Reached', '8 Countries', 'Countries named by any posting, alone or in a list', '#,##0',
      'COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_country_mentions] > 0))'),

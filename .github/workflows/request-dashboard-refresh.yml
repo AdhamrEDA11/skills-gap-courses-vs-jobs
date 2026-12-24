@@ -1,0 +1,16 @@
+name: Refresh and verify the live dashboard
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/request-dashboard-refresh.yml]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  request:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Run the existing daily workflow with the normal freshness guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run daily.yml --repo "$GITHUB_REPOSITORY" --ref main -f force=false -f refresh_only=false -f reason=live-dashboard

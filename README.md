@@ -10,9 +10,9 @@ Supply counts catalog entries across all collected sources. A course can appear 
 
 In Power BI, use the Date and skill dimensions for historical supply. For provider comparisons, select one skill on the published date and use the provider column in `mart_course_provider` or the source column in `dim_catalog`. Unsupported historical provider splits return blank.
 
-**[Open the interactive dashboard](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html)** · [Download the offline HTML](site/Dashboard/Skills-Gap-Interactive.html) · [Power BI model and measures](dashboard/)
+**[Open the interactive dashboard](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html)** · [Dashboard source](site/Dashboard/Skills-Gap-Interactive.html) · [Power BI model and measures](dashboard/)
 
-Use the date selector for historical snapshots. The footer shows publication time in Cairo. The hosted dashboard is rebuilt after a successful refresh. Downloaded copies keep the snapshot they were saved with.
+The dashboard requests the latest published aggregates every time you open it. An internet connection is required. The date selector lets you compare previous runs. If today’s refresh is pending, the footer shows the last available data date. Times follow Cairo, including daylight saving.
 
 - Live site: https://adhamreda11.github.io/skills-gap-courses-vs-jobs/
 - Repo: https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs
