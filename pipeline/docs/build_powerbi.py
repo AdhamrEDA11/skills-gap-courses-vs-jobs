@@ -1,9 +1,9 @@
-"""Draws the seven Power BI page designs and builds the guides, the measure library and the DAX files.
+"""Draws the eight Power BI page designs and builds the guides, the measure library and the DAX files.
 
   python pipeline/docs/build_powerbi.py            rebuild the page images and the PDFs
   python pipeline/docs/build_powerbi.py --force    rebuild the PDFs even when nothing changed
 
-Designs: docs/assets/powerbi/p1.svg ... p7.svg, one 1600 x 900 page each, drawn by powerbi_kit.py from the files the
+Designs: docs/assets/powerbi/p1.svg ... p8.svg, one 1600 x 900 page each, drawn by powerbi_kit.py from the files the
 Power BI model reads (data/published/ and the data/history/ block of the same run date), so every figure on a page is a
 figure the model can produce. Documents: docs/Power-BI-Dashboard.md (the build guide), docs/DAX-Measures.md (the
 measure library), dashboard/Measures-query.dax (every measure as one query, saved as a table named Measures).
@@ -151,7 +151,7 @@ cps = RD('mart_course_provider_skill')
 sda = his_all('skill_daily')
 hist = sda
 RUNS_FULL = int(hist.loc[hist.run_quality == 'full', 'run_date'].nunique())   # the same rule as the Runs Recorded measure
-pass  # the bootstrap above puts every pipeline folder on the path; import headline; HF = headline.figures()
+import headline
 
 
 def kfmt(v):
@@ -835,7 +835,111 @@ def p7():
     return page(7, 'Trust and trends', 'Can the numbers be believed, and how do they move', kpis, panels, cells, TABS_SOURCES)
 
 
-BUILDERS = {1: p1, 2: p2, 3: p3, 4: p4, 5: p5, 6: p6, 7: p7}
+# ---------------------------------------------------------------- page 8
+
+
+def p8():
+    """Geography: where the postings are, and whether the gap looks the same in each country.
+
+    Every figure is computed from the run's own tables. The country gap heatmap reads mart_country_skill_gap, which
+    holds only the countries with enough placed postings to rank; a country outside it is blank on that panel and named
+    on the card beside it, never drawn as a zero."""
+    csx = cs.sort_values('jobs', ascending=False)
+    top_rows = [(str(r.country), int(r.jobs)) for r in csx.head(12).itertuples()]
+    top5 = csx.head(5).jobs.sum() / max(1, PLACED)
+    WHY = {'multiple_countries': 'several countries named', 'unrecognised': 'no country in the text',
+           'region_only': 'a region, not a country', 'region_and_country': 'region and a country',
+           'no_text': 'no location field', 'remote_only': 'remote or worldwide only'}
+    why_rows = [(WHY.get(str(k), str(k)), int(v)) for k, v in
+                ccov[ccov.unresolved_reason.notna()].groupby('unresolved_reason').jobs.sum()
+                .sort_values(ascending=False).items()]
+    reach = cr[['country_iso2', 'continent']]
+    cont = (cs.merge(reach, on='country_iso2', how='left').groupby('continent').jobs.sum()
+            .sort_values(ascending=False))
+    cont_rows = [(str(k), int(v)) for k, v in cont.items() if str(k) != 'nan']
+    # the heatmap: the eight countries with the most postings, against the eight hard skills the market asks for most
+    hc = csx.head(8)
+    SHORT_SKILL = {'Supply Chain / Logistics': 'Supply chain', 'Account Management': 'Account mgmt',
+                   'Generative AI': 'Gen. AI', 'Brand Strategy': 'Brand', 'Time Management': 'Time mgmt',
+                   'Problem Solving': 'Problem solving', 'Customer Service': 'Customer svc',
+                   'Project Management': 'Project mgmt', 'Data Analysis': 'Data analysis',
+                   'Adaptability / Self-starter': 'Adaptability'}
+    hskills = [str(s) for s in ms[ms.is_soft_skill == 0].sort_values('jobs', ascending=False).skill.head(8)]
+    hlabels = [SHORT_SKILL.get(s, s if len(s) <= 14 else s[:13] + '.') for s in hskills]
+    piv = csg.pivot_table(index='country_iso2', columns='skill', values='gap_index', aggfunc='max')
+    vals = []
+    for iso in hc.country_iso2:
+        row = []
+        for s in hskills:
+            v = piv.loc[iso, s] if (iso in piv.index and s in piv.columns) else None
+            row.append(float(v) if v is not None and v == v else 0.0)
+        vals.append(row)
+    # named or read from a place, as a share of that country's own placed postings
+    stack_rows, stack_matrix = [], []
+    for r in csx.head(8).itertuples():
+        tot = max(1, int(r.jobs))
+        stack_rows.append(str(r.country))
+        stack_matrix.append([100 * int(r.named_jobs) / tot, 100 * int(r.place_jobs) / tot])
+    ranked = csg[csg.country_iso2.isin(csx.head(10).country_iso2)]
+    widest = ranked.sort_values('gap_index', ascending=False).iloc[0] if len(ranked) else None
+    ranked_countries = int(csg.country_iso2.nunique())
+    africa = int(cont.get('Africa', 0) or 0)
+    africa_seen = int(cs.merge(reach, on='country_iso2', how='left')
+                      .query('continent == "Africa"').shape[0])
+    THRESH = country_coverage()['THRESHOLD']
+    panels = []
+    x, y, w, h = slot(0)
+    panels.append(K.hbar(x, y, w, h, top_rows, 'Where the postings are',
+                         f'the top five hold {pct(top5, 0)} of every placed posting',
+                         label_w=170, value_pad=58, fs=10))
+    x, y, w, h = slot(1)
+    panels.append(K.hbar(x, y, w, h, why_rows, 'Why a posting has no country',
+                         f'of {kfmt(UNPLACED)} postings placed in no single country',
+                         color=K.RED, label_w=190, value_pad=54, fs=10))
+    x, y, w, h = slot(2)
+    panels.append(K.heatmap(x, y, w, h, [str(c) for c in hc.country], hlabels, vals,
+                            'Country gap, country by skill',
+                            'demand share over supply share: a taller block asks for more than the catalogues teach',
+                            fmt='{v:.0f}'))
+    x, y, w, h = slot(3)
+    panels.append(K.stacked100(x, y, w, h, stack_rows, ['named in the text', 'read from a place'], stack_matrix,
+                               'Named, or read from a place',
+                               'share of that country\'s placed postings, by the method that placed them',
+                               row_label_w=170))
+    x, y, w, h = slot(4)
+    panels.append(K.hbar(x, y, w, h, cont_rows, 'Postings by continent',
+                         'placed postings only; the sample is North American and European',
+                         label_w=160, value_pad=58, fs=10))
+    x, y, w, h = slot(5)
+    panels.append(K.listcard(x, y, w, h, 'What a country row cannot say', [
+        f'{kfmt(len(cs))} of the {kfmt(len(cr))} countries named anywhere hold a placed posting',
+        f'{kfmt(ranked_countries)} countries carry skill rows: {kfmt(THRESH)} placed postings is the floor',
+        f'Africa holds {kfmt(africa)} placed postings, across {kfmt(africa_seen)} of its countries',
+        'A country index divides that country\'s demand by market-wide supply, not its own',
+        f'Work mode is stated for {pct(WM.drop("unknown", errors="ignore").sum() / max(1, JOBS), 0)} of postings, '
+        f'employment type for {pct(ET.drop("unknown", errors="ignore").sum() / max(1, JOBS), 0)}'],
+        'thin sampling is named, not smoothed', K.AMBER, pitch=26))
+    kpis = [('Placed in one country', kfmt(PLACED), f'{pct(PLACED / max(1, JOBS))} of all postings', K.TEAL, 'placed'),
+            ('No single country', kfmt(UNPLACED), f'{pct(UNPLACED / max(1, JOBS))} name several or none', K.RED,
+             'unplaced'),
+            ('Countries', kfmt(len(cs)), f'of {kfmt(len(cr))} named anywhere', K.ACCENT, 'named'),
+            ('Top country', str(csx.iloc[0].country), f'{pct(int(csx.iloc[0].jobs) / max(1, PLACED), 0)} of placed',
+             K.PURPLE, 'top'),
+            ('Countries with a gap', kfmt(ranked_countries), 'enough postings to rank a skill', K.AMBER, 'ranked'),
+            ('Widest gap', (f'{widest.country}' if widest is not None else 'none'),
+             (f'{widest.skill} at {widest.gap_index:.1f}' if widest is not None else 'no country to rank'),
+             K.RED, 'gap')]
+    cells = [('What this page says', f'{pct(PLACED / max(1, JOBS))} of postings name one country',
+              f'the other {kfmt(UNPLACED)} name several, a region, or nothing'),
+             ('What you do with it', 'Read a country with its own gap, never with the market index',
+              'the two divide by different supply'),
+             ('What it is worth', f'{kfmt(ranked_countries)} countries can be ranked at all',
+              'the rest are named on the card, not drawn as zero')]
+    return page(8, 'Geography', 'Where the postings are, and whether the gap looks the same in each country', kpis,
+                panels, cells, TABS_SOURCES)
+
+
+BUILDERS = {1: p1, 2: p2, 3: p3, 4: p4, 5: p5, 6: p6, 7: p7, 8: p8}
 
 
 def build_pages():
@@ -1009,6 +1113,7 @@ def catalogue_query():
 
 def rules_markdown():
     """Section 3: the rules that keep totals honest. Every figure is read from the exports, none is typed."""
+    HF = headline.figures()
     cs = _tab('mart_country_summary'); cg = _tab('mart_country_skill_gap')
     cr = _tab('mart_country_reach'); sc = pd.read_csv(headline._path('stg_course'))
     fcs = _tab('fact_course_skill')

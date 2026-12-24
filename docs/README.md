@@ -56,7 +56,7 @@ python pipeline/docs/build_docs.py       # rebuild the PDFs whose markdown or st
 python pipeline/docs/build_docs.py --force   # rebuild every PDF
 python pipeline/docs/build_master.py         # rebuild the one-document master, docs/pdf/Analysis-and-Design.pdf
 python pipeline/model/build_drawio.py         # rebuild the diagrams in analysis-design/diagrams/
-python pipeline/docs/build_powerbi.py        # rebuild both Power BI PDFs, the seven page designs and dashboard/measures-model.dax
+python pipeline/docs/build_powerbi.py        # rebuild both Power BI PDFs, the eight page designs and dashboard/measures-model.dax
 ```
 
 Two Power BI documents, both standalone and deliberately not in the bundle or the master. The build guide, [pdf/Power-BI-Dashboard.pdf](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/Power-BI-Dashboard.pdf), is the instruction set for rebuilding the eight-page report in Power BI Desktop: the design system, the model, every visual with the field in each well, the filters and the build order, with a full-page design of each page. Its source is [Power-BI-Dashboard.md](Power-BI-Dashboard.md) and the page designs are in `assets/powerbi/`. The measure library, [pdf/DAX-Measures.pdf](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/DAX-Measures.pdf), holds every measure as DAX in one query that can be run once in DAX query view and saved to a table named `Measures`; it is generated from `pipeline/model/measures_lib.py`, which also writes `dashboard/measures-model.dax`.

@@ -269,6 +269,10 @@ def run_stamp():
 
 
 def section(i,doc,path_key,number_label,label=None,color=None,stamp=None):
+    # Every released PDF is forwarded on its own, so it has to say which run it describes (check_pdfs.stamp_problem and
+    # check_guide_rebuild both read this line). The dashboard redesign dropped it from the head by accident and left
+    # both checks failing on every document; it is written here for every builder, so no caller can forget it.
+    stamp = stamp if stamp is not None else run_stamp()
     if label is None: label,color=GROUPS[doc['group']]
     h,_toc=to_html(doc['body']); sid=f's{i}'
     h=re.sub(r'id="([^"]+)"',lambda m:f'id="{sid}-{m.group(1)}"',h)   # unique heading ids across the bundle
@@ -286,7 +290,8 @@ def section(i,doc,path_key,number_label,label=None,color=None,stamp=None):
     head=(f'<div class="dochead"><div class="rule"></div>'
           f'<div class="kicker">{kick}</div>'
           f'<h1>{html.escape(doc["title"])}</h1>'
-          f'<p class="purpose">{html.escape(doc["purpose"])}</p></div>')
+          f'<p class="purpose">{html.escape(doc["purpose"])}</p>'
+          f'<div class="stamp">{html.escape(stamp)}</div></div>')
     page_css=''   # the first page of a document carries no running header (see string(...,first-except) in docs.css)
     return f'<section class="docsec" id="{sid}" style="page:{sid};--accent:{color}">{head}{strip}{h}</section>',page_css
 def page_html(parts,css_extra,keywords,body_prefix=''):
@@ -339,7 +344,8 @@ def main(force=False,diagrams=True):
                '<div class="note">Every fact keeps its source name and URL. Nothing is invented, estimated or '
                'currency-converted. The documents state no figures: the dashboard and the published JSON carry the '
                'current run, and the markdown in docs/ is the source of truth behind every page here.</div>'
-               '<div class="foot">adhamreda11.github.io/skills-gap-courses-vs-jobs &middot; '
+               f'<div class="foot">{html.escape(run_stamp())} &middot; '
+               'adhamreda11.github.io/skills-gap-courses-vs-jobs &middot; '
                'github.com/AdhamrEDA11/skills-gap-courses-vs-jobs</div></section>')
         toc=('<section class="bundle-toc" style="page:s0"><h2 style="font-size:15pt;color:#0f2a4a;border-bottom:1pt solid #1f6fd1;padding-bottom:1.6mm;margin-top:0">Contents</h2>'
              '<p class="lead">The project definition set states the question, the scope and the requirements. The analysis and design set '

@@ -1,6 +1,6 @@
 # Dashboard page spec
 
-> Eight pages. For each: the question, the visuals with the field or measure in each well, and three insights with numbers from the {run_label_long} run.
+> Eight pages. For each: the question, the visuals with the field or measure in each well, and three insights with numbers from the 24 December 2026 run.
 >
 > **A date filter answers for that day.** Every table the pages read keeps every stored day, and each is related to `Date[Date]`. Put `Date[Date]` on a slicer and pick an earlier day: the cards, bars and tables return that day's rows. With no date selected the pages show the newest stored run, never the sum of every stored day, because every measure that reads a history table is pinned to `[Run Date]`. `Date` carries `Week` and `Week Start` for a weekly axis. Days before the current schema was in force are not stored, so a date with no run returns blank rather than a guess.
 
@@ -24,9 +24,9 @@
 
 **Insights**
 
-1. The sample is {postings} current postings against {courses} courses; {skills_30plus} of the {skills_tracked} tracked skills have 30 or more postings.
-2. {cert_count} items carry a certificate of completion ({cert_pct}% of the catalogue); the rest state none or do not say.
-3. The postings are not one market: Arbeitnow's {arbeitnow_europe} postings are all in Europe, while Greenhouse's {greenhouse_north_america} North American postings are its largest block and {greenhouse_other} of its postings are other or mixed.
+1. The sample is 23,345 current postings against 8,053 courses; 176 of the 181 tracked skills have 30 or more postings.
+2. 570 items carry a certificate of completion (7.1% of the catalogue); the rest state none or do not say.
+3. The postings are not one market: Arbeitnow's 4,068 postings are all in Europe, while Greenhouse's 5,199 North American postings are its largest block and 2,273 of its postings are other or mixed.
 
 ## Page 2: Roles
 
@@ -43,9 +43,9 @@
 
 **Insights**
 
-1. Sales and business development holds {sales_share}% of the unfiltered feed ({sales_jobs} postings) and software development {software_share}% ({software_jobs}).
-2. Hardware, research and engineering is {hardware_feed_share}% of the feed ({hardware_feed_jobs}) but only {hardware_himalayas_jobs} postings on Himalayas: the two pictures disagree.
-3. {unclassified_share}% of the feed ({unclassified_jobs} postings) fits no family, so the unclassified group is shown, not hidden.
+1. Sales and business development holds 20.2% of the unfiltered feed (3,801 postings) and software development 17.0% (3,209).
+2. Hardware, research and engineering is 12.0% of the feed (2,252) but only 52 postings on Himalayas: the two pictures disagree.
+3. 11.3% of the feed (2,124 postings) fits no family, so the unclassified group is shown, not hidden.
 
 ## Page 3: Skills & Pay
 
@@ -65,9 +65,9 @@
 
 **Insights**
 
-1. With soft skills hidden - the page's default filter - the card's `[Top Skill]` is {top_skill_name} ({top_skill_jobs} postings, {top_skill_share}%), then Generative AI ({genai_jobs}, {genai_share}%) and Python ({python_jobs} postings, {python_share}%); SQL is at {sql_share}% ({sql_jobs}). Recruiting is a role-family skill (family `hr`) rather than a soft one, so hiding soft skills does not remove it: the card reads what the measure returns, not a technical-only list the model does not have.
-2. Soft skills are {soft_mention_pct}% of all skill mentions, which is why the page hides them by default.
-3. Only {page1_salary} postings state usable annual USD pay ({page1_salary_pct}% of the sample), so pay is a sample of a sample.
+1. With soft skills hidden - the page's default filter - the card's `[Top Skill]` is Generative AI (4,577 postings, 19.6%), then Generative AI (4,577, 19.6%) and Python (4,171 postings, 17.9%); SQL is at 14.6% (3,403). Recruiting is a role-family skill (family `hr`) rather than a soft one, so hiding soft skills does not remove it: the card reads what the measure returns, not a technical-only list the model does not have.
+2. Soft skills are 23.3% of all skill mentions, which is why the page hides them by default.
+3. Only 2,164 postings state usable annual USD pay (9.3% of the sample), so pay is a sample of a sample.
 
 ## Page 4: Courses
 
@@ -89,7 +89,7 @@
 **Insights**
 
 1. Length is counted only where the source states it: no length is inferred, and the panel counts the items that state none apart from those that do.
-2. Only {cert_count} items ({cert_pct}%) end in a certificate of completion; every other item either states none or does not say.
+2. Only 570 items (7.1%) end in a certificate of completion; every other item either states none or does not say.
 3. Levels are the source's own words, normalised to one scale, never translated into a difficulty the source did not state.
 
 ## Page 5: Gap
@@ -109,14 +109,14 @@
 
 **Insights**
 
-1. {uncovered_skills} skills with 30 or more postings have no course in the catalogue; the largest is {largest_uncovered_skill} with {largest_uncovered_jobs} postings ({largest_uncovered_share}%).
-2. AWS appears in {aws_jobs} postings ({aws_share}%) and {aws_courses} course{aws_courses_plural}: a gap index of {aws_gap}, against {sql_gap} for SQL, which has {sql_courses} courses.
-3. {thin_pairs} of the {family_skill_pairs} family and skill pairs are thinly covered; {thin_family_name} has the most, {thin_family_pairs}.
+1. 35 skills with 30 or more postings have no course in the catalogue; the largest is Recruiting with 4,546 postings (19.5%).
+2. AWS appears in 2,927 postings (12.5%) and 1 course: a gap index of 25.1, against 5.5 for SQL, which has 213 courses.
+3. 805 of the 2,343 family and skill pairs are thinly covered; Data & AI has the most, 68.
 
 ## Page 6: Coverage paths per role family
 
 
-The path does not close the gap: it covers {path_covered_total} of the {path_required_total} required skills, and the other {path_uncovered_total} have no course in the publishable pool at all. The pool is the courses whose licence allows their per-course rows to be published, which today is the two MIT sources only, so no arrangement of those courses teaches those skills. A reader must not have to count the gap out of the table to find it.
+The path does not close the gap: it covers 63 of the 158 required skills, and the other 95 have no course in the publishable pool at all. The pool is the courses whose licence allows their per-course rows to be published, which today is the two MIT sources only, so no arrangement of those courses teaches those skills. A reader must not have to count the gap out of the table to find it.
 **What this is:** a coverage path under a restricted publishable-course pool. It is not a recommended curriculum. The order is greedy marginal gain (each step adds the most required skills not yet covered), not a prerequisite order. Effort is not totalled: duration is available for none of the courses in the path, so a reliable total cannot be calculated, and step count is not a proxy for effort. The pool is restricted by licence: a course appears only when its provider's terms allow its per-course rows to be published. A one-skill step is a core requirement: every required skill is in its family's top 12 by demand share, at 8% or more of the family's postings.
 
 **Question:** For one family, how much of its required skills can the publishable courses cover, and in what order does greedy marginal gain take them?
@@ -154,9 +154,9 @@ The per-family coverage and step counts are in the run manifest (`path_by_family
 
 **Insights**
 
-1. {gates_passed} of {gates_run} quality gates passed in the {run_label_day} run.
-2. {sources_reported} sources reported ({sources_phrase}); {clean_rows} of {raw_rows} raw rows ({clean_pct}%) survived cleaning.
-3. The history holds {dates_count} run dates ({span_from} to {span_to}), so the trend lines show a shape forming, not a trend.
+1. 282 of 335 quality gates passed in the 24 December run.
+2. 12 sources reported (all ok); 33,299 of 45,922 raw rows (72.5%) survived cleaning.
+3. The history holds 23 run dates (2 December to 24 December), so the trend lines show a shape forming, not a trend.
 
 ## Page 8: Countries
 
@@ -179,9 +179,9 @@ The per-family coverage and step counts are in the run manifest (`path_by_family
 
 **Insights**
 
-1. {placed} of {postings} postings ({placed_pct}%) are placed in one country; {unplaced} ({unplaced_pct}%) are not, mostly a location naming several countries ({reason_multiple_countries}), text no country could be read from ({reason_unrecognised}) and region-only phrases ({reason_region_only}).
-2. The United States holds {us_share}% of placed postings, Germany {de_share}%, the United Kingdom {gb_share}%; the top five hold {top5_share}%.
-3. {countries_only_multi} countries appear only inside postings that list several countries; work mode is stated for {work_mode_stated}% of postings and employment type for {employment_stated}%.
+1. 20,718 of 23,345 postings (88.7%) are placed in one country; 2,627 (11.3%) are not, mostly a location naming several countries (1,002), text no country could be read from (625) and region-only phrases (515).
+2. The United States holds 45.8% of placed postings, Germany 9.4%, the United Kingdom 8.9%; the top five hold 72.6%.
+3. 120 countries appear only inside postings that list several countries; work mode is stated for 54.5% of postings and employment type for 62.2%.
 
 ## Open guesses
 

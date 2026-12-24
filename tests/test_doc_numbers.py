@@ -317,6 +317,8 @@ missing = []
 for entry in DN.SPEC:
     text = (ROOT / entry['doc']).read_text(encoding='utf-8')
     hits = list(re.compile(entry['pattern']).finditer(text))
+    if not hits and entry['doc'] in DN.FIGURE_FREE:
+        continue        # a document that states no figures has nothing for its rule to find, and that is the point
     if len(hits) != 1:
         missing.append(f"{entry['doc']}: {len(hits)} match(es) for the {entry['name']} rule")
 assert not missing, ('a rule cannot find its figure in the document it belongs to, so the figure is unchecked: '

@@ -1,6 +1,6 @@
 # Power BI dashboard
 
-> Seven pages, designed and specified: the question each page answers, the visual with the exact field in each well, the measure behind it, the filters, the layout, and the order to build it in.
+> Eight analysis pages, designed and specified: the question each page answers, the visual with the exact field in each well, the measure behind it, the filters, the layout, and the order to build it in.
 
 <!-- toc -->
 **Contents**
@@ -16,8 +16,9 @@
 - [9. Page 5: Gap analysis](#9-page-5-gap-analysis)
 - [10. Page 6: Coverage paths per role family](#10-page-6-coverage-paths-per-role-family)
 - [11. Page 7: Trust and trends](#11-page-7-trust-and-trends)
-- [12. Build order](#12-build-order)
-- [13. Checklist before you publish](#13-checklist-before-you-publish)
+- [12. Page 8: Geography](#12-page-8-geography)
+- [13. Build order](#13-build-order)
+- [14. Checklist before you publish](#14-checklist-before-you-publish)
 
 <!-- /toc -->
 
@@ -67,7 +68,7 @@ Use one family throughout, DejaVu Sans or Segoe UI. Never bold a whole table cel
 
 Every page carries the same five bands, top to bottom:
 
-1. **Header band**, navy, full width: the project name in small caps, the page title, one line saying what the page answers, and the seven page tabs with the current one filled. The tab strip is also the navigation: each tab is a button with a bookmark action.
+1. **Header band**, navy, full width: the project name in small caps, the page title, one line saying what the page answers, and the eight page tabs with the current one filled. The tab strip is also the navigation: each tab is a button with a bookmark action.
 2. **Slicer strip**, white, under the header: the shared slicers, then a reset-filters button on the right.
 3. **The grid**: a row of KPI cards, then the argument visual and its supporting visual, then the detail strip. Never more than three bands of content.
 4. **Insight band**, navy, full width: one sentence that says what the page means, written as a claim, not a label. This is the part a reader remembers.
@@ -143,7 +144,7 @@ Table sizes move with every daily refresh, so this guide gives the grain of each
 
 ### 3.3 Relationships
 
-The model has {model_tables} data tables and {model_relationships} relationships, plus the calculated `Date` table and its {model_date_relationships}: {model_tables_total} tables and {model_relationships_total} relationships in all. Every one is one to many, single direction, from the dimension to the mart, bridge or table that repeats its key.
+The model has 34 data tables and 33 relationships, plus the calculated `Date` table and its 18: 36 tables and 51 relationships in all. Every one is one to many, single direction, from the dimension to the mart, bridge or table that repeats its key.
 
 | From (one side) | To (many side) | Cardinality | Cross filter | State |
 |---|---|---|---|---|
@@ -258,7 +259,7 @@ Build one report-page tooltip, a card-sized canvas with the count behind every r
 ### 4.5 Bookmarks and navigation
 
 - A **reset filters** button on the slicer strip: bookmark with all slicers cleared, action = bookmark.
-- The **seven tabs** in the header: one button each, action = page navigation. Set the selected state by hand with two shapes per tab, because Power BI will not style the active tab for you.
+- The **eight tabs** in the header: one button each, action = page navigation. Set the selected state by hand with two shapes per tab, because Power BI will not style the active tab for you.
 - A **show the data** bookmark on page 4 that swaps the charts for the course table, so the page answers "which course exactly" without a second page.
 
 ### 4.6 Conditional formatting
@@ -279,8 +280,8 @@ How big are the two sides of the comparison, and what are the limits of the samp
 
 ### What the page says
 
-- The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in: {postings} postings against {courses} courses.
-- The posting sample is not a census: himalayas is read at a fixed depth, {himalayas_depth}, so its rows are a recency window on that board rather than its total.
+- The posting sample is large and the catalogue is smaller and technical, which is the tension the rest of the report lives in: 23,345 postings against 8,053 courses.
+- The posting sample is not a census: himalayas is read at a fixed depth, the most recent 7,800 of the 123,478 records the board reports (6.3%), so its rows are a recency window on that board rather than its total.
 - A posting is counted once: separate listings for the same company and title count separately when they resolve to different countries, and a single listing that names several countries still counts once. That is the definition behind every duplicate figure on this page.
 - The two sides are not collected the same way: postings come from eight boards with their own geographies, courses come from eight catalogues with their own subjects.
 - The limits are on the page, not in a footnote: a reader who quotes a number can see what it does and does not cover.
@@ -311,9 +312,9 @@ How big are the two sides of the comparison, and what are the limits of the samp
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | {postings} postings meet {courses} courses | two samples of different worlds, and the catalogue is the smaller one |
-| What you do with it | Read every later page as a ratio, not a count | a share of {postings} is a different claim from a share of {courses} |
-| What it is worth | {cert_count} items ({cert_pct}%) carry a certificate | so a recommendation from this report costs a learner time, not money |
+| What this page says | 23,345 postings meet 8,053 courses | two samples of different worlds, and the catalogue is the smaller one |
+| What you do with it | Read every later page as a ratio, not a count | a share of 23,345 is a different claim from a share of 8,053 |
+| What it is worth | 570 items (7.1%) carry a certificate | so a recommendation from this report costs a learner time, not money |
 
 ### Filters
 
@@ -333,9 +334,9 @@ Who hires most, and how far does one job board move the ranking? The page exists
 
 ### What the page says
 
-- Two families hold {family_feed_top2_pct}% of the unfiltered feed: sales and business development {sales_share}% and software development {software_share}%.
-- The ranking is partly a board effect: hardware and research is {hardware_sample_share}% of the sample and {hardware_himalayas_share}% of one board, a {hardware_swing} point swing.
-- {unassigned_pct}% of postings fit no family, and the page shows them rather than hiding them, because a hidden bucket inflates every other share.
+- Two families hold 37.2% of the unfiltered feed: sales and business development 20.2% and software development 17.0%.
+- The ranking is partly a board effect: hardware and research is 10.3% of the sample and 3.9% of one board, a six point swing.
+- 9.4% of postings fit no family, and the page shows them rather than hiding them, because a hidden bucket inflates every other share.
 
 ### KPI row, six cards
 
@@ -363,9 +364,9 @@ Who hires most, and how far does one job board move the ranking? The page exists
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | Two families hold {family_feed_top2_pct}% of the unfiltered feed | sales and software lead, and one board reorders the rest |
-| What you do with it | Never quote a family share without its board | hardware is {hardware_sample_share}% of the sample and {hardware_himalayas_share}% of one board |
-| What it is worth | {unassigned_pct}% fits no family | a classifier that hid them would overstate every other family |
+| What this page says | Two families hold 37.2% of the unfiltered feed | sales and software lead, and one board reorders the rest |
+| What you do with it | Never quote a family share without its board | hardware is 10.3% of the sample and 3.9% of one board |
+| What it is worth | 9.4% fits no family | a classifier that hid them would overstate every other family |
 
 ### Filters
 
@@ -373,7 +374,7 @@ Same five shared slicers. `dim_role_family[role_family]` is the one a reader tou
 
 ### Build notes
 
-Panel 2 is the page's argument, so it gets the widest card and a legend rather than a note-only key. The heatmap's denominator is each board, not the sample, and the note says so; a reader who reads a column instead of a row gets a different question, which is why the column headers are rotated and the row labels are full board names. Panel 6 exists to make the unclassified bucket traceable: without it the {unassigned_pct}% card is a number a reader has to trust.
+Panel 2 is the page's argument, so it gets the widest card and a legend rather than a note-only key. The heatmap's denominator is each board, not the sample, and the note says so; a reader who reads a column instead of a row gets a different question, which is why the column headers are rotated and the row labels are full board names. Panel 6 exists to make the unclassified bucket traceable: without it the 9.4% card is a number a reader has to trust.
 
 <div class="pg"><img src="assets/powerbi/p2.svg" alt="Page 2 design: six cards, postings per family, one board against the sample, family share inside each board, the largest family's skills, families that state pay, and where the unclassified postings come from"></div>
 
@@ -385,9 +386,9 @@ What do postings actually ask for, how much of it is taught, and where can pay b
 
 ### What the page says
 
-- Collaboration is named by {collab_share}% of postings, and the five most asked skills are all soft: {soft_mention_pct}% of every skill mention is a soft skill.
-- The catalogue is built for the technical half: Recruiting is the most asked hard skill at {recruiting_share}% and is taught by {recruiting_courses} of the catalogue's courses.
-- Pay is visible in a usable annual USD figure for {page1_salary_pct}% of postings, and the panels show each posting's own currency, so they describe a sample of a sample and say so.
+- Collaboration is named by 64.9% of postings, and the five most asked skills are all soft: 23.3% of every skill mention is a soft skill.
+- The catalogue is built for the technical half: Recruiting is the most asked hard skill at 19.5% and is taught by 0 of the catalogue's courses.
+- Pay is visible in a usable annual USD figure for 9.3% of postings, and the panels show each posting's own currency, so they describe a sample of a sample and say so.
 
 ### KPI row, six cards
 
@@ -415,9 +416,9 @@ What do postings actually ask for, how much of it is taught, and where can pay b
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | Collaboration is named by {collab_share}% of postings | and the five biggest skills are all soft, which the catalogue barely teaches |
+| What this page says | Collaboration is named by 64.9% of postings | and the five biggest skills are all soft, which the catalogue barely teaches |
 | What you do with it | Teach the soft skills as a module, not a course | no free catalogue here sells communication, so a path has to build it |
-| What it is worth | {soft_mention_pct}% of all demand | a learner who ignores soft skills ignores a fifth of what is asked |
+| What it is worth | 23.3% of all demand | a learner who ignores soft skills ignores a fifth of what is asked |
 
 ### Filters
 
@@ -437,9 +438,9 @@ What do the free catalogues actually teach, how long is it, and what do they lea
 
 ### What the page says
 
-- The catalogue is {courses} items, {cert_count} of them ({cert_pct}%) with a certificate, and it states a length only where the source does.
+- The catalogue is 8,053 items, 570 of them (7.1%) with a certificate, and it states a length only where the source does.
 - The length panel counts the items that state a length apart from those that state none, so no reader adds a share to a total it does not belong to.
-- The catalogue is deep in cloud, analysis and support, and absent where sales and HR demand sits: Recruiting is asked for in {recruiting_jobs} postings and has no course.
+- The catalogue is deep in cloud, analysis and support, and absent where sales and HR demand sits: Recruiting is asked for in 4,546 postings and has no course.
 
 ### KPI row, six cards
 
@@ -467,7 +468,7 @@ What do the free catalogues actually teach, how long is it, and what do they lea
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | {courses} items, {cert_count} with a certificate | mostly short, and a length only where the source states one |
+| What this page says | 8,053 items, 570 with a certificate | mostly short, and a length only where the source states one |
 | What you do with it | Build a path from modules, not from courses | the free catalogue is a library of parts, not of programmes |
 | What it is worth | a length only where the source states one | any "hours to learn" figure would be invented for the rest |
 
@@ -489,9 +490,9 @@ Where does demand outrun supply, and how big is the gap when it is measured rath
 
 ### What the page says
 
-- 34 skills are asked for 30+ times and taught by nothing collected; the largest is Recruiting at {uncovered_largest_jobs} postings.
-- The sharpest measured gap is a soft skill: Communication sits at {comm_gap}, because it is named in {comm_share}% of postings and has {comm_courses} courses.
-- {thin_pairs} of the {family_skill_pairs} family-skill pairs are thin, so the catalogue is broad and shallow exactly where the demand is deep.
+- 34 skills are asked for 30+ times and taught by nothing collected; the largest is Recruiting at 4,546 postings.
+- The sharpest measured gap is a soft skill: Communication sits at 60.0, because it is named in 31.3% of postings and has 42 courses.
+- 805 of the 2,343 family-skill pairs are thin, so the catalogue is broad and shallow exactly where the demand is deep.
 
 ### KPI row, six cards
 
@@ -499,7 +500,7 @@ Where does demand outrun supply, and how big is the gap when it is measured rath
 |---|---|---|---|---|
 | 1 | Skills no course teaches | `[Uncovered Skills]` | `gap` | with 30+ postings |
 | 2 | Worst gap | `[Gap Index]` of the top skill | the skill name | |
-| 3 | Thin pairs | `[Thin Coverage %]` | `[Thin Coverage Skills]` | of `{family_skill_pairs}` family-skill pairs |
+| 3 | Thin pairs | `[Thin Coverage %]` | `[Thin Coverage Skills]` | of `2,343` family-skill pairs |
 | 4 | Skills ranked | `[Skills Ranked]` | `ranked` | the population a gap is read on |
 | 5 | Countries with a gap | `[Countries Ranked]` | `[Placed Jobs]` | with 30+ placed postings |
 | 6 | Course links | `[Course-Skill Links]` | `links` | the supply side of every index |
@@ -521,7 +522,7 @@ Where does demand outrun supply, and how big is the gap when it is measured rath
 |---|---|---|
 | What this page says | 34 skills are asked for and taught by nothing | and the sharpest gap is a soft skill, not a technical one |
 | What you do with it | Start with the uncovered list, not with the ranking | a zero-course skill cannot be fixed by a better path |
-| What it is worth | {thin_pairs} of the {family_skill_pairs} family-skill pairs are thin | the catalogue is broad and shallow exactly where the demand is deep |
+| What it is worth | 805 of the 2,343 family-skill pairs are thin | the catalogue is broad and shallow exactly where the demand is deep |
 
 ### Filters
 
@@ -585,7 +586,7 @@ Same five shared slicers. The page reads one family at a time in the panels that
 
 ### Build notes
 
-Panel 2 draws the full sequence for the family with the most steps, so the order is visible rather than described. Panel 3 is the honest close of the story and the reason the page is worth building: every path ends at a named skill the catalogue does not teach. `fact_family_path` holds {path_rows} rows across {path_families} families on the {path_run} run, one row per step, and it is built only from courses whose provider may be republished, so a path never recommends a course the repo cannot show. Hours stay blank rather than zero throughout, including in `[Path Hours]`, so no reader reads a missing length as an instant course.
+Panel 2 draws the full sequence for the family with the most steps, so the order is visible rather than described. Panel 3 is the honest close of the story and the reason the page is worth building: every path ends at a named skill the catalogue does not teach. `fact_family_path` holds 54 rows across 14 families on the 2026-12-24 run, one row per step, and it is built only from courses whose provider may be republished, so a path never recommends a course the repo cannot show. Hours stay blank rather than zero throughout, including in `[Path Hours]`, so no reader reads a missing length as an instant course.
 
 <div class="pg"><img src="assets/powerbi/p6.svg" alt="Page 6 design: six cards, skills covered per family, the path for the largest family, where every path stops, where the paths are thinnest, the skills the steps add, and why the hours column is blank"></div>
 
@@ -597,7 +598,7 @@ Can the numbers be believed, and how do they move? A reader who quotes any figur
 
 ### What the page says
 
-- {gates_passed} of {gates_run} quality gates pass and no blocking gate fails; the {gates_failed_advisory} advisory failures are named (G16 on Jobicy, G17 on Ashby, Greenhouse and Lever).
+- 282 of 335 quality gates pass and no blocking gate fails; the 51 advisory failures are named (G16 on Jobicy, G17 on Ashby, Greenhouse and Lever).
 - Each source's survival rate through cleaning is on the page, so a source that returns fewer rows is named rather than smoothed away.
 - The history holds 8 stored days, 4 of them full quality; the demand trend is drawn from the full runs only, because a run with fewer sources moves every share.
 
@@ -627,7 +628,7 @@ Can the numbers be believed, and how do they move? A reader who quotes any figur
 
 | Cell | Headline | Line |
 |---|---|---|
-| What this page says | {gates_passed} of {gates_run} gates pass and no blocking gate failed | the {gates_failed_advisory} that fail are advisory and named, not hidden |
+| What this page says | 282 of 335 gates pass and no blocking gate failed | the 51 that fail are advisory and named, not hidden |
 
 The 148 is the count this run recorded. A gate the run did not check is counted as not applied, never as a pass, and no seat outside the run has audited the list yet.
 
@@ -644,17 +645,70 @@ The donut's two counts are in the legend rather than on the ring, so the card ab
 
 <div class="pg"><img src="assets/powerbi/p7.svg" alt="Page 7 design: six cards, the gate donut, what each source returned, demand share by day, postings per day, the gates that did not pass, and how to read the history"></div>
 
-## 12. Build order
+## 12. Page 8: Geography
+
+### The question
+
+Where are the postings, and does the gap look the same in each country? A reader who has seen the market total on page 1 and a family on page 2 needs the same view cut by country, with the sample's limits beside it.
+
+### What the page says
+
+- Most postings name one country. The rest name several, a region, or nothing, and the page names which and how many instead of dropping them.
+- The postings are concentrated: a handful of countries hold most of what is placed, and the continent bar shows a North American and European sample rather than a world market.
+- A country carries a skill gap only once it has enough placed postings to rank one. Every other country is named on the page and never drawn as a zero.
+- The country index divides that country's own demand by market-wide supply, so it is not comparable with the market index on page 5.
+
+### KPI row, six cards
+
+| # | Card | Measure | Tag | Note under the value |
+|---|---|---|---|---|
+| 1 | Placed in one country | `[Placed Jobs]` | `placed` | `[Placed Share]` of all postings |
+| 2 | No single country | `[Unplaced Jobs]` | `unplaced` | `[Unplaced Share]`, named by reason below |
+| 3 | Countries | `[Countries Placed]` | `named` | of the countries named anywhere in the feed |
+| 4 | Top country | `[Top Country]` | `top` | `[Top Country Share]` of placed postings |
+| 5 | Countries with a gap | `[Countries Ranked]` | `ranked` | at or above `[Country Skill Threshold]` placed postings |
+| 6 | Widest gap | `[Country Top Gap Skill]` | `gap` | the country with the highest `[Country Gap Index]` among the top ten |
+
+### Visuals, six panels
+
+| # | Panel | Type | Axis or category | Values | Note |
+|---|---|---|---|---|---|
+| 1 | Where the postings are | Bar | `mart_country_summary[country]` | `[Country Jobs]` | top twelve; the top five hold most of the placed postings |
+| 2 | Why a posting has no country | Bar | `mart_country_coverage[unresolved_reason]` | `[Unplaced Jobs]` | several countries named, no country in the text, a region, remote only |
+| 3 | Country gap, country by skill | Matrix | `mart_country_skill_gap[skill]` x `country` | `[Country Gap Index]` | the eight countries with the most postings against the eight hard skills the market asks for most |
+| 4 | Named, or read from a place | 100% bar | `mart_country_summary[country]` | `[Named Country Jobs]`, `[Place Country Jobs]` | share of that country's own placed postings |
+| 5 | Postings by continent | Bar | `mart_country_reach[continent]` | `[Country Jobs]` | placed postings only |
+| 6 | What a country row cannot say | Text | | | five lines: how many countries hold a posting, the ranking floor, Africa's reach, the index basis, how much of the feed states work mode and employment type |
+
+### Insight strip
+
+| Cell | Headline | Line |
+|---|---|---|
+| What this page says | most postings name one country | the rest name several, a region, or nothing |
+| What you do with it | Read a country with its own gap, never with the market index | the two divide by different supply |
+| What it is worth | a country is ranked only when it has enough postings | the rest are named on the card, not drawn as zero |
+
+### Filters
+
+Same five shared slicers. `Date[Date]` and the country field are the ones that matter: a country selected here leaves the market index on page 5 unchanged, because the two are built on different denominators.
+
+### Build notes
+
+The bar and the matrix share one rule: a country missing from the matrix has too few postings to rank, not a blank value, and the card beside it says so. The matrix is a table visual with conditional formatting rather than a heatmap object, so a country outside the ranking floor shows an empty cell instead of a zero. The continent bar reads `mart_country_reach`, which holds every country named anywhere in the feed, so it does not move when the skill ranking floor changes.
+
+<div class="pg"><img src="assets/powerbi/p8.svg" alt="Page 8 design: six cards, postings by country, why a posting has no country, the country gap matrix, named against read from a place, postings by continent, and what a country row cannot say"></div>
+
+## 13. Build order
 
 1. Load the 34 tables, set the types, and add the 33 relationships (plus the Date table and its 18). Nothing else until a `COUNTROWS` on each table returns what the file holds.
 2. Build the date table and mark it. A wrong date table breaks page 7 quietly.
 3. Run the query in [DAX-Measures.md](DAX-Measures.md) once. If `[Total Jobs]` and `[Courses]` return numbers, the model is sound; if not, fix the model before touching a visual.
 4. Build page 1 and stop. Six cards and six panels that agree with the file mean the model is right, and every later page is repetition.
-5. Build pages 2 to 8 in order. Each one introduces one new pattern: a dumbbell, a heatmap, a bullet, a scatter, a path, a health block.
+5. Build pages 2 to 8 in order. Each one introduces one new pattern: a dumbbell, a heatmap, a bullet, a scatter, a path, a health block, a country matrix.
 6. Add the interactions last: sync the slicers, wire the tabs, build the tooltip page and the drill-throughs.
 7. Publish, then check one number per page against the site, which is built from the same warehouse.
 
-## 13. Checklist before you publish
+## 14. Checklist before you publish
 
 1. The six KPI cards on page 1 match `[Total Jobs]`, `[Courses]`, `[Skills Tracked]`, `[Role Families]`, `[Countries Placed]` and `[Uncovered Skills]` computed by hand in the model.
 2. Every page shows the same five slicers, and clearing one on page 3 changes page 5.
@@ -665,7 +719,7 @@ The donut's two counts are in the legend rather than on the ring, so the card ab
 7. The path page is single-select and the path table is sorted by step.
 8. The freshness card reads the latest run, and the gate card reads the same run as the gate table.
 9. The source footer is on every page and its links open.
-10. The seven tabs navigate, the active tab is styled, and reset filters clears every slicer.
+10. The eight tabs navigate, the active tab is styled, and reset filters clears every slicer.
 11. `[Placed Share]` and `[Unplaced Share]` add to 100% on page 1, and the country card states the unplaced share in the same words as the panel.
 12. `[Dedup Check]` is zero, and no page adds `[Listed Country Mentions]` into a total.
 

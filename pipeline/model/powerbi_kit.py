@@ -1,4 +1,4 @@
-"""Design kit for the seven Power BI page designs.
+"""Design kit for the eight Power BI page designs.
 
 Every page is drawn as one 1600 x 900 SVG: a header band with the page tabs, a slicer strip,
 the visual cards on a grid, an insight band and a source footer. The kit only draws; each page
@@ -81,7 +81,7 @@ def path(d, fill='none', stroke=None, sw=1.6, dash=None, opacity=1):
 
 
 # ---- page chrome -----------------------------------------------------------
-TABS = ['Market', 'Families', 'Demand', 'Supply', 'Gap', 'Paths', 'Health']
+TABS = ['Overview', 'Role families', 'Skills & pay', 'Course supply', 'Skill gaps', 'Paths', 'Trends', 'Geography']
 
 
 def header(title, subtitle, page_no):
@@ -114,7 +114,7 @@ def slicers(chips):
         s.append(t(x + 13, 108.5, lab, 10.5, NAVY2, 'bold'))
         s.append(path(f'M{x + w - 20} 102 l5 6 l5 -6', stroke=MUTE, sw=1.4))
         x += w + 9
-    s.append(t(x + 6, 108.5, 'synced across all seven pages', 10.5, FAINT))
+    s.append(t(x + 6, 108.5, 'synced across all eight pages', 10.5, FAINT))
     s.append(rect(W - 176, 93, 148, 23, PALE, rx=11.5))
     s.append(t(W - 102, 108.5, 'reset filters', 10.5, ACCENT, 'bold', 'middle'))
     return ''.join(s)

@@ -497,7 +497,7 @@ def _top_skill_without_soft(_manifest=None):
     """
     import json
     from pathlib import Path as _P
-    m = json.loads((_P(__file__).resolve().parents[1] / 'data' / 'history' / 'run_manifest.json').read_text(encoding='utf-8'))
+    m = json.loads((ROOT / 'data' / 'history' / 'run_manifest.json').read_text(encoding='utf-8'))
     hard = {k: v for k, v in m.get('top_skills', {}).items() if not v.get('is_soft_skill')}
     return max(hard, key=lambda k: hard[k].get('jobs', 0)) if hard else 'Collaboration'
 
@@ -619,6 +619,11 @@ def fmt(manifest, key, kind):
 
 
 def same(got, want, kind):
+    # A sentence left as a template ("... {postings} ...") holds no figure yet, so it is never equal to the run's: it
+    # must be filled. Without this the INT comparison raised on the braces and --write could not fill the document at
+    # all, which is how the guides came to be committed holding placeholders where their figures belong.
+    if got.strip().startswith('{') and got.strip().endswith('}'):
+        return False
     if kind == INT:
         return int(got.replace(',', '')) == int(want.replace(',', ''))
     if kind in (PCT1, PCT4):
@@ -701,6 +706,19 @@ def check(root=ROOT, write=False):
         text = path.read_text(encoding='utf-8')
         rx = re.compile(entry['pattern'])
         hits = list(rx.finditer(text))
+        if not hits and entry['template'] in text:
+            # The sentence is present as its own template: the guides were committed with "{postings}" where the run's
+            # figure belongs, so the PDF printed the braces (57 of them in the build guide). A template is a sentence
+            # waiting for this run, not a sentence that states nothing, so --write fills it here.
+            want = {k: fmt(manifest, k, entry['kinds'][k]) for k in entry['kinds']}
+            new = entry['template'].format(**want)
+            if write:
+                path.write_text(text.replace(entry['template'], new, 1), encoding='utf-8')
+                changes.append(f"{entry['doc']}: {entry['template']}  ->  {new}")
+            else:
+                problems.append(f"{entry['doc']}: the {entry['name']} sentence still holds its template, not the "
+                                f"run's figures ({manifest['run_date']})")
+            continue
         if not hits and entry['doc'] in FIGURE_FREE:
             # A document that states no figures has nothing for its rule to find, and that is the point rather than a
             # fault: the README and the document index stopped quoting counts on 24 December 2026. The rule stays in
@@ -724,7 +742,44 @@ def check(root=ROOT, write=False):
                 f'{k} is {a} in the document, {b} in the manifest' for k, (a, b) in sorted(bad.items())))
     problems += _dax(root, manifest, write, changes)
     problems += _table_rows(root, manifest, write, changes)
+    problems += _leftover_templates(root, manifest, write, changes)
     return problems, changes
+
+
+def _leftover_templates(root, manifest, write, changes):
+    """A placeholder no rule claimed, filled from the manifest.
+
+    Two rules can describe the same sentence: the short one ("Recruiting is the most asked hard skill at 19.5%") matches
+    inside the long one ("... and is taught by N of the catalogue's courses"), and filling the short one first left the
+    long one unmatched with a brace still in the line. This sweeps what is left, so a guide cannot print a placeholder
+    because of the order the rules happen to be listed in.
+    """
+    kinds = {}
+    for entry in SPEC:
+        for key, kind in entry['kinds'].items():
+            kinds.setdefault(key, kind)
+    out = []
+    for doc in sorted({e['doc'] for e in SPEC}):
+        path = Path(root) / doc
+        if not path.exists():
+            continue
+        text = path.read_text(encoding='utf-8')
+        for key, kind in sorted(kinds.items()):
+            token = '{' + key + '}'
+            if token not in text:
+                continue
+            if key not in manifest and key not in DERIVED:
+                out.append(f'{doc}: {token} is a placeholder with no figure behind it')
+                continue
+            want = fmt(manifest, key, kind)
+            if write:
+                text = text.replace(token, want)
+                changes.append(f'{doc}: {token}  ->  {want}')
+            else:
+                out.append(f'{doc}: {token} is still a placeholder, not the run\'s figure')
+        if write:
+            path.write_text(text, encoding='utf-8')
+    return out
 
 
 def main(argv=None):
