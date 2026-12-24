@@ -1,8 +1,7 @@
 -- Builds: mart_skill_gap, the market-wide skill table: demand across all current postings vs supply across all free courses.
 -- Depends on: v_job_current, v_job_skill, stg_course, v_course_skill, dim_skill. Run by: notebooks/05_marts.ipynb.
 -- demand_share = postings mentioning the skill / all current postings.  supply_share = courses mentioning it / all courses.
--- jobs and courses are NOT additive: one posting names several skills, so sum(jobs) over the table is 206,295 for
--- 21,626 postings. Never sum them; the total is denominator_jobs (one value, repeated on every row) or the Total Jobs
+-- jobs and courses are NOT additive: one posting names several skills, so sum(jobs) over the table counts each posting once per skill it names. Never sum them; the total is denominator_jobs (one value, repeated on every row) or the Total Jobs
 -- measure. denominator_jobs and denominator_courses are constants, so never sum them either.
 -- gap_index = demand_share / max(supply_share, 0.005). The 0.5% floor stops a skill with no course from dividing by zero.
 drop table if exists mart_skill_gap;

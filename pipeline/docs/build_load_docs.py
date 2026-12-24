@@ -185,7 +185,7 @@ Power BI reads each file with the Web connector. Two functions hold the two base
 
 {REL}
 
-**9.** DAX query view: run `dashboard/measures-model.dax`, check against `docs/Page1-Numbers.md`, Update model with changes. The build steps are in `Page1-Build-Steps.md`.
+**9.** DAX query view: run `dashboard/measures-model.dax`, check against the live dashboard (`Dashboard/Skills-Gap-Interactive.html`), Update model with changes. The build steps are in `Page1-Build-Steps.md`.
 
 To refresh later: Home > Refresh. The data tracks `main`, so a refresh picks up the newest published day; `[Stale Days]` on the model says whether the files are behind the warehouse.
 

@@ -1,5 +1,7 @@
 # Full audit, 3 December 2026
 
+> **Dated record, 3 December 2026.** Every figure below is that day's. The current state is on the site; this audit is kept as the record of what was checked and fixed then.
+
 > Every check run against the project from the repository to the phone, the evidence for each, and what was done
 > about anything that failed. Written overnight so that the state of the system is known without opening it.
 

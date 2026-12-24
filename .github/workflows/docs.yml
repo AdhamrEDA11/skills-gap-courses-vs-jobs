@@ -1,6 +1,7 @@
 name: docs-pdf
 # Builds every document PDF from the markdown on a clean machine, to prove the build works outside the developer's box,
-# and commits them, so a docs edit is published without anyone running the builder or waiting for the daily refresh.
+# then publishes them as assets of the permanent docs-pdf release. Nothing is committed: the PDFs left the repository on
+# 11 December 2026 and docs/pdf/ is git-ignored, so the release asset is the only published copy.
 #
 # The Power BI guide is the exception and is committed by the daily refresh, not here. Until 11 December 2026 this
 # workflow could not build it at all: build_powerbi read the run's working set in data/exports, which is not committed,
@@ -10,8 +11,7 @@ name: docs-pdf
 # compares it with the committed copy (pipeline/docs/check_guide_rebuild.py): a stale PDF, a stale source and a changed
 # builder all fail, and the file that differs is named. The commit itself still belongs to the refresh, so there is one
 # builder per document.
-# It commits docs/pdf only: the markdown and the assets are the inputs, and committing those here would retrigger this
-# workflow on its own push.
+# The markdown and the assets are the inputs and are not written here, so a push to them does not retrigger this workflow.
 # Built by hand, and only by hand: the documents state no figures and are committed as they are, so a push to the
 # markdown no longer rebuilds them. Run this workflow from the Actions tab when a document or its style changes.
 on:

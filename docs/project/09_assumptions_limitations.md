@@ -42,7 +42,7 @@
 | L9 | Course quality is not measured | No completion or rating data covers more than a fraction of rows | A course in a path is a coverage claim, not a recommendation of quality |
 | L10 | Duplicate detection is a heuristic | A small share of staging rows is flagged | Demand may be slightly overstated where two different roles share a title, company and country |
 | L11 | Soft skills are matched as words | Soft skills are a small part of the dictionary; Communication appears in a large share of postings | Soft-skill figures describe wording in postings, not measured ability |
-| L12 | A few days of history | History grows by one block per run | Trends use posting dates; the collection-day history is the start of one and says little yet |
+| L12 | Weeks of history, not years | History grows by one block per run, and the four drill tables keep the last 14 days | Trends use posting dates; a few weeks cannot separate growth from seasonality |
 | L13 | Country is derived from free location text, as application eligibility | Postings with a region phrase, a country list, a remote marker only or an unknown town have no country | Read country views as placed postings only, beside the excluded share |
 | L14 | A posting that lists several countries has no single country | These postings stay in the not-placed count; the bridge keeps one row per country it names, and the listed-countries column counts a posting once per country | Never add the listed column to a posting total; read it only as how often a country is named in a list |
 

@@ -1,9 +1,3 @@
-import sys as _sys, pathlib as _pathlib
-_PIPE = _pathlib.Path(__file__).resolve().parents[1]
-for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
-    _p = str(_PIPE / _d)
-    if _p not in _sys.path:
-        _sys.path.insert(0, _p)
 #!/usr/bin/env python3
 """Append the day's postings to the private Postgres job store.
 
@@ -44,6 +38,12 @@ daily refresh stays green before Adham adds it.
 
 Exit codes: 0 loaded, skipped (no secret), already loaded or reported; 1 failed; 2 nothing to read; 4 refused.
 """
+import sys as _sys, pathlib as _pathlib
+_PIPE = _pathlib.Path(__file__).resolve().parents[1]
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(_PIPE / _d)
+    if _p not in _sys.path:
+        _sys.path.insert(0, _p)
 import argparse, datetime, json, os, sys, tempfile
 from pathlib import Path
 

@@ -24,7 +24,7 @@
 | Demand and supply measures | Demand share, supply share, gap index, thin coverage, per skill and per family | `mart_skill_gap`, `mart_family_skill_gap` |
 | Coverage paths | A short ordered path of courses per family, ranked by new skills added | `fact_family_path` |
 | Quality control | Gate checks and model checks that stop a run before publication | `notebooks/04_quality_gates.ipynb`, `gate_results` |
-| Publication | The dashboard pages, a sources page, the documents, the poster, and the private Sheet the pipeline fills for Power BI | `site/`, `docs/pdf/`, the private Google Sheet |
+| Publication | The dashboard pages, a sources page, the documents, the poster, and the published set the Power BI model reads | `site/`, `data/published/` with `data/history/`, the release PDFs, and the private Sheet the pipeline mirrors for reading |
 | Automation | Daily collection, tests, PDF build, commit, deploy, one notification message | `.github/workflows/daily.yml`, `docs.yml`, `pages.yml` |
 
 ## Out of scope

@@ -1,6 +1,6 @@
 # Page 1 build steps: Overview
 
-Build this page in Power BI Desktop to match `overview.png`. Page size 1920 x 1080 (Canvas settings, Type: Custom). Field names below are exact names in the model from `docs/Power-BI-Dashboard.md` section 3. Every measure sits on the table `Measures`.
+Build this page in Power BI Desktop to match `assets/powerbi/new/model-page1.png`. Page size 1920 x 1080 (Canvas settings, Type: Custom). Field names below are exact names in the model from `docs/Power-BI-Dashboard.md` section 3. Every measure sits on the table `Measures`.
 
 Not tested in Power BI yet: the DAX below is written against the published tables and has not been run in Desktop. Run the check query in section 3 first and compare with the expected values.
 
@@ -69,7 +69,7 @@ Page-level filters: none. `[Total Jobs]` already holds the duplicate rule.
 
 ## 3. Measures
 
-Page 1 uses the measure library in `dashboard/measures-model.dax` and nothing else. There is no second set of page measures: the names in section 2 are the library names, and `docs/Page1-Numbers.md` lists every figure on this page with its measure and its value. Paste `dashboard/measures-model.dax` once (DAX query view, then Update model with changes) before you build the cards.
+Page 1 uses the measure library in `dashboard/measures-model.dax` and nothing else. There is no second set of page measures: the names in section 2 are the library names, and the live dashboard (`Dashboard/Skills-Gap-Interactive.html`) carries every figure on this page with the measure behind it. Paste `dashboard/measures-model.dax` once (DAX query view, then Update model with changes) before you build the cards.
 
 Check query. Run it after the library and compare with the values in the comments. They come from `pipeline/model/measure_values.py`, which defines each measure again in pandas and is checked against the mart columns on every build.
 
@@ -91,7 +91,7 @@ ROW (
 )
 ```
 
-Two things the page needs that are not measures: the `Top N` and `Metric` tables from section 1 (a field parameter and a number series, which Power BI creates as tables), and the insight sentences, which are text boxes whose numbers are bound to the measures named in the table in `docs/Page1-Numbers.md`. `[Skill Job Count]`, `[Family Skill Jobs]` and `[Country Skill Jobs]` are blank when more than one skill is in context, by design: a posting names several skills, so those counts cannot be added (`docs/DAX-Measures.md`, section 3).
+Two things the page needs that are not measures: the `Top N` and `Metric` tables from section 1 (a field parameter and a number series, which Power BI creates as tables), and the insight sentences, which are text boxes whose numbers are bound to the measures named in the dashboard's page-1 notes. `[Skill Job Count]`, `[Family Skill Jobs]` and `[Country Skill Jobs]` are blank when more than one skill is in context, by design: a posting names several skills, so those counts cannot be added (`docs/DAX-Measures.md`, section 3).
 
 ## 4. Known limits
 

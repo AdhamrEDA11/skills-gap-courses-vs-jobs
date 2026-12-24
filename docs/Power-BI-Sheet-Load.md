@@ -74,7 +74,7 @@ That is 33 relationships between the 34 data tables, plus the 18 the Date table 
 
 **Rules for Power Query:** reference columns by name, never by position (columns are added between runs; `level_raw` was added to `stg_course`). Keep `country_iso2` as Text: the code NA is Namibia. Do not add null-replacement steps to key columns.
 
-**9.** DAX query view: run `dashboard/measures-model.dax`, check against `docs/Page1-Numbers.md`, Update model with changes. The build steps are in `Page1-Build-Steps.md`.
+**9.** DAX query view: run `dashboard/measures-model.dax`, check against the live dashboard (`Dashboard/Skills-Gap-Interactive.html`), Update model with changes. The build steps are in `Page1-Build-Steps.md`.
 
 To refresh later: Home > Refresh. The data tracks `main`, so a refresh picks up the newest published day; `[Stale Days]` on the model says whether the files are behind the warehouse.
 

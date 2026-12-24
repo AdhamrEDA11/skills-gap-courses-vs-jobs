@@ -68,4 +68,4 @@ The sample is a slice of the market, not the market: remote-first and European-w
 
 The whole pipeline reruns from one command, and a scheduled workflow runs it every day with no one at the keyboard: the notebooks in order, the tests, the model checks, the documents, the commit and the deploy. A watchdog covers a dropped schedule, and a notification reports the result of every run.
 
-The documents are built by hand from the same markdown, so they stay stable while the dashboard moves with the data. That split is deliberate: a figure typed into a document goes stale the next morning, and a document that talks about the project in general terms stays true.
+The documents are built from the same markdown by the run that publishes the data, so they stay stable while the dashboard moves with the numbers. That split is deliberate: a figure typed into a document goes stale the next morning, and a document that talks about the project in general terms stays true.

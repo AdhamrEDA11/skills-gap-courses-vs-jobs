@@ -1,6 +1,6 @@
 /* The document design, built from the live dashboard (site/Dashboard/Skills-Gap-Interactive.html):
    the same blue, the same navy gradient header, white cards on a soft blue ground, DM Sans for headings and
-   figures, Inter for text, and the muted "ref" line under every card. Used by pipeline/build_docs.py,
+   figures, Inter for text, and the muted "ref" line under every card. Used by pipeline/docs/build_docs.py,
    pipeline/build_master.py and pipeline/build_powerbi.py. */
 
 @font-face{font-family:'DM Sans';src:url('fonts/DMSans-Regular.ttf');font-weight:400;font-style:normal}

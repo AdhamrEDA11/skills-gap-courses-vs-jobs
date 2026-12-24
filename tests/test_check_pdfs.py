@@ -56,6 +56,20 @@ def test_fill_rows_counts_the_export():
     finally:C.EX=old
 
 
+def test_the_hash_does_not_read_the_exports():
+    """The hash is of the committed body: a {{rows:...}} marker is not filled before hashing, or a guide whose counts
+    move every run could never match the PDF its builder wrote."""
+    d=Path(tempfile.mkdtemp());(d/'t.csv').write_text('a\n1\n2\n')
+    p=md_in(d, MD+'\n{{rows:t|0}} rows\n')
+    old=C.EX
+    try:
+        C.EX=Path(tempfile.mkdtemp()); h_empty=C.doc_hash(p)
+        C.EX=d; h_full=C.doc_hash(p)
+    finally:
+        C.EX=old
+    assert h_empty==h_full
+
+
 def test_every_committed_pdf_matches_its_markdown():
     """On a plain day every committed PDF must match its markdown. The build-day rebuild rule is checked by
     pipeline/docs/check_pdfs.py in the step that runs before this one, with the real environment."""

@@ -1,9 +1,3 @@
-import sys as _sys, pathlib as _pathlib
-_PIPE = _pathlib.Path(__file__).resolve().parents[1]
-for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
-    _p = str(_PIPE / _d)
-    if _p not in _sys.path:
-        _sys.path.insert(0, _p)
 #!/usr/bin/env python3
 """What each board reports, and how much of it this run read, as the site states it.
 
@@ -46,6 +40,12 @@ separate listings resolved to different countries count separately. One listing 
 The fields are read from that description, not typed here, so a key that
 gains a field changes the sentence and tests/test_site_coverage.py fails if the two drift.
 """
+import sys as _sys, pathlib as _pathlib
+_PIPE = _pathlib.Path(__file__).resolve().parents[1]
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(_PIPE / _d)
+    if _p not in _sys.path:
+        _sys.path.insert(0, _p)
 import argparse
 import csv
 import html

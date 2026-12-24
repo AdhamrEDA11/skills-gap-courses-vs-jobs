@@ -1,5 +1,7 @@
 # The SQL Server warehouse, the automation and the notifications
 
+> **Dated record, 3 December 2026.** Every figure below is that day's. The current state is the site and the run's own pages; this file is kept as the record of the migration and is not updated figure by figure.
+
 This document records what was changed in the pipeline on 3 December 2026, why it was changed, how the pieces fit
 together now, and what was proved. It is written for a reader who has to trust the numbers and run the thing without
 asking questions.
@@ -189,7 +191,7 @@ schedule, starts from a Manual Trigger, and is what to press when a run must be 
 
 ### 6.1 The previous engine against SQL Server, on the same data
 
-Both engines were run over the same collected data on a branch, before the merge. The figures in this section are the 3 December 2026 migration runs, kept as the record of that comparison; the pipeline has since grown to 116 gates, and the current counts are in `docs/Page1-Numbers.md`.
+Both engines were run over the same collected data on a branch, before the merge. The figures in this section are the 3 December 2026 migration runs, kept as the record of that comparison; the pipeline has since grown to 116 gates, and the current counts are on the live dashboard.
 
 | Measure | Previous engine | SQL Server |
 |---|---|---|

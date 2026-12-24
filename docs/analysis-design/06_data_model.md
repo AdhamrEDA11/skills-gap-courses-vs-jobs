@@ -17,7 +17,7 @@
 
 ## Overview
 
-The warehouse is a SQL Server database that exists for the length of a run (a service container on the runner). It is built by the SQL files in `sql/` and filled by the notebooks. Column-level definitions are in the data dictionary (document 10), which is generated from the real tables, so it cannot disagree with the SQL.
+The warehouse is a SQL Server database that exists for the length of a run (a service container on the runner). It is built by the SQL files in `sql/` and filled by the notebooks. Column-level definitions are in the data dictionary (`docs/reference/data_dictionary.md`), which is generated from the real tables, so it cannot disagree with the SQL.
 
 ## Layers
 

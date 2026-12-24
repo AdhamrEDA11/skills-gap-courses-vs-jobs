@@ -596,7 +596,7 @@ def p4():
                          color=K.PURPLE, fs=8.5))
     x, y, w, h = slot(3)
     panels.append(K.table(x, y, w, h, ['Provider', 'Items', 'Free', 'Median', 'Updated'], prov_rows,
-                          'The eight catalogues', 'median length where stated; updated in the last year',
+                          'The four catalogues', 'median length where stated; updated in the last year',
                           widths=[1.5, .7, .6, .9, .8], aligns=['start', 'end', 'end', 'end', 'end'], fs=9.5))
     x, y, w, h = slot(4)
     panels.append(K.table(x, y, w, h, ['Skill', 'Family', 'Postings'], unc_rows,

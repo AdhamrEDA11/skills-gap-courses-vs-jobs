@@ -33,7 +33,7 @@ The raw, clean and warehouse pattern, applied to the whole job market. Each stag
 
 <img src="analysis-design/diagrams/05-sequence.png" alt="Sequence diagram: one automated run end to end, the scheduler, GitHub Actions, the runner, the warehouse and the repository, in order">
 
-<p class="cap">One automated run over time. The schedule or a dispatch starts GitHub Actions, which checks out the repository and calls the runner; the runner writes raw, staging, facts, gates and marts into the warehouse; tests and the document PDFs follow; then a commit, a deploy to Pages, and the page URL comes back. After the job, whatever its result, one call goes to the n8n webhook, which sends the outcome to the phone. A failed gate raises before any of it is committed.</p>
+<p class="cap">One automated run over time. The schedule or a dispatch starts GitHub Actions, which checks out the repository and calls the runner; the runner writes raw, staging, facts, gates and marts into the warehouse; tests and the document PDFs follow; then a commit, a deploy to Pages, and the page URL comes back. After the job, whatever its result, the notify job sends the outcome to the phone over ntfy. A failed gate raises before any of it is committed.</p>
 
 <div style="break-before:page"></div>
 
@@ -104,7 +104,7 @@ Any failed gate raises an error, so the daily run stops before the site is rebui
 
 | Part | Behaviour |
 |---|---|
-| `daily.yml` | Runs once a day with two fallback times, on manual dispatch and on a `repository_dispatch` event. Installs requirements, runs `pipeline/ops/run.py`, runs the tests, builds the document PDFs, commits and calls `pages.yml`. |
+| `daily.yml` | Runs on six daily slots, on manual dispatch and on a `repository_dispatch` event. Installs requirements, runs `pipeline/ops/run.py`, runs the tests, builds the document PDFs, commits and calls `pages.yml`. |
 | Same-day guard | `pipeline/ops/run.py` exits successfully before collecting when `data/history/skill_daily.csv` already has rows for today **and** `site/index.html` already shows today's date, so extra triggers do not refresh twice. When the rows exist but the site is behind (a run that stopped before publishing), it carries on and republishes. `FORCE_REFRESH=1` overrides it. |
 | `pages.yml` | Builds and deploys `site/` to GitHub Pages. |
 | n8n (optional) | A visible external trigger that sends the dispatch event. GitHub's own schedule is the permanent driver. |

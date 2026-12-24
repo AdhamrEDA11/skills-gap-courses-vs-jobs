@@ -4,9 +4,8 @@
 rules, the ones that built the table up to and including the 10 December 2026 run: a step had to add **two** uncovered
 target skills. That is no longer what the code does. Variant 1 below (a step adds **one**) is **committed** in
 `notebooks/05_marts.ipynb` (commit cc7e553) and is what the next run applies, followed by a leave-one-out post-pass (see the
-last section). The historical export `data/history/fact_family_path.csv` has **not** been regenerated: it still holds the
-baseline 19-row table for 2026-12-10 until a run rebuilds it, and the structural check on path totals fails on that old
-table by design. Variant 2 is a measurement only and is not in the code.
+last section). The export `data/history/fact_family_path.csv` has been rebuilt by every run since: it holds one block of steps per
+stored day, built by Variant 1, and the structural check on path totals passes on it. Variant 2 is a measurement only and is not in the code.
 
 These are the rules `notebooks/05_marts.ipynb` cell 11 actually applies when it builds `fact_family_path`, written down
 before any replay runs so the independent optimum is measured against the same rules rather than against a different

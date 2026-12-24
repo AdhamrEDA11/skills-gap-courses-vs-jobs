@@ -47,7 +47,8 @@ def powerbi_outputs():
     return re.findall(r"build_doc\('[^']+',\s*'([^']+\.pdf)'",src)
 
 def fill_rows(text):
-    """build_powerbi.py replaces {{rows:table|default}} with the export's row count before hashing; the same rule here."""
+    """The guide builder's row-count marker, kept for its own test. Not part of doc_hash: the builder hashes the
+    document as committed, before a marker is filled."""
     def sub(m):
         f=EX/f'{m.group(1)}.csv'
         if not f.exists():return m.group(2)
@@ -55,9 +56,14 @@ def fill_rows(text):
     return re.sub(r'\{\{rows:([a-z_]+)\|([^}]*)\}\}',sub,text)
 
 def doc_hash(md):
-    """The hash both builders write into the PDF: sha256 of title + purpose + body, first 12 hex characters."""
+    """The hash both builders write into the PDF: sha256 of title + purpose + body, first 12 hex characters.
+
+    The body is the markdown as committed. build_powerbi.py hashes a guide before its `{{rows:table|default}}` markers
+    are filled, so a guide whose row counts move every run still matches the file it was built from; filling them here
+    made this check disagree with the builder on every run, which is what reported Power-BI-Sheet-Load.pdf as built
+    from a different version."""
     _text,title,purpose,body,_heads=B.parse(Path(md))
-    return hashlib.sha256((fill_rows(body)+title+purpose).encode()).hexdigest()[:12]
+    return hashlib.sha256((body+title+purpose).encode()).hexdigest()[:12]
 
 def streams(raw):
     """Every FlateDecode stream in the PDF, decompressed. Defined once, in build_docs, so the skip test and this check

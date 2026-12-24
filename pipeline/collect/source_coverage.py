@@ -1,9 +1,3 @@
-import sys as _sys, pathlib as _pathlib
-_PIPE = _pathlib.Path(__file__).resolve().parents[1]
-for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
-    _p = str(_PIPE / _d)
-    if _p not in _sys.path:
-        _sys.path.insert(0, _p)
 #!/usr/bin/env python3
 """What each board says it has, and how much of it this run read: data/history/source_coverage.csv.
 
@@ -29,6 +23,12 @@ with an empty share, not 'unknown': the end of the board is itself the evidence.
   python pipeline/collect/source_coverage.py                 print the coverage of the latest run
   python pipeline/collect/source_coverage.py --check         exit 1 when a run since 2026-12-12 has no coverage row
 """
+import sys as _sys, pathlib as _pathlib
+_PIPE = _pathlib.Path(__file__).resolve().parents[1]
+for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+    _p = str(_PIPE / _d)
+    if _p not in _sys.path:
+        _sys.path.insert(0, _p)
 import argparse
 import csv
 import sys
