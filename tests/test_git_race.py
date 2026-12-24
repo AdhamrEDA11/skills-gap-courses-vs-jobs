@@ -6,6 +6,7 @@ day's data landed and its pages did not. A push that succeeds while the tree is 
 that failure was silent for exactly one reason: the check for it was never written down.
 Run: python tests/test_git_race.py
 """
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,23 @@ def block(text, start):
             break
         out.append(l)
     return '\n'.join(out)
+
+
+def concurrency(path):
+    """(group, cancel-in-progress) as the workflow states them, so two workflows can be held to the same group."""
+    text = path.read_text()
+    at = text.find('\nconcurrency:\n')
+    assert at > 0, f'{path.name} declares no concurrency group, so nothing stops it running beside a refresh'
+    body = []
+    for line in text[at + 1:].splitlines()[1:]:
+        if line.strip() and not line.startswith('  '):
+            break
+        body.append(line)
+    body = '\n'.join(body)
+    group = re.search(r'^\s+group:\s*(\S+)\s*$', body, re.M)
+    cancel = re.search(r'^\s+cancel-in-progress:\s*(\S+)\s*$', body, re.M)
+    assert group, f'{path.name} declares a concurrency block with no group'
+    return group.group(1), (cancel.group(1) if cancel else 'false')
 
 
 def test_an_untracked_file_the_remote_carries_does_not_block_the_pull():
@@ -125,12 +143,42 @@ def test_the_documents_step_logs_the_failing_command_without_paging():
 
 
 def test_the_docs_workflow_cannot_push_over_a_refresh():
-    """docs.yml has nothing to push: since 7f31ac6 the PDFs are release assets, not repository files, so the step that
-    committed docs/pdf and had to wait for a refresh is gone. The guard is now the absence of a push rather than a
-    check that one is safe, and this holds it to that."""
+    """The docs workflow does push, and it must never push while a refresh is writing the same branch.
+
+    Until 24 December 2026 this workflow had nothing to push - since 7f31ac6 the PDFs are release assets, not
+    repository files - so the guard here was the absence of a push, and this test asserted that absence. That day the
+    measure library and the aggregate record moved into it (d82caf0), because publishing a PDF whose markdown the
+    repository did not hold left check_pdfs naming it stale every day. The old assertion then went red on a push that
+    has to exist, and the guard the header claimed ("actions: read - to see whether a refresh run is in flight before
+    pushing over it") had no step behind it at all.
+
+    A push is allowed now; a push that can land while daily.yml is mid-run is not. The guard is the concurrency group:
+    this workflow joins the refresh's group, so the two can never be in flight together, and cancel-in-progress is
+    false on both, so neither can cancel the other. A check inside a step cannot give that: it can be overtaken by a
+    run that starts one second later."""
     t = (WF / 'docs.yml').read_text()
-    assert 'git push' not in t and 'git commit' not in t, 'the docs workflow can push during a refresh run again'
     assert 'gh release upload' in t, 'the docs workflow no longer publishes the PDFs anywhere'
+    assert 'git push' in t, ('the docs workflow builds the measure library but never commits it, so DAX-Measures.md and '
+                            'the aggregate record are published without ever reaching the repository')
+
+    docs_group, docs_cancel = concurrency(WF / 'docs.yml')
+    daily_group, daily_cancel = concurrency(WF / 'daily.yml')
+    assert docs_group == daily_group, (
+        f'docs.yml runs in concurrency group {docs_group!r} while daily.yml runs in {daily_group!r}, so a docs build '
+        'can push the measure library while a refresh is pushing the day')
+    assert docs_cancel == 'false', (
+        f'docs.yml sets cancel-in-progress: {docs_cancel} in the refresh\'s group, so a docs build can cancel the day\'s '
+        'refresh mid-run')
+    assert daily_cancel == 'false', (
+        f'daily.yml sets cancel-in-progress: {daily_cancel}, so a queued run can cancel the refresh that is publishing '
+        'the day')
+
+    step = block(t, 'Commit the measure library and the aggregate record this build wrote')
+    assert 'git fetch --quiet origin main' in step and 'git rebase -X theirs origin/main' in step, (
+        'the docs commit pushes without fetching and rebasing the remote tip, so a push that lost a race fails and the '
+        'measure library never reaches main')
+    assert 'pushed=0' in step and 'pushed" != 1' in step, (
+        'the docs commit can exit 0 without a push having landed')
 
 
 if __name__ == '__main__':
