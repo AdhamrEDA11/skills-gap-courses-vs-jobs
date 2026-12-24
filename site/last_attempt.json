@@ -1,10 +1,9 @@
 {
- "attempted_at": "2026-12-24T03:23:39Z",
- "attempted_at_display": "24 December 2026, 03:23 UTC",
- "data_through": "2026-12-23",
- "documents_conclusion": "success",
- "documents_conclusion_from": "the documents job of run 51445149690, read from GitHub",
- "documents_conclusion_run": "51445149690",
+ "attempted_at": "2026-12-24T04:00:45Z",
+ "attempted_at_display": "24 December 2026, 04:00 UTC",
+ "data_through": "2026-12-24",
+ "documents_conclusion": "",
+ "documents_conclusion_run": "51500432544",
  "documents_repair": null,
  "last_publication": {
   "raw_backup": "kept",
@@ -12,13 +11,13 @@
   "run_date": "2026-12-23",
   "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/51445149690"
  },
- "outcome": "failure",
+ "outcome": "success",
  "published_by": null,
  "raw_backup": "kept",
  "refresh": "ran",
- "refresh_conclusion": "failure",
- "run": "51494427515",
- "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/51494427515",
+ "refresh_conclusion": "success",
+ "run": "51500432544",
+ "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/51500432544",
  "skipped_why": "",
  "verdict_alert": null
 }
