@@ -29,9 +29,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-GUIDE_MD = ('docs/Power-BI-Dashboard.md', 'docs/DAX-Measures.md', 'docs/Dashboard-Page-Spec.md',
-            'docs/Model-Slicers.md', 'docs/Page1-Build-Steps.md', 'docs/Page1-Numbers.md',
-            'docs/Power-BI-Sheet-Load.md')
+# The other six Power BI guides were retired on 24 December 2026; the measure library is the one left to rebuild.
+GUIDE_MD = ('docs/DAX-Measures.md',)
 GUIDE_PDF = tuple(p.replace('docs/', 'docs/pdf/').replace('.md', '.pdf') for p in GUIDE_MD)
 
 
