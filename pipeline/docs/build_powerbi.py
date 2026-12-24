@@ -4,8 +4,8 @@
   python pipeline/docs/build_powerbi.py --force    rebuild the PDFs even when nothing changed
 
 Power BI model reads (data/published/ and the data/history/ block of the same run date), so every figure in a document is
-a figure the model can produce. Documents: docs/DAX-Measures.md (the measure library) and docs/Page1-Numbers.md (the
-page-one figures); dashboard/Measures-query.dax (every measure as one query, saved as a table named Measures).
+a figure the model can produce. Document: docs/DAX-Measures.md (the measure library); dashboard/Measures-query.dax
+(every measure as one query, saved as a table named Measures).
 
 The page designs and the guides that carried them (the build guide, the page spec, the slicer map, the page-one build
 steps and the sheet load) were retired: Adham builds the Power BI report himself to the HTML dashboard's design, so a
@@ -1070,4 +1070,3 @@ if __name__ == '__main__':
     print('measures:', write_measure_files())
     print('measures query:', write_measures_query())
     build_doc('DAX-Measures.md', 'DAX-Measures.pdf', 'Measure library', K.PURPLE, 'dax', force, DAX_CSS)
-    build_doc('Page1-Numbers.md', 'Page1-Numbers.pdf', 'Page 1 numbers', K.ACCENT, 'page1numbers')
