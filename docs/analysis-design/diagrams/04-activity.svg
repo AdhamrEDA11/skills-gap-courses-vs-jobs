@@ -10,7 +10,7 @@
 <text x="450.0" y="236.6" font-family="DejaVu Sans" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="middle">Already refreshed today?</text>
 <rect x="640" y="200" width="240" height="54" rx="3" fill="#e3f4f0" stroke="#12a38f" stroke-width="1.2"/>
 <text x="760.0" y="230.0" font-family="DejaVu Sans" font-size="11" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Log skipped and exit cleanly</text>
-<text x="760.0" y="244.0" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">the guard in pipeline/run.py</text>
+<text x="760.0" y="244.0" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">the guard in pipeline/ops/run.py</text>
 <circle cx="760.0" cy="298.0" r="10.0" fill="#ffffff" stroke="#0f2a4a" stroke-width="1.6"/>
 <circle cx="760.0" cy="298.0" r="5.5" fill="#0f2a4a"/>
 <rect x="300" y="300" width="300" height="44" rx="10" fill="#eef2f8" stroke="#1f6fd1" stroke-width="1.2"/>
@@ -23,7 +23,7 @@
 <text x="450.0" y="495.0" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">tests/test_pipeline.py</text>
 <rect x="300" y="526" width="300" height="44" rx="10" fill="#eef2f8" stroke="#1f6fd1" stroke-width="1.2"/>
 <text x="450.0" y="551.0" font-family="DejaVu Sans" font-size="11" fill="#17263c" font-weight="normal" text-anchor="middle">Build the document PDFs</text>
-<text x="450.0" y="565.0" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">pipeline/build_docs.py</text>
+<text x="450.0" y="565.0" font-family="DejaVu Sans" font-size="9.6" fill="#5b6b82" font-weight="normal" text-anchor="middle">pipeline/docs/build_docs.py</text>
 <polygon points="450.0,596 570,638.0 450.0,680 330,638.0" fill="#fff2e0" stroke="#f08a24" stroke-width="1.2"/>
 <text x="450.0" y="647.6" font-family="DejaVu Sans" font-size="11.2" fill="#17263c" font-weight="bold" text-anchor="middle">Gates and tests pass?</text>
 <rect x="40" y="610" width="240" height="64" rx="3" fill="#fbe9e7" stroke="#c0392b" stroke-width="1.2"/>
