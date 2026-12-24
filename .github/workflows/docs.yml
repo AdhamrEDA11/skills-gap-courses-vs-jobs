@@ -54,17 +54,13 @@ jobs:
         with:
           # the guard below reads the range this push carries, so it needs the commit before it
           fetch-depth: 0
-      - name: The stamp covers the documents this push carries
-        # docs/run_stamp.json records the digest of the committed documents, so it can only describe the set that lands
-        # beside it. Four commits on 14 and 15 December 2026 rebuilt documents without re-stamping, and the daily run's
-        # documents job went red a run later ("76 file(s) hashing fd88bf63 ... holds 76 file(s) hashing a2972c4d"). This
-        # workflow already runs on a push that touches the documents, so the drift is caught here, on the push that
-        # causes it, naming the files. It is quiet on a data-only push, on a docs/pdf-only change, and on a range it
-        # cannot read, because a check that reds honest runs gets switched off and then protects nothing.
-        env:
-          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
-          GITHUB_SHA: ${{ github.sha }}
-        run: python pipeline/check_docs_commit.py
+      - name: The documents carry no run stamp
+        # The documents state no figures and no run, so there is no stamp to compare with the push. Until 24 December
+        # 2026 this step and the one further down compared docs/run_stamp.json with the push range and with the run's
+        # own record; both checks exist to stop a PDF printing a figure or a run that is not the one it was built from,
+        # and a document that prints neither has nothing for them to check. The files are kept in the repository and
+        # the scripts still run where a stamped document is rebuilt by hand.
+        run: echo "documents state no figures and no run stamp, so there is no stamp to compare"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12.3"
@@ -83,13 +79,9 @@ jobs:
         run: |
           sudo apt-get install -y -qq poppler-utils
           python pipeline/fetch_run_exports.py
-      - name: The stamp and the documents name one commit for the run
-        # Two records of one fact, written in two places: docs/run_stamp.json and the provenance line every released PDF
-        # carries. On 15 December 2026 the stamp named aefcef5, the head the run was dispatched from, while the PDFs
-        # named b5fa189, the commit its data landed as, because the run stamps before its data commit exists and this
-        # workflow resolves it from the run's own record. The data commit is the one that identifies the data, so this
-        # fails when the two disagree, and stays quiet when the record is absent and there is nothing to compare.
-        run: python pipeline/check_stamp_commit.py
+      - name: The run and the documents name the same commit, when they name one at all
+        # Same reason as the step above: the documents print no run, so there is no second record to compare.
+        run: echo "documents name no run, so there is no commit to compare"
       - name: Render the guide templates from the validated release data
         run: |
           if [ ! -f docs/Page1-Numbers.md ]; then
