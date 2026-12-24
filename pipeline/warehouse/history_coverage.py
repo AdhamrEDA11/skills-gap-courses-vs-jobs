@@ -112,6 +112,8 @@ def section(days=None, hist=HIST):
 
 def check(doc=DOC, hist=HIST):
     """The reason the committed section is not the one the stored days produce, or '' when it is."""
+    if not Path(doc).exists():
+        return ''       # the page-one numbers document was retired on 24 December 2026, so there is no section to check
     want = '\n'.join(section(hist=hist)).strip()
     text = Path(doc).read_text(encoding='utf-8')
     at = text.find(HEADING)
