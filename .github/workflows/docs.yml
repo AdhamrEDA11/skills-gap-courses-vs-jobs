@@ -9,8 +9,9 @@ name: docs-pdf
 # push that had rebuilt everything correctly, and it would have stayed green on a guide that was stale for a reason it
 # did not list. The builders now fall back to data/history and data/published, so this workflow rebuilds the guide and
 # compares it with the committed copy (pipeline/docs/check_guide_rebuild.py): a stale PDF, a stale source and a changed
-# builder all fail, and the file that differs is named. The commit itself still belongs to the refresh, so there is one
-# builder per document.
+# builder all fail, and the file that differs is named. The measure library and the aggregate record are the exception
+# and are committed here (the step below), which is why this workflow runs in the refresh's concurrency group: a push
+# from this build and a push from the day's refresh must never be in flight at the same time.
 # The markdown and the assets are the inputs and are not written here, so a push to them does not retrigger this workflow.
 # Built by hand, and only by hand: the documents state no figures and are committed as they are, so a push to the
 # markdown no longer rebuilds them. Run this workflow from the Actions tab when a document or its style changes.
@@ -39,11 +40,16 @@ on:
 #       - "requirements.txt"
 #       - ".github/workflows/docs.yml"
 permissions:
-  contents: write
-  actions: read          # to see whether a refresh run is in flight before pushing over it
+  contents: write        # the measure library and the aggregate record are committed below
+  actions: read          # fetch_run_exports reads the published run's own artifact
 concurrency:
-  group: docs-pdf
-  cancel-in-progress: true
+  # The refresh's group, not one of this workflow's own, because this build pushes to main (below) and so does the
+  # refresh. Two runs that both push to the same branch must not run at the same time, and a group name is the only
+  # thing that guarantees it: a check inside a step can always be overtaken by a run that starts one second later.
+  # cancel-in-progress stays false for the same reason it is false in daily.yml: a queued build waits for the refresh
+  # to finish and never cancels it, and a refresh that starts while a build is queued waits rather than pushing over it.
+  group: daily-refresh
+  cancel-in-progress: false
 jobs:
   build:
     # ubuntu-24.04, not ubuntu-latest: ubuntu-latest now resolves to 26.04, where actions/setup-python has no 3.12.3 build,
@@ -163,7 +169,21 @@ jobs:
             echo "the measure library and the aggregate record are what the build wrote; nothing to commit"
           else
             git commit -m "The measure library and the aggregate record are what this run built"
-            git push origin HEAD:main
+            # The concurrency group keeps a refresh from running beside this build, but main can still move between the
+            # checkout and the push (a queued run that started before this one). Fetch and rebase onto the remote tip
+            # and retry, the way the refresh's own commit steps do, so a push that lost a race does not leave the
+            # measure library uncommitted and check_pdfs naming it stale for another day.
+            pushed=0
+            for i in 1 2 3 4 5; do
+              git fetch --quiet origin main
+              git rebase -X theirs origin/main || { git rebase --abort || true; sleep $((i*10)); continue; }
+              if git push origin HEAD:main; then pushed=1; break; fi
+              sleep $((i*10))
+            done
+            if [ "$pushed" != 1 ]; then
+              echo "::error::the measure library did not reach main; the push lost every retry"
+              exit 1
+            fi
           fi
 
       - name: Check that the asset the pages link is the file this run built
