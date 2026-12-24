@@ -171,8 +171,7 @@ def check(today=None):
         known.add(snap.name)
     # The other Power BI reports are not here on purpose: their snapshots belong in the repository of the project
     # they describe (services-branch-revenue-dashboard, sales-analytics-powerbi-dashboard,
-    # space-tourism-bookings, blinkit-quick-commerce-analytics, agritech-egypt-agriculture), and
-    # build_capture_snapshot.py writes them there through SNAPSHOT_OUT.
+    # space-tourism-bookings, blinkit-quick-commerce-analytics, agritech-egypt-agriculture), not in this one.
     for pdf in sorted(B.PDF_DIR.glob('*.pdf')):
         if pdf.name not in known:bad.append((pdf.name,'no builder in the repository produces this PDF, so it cannot be checked: add it to build_docs.py, build_master.py or build_powerbi.py'))
     # and every PDF in the release states the run it was built from, on its first page
@@ -181,7 +180,7 @@ def check(today=None):
         if why:bad.append((pdf.name,why))
     # and the same sweep over dashboard/, so a snapshot that loses its builder cannot sit there unnoticed
     for pdf in sorted(DASH.glob('*.pdf')):
-        if pdf.name not in known:bad.append((f'dashboard/{pdf.name}','no builder in the repository produces this PDF, so it cannot be checked: add it to build_snapshot.py or build_capture_snapshot.py'))
+        if pdf.name not in known:bad.append((f'dashboard/{pdf.name}','no builder in the repository produces this PDF, so it cannot be checked: add it to build_snapshot.py'))
     return bad
 
 if __name__=='__main__':
