@@ -494,7 +494,8 @@ def build(root=ROOT, cross_check=True):
     # The figures pages 2, 3, 5 and 6 quote, computed from the stored day the way the pages are drawn from the warehouse.
     # They were typed into the page spec by hand and had drifted three runs behind, which is the whole reason a document
     # may not state a figure the run does not own (pipeline/docs/doc_figures.py).
-    m['page1_salary_pct'] = round(100 * m['page1_salary'] / m['postings'], 1)
+    if m.get('page1_salary'):
+        m['page1_salary_pct'] = round(100 * m['page1_salary'] / m['postings'], 1)
     feed = sum(_int(r['jobs_unfiltered_feed']) for r in [x for x in _rows(hist / 'mart_family_summary.csv')
                                                          if x['run_date'] == run])
     m['family_feed_total'] = feed
