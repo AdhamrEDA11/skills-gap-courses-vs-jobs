@@ -57,7 +57,7 @@
 //   denominator_jobs, denominator_courses, family_jobs, country_jobs, any *_share or gap_index. Use [Total Jobs] and [Courses].
 // This file holds the measures that need only the 16 published tables. The job-level ones are in measures-local.dax.
 // A measure that reads a history table is pinned to [Run Date] (the selected date, or the newest stored run), so a page with no date filter shows one day, not every stored day.
-// Every measure lives on the table Measures. Generated from pipeline/measures_lib.py.
+// Every measure lives on the table Measures. Generated from pipeline/model/measures_lib.py.
 
 // ---- 0 Model
 // Current postings, duplicates removed: the one authoritative total. Follows the role family and job source slicers (mart_source_family). With a country selected it is that country's placed postings, and blank if a family or source is also selected, because no table holds those combinations. Equals mart_family_summary[jobs_all_sources] in every family (checked)

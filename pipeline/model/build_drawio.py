@@ -21,7 +21,7 @@ declaration: one writes an uncompressed mxGraph XML file (mxfile, editable by ha
 writes the SVG next to it. Because both come from the same model, the picture and the editable file cannot
 drift apart: change a coordinate here and both files move.
 
-Colours, type and shapes follow docs/assets/docs.css and docs/assets/flow.svg: navy for structure, one
+Colours, type and shapes follow docs/assets/docs.css and docs/assets/gate-flow.svg: navy for structure, one
 accent per layer, DejaVu Sans, thin rules. Each canvas is 900 units wide, so it sits in a document at the
 width of the text column, where 1 unit is about 0.2 mm.
 """

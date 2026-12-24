@@ -36,8 +36,9 @@ DOCS_DIR = B.DOCS_DIR
 # leave a stale number in these documents.
 import json as _json
 _MODEL = _json.loads((ROOT / 'reference' / 'model_contract.json').read_text(encoding='utf-8'))
-# The model's own counts, not the export contract's: expected_tables/expected_relationships describe data/exports (28),
-# while the model also loads the four published course aggregates (32 tables, 33 relationships) and the Date table's 16.
+# The model's own counts, not the export contract's: expected_tables/expected_relationships describe data/exports (29
+# and 28), while the model also loads the four published course aggregates (33 tables, 33 relationships) and the Date
+# table's 18.
 N_TABLES, N_RELS = _MODEL['model_tables'], _MODEL['model_relationships']
 # The built model adds three tables that carry no rows of their own: Date, Measures and published_manifest. This
 # sentence used to add DATE_REL_COUNT to the table count as well, so it printed 50 tables for a model of 35 (the
