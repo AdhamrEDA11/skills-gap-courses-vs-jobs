@@ -169,19 +169,19 @@ jobs:
             echo "the measure library and the aggregate record are what the build wrote; nothing to commit"
           else
             git commit -m "The measure library and the aggregate record are what this run built"
-            # The concurrency group keeps a refresh from running beside this build, but main can still move between the
-            # checkout and the push (a queued run that started before this one). Fetch and rebase onto the remote tip
-            # and retry, the way the refresh's own commit steps do, so a push that lost a race does not leave the
-            # measure library uncommitted and check_pdfs naming it stale for another day.
+            # The concurrency group is what keeps a refresh from running beside this build, so the remote tip does not
+            # move under this push. The retries are for a transport failure, not for a race, and there is deliberately no
+            # rebase: the build leaves unstaged changes in the tree (the assets it just rewrote), and git refuses to
+            # rebase over them. docs-pdf run 214 on 24 December 2026 failed every retry on "cannot rebase: You have
+            # unstaged changes" and left the measure library uncommitted while the release carried the PDFs built from
+            # it - the exact stale pair this step exists to prevent.
             pushed=0
             for i in 1 2 3 4 5; do
-              git fetch --quiet origin main
-              git rebase -X theirs origin/main || { git rebase --abort || true; sleep $((i*10)); continue; }
               if git push origin HEAD:main; then pushed=1; break; fi
               sleep $((i*10))
             done
             if [ "$pushed" != 1 ]; then
-              echo "::error::the measure library did not reach main; the push lost every retry"
+              echo "::error::the measure library did not reach main; every push attempt was rejected"
               exit 1
             fi
           fi
