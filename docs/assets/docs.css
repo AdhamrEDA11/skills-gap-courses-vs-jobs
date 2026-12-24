@@ -1,88 +1,166 @@
-/* Design language shared with the site and the poster: one accent colour per document group, DejaVu Sans,
-   a thin header rule, and diagrams in docs/assets/ drawn in the same palette. Used by pipeline/build_docs.py. */
-:root{--navy:#0f2a4a;--blue:#1f6fd1;--teal:#12a38f;--purple:#7b4fc9;--orange:#f08a24;--red:#c0392b;--green:#2e9e5b;
-      --ink:#17263c;--mute:#5b6b82;--line:#c9d4e5;--hair:#e4eaf3;--bg:#eef2f8;--soft:#f7f9fd}
+/* The document design, built from the live dashboard (site/Dashboard/Skills-Gap-Interactive.html):
+   the same blue, the same navy gradient header, white cards on a soft blue ground, DM Sans for headings and
+   figures, Inter for text, and the muted "ref" line under every card. Used by pipeline/build_docs.py,
+   pipeline/build_master.py and pipeline/build_powerbi.py. */
 
-@page{size:A4;margin:15mm 15mm 12mm 15mm;
-  @top-left{content:string(docnum,first-except) "  ·  " string(doctitle,first-except);font:7pt 'DejaVu Sans';color:#5b6b82;
-    width:68%;vertical-align:bottom;white-space:nowrap}
-  @top-right{content:string(project,first-except);font:7pt 'DejaVu Sans';color:#8b98ab;
-    width:32%;text-align:right;vertical-align:bottom;white-space:nowrap}
-  @bottom-left{content:"Adham Reda";font:7pt 'DejaVu Sans';color:#8b98ab;border-top:.5pt solid #e8edf5;padding-top:1.6mm;width:68%}
-  @bottom-right{content:counter(page) " / " counter(pages);font:7pt 'DejaVu Sans';color:#8b98ab;
-    border-top:.5pt solid #e8edf5;padding-top:1.6mm;width:32%;text-align:right}}
-@page cover{margin:0;background:#0f2a4a;
-  @top-left{content:none;border:0}@top-right{content:none;border:0}@bottom-left{content:none}@bottom-right{content:none}}
+@font-face{font-family:'DM Sans';src:url('fonts/DMSans-Regular.ttf');font-weight:400;font-style:normal}
+@font-face{font-family:'DM Sans';src:url('fonts/DMSans-Medium.ttf');font-weight:500;font-style:normal}
+@font-face{font-family:'DM Sans';src:url('fonts/DMSans-Bold.ttf');font-weight:700;font-style:normal}
+@font-face{font-family:'Inter';src:url('fonts/Inter-Regular.ttf');font-weight:400;font-style:normal}
+@font-face{font-family:'Inter';src:url('fonts/Inter-SemiBold.ttf');font-weight:600;font-style:normal}
+@font-face{font-family:'Inter';src:url('fonts/Inter-Bold.ttf');font-weight:700;font-style:normal}
 
-html{font-family:'DejaVu Sans',Arial,sans-serif;font-size:9.1pt;line-height:1.44;color:var(--ink)}
+:root{
+  --blue:#0056df;        /* the dashboard's accent */
+  --navy:#052759;        /* header gradient, dark end */
+  --navy2:#0743ad;
+  --deep:#062858;        /* the dark card */
+  --ink:#102440;
+  --mute:#4c627d;
+  --line:#d6e1ef;
+  --hair:#e6edf6;
+  --bg:#eff4fa;
+  --soft:#f5f8fc;
+  --mint:#6ae8cd;
+  --mint2:#85f6df;
+  --tag:#eaf3ff;
+  --tagink:#0048b9;
+  --amber:#f08a24;
+}
+
+/* ---------- page furniture ---------- */
+@page{
+  size:A4;margin:23mm 14mm 17mm 14mm;
+  @top-left{content:"Skills Gap  ·  Courses vs Jobs";font:500 7.4pt 'Inter';color:#6b7f99;vertical-align:bottom;
+    border-bottom:.6pt solid var(--line);padding-bottom:1.6mm;width:62%;white-space:nowrap}
+  @top-right{content:string(doctitle,first-except);font:500 7.4pt 'Inter';color:#93a5bb;text-align:right;vertical-align:bottom;
+    border-bottom:.6pt solid var(--line);padding-bottom:1.6mm;width:38%;white-space:nowrap}
+  @bottom-left{content:"Adham Reda  ·  Data analyst";font:400 7.2pt 'Inter';color:#93a5bb;vertical-align:top;padding-top:2.2mm;width:62%}
+  @bottom-right{content:counter(page) " / " counter(pages);font:600 7.2pt 'DM Sans';color:#5d7690;vertical-align:top;
+    padding-top:2.2mm;text-align:right;width:38%}
+}
+@page cover{margin:0;
+  @top-left{content:none;border:0}@top-right{content:none;border:0}
+  @bottom-left{content:none}@bottom-right{content:none}}
+
+html{font-family:'Inter',Arial,sans-serif;font-size:9.2pt;line-height:1.52;color:var(--ink)}
 body{margin:0}
 
-/* ---- first page of a document: one thin bar, the number, the title, one line of purpose ---- */
-.dochead{margin:0 0 5mm 0;break-after:avoid}
-.dochead .rule{height:2.2mm;background:var(--accent);border-radius:1mm;margin:0 0 3.2mm 0;string-set:project "Skills Gap: Courses vs Jobs"}
-.dochead .kicker{font-size:7.1pt;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);
-  font-weight:700;string-set:docnum content()}
-.dochead h1{font-size:18pt;line-height:1.12;margin:1.4mm 0 0 0;color:var(--navy);string-set:doctitle content()}
-.dochead .purpose{font-size:8.6pt;color:var(--mute);margin:1.6mm 0 0 0;max-width:172mm}
+/* ---------- first page of a document: the dashboard header, in print ---------- */
+.dochead{margin:0 0 6mm 0;break-after:avoid;background:linear-gradient(97deg,#052759,#0743ad 72%,#005de7);
+  color:#fff;border-radius:3.2mm;padding:6.4mm 7mm 6mm 7mm;position:relative;overflow:hidden;
+  string-set:project "Skills Gap: Courses vs Jobs"}
+.dochead .rule{display:none}
+.dochead .kicker{font:700 7pt 'DM Sans';letter-spacing:.16em;text-transform:uppercase;color:var(--mint);
+  string-set:docnum content()}
+.dochead h1{font:700 23pt/1.12 'DM Sans';letter-spacing:-.5pt;margin:2.2mm 0 0 0;color:#fff;
+  string-set:doctitle content()}
+.dochead .purpose{font:400 9pt/1.45 'Inter';color:#dbe9ff;margin:2.4mm 0 0 0;max-width:150mm}
+.dochead .stamp{color:#9fc0ee !important}
 
-h2{font-size:12.4pt;color:var(--navy);margin:4mm 0 1.6mm 0;padding-bottom:1.2mm;border-bottom:1pt solid var(--accent);break-after:avoid}
+/* the three cards under the header, the print echo of the dashboard's KPI strip */
+.strip{display:table;width:100%;border-spacing:3mm 0;margin:0 -3mm 6mm -3mm;break-after:avoid}
+.strip .k{display:table-cell;width:33.33%;background:#fff;border:.6pt solid var(--line);border-radius:2.6mm;
+  padding:3.4mm 4mm 3mm 4mm;vertical-align:top}
+.strip .k .klabel{font:700 6.6pt 'DM Sans';letter-spacing:.14em;text-transform:uppercase;color:#7d90a8;margin:0 0 1.2mm 0}
+.strip .k .kval{font:700 10.4pt/1.25 'DM Sans';letter-spacing:-.2pt;color:var(--navy);margin:0}
+.strip .k .kval.blue{color:var(--blue)}
+.strip .k .ref{font:400 7.2pt/1.35 'Inter';color:#647c96;margin:1.6mm 0 0 0;padding-top:1.6mm;border-top:.5pt solid var(--hair)}
+
+/* ---------- headings ---------- */
+h1{font:700 19pt/1.15 'DM Sans';letter-spacing:-.4pt;color:var(--navy);margin:0 0 3mm 0}
+h2{font:700 12.6pt/1.25 'DM Sans';letter-spacing:-.25pt;color:var(--navy);margin:6mm 0 2.4mm 0;padding:0 0 1.6mm 0;
+  border-bottom:1pt solid var(--line);break-after:avoid;position:relative}
+h2::before{content:"";position:absolute;left:0;bottom:-1pt;width:16mm;height:1pt;background:var(--blue)}
 h2:first-of-type{margin-top:0}
-h3{font-size:9.9pt;color:var(--accent);margin:4mm 0 1.2mm 0;break-after:avoid}
-h4{font-size:9.1pt;color:var(--navy);margin:3.2mm 0 .8mm 0;break-after:avoid}
-p{margin:0 0 2.3mm 0;orphans:2;widows:2}
+h3{font:700 10.2pt/1.3 'DM Sans';letter-spacing:-.1pt;color:var(--blue);margin:4.6mm 0 1.4mm 0;break-after:avoid}
+h4{font:600 9.4pt/1.3 'Inter';color:var(--navy);margin:3.4mm 0 1mm 0;break-after:avoid}
+
+/* ---------- text ---------- */
+p{margin:0 0 2.6mm 0;orphans:2;widows:2}
 p.lead{break-after:avoid}
-ul,ol{margin:0 0 2.6mm 0;padding-left:5mm}li{margin:0 0 .8mm 0}
+ul,ol{margin:0 0 2.8mm 0;padding-left:5mm}
+li{margin:0 0 1mm 0}
+li::marker{color:var(--blue)}
 a{color:var(--blue);text-decoration:none;overflow-wrap:anywhere}
-strong{color:var(--navy)}
-code{font-family:'DejaVu Sans Mono',monospace;font-size:7.8pt;background:#e9eef8;color:#14355f;padding:.2mm 1mm;border-radius:.8mm;overflow-wrap:anywhere}
-pre{background:#f4f7fb;border:.5pt solid var(--line);border-left:1.4mm solid var(--accent);border-radius:1.2mm;
-  padding:2.4mm 3.4mm;margin:0 0 3.2mm 0;font-size:7pt;line-height:1.32;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}
+strong{font-weight:600;color:var(--navy)}
+code{font-family:'DejaVu Sans Mono',monospace;font-size:7.7pt;background:var(--tag);color:#0d3f8f;
+  padding:.3mm 1.1mm;border-radius:1mm;overflow-wrap:anywhere}
+pre{background:#fff;border:.6pt solid var(--line);border-left:1.4mm solid var(--blue);border-radius:2mm;
+  padding:3mm 3.6mm;margin:0 0 3.4mm 0;font-size:7pt;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}
 pre code{background:none;padding:0;font-size:inherit;color:var(--ink)}
-blockquote{margin:0 0 3mm 0;padding:2mm 3.4mm;background:#fff7e8;border-left:1.4mm solid var(--orange);
-  border-radius:0 1.2mm 1.2mm 0;color:#4a3a1c;break-inside:avoid}
+
+/* a quote becomes a card: white, rounded, blue spine, the dashboard's note style */
+blockquote{margin:0 0 3.4mm 0;padding:3mm 4mm;background:#fff;border:.6pt solid var(--line);
+  border-left:1.4mm solid var(--blue);border-radius:2.4mm;color:#2c4463;break-inside:avoid}
 blockquote p{margin:0}
+blockquote p+p{margin-top:1.8mm}
 
-table{width:100%;border-collapse:collapse;margin:0 0 3mm 0;font-size:8pt;line-height:1.3;border:.5pt solid var(--line)}
+/* ---------- tables: navy header, white body, soft rules ---------- */
+table{width:100%;border-collapse:collapse;margin:0 0 3.4mm 0;font-size:8pt;line-height:1.38;
+  border:.6pt solid var(--line);border-radius:2mm;overflow:hidden}
 thead{display:table-header-group}
-th{background:var(--navy);color:#fff;text-align:left;font-weight:700;padding:1.3mm 1.8mm;vertical-align:bottom}
-td{padding:.9mm 1.8mm;vertical-align:top;border-top:.4pt solid var(--line);overflow-wrap:break-word;hyphens:none}
+th{background:var(--navy);color:#fff;text-align:left;font:600 7.8pt 'Inter';padding:1.7mm 2.2mm;vertical-align:bottom}
+td{padding:1.2mm 2.2mm;vertical-align:top;border-top:.5pt solid var(--hair);overflow-wrap:break-word;hyphens:none}
 tr{break-inside:avoid}
-tbody tr:nth-child(even) td{background:#f5f8fc}
-td code{font-size:7.2pt}
-hr{border:0;border-top:.5pt solid var(--line);margin:3.4mm 0}
+tbody tr:nth-child(even) td{background:var(--soft)}
+td code{font-size:7.1pt}
+hr{border:0;border-top:.6pt solid var(--line);margin:4mm 0}
 
-/* ---- figures ---- */
-img{width:100%;display:block;margin:0 0 1.6mm 0;break-inside:avoid}
-p.cap,.cap{font-size:7.6pt;color:var(--mute);margin:0 0 3.4mm 0;line-height:1.35}
-p.cap b,.cap b{color:var(--navy)}
-.legend{font-size:8pt;line-height:1.4;color:var(--mute);background:var(--bg);border-radius:1.8mm;padding:2.4mm 3.4mm;margin:0 0 3mm 0}
+/* ---------- figures ---------- */
+img{width:100%;display:block;margin:0 0 1.8mm 0;break-inside:avoid}
+p.cap,.cap{font-size:7.5pt;color:var(--mute);margin:0 0 3.6mm 0;line-height:1.42}
+p.cap b,.cap b{color:var(--navy);font-weight:600}
+.legend{font-size:8pt;line-height:1.45;color:var(--mute);background:var(--bg);border-radius:2mm;padding:2.6mm 3.6mm;margin:0 0 3mm 0}
 
-/* ---- cover (bundle only) ---- */
-.cover{page:cover;height:297mm;box-sizing:border-box;background:var(--navy);color:#fff;padding:40mm 22mm 0 22mm;break-after:page;position:relative;overflow:hidden}
-.cover .stripe{position:absolute;left:0;right:0;bottom:0;height:34mm;background:var(--bg)}
-.cover .kicker{font-size:9pt;letter-spacing:.18em;text-transform:uppercase;color:#7fc4f2;font-weight:700}
-.cover h1{font-size:38pt;line-height:1.1;margin:8mm 0 6mm 0;color:#fff;string-set:docnum "Project documentation", doctitle " ", project " "}
-.cover p{font-size:12pt;color:#cfe0f5;max-width:150mm;margin:0 0 9mm 0}
-.cover .list{position:absolute;left:22mm;right:22mm;bottom:56mm;border-top:.5pt solid rgba(255,255,255,.18)}
-.cover .lbl{font-size:7.5pt;letter-spacing:.16em;text-transform:uppercase;color:#7fc4f2;font-weight:700;padding:4mm 0 1mm 0}
-.cover .note{margin:10mm 0 0 0;padding-left:5mm;border-left:1.6mm solid #1f6fd1;font-size:9.5pt;color:#9fb6d3;max-width:145mm;line-height:1.6}
-.cover .list div{font-size:11pt;color:#e8f0fb;padding:5mm 0;border-bottom:.5pt solid rgba(255,255,255,.18)}
-.cover .list b{display:inline-block;width:9mm;color:#7fc4f2;font-size:11pt}
-.cover .list span{float:right;color:#9fb6d3;font-size:9pt;padding-top:.8mm}
-.cover .foot{position:absolute;left:22mm;right:22mm;bottom:12mm;font-size:8pt;color:#5b6b82}
-.cover .chips span{display:inline-block;color:#fff;font-weight:700;font-size:8.5pt;padding:1.6mm 4mm;border-radius:5mm;margin:0 2mm 2mm 0}
+/* ---------- the bundle cover: the dashboard's header, full bleed ---------- */
+.cover{page:cover;height:297mm;box-sizing:border-box;color:#fff;padding:0;break-after:page;position:relative;overflow:hidden;
+  background:linear-gradient(150deg,#041d43 0%,#052759 34%,#0743ad 78%,#005de7 100%)}
+.cover .band{position:absolute;left:0;right:0;top:0;height:118mm;padding:26mm 22mm 0 22mm;overflow:hidden}
 
-/* ---- bundle contents: one compact page ---- */
-.bundle-toc .grp{font-size:7.6pt;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin:4.6mm 0 1mm 0}
-.bundle-toc a{display:block;color:var(--ink);padding:1.1mm 0;border-bottom:.4pt dotted var(--line);font-size:9pt}
-.bundle-toc a::after{content:leader('.') target-counter(attr(href),page);color:var(--mute)}
-.bundle-toc a small{display:block;color:var(--mute);font-size:7.4pt;margin-top:.3mm}
-.bundle-toc .lead{font-size:8.4pt;color:var(--mute);margin:0 0 3mm 0}
+.cover .mark{width:12mm;height:12mm;border-radius:3mm;background:#fff;position:relative;margin:0 0 7mm 0}
+.cover .mark i{position:absolute;bottom:2.6mm;width:2.1mm;background:var(--blue);border-radius:.4mm}
+.cover .mark i:nth-child(1){left:2.6mm;height:3.4mm}
+.cover .mark i:nth-child(2){left:5.4mm;height:5.2mm}
+.cover .mark i:nth-child(3){left:8.2mm;height:7mm;background:#12b39a}
+.cover .kicker{font:700 8.4pt 'DM Sans';letter-spacing:.2em;text-transform:uppercase;color:var(--mint);
+  string-set:docnum "Project documentation" doctitle " " project " "}
+.cover h1{font:700 37pt/1.06 'DM Sans';letter-spacing:-1.2pt;margin:4mm 0 6mm 0;color:#fff;max-width:150mm}
+.cover p{font:400 11pt/1.55 'Inter';color:#d6e6fb;max-width:138mm;margin:0 0 8mm 0}
+.cover .chips{margin:0}
+.cover .chips span{display:inline-block;color:#eaf6ff;font:600 8pt 'Inter';padding:1.8mm 3.6mm;border-radius:6mm;
+  margin:0 2mm 2mm 0;border:.6pt solid rgba(255,255,255,.34)}
+.cover .list{position:absolute;left:22mm;right:22mm;top:126mm}
+.cover .list .lbl{font:700 7.4pt 'DM Sans';letter-spacing:.18em;text-transform:uppercase;color:var(--mint);margin:0 0 4mm 0}
+.cover .list .g{background:#fff;border-radius:3mm;padding:4.4mm 5.4mm;margin:0 0 3mm 0;color:var(--ink);
+  display:table;width:100%;box-sizing:border-box}
+.cover .list .g .n{display:table-cell;width:9mm;vertical-align:middle}
+.cover .list .g .n i{display:block;width:3.6mm;height:11mm;border-radius:1.2mm}
+.cover .list .g .t{display:table-cell;vertical-align:middle}
+.cover .list .g .t b{display:block;font:700 10.6pt 'DM Sans';color:var(--navy);letter-spacing:-.2pt}
+.cover .list .g .t span{display:block;font:400 8.2pt 'Inter';color:var(--mute);margin-top:.8mm}
+.cover .note{position:absolute;left:22mm;right:22mm;top:236mm;font:400 9pt/1.6 'Inter';color:#a9c4e6;
+  border-left:1.4mm solid var(--mint);padding-left:5mm;max-width:140mm}
+.cover .foot{position:absolute;left:22mm;right:22mm;bottom:14mm;font:400 7.6pt 'Inter';color:#7fa0c9;
+  border-top:.5pt solid rgba(255,255,255,.16);padding-top:3.4mm}
+.cover .stripe{display:none}
 
+/* ---------- contents page ---------- */
+.bundle-toc{page:s0}
+.bundle-toc h2{font-size:14pt;border-bottom:1pt solid var(--line)}
+.bundle-toc .lead{font-size:8.6pt;color:var(--mute);margin:0 0 4mm 0;max-width:150mm}
+.bundle-toc .grp{font:700 7.2pt 'DM Sans';letter-spacing:.16em;text-transform:uppercase;margin:5mm 0 1.4mm 0}
+.bundle-toc a{display:block;color:var(--ink);padding:1.5mm 0;border-bottom:.4pt dotted var(--line);font:600 9.2pt 'DM Sans';
+  letter-spacing:-.1pt}
+.bundle-toc a::before{content:target-counter(attr(href),page);float:right;color:var(--blue);font:700 8.6pt 'DM Sans';
+  background:#fff;padding-left:2mm}
+.bundle-toc a small{display:block;color:var(--mute);font:400 7.4pt 'Inter';margin-top:.4mm}
 @page s0{@top-left{content:none;border:0}@top-right{content:none;border:0}}
+
+/* ---------- table variants ---------- */
 table.keep{break-inside:avoid}
 table.wf td:first-child,table.wf th:first-child{width:31%}
 table.dense{font-size:7pt}
-table.dense td{padding:.5mm 1.6mm}
-table.dense th{padding:.9mm 1.6mm}
+table.dense td{padding:.7mm 1.8mm}
+table.dense th{padding:1.1mm 1.8mm}
 .docsec{break-before:page}

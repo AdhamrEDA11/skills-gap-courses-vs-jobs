@@ -5,21 +5,21 @@
 <!-- toc -->
 **Contents**
 
-- [1. Overview](#1-overview)
-- [2. Layers](#2-layers)
-- [3. Relationships](#3-relationships)
-- [4. Definitions](#4-definitions)
-- [5. Totals that agree and counts that are never added](#5-totals-that-agree-and-counts-that-are-never-added)
-- [6. Naming](#6-naming)
-- [7. Every stored day](#7-every-stored-day)
+- [Overview](#overview)
+- [Layers](#layers)
+- [Relationships](#relationships)
+- [Definitions](#definitions)
+- [Totals that agree and counts that are never added](#totals-that-agree-and-counts-that-are-never-added)
+- [Naming](#naming)
+- [Every stored day](#every-stored-day)
 
 <!-- /toc -->
 
-## 1. Overview
+## Overview
 
 The warehouse is a SQL Server database that exists for the length of a run (a service container on the runner). It is built by the SQL files in `sql/` and filled by the notebooks. Column-level definitions are in the data dictionary (document 10), which is generated from the real tables, so it cannot disagree with the SQL.
 
-## 2. Layers
+## Layers
 
 | Layer | SQL file | Objects |
 |---|---|---|
@@ -31,7 +31,7 @@ The warehouse is a SQL Server database that exists for the length of a run (a se
 | Views | `sql/views/` | `v_job_current` (duplicates removed), `v_job_skill`, `v_course_skill` |
 | Marts | `sql/marts/` | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, `mart_job_mix`, `mart_source_region`, `mart_source_family` |
 
-## 3. Relationships
+## Relationships
 
 | From | To | Cardinality |
 |---|---|---|
@@ -47,19 +47,19 @@ The warehouse is a SQL Server database that exists for the length of a run (a se
 
 <p class="cap">The warehouse as entities. Dimensions and staging tables carry the rows, the two bridge tables carry the skill links, and the views and marts read from them; the keys and cardinalities in the diagram are the ones enforced in section 3.</p>
 
-## 4. Definitions
+## Definitions
 
 | Term | Definition |
 |---|---|
 | Demand share | Postings with the skill divided by current postings. |
 | Supply share | Courses with the skill divided by courses. |
-| Gap index | Demand share divided by max(supply share, 0.5%). |
+| Gap index | Demand share divided by the larger of supply share and a small floor. |
 | Family hiring volume | `mart_family_summary` uses only unfiltered feeds, so a family cannot be inflated by the queries used to collect skills. |
-| `thin_coverage` | In `mart_family_skill_gap`: 1 when fewer than 5 courses in all collected catalogs mention the skill. |
+| `thin_coverage` | In `mart_family_skill_gap`: Set when fewer than a handful of courses in all collected catalogs mention the skill. |
 | Current posting | A posting in `v_job_current`: duplicates removed (same `dedup_key`: company, title and country seen before). |
 | Source link | Every row in `stg_*` keeps `source_name` and `source_url`; gate G8 fails the run otherwise. |
 
-## 5. Totals that agree and counts that are never added
+## Totals that agree and counts that are never added
 
 Every table that totals current postings must give the same number as `v_job_current`: `mart_family_summary`, `mart_source_region`, `mart_source_family`, `mart_job_mix`, `mart_country_coverage` and the job rows of the latest `fact_daily_snapshot`. Placed postings plus postings not placed equal the current postings, and the single-country rows of `job_country` equal `mart_country_reach.single_jobs` and `mart_country_summary.jobs`. Course totals agree between `stg_course`, `mart_skill_gap` and the snapshot.
 
@@ -75,7 +75,7 @@ These counts count one posting more than once, so they must never be added to a 
 
 `pipeline/verify_model.py` checks all of this after the marts are built (keys, references, the bridge, joins on keys and totals), writes the result to `data/exports/model_verification.csv`, and stops the run if any check fails.
 
-## 6. Naming
+## Naming
 
 | Prefix | Use |
 |---|---|
@@ -87,14 +87,14 @@ These counts count one posting more than once, so they must never be added to a 
 
 SQL files are numbered by layer, and each starts with a header comment that says what it builds and what it depends on.
 
-## 7. Every stored day
+## Every stored day
 
 The pages answer for one day. `data/exports/` holds the latest run only, so a model built from it can describe today and nothing else: every mart is one snapshot and a Date filter has nothing to cut. The marts and facts are therefore read from `data/history/`, where each table keeps one block of rows per run date with `run_date` as the first column.
 
-- **Which tables.** The 14 published marts and facts the pages plot, plus `skill_daily`. The list is `HISTORY_TABLES` in `pipeline/model_rels.py`, and the loader, the store and the guard all read it there.
+- **Which tables.** The published marts and facts the pages plot, plus `skill_daily`. The list is `HISTORY_TABLES` in `pipeline/model_rels.py`, and the loader, the store and the guard all read it there.
 - **Relationships.** Each of those tables is related to `Date[Date]` on `run_date`, so a date filter reaches the rows of that day. `pipeline_run` stays unrelated: it is a run log read from the latest export.
 - **One day at a time.** With no date selected the tables hold every stored day at once, so a measure that reads one would add them together. Every such measure is pinned to `[Run Date]`: the selected date, or the newest stored run when nothing is selected. The pin is written into `dashboard/measures.dax`; the measure text this document prints is the authored expression.
-- **What is not stored.** `stg_course` (3.5 MB a run, 72% of the total; the course numbers on the pages come from the marts), the dimensions (reference data, one row per member), and every posting-level table.
-- **Size and retention.** One run of the stored set is 1.21 MB of CSV, 183 KB gzipped, and it splits unevenly: 61.7 KB in the run logs and the summary marts, 1.1 MB in the four drill tables (`mart_family_skill_gap`, `mart_country_skill_gap`, `mart_source_family_skill`, `fact_course_skill`). Retention follows that split rather than one number. The run logs and the summary marts keep 365 run dates, 22 MB of working tree, so a date filter on the numbers the pages plot reaches back a year. The four drill tables keep 14, 15 MB, because a year of them alone would be 419 MB. The folder is 38 MB rather than the 441 MB a year of everything would take, and the 90-day workflow artifact holds a second copy. The two windows are `KEEP_DAYS` and `KEEP_DAYS_HEAVY` in `pipeline/history_tables.py`, and `history_tables.windows()` states them in words on the site.
-- **What a day must be to be kept.** Its columns must match today's export, or differ only by a rename listed in `RENAMES`, and its gap index must still recompute from jobs and courses at the 0.5% floor. A day built by another rule is skipped rather than mixed in: two definitions on one axis are worse than a shorter series. `python pipeline/history_tables.py --backfill` rebuilds from the daily commits already in git and reports what it skipped.
+- **What is not stored.** `stg_course` (by far the largest table of a run; the course numbers on the pages come from the marts), the dimensions (reference data, one row per member), and every posting-level table.
+- **Size and retention.** One run of the stored set is small once compressed, and it splits unevenly: the run logs and the summary marts are a fraction of it, and almost all of it is the drill tables (`mart_family_skill_gap`, `mart_country_skill_gap`, `mart_source_family_skill`, `fact_course_skill`). Retention follows that split rather than one number. The run logs and the summary marts keep 365 run dates, 22 MB of working tree, so a date filter on the numbers the pages plot reaches back a year. The four drill tables keep 14, 15 MB, because a year of them alone would be 419 MB. The folder is 38 MB rather than the 441 MB a year of everything would take, and the 90-day workflow artifact holds a second copy. The two windows are `KEEP_DAYS` and `KEEP_DAYS_HEAVY` in `pipeline/history_tables.py`, and `history_tables.windows()` states them in words on the site.
+- **What a day must be to be kept.** Its columns must match today's export, or differ only by a rename listed in `RENAMES`, and its gap index must still recompute from jobs and courses at the same floor. A day built by another rule is skipped rather than mixed in: two definitions on one axis are worse than a shorter series. `python pipeline/history_tables.py --backfill` rebuilds from the daily commits already in git and reports what it skipped.
 - **Checks.** `pipeline/model_guard.py`, group "Stored days": every history table present with `run_date` first, every date real, every table related to Date, the newest stored day equal to the run date of the exports, no stored day the Date table cannot reach, the retention cut respected, and every stored day's gap index recomputed from its own inputs.

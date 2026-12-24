@@ -12,31 +12,33 @@ name: docs-pdf
 # builder per document.
 # It commits docs/pdf only: the markdown and the assets are the inputs, and committing those here would retrigger this
 # workflow on its own push.
+# Built by hand, and only by hand: the documents state no figures and are committed as they are, so a push to the
+# markdown no longer rebuilds them. Run this workflow from the Actions tab when a document or its style changes.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "docs/**/*.md"
-      - "docs/assets/**"
-      - "pipeline/build_docs.py"
-      - "pipeline/build_master.py"
-      - "pipeline/build_powerbi.py"
-      - "pipeline/powerbi_kit.py"
-      - "pipeline/measures_lib.py"
-      - "pipeline/headline.py"
-      - "pipeline/check_guide_rebuild.py"
-      - "docs/run_stamp.json"
-      - "pipeline/check_docs_commit.py"
-      - "pipeline/check_stamp_commit.py"
-      - "pipeline/check_readme_links.py"
-      - "README.md"
-      - "docs/README.md"
-      - "docs/Power-BI-Dashboard.md"
-      - "docs/DAX-Measures.md"
-      - "requirements.txt"
-      - ".github/workflows/docs.yml"
-permissions:
-  contents: write
+  # the push trigger is kept here, commented out, so it is obvious what was removed and easy to restore
+  # push:
+  #   paths:
+#       - "docs/**/*.md"
+#       - "docs/assets/**"
+#       - "pipeline/build_docs.py"
+#       - "pipeline/build_master.py"
+#       - "pipeline/build_powerbi.py"
+#       - "pipeline/powerbi_kit.py"
+#       - "pipeline/measures_lib.py"
+#       - "pipeline/headline.py"
+#       - "pipeline/check_guide_rebuild.py"
+#       - "docs/run_stamp.json"
+#       - "pipeline/check_docs_commit.py"
+#       - "pipeline/check_stamp_commit.py"
+#       - "pipeline/check_readme_links.py"
+#       - "README.md"
+#       - "docs/README.md"
+#       - "docs/Power-BI-Dashboard.md"
+#       - "docs/DAX-Measures.md"
+#       - "requirements.txt"
+#       - ".github/workflows/docs.yml"
+permissions:  contents: write
   actions: read          # to see whether a refresh run is in flight before pushing over it
 concurrency:
   group: docs-pdf

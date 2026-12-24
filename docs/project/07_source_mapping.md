@@ -5,17 +5,17 @@
 <!-- toc -->
 **Contents**
 
-- [1. How to read the mapping](#1-how-to-read-the-mapping)
-- [2. Sources at a glance](#2-sources-at-a-glance)
-- [3. Course catalogs](#3-course-catalogs)
-- [4. Job sources](#4-job-sources)
-- [5. Columns the warehouse adds, with no source field](#5-columns-the-warehouse-adds-with-no-source-field)
-- [6. What was dropped, and why](#6-what-was-dropped-and-why)
-- [7. What is not carried through](#7-what-is-not-carried-through)
+- [How to read the mapping](#how-to-read-the-mapping)
+- [Sources at a glance](#sources-at-a-glance)
+- [Course catalogs](#course-catalogs)
+- [Job sources](#job-sources)
+- [Columns the warehouse adds, with no source field](#columns-the-warehouse-adds-with-no-source-field)
+- [What was dropped, and why](#what-was-dropped-and-why)
+- [What is not carried through](#what-is-not-carried-through)
 
 <!-- /toc -->
 
-## 1. How to read the mapping
+## How to read the mapping
 
 Each source has one table. A row names the field in the source response, the column it becomes, and the rule applied. Three functions do most of the work and are named by the rule where they apply: `txt()` strips markup and collapses whitespace, `iso()` turns an epoch or a date string into an ISO timestamp, and `region()` maps a list of country or region names onto one of four groups. Identifiers are built as `source:source_id`, so a key is never ambiguous across sources.
 
@@ -26,7 +26,7 @@ Each source has one table. A row names the field in the source response, the col
 | Rule | The transformation between the two, as implemented in `notebooks/02_clean_load.ipynb` |
 | Not carried | A field present in the response that the project does not use, with the reason |
 
-## 2. Sources at a glance
+## Sources at a glance
 
 | Source | Kind | Endpoint used | Key field |
 |---|---|---|---|
@@ -43,13 +43,13 @@ Each source has one table. A row names the field in the source response, the col
 | Lever boards | job | `api.lever.co/v0/postings/{employer}` | `id` |
 | Ashby boards | job | `api.ashbyhq.com/posting-api/job-board/{employer}` | `id` |
 
-Raw records are what the source returned, counted before cleaning. Rows loaded are what reached the staging table after the rules in this document. The difference is explained per source in section 4.
+Raw records are what the source returned, counted before cleaning. Rows loaded are what reached the staging table after the rules in this document. The difference is explained per source under the mapping tables below.
 
 <!-- source-coverage -->
-See [Dashboard trends](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html#p7) for the latest source activity.
+**What a run actually reads.** The figures on every page come from the pulls described in this document, and they are not the whole market. A board that reports far more postings than a pull reads is read to a fixed depth, which is a recency window on that board and not the board itself; a pull that stops early is recorded as partial. The per-source depth and share belong to the run, so they live on the site's sources page and in `data/history/source_coverage.csv`, written by the collector, rather than in this document, which states no figures.
 <!-- /source-coverage -->
 
-## 3. Course catalogs
+## Course catalogs
 
 ### MIT Learn (OCW)
 
@@ -121,7 +121,7 @@ See [Dashboard trends](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/
 | `source_url` | `source_url` | `https://www.freecodecamp.org/learn/<superblock>/` |
 | `duration_hours`, `level`, `certificate` | not carried | The structure files carry no duration, level or certificate |
 
-## 4. Job sources
+## Job sources
 
 ### Himalayas
 
@@ -228,7 +228,7 @@ One feed per employer, read from the curated list in `reference/employers.csv` (
 
 Greenhouse publishes no employment type, so its postings are `unknown` rather than guessed. Region group for these feeds comes from the resolved country, not from the location text.
 
-## 5. Columns the warehouse adds, with no source field
+## Columns the warehouse adds, with no source field
 
 | Column | Table | Rule |
 |---|---|---|
@@ -272,7 +272,7 @@ The rules, in order:
 
 The meaning is application eligibility, not the workplace: most boards are remote-first, so a country is where a candidate may apply from or where the employer states the role is based. How much each source resolves is held in `mart_country_coverage`, and gate G10 stops a run when the fields are inconsistent or when a larger source resolves less than half of its current postings.
 
-## 6. What was dropped, and why
+## What was dropped, and why
 
 | Source | What is dropped | Reason |
 |---|---|---|
@@ -287,7 +287,7 @@ The meaning is application eligibility, not the workplace: most boards are remot
 
 Empty titles are counted separately by gate R1 and are expected to be none. A row is never dropped silently: each of these counts is visible in `pipeline_run` or in the gate results, and the gate that would catch an unexpected drop is G1 for rows loaded and R1 for empty titles.
 
-## 7. What is not carried through
+## What is not carried through
 
 | Not carried | Where it stops | Why |
 |---|---|---|

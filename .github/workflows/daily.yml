@@ -450,12 +450,17 @@ jobs:
           if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
       - name: Mark that this run reached the documents step
         id: docs_reached
+        # THE DOCUMENTS ARE STATIC NOW. They state no figures, they are built by hand (`docs-pdf`, workflow_dispatch)
+        # and committed, and a run no longer rebuilds them: a document that is regenerated on every push is a document
+        # that drifts with the data it was told not to quote. The gate is a repository variable so the chain below is
+        # unchanged: set BUILD_DOCUMENTS to true to have a run rebuild them again, which is what a data change that
+        # alters a diagram still needs.
         # The documents job reads this. It used to run on always() alone, so a run that died in the notebooks or the data
         # tests still started it, and it went red on the stamp for a documents fault that had not happened: the fault was
         # the data, which the run already reported. The condition is the build step's own, so this is true exactly when
         # the documents were going to be built. A build that then fails still runs the documents job, because in that
         # case the documents are the fault and the job is the one that says so.
-        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
+        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && vars.BUILD_DOCUMENTS == 'true'
         run: echo "reached=true" >> "$GITHUB_OUTPUT"
       - name: Documents and the model diagram (one build, after the data commit, and it is what ships)
         id: docs
@@ -464,7 +469,7 @@ jobs:
         # commit then rebuilt them from this run's set, and the tests had judged a set that was not what shipped. On
         # 16 December 2026 the two builds differed by three dashboard SVGs and the documents job failed the day by name.
         # One build, after publish and after the commit, so the tests read exactly the bytes that land.
-        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
+        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && vars.BUILD_DOCUMENTS == 'true'
         # NOT a gate on publication, and it never was: the data commit has already landed by the time this runs, so a
         # broken builder cannot cost the day its data (run 66 on 7 December 2026 lost a day to exactly that). A failure
         # leaves the documents at their last committed version and is named in the run's notification as DOCS STALE.

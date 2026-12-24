@@ -5,22 +5,22 @@
 <!-- toc -->
 **Contents**
 
-- [1. The problem](#1-the-problem)
-- [2. Why it matters](#2-why-it-matters)
-- [3. The objective](#3-the-objective)
-- [4. What the reader can do with it](#4-what-the-reader-can-do-with-it)
-- [5. The evidence base of each run](#5-the-evidence-base-of-each-run)
-- [6. Who this is written for](#6-who-this-is-written-for)
+- [The problem](#the-problem)
+- [Why it matters](#why-it-matters)
+- [The objective](#the-objective)
+- [What the reader can do with it](#what-the-reader-can-do-with-it)
+- [The evidence base of each run](#the-evidence-base-of-each-run)
+- [Who this is written for](#who-this-is-written-for)
 
 <!-- /toc -->
 
-## 1. The problem
+## The problem
 
 Someone deciding what to learn, and someone deciding what to teach, face the same missing number. Job postings state what a role needs. Free course catalogs state what a course teaches. Neither states the difference, and the difference is the decision.
 
 The question is narrow on purpose: **for each role family, which skills do postings ask for, how much of that demand does free course supply cover, and which courses close the most of it.** Every part of that sentence is measured from the two sides rather than asserted.
 
-## 2. Why it matters
+## Why it matters
 
 The gap is not uniform, and a learner who assumes it is spends months in the wrong place. Each run, the warehouse holds the current postings and the free courses, joined through one skill dictionary. Three kinds of result show why the measurement is worth doing:
 
@@ -32,17 +32,17 @@ The gap is not uniform, and a learner who assumes it is spends months in the wro
 
 The third row also shows the limit: a large gap can mean the market wants it and the free catalogs do not teach it, or that the family is thinly sampled. The project keeps both readings available instead of collapsing them, which is why every table carries its posting count beside its share.
 
-## 3. The objective
+## The objective
 
 Build one pipeline that, on every run, collects postings and free course metadata from their own public interfaces, cleans and loads them into a warehouse, matches both sides against one skill dictionary, checks itself against quality gates, and publishes the result as a site and as documents where every figure can be traced to a source name and URL.
 
 Stated as a test: after a run, a reader can open any number in any published table and follow it back to the source row, the transformation that produced it, and the gate that let it through.
 
-## 4. What the reader can do with it
+## What the reader can do with it
 
-The questions the site answers, one per dashboard page, are listed with the page and the mart that holds each in `02_target_question.md`, section 3. That table is the map from a question to the place it is answered, and it is kept there rather than repeated here.
+The questions the site answers, one per dashboard page, are listed with the page and the mart that holds each, in `02_target_question.md`, under the section that maps a question to its page. That table is the map from a question to the place it is answered, and it is kept there rather than repeated here.
 
-## 5. The evidence base of each run
+## The evidence base of each run
 
 | Input | What it is | Where it comes from |
 |---|---|---|
@@ -50,12 +50,12 @@ The questions the site answers, one per dashboard page, are listed with the page
 | Postings seen in an unfiltered feed | The subset used for hiring volume per family | Himalayas most-recent feed, Arbeitnow, Jobicy, Remote OK and Remotive, the sources collected without a keyword |
 | Free courses | Every course the four catalogs list as free | MIT Learn (OCW), MITx Online, Microsoft Learn catalog, freeCodeCamp curriculum |
 | Skills in the dictionary | Hard skills and a few soft skills, flagged and hidden by default | `reference/skill_dictionary.csv`, mined from the postings and reviewed by hand |
-| Role families | Fifteen groups with classification rules held as data | `reference/role_families.csv` |
+| Role families | The families the postings are grouped into, with the classification rules held as data | `reference/role_families.csv` |
 | Quality gates | Every gate, and then the model checks, must pass before anything is published | `notebooks/04_quality_gates.ipynb`, results in `gate_results` |
 
 Every figure the pipeline publishes is dated by its run and can be re-derived by running `python pipeline/run.py` and querying the SQL Server warehouse, which is rebuilt by every run and is not published, because the job APIs do not permit republishing postings. This document states no run figures, because they change every day; the site and the exports carry them.
 
-## 6. Who this is written for
+## Who this is written for
 
 | Reader | What they bring | What this set gives them |
 |---|---|---|

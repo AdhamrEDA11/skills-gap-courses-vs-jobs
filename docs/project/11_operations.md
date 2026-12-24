@@ -5,50 +5,50 @@
 <!-- toc -->
 **Contents**
 
-- [1. Commands](#1-commands)
-- [2. What a run does, in order](#2-what-a-run-does-in-order)
-- [3. One run, from trigger to published page](#3-one-run-from-trigger-to-published-page)
-- [4. After a run, check five things](#4-after-a-run-check-five-things)
-- [5. Failures and recovery](#5-failures-and-recovery)
-- [6. Changing a rule](#6-changing-a-rule)
-- [7. Automation](#7-automation)
+- [Commands](#commands)
+- [What a run does, in order](#what-a-run-does-in-order)
+- [One run, from trigger to published page](#one-run-from-trigger-to-published-page)
+- [After a run, check five things](#after-a-run-check-five-things)
+- [Failures and recovery](#failures-and-recovery)
+- [Changing a rule](#changing-a-rule)
+- [Automation](#automation)
 
 <!-- /toc -->
 
-## 1. Commands
+## Commands
 
 | Task | Command | What it does |
 |---|---|---|
-| Full run | `python pipeline/run.py` | Stages 1 to 6 in order, stopping on a failed gate |
-| Part of a run | `python pipeline/run.py 3 5` | Stages 3 to 5 only, against the existing warehouse |
+| Full run | `python pipeline/run.py` | Every stage in order, stopping on a failed gate |
+| Part of a run | `python pipeline/run.py 3 5` | Only the stages named, against the existing warehouse |
 | Force a second run in a day | `FORCE_REFRESH=1 python pipeline/run.py` | Bypasses the same-day guard |
 | One source only | `SOURCES=arb,rema python pipeline/run.py 1` | Collects only the named collectors |
 | Tests | `python tests/test_pipeline.py` | Every test in the file, against the last warehouse, including the model verification |
 | Rebuild the PDFs | `python pipeline/build_docs.py --force` | Every document, from its markdown |
 | Rebuild the diagrams | `python pipeline/build_diagrams.py` | The SVGs in `docs/assets/` (the draw.io set in `docs/analysis-design/diagrams/` is `build_drawio.py`) |
-| Verify the model | `python pipeline/verify_model.py` | Every key, reference, bridge and total check, one line each; exits 1 on any failure and writes `data/exports/model_verification.csv` |
+| Verify the model | `python pipeline/verify_model.py` | Every key, reference, bridge and total check, one line each; exits non-zero on any failure and writes `data/exports/model_verification.csv` |
 | Rebuild the poster | `python pipeline/build_poster.py` | `poster/poster.html`, `.png` and `.pdf` from the exports. The daily run rebuilds it after the tests, so it always shows the current run |
 
-The run needs Python 3 and the seven packages in `requirements.txt`. WeasyPrint also needs the pango libraries, which the workflows install.
+The run needs Python and the packages in `requirements.txt`. WeasyPrint also needs the pango libraries, which the workflows install.
 
-## 2. What a run does, in order
+## What a run does, in order
 
 | Step | Effect | If it fails |
 |---|---|---|
-| 1 Collect | Writes raw responses to `data/raw.db`, one `pull_log` row per source | A source that answers 403 or 429 is recorded as `partial` with the pages it did return, or as an error when it returned none; the run continues with the other sources |
-| 2 Clean and load | Rebuilds the SQL Server warehouse from scratch | The run stops: there is no warehouse to check |
-| 3 Skills | Writes `fact_job_skill` and `fact_course_skill` | The run stops |
-| 4 Gates | Writes one `gate_results` row per check, then raises if any failed | The run stops before anything is published |
-| 5 Marts | Builds the views and every mart, the coverage paths, the history block and `data/exports/`, then runs the model checks | The run stops, and the model checks name the failing check |
-| 6 Site and docs | Writes `site/` (eight pages and Sources), the data dictionary and the gate report | The site keeps its previous version, which is dated, so the staleness is visible |
+| Collect | Writes raw responses to `data/raw.db`, one `pull_log` row per source | A source that answers 403 or 429 is recorded as `partial` with the pages it did return, or as an error when it returned none; the run continues with the other sources |
+| Clean and load | Rebuilds the SQL Server warehouse from scratch | The run stops: there is no warehouse to check |
+| Skills | Writes `fact_job_skill` and `fact_course_skill` | The run stops |
+| Gates | Writes one `gate_results` row per check, then raises if any failed | The run stops before anything is published |
+| Marts | Builds the views and every mart, the coverage paths, the history block and `data/exports/`, then runs the model checks | The run stops, and the model checks name the failing check |
+| Site and docs | Writes `site/` (the pages and Sources), the data dictionary and the gate report | The site keeps its previous version, which is dated, so the staleness is visible |
 
-## 3. One run, from trigger to published page
+## One run, from trigger to published page
 
 <img src="analysis-design/diagrams/04-activity.png" alt="Activity diagram: trigger, same-day guard, notebooks, tests, PDFs, the gate decision, the commit, the deploy and the notification, with the two stop paths">
 
 <p class="cap">One run end to end. The guard decides whether the run happens at all; the gate decision is the only path to a commit; the stop paths leave the published site as it was, still dated from its last successful run.</p>
 
-## 4. After a run, check five things
+## After a run, check five things
 
 | Check | Query or file | What good looks like |
 |---|---|---|
@@ -58,23 +58,23 @@ The run needs Python 3 and the seven packages in `requirements.txt`. WeasyPrint 
 | The history has one block per day | `select run_date, count(*) from fact_daily_snapshot group by 1` | One row per skill per day |
 | The model checks passed | `data/exports/model_verification.csv`, column `result` | Every row is `pass` |
 
-## 5. Failures and recovery
+## Failures and recovery
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
 | A source returns zero rows | API changed, or the endpoint is refusing | Read `pipeline_run.status` and the notice at the top of every site page; check the source register for its terms; do not raise the request rate |
 | A run stops at gate G6 | Skill hit rate below the threshold for one source | Inspect the source's description field; a markup change usually empties it |
 | A run stops at gate G7 | Unclassified share above the threshold | A source changed its category labels; add a rule to `reference/role_families.csv` |
-| A source answers HTTP 429 or 403 partway through a pull (too many requests, or a refusal), as Himalayas does on some days | A 429 is retried with a capped backoff first: four tries per request, 10 s doubling to a 60 s cap per wait, at most 4 minutes added per source and 15 minutes for the run. If the retries clear it the pull carries on and the day can be whole; if they do not, the source is stopped for that run. A 403 stops at once, with no retry. The stop is recorded as `partial:429` or `partial:403` in `pipeline_run`, and a red "Partial pull in the latest run" notice naming it appears on every site page, because the run holds fewer of its postings than a complete pull | Nothing to fix. The rows kept are real and nothing is estimated or filled in; do not force a second refresh the same day, the next scheduled run starts a fresh sample |
-| A source reports `error:capped` | Its pull reached the safety bound (120 pages) while the source still had more pages | The rows kept are real and the day is short; the status is not `ok`, so the run is red and the site keeps the last complete run. Read the source's terms before raising `PAGE_CAP` in `01_collect.ipynb`, then re-run | Nothing to fix in the data: no row is estimated or filled in |
+| A source answers HTTP 429 or 403 partway through a pull (too many requests, or a refusal), as Himalayas does on some days | A 429 is retried with a capped backoff first: a few tries per request, with a doubling wait up to a cap, and a bounded wait added per source and for the run. If the retries clear it the pull carries on and the day can be whole; if they do not, the source is stopped for that run. A 403 stops at once, with no retry. The stop is recorded as `partial:429` or `partial:403` in `pipeline_run`, and a red "Partial pull in the latest run" notice naming it appears on every site page, because the run holds fewer of its postings than a complete pull | Nothing to fix. The rows kept are real and nothing is estimated or filled in; do not force a second refresh the same day, the next scheduled run starts a fresh sample |
+| A source reports `error:capped` | Its pull reached the safety bound on pages while the source still had more | The rows kept are real and the day is short; the status is not `ok`, so the run is red and the site keeps the last complete run. Read the source's terms before raising `PAGE_CAP` in `01_collect.ipynb`, then re-run | Nothing to fix in the data: no row is estimated or filled in |
 | A source fails outright and returns no rows | The source is stopped for that run, its status is recorded as `error`, and a red "Pull failed in the latest run" notice naming it appears on every site page | Nothing to fix; its rows come from the earlier stored pull, and its row count is not today's |
 | A run stops at gate G10, G11 or G12 | Country fields disagree with the lookup, a value is outside its closed set, or the country tables or `dedup_key` disagree with the postings | Read the gate detail; fix the lookup file or the loader, not the rows |
-| A run stops in notebook 05 at the model checks | A key repeats, a reference does not resolve, or a total disagrees | Run `python pipeline/verify_model.py` and read the lines marked FAIL |
+| A run stops at the model checks | A key repeats, a reference does not resolve, or a total disagrees | Run `python pipeline/verify_model.py` and read the lines marked FAIL |
 | A run stops at gate G8 | Rows without source name or URL | A collector stopped writing the URL field; fix the collector, do not patch the rows |
-| The site shows an old date | Stage 6 did not finish, or the run was skipped by the guard | Rerun with `FORCE_REFRESH=1` after the cause is fixed |
+| The site shows an old date | The site stage did not finish, or the run was skipped by the guard | Rerun with `FORCE_REFRESH=1` after the cause is fixed |
 | A PDF is missing | `docs.yml` failed | Run `python pipeline/build_docs.py --force` and read the error; the check fails when a document produces no pages |
 
-## 6. Changing a rule
+## Changing a rule
 
 | Change | Where | What to watch afterwards |
 |---|---|---|
@@ -85,16 +85,16 @@ The run needs Python 3 and the seven packages in `requirements.txt`. WeasyPrint 
 | Change a gate | `notebooks/04_quality_gates.ipynb` | The gate count in `03_quality_gate_results.md` is generated from the run, so it updates itself |
 | Change the document design | `docs/assets/docs.css` and `pipeline/build_docs.py` | Every PDF rebuilds; check a first page and a figure page before committing |
 
-## 7. Automation
+## Automation
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `daily.yml` | 00:17, 01:17, 02:17, 03:47, 05:47 and 13:07 UTC | Runs stages 1 to 6 (including the model checks), the tests, the PDFs, then commits the refreshed notebooks, site, docs and history |
+| `daily.yml` | On a fixed daily schedule, with fallbacks | Runs every stage (including the model checks), the tests, the PDFs, then commits the refreshed notebooks, site, docs and history |
 | `docs.yml` | A push that touches `docs/` | Builds every PDF and fails if a document produces no pages |
 | `pages.yml` | A push to `site/` | Publishes the site folder to GitHub Pages |
 | `notify`, a job inside `daily.yml` | After every refresh, whatever its result | Posts the run result straight to the ntfy topic, which delivers one message to the phone: the numbers on a green run, the run link on a failure, and one line when the run found today already refreshed. The step fails the job when the message does not land: ntfy must acknowledge it with an id, and the id must be read back from the topic |
 
 The two later daily attempts exist because a scheduled run can be dropped. Each one exits early when today is already in the history, so the cost of a fallback that is not needed is a few seconds. The workflows use the built-in token to commit and deploy, so no login for git is stored anywhere. Three repository
 secrets exist and none of them is a login: `MSSQL_SA_PASSWORD` for the throwaway container, `NTFY_TOPIC` for the
-notification, and `N8N_WEBHOOK_URL`, which is unused since 4 December and kept only in case n8n is wanted again. The topic itself never appears in the repository,
+notification, and `N8N_WEBHOOK_URL`, which is unused and kept only in case n8n is wanted again. The topic itself never appears in the repository,
 the workflow files or the documents.

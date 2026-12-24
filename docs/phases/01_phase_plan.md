@@ -5,16 +5,16 @@
 <!-- toc -->
 **Contents**
 
-- [1. Phases](#1-phases)
-- [2. Order and dependencies](#2-order-and-dependencies)
+- [Phases](#phases)
+- [Order and dependencies](#order-and-dependencies)
 
 <!-- /toc -->
 
-## 1. Phases
+## Phases
 
-<img src="assets/phase-timeline.svg" alt="A timeline of phases 0 to 9 with the check that closed each one; phase 9 is still open">
+<img src="assets/phase-timeline.svg" alt="A timeline of the phases with the check that closed each one; the last phase is still open">
 
-<p class="cap">The ten phases and the check that closed each one. Phase 9 stays open while the history builds up.</p>
+<p class="cap">The phases and the check that closed each one. The last phase stays open while the history builds up.</p>
 
 | Phase | What | Owner | Check |
 |---|---|---|---|
@@ -25,10 +25,10 @@
 | 4 | Skill dictionary and matching | `notebooks/03_skills.ipynb`, `reference/` | Matched-string spot check |
 | 5 | Quality gates | `notebooks/04_quality_gates.ipynb` | A failed gate raises |
 | 6 | Marts | `notebooks/05_marts.ipynb`, `sql/views/`, `sql/marts/`, `pipeline/verify_model.py` | Counts add up (tests) and the model checks pass |
-| 7 | Site (eight pages and Sources) and generated docs | `notebooks/06_site_and_docs.ipynb` | Pages read and viewed |
+| 7 | Site (the pages and Sources) and generated docs | `notebooks/06_site_and_docs.ipynb` | Pages read and viewed |
 | 8 | Scheduling | `.github/workflows/`, `pipeline/run.py` | A green CI run |
 | 9 | Let it run | `data/history/` | The trend page needs more days |
 
-## 2. Order and dependencies
+## Order and dependencies
 
-Phases 2 to 7 run in this order on every refresh, as notebooks 01 to 06. Phase 8 wraps them in the daily workflow. Phase 9 is time: shares by date build up one block per run in `data/history/skill_daily.csv`.
+The build phases run in this order on every refresh, as the numbered notebooks. Phase 8 wraps them in the daily workflow. Phase 9 is time: shares by date build up one block per run in `data/history/skill_daily.csv`.

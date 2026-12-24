@@ -5,14 +5,14 @@
 <!-- toc -->
 **Contents**
 
-- [1. In scope](#1-in-scope)
-- [2. Out of scope](#2-out-of-scope)
-- [3. Boundary rules](#3-boundary-rules)
-- [4. Scope decisions that could reasonably go the other way](#4-scope-decisions-that-could-reasonably-go-the-other-way)
+- [In scope](#in-scope)
+- [Out of scope](#out-of-scope)
+- [Boundary rules](#boundary-rules)
+- [Scope decisions that could reasonably go the other way](#scope-decisions-that-could-reasonably-go-the-other-way)
 
 <!-- /toc -->
 
-## 1. In scope
+## In scope
 
 | Area | Covered | Where it lives |
 |---|---|---|
@@ -22,12 +22,12 @@
 | Role family classification | Fifteen families, rules held as data, per-source labels first then title and tag patterns | `reference/role_families.csv`, `stg_job.role_family` |
 | Countries | Country of each posting from its location text, the country dimension and the job-country bridge, aggregates with the unplaced share, a world map | `pipeline/geo.py`, `dim_country`, `job_country`, `mart_country_*` |
 | Demand and supply measures | Demand share, supply share, gap index, thin coverage, per skill and per family | `mart_skill_gap`, `mart_family_skill_gap` |
-| Coverage paths | Up to 12 courses per family, ranked by new skills added | `fact_family_path` |
+| Coverage paths | A short ordered path of courses per family, ranked by new skills added | `fact_family_path` |
 | Quality control | Gate checks and model checks that stop a run before publication | `notebooks/04_quality_gates.ipynb`, `gate_results` |
-| Publication | 8 site pages (the eighth is the country page) plus a sources page, the PDFs, the poster, and the private Sheet the pipeline fills for Power BI | `site/`, `docs/pdf/`, the private Google Sheet |
+| Publication | The dashboard pages, a sources page, the documents, the poster, and the private Sheet the pipeline fills for Power BI | `site/`, `docs/pdf/`, the private Google Sheet |
 | Automation | Daily collection, tests, PDF build, commit, deploy, one notification message | `.github/workflows/daily.yml`, `docs.yml`, `pages.yml` |
 
-## 2. Out of scope
+## Out of scope
 
 | Not covered | Why | Consequence a reader will see |
 |---|---|---|
@@ -42,18 +42,18 @@
 | Non-English catalogs and postings | The catalogs collected are English-language | Language is recorded where the source states it, and no translation is attempted |
 | Job-level deduplication across markets | Duplicates are detected by company plus title plus country within a run | A posting seen on two sites in the same country counts once, and the surviving row keeps the higher-priority source. Separate listings for the same company and title count separately when they resolve to different countries, and a single listing that names several countries still counts once |
 
-## 3. Boundary rules
+## Boundary rules
 
 Four rules decide the edge cases, and each one is enforced somewhere rather than promised:
 
 | Rule | What it means in practice | Enforced by |
 |---|---|---|
-| Free and public only | A source is used only through a public API, an open licence, or a page whose robots rules and terms permit it, at a polite rate | Source register; gate G8 on provenance; the 1.5 to 2 second delay in the collector |
+| Free and public only | A source is used only through a public API, an open licence, or a page whose robots rules and terms permit it, at a polite rate | Source register; gate G8 on provenance; the delay the collector waits between requests |
 | Provenance on every row | Every staging row carries `source_name` and `source_url`; a row without them fails the run | Gate G8, `test_every_row_has_source` |
 | No invention | No estimate, no interpolation, no currency conversion, no filled-in salary | Salary fields stay null; the site states the count of postings that carry one |
 | One dictionary for two sides | A skill is the same object on the demand side and the supply side, or the comparison is meaningless | `dim_skill` is the only join key between `fact_job_skill` and `fact_course_skill` |
 
-## 4. Scope decisions that could reasonably go the other way
+## Scope decisions that could reasonably go the other way
 
 | Decision taken | Alternative | Why this way |
 |---|---|---|

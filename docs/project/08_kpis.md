@@ -5,14 +5,14 @@
 <!-- toc -->
 **Contents**
 
-- [1. The measures](#1-the-measures)
-- [2. Success criteria, and whether they are met](#2-success-criteria-and-whether-they-are-met)
-- [3. What is not a success measure, and why](#3-what-is-not-a-success-measure-and-why)
-- [4. How to reproduce every number above](#4-how-to-reproduce-every-number-above)
+- [The measures](#the-measures)
+- [Success criteria, and whether they are met](#success-criteria-and-whether-they-are-met)
+- [What is not a success measure, and why](#what-is-not-a-success-measure-and-why)
+- [How to reproduce every number above](#how-to-reproduce-every-number-above)
 
 <!-- /toc -->
 
-## 1. The measures
+## The measures
 
 | Measure | Definition | Where computed |
 |---|---|---|
@@ -36,15 +36,15 @@
 | Model checks passed | Checks passed divided by checks run in the final verification; always all of them, or the run stops | `data/exports/model_verification.csv` |
 | History blocks | One row per skill per day, growing by one block each run | `data/history/skill_daily.csv` |
 
-## 2. Success criteria, and whether they are met
+## Success criteria, and whether they are met
 
 | Criterion | Target | Met |
 |---|---|---|
 | Every published row carries a source name and URL | None without them (gate G8) | Yes |
 | Every posting has a role family | None without one (gate G7) | Yes |
-| Skill extraction reaches most postings | At least 50% of current postings, per source (gate G6) | Yes |
-| Classification does not collapse | Unclassified below 25% | Yes |
-| Shares are ratios of counted integers | No share outside 0 and 1 | Yes |
+| Skill extraction reaches most postings | Most current postings, per source (gate G6) | Yes |
+| Classification does not collapse | Unclassified below a quarter | Yes |
+| Shares are ratios of counted integers | Every share between zero and one | Yes |
 | Family counts reconcile | Family totals equal non-duplicate postings | Yes |
 | No duplicate keys | None (gate G3 per source, gate G12 for `dedup_key`, model checks for every table) | Yes |
 | A run stops on a failed check | Every gate enforced, and a failure raises | Yes |
@@ -54,17 +54,17 @@
 | A full run finishes unattended | Inside the workflow limit | Yes |
 
 
-## 3. What is not a success measure, and why
+## What is not a success measure, and why
 
 | Tempting measure | Why it is not used |
 |---|---|
 | Number of postings collected | A source can return more rows by loosening a query without improving the answer; rows are a cost, not a result |
 | Number of skills in the dictionary | A larger dictionary with weaker patterns lowers precision; the matched share and the negative tests are the real measures |
 | Number of courses | The catalogs differ by an order of magnitude; the count says nothing about coverage |
-| Number of documents | Documentation is judged by whether a reader can trace a number, which section 2 checks through the gates |
+| What the documents state | Documentation is judged by whether a reader can trace a figure, which the gates check by making every published figure reproducible |
 | Any single composite score | A weighted score would hide which side moved; the demand share, supply share and gap index are published separately so a reader can see which one changed |
 
-## 4. How to reproduce every number above
+## How to reproduce every number above
 
 ```
 python pipeline/run.py            # collect, clean, match, gate, marts, site

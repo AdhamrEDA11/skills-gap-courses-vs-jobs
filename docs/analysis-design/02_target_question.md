@@ -5,21 +5,21 @@
 <!-- toc -->
 **Contents**
 
-- [1. The question](#1-the-question)
-- [2. Who uses the answer](#2-who-uses-the-answer)
-- [3. Sub-questions and where they are answered](#3-sub-questions-and-where-they-are-answered)
-- [4. Definitions](#4-definitions)
-- [5. Honest limits](#5-honest-limits)
+- [The question](#the-question)
+- [Who uses the answer](#who-uses-the-answer)
+- [Sub-questions and where they are answered](#sub-questions-and-where-they-are-answered)
+- [Definitions](#definitions)
+- [Honest limits](#honest-limits)
 
 <!-- /toc -->
 
-## 1. The question
+## The question
 
 **What do jobs across the market ask for, how well do free online courses cover it, and where is the gap for each role family?**
 
 The data is one slice of the market, not all of it. Every posting is put into one of fourteen named role families (software, data and AI, sales, marketing, finance, operations, design, people and HR, support, healthcare, education, legal, hardware and engineering, product), or into Other / unclassified when no rule matches, so the pages compare families instead of describing one field.
 
-<img src="assets/target-question.svg" alt="The question splits into demand from job APIs and employer career boards and supply from four course catalogs, joined on one 181-skill dictionary, reduced to a gap index, and shown on pages 2 to 8">
+<img src="assets/target-question.svg" alt="The question splits into demand from job APIs and employer career boards and supply from the course catalogs, joined on one skill dictionary, reduced to a gap index, and shown on pages 2 to 8">
 
 <p class="cap">How the question becomes an answer: two sides measured with the same dictionary, one gap index, and the pages that show it.</p>
 
@@ -31,23 +31,23 @@ Two sides are joined on one skill dictionary:
 | Supply | Free course catalogs | Each course is scanned for the same skills. |
 | Gap | Demand against supply | Demand share against supply share, per skill and per role family. |
 
-## 2. Who uses the answer
+## Who uses the answer
 
 A learner choosing what to study next (Adham is the first user), and anyone judging whether free courses prepare people for the current market.
 
-## 3. Sub-questions and where they are answered
+## Sub-questions and where they are answered
 
 | # | Question | Dashboard page | Data |
 |---|---|---|---|
-| 1 | Which role families hire the most? Hiring volume is read only from unfiltered feeds, so the queries we chose cannot inflate a family. | Page 2 | `mart_family_summary` |
-| 2 | Which skills does each family ask for, and what do they pay where a salary is stated? Salary shows n; cells under 10 postings are suppressed. | Pages 2 and 3 | `mart_family_skill_gap`, `stg_job` |
-| 3 | Which skills have many free courses, and which have few or none? | Page 4 | `mart_skill_gap` |
-| 4 | Where is the biggest gap overall and inside each family? | Page 5 | `mart_skill_gap`, `mart_family_skill_gap` |
-| 5 | For each family, which courses cover the most required skills with the fewest courses? | Page 6 | `fact_family_path` |
-| 6 | How do volumes and shares move by posting date, and is the pipeline healthy? | Page 7 | `fact_daily_snapshot`, `gate_results`, `pipeline_run` |
-| 7 | Which countries do postings name, how many postings are placed in one country and how many are not placed? | Page 8 | `mart_country_summary`, `mart_country_coverage`, `mart_country_reach`, `dim_country` |
+| Which role families hire the most? Hiring volume is read only from unfiltered feeds, so the queries we chose cannot inflate a family. | Market overview, Role families | `mart_family_summary` |
+| Which skills does each family ask for, and what do they pay where a salary is stated? Salary shows n; cells below a small posting threshold are suppressed. | Role families, Skill demand and pay | `mart_family_skill_gap`, `stg_job` |
+| Which skills have many free courses, and which have few or none? | Course supply | `mart_skill_gap` |
+| Where is the biggest gap overall and inside each family? | Gap analysis | `mart_skill_gap`, `mart_family_skill_gap` |
+| For each family, which courses cover the most required skills with the fewest courses? | Coverage paths | `fact_family_path` |
+| How do volumes and shares move by posting date, and is the pipeline healthy? | Trends and pipeline health | `fact_daily_snapshot`, `gate_results`, `pipeline_run` |
+| Which countries do postings name, how many postings are placed in one country and how many are not placed? | Countries | `mart_country_summary`, `mart_country_coverage`, `mart_country_reach`, `dim_country` |
 
-## 4. Definitions
+## Definitions
 
 | Term | Meaning |
 |---|---|
@@ -56,10 +56,10 @@ A learner choosing what to study next (Adham is the first user), and anyone judg
 | Demand share | Postings mentioning the skill divided by current postings (duplicates removed; the same role in two countries is two postings). |
 | Placed posting | A posting whose location text means exactly one country. Postings that name several countries, only a region or only remote are not placed and stay in the total. |
 | Supply share | Courses mentioning the skill divided by courses. |
-| Gap index | Demand share divided by max(supply share, 0.5%). Above 1 means under-served. |
+| Gap index | Demand share divided by the larger of supply share and a small floor. Above one means under-served. |
 | Trend date | The posting date, not the collection date. |
 
-## 5. Honest limits
+## Honest limits
 
 These limits are also stated on the site pages.
 

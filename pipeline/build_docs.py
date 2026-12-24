@@ -18,7 +18,11 @@ from weasyprint import HTML
 ROOT=Path(__file__).resolve().parents[1]
 DOCS_DIR=ROOT/'docs'; PDF_DIR=DOCS_DIR/'pdf'; CSS=DOCS_DIR/'assets'/'docs.css'
 PROJECT='Skills Gap: Courses vs Jobs'
-GROUPS={'project':('Project definition','#c97a10'),'analysis-design':('Analysis and design','#1f6fd1'),'phases':('Build phases','#12a38f'),'reference':('Reference','#7b4fc9')}
+GROUPS={'project':('Project definition','#0056df'),'analysis-design':('Analysis and design','#05857c'),'phases':('Build phases','#12b39a'),'reference':('Reference','#f08a24')}
+GROUP_DESC={'project':'The question, the scope, the requirements, the plan and how a run is operated',
+ 'analysis-design':'What the system answers, where each fact comes from, how it is built and modelled',
+ 'phases':'The phase plan, what each phase produced, and what the gates check',
+ 'reference':'The warehouse tables and columns, and the meaning of every field'}
 DOCS=[  # (path under docs/, group)
  ('project/00_summary.md','project'),
  ('project/01_introduction.md','project'),
@@ -262,17 +266,23 @@ def section(i,doc,path_key,number_label,label=None,color=None,stamp=None):
     if label is None: label,color=GROUPS[doc['group']]
     h,_toc=to_html(doc['body']); sid=f's{i}'
     h=re.sub(r'id="([^"]+)"',lambda m:f'id="{sid}-{m.group(1)}"',h)   # unique heading ids across the bundle
-    kick=f'{label} &middot; {number_label}' if number_label else label
-    # The provenance line: which run built this page and from what data. A document that states figures has to say
-    # where they came from, or a reader has only the file's date to go on, and a date is not a build.
-    line=(f'<p class="stamp" style="margin:.35em 0 0;font-size:.78em;color:#5a6b7d">{html.escape(stamp)}</p>'
-          if stamp else '')
+    kick=f'{label}' if not number_label else f'{label} &middot; {number_label}'
+    # The document states no figures: the dashboard and the published JSON carry them, and every figure there is the
+    # current run's. The strip says that in print the way the dashboard's own strip says what a page is for.
+    strip=(f'<div class="strip">'
+           f'<div class="k"><div class="klabel">Part of the set</div><div class="kval">{html.escape(label)}</div>'
+           f'<div class="ref">Skills Gap: Courses vs Jobs &middot; project documentation</div></div>'
+           f'<div class="k"><div class="klabel">Read with</div><div class="kval blue">The live dashboard</div>'
+           f'<div class="ref">Every figure lives there, and it is the current run each time it opens</div></div>'
+           f'<div class="k"><div class="klabel">What this is</div><div class="kval">The written record</div>'
+           f'<div class="ref">Markdown in docs/ is the source of truth behind this page</div></div>'
+           f'</div>')
     head=(f'<div class="dochead"><div class="rule"></div>'
           f'<div class="kicker">{kick}</div>'
           f'<h1>{html.escape(doc["title"])}</h1>'
-          f'<p class="purpose">{html.escape(doc["purpose"])}</p>{line}</div>')
+          f'<p class="purpose">{html.escape(doc["purpose"])}</p></div>')
     page_css=''   # the first page of a document carries no running header (see string(...,first-except) in docs.css)
-    return f'<section class="docsec" id="{sid}" style="page:{sid};--accent:{color}">{head}{h}</section>',page_css
+    return f'<section class="docsec" id="{sid}" style="page:{sid};--accent:{color}">{head}{strip}{h}</section>',page_css
 def page_html(parts,css_extra,keywords,body_prefix=''):
     css=CSS.read_text(encoding='utf-8')+'\n'+'\n'.join(css_extra)
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{PROJECT}</title>'
@@ -287,7 +297,6 @@ def main(force=False,diagrams=True):
     style_hash=hashlib.sha256(CSS.read_bytes()+Path(__file__).read_bytes()
                               +(ROOT/'pipeline'/'build_diagrams.py').read_bytes()).hexdigest()[:12]
     docs={}; changed_md=[]
-    if refresh_source_coverage(ROOT): changed_md.append(COVERAGE_DOC)
     for key,grp in DOCS:
         path=DOCS_DIR/key
         if not path.exists(): print('missing',key); continue
@@ -297,7 +306,7 @@ def main(force=False,diagrams=True):
                        hash=hashlib.sha256((body+title+purpose).encode()).hexdigest()[:12])
     built=[]; sections=[]; csss=[]
     for i,(key,d) in enumerate(docs.items(),1):
-        sec,pcss=section(i,d,key,number_label(key),stamp=run_stamp()); sections.append((key,sec)); csss.append(pcss)
+        sec,pcss=section(i,d,key,''); sections.append((key,sec)); csss.append(pcss)
         # the run date is part of the keyword: a document whose text did not change still has to say which day it
         # describes, or a release assembled on 12 December ships a page stamped "Data through 2026-12-11"
         out=PDF_DIR/(Path(key).stem+'.pdf'); kw=f'src:{d["hash"]} style:{style_hash} through:{run_date()}'
@@ -310,24 +319,26 @@ def main(force=False,diagrams=True):
     action,why=aggregate_plan(bundle.name,bundle,allkw,authkw,force)
     if action=='refresh': record_refresh(bundle.name,authkw)
     if action=='build':
-        counts={}
-        for _k,_g in DOCS: counts[_g]=counts.get(_g,0)+1
-        rows=''.join(f'<div><b>{i}</b>{label}<span>{counts.get(g,0)} document{"" if counts.get(g,0)==1 else "s"}</span></div>'
-                     for i,(g,(label,_c)) in enumerate(GROUPS.items(),1))
-        chips=''.join(f'<span style="background:{c}">{l}</span>' for l,c in GROUPS.values())
-        cover=(f'<section class="cover"><div class="kicker">Project documentation</div><h1>{PROJECT}</h1>'
-               '<p>What jobs across the market ask for, against what free online courses teach, per role family. '
-               'Analysis, design, build phases and reference for the data pipeline and dashboard.</p>'
-               f'<div class="chips">{chips}</div>'
-               f'<p class="stamp" style="margin:4mm 0 0;font-size:8.5pt;color:#5a6b7d">{html.escape(run_stamp())}</p>'
-               '<div class="note">Every fact keeps its source name and URL. Nothing is invented, estimated or currency-converted. '
-               'The markdown is the source of truth and every PDF here is generated from it.</div>'
+        rows=''.join(f'<div class="g"><div class="n"><i style="background:{_c}"></i></div><div class="t"><b>{label}</b><span>{GROUP_DESC[g]}</span></div></div>'
+                     for g,(label,_c) in GROUPS.items())
+        chips=''.join(f'<span>{l}</span>' for l,_c in GROUPS.values())
+        cover=(f'<section class="cover">'
+               f'<div class="band"><div class="mark"><i></i><i></i><i></i></div>'
+               '<div class="kicker">Project documentation</div>'
+               f'<h1>{PROJECT}</h1>'
+               '<p>What the job market asks for, against what free online courses teach, per role family. '
+               'Analysis, design, build record and reference for the data pipeline and the dashboard.</p>'
+               f'<div class="chips">{chips}</div></div>'
                f'<div class="list"><div class="lbl">Inside</div>{rows}</div>'
-               '<div class="stripe"></div>'
-               '<div class="foot">adhamreda11.github.io/skills-gap-courses-vs-jobs &middot; github.com/AdhamrEDA11/skills-gap-courses-vs-jobs</div></section>')
+               '<div class="note">Every fact keeps its source name and URL. Nothing is invented, estimated or '
+               'currency-converted. The documents state no figures: the dashboard and the published JSON carry the '
+               'current run, and the markdown in docs/ is the source of truth behind every page here.</div>'
+               '<div class="foot">adhamreda11.github.io/skills-gap-courses-vs-jobs &middot; '
+               'github.com/AdhamrEDA11/skills-gap-courses-vs-jobs</div></section>')
         toc=('<section class="bundle-toc" style="page:s0"><h2 style="font-size:15pt;color:#0f2a4a;border-bottom:1pt solid #1f6fd1;padding-bottom:1.6mm;margin-top:0">Contents</h2>'
-             '<p class="lead">Ten documents. The analysis and design set explains what the system answers and how it is built; '
-             'the phase set records what was done and checked; the reference is generated from the warehouse.</p>')
+             '<p class="lead">The project definition set states the question, the scope and the requirements. The analysis and design set '
+             'explains what the system answers and how it is built. The phase set records what was done and checked, and the '
+             'reference holds the warehouse tables.</p>')
         last=None
         for i,(key,_) in enumerate(sections,1):
             d=docs[key]; label,color=GROUPS[d['group']]

@@ -5,14 +5,14 @@
 <!-- toc -->
 **Contents**
 
-- [1. Data terms](#1-data-terms)
-- [2. Measure terms](#2-measure-terms)
-- [3. Classification terms](#3-classification-terms)
-- [4. Process terms](#4-process-terms)
+- [Data terms](#data-terms)
+- [Measure terms](#measure-terms)
+- [Classification terms](#classification-terms)
+- [Process terms](#process-terms)
 
 <!-- /toc -->
 
-## 1. Data terms
+## Data terms
 
 | Term | Meaning here |
 |---|---|
@@ -30,20 +30,20 @@
 | Snapshot | The set of rows seen on one run date, in `fact_daily_snapshot` |
 | Provenance | The source name and source URL carried on every row, checked by gate G8 |
 
-## 2. Measure terms
+## Measure terms
 
 | Term | Meaning here |
 |---|---|
 | Demand share | Postings naming a skill, divided by current postings |
 | Supply share | Courses teaching a skill, divided by all courses |
-| Gap index | Demand share divided by the larger of supply share and 0.005; high means demanded and thinly taught |
+| Gap index | Demand share divided by the larger of supply share and a small floor; high means demanded and thinly taught |
 | Family demand share | Postings in one family naming a skill, divided by postings in that family |
-| Thin coverage | A flag on a family and skill pair when fewer than 5 courses in all catalogs mention the skill |
+| Thin coverage | A flag on a family and skill pair when fewer than a handful of courses in all catalogs mention the skill |
 | Hiring volume | Postings per family counted only from unfiltered feeds |
 | New skills added | Skills a course teaches that the earlier courses in its family path do not |
-| Coverage path | Up to 12 courses for one family, ordered so each step adds the most new skills |
+| Coverage path | A short path of courses for one family, ordered so each step adds the most new skills |
 
-## 3. Classification terms
+## Classification terms
 
 | Term | Meaning here |
 |---|---|
@@ -63,11 +63,11 @@
 | Listed posting | A posting that names two or more countries; it has one `job_country` row per country and is never placed in one of them |
 | Listed count | The number of listed rows for a country (`listed_country_mentions`). It counts a posting once per country it names, so it is not a posting count and is never added to a total |
 
-## 4. Process terms
+## Process terms
 
 | Term | Meaning here |
 |---|---|
-| Stage | One numbered notebook, from 1 collect to 6 site and docs |
+| Stage | One numbered notebook, from collect to site and docs |
 | Gate | One of the checks over the warehouse that must pass before anything is published |
 | Gate group | A family of checks that run together, such as G1 rows loaded or G3 duplicate keys |
 | Model check | One of the checks that `pipeline/verify_model.py` runs after the marts are built: keys, references, the country bridge, joins on keys and totals |
