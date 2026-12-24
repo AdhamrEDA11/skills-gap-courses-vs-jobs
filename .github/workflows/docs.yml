@@ -38,7 +38,8 @@ on:
 #       - "docs/DAX-Measures.md"
 #       - "requirements.txt"
 #       - ".github/workflows/docs.yml"
-permissions:  contents: write
+permissions:
+  contents: write
   actions: read          # to see whether a refresh run is in flight before pushing over it
 concurrency:
   group: docs-pdf
