@@ -399,13 +399,15 @@ def build(root=ROOT, cross_check=True):
         'placed_pct': round(100 * placed / postings, 1),
         'unplaced_pct': round(100 * unplaced / postings, 1),
         'listed_mentions': sum(_int(r['listed_country_mentions']) for r in reach),
-        'page1_ranked': _int(p1('Insight', 'ranked skills')),
-        'page1_uncovered': _int(p1('Insight', 'ranked skills with no course')),
-        'page1_over': _int(p1('Higher course representation', 'ranked skills with a bigger share of courses')),
-        'page1_unassigned_pct': float(p1('KPI 1.5', 'Unassigned postings').rstrip('%')),
-        'page1_several': _int(p1('Map strip', 'SEVERAL COUNTRIES')),
-        'page1_not_placeable': _int(p1('Map strip', 'NOT PLACEABLE')),
-        'page1_salary': _int(p1('Salary coverage', 'postings with annual USD pay')),
+        # These came from the page-one table. The page-one numbers document was retired on 24 December 2026, so they
+        # are present only when the document is there; nothing else may fill them from another file.
+        **({'page1_ranked': _int(p1('Insight', 'ranked skills')),
+            'page1_uncovered': _int(p1('Insight', 'ranked skills with no course')),
+            'page1_over': _int(p1('Higher course representation', 'ranked skills with a bigger share of courses')),
+            'page1_unassigned_pct': float(p1('KPI 1.5', 'Unassigned postings').rstrip('%')),
+            'page1_several': _int(p1('Map strip', 'SEVERAL COUNTRIES')),
+            'page1_not_placeable': _int(p1('Map strip', 'NOT PLACEABLE')),
+            'page1_salary': _int(p1('Salary coverage', 'postings with annual USD pay'))} if page1 else {}),
         'page1_salary_pct': 0.0,      # filled below, once postings is known
         # The tally the site prints, counted from gate_results by gate_tally's one definition. It used to be read
         # out of docs/Page1-Numbers.md, which made the manifest inherit the document's figures and then compare
