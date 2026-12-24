@@ -124,7 +124,7 @@ def test_nothing_to_read_and_the_sample_flag():
     src = Path(tempfile.mkdtemp()) / 'd1.csv'
     write(day(['a:1']), src)
     import subprocess
-    base = [sys.executable, str(ROOT / 'pipeline' / 'job_snapshot.py')]
+    base = [sys.executable, str(ROOT / 'pipeline' / 'collect/job_snapshot.py')]
     assert subprocess.run(base + ['--src', str(missing), '--store', str(s)]).returncode == 2
     assert subprocess.run(base + ['--src', str(src), '--store', str(s), '--sample', '1']).returncode == 3
     assert subprocess.run(base + ['--src', str(src), '--store', str(s), '--sample', '1', '--allow-sample']).returncode == 0

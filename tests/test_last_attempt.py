@@ -135,7 +135,8 @@ import subprocess
 prog = Path(tempfile.mkdtemp())
 (prog / 'site').mkdir()
 (prog / 'pipeline').mkdir()
-shutil.copy(ROOT / 'pipeline' / 'last_attempt.py', prog / 'pipeline' / 'last_attempt.py')
+(prog / 'pipeline' / 'ops').mkdir()
+shutil.copy(ROOT / 'pipeline' / 'ops/last_attempt.py', prog / 'pipeline' / 'ops' / 'last_attempt.py')
 (prog / 'site' / 'p1.html').write_text('<div>Data collected 2026-12-10. <span id="attempt">Last refresh attempt: 1 '
                                        'January 2026, 00:00 UTC, failed.</span></div>', encoding='utf-8')
 (prog / 'site' / 'last_attempt.json').write_text(json.dumps({'outcome': 'failure', 'run': '123',
@@ -170,7 +171,8 @@ cli = Path(tempfile.mkdtemp())
 (cli / 'site').mkdir()
 (cli / 'pipeline').mkdir()
 (cli / 'data' / 'history').mkdir(parents=True)
-for name in ('last_attempt.py', 'notify.py'):
+for name in ('ops/last_attempt.py', 'ops/notify.py'):
+    (cli / 'pipeline' / Path(name).parent).mkdir(parents=True, exist_ok=True)
     shutil.copy(ROOT / 'pipeline' / name, cli / 'pipeline' / name)
 (cli / 'data' / 'history' / 'run_daily.csv').write_text('run_date,rows\n2026-12-09,40\n2026-12-10,42\n',
                                                         encoding='utf-8')

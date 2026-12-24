@@ -57,7 +57,7 @@ with tempfile.TemporaryDirectory() as tmp:
     db = Path(tmp) / 'raw.db'
     sqlite3.connect(db).close()
     env = {k: v for k, v in os.environ.items() if k not in ('GH_TOKEN', 'GITHUB_TOKEN', 'JOB_RAW_KEY')}
-    out = subprocess.run([sys.executable, str(ROOT / 'pipeline' / 'rebuild_archive.py'), '--from-db', str(db),
+    out = subprocess.run([sys.executable, str(ROOT / 'pipeline' / 'warehouse/rebuild_archive.py'), '--from-db', str(db),
                           '--days', '2099-01-01', '--out', tmp], capture_output=True, text=True, env=env)
     said = (out.stdout + out.stderr).strip()
     if 'gh release' in said or 'JOB_RAW_KEY' in said:

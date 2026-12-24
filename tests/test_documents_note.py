@@ -45,7 +45,12 @@ def tree(record):
 
 
 def call(root, code):
-    proc = subprocess.run([sys.executable, '-c', code], cwd=root / 'pipeline', capture_output=True, text=True)
+    # The modules live in pipeline/ops and pipeline/docs now, so the throwaway tree needs them on the path explicitly:
+    # an inherited PYTHONPATH would otherwise import the real repository's copies and write to the real site.
+    import os
+    env = {'PATH': os.environ.get('PATH', ''), 'PYTHONPATH': os.pathsep.join(
+        str(root / 'pipeline' / d) for d in ('ops', 'docs', 'collect', 'warehouse', 'model', 'site'))}
+    proc = subprocess.run([sys.executable, '-c', code], cwd=root / 'pipeline', capture_output=True, text=True, env=env)
     assert proc.returncode == 0, proc.stderr + proc.stdout
     return proc.stdout.strip()
 
@@ -123,7 +128,7 @@ def a_skip_keeps_the_day_documents_answer():
                                                                      'DOCUMENTS_', 'DEPLOY_', 'RUN_DATE'))}
     env.update({'REFRESH_RESULT': 'skipped', 'SKIPPED': 'true', 'DOCUMENTS_RESULT': 'skipped',
                 'GITHUB_RUN_ID': '49735334800', 'GITHUB_REPOSITORY': 'AdhamrEDA11/skills-gap-courses-vs-jobs'})
-    shutil.copy(ROOT / 'pipeline' / 'notify.py', root / 'pipeline' / 'notify.py')
+    shutil.copy(ROOT / 'pipeline' / 'ops/notify.py', root / 'pipeline' / 'notify.py')
     proc = subprocess.run([sys.executable, 'pipeline/ops/notify.py'], cwd=root, env=env, capture_output=True, text=True)
     assert 'Traceback' not in proc.stdout + proc.stderr, proc.stdout + proc.stderr
     data = json.loads((root / 'site' / 'last_attempt.json').read_text(encoding='utf-8'))

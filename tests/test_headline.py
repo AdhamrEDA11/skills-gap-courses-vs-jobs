@@ -47,7 +47,7 @@ def typed_figures(source, name):
 
 def test_no_typed_figures_in_strings():
     bad = []
-    for f in sorted(glob.glob(str(ROOT / 'pipeline' / '*.py'))):
+    for f in sorted(glob.glob(str(ROOT / 'pipeline' / '*' / '*.py'))):
         p = Path(f)
         if p.name != 'headline.py':
             bad.extend(typed_figures(p.read_bytes(), p.name))
@@ -55,7 +55,7 @@ def test_no_typed_figures_in_strings():
 
 
 def test_doc_checker_rendering_path_is_still_scanned():
-    p = ROOT / 'pipeline' / 'doc_numbers.py'
+    p = ROOT / 'pipeline' / 'docs/doc_numbers.py'
     planted = p.read_bytes() + b'\ndef render_regression():\n    "Ignore docstring example 4,321."\n    # Ignore comment example 5,432.\n    return "<p>6,543 postings</p>"\n'
     assert not typed_figures(p.read_bytes(), p.name)
     assert [figure for _, _, figure in typed_figures(planted, p.name)] == ['6,543']
@@ -64,13 +64,15 @@ def test_doc_checker_rendering_path_is_still_scanned():
 def test_the_allowlist_does_not_outlive_its_figure():
     """A stale entry is a hole in the guard: it would let a typed figure return without the test saying so."""
     for name, figure in ALLOW:
-        assert figure in (ROOT / 'pipeline' / name).read_text(encoding='utf-8'), \
+        assert figure in next((ROOT / 'pipeline' / d / name).read_text(encoding='utf-8') for d in ('collect','warehouse','model','docs','site','ops') if (ROOT / 'pipeline' / d / name).exists()), \
             f'{name} no longer holds {figure}, so its allowlist entry is a hole: drop it'
 
 
 def test_diagram_counts_equal_exports():
     for f in ('render_model1.py', 'render_model_full.py'):
-        assert 'headline.row_label(name' in (ROOT / 'pipeline' / f).read_text(), f
+        path = next(ROOT / 'pipeline' / d / f for d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops')
+                    if (ROOT / 'pipeline' / d / f).exists())
+        assert 'headline.row_label(name' in path.read_text(), f
     assert H.row_label('stg_course', 'N rows · x').startswith(f"{H.rows('stg_course'):,} rows")
     assert H.row_label('dim_source', '99 rows · x') == f"{H.rows('dim_source'):,} rows · x"
 
@@ -81,7 +83,7 @@ def test_mockup_facts_equal_exports():
     reports. A fact that stops being drawn from the mart fails here even when the page still renders."""
     ms = list(csv.DictReader(open(ROOT / 'data' / 'exports' / 'mart_skill_gap.csv')))
     leader = max((r for r in ms if r['is_soft_skill'] == '0'), key=lambda r: int(r['jobs']))
-    src = flat((ROOT / 'pipeline' / 'build_powerbi.py').read_text())
+    src = flat((ROOT / 'pipeline' / 'docs/build_powerbi.py').read_text())
     for code in ("('Top skill named', pct(ms.jobs.max() / JOBS), ms.loc[ms.jobs.idxmax(), 'skill']",
                  "('Hard skill leader', pct(ms[ms.is_soft_skill == 0].jobs.max() / JOBS)",
                  "ms[ms.is_soft_skill == 0].loc[ms[ms.is_soft_skill == 0].jobs.idxmax(), 'skill']",

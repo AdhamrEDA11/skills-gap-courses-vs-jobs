@@ -51,7 +51,7 @@ check('the model relates the day index to Date', 'course_day' in model_rels.HIST
 check('the Date table reads the index\'s first day',
       'MIN ( course_day[run_date] )' in (ROOT / 'dashboard' / 'date-table.dax').read_text(encoding='utf-8'),
       'the DAX does not read course_day')
-check('the published set points the model at the index', 'course_day' in (ROOT / 'pipeline' / 'publish.py').read_text(encoding='utf-8'),
+check('the published set points the model at the index', 'course_day' in (ROOT / 'pipeline' / 'warehouse/publish.py').read_text(encoding='utf-8'),
       'publish.py does not point at data/history/course_day.csv')
 
 first = PR._first_selectable_day()

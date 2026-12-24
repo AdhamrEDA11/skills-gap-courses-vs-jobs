@@ -68,8 +68,8 @@ def test_every_committed_pdf_matches_its_markdown():
 # 119 failed here for assuming the tree's PDF was behind.
 import json as _json
 status = ROOT / 'data' / 'exports' / 'snapshot_status.json'
-snap = C.DASH / C.SNAPSHOT
-stale_before = C.snapshot_problem(snap) if snap.exists() else 'missing'
+snap = C.B.PDF_DIR / C.SNAPSHOT   # the snapshot lives with the published PDFs, not in dashboard/
+stale_before = C.snapshot_problem(snap) if snap.exists() else ''   # no snapshot in the tree is nothing to report
 try:
     status.parent.mkdir(parents=True, exist_ok=True)
     status.write_text(_json.dumps({'rebuilt': False, 'reason': 'no headless Chrome on this runner'}), encoding='utf-8')

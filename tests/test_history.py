@@ -21,7 +21,7 @@ def test_run_date_is_one_value():
 
 
 def test_run_py_sets_run_date_before_notebooks():
-    src = (ROOT / 'pipeline' / 'run.py').read_text()
+    src = (ROOT / 'pipeline' / 'ops/run.py').read_text()
     assert "os.environ['RUN_DATE']=run_date()" in src
     for nb in (ROOT / 'notebooks').glob('0[1-5]_*.ipynb'):
         t = nb.read_text()

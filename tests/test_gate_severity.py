@@ -106,7 +106,7 @@ def test_the_trailing_distribution_justifies_that_number():
 def test_the_readers_treat_a_row_without_severity_as_blocking():
     site = ''.join(''.join(c['source']) for c in json.loads(SITE.read_text(encoding='utf-8'))['cells'])
     assert "coalesce(severity,'blocking')" in site, 'the site does not coalesce a missing severity to blocking'
-    master = (ROOT / 'pipeline' / 'build_master.py').read_text(encoding='utf-8')
+    master = (ROOT / 'pipeline' / 'docs/build_master.py').read_text(encoding='utf-8')
     assert "coalesce(severity,'blocking')" in master, 'the poster counts advisory rows as gates that must pass'
     assert "(g.get('severity') or 'blocking')" in master, 'the exports path does not coalesce a missing severity'
 

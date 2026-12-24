@@ -24,7 +24,8 @@ def run_notify(env_extra):
     """Run pipeline/ops/notify.py in a throwaway tree shaped like the repo, with no ntfy topic, as the failure path does."""
     root = Path(tempfile.mkdtemp())
     (root / 'pipeline').mkdir()
-    for name in ('notify.py', 'last_attempt.py'):
+    for name in ('ops/notify.py', 'ops/last_attempt.py'):
+        (root / 'pipeline' / Path(name).parent).mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / 'pipeline' / name, root / 'pipeline' / name)
     hist = root / 'data' / 'history'
     hist.mkdir(parents=True)
@@ -63,7 +64,7 @@ def failed_documents_still_published_the_data():
     assert data['outcome'] == 'success', data
     out = subprocess.run([sys.executable, '-c',
                           'import last_attempt,sys;sys.stdout.write(last_attempt.sentence("2026-12-10"))'],
-                         cwd=root / 'pipeline', capture_output=True, text=True)
+                         cwd=root / 'pipeline' / 'ops', capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     assert out.stdout.rstrip().endswith('succeeded.'), out.stdout
     assert 'nothing newer' not in out.stdout, out.stdout
@@ -110,7 +111,7 @@ def the_record_produces_the_sentence_every_page_carries():
     root, _ = run_notify({'REFRESH_RESULT': 'failure'})
     out = subprocess.run([sys.executable, '-c',
                           'import last_attempt,sys;sys.stdout.write(last_attempt.sentence("2026-12-10"))'],
-                         cwd=root / 'pipeline', capture_output=True, text=True)
+                         cwd=root / 'pipeline' / 'ops', capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     assert out.stdout.startswith('Last refresh attempt: '), out.stdout
     # the sentence states the attempt and stops there: a record cannot say what a later run published, and on
@@ -137,7 +138,7 @@ def failed_documents_only_still_alerts_and_names_the_job():
                           'print(json.dumps(notify.build({"status": "success", "skipped": False, "run_id": "1",'
                           ' "documents": "failure", "docs": "success", "publish": "success", "sheet": "success",'
                           ' "raw_ready": "true"})))'],
-                         cwd=root / 'pipeline', capture_output=True, text=True)
+                         cwd=root / 'pipeline' / 'ops', capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     message = json.loads(out.stdout)
     assert 'DOCUMENTS JOB' in message['title'], message
@@ -161,9 +162,9 @@ def a_hand_published_day_is_not_reported_as_the_automation_carrying_it():
     """16 December 2026: the scheduled slot failed, two dispatches were needed, the 05:47 slot skipped over that day and
     went green. Green said the automatic path had carried the day when a hand had."""
     for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
-    _p = str(ROOT / 'pipeline' / _d)
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+        _p = str(ROOT / 'pipeline' / _d)
+        if _p not in sys.path:
+            sys.path.insert(0, _p)
     import notify
     assert notify.carried_by_hand({'published_by': {'run': '49709566989', 'event': 'workflow_dispatch'}})
     for event in ('schedule', 'repository_dispatch', 'unknown', None):
@@ -185,9 +186,9 @@ def a_hand_published_day_is_not_reported_as_the_automation_carrying_it():
 def the_page_says_when_a_hand_published_the_day():
     """A skip reads the same whoever published the day; the page now says which it was, as the alert does."""
     for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
-    _p = str(ROOT / 'pipeline' / _d)
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+        _p = str(ROOT / 'pipeline' / _d)
+        if _p not in sys.path:
+            sys.path.insert(0, _p)
     import json as _json
     import last_attempt as L
     import tempfile

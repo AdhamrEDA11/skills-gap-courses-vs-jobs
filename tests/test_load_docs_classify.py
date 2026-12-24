@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / 'pipeline' / 'build_load_docs.py').read_text(encoding='utf-8')
+SOURCE = (ROOT / 'pipeline' / 'docs/build_load_docs.py').read_text(encoding='utf-8')
 
 lists = {}
 for node in ast.parse(SOURCE).body:

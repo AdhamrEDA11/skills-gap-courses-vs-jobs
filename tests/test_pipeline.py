@@ -49,9 +49,9 @@ def test_skill_matching():
 def test_same_day_guard(tmp_path=None):
     import sys,tempfile
     for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
-    _p = str(ROOT / 'pipeline' / _d)
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+        _p = str(ROOT / 'pipeline' / _d)
+        if _p not in sys.path:
+            sys.path.insert(0, _p)
     from run import already_refreshed
     d=Path(tempfile.mkdtemp());h=d/'skill_daily.csv'
     assert already_refreshed('2026-12-03',h) is False      # no history file yet
@@ -150,10 +150,12 @@ def test_country_marts_add_up():
     assert q("select sum(jobs) from mart_country_coverage")==cur
     assert q("select count(*) from mart_country_skill_gap where demand_share<0 or demand_share>1")==0
 def test_employment_type_rules_and_closed_set():
-    import sys; for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
-    _p = str(ROOT / 'pipeline' / _d)
-    if _p not in sys.path:
-        sys.path.insert(0, _p); import normalise as n
+    import sys
+    for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
+        _p = str(ROOT / 'pipeline' / _d)
+        if _p not in sys.path:
+            sys.path.insert(0, _p)
+    import normalise as n
     for raw,exp in [('Full Time','full_time'),('Part Time','part_time'),('Contract','contract'),('Intern','internship'),
                     ('Werkstudent','internship'),('Unbefristeter arbeitsvertrag','full_time'),('Befristeter arbeitsvertrag','temporary'),
                     ('Minijob','part_time'),('Freelance','freelance'),('berufserfahren','other'),('',"unknown"),(None,'unknown')]:

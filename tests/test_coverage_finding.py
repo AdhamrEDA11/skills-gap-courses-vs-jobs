@@ -121,7 +121,7 @@ def printed_strings(path):
             if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docstrings]
 
 
-sources = {'pipeline/site/family_finding.py': printed_strings(ROOT / 'pipeline' / 'family_finding.py')}
+sources = {'pipeline/site/family_finding.py': printed_strings(ROOT / 'pipeline' / 'site/family_finding.py')}
 notebook = json.loads(NOTEBOOK.read_text(encoding='utf-8'))
 for index, cell in enumerate(notebook['cells']):
     text = ''.join(cell['source'])

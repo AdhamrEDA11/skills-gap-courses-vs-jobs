@@ -59,7 +59,7 @@ missing = RM.job_store_note(tmp, '2026-12-17', path=tmp / 'nope.json')
 check('no note at all carries nothing', missing is None, f'carried {missing}')
 
 # the manifest's own record, when a note is there: build() is too heavy to run here, so this pins the key it would add
-src = (ROOT / 'pipeline' / 'run_manifest.py').read_text(encoding='utf-8')
+src = (ROOT / 'pipeline' / 'warehouse/run_manifest.py').read_text(encoding='utf-8')
 check('build() puts it under one key, only when there is one', "m['job_store'] = store_note" in src, 'the key is gone')
 
 if fails:

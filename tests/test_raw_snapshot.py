@@ -33,7 +33,7 @@ def run(args, key=KEY):
     env.pop('JOB_RAW_KEY', None)
     if key:
         env['JOB_RAW_KEY'] = key
-    return subprocess.run([sys.executable, str(ROOT / 'pipeline' / 'raw_snapshot.py'), *args],
+    return subprocess.run([sys.executable, str(ROOT / 'pipeline' / 'collect/raw_snapshot.py'), *args],
                           capture_output=True, text=True, env=env)
 
 

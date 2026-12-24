@@ -5,9 +5,10 @@
 # no workflow called those builders. The documents step calls them; this pins that it keeps doing so.
 WF = Path(__file__).resolve().parents[1] / '.github' / 'workflows' / 'daily.yml'
 wf = WF.read_text()
+GROUP = {b: g for g, bs in {'model': ('render_model_full.py','render_model1.py','render_model_mock.py','build_pipeline_canvas.py','build_drawio.py'), 'docs': ('build_page1_numbers.py',), 'site': ()}.items() for b in bs}
 for builder in ('render_model_full.py', 'render_model1.py', 'render_model_mock.py', 'build_pipeline_canvas.py',
                 'build_drawio.py'):
-    assert f'python pipeline/{builder}' in wf, f'nothing in the workflow draws {builder}, so the picture it makes can drift'
+    assert f'python pipeline/{GROUP.get(builder, "")}/{builder}' in wf, f'nothing in the workflow draws {builder}, so the picture it makes can drift'
 Run: python tests/test_check_assets.py
 No Chrome and no real picture: a stand-in builder writes an HTML file and a stamped PNG, so every failure mode can be
 produced on purpose and the test stays fast."""
@@ -44,7 +45,7 @@ C.stamp(out / 'thing.png', html.encode(), key=b'html-sha256')
 def root_with_builder():
     d = Path(tempfile.mkdtemp())
     (d / 'fake_builder.py').write_text(
-        BUILDER.format(pipe=str(ROOT / 'pipeline'), png=base64.b64encode(PNG_1X1).decode()), encoding='utf-8')
+        BUILDER.format(pipe=str(ROOT / 'pipeline' / 'docs'), png=base64.b64encode(PNG_1X1).decode()), encoding='utf-8')
     return d
 
 
