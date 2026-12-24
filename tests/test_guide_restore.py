@@ -37,3 +37,27 @@ C.restore(saved, root)
 assert (root / 'docs' / 'pdf' / 'b.pdf').read_bytes() == b'%PDF built by the earlier step', 'an existing file was lost'
 
 print('ok guide restore: a tracked file and an untracked one both go back, and a file the rebuild created is removed')
+
+
+# The check has to be runnable, not only importable. On 24 December 2026 the page-one numbers document and its builder
+# were retired, and check_guide_rebuild kept calling pipeline/docs/build_page1_numbers.py and reading guide_sources.NUMBERS
+# after that name went with it. Nothing ran the check - no workflow names it - so nothing noticed that running it by hand
+# died on the first line of main() before it compared a single file.
+import re
+
+named = set(re.findall(r'pipeline/[a-z0-9_/]+\.py', (ROOT / 'pipeline' / 'docs' / 'check_guide_rebuild.py')
+                       .read_text(encoding='utf-8')))
+missing = sorted(p for p in named if not (ROOT / p).exists())
+assert not missing, ('check_guide_rebuild names scripts that are not in the repository, so it cannot run: '
+                     + ', '.join(missing))
+
+import guide_sources as G
+
+for name in re.findall(r'guides\.([A-Z_]+)', (ROOT / 'pipeline' / 'docs' / 'check_guide_rebuild.py')
+                       .read_text(encoding='utf-8')):
+    assert hasattr(G, name), (
+        f'check_guide_rebuild reads guide_sources.{name}, which guide_sources does not define, so the check raises '
+        'AttributeError before it compares anything')
+
+print('ok guide check is runnable: every script it names is in the repository, and every guide_sources name it reads '
+      'is defined')
