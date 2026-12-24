@@ -1943,679 +1943,998 @@
         "measures": [
           {
             "name": "Total Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(ISCROSSFILTERED(dim_country), IF(ISCROSSFILTERED(dim_role_family) || ISCROSSFILTERED(dim_source), BLANK(), SUM(mart_country_summary[jobs])), SUM(mart_source_family[jobs])), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(ISCROSSFILTERED(dim_country), IF(ISCROSSFILTERED(dim_role_family) || ISCROSSFILTERED(dim_source), BLANK(), SUM(mart_country_summary[jobs])), SUM(mart_source_family[jobs])), 'Date'[Date] = _asof)",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Market Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_source_family[jobs]), REMOVEFILTERS(mart_source_family), REMOVEFILTERS(mart_family_summary), REMOVEFILTERS(dim_role_family), REMOVEFILTERS(dim_source), REMOVEFILTERS(dim_country), REMOVEFILTERS(dim_country_region), REMOVEFILTERS(dim_source_region), REMOVEFILTERS(mart_country_summary), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_source_family[jobs]), REMOVEFILTERS(mart_source_family), REMOVEFILTERS(mart_family_summary), REMOVEFILTERS(dim_role_family), REMOVEFILTERS(dim_source), REMOVEFILTERS(dim_country), REMOVEFILTERS(dim_country_region), REMOVEFILTERS(dim_source_region), REMOVEFILTERS(mart_country_summary), 'Date'[Date] = _asof)",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Scope Note",
-            "expression": "SWITCH(TRUE(), ISCROSSFILTERED(dim_source) && ISCROSSFILTERED(dim_country), \"No source by country table is published\", ISCROSSFILTERED(dim_source), \"Skill counts do not follow the job source slicer: no source by skill table is published\", ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family), \"No role family by country table is published\", ISCROSSFILTERED(dim_country), \"Country skill counts cover only the countries with 30 or more placed postings\", BLANK())"
+            "expression": "SWITCH(TRUE(), ISCROSSFILTERED(dim_source) && ISCROSSFILTERED(dim_country), \"No source by country table is published\", ISCROSSFILTERED(dim_source), \"Skill counts do not follow the job source slicer: no source by skill table is published\", ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family), \"No role family by country table is published\", ISCROSSFILTERED(dim_country), \"Country skill counts cover only the countries with 30 or more placed postings\", BLANK())",
+            "displayFolder": "0 Model"
           },
           {
             "name": "Gap Index Basis",
-            "expression": "SWITCH(TRUE(), ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family), \"Not available: no family by country table\", ISCROSSFILTERED(dim_country), \"Country demand over market supply, floor \" & FORMAT([Gap Floor], \"0.0%\"), ISCROSSFILTERED(dim_role_family), \"Family demand over market supply, floor \" & FORMAT([Gap Floor], \"0.0%\"), \"Market demand over market supply, floor \" & FORMAT([Gap Floor], \"0.0%\"))"
+            "expression": "SWITCH(TRUE(), ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family), \"Not available: no family by country table\", ISCROSSFILTERED(dim_country), \"Country demand over market supply, floor \" & FORMAT([Gap Floor], \"0.0%\"), ISCROSSFILTERED(dim_role_family), \"Family demand over market supply, floor \" & FORMAT([Gap Floor], \"0.0%\"), \"Market demand over market supply, floor \" & FORMAT([Gap Floor], \"0.0%\"))",
+            "displayFolder": "0 Model"
           },
           {
             "name": "Gap Floor",
-            "expression": "0.005"
+            "expression": "0.005",
+            "displayFolder": "0 Model",
+            "formatString": "0.0%"
           },
           {
             "name": "Published Run Date",
-            "expression": "MAX(published_manifest[run_date])"
+            "expression": "MAX(published_manifest[run_date])",
+            "displayFolder": "0 Model",
+            "formatString": "dd mmm yyyy"
           },
           {
             "name": "Published Tables",
-            "expression": "COUNTROWS(published_manifest)"
+            "expression": "COUNTROWS(published_manifest)",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Published Rows",
-            "expression": "SUM(published_manifest[rows])"
+            "expression": "SUM(published_manifest[rows])",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Empty Published Tables",
-            "expression": "COUNTROWS(FILTER(published_manifest, published_manifest[rows] = 0))"
+            "expression": "COUNTROWS(FILTER(published_manifest, published_manifest[rows] = 0))",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Stale Days",
-            "expression": "DATEDIFF([Published Run Date], [Run Date], DAY)"
+            "expression": "DATEDIFF([Published Run Date], [Run Date], DAY)",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Courses",
-            "expression": "SUM(mart_course_provider[courses])"
+            "expression": "SUM(mart_course_provider[courses])",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Free Courses",
-            "expression": "ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[free_share]), 0)"
+            "expression": "ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[free_share]), 0)",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Free Share",
-            "expression": "DIVIDE([Free Courses], [Courses])"
+            "expression": "DIVIDE([Free Courses], [Courses])",
+            "displayFolder": "0 Model",
+            "formatString": "0.0%"
           },
           {
             "name": "Skills Tracked",
-            "expression": "DISTINCTCOUNT(dim_skill[skill])"
+            "expression": "DISTINCTCOUNT(dim_skill[skill])",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Skill Families",
-            "expression": "DISTINCTCOUNT(dim_skill[family])"
+            "expression": "DISTINCTCOUNT(dim_skill[family])",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Soft Skills",
-            "expression": "CALCULATE(DISTINCTCOUNT(dim_skill[skill]), dim_skill[is_soft_skill] = 1)"
+            "expression": "CALCULATE(DISTINCTCOUNT(dim_skill[skill]), dim_skill[is_soft_skill] = 1)",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Role Families",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_all_sources] > 0 && mart_family_summary[role_family] <> \"Other / unclassified\")), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_all_sources] > 0 && mart_family_summary[role_family] <> \"Other / unclassified\")), 'Date'[Date] = _asof)",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Role Families Ranked",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_unfiltered_feed] >= 30)), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_unfiltered_feed] >= 30)), 'Date'[Date] = _asof)",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Sources",
-            "expression": "DISTINCTCOUNT(dim_source[source])"
+            "expression": "DISTINCTCOUNT(dim_source[source])",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Job Sources",
-            "expression": "CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = \"job\")"
+            "expression": "CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = \"job\")",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Course Sources",
-            "expression": "CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = \"course\")"
+            "expression": "CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = \"course\")",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Measures In Model",
-            "expression": "COUNTROWS(Measures)"
+            "expression": "COUNTROWS(Measures)",
+            "displayFolder": "0 Model",
+            "formatString": "#,##0"
           },
           {
             "name": "Run Date",
-            "expression": "VAR Selected = MAX('Date'[Date]) RETURN Selected"
+            "expression": "VAR Selected = MAX('Date'[Date]) RETURN Selected",
+            "displayFolder": "0 Model",
+            "formatString": "dd mmm yyyy"
           },
           {
             "name": "Feed Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_unfiltered_feed]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_unfiltered_feed]), 'Date'[Date] = _asof)",
+            "displayFolder": "1 Market",
+            "formatString": "#,##0"
           },
           {
             "name": "Unclassified Share of Feed",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_family_summary[jobs_unfiltered_feed]), mart_family_summary[role_family] = \"Other / unclassified\"), [Feed Jobs]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_family_summary[jobs_unfiltered_feed]), mart_family_summary[role_family] = \"Other / unclassified\"), [Feed Jobs]), 'Date'[Date] = _asof)",
+            "displayFolder": "1 Market",
+            "formatString": "0.0%"
           },
           {
             "name": "Unassigned Share",
-            "expression": "DIVIDE(CALCULATE([Total Jobs], dim_role_family[is_unclassified] = 1), [Market Jobs])"
+            "expression": "DIVIDE(CALCULATE([Total Jobs], dim_role_family[is_unclassified] = 1), [Market Jobs])",
+            "displayFolder": "1 Market",
+            "formatString": "0.0%"
           },
           {
             "name": "Salary Stated Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[usd_salary_jobs]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[usd_salary_jobs]), 'Date'[Date] = _asof)",
+            "displayFolder": "1 Market",
+            "formatString": "#,##0"
           },
           {
             "name": "Salary Coverage %",
-            "expression": "DIVIDE([Salary Stated Jobs], [Total Jobs])"
+            "expression": "DIVIDE([Salary Stated Jobs], [Total Jobs])",
+            "displayFolder": "1 Market",
+            "formatString": "0.0%"
           },
           {
             "name": "Skills per Posting",
-            "expression": "DIVIDE([Skill Mentions], [Total Jobs])"
+            "expression": "DIVIDE([Skill Mentions], [Total Jobs])",
+            "displayFolder": "1 Market",
+            "formatString": "0.0"
           },
           {
             "name": "Course-Skill Links",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_course_skill), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_course_skill), 'Date'[Date] = _asof)",
+            "displayFolder": "1 Market",
+            "formatString": "#,##0"
           },
           {
             "name": "Catalogue Depth",
-            "expression": "DIVIDE([Course-Skill Links], [Courses])"
+            "expression": "DIVIDE([Course-Skill Links], [Courses])",
+            "displayFolder": "1 Market",
+            "formatString": "0.0"
           },
           {
             "name": "Postings per Skill",
-            "expression": "DIVIDE([Skill Mentions], [Skills Tracked])"
+            "expression": "DIVIDE([Skill Mentions], [Skills Tracked])",
+            "displayFolder": "1 Market",
+            "formatString": "#,##0"
           },
           {
             "name": "Stored Day Demand Share",
-            "expression": "AVERAGE(skill_daily[demand_share])"
+            "expression": "AVERAGE(skill_daily[demand_share])",
+            "displayFolder": "1 Market",
+            "formatString": "0.00%"
           },
           {
             "name": "Last Run Date",
-            "expression": "[Run Date]"
+            "expression": "[Run Date]",
+            "displayFolder": "1 Market",
+            "formatString": "dd mmm yyyy"
           },
           {
             "name": "Catalogs Collected",
-            "expression": "DISTINCTCOUNT(mart_course_provider[source])"
+            "expression": "DISTINCTCOUNT(mart_course_provider[source])",
+            "displayFolder": "1 Market",
+            "formatString": "#,##0"
           },
           {
             "name": "Catalog Share",
-            "expression": "DIVIDE([Courses], CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source)))"
+            "expression": "DIVIDE([Courses], CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source)))",
+            "displayFolder": "1 Market",
+            "formatString": "0.0%"
           },
           {
             "name": "Source Share of Jobs",
-            "expression": "DIVIDE([Source Region Jobs], [Market Jobs])"
+            "expression": "DIVIDE([Source Region Jobs], [Market Jobs])",
+            "displayFolder": "1 Market",
+            "formatString": "0.0%"
           },
           {
             "name": "Top Two Sources Share",
-            "expression": "SUMX(TOPN(2, VALUES(dim_source[source]), [Source Region Jobs], DESC), [Source Share of Jobs])"
+            "expression": "SUMX(TOPN(2, VALUES(dim_source[source]), [Source Region Jobs], DESC), [Source Share of Jobs])",
+            "displayFolder": "1 Market",
+            "formatString": "0.0%"
           },
           {
             "name": "Top Source Share",
-            "expression": "DIVIDE(MAXX(VALUES(dim_source[source]), [Source Region Jobs]), [Market Jobs])"
+            "expression": "DIVIDE(MAXX(VALUES(dim_source[source]), [Source Region Jobs]), [Market Jobs])",
+            "displayFolder": "1 Market",
+            "formatString": "0.0%"
           },
           {
             "name": "Top Catalog Share",
-            "expression": "DIVIDE(MAXX(VALUES(mart_course_provider[source]), [Courses]), CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source)))"
+            "expression": "DIVIDE(MAXX(VALUES(mart_course_provider[source]), [Courses]), CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source)))",
+            "displayFolder": "1 Market",
+            "formatString": "0.0%"
           },
           {
             "name": "Salary Not Stated Jobs",
-            "expression": "[Total Jobs] - [Salary Stated Jobs]"
+            "expression": "[Total Jobs] - [Salary Stated Jobs]",
+            "displayFolder": "1 Market",
+            "formatString": "#,##0"
           },
           {
             "name": "Salary Not Stated Share",
-            "expression": "1 - [Salary Coverage %]"
+            "expression": "1 - [Salary Coverage %]",
+            "displayFolder": "1 Market",
+            "formatString": "0.0%"
           },
           {
             "name": "Family Feed Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_unfiltered_feed]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_unfiltered_feed]), 'Date'[Date] = _asof)",
+            "displayFolder": "2 Families",
+            "formatString": "#,##0"
           },
           {
             "name": "Family Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_all_sources]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_all_sources]), 'Date'[Date] = _asof)",
+            "displayFolder": "2 Families",
+            "formatString": "#,##0"
           },
           {
             "name": "Family Share of Feed",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Family Feed Jobs], CALCULATE([Family Feed Jobs], ALL(mart_family_summary[role_family]))), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Family Feed Jobs], CALCULATE([Family Feed Jobs], ALL(mart_family_summary[role_family]))), 'Date'[Date] = _asof)",
+            "displayFolder": "2 Families",
+            "formatString": "0.0%"
           },
           {
             "name": "Targeted Inflation %",
-            "expression": "DIVIDE([Family Jobs] - [Family Feed Jobs], [Family Jobs])"
+            "expression": "DIVIDE([Family Jobs] - [Family Feed Jobs], [Family Jobs])",
+            "displayFolder": "2 Families",
+            "formatString": "0.0%"
           },
           {
             "name": "Family Himalayas Feed Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_himalayas_feed]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_himalayas_feed]), 'Date'[Date] = _asof)",
+            "displayFolder": "2 Families",
+            "formatString": "#,##0"
           },
           {
             "name": "Family Share of Himalayas Feed",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Family Himalayas Feed Jobs], CALCULATE([Family Himalayas Feed Jobs], ALL(mart_family_summary[role_family]))), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Family Himalayas Feed Jobs], CALCULATE([Family Himalayas Feed Jobs], ALL(mart_family_summary[role_family]))), 'Date'[Date] = _asof)",
+            "displayFolder": "2 Families",
+            "formatString": "0.0%"
           },
           {
             "name": "Family Share Gap",
-            "expression": "([Family Share of Feed] - [Family Share of Himalayas Feed]) * 100"
+            "expression": "([Family Share of Feed] - [Family Share of Himalayas Feed]) * 100",
+            "displayFolder": "2 Families",
+            "formatString": "+0.0;-0.0;0.0"
           },
           {
             "name": "Family Rank",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(RANKX(ALL(mart_family_summary[role_family]), [Family Feed Jobs], , DESC, DENSE), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(RANKX(ALL(mart_family_summary[role_family]), [Family Feed Jobs], , DESC, DENSE), 'Date'[Date] = _asof)",
+            "displayFolder": "2 Families",
+            "formatString": "#,##0"
           },
           {
             "name": "Family Skills",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(mart_family_skill_gap[skill]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(mart_family_skill_gap[skill]), 'Date'[Date] = _asof)",
+            "displayFolder": "2 Families",
+            "formatString": "#,##0"
           },
           {
             "name": "Family Skill Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_family_skill_gap[skill_id]), SUM(mart_family_skill_gap[jobs])), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_family_skill_gap[skill_id]), SUM(mart_family_skill_gap[jobs])), 'Date'[Date] = _asof)",
+            "displayFolder": "2 Families",
+            "formatString": "#,##0"
           },
           {
             "name": "Family Demand Share",
-            "expression": "DIVIDE([Family Skill Jobs], [Total Jobs])"
+            "expression": "DIVIDE([Family Skill Jobs], [Total Jobs])",
+            "displayFolder": "2 Families",
+            "formatString": "0.0%"
           },
           {
             "name": "Family Gap Index",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_family_skill_gap[skill_id]) && HASONEVALUE(mart_family_skill_gap[role_family]), MAX(mart_family_skill_gap[gap_index])), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_family_skill_gap[skill_id]) && HASONEVALUE(mart_family_skill_gap[role_family]), MAX(mart_family_skill_gap[gap_index])), 'Date'[Date] = _asof)",
+            "displayFolder": "2 Families",
+            "formatString": "0.00"
           },
           {
             "name": "Family Skill Lift",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(dim_role_family[role_family]) && HASONEVALUE(dim_skill[skill_id]), DIVIDE(DIVIDE(SUM(mart_family_skill_gap[jobs]), MAX(mart_family_skill_gap[family_jobs])), DIVIDE(CALCULATE(SUM(mart_family_skill_gap[jobs]), REMOVEFILTERS(dim_role_family)) - SUM(mart_family_skill_gap[jobs]), [Market Jobs] - MAX(mart_family_skill_gap[family_jobs])))), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(dim_role_family[role_family]) && HASONEVALUE(dim_skill[skill_id]), DIVIDE(DIVIDE(SUM(mart_family_skill_gap[jobs]), MAX(mart_family_skill_gap[family_jobs])), DIVIDE(CALCULATE(SUM(mart_family_skill_gap[jobs]), REMOVEFILTERS(dim_role_family)) - SUM(mart_family_skill_gap[jobs]), [Market Jobs] - MAX(mart_family_skill_gap[family_jobs])))), 'Date'[Date] = _asof)",
+            "displayFolder": "2 Families",
+            "formatString": "0.00"
           },
           {
             "name": "Source Skill Signature Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_source_family_skill[skill_id]), SUM(mart_source_family_skill[jobs])), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_source_family_skill[skill_id]), SUM(mart_source_family_skill[jobs])), 'Date'[Date] = _asof)",
+            "displayFolder": "2 Families",
+            "formatString": "#,##0"
           },
           {
             "name": "Family Top Skill",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_family_skill_gap[skill]), [Family Demand Share], DESC), mart_family_skill_gap[skill], \", \"), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_family_skill_gap[skill]), [Family Demand Share], DESC), mart_family_skill_gap[skill], \", \"), 'Date'[Date] = _asof)",
+            "displayFolder": "2 Families"
           },
           {
             "name": "Largest Family",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_family_summary[role_family]), [Family Feed Jobs], DESC), mart_family_summary[role_family], \", \"), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_family_summary[role_family]), [Family Feed Jobs], DESC), mart_family_summary[role_family], \", \"), 'Date'[Date] = _asof)",
+            "displayFolder": "2 Families"
           },
           {
             "name": "Skill Job Count",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(dim_skill[skill_id]) && NOT ISCROSSFILTERED(dim_source) && NOT (ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family)), IF(ISCROSSFILTERED(dim_country), SUM(mart_country_skill_gap[jobs]), SUM(mart_family_skill_gap[jobs]))), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(dim_skill[skill_id]) && NOT ISCROSSFILTERED(dim_source) && NOT (ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family)), IF(ISCROSSFILTERED(dim_country), SUM(mart_country_skill_gap[jobs]), SUM(mart_family_skill_gap[jobs]))), 'Date'[Date] = _asof)",
+            "displayFolder": "3 Demand",
+            "formatString": "#,##0"
           },
           {
             "name": "Skill Mentions",
-            "expression": "SUMX(VALUES(dim_skill[skill_id]), [Skill Job Count])"
+            "expression": "SUMX(VALUES(dim_skill[skill_id]), [Skill Job Count])",
+            "displayFolder": "3 Demand",
+            "formatString": "#,##0"
           },
           {
             "name": "Demand Share",
-            "expression": "DIVIDE([Skill Job Count], [Total Jobs])"
+            "expression": "DIVIDE([Skill Job Count], [Total Jobs])",
+            "displayFolder": "3 Demand",
+            "formatString": "0.0%"
           },
           {
             "name": "Demand Rank",
-            "expression": "RANKX(ALL(dim_skill[skill]), [Skill Job Count], , DESC, DENSE)"
+            "expression": "RANKX(ALL(dim_skill[skill]), [Skill Job Count], , DESC, DENSE)",
+            "displayFolder": "3 Demand",
+            "formatString": "#,##0"
           },
           {
             "name": "Skills Ranked",
-            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30))"
+            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30))",
+            "displayFolder": "3 Demand",
+            "formatString": "#,##0"
           },
           {
             "name": "Soft Skill Mentions",
-            "expression": "SUMX(VALUES(dim_skill[skill_id]), CALCULATE([Skill Job Count], dim_skill[is_soft_skill] = 1))"
+            "expression": "SUMX(VALUES(dim_skill[skill_id]), CALCULATE([Skill Job Count], dim_skill[is_soft_skill] = 1))",
+            "displayFolder": "3 Demand",
+            "formatString": "#,##0"
           },
           {
             "name": "Soft Skill Share",
-            "expression": "DIVIDE([Soft Skill Mentions], CALCULATE([Skill Mentions], ALL(dim_skill)))"
+            "expression": "DIVIDE([Soft Skill Mentions], CALCULATE([Skill Mentions], ALL(dim_skill)))",
+            "displayFolder": "3 Demand",
+            "formatString": "0.0%"
           },
           {
             "name": "Top Skill",
-            "expression": "CONCATENATEX(TOPN(1, VALUES(dim_skill[skill]), [Skill Job Count], DESC), dim_skill[skill], \", \")"
+            "expression": "CONCATENATEX(TOPN(1, VALUES(dim_skill[skill]), [Skill Job Count], DESC), dim_skill[skill], \", \")",
+            "displayFolder": "3 Demand"
           },
           {
             "name": "Skill Course Count",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(VAR _scoped = ISCROSSFILTERED(mart_course_provider) || ISFILTERED(dim_catalog) VAR _pairs = CALCULATETABLE(SUMMARIZE(mart_course_provider, mart_course_provider[source], mart_course_provider[provider]), KEEPFILTERS(TREATAS(VALUES(dim_catalog[source]), mart_course_provider[source]))) RETURN IF(_scoped, IF([Run Date] = [Published Run Date] && HASONEVALUE(dim_skill[skill_id]) && NOT ISEMPTY(_pairs), COALESCE(CALCULATE(SUM(mart_course_provider_skill[courses]), TREATAS(_pairs, mart_course_provider_skill[source], mart_course_provider_skill[provider])), 0)), IF(MAX(course_day[courses]) > 0, COALESCE(DISTINCTCOUNT(fact_course_skill[course_key]), 0))), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(VAR _scoped = ISCROSSFILTERED(mart_course_provider) || ISFILTERED(dim_catalog) VAR _pairs = CALCULATETABLE(SUMMARIZE(mart_course_provider, mart_course_provider[source], mart_course_provider[provider]), KEEPFILTERS(TREATAS(VALUES(dim_catalog[source]), mart_course_provider[source]))) RETURN IF(_scoped, IF([Run Date] = [Published Run Date] && HASONEVALUE(dim_skill[skill_id]) && NOT ISEMPTY(_pairs), COALESCE(CALCULATE(SUM(mart_course_provider_skill[courses]), TREATAS(_pairs, mart_course_provider_skill[source], mart_course_provider_skill[provider])), 0)), IF(MAX(course_day[courses]) > 0, COALESCE(DISTINCTCOUNT(fact_course_skill[course_key]), 0))), 'Date'[Date] = _asof)",
+            "displayFolder": "4 Supply",
+            "formatString": "#,##0"
           },
           {
             "name": "Course Skill Matches",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_course_skill), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_course_skill), 'Date'[Date] = _asof)",
+            "displayFolder": "4 Supply",
+            "formatString": "#,##0"
           },
           {
             "name": "Courses In Skill Scope",
-            "expression": "IF(ISFILTERED(dim_skill) || ISCROSSFILTERED(dim_skill), SUM(mart_course_provider_skill[courses]), [Courses])"
+            "expression": "IF(ISFILTERED(dim_skill) || ISCROSSFILTERED(dim_skill), SUM(mart_course_provider_skill[courses]), [Courses])",
+            "displayFolder": "4 Supply",
+            "formatString": "#,##0"
           },
           {
             "name": "Supply Share",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(VAR _scoped = ISCROSSFILTERED(mart_course_provider) || ISFILTERED(dim_catalog) VAR _base = IF(_scoped, CALCULATE([Courses], KEEPFILTERS(TREATAS(VALUES(dim_catalog[source]), mart_course_provider[source]))), MAX(course_day[courses])) RETURN DIVIDE([Skill Course Count], _base), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(VAR _scoped = ISCROSSFILTERED(mart_course_provider) || ISFILTERED(dim_catalog) VAR _base = IF(_scoped, CALCULATE([Courses], KEEPFILTERS(TREATAS(VALUES(dim_catalog[source]), mart_course_provider[source]))), MAX(course_day[courses])) RETURN DIVIDE([Skill Course Count], _base), 'Date'[Date] = _asof)",
+            "displayFolder": "4 Supply",
+            "formatString": "0.0%"
           },
           {
             "name": "Courses With Hours",
-            "expression": "SUM(mart_course_provider[hours_stated])"
+            "expression": "SUM(mart_course_provider[hours_stated])",
+            "displayFolder": "4 Supply",
+            "formatString": "#,##0"
           },
           {
             "name": "Hours Known %",
-            "expression": "DIVIDE([Courses With Hours], [Courses])"
+            "expression": "DIVIDE([Courses With Hours], [Courses])",
+            "displayFolder": "4 Supply",
+            "formatString": "0.0%"
           },
           {
             "name": "Avg Hours",
-            "expression": "DIVIDE(SUMX(mart_course_provider, mart_course_provider[hours_stated] * mart_course_provider[hours_avg]), SUM(mart_course_provider[hours_stated]))"
+            "expression": "DIVIDE(SUMX(mart_course_provider, mart_course_provider[hours_stated] * mart_course_provider[hours_avg]), SUM(mart_course_provider[hours_stated]))",
+            "displayFolder": "4 Supply",
+            "formatString": "0.0 \"h\""
           },
           {
             "name": "Median Hours Band",
-            "expression": "VAR T = FILTER(VALUES(mart_course_hours[hours_bucket]), mart_course_hours[hours_bucket] <> \"not stated\") VAR Tab = ADDCOLUMNS(T, \"@b\", mart_course_hours[hours_bucket], \"@o\", CALCULATE(MIN(mart_course_hours[hours_order])), \"@c\", CALCULATE(SUM(mart_course_hours[courses]))) VAR Run = ADDCOLUMNS(Tab, \"@run\", SUMX(FILTER(Tab, [@o] <= EARLIER([@o])), [@c])) VAR Total = SUMX(Tab, [@c]) VAR Band = MINX(FILTER(Run, [@run] >= Total / 2), [@o]) RETURN MAXX(FILTER(Run, [@o] = Band), [@b])"
+            "expression": "VAR T = FILTER(VALUES(mart_course_hours[hours_bucket]), mart_course_hours[hours_bucket] <> \"not stated\") VAR Tab = ADDCOLUMNS(T, \"@b\", mart_course_hours[hours_bucket], \"@o\", CALCULATE(MIN(mart_course_hours[hours_order])), \"@c\", CALCULATE(SUM(mart_course_hours[courses]))) VAR Run = ADDCOLUMNS(Tab, \"@run\", SUMX(FILTER(Tab, [@o] <= EARLIER([@o])), [@c])) VAR Total = SUMX(Tab, [@c]) VAR Band = MINX(FILTER(Run, [@run] >= Total / 2), [@o]) RETURN MAXX(FILTER(Run, [@o] = Band), [@b])",
+            "displayFolder": "4 Supply"
           },
           {
             "name": "Certificate Share",
-            "expression": "DIVIDE(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[certificate_share]), [Courses])"
+            "expression": "DIVIDE(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[certificate_share]), [Courses])",
+            "displayFolder": "4 Supply",
+            "formatString": "0.0%"
           },
           {
             "name": "Beginner Share",
-            "expression": "DIVIDE(CALCULATE(SUM(mart_course_level[courses]), mart_course_level[level] = \"Beginner\"), [Courses])"
+            "expression": "DIVIDE(CALCULATE(SUM(mart_course_level[courses]), mart_course_level[level] = \"Beginner\"), [Courses])",
+            "displayFolder": "4 Supply",
+            "formatString": "0.0%"
           },
           {
             "name": "Provider Share",
-            "expression": "DIVIDE([Courses], CALCULATE([Courses], ALL(mart_course_provider[provider])))"
+            "expression": "DIVIDE([Courses], CALCULATE([Courses], ALL(mart_course_provider[provider])))",
+            "displayFolder": "4 Supply",
+            "formatString": "0.0%"
           },
           {
             "name": "Top Provider",
-            "expression": "CONCATENATEX(TOPN(1, VALUES(mart_course_provider[provider]), [Courses], DESC), mart_course_provider[provider], \", \")"
+            "expression": "CONCATENATEX(TOPN(1, VALUES(mart_course_provider[provider]), [Courses], DESC), mart_course_provider[provider], \", \")",
+            "displayFolder": "4 Supply"
           },
           {
             "name": "Published Courses Teaching a Skill",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof, dim_course[metadata_published] = 1)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof, dim_course[metadata_published] = 1)",
+            "displayFolder": "4 Supply",
+            "formatString": "#,##0"
           },
           {
             "name": "Published Courses Teaching Nothing",
-            "expression": "COUNTROWS(stg_course) - [Published Courses Teaching a Skill]"
+            "expression": "COUNTROWS(stg_course) - [Published Courses Teaching a Skill]",
+            "displayFolder": "4 Supply",
+            "formatString": "#,##0"
           },
           {
             "name": "Courses Updated Recently",
-            "expression": "ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[updated_recent_share]), 0)"
+            "expression": "ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[updated_recent_share]), 0)",
+            "displayFolder": "4 Supply",
+            "formatString": "#,##0"
           },
           {
             "name": "Gap Index",
-            "expression": "VAR _share = [Supply Share] RETURN IF(NOT ISBLANK(_share), DIVIDE([Demand Share], MAX(_share, [Gap Floor])))"
+            "expression": "VAR _share = [Supply Share] RETURN IF(NOT ISBLANK(_share), DIVIDE([Demand Share], MAX(_share, [Gap Floor])))",
+            "displayFolder": "5 Gap",
+            "formatString": "0.00"
           },
           {
             "name": "Gap Quadrant",
-            "expression": "SWITCH(TRUE(), [Demand Share] >= 0.05 && [Supply Share] < 0.01, \"High demand, low supply\", [Demand Share] >= 0.05, \"High demand, well supplied\", [Supply Share] >= 0.05, \"Low demand, oversupplied\", \"Low demand, low supply\")"
+            "expression": "SWITCH(TRUE(), [Demand Share] >= 0.05 && [Supply Share] < 0.01, \"High demand, low supply\", [Demand Share] >= 0.05, \"High demand, well supplied\", [Supply Share] >= 0.05, \"Low demand, oversupplied\", \"Low demand, low supply\")",
+            "displayFolder": "5 Gap"
           },
           {
             "name": "High Demand Low Supply",
-            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Demand Share] >= 0.05 && [Supply Share] < 0.01))"
+            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Demand Share] >= 0.05 && [Supply Share] < 0.01))",
+            "displayFolder": "5 Gap",
+            "formatString": "#,##0"
           },
           {
             "name": "Uncovered Skills",
-            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Skill Course Count] = 0))"
+            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Skill Course Count] = 0))",
+            "displayFolder": "5 Gap",
+            "formatString": "#,##0"
           },
           {
             "name": "Top Uncovered Skill",
-            "expression": "CONCATENATEX(TOPN(1, FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Skill Course Count] = 0), [Skill Job Count], DESC), dim_skill[skill], \", \")"
+            "expression": "CONCATENATEX(TOPN(1, FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Skill Course Count] = 0), [Skill Job Count], DESC), dim_skill[skill], \", \")",
+            "displayFolder": "5 Gap"
           },
           {
             "name": "Over-Represented Skills",
-            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Supply Share] > [Demand Share]))"
+            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Supply Share] > [Demand Share]))",
+            "displayFolder": "5 Gap",
+            "formatString": "#,##0"
           },
           {
             "name": "Gap Signal",
-            "expression": "SWITCH(TRUE(), [Skill Course Count] = 0, \"No mentions\", [Gap Index] > 15, \"High\", [Gap Index] > 8, \"Medium\", \"Low\")"
+            "expression": "SWITCH(TRUE(), [Skill Course Count] = 0, \"No mentions\", [Gap Index] > 15, \"High\", [Gap Index] > 8, \"Medium\", \"Low\")",
+            "displayFolder": "5 Gap"
           },
           {
             "name": "Gap Signal Colour",
-            "expression": "SWITCH([Gap Signal], \"High\", \"#E6EFFD\", \"Medium\", \"#FFF4DC\", \"Low\", \"#EDF2FA\", \"#FFFFFF\")"
+            "expression": "SWITCH([Gap Signal], \"High\", \"#E6EFFD\", \"Medium\", \"#FFF4DC\", \"Low\", \"#EDF2FA\", \"#FFFFFF\")",
+            "displayFolder": "5 Gap"
           },
           {
             "name": "Over-Represented Flag",
-            "expression": "IF([Supply Share] > [Demand Share], 1, 0)"
+            "expression": "IF([Supply Share] > [Demand Share], 1, 0)",
+            "displayFolder": "5 Gap",
+            "formatString": "0"
           },
           {
             "name": "Uncovered Demand Share",
-            "expression": "SUMX(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Skill Course Count] = 0), [Demand Share])"
+            "expression": "SUMX(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30 && [Skill Course Count] = 0), [Demand Share])",
+            "displayFolder": "5 Gap",
+            "formatString": "0.0%"
           },
           {
             "name": "Oversupplied Skills",
-            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Supply Share] >= 0.05 && [Demand Share] < 0.05))"
+            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Supply Share] >= 0.05 && [Demand Share] < 0.05))",
+            "displayFolder": "5 Gap",
+            "formatString": "#,##0"
           },
           {
             "name": "Thin Coverage Skills",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(mart_family_skill_gap), mart_family_skill_gap[thin_coverage] = 1), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(mart_family_skill_gap), mart_family_skill_gap[thin_coverage] = 1), 'Date'[Date] = _asof)",
+            "displayFolder": "5 Gap",
+            "formatString": "#,##0"
           },
           {
             "name": "Thin Coverage %",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Thin Coverage Skills], COUNTROWS(mart_family_skill_gap)), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Thin Coverage Skills], COUNTROWS(mart_family_skill_gap)), 'Date'[Date] = _asof)",
+            "displayFolder": "5 Gap",
+            "formatString": "0.0%"
           },
           {
             "name": "Taught But Not Asked",
-            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Course Count] > 0 && [Skill Job Count] = 0))"
+            "expression": "COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Course Count] > 0 && [Skill Job Count] = 0))",
+            "displayFolder": "5 Gap",
+            "formatString": "#,##0"
           },
           {
             "name": "Median Gap Index",
-            "expression": "MEDIANX(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30), [Gap Index])"
+            "expression": "MEDIANX(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >= 30), [Gap Index])",
+            "displayFolder": "5 Gap",
+            "formatString": "0.00"
           },
           {
             "name": "Priority Score",
-            "expression": "[Demand Share] * [Gap Index]"
+            "expression": "[Demand Share] * [Gap Index]",
+            "displayFolder": "5 Gap",
+            "formatString": "0.00"
           },
           {
             "name": "Path Steps",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_family_path), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_family_path), 'Date'[Date] = _asof)",
+            "displayFolder": "6 Paths",
+            "formatString": "#,##0"
           },
           {
             "name": "Path Coverage %",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_family_path[role_family]), DIVIDE(MAX(fact_family_path[covered_after]), MAX(fact_family_path[required]))), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_family_path[role_family]), DIVIDE(MAX(fact_family_path[covered_after]), MAX(fact_family_path[required]))), 'Date'[Date] = _asof)",
+            "displayFolder": "6 Paths",
+            "formatString": "0.0%"
           },
           {
             "name": "Path Hours",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_family_path[hours]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_family_path[hours]), 'Date'[Date] = _asof)",
+            "displayFolder": "6 Paths",
+            "formatString": "#,##0.0 \"h\""
           },
           {
             "name": "Path Missing Skills",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_family_path[role_family]), MAX(fact_family_path[required]) - MAX(fact_family_path[covered_after])), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_family_path[role_family]), MAX(fact_family_path[required]) - MAX(fact_family_path[covered_after])), 'Date'[Date] = _asof)",
+            "displayFolder": "6 Paths",
+            "formatString": "#,##0"
           },
           {
             "name": "Families With a Path",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_family_path[role_family]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_family_path[role_family]), 'Date'[Date] = _asof)",
+            "displayFolder": "6 Paths",
+            "formatString": "#,##0"
           },
           {
             "name": "Average Coverage",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(AVERAGEX(VALUES(fact_family_path[role_family]), [Path Coverage %]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(AVERAGEX(VALUES(fact_family_path[role_family]), [Path Coverage %]), 'Date'[Date] = _asof)",
+            "displayFolder": "6 Paths",
+            "formatString": "0.0%"
           },
           {
             "name": "Average Path Hours",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(AVERAGEX(VALUES(fact_family_path[role_family]), [Path Hours]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(AVERAGEX(VALUES(fact_family_path[role_family]), [Path Hours]), 'Date'[Date] = _asof)",
+            "displayFolder": "6 Paths",
+            "formatString": "#,##0.0 \"h\""
           },
           {
             "name": "Best Covered Family",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(fact_family_path[role_family]), [Path Coverage %], DESC), fact_family_path[role_family], \", \"), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(fact_family_path[role_family]), [Path Coverage %], DESC), fact_family_path[role_family], \", \"), 'Date'[Date] = _asof)",
+            "displayFolder": "6 Paths"
           },
           {
             "name": "Coverage Rank",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(RANKX(ALL(fact_family_path[role_family]), [Path Coverage %], , DESC, DENSE), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(RANKX(ALL(fact_family_path[role_family]), [Path Coverage %], , DESC, DENSE), 'Date'[Date] = _asof)",
+            "displayFolder": "6 Paths",
+            "formatString": "#,##0"
           },
           {
             "name": "Hours per Step",
-            "expression": "DIVIDE([Path Hours], [Path Steps])"
+            "expression": "DIVIDE([Path Hours], [Path Steps])",
+            "displayFolder": "6 Paths",
+            "formatString": "#,##0.0 \"h\""
           },
           {
             "name": "Gates Passed Text",
-            "expression": "\"Quality gates passed (\" & [Gates Passed] & \"/\" & [Gates Run] & \")\""
+            "expression": "\"Quality gates passed (\" & [Gates Passed] & \"/\" & [Gates Run] & \")\"",
+            "displayFolder": "7 Health"
           },
           {
             "name": "Run Label",
-            "expression": "\"RUN · \" & UPPER(FORMAT([Last Run Date], \"DD MMM YYYY\"))"
+            "expression": "\"RUN · \" & UPPER(FORMAT([Last Run Date], \"DD MMM YYYY\"))",
+            "displayFolder": "7 Health"
           },
           {
             "name": "Gate Pass Rate",
-            "expression": "DIVIDE([Gates Passed], [Gates Run])"
+            "expression": "DIVIDE([Gates Passed], [Gates Run])",
+            "displayFolder": "7 Health",
+            "formatString": "0.0%"
           },
           {
             "name": "Gates Passed",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(gate_results, gate_results[passed] = 1 && NOT CONTAINSSTRING(gate_results[detail], \"NOT CHECKED\") && NOT CONTAINSSTRING(gate_results[detail], \"EXEMPT\"))), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(gate_results, gate_results[passed] = 1 && NOT CONTAINSSTRING(gate_results[detail], \"NOT CHECKED\") && NOT CONTAINSSTRING(gate_results[detail], \"EXEMPT\"))), 'Date'[Date] = _asof)",
+            "displayFolder": "7 Health",
+            "formatString": "#,##0"
           },
           {
             "name": "Gates Not Checked",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(gate_results, CONTAINSSTRING(gate_results[detail], \"NOT CHECKED\") || CONTAINSSTRING(gate_results[detail], \"EXEMPT\"))), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(gate_results, CONTAINSSTRING(gate_results[detail], \"NOT CHECKED\") || CONTAINSSTRING(gate_results[detail], \"EXEMPT\"))), 'Date'[Date] = _asof)",
+            "displayFolder": "7 Health",
+            "formatString": "#,##0"
           },
           {
             "name": "Gates Run",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(gate_results), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(gate_results), 'Date'[Date] = _asof)",
+            "displayFolder": "7 Health",
+            "formatString": "#,##0"
           },
           {
             "name": "Sources Reporting",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(pipeline_run), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(pipeline_run), 'Date'[Date] = _asof)",
+            "displayFolder": "7 Health",
+            "formatString": "#,##0"
           },
           {
             "name": "Sources In Error",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], \"error\"))), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], \"error\"))), 'Date'[Date] = _asof)",
+            "displayFolder": "7 Health",
+            "formatString": "#,##0"
           },
           {
             "name": "Sources Partial",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], \"partial\"))), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], \"partial\"))), 'Date'[Date] = _asof)",
+            "displayFolder": "7 Health",
+            "formatString": "#,##0"
           },
           {
             "name": "Records Clean",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(pipeline_run[records_clean]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(pipeline_run[records_clean]), 'Date'[Date] = _asof)",
+            "displayFolder": "7 Health",
+            "formatString": "#,##0"
           },
           {
             "name": "Records Raw",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(pipeline_run[records_raw]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(pipeline_run[records_raw]), 'Date'[Date] = _asof)",
+            "displayFolder": "7 Health",
+            "formatString": "#,##0"
           },
           {
             "name": "Raw to Clean",
-            "expression": "DIVIDE([Records Clean], [Records Raw])"
+            "expression": "DIVIDE([Records Clean], [Records Raw])",
+            "displayFolder": "7 Health",
+            "formatString": "0.0%"
           },
           {
             "name": "Days Since Last Pull",
-            "expression": "DATEDIFF(MAX(pipeline_run[run_date]), TODAY(), DAY)"
+            "expression": "DATEDIFF(MAX(pipeline_run[run_date]), TODAY(), DAY)",
+            "displayFolder": "7 Health",
+            "formatString": "#,##0 \"d\""
           },
           {
             "name": "Freshness Flag",
-            "expression": "SWITCH(TRUE(), [Days Since Last Pull] > 3, \"Stale\", [Days Since Last Pull] > 1, \"Check\", \"Fresh\")"
+            "expression": "SWITCH(TRUE(), [Days Since Last Pull] > 3, \"Stale\", [Days Since Last Pull] > 1, \"Check\", \"Fresh\")",
+            "displayFolder": "7 Health"
           },
           {
             "name": "Runs Recorded",
-            "expression": "CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] = \"full\")"
+            "expression": "CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] = \"full\")",
+            "displayFolder": "7 Health",
+            "formatString": "#,##0"
           },
           {
             "name": "Runs Not Comparable",
-            "expression": "CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] <> \"full\")"
+            "expression": "CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] <> \"full\")",
+            "displayFolder": "7 Health",
+            "formatString": "#,##0"
           },
           {
             "name": "Skill Share Change",
-            "expression": "VAR Today = CALCULATE(AVERAGE(skill_daily[demand_share]), skill_daily[run_quality] = \"full\") VAR Before = CALCULATE(AVERAGE(skill_daily[demand_share]), DATEADD('Date'[Date], -1, DAY), skill_daily[run_quality] = \"full\") RETURN IF(NOT ISBLANK(Today) && NOT ISBLANK(Before), Today - Before)"
+            "expression": "VAR Today = CALCULATE(AVERAGE(skill_daily[demand_share]), skill_daily[run_quality] = \"full\") VAR Before = CALCULATE(AVERAGE(skill_daily[demand_share]), DATEADD('Date'[Date], -1, DAY), skill_daily[run_quality] = \"full\") RETURN IF(NOT ISBLANK(Today) && NOT ISBLANK(Before), Today - Before)",
+            "displayFolder": "7 Health",
+            "formatString": "+0.0%;-0.0%;0.0%"
           },
           {
             "name": "Job Mix Scope",
-            "expression": "IF(ISCROSSFILTERED(dim_role_family) || ISCROSSFILTERED(dim_country) || ISCROSSFILTERED(dim_source), \"Job mix is market-wide: it has no source, country or family column, so those slicers do not apply\", BLANK())"
+            "expression": "IF(ISCROSSFILTERED(dim_role_family) || ISCROSSFILTERED(dim_country) || ISCROSSFILTERED(dim_source), \"Job mix is market-wide: it has no source, country or family column, so those slicers do not apply\", BLANK())",
+            "displayFolder": "8 Countries"
           },
           {
             "name": "Coverage Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_coverage[jobs]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_coverage[jobs]), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Placed Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[country_method] <> \"unresolved\"), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[country_method] <> \"unresolved\"), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Unplaced Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[country_method] = \"unresolved\"), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[country_method] = \"unresolved\"), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Several Countries Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[unresolved_reason] = \"multiple_countries\"), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[unresolved_reason] = \"multiple_countries\"), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Not Placeable Jobs",
-            "expression": "[Unplaced Jobs] - [Several Countries Jobs]"
+            "expression": "[Unplaced Jobs] - [Several Countries Jobs]",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Several Countries Share",
-            "expression": "DIVIDE([Several Countries Jobs], [Market Jobs])"
+            "expression": "DIVIDE([Several Countries Jobs], [Market Jobs])",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           },
           {
             "name": "Not Placeable Share",
-            "expression": "DIVIDE([Not Placeable Jobs], [Market Jobs])"
+            "expression": "DIVIDE([Not Placeable Jobs], [Market Jobs])",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           },
           {
             "name": "Unrecognised Location Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[unresolved_reason] = \"unrecognised\"), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[unresolved_reason] = \"unrecognised\"), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Placed Share",
-            "expression": "DIVIDE([Placed Jobs], [Market Jobs])"
+            "expression": "DIVIDE([Placed Jobs], [Market Jobs])",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           },
           {
             "name": "Unplaced Share",
-            "expression": "DIVIDE([Unplaced Jobs], [Market Jobs])"
+            "expression": "DIVIDE([Unplaced Jobs], [Market Jobs])",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           },
           {
             "name": "Countries Placed",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(mart_country_summary), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(mart_country_summary), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Country Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_summary[jobs]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_summary[jobs]), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Country Share of Placed Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Country Jobs], CALCULATE([Country Jobs], ALL(mart_country_summary))), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Country Jobs], CALCULATE([Country Jobs], ALL(mart_country_summary))), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           },
           {
             "name": "Country Share of All Jobs",
-            "expression": "DIVIDE([Country Jobs], [Market Jobs])"
+            "expression": "DIVIDE([Country Jobs], [Market Jobs])",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           },
           {
             "name": "Named Country Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_summary[named_jobs]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_summary[named_jobs]), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Place Country Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_summary[place_jobs]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_summary[place_jobs]), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Named Country Share",
-            "expression": "DIVIDE([Named Country Jobs], [Country Jobs])"
+            "expression": "DIVIDE([Named Country Jobs], [Country Jobs])",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           },
           {
             "name": "Top Country",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_country_summary[country]), [Country Jobs], DESC), mart_country_summary[country], \", \"), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_country_summary[country]), [Country Jobs], DESC), mart_country_summary[country], \", \"), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries"
           },
           {
             "name": "Top Country Share",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(MAXX(VALUES(mart_country_summary[country]), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary))), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(MAXX(VALUES(mart_country_summary[country]), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary))), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           },
           {
             "name": "Top Five Countries Share",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(SUMX(TOPN(5, VALUES(mart_country_summary[country]), [Country Jobs], DESC), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary))), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(SUMX(TOPN(5, VALUES(mart_country_summary[country]), [Country Jobs], DESC), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary))), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           },
           {
             "name": "Single Country Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[single_jobs]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[single_jobs]), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Listed Country Mentions",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[listed_country_mentions]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[listed_country_mentions]), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Countries Reached",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_country_mentions] > 0)), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_country_mentions] > 0)), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Countries Listed Only",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] = 0 && mart_country_reach[listed_country_mentions] > 0)), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] = 0 && mart_country_reach[listed_country_mentions] > 0)), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Listed to Single Ratio",
-            "expression": "DIVIDE([Listed Country Mentions], [Single Country Jobs])"
+            "expression": "DIVIDE([Listed Country Mentions], [Single Country Jobs])",
+            "displayFolder": "8 Countries",
+            "formatString": "0.00"
           },
           {
             "name": "Country Skill Threshold",
-            "expression": "30"
+            "expression": "30",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Country Skill Coverage",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(ISCROSSFILTERED(dim_country), IF(COUNTROWS(mart_country_skill_gap) > 0, \"Inside: \" & [Country Skill Threshold] & \" or more placed postings, skill comparison available\", \"Below the \" & [Country Skill Threshold] & \" posting threshold: no skill comparison for this selection\")), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(ISCROSSFILTERED(dim_country), IF(COUNTROWS(mart_country_skill_gap) > 0, \"Inside: \" & [Country Skill Threshold] & \" or more placed postings, skill comparison available\", \"Below the \" & [Country Skill Threshold] & \" posting threshold: no skill comparison for this selection\")), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries"
           },
           {
             "name": "Countries Ranked",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(mart_country_skill_gap[country]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(mart_country_skill_gap[country]), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Country Skill Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_country_skill_gap[skill_id]), SUM(mart_country_skill_gap[jobs])), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_country_skill_gap[skill_id]), SUM(mart_country_skill_gap[jobs])), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Country Skill Demand",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Country Skill Jobs], MAX(mart_country_skill_gap[country_jobs])), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Country Skill Jobs], MAX(mart_country_skill_gap[country_jobs])), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           },
           {
             "name": "Country Gap Index",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_country_skill_gap[skill_id]) && HASONEVALUE(mart_country_skill_gap[country_iso2]), MAX(mart_country_skill_gap[gap_index])), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_country_skill_gap[skill_id]) && HASONEVALUE(mart_country_skill_gap[country_iso2]), MAX(mart_country_skill_gap[gap_index])), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "0.00"
           },
           {
             "name": "Country Priority Score",
-            "expression": "[Country Skill Demand] * [Country Gap Index]"
+            "expression": "[Country Skill Demand] * [Country Gap Index]",
+            "displayFolder": "8 Countries",
+            "formatString": "0.00"
           },
           {
             "name": "Country Top Gap Skill",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_country_skill_gap[skill]), [Country Priority Score], DESC), mart_country_skill_gap[skill], \", \"), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_country_skill_gap[skill]), [Country Priority Score], DESC), mart_country_skill_gap[skill], \", \"), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries"
           },
           {
             "name": "Country Thin Skills",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(mart_country_skill_gap), mart_country_skill_gap[thin_coverage] = 1), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(mart_country_skill_gap), mart_country_skill_gap[thin_coverage] = 1), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Board Jobs Remote",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[source_kind] = \"remote_board\"), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[source_kind] = \"remote_board\"), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Board Jobs Company",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[source_kind] = \"company_board\"), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[source_kind] = \"company_board\"), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Work Mode Stated Share",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] <> \"unknown\"), SUM(mart_job_mix[jobs])), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] <> \"unknown\"), SUM(mart_job_mix[jobs])), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           },
           {
             "name": "Remote Share of Stated",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] = \"remote\"), CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] <> \"unknown\")), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] = \"remote\"), CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] <> \"unknown\")), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           },
           {
             "name": "Employment Stated Share",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] <> \"unknown\"), SUM(mart_job_mix[jobs])), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] <> \"unknown\"), SUM(mart_job_mix[jobs])), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           },
           {
             "name": "Full Time Share of Stated",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] = \"full_time\"), CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] <> \"unknown\")), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] = \"full_time\"), CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] <> \"unknown\")), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           },
           {
             "name": "Source Region Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_source_region[jobs]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_source_region[jobs]), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Source Region Share",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Source Region Jobs], CALCULATE([Source Region Jobs], ALL(mart_source_region[region_group]))), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Source Region Jobs], CALCULATE([Source Region Jobs], ALL(mart_source_region[region_group]))), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           },
           {
             "name": "Source Family Jobs",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_source_family[jobs]), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_source_family[jobs]), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "#,##0"
           },
           {
             "name": "Source Family Share",
-            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Source Family Jobs], CALCULATE([Source Family Jobs], ALL(mart_source_family[role_family]))), 'Date'[Date] = _asof)"
+            "expression": "VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Source Family Jobs], CALCULATE([Source Family Jobs], ALL(mart_source_family[role_family]))), 'Date'[Date] = _asof)",
+            "displayFolder": "8 Countries",
+            "formatString": "0.0%"
           }
         ]
       },

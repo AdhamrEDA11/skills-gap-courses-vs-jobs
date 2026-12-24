@@ -55,6 +55,20 @@ def measures_dax(root):
     return out
 
 
+def measure_meta(root):
+    """{name: (display folder, format string)} from the library that writes measures-model.dax.
+
+    The .bim carried only a name and an expression, so Power BI Desktop showed 169 measures in one flat list and every
+    card guessed its own number format, while DAX-Measures.md said they sat in ten folders with a format each. The
+    folder and the format are authored once in pipeline/model/measures_lib.py, which is where build_powerbi reads them,
+    so the model takes them from the same place instead of a second copy. A text measure states no format string, and
+    an empty one is left out rather than written as "".
+    """
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import measures_lib as ML
+    return {row[0]: (row[1], row[3]) for row in ML.MEASURES}
+
+
 def date_dax(root):
     """The DAX of the calculated Date table, without the 'Date =' header and the leading comment."""
     text = (root / 'dashboard' / 'date-table.dax').read_text(encoding='utf-8')
@@ -136,11 +150,15 @@ def build(root=ROOT):
 
     # the measures live on their own table, as the measure document builds them
     ms = measures_dax(root)
+    meta = measure_meta(root)
     tables.append({'name': 'Measures',
                    'columns': [{'name': 'Placeholder', 'dataType': 'int64', 'isHidden': True}],
                    'partitions': [{'name': 'Measures', 'mode': 'import',
                                    'source': {'type': 'calculated', 'expression': 'ROW("Placeholder", BLANK())'}}],
-                   'measures': [{'name': n, 'expression': e} for n, e in ms]})
+                   'measures': [{**{'name': n, 'expression': e},
+                                 **({'displayFolder': meta[n][0]} if n in meta else {}),
+                                 **({'formatString': meta[n][1]} if meta.get(n, ('', ''))[1] else {})}
+                                for n, e in ms]})
 
     # the manifest: what the published files say about themselves, so a stale or half-written day shows on a card
     tables.append({'name': 'published_manifest',
@@ -214,6 +232,17 @@ def check(path, root=ROOT):
             bad.append(f'table {t["name"]} has no columns')
         if not t.get('partitions'):
             bad.append(f'table {t["name"]} has no partition')
+    # A measure with no folder lands in one flat list in Desktop, and one with no format makes every card guess. Both
+    # are authored in measures_lib.py, so a measure that reaches the .bim without them lost them on the way.
+    meta = measure_meta(root)
+    folders = sum(1 for t in model['tables'] for m in t.get('measures', []) if m.get('displayFolder'))
+    formats = sum(1 for t in model['tables'] for m in t.get('measures', []) if m.get('formatString'))
+    want_formats = sum(1 for t in model['tables'] for m in t.get('measures', [])
+                       if meta.get(m['name'], ('', ''))[1])
+    if folders != have_measures:
+        bad.append(f'{folders} of {have_measures} measures carry a display folder')
+    if formats != want_formats:
+        bad.append(f'{formats} measures carry a format string, expected {want_formats}')
     print(f'{len(model["tables"])} tables, {len(model["relationships"])} relationships, {have_measures} measures in {path}')
     if bad:
         for b in bad:

@@ -1302,9 +1302,10 @@ def dax_markdown():
       'that are not in the published set and live in `dashboard/measures-local.dax` and the rows marked (local run) below. '
       'Putting them in the main query would make it fail on the missing tables, so they are kept out.')
     a('')
-    a(f'There are {n} measures in the main query, in {len(FOLDERS)} display folders that follow the eight pages, plus one '
-      'for the model and one for time. Every one of them is defined on a single home table, `Measures`, and '
-      'every one carries a format string, so a card never has to guess.')
+    main_folders = sorted({m[1] for m in MEASURES if m not in LOCAL_MEASURES})
+    a(f'There are {n} measures in the main query, in the {len(main_folders)} display folders that follow the eight pages '
+      'and the model; the tenth, time, belongs to the local set. Every one of them is defined on a single home table, '
+      '`Measures`, and every one carries a format string, so a card never has to guess.')
     a('')
     a('No measure contains a literal figure except `[Gap Floor]`, the one stated parameter. Every other number comes from a column, from a '
       'threshold that the page states, or from another measure. That is what keeps the report honest when the '
