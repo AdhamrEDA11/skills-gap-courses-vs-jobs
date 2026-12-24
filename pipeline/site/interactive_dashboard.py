@@ -62,7 +62,8 @@ def dataset():
     for table, fields in FIELDS.items():
         for row in read_rows(HISTORY, table):
             key = row['run_date']
-            if 0 <= (latest - date.fromisoformat(key)).days <= 380:
+            # Let the calendar expose every complete date still in history.
+            if date.fromisoformat(key) <= latest:
                 by_day.setdefault(key, {}).setdefault(table, []).append(select(row, fields))
     # Comparisons use matching calendar dates. Never fill missing days with zeros.
     days = {}

@@ -33,15 +33,15 @@ header{gap:10px}header a{padding:0 8px}header strong{margin-right:8px}
 footer{font-size:14px}.step{font-size:14px}.step b{font-size:14px}a.step{border:0;height:auto;color:inherit;padding:2px;display:grid;justify-content:normal}.step:hover{color:#0056df}
 #p9 time{display:none}body:has(#p9:target) .tools{display:none}
 @media print{.tools{display:none}section{break-after:page}}
-.ins{position:absolute;top:133px;left:120px;color:#eaf4ff;z-index:4;font-size:17px;pointer-events:none}.ins b{color:#8ff6de;font-size:19px}.head h1{margin-top:-27px}.head .id{width:62px;text-align:center}.days{font-weight:600;font-size:13px;letter-spacing:0}.days label{padding:7px 8px;background:white;border:1px solid #d9e6f5;margin:0 2px;border-radius:7px}.days label:hover{border-color:#0056df}.menu label{font-size:15px}.step{line-height:14px}.step span.small{font-size:12px}.step span.clip{display:block}.grid .body .line svg{width:153px;height:153px}.dark label.row{border-radius:5px;padding:3px 6px}.dark label.row:hover{color:#77f1d3}.days label{display:inline-block}.menu label:hover{text-decoration:underline}.menu:after{pointer-events:none}
+.ins{position:absolute;top:133px;left:120px;color:#eaf4ff;z-index:4;font-size:17px;pointer-events:none}.ins b{color:#8ff6de;font-size:19px}.head h1{margin-top:-27px}.head .id{width:62px;text-align:center}.days label{padding:7px 8px;background:white;border:1px solid #d9e6f5;margin:0 2px;border-radius:7px}.days label:hover{border-color:#0056df}.menu label{font-size:15px}.step{line-height:14px}.step span.small{font-size:12px}.step span.clip{display:block}.grid .body .line svg{width:153px;height:153px}.dark label.row{border-radius:5px;padding:3px 6px}.dark label.row:hover{color:#77f1d3}.days label{display:inline-block}.menu label:hover{text-decoration:underline}.menu:after{pointer-events:none}
 section{display:block!important}body{margin:0 auto}.tools{align-items:center;right:26px;top:12px}.tools select,.head select{font:600 15px Arial;border:1px solid #cddff2;border-radius:8px;background:#edf4ff;color:#134886;padding:10px;cursor:pointer}
 .head select{position:relative;margin-left:auto;min-width:218px;max-width:370px;font-size:17px;background:white}.tools button{height:40px}
 select:hover,button:hover{border-color:#0056df}.head h1{margin-top:-25px}.head .ins{position:absolute;white-space:nowrap;top:66px;left:120px;color:#edf6ff;margin:0}.head .ins b{color:#96fbec}
 button.row,button.step,a.step{width:100%;border:0;background:transparent;color:inherit;font-weight:500;text-align:left;padding:4px 5px;line-height:1.1;font-size:15px}
 button.row:hover,.row.chosen,a.step:hover{background:#e9f2ff;color:#0056df}.dark button.row:hover,.dark .row.chosen{background:#214976;color:white}
 .row{padding:1px 5px}.row span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-footer{height:42px;gap:10px}.days button{width:auto;border-radius:7px;padding:6px 9px;font-size:13px;margin:0 2px}
-.days .active{background:#0056df;color:white}.days button:hover{background:#dcecff;color:#14478c}
+footer{height:42px;gap:10px}
+
 .status{border-radius:7px;font-size:14px;font-weight:bold;padding:6px 10px;background:#dbf6ef;color:#00604d}
 .stale{background:#fff0d3;color:#854909}.world path:hover{fill:#ffb349;cursor:pointer}
 .dark .row{line-height:1.2}.head svg{pointer-events:none}.notice{width:640px;margin:180px auto;border-radius:18px;background:white;padding:34px;color:#143966}.notice button{width:auto;padding:10px 22px;margin-top:22px;font-size:16px}
@@ -70,12 +70,85 @@ footer{height:42px;gap:10px}.days button{width:auto;border-radius:7px;padding:6p
  .small{font-size:11px}.body .line svg{width:42%}.world+.line{flex-wrap:wrap;gap:5px}.world+.line .dot{width:8px;height:8px;margin-right:3px}
  .row,.val,button.row,.step .clip{font-size:13px}.body .line{font-size:13px}.step .clip{font-size:12px}
  footer{position:static;flex-wrap:wrap;height:auto;padding:10px 13px 22px}footer b{display:none}
- .days{display:flex;overflow-x:auto;max-width:100%}.days button{white-space:nowrap}.notice{width:94%;margin:15vh auto}
+ .notice{width:94%;margin:15vh auto}
  .modelWrap{height:calc(100vh - 54px)}.modelWrap object{width:100%;margin-top:90px}.modelWrap.zoom object{width:1800px}
 }
 @media screen and (max-width:360px){.k .spark{display:none}.head h1{font-size:20px}}
 @media screen and (min-width:620px) and (max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.grid .box:first-child{grid-column:1/-1}}
 
+/* Report navigation */
+header{gap:5px;padding-inline:20px}
+header strong{margin-right:12px;white-space:nowrap}
+header a{color:#29496e;min-width:0;border:1px solid #dae5f4;border-radius:9px;height:36px;gap:5px;white-space:nowrap;padding:0 6px;background:#f7faff;font:600 14px Arial,sans-serif;transition:background .14s,border-color .14s}
+header a:hover{border-color:#8bb8f7;background:#eaf3ff;color:#0047b8}
+header a.on,header a.on:hover{background:#0056df;color:white;border:1px solid #0056df;box-shadow:0 3px 7px #0056df26}
+header a svg{width:15px;height:15px;flex:none}
+:focus-visible{outline:3px solid #78b8ff;outline-offset:2px}
+.tools{top:7px;right:26px;gap:7px}
+.tools select{font-size:14px;padding:9px 5px}
+.tools>button{width:36px;height:38px}
+.dateBox{width:166px;height:51px;border:1px solid #d7e5f7;background:#f7faff;padding:1px 10px 0;border-radius:10px}
+.dateBox button{display:flex;align-items:center;justify-content:space-between;width:100%;height:28px;padding:0;border:0;font-size:15px;color:#104d9e;background:transparent}
+.dateBox button:hover{color:#0056df}
+.dateBox i{border:solid currentColor;border-width:0 1.7px 1.7px 0;width:7px;height:7px;transform:rotate(45deg);margin:-3px 3px 0 0}
+.timeline{display:block;width:100%;height:18px;margin:0;cursor:ew-resize;appearance:none;background:linear-gradient(to right,#0056df var(--fill),#c8d9ec var(--fill)) center/100% 4px no-repeat;touch-action:pan-y}
+.timeline::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border:2px solid white;box-shadow:0 0 0 1px #0056df55,0 1px 4px #003a7f44;border-radius:50%;background:#0056df}
+.timeline::-moz-range-thumb{width:11px;height:11px;border:2px solid white;border-radius:50%;background:#0056df;box-shadow:0 0 0 1px #0056df55}
+.timeline:disabled{opacity:.48;cursor:default}
+footer{gap:22px}footer .snapshot{margin-left:auto;font-weight:600}footer b{margin-left:12px;border-left:1px solid #bed0e6;padding-left:20px}
+#picker{box-sizing:border-box;font:15px Arial,sans-serif;position:fixed;inset:auto;width:min(355px,96vw);max-height:calc(100dvh - 16px);margin:0;padding:16px 18px 13px;background:white;border:1px solid #d3e1f4;border-radius:18px;box-shadow:0 18px 64px #001c4940;color:#102849}
+#picker::backdrop{background:#05244926}
+#picker button{color:#173c6d;font:600 14px Arial,sans-serif;height:33px;width:auto;padding:0;border:0;border-radius:8px;background:transparent}
+#picker button:disabled{color:#adbdcf;cursor:default}
+#picker button:enabled:hover{background:#e9f2ff;color:#004bbd}
+.calTop,.calNav,.rangeLegend,#dateForm{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.calTop div{display:grid;grid-template-columns:repeat(3,1fr);background:#eef4fc;border-radius:10px;padding:3px;flex:1}
+#picker .calTop button[aria-pressed=true]{background:white;color:#0056df;box-shadow:0 1px 5px #123b6421}
+#picker .closePick,#picker .calNav button[data-cal]:not([data-cal=up]){font-size:22px;width:33px}
+#dateForm{margin-top:15px}
+#dateEntry{width:0;flex:1;border:1px solid #c4d7ed;border-radius:9px;font:600 16px Arial;padding:9px 12px;letter-spacing:.3px;color:inherit}
+#dateEntry[aria-invalid=true]{border-color:#bf3b28}
+#picker #dateForm button,#picker .calendarGrid button[aria-pressed=true]{background:#0056df;color:white}
+#picker #dateForm button{height:38px;padding-inline:19px}
+#picker #dateForm button:hover{background:#0647af}
+.pickNote{margin:8px 0 12px;font-size:12px;color:#506c8c}
+.pickNote.invalid{color:#ac2717}
+#picker .calNav{border-top:1px solid #e1eaf7;padding-top:7px}
+#picker .calNav button[data-cal=up]{color:#123052;font-weight:700;font-size:16px;padding:0 10px}
+.calendarGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:7px 0 14px}
+.calendarGrid.day{grid-template-columns:repeat(7,1fr);gap:3px}
+.calendarGrid b{text-align:center;padding:6px 0;color:#567294;font-size:12px}
+#picker .calendarGrid:not(.day) button{height:39px}
+#picker .calendarGrid button:enabled:not([aria-pressed=true]){color:#064eba;background:#f1f6fd}
+#picker .calendarGrid button:enabled:hover{box-shadow:0 0 0 1px #0060d8 inset}
+.rangeLegend{border-top:1px solid #e1eaf7;padding-top:6px;color:#455e80;font-size:12px}
+#picker .rangeLegend button{font-size:13px;color:#0056df;padding-inline:7px}
+#calendarScrub{height:26px}
+@media(max-width:850px){
+ header{gap:7px;padding:0 10px}header a{font-size:14px;height:35px;padding:0 10px}
+ .tools{top:0;right:0;grid-template-columns:1fr 1fr 34px 34px;gap:5px;padding:4px 9px}
+ .tools>button{width:auto}.tools select{font-size:13px;padding:6px 2px;height:39px}
+ .dateBox{width:100%;min-width:0;padding-inline:7px}.dateBox button{font-size:13px;min-height:0}
+ .dateBox i{width:6px;height:6px}.dateBox svg{width:14px}
+ footer .snapshot{margin-left:0}
+}
+@media(max-width:370px){.dateBox i{display:none}.tools select,.dateBox button{font-size:12px}}
+#reportTip{position:fixed;z-index:1500;pointer-events:none;width:min(302px,calc(100vw - 24px));font:14px/1.32 Arial,sans-serif;font-variant-numeric:tabular-nums;background:white;box-shadow:0 10px 38px #00255032,0 2px 7px #0827531f;color:#102c52;border-radius:14px;overflow:hidden;overflow-wrap:anywhere}
+#reportTip[hidden]{display:none}
+.tipTop{padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#092e62;color:white}
+.tipTop b{font-size:13px;line-height:1.28;border-left:3px solid #61e3cb;padding-left:8px}
+.tipTop time{background:transparent;padding:0;margin:0;white-space:nowrap;font-size:12px;color:#e2efff}
+.tipBody{padding:13px 15px 14px}
+.tipBody strong{display:block;font:600 15px/1.3 Arial,sans-serif;color:#16355e;letter-spacing:0;margin:0}
+.tipValue{color:#0056df;font-size:25px;font-weight:700;letter-spacing:-.65px;margin:2px 0 6px}
+.tipRow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:#4f6685;padding:4px 0}
+.tipRow b{color:#143358;text-align:right}
+.tipBody p{color:#445e81;font-size:13px;line-height:1.4}
+.tipBody p:not(:first-child){border-top:1px solid #e0eafa;padding-top:9px;margin:8px 0 0}
+svg circle.inspected:not([stroke-width="22"]){stroke:#003974;fill:#50f1d7;stroke-width:2.5;opacity:1}
+.world path.inspected{fill:#ffb349}
+.k:focus-visible,.box:focus-visible{outline-offset:-3px}
+@media(max-width:600px){#reportTip{width:min(275px,calc(100vw - 20px))}.tipTop{padding:8px 12px}.tipBody{padding:10px 12px}.tipValue{font-size:21px}}
 </style></head>
 <body><div id="app" aria-live="polite"><div class="notice loading">Skills Gap　 ·　 Loading published data…</div></div>
 <noscript>Enable JavaScript to read the latest published data.</noscript>
@@ -118,6 +191,7 @@ async function read(name,nonce){
  return response.json();
 }
 async function load(keep=false){
+ if(picker.open)picker.close();hideTip();
  checkedAt=Date.now();
  const seq=++request,nonce=checkedAt+'-'+seq;
  app.innerHTML='<div class="notice loading">Skills Gap　 ·　 Loading published data…</div>';
@@ -126,8 +200,8 @@ async function load(keep=false){
   if(seq!==request)return;
   if(d.schema!==1||!d.days?.[d.latest]||!d.published||!Array.isArray(world))throw new Error('Unverified publication');
   const follow=!keep||!selection||!feed||selection.date===feed.latest;
-  feed=d;geo=world;data=d.days;days=Object.keys(data).sort();openedDay=cairoToday();
-  if(!keep||!selection)selection={region:'Worldwide',role:'Data & AI',skill:'',catalog:'All catalogs',period:'day'};
+  feed=d;geo=world;data=d.days;days=Object.keys(data).sort();indexes=indexPeriods();openedDay=cairoToday();
+  if(!keep||!selection)selection={region:'Worldwide',role:'Data & AI',skill:'',catalog:'All catalogs',grain:'day',period:'day'};
   if(follow||!data[selection.date])selection.date=feed.latest;
   render();
  }catch(error){
@@ -137,15 +211,213 @@ async function load(keep=false){
   console.error(error);
  }
 }
+// The registry is rebuilt with the visuals. Tooltip values always use the
+// same filtered rows, dates and denominators as the hovered mark.
+let tipData=[],focusMark;
+const tooltip=document.createElement('aside');
+tooltip.id='reportTip';tooltip.hidden=true;tooltip.setAttribute('role','tooltip');
+document.documentElement.append(tooltip);
+function tipAttr(name,value,rows=[],note='',date=when){
+ const id=tipData.push({name,value,rows,note,date})-1;
+ return ' data-tip="'+id+'"';
+}
+const pctOf=(x,n)=>fmt(div(x,n),'%');
+const money=v=>'$'+num(v);
+const shareRow=(name,n,total)=>[name,pctOf(n,total)+' · '+num(n)+' / '+num(total)];
+function deltaText(a,b,u){
+ if(!Number.isFinite(a)||!Number.isFinite(b))return '—';
+ const change=u==='%'?(a-b)*100:u==='×'||!b?a-b:100*(a-b)/b;
+ const abs=Math.abs(change);
+ return (change>0?'+':change<0?'−':'')+(abs>0&&abs<.01?'<0.01':num(abs))+(u==='%'?' pp':u==='×'?'×':b?'%':' net');
+}
+function metricTip(fn,u,d){
+ const ref=comparison(d),a=value(fn,data[d]),b=value(fn,data[ref]);
+ const rows=[];
+ if(Number.isFinite(b)){
+  rows.push([day(ref,true),fmt(b,u)],['Change',deltaText(a,b,u)]);
+  if(!u&&Number.isFinite(a))rows.push(['Net change',(a>b?'+':'')+num(a-b)]);
+ }else rows.push([comparisonLabel(ref,false),'No data']);
+ return tipAttr('',fmt(a,u),rows,'',d);
+}
+function skillTip(name,jobCount=false){
+ const s=cur.mart_skill_gap.find(v=>v.skill===name);
+ if(jobCount)return tipAttr(name,num(s.jobs)+' jobs',[
+  ['Share of jobs',pctOf(s.jobs,cur.jobs)],shareRow('Courses',s.courses,cur.courses),['Gap index',fmt(s.gap_index,'×')]
+ ],'The share counts postings that mention this skill at least once.');
+ return tipAttr(name,fmt(s.gap_index,'×')+' gap',[
+  shareRow('Jobs',s.jobs,cur.jobs),shareRow('Courses',s.courses,cur.courses)
+ ],'Job share divided by course share, with a 0.5% floor on course share.');
+}
+function barTip(name,count,k,u,total,basis){
+ if(k==='skill')return skillTip(name,u!=='×');
+ if(k==='role'&&u==='%'){
+  const list=cur.fact_family_path.filter(r=>r.role_family===name);
+  const last=list.sort((a,b)=>b.step-a.step)[0];
+  return tipAttr(name,fmt(count,u),[['Skills covered',num(last.covered_after)+' / '+num(last.required)],['Courses',num(list.length)]]);
+ }
+ if(k==='catalog')name=source(name);
+ return tipAttr(name,fmt(count,u),total!=null?[[basis,pctOf(count,total)],['Total',num(total)]]:[]);
+}
+function hideTip(){
+ if(focusMark){
+  focusMark.removeAttribute('aria-describedby');
+  focusMark.classList.remove('inspected');
+ }
+ focusMark=null;tooltip.hidden=true;
+}
+function positionTip(x,y){
+ const w=tooltip.offsetWidth,h=tooltip.offsetHeight,pad=12;
+ let left=x+17,top=y+16;
+ if(left+w>innerWidth-pad)left=x-w-17;
+ if(top+h>innerHeight-pad)top=y-h-16;
+ tooltip.style.left=Math.max(pad,Math.min(left,innerWidth-w-pad))+'px';
+ tooltip.style.top=Math.max(pad,Math.min(top,innerHeight-h-pad))+'px';
+}
+function metricContext(tile,t){
+ if(t.name||!t.date||!data[t.date])return [];
+ const r=data[t.date],i=Number(tile.dataset.metric),p=currentPage();
+ const rows=[];
+ const add=(title,number,total,ratio=false)=>{
+  if(Number.isFinite(number)&&total>0)rows.push([title,ratio?num(number)+' / '+num(total):pctOf(number,total)]);
+ };
+ if(p===1||p===8){
+  const countries=r.mart_country_summary.filter(x=>selection.region==='Worldwide'||feed.regions[x.country_iso2]===selection.region);
+  const placed=sum(countries,'jobs');
+  if(i===2||i===3||i===7&&(p===8||selection.region!=='Worldwide'))add(i===3?'Located / all jobs':'Share of all jobs',placed,r.jobs,i===3);
+  if(p===8&&i<2)add('Share of located jobs',sum(countries,i?'place_jobs':'named_jobs'),placed);
+ }
+ if(p===2){
+  const role=family(r);
+  if(i===0||i===1||i===7)add(i===1?'Role / feed':'Share of feed',role?.jobs_unfiltered_feed,sum(r.mart_family_summary,'jobs_unfiltered_feed'),i===1);
+  if(i===2||i===8)add('Share of jobs',role?.jobs_all_sources,r.jobs);
+  if(i===3||i===9)add('Pay coverage',role?.usd_salary_jobs,role?.jobs_all_sources);
+ }
+ if(p===3||p===5){
+  const skill=r.mart_skill_gap.find(v=>v.skill===selection.skill);
+  if(p===3&&(i===0||i===1||i===5)||p===5&&(i===0||i===7)){
+   const fraction=(p===3?i===1:i===0);
+   add(fraction?'Matches / jobs':'Share of jobs',skill?.jobs,r.jobs,fraction);
+  }
+  if(p===3&&(i===2||i===9)||p===5&&[1,3,8].includes(i))add(i===1?'Matches / listings':'Share of listings',skill?.courses,r.courses,i===1);
+  if(p===5&&(i===2||i===9)){add('Job share',skill?.jobs,r.jobs);add('Course share',skill?.courses,r.courses)}
+  if(p===3&&(i===3||i===8))add('Pay coverage',sum(r.mart_family_summary,'usd_salary_jobs'),r.jobs);
+ }
+ if(p===4&&[0,1,5].includes(i)){
+  const selected=r.run_daily.filter(x=>x.kind==='course'&&(selection.catalog==='All catalogs'||selection.catalog===x.source));
+  if(selected.length)add(i===1?'Selected / total':'Share of listings',sum(selected,'records_clean'),r.courses,i===1);
+ }
+ if(p===6&&[1,2,3,8].includes(i)){
+  const steps=r.fact_family_path.filter(x=>x.role_family===selection.role).sort((a,b)=>a.step-b.step);
+  if(steps.length)add('Covered / required',steps.at(-1).covered_after,steps[0].required,true);
+ }
+ return rows;
+}
+function inspect(mark,x,y){
+ if(!mark||picker.open)return hideTip();
+ const tile=mark.closest('.box,.k');
+ if(!tile)return hideTip();
+ if(mark!==focusMark){
+  hideTip();
+  const t=tipData[mark.dataset.tip]||{};
+  const label=tile.dataset.label;
+  const dataRows=[...metricContext(tile,t),...(t.rows||[])];
+  const title=t.name||tile.dataset.scope||'';
+  const note=t.note||tile.dataset.help;
+  tooltip.innerHTML='<div class="tipTop"><b>'+esc(label)+'</b><time>'+day(t.date||when,true)+'</time></div>'+
+   '<div class="tipBody">'+(title?'<strong>'+esc(title)+'</strong>':'')+
+   (t.value?'<div class="tipValue">'+esc(t.value)+'</div>':'')+
+   dataRows.map(([k,v])=>'<div class="tipRow"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>').join('')+
+   '<p>'+esc(note)+'</p></div>';
+  tooltip.hidden=false;
+  focusMark=mark;
+  mark.classList.add('inspected');mark.setAttribute('aria-describedby',tooltip.id);
+ }
+ positionTip(x,y);
+}
+function markAt(e){
+ const node=e.target,plot=node.closest('svg.series,svg.spark');
+ if(plot){
+  // A large hover target helps read small points and narrow sparklines.
+  const points=[...plot.querySelectorAll('circle[data-tip]')];
+  if(points.length)return points.reduce((a,b)=>{
+   const dist=m=>Math.abs(e.clientX-(m.getBoundingClientRect().left+m.getBoundingClientRect().width/2));
+   return dist(a)<dist(b)?a:b;
+  });
+ }
+ return node.closest('[data-tip],.k,.box');
+}
+app.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')inspect(markAt(e),e.clientX,e.clientY)});
+app.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')hideTip()});
+document.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='touch'||!app.contains(e.target))return hideTip();
+ const item=markAt(e);
+ if(item===focusMark)return hideTip();
+ inspect(item,e.clientX,e.clientY);
+});
+function describeFocus(node){
+ const r=node.getBoundingClientRect();
+ inspect(node,r.left+r.width/2,r.top+r.height/2);
+}
+app.addEventListener('focusin',e=>{
+ if(e.target.matches(':focus-visible')&&e.target.closest('.box,.k'))describeFocus(e.target);
+});
+app.addEventListener('focusout',hideTip);
+app.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ const parent=e.target.closest('.box,.k');
+ if(!parent)return;
+ const marks=[...parent.querySelectorAll('svg [data-tip]')];
+ if(!marks.length)return;
+ e.preventDefault();
+ const pos=marks.indexOf(focusMark),dir=e.key==='ArrowLeft'?-1:1;
+ describeFocus(marks[pos<0?(dir===1?0:marks.length-1):(pos+dir+marks.length)%marks.length]);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
+window.addEventListener('scroll',hideTip,true);
+window.addEventListener('resize',hideTip);
+window.addEventListener('blur',hideTip);
+
+function guide(page){
+ const J='Distinct job postings after removing duplicates across sources.';
+ const C='Free and paid catalog listings. A course can appear in more than one catalog.';
+ const G='Jobs assigned to a single country in the selected region.';
+ const R='Hiring volume in unfiltered feeds. Keyword searches are excluded.';
+ const A='Job postings across all sources in the selected role.';
+ const S='Job postings that mention this skill at least once.';
+ const K='Catalog listings that mention the skill. A mention does not measure depth.';
+ const T='Hard skills mentioned by at least 30 postings. One posting can mention several skills.';
+ const M='Job share divided by course share, using a minimum course share of 0.5%.';
+ const D='Share of all job postings mentioning the selected skill.';
+ const H='Requests sent to the APIs during this daily refresh.';
+ const P='Distinct priority skills covered by the suggested courses.';
+ const L='Listings in the selected catalog after cleaning.';
+ const U='Postings that report annual pay in US dollars.';
+ const W='Share of all postings assigned to the selected region.';
+ const F='Courses in the suggested learning path for this role.';
+ const B='Skills covered as a share of all priority skills for this role.';
+ const raw='Records received from sources before cleaning and deduplication.';
+ const current=when===feed.latest;
+ return [
+ [J,C,G,W,'Darker countries have more postings. Select a country to filter by continent.',G,'Share of all single-country jobs by continent.',selection.region==='Worldwide'?J:G,C,T],
+ [R,'Selected role as a share of the unfiltered hiring feed.',A,U,R,'Postings for the selected role by source.','Direct employer boards and other job feeds for the selected role.',R,A,U],
+ [S,D,K,U,T,S,'How many postings mention the selected skill?',current&&feed.salaries.length?'The line shows the middle 50% of annual USD salaries. The marker shows the median. Groups need at least 10 observations.':U,U,K],
+ [L,'Selected listings divided by all collected listings.',raw,H,'Cleaned course listings by catalog.',L,current?'Access labels reported by the catalog, including free and paid listings.':'Selected catalog compared with all other catalogs.',current?'Listings by stated difficulty level.':C,current?'Listings grouped by estimated study time. Missing durations are shown separately.':raw,H],
+ [D,'Share of all catalog listings mentioning the selected skill.',M,K,'Each point is a skill. Above the diagonal, the job share exceeds the course share.',M,'Skills mentioned in at least 30 jobs but missing from all collected catalogs.',S,K,M],
+ [F,P,B,'Priority skills still uncovered after the last step.',F,'Priority skills covered for the first time at each step.','Covered and uncovered priority skills.',B,P,F],
+ [J,C,H,raw,J,C,current?'Checks by outcome. Only blocking failures stop publication.':'Requests for job feeds and course catalogs.','Net change in current postings from the calendar day before each bar.','Requests to each source as a share of all API requests.',raw],
+ ['Jobs with a country stated explicitly.','Jobs assigned to a country using a city or place name.',G,W,'Select a country to filter by continent.',G,'Jobs grouped by continent of the assigned country.',G,'Explicit country names compared with place lookups.','Countries with at least one posting in the selected region.']
+ ][page-1];
+}
+
 const value=(fn,row)=>row?fn(row):null;
 function badge(fn,u='',include=false){
  const a=value(fn,cur),b=value(fn,prev);
- if(!Number.isFinite(a)||!Number.isFinite(b))return '<span class="delta flat">No comparison</span>';
+ if(!Number.isFinite(a)||!Number.isFinite(b))return '<span class="delta flat">'+(prev?'No comparison':'No data · '+comparisonLabel(prior,false))+'</span>';
  const diff=a-b;
  let v=u==='%'?Math.abs(diff)*100:u==='×'||b===0?Math.abs(diff):100*Math.abs(diff/b);
  const unit=u==='%'?' pp':u==='×'?'×':b===0?' net':'%';
  const amount=v===0?'0':v<.01?'&lt;0.01':v.toFixed(2);
- return '<span class="delta '+(diff<0?'down':diff===0?'flat':'')+'" title="'+day(prior,true)+' · '+fmt(b,u)+'">'+(diff>0?'▲':diff<0?'▼':'●')+' '+amount+unit+'</span>'+(include?'<span class="base">vs '+day(prior)+'　<b>'+fmt(b,u)+'</b></span>':'');
+ return '<span class="delta '+(diff<0?'down':diff===0?'flat':'')+'">'+(diff>0?'▲':diff<0?'▼':'●')+' '+amount+unit+'</span>'+(include?'<span class="base">vs '+comparisonLabel(prior,true)+'　<b>'+fmt(b,u)+'</b></span>':'');
 }
 function series(fn,small=false,u=''){
  const dates=hist.slice(small?-8:-14),vals=dates.map(t=>value(fn,data[t])),valid=vals.filter(Number.isFinite);
@@ -158,7 +430,7 @@ function series(fn,small=false,u=''){
   if(!Number.isFinite(v)){active=false;return}
   const px=x(i),py=y(v);
   path+=(active?'L':'M')+px+','+py;active=true;
-  points+='<circle cx="'+px+'" cy="'+py+'" r="'+(small?1.8:4)+'" fill="white" stroke="'+blue+'" stroke-width="2" '+(small?'':'style="cursor:pointer" data-filter="date" data-value="'+dates[i]+'"')+'><title>'+day(dates[i],true)+' · '+fmt(v,u)+'</title></circle>';
+  points+='<circle '+metricTip(fn,u,dates[i])+' cx="'+px+'" cy="'+py+'" r="'+(small?1.8:4)+'" fill="white" stroke="'+blue+'" stroke-width="2" '+(small?'':'style="cursor:pointer" data-filter="date" data-value="'+dates[i]+'"')+'></circle>';
   if(!small&&((i%4===0&&i<dates.length-2)||i===dates.length-1))ticks+=text(px,164,day(dates[i]),12);
   if(!small&&i===dates.length-1)ticks+=text(px,py-10,fmt(v,u),14,blue);
  });
@@ -169,24 +441,25 @@ function series(fn,small=false,u=''){
 }
 function text(x,y,s,size=13,c='#41597a'){return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+c+'" text-anchor="middle">'+esc(s)+'</text>'}
 function card(name,fn,u=''){
- return '<div class="k">'+esc(name)+series(fn,true,u)+'<div class="num">'+fmt(fn(cur),u)+'</div>'+badge(fn,u,true)+'</div>';
+ return '<div class="k"'+metricTip(fn,u,when)+'>'+esc(name)+series(fn,true,u)+'<div class="num">'+fmt(fn(cur),u)+'</div>'+badge(fn,u,true)+'</div>';
 }
 function panel(title,body,tag='',dark=false){
  return '<div class="box '+(dark?'dark':'')+'"><h2>'+(tag.startsWith('<span class="delta ')?tag:tag?'<span class="badge">'+esc(tag)+'</span>':'')+esc(title)+'</h2><div class="body">'+body+'</div></div>';
 }
 function trend(title,fn,u=''){return panel(title,series(fn,false,u),badge(fn,u))}
-function line(a,b,c=''){return '<div class="line"><span>'+(c?'<i class="dot" style="background:'+c+'"></i>':'')+esc(a)+'</span><b>'+esc(b)+'</b></div>'}
-function bars(entries,k='',n=6,u='',color=blue,sort=true){
+function line(a,b,c='',extra=''){return '<div class="line"'+extra+'><span>'+(c?'<i class="dot" style="background:'+c+'"></i>':'')+esc(a)+'</span><b>'+esc(b)+'</b></div>'}
+function bars(entries,k='',n=6,u='',color=blue,sort=true,total=null,basis='Share of total'){
  const a=(sort?sorted(entries):entries).slice(0,n),max=Math.max(1e-8,...a.map(r=>r[1]));
  return a.map(([name,count])=>{
   const label=k==='role'?compact(name):k==='catalog'?source(name):name;
   const tag=k?'button':'div',props=k?'data-filter="'+k+'" data-value="'+esc(name)+'"':'';
-  return '<'+tag+' '+props+' class="row '+(k&&name===selection[k]?'chosen':'')+'" title="'+esc(name)+'" style="grid-template-columns:38% 1fr '+(u?79:64)+'px"><span>'+esc(label)+'</span><div class="rail"><i style="background:'+color+';width:'+100*count/max+'%"></i></div><b class="val">'+fmt(count,u)+'</b></'+tag+'>';
+  return '<'+tag+' '+props+' class="row '+(k&&name===selection[k]?'chosen':'')+'"'+barTip(name,count,k,u,total,basis)+' style="grid-template-columns:38% 1fr '+(u?79:64)+'px"><span>'+esc(label)+'</span><div class="rail"><i style="background:'+color+';width:'+100*count/max+'%"></i></div><b class="val">'+fmt(count,u)+'</b></'+tag+'>';
  }).join('')||'<span>No matches</span>';
 }
 function ring(a,b,name,first,second,dark=false){
+ const firstTip=tipAttr(first,num(a),[shareRow('Share',a,a+b)]),secondTip=tipAttr(second,num(b),[shareRow('Share',b,a+b)]);
  const pct=div(a,a+b),c=dark?mint:blue,track=dark?'#36547e':'#dce8fc';
- return '<div class="line"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="65" fill="none" stroke="'+track+'" stroke-width="22"/><circle cx="80" cy="80" r="65" fill="none" stroke="'+c+'" stroke-width="22" pathLength="100" stroke-dasharray="'+(100*pct)+' 100" transform="rotate(-90 80 80)"/>'+text(80,85,pct===null?'—':(pct*100).toFixed(1)+'%',28,'currentColor')+text(80,106,name,13,'currentColor')+'</svg><div style="flex:1">'+line(first,num(a),c)+'<br>'+line(second,num(b),track)+'</div></div>';
+ return '<div class="line"><svg viewBox="0 0 160 160"'+firstTip+'><circle '+secondTip+' cx="80" cy="80" r="65" fill="none" stroke="'+track+'" stroke-width="22"/><circle '+firstTip+' cx="80" cy="80" r="65" fill="none" stroke="'+c+'" stroke-width="22" pathLength="100" stroke-dasharray="'+(100*pct)+' 100" transform="rotate(-90 80 80)"/>'+text(80,85,pct===null?'—':(pct*100).toFixed(1)+'%',28,'currentColor')+text(80,106,name,13,'currentColor')+'</svg><div style="flex:1">'+line(first,num(a),c,firstTip)+'<br>'+line(second,num(b),track,secondTip)+'</div></div>';
 }
 const insights=(...pairs)=>pairs.map(([k,v])=>'<span>'+esc(k)+'　<b>'+esc(v)+'</b></span>').join('　　 ');
 const grid=(row,top)=>'<div class="grid" style="height:'+(top?277:247)+'px;grid-template-columns:'+(top?'1.32fr 1.05fr 1fr':'1fr 1fr 1fr')+'">'+row.join('')+'</div>';
@@ -203,13 +476,17 @@ function market(overview){
  const reg=new Map(cur.mart_country_summary.map(r=>[r.country,feed.regions[r.country_iso2]]));
  const map='<svg class="world" viewBox="0 0 972 383" stroke="#fff" stroke-width=".45">'+geo.map(([name,path])=>{
   const v=counts.get(name)||0,col=legend[bins.filter(n=>v>=n).length-1];
-  return '<path d="'+esc(path)+'" fill="'+col+'" '+(reg.get(name)?'data-filter="region" data-value="'+esc(reg.get(name))+'"':'')+'><title>'+esc(name)+' · '+num(v)+'</title></path>';
+  const outside=g!=='Worldwide'&&reg.get(name)!==g;
+  const tip=outside?tipAttr(name,'Outside selection',[['Region',g]]):tipAttr(name,num(v)+' jobs',[
+   ['Share of located selection',pctOf(v,placed(cur))],['Share of all postings',pctOf(v,cur.jobs)]],
+   reg.get(name)?'Select to filter by '+reg.get(name)+'.':'No postings assigned to this country.');
+  return '<path '+tip+' d="'+esc(path)+'" fill="'+col+'" '+(reg.get(name)?'data-filter="region" data-value="'+esc(reg.get(name))+'"':'')+'></path>';
  }).join('')+'</svg><div class="line small">'+legend.map((c,i)=>'<span><i class="dot" style="background:'+c+'"></i>'+binLabel(i)+'</span>').join('')+'</div>';
  const areas=regions.slice(1).map(n=>[n,sum(rows(cur,n),'jobs')]);
  const local=g==='Worldwide'?'Placed jobs':g+' jobs';
  return [insights([top,num(total)],['Share in selection',fmt(div(total,placed(cur)),'%')],['Countries',countries.length]),
   [...(overview?[card('All postings',job),card('All course listings',courses)]:[card('Named country',direct),card('Place lookup',lookup)]),card(local,placed),card('Share of all postings',share,'%')],
-  [panel('Job locations',map,badge(placed)),panel('Leading countries',bars(countries,'',7),countries.length+' countries'),panel('Jobs by continent',bars(areas,'region',6,'',mint),num(sum(cur.mart_country_summary,'jobs'))+' placed',true)],
+  [panel('Job locations',map,badge(placed)),panel('Leading countries',bars(countries,'',7,'',blue,true,placed(cur),'Share of located selection'),countries.length+' countries'),panel('Jobs by continent',bars(areas,'region',6,'',mint,true,sum(cur.mart_country_summary,'jobs'),'Share of located jobs'),num(sum(cur.mart_country_summary,'jobs'))+' placed',true)],
   overview?[g==='Worldwide'?trend('All postings',job):trend(local,placed),trend('All course listings',courses),panel('Top skills worldwide',bars(rank(cur).map(r=>[r.skill,r.jobs]),'skill'),rank(cur).length+' ranked')]:
   [trend(local,placed),panel('Location method',ring(direct(cur),lookup(cur),'named','Named','Lookup'),badge(direct)),trend('Countries with jobs',r=>rows(r).length)]];
 }
@@ -221,14 +498,14 @@ function role(){
  const employers=sum(streams.filter(x=>x.source_kind==='company_board'),'jobs'),src=group(streams,'source','jobs').map(([s,v])=>[source(s),v]);
  return [insights(['All sources',num(count(cur))],['Salary coverage',fmt(div(salary(cur),count(cur)),'%')],['Sources',src.length]),
   [card('Unfiltered jobs',unfiltered),card('Share of feed',share,'%'),card('All postings in role',count),card('USD salary postings',salary)],
-  [panel('Unfiltered jobs by role',bars(roles.map(n=>[n,family(cur,n).jobs_unfiltered_feed]),'role',8),badge(unfiltered)),
-   panel('Selected role by source',bars(src,'',8),src.length+' sources'),
+  [panel('Unfiltered jobs by role',bars(roles.map(n=>[n,family(cur,n).jobs_unfiltered_feed]),'role',8,'',blue,true,sum(cur.mart_family_summary,'jobs_unfiltered_feed'),'Share of feed'),badge(unfiltered)),
+   panel('Selected role by source',bars(src,'',8,'',blue,true,count(cur),'Share of role'),src.length+' sources'),
    panel('Source mix',ring(employers,count(cur)-employers,'employers','Employers','Boards',true),badge(count),true)],
   [trend('Unfiltered jobs',unfiltered),trend('All sources',count),trend('With annual USD pay',salary)]];
 }
 function payChart(){
  const pay=feed.salaries.slice(0,6),lo=Math.min(...pay.map(r=>r[3])),hi=Math.max(...pay.map(r=>r[4])),x=v=>100*(v-lo)/(hi-lo||1);
- return pay.map(([role,n,median,l,h])=>'<div class="row" style="grid-template-columns:105px 54px 1fr 82px"><span>'+esc(compact(role))+'</span><span class="small muted">n='+num(n)+'</span><div title="$'+num(l)+' to $'+num(h)+'" style="height:3px;background:#eaf1f8;position:relative"><i style="position:absolute;left:'+x(l)+'%;width:'+(x(h)-x(l))+'%;background:#62cbbb;height:10px;top:-4px;border-radius:5px"></i><i style="position:absolute;width:3px;left:'+x(median)+'%;height:18px;top:-8px;background:#07504b"></i></div><b class="val">$'+num(median)+'</b></div>').join('')+'<div class="small muted">Middle 50%　 •　 Median USD</div>';
+ return pay.map(([role,n,median,l,h])=>'<div class="row"'+tipAttr(role,money(median),[['USD salary reports',num(n)],['25th percentile',money(l)],['75th percentile',money(h)]],'Median annual salary in USD. The bar covers the middle half of reported salaries.')+' style="grid-template-columns:105px 54px 1fr 82px"><span>'+esc(compact(role))+'</span><span class="small muted">n='+num(n)+'</span><div style="height:3px;background:#eaf1f8;position:relative"><i style="position:absolute;left:'+x(l)+'%;width:'+(x(h)-x(l))+'%;background:#62cbbb;height:10px;top:-4px;border-radius:5px"></i><i style="position:absolute;width:3px;left:'+x(median)+'%;height:18px;top:-8px;background:#07504b"></i></div><b class="val">$'+num(median)+'</b></div>').join('')+'<div class="small muted">Middle 50%　 •　 Median USD</div>';
 }
 function scatter(rows){
  const max=Math.max(.20,...rows.map(v=>Math.max(v.jobs/cur.jobs,v.courses/cur.courses)))*1.05;
@@ -240,7 +517,7 @@ function scatter(rows){
  z+='<path d="M48 170L496 18" stroke="#98afd3" stroke-dasharray="5 4"/>';
  for(const r of rows.slice().sort((a,b)=>Number(a.skill===selection.skill)-Number(b.skill===selection.skill))){
   const x=48+r.courses/cur.courses*448/max,y=170-r.jobs/cur.jobs*152/max,on=r.skill===selection.skill;
-  z+='<circle data-filter="skill" data-value="'+esc(r.skill)+'" style="cursor:pointer" cx="'+x+'" cy="'+y+'" r="'+(on?7:4)+'" fill="'+(on?orange:r.jobs/cur.jobs>r.courses/cur.courses?blue:teal)+'" opacity=".73"><title>'+esc(r.skill)+' · '+fmt(r.jobs/cur.jobs,'%')+' / '+fmt(r.courses/cur.courses,'%')+'</title></circle>';
+  z+='<circle '+skillTip(r.skill)+' data-filter="skill" data-value="'+esc(r.skill)+'" style="cursor:pointer" cx="'+x+'" cy="'+y+'" r="'+(on?7:4)+'" fill="'+(on?orange:r.jobs/cur.jobs>r.courses/cur.courses?blue:teal)+'" opacity=".73"></circle>';
   if(on)z+=text(Math.min(420,Math.max(100,x)),y-11,r.skill,13,blue);
  }
  return z+'</svg>';
@@ -260,7 +537,7 @@ function skill(gap){
   [card('Job mentions',j),card('Job share',demand,'%'),card('Course mentions',q),card('All USD salary postings',salary)],
   [panel('Most cited skills',bars(ranked.map(r=>[r.skill,r.jobs]),'skill',8),ranked.length+' ranked'),trend('Job mentions',j),
    panel('Share of postings',ring(j(cur),job(cur)-j(cur),'of jobs','Mention','Other',true),badge(demand,'%'),true)],
-  [when===feed.latest&&feed.salaries.length?panel('Annual USD by role',payChart(),day(when)+' only'):panel('USD salary postings by role',bars(roles.map(n=>[n,family(cur,n).usd_salary_jobs]),'role'),badge(salary)),
+  [when===feed.latest&&feed.salaries.length?panel('Annual USD by role',payChart(),day(when)+' only'):panel('USD salary postings by role',bars(roles.map(n=>[n,family(cur,n).usd_salary_jobs]),'role',6,'',blue,true,salary(cur),'Share of pay reports'),badge(salary)),
    trend('All USD salary postings',salary),trend('Course mentions',q)]];
 }
 function catalog(){
@@ -273,11 +550,11 @@ function catalog(){
  const current=when===feed.latest,tag=day(when)+' only';
  return [insights([source(selection.catalog),num(f(cur))],['Net listings',prev&&f(prev)!=null?num(f(cur)-f(prev)):'—'],['All jobs per course',fmt(job(cur)/courses(cur),'×')]),
   [card('Selected listings',f),card('Catalog share',share,'%'),card('Raw catalog records',raw),card('Selected API requests',api)],
-  [panel('Catalog volume',bars(cur.run_daily.filter(x=>x.kind==='course').map(r=>[r.source,r.records_clean]),'catalog'),badge(courses)),
+  [panel('Catalog volume',bars(cur.run_daily.filter(x=>x.kind==='course').map(r=>[r.source,r.records_clean]),'catalog',6,'',blue,true,cur.courses,'Share of listings'),badge(courses)),
    trend('Selected listings',f),current?panel('Free vs. paid',ring(free,sum(items,'courses')-free,'free','Listed free','Listed paid',true),tag,true):
     panel('Listing share',ring(f(cur),courses(cur)-f(cur),'selected','Selected','Other',true),badge(share,'%'),true)],
-  [current?panel('Course level',bars(group(feed.catalog.mart_course_level.filter(pick),'level','courses')),tag):trend('All course listings',courses),
-   current?panel('Duration in hours',bars(group(feed.catalog.mart_course_hours.filter(pick),'hours_bucket','courses'),'',8,'',teal),tag):trend('Raw catalog records',raw),
+  [current?panel('Course level',bars(group(feed.catalog.mart_course_level.filter(pick),'level','courses'),'',6,'',blue,true,f(cur),'Share of selection'),tag):trend('All course listings',courses),
+   current?panel('Duration in hours',bars(group(feed.catalog.mart_course_hours.filter(pick),'hours_bucket','courses'),'',8,'',teal,true,f(cur),'Share of selection'),tag):trend('Raw catalog records',raw),
    trend('Catalog requests',api)]];
 }
 function paths(){
@@ -287,38 +564,215 @@ function paths(){
  const list=rows(cur),gains=list.map((r,i)=>['Step '+r.step,r.covered_after-(list[i-1]?.covered_after||0)]);
  const links=list.map(r=>{
   const url=/^https?:\/\//i.test(r.source_url)?r.source_url:'#';
-  return '<a class="row step" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'" title="'+esc(r.title+' · '+r.new_skills)+'" style="grid-template-columns:24px 1fr 58px 48px"><b class="blue">'+r.step+'</b><span class="clip">'+esc(r.title)+'<br><small class="muted">+ '+esc(r.new_skills)+'</small></span><div class="rail"><i style="width:'+100*r.covered_after/r.required+'%;background:'+blue+'"></i></div><b>'+r.covered_after+'/'+r.required+'</b></a>';
+  return '<a class="row step" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'"'+tipAttr(r.title,pctOf(r.covered_after,r.required),[['Step',num(r.step)],['Skills covered',num(r.covered_after)+' / '+num(r.required)]],'Adds '+r.new_skills+'.')+' style="grid-template-columns:24px 1fr 58px 48px"><b class="blue">'+r.step+'</b><span class="clip">'+esc(r.title)+'<br><small class="muted">+ '+esc(r.new_skills)+'</small></span><div class="rail"><i style="width:'+100*r.covered_after/r.required+'%;background:'+blue+'"></i></div><b>'+r.covered_after+'/'+r.required+'</b></a>';
  }).join('');
  return [insights([compact(selection.role),num(family(cur)?.jobs_all_sources)+' jobs'],['Covered',num(covered(cur))+' / '+num(required(cur))],['Open',num(left(cur))]),
   [card('Selected courses',count),card('Skills covered',covered),card('Coverage',share,'%'),card('Skills remaining',left)],
-  [panel('Course sequence ↗',links||'No path for this role',badge(count)),panel('New skills per step',bars(gains,'',12,'',teal,false),badge(covered)),panel('Priority skills',ring(covered(cur),left(cur),'covered','Covered','Open',true),badge(share,'%'),true)],
+  [panel('Course sequence ↗',links||'No path for this role',badge(count)),panel('New skills per step',bars(gains,'',12,'',teal,false,required(cur),'Share of priority skills'),badge(covered)),panel('Priority skills',ring(covered(cur),left(cur),'covered','Covered','Open',true),badge(share,'%'),true)],
   [panel('Coverage by role',bars(roles.map(n=>[n,share(cur,n)]).filter(a=>a[1]!=null),'role',7,'%'),'Top 7'),trend('Skills covered',covered),trend('Courses in path',count)]];
 }
 function health(){
  const api=r=>sum(r.run_daily,'requests'),raw=r=>sum(r.run_daily,'records_raw'),valid=cur.run_daily.filter(r=>r.status.split(',').every(x=>x==='ok')).length;
  const jobReq=sum(cur.run_daily.filter(x=>x.kind==='job'),'requests');
  const delta=f=>prev?num(f(cur)-f(prev)):'—';
- const check=[['Passed','passed',mint],['Failed','failed_blocking','#ff9179'],['Advisories','failed_advisory',orange],['Not applied','not_checked','#bdcfee']].map(([name,key,c])=>line(name,num(feed.gates[key]),c)).join('');
- const entries=hist.slice(-7).map(d=>[d,data[shift(d,-1)]?data[d].jobs-data[shift(d,-1)].jobs:null]);
+ const check=[['Passed','passed',mint],['Failed','failed_blocking','#ff9179'],['Advisories','failed_advisory',orange],['Not applied','not_checked','#bdcfee']].map(([name,key,c])=>line(name,num(feed.gates[key]),c,tipAttr(name,num(feed.gates[key]),[shareRow('Checks',feed.gates[key],Object.values(feed.gates).reduce((a,b)=>a+b,0))]))).join('');
+ const entries=hist.slice(-7).map(d=>[d,data[d]&&data[shift(d,-1)]?data[d].jobs-data[shift(d,-1)].jobs:null]);
  const max=Math.max(1,...entries.map(([k,n])=>Math.abs(n||0)));
  const changes='<svg viewBox="0 0 450 174" width="450">'+entries.map(([k,v],i)=>{
   const h=Math.abs(v||0)/max*55,x=32+64*i;
-  return '<rect x="'+(x-18)+'" y="'+(v>0?80-h:80)+'" width="36" height="'+h+'" rx="3" fill="'+(v>0?teal:'#cc6833')+'"/>'+text(x,v>0?72-h:98+h,v>0?'+'+num(v):num(v))+text(x,170,day(k),11);
+  const total=data[k]?.jobs,before=data[shift(k,-1)]?.jobs;
+  return '<g '+tipAttr('Net postings',(v>0?'+':'')+num(v),[['Current',num(total)],['Previous day',num(before)],['Change',deltaText(total,before,'')]],'',k)+'><rect x="'+(x-29)+'" y="0" width="58" height="174" fill="transparent"/><rect x="'+(x-18)+'" y="'+(v>0?80-h:80)+'" width="36" height="'+h+'" rx="3" fill="'+(v>0?teal:'#cc6833')+'"/>'+text(x,v>0?72-h:98+h,v>0?'+'+num(v):num(v))+text(x,170,day(k),11)+'</g>';
  }).join('')+'</svg>';
  return [insights(['Net jobs',delta(job)],['Net courses',delta(courses)],['Sources OK',valid+' / '+cur.run_daily.length]),
   [card('Current jobs',job),card('Course listings',courses),card('API requests',api),card('Raw records',raw)],
   [trend('Postings',job),trend('Course listings',courses),when===feed.latest?panel('Quality checks',check,day(when)+' only',true):
    panel('API request mix',ring(jobReq,api(cur)-jobReq,'job feeds','Job feeds','Catalogs',true),badge(api),true)],
-  [panel('Daily change in jobs',changes,entries.length+' days'),panel('Requests by source',bars(cur.run_daily.map(x=>[source(x.source),x.requests]),'',7),cur.run_daily.length+' sources'),trend('Raw records',raw)]];
+  [panel('Daily change in jobs',changes,entries.length+' days'),panel('Requests by source',bars(cur.run_daily.map(x=>[source(x.source),x.requests]),'',7,'',blue,true,api(cur),'Share of requests'),cur.run_daily.length+' sources'),trend('Raw records',raw)]];
 }
 function selector(k,options){
  return '<select data-filter="'+k+'" aria-label="'+k+'">'+options.map(v=>'<option value="'+esc(v)+'" '+(selection[k]===v?'selected':'')+'>'+esc(labels[k]?.(v)??v)+'</option>').join('')+'</select>';
 }
+// A period represents the latest complete snapshot it contains. An open
+// posting can be present on many days, so snapshots must never be summed.
+const widths={day:10,month:7,year:4};
+const monthNames=Array.from({length:12},(_,m)=>new Date(Date.UTC(2000,m,1)).toLocaleString('en-GB',{month:'long',timeZone:'UTC'}));
+const shortMonth=d=>monthNames[Number(d.slice(5,7))-1].slice(0,3);
+const periodName=(d,g)=>g==='year'?d.slice(0,4):g==='month'?shortMonth(d)+' '+d.slice(0,4):day(d,true);
+const keyFor=(d,g)=>d.slice(0,widths[g]);
+const pad=n=>String(n).padStart(2,'0');
+function indexPeriods(){
+ const indexes={day:new Map(),month:new Map(),year:new Map()};
+ for(const d of days)for(const g in indexes)indexes[g].set(keyFor(d,g),d);
+ return indexes;
+}
+let indexes;
+function comparison(d,period=selection.period){
+ const ref=previous(d,period),g=selection.grain;
+ // In period mode compare real period-end observations. For a selected
+ // day keep calendar offsets, including leap days and month-end clamping.
+ const bucket=g==='year'&&period==='year'?'year':g==='month'&&['year','month'].includes(period)?'month':'day';
+ return indexes[bucket].get(keyFor(ref,bucket))||ref;
+}
+function comparisonLabel(d,exists){
+ if(!exists&&selection.grain==='month'&&['year','month'].includes(selection.period))return periodName(d,'month');
+ if(!exists&&selection.grain==='year'&&selection.period==='year')return periodName(d,'year');
+ return day(d,d.slice(0,4)!==when.slice(0,4));
+}
+function timeline(g,d,id){
+ const keys=[...indexes[g].keys()],index=keys.indexOf(keyFor(d,g)),max=keys.length-1;
+ return '<input id="'+id+'" class="timeline" type="range" min="0" max="'+Math.max(0,max)+'" step="1" value="'+index+'" aria-label="Scrub by '+g+'" aria-valuetext="'+periodName(d,g)+'" style="--fill:'+(max?100*index/max:100)+'%" '+(max?'':'disabled')+'>';
+}
+const calendarIcon='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></svg>';
 function controls(){
- const periods=['day','week','month','year'].filter(x=>data[previous(when,x)]);
- if(!periods.includes(selection.period))selection.period=periods[0]||'day';
- prior=previous(when,selection.period);prev=data[prior];
- return '<div class="tools">'+selector('date',days.slice().reverse())+selector('period',periods.length?periods:['none'])+'<button data-action="reset" title="Reset selections">↺</button><button data-action="reload" title="Read latest published data" aria-label="Refresh data">⟳</button></div>';
+ prior=comparison(when);prev=data[prior];
+ const dateControl='<div class="dateBox"><button type="button" aria-haspopup="dialog" aria-controls="picker" aria-label="Choose date" data-action="calendar">'+calendarIcon+'<span>'+periodName(when,selection.grain)+'</span><i></i></button>'+timeline(selection.grain,when,'scrub')+'</div>';
+ return '<div class="tools">'+dateControl+selector('period',['day','week','month','year'])+'<button data-action="reset" aria-label="Reset selections" title="Reset selections">↺</button><button data-action="reload" title="Read latest published data" aria-label="Refresh data">⟳</button></div>';
+}
+function choose(d,g,keepSlider=false){
+ if(!data[d])return;
+ if(g!==selection.grain)selection.period=g;
+ selection.grain=g;selection.date=d;
+ render(keepSlider);
+}
+function scrub(input,g){
+ input.style.setProperty('--fill',100*input.value/Math.max(1,input.max)+'%');
+ const d=[...indexes[g].values()][Number(input.value)];
+ input.setAttribute('aria-valuetext',periodName(d,g));
+ return d;
+}
+app.addEventListener('input',e=>{
+ if(e.target.id==='scrub')choose(scrub(e.target,selection.grain),selection.grain,true);
+});
+
+const picker=document.createElement('dialog');
+picker.id='picker';picker.setAttribute('aria-label','Choose a date, month or year');
+document.documentElement.append(picker);
+let grain,cursor,view;
+const bucket=(d,g)=>indexes[g].get(keyFor(d,g));
+function showCalendar(){
+ grain=selection.grain;cursor=when;view=grain;drawCalendar();
+ picker.showModal();
+ anchorCalendar();
+}
+function anchorCalendar(){
+ if(!picker.open)return;
+ const box=app.querySelector('.dateBox')?.getBoundingClientRect();
+ if(!box)return;
+ const w=picker.offsetWidth,h=picker.offsetHeight;
+ const x=innerWidth<=600?(innerWidth-w)/2:Math.min(innerWidth-w-12,Math.max(12,box.right-w+24));
+ picker.style.left=x+'px';picker.style.top=Math.max(8,Math.min(box.bottom+9,innerHeight-h-10))+'px';
+}
+function formatInput(d,g){return keyFor(d,g).split('-').reverse().join('/')}
+const formats={day:'DD/MM/YYYY',month:'MM/YYYY',year:'YYYY'};
+function setCursor(d){
+ cursor=d;
+ const field=picker.querySelector('#dateEntry');
+ field.value=formatInput(d,grain);field.removeAttribute('aria-invalid');
+ picker.querySelector('.pickNote').textContent=grain==='day'?'Snapshot • '+day(d,true):'Latest snapshot • '+day(bucket(d,grain),true);
+ picker.querySelector('.pickNote').classList.remove('invalid');
+}
+function drawCalendar(){
+ const tabs=['day','month','year'].map(g=>'<button data-grain="'+g+'" aria-pressed="'+(grain===g)+'">'+g[0].toUpperCase()+g.slice(1)+'</button>').join('');
+ const first=days[0],last=days.at(-1);
+ picker.innerHTML='<div class="calTop"><div role="group" aria-label="Date granularity">'+tabs+'</div><button class="closePick" aria-label="Close calendar" data-cal="close">×</button></div>'+
+ '<form id="dateForm"><input id="dateEntry" aria-label="Enter '+grain+'" aria-describedby="hintDate" spellcheck="false" autocomplete="off" placeholder="'+formats[grain]+'"><button>Apply</button></form>'+
+ '<div class="pickNote" id="hintDate" aria-live="polite"></div><div class="calBody"></div>'+
+ '<div class="rangeLegend"><span>'+periodName(first,grain)+'</span><button data-cal="latest">Latest</button><span>'+periodName(last,grain)+'</span></div>'+timeline(grain,cursor,'calendarScrub');
+ setCursor(cursor);paintGrid();anchorCalendar();
+}
+function yearGroup(d){
+ const first=Number(days[0].slice(0,4));
+ return first+12*Math.floor((Number(d.slice(0,4))-first)/12);
+}
+function paintGrid(){
+ const year=Number(cursor.slice(0,4)),m=Number(cursor.slice(5,7)),start=yearGroup(cursor),end=Math.min(start+11,Number(days.at(-1).slice(0,4)));
+ const title=view==='year'?(start===end?'Available year':start+' – '+end):view==='month'?year:monthNames[m-1]+' '+year;
+ const directions=neighbors();
+ const navButton=(dir,sym)=>'<button data-cal="'+dir+'" aria-label="'+(dir==='back'?'Earlier':'Later')+' dates" '+(directions[dir]?'':'disabled')+'>'+sym+'</button>';
+ let out='<div class="calNav">'+navButton('back','‹')+'<button data-cal="up" '+(view==='year'?'disabled':'')+'>'+title+'</button>'+navButton('forward','›')+'</div>';
+ const gridButton=(key,label)=>{
+  const d=indexes[view].get(key);
+  const active=key===keyFor(cursor,view);
+  return '<button '+(d?'data-key="'+key+'"':'disabled')+' aria-label="'+(d?periodName(d,view):key)+'" aria-pressed="'+active+'">'+label+'</button>';
+ };
+ out+='<div class="calendarGrid '+view+'">';
+ if(view==='day'){
+  out+=['Mo','Tu','We','Th','Fr','Sa','Su'].map(s=>'<b>'+s+'</b>').join('');
+  const offset=(new Date(Date.UTC(year,m-1,1)).getUTCDay()+6)%7;
+  out+='<span></span>'.repeat(offset);
+  const count=new Date(Date.UTC(year,m,0)).getUTCDate();
+  for(let i=1;i<=count;i++)out+=gridButton(cursor.slice(0,8)+pad(i),i);
+ }else if(view==='month'){
+  monthNames.forEach((s,j)=>out+=gridButton(year+'-'+pad(j+1),s.slice(0,3)));
+ }else for(let i=start;i<=end;i++)out+=gridButton(String(i),i);
+ picker.querySelector('.calBody').innerHTML=out+'</div>';
+ anchorCalendar();
+}
+function neighbors(){
+ const page=d=>view==='day'?d.slice(0,7):view==='month'?d.slice(0,4):yearGroup(d);
+ const pages=new Map(days.map(d=>[page(d),d])),keys=[...pages.keys()],i=keys.indexOf(page(cursor));
+ return {back:pages.get(keys[i-1]),forward:pages.get(keys[i+1])};
+}
+function applyDate(d,g){
+ if(!d)return;
+ picker.close();choose(d,g);
+ app.querySelector('[data-action="calendar"]')?.focus({preventScroll:true});
+}
+function syncCalendar(d){
+ setCursor(d);
+ picker.querySelector('#calendarScrub').outerHTML=timeline(grain,cursor,'calendarScrub');
+ paintGrid();
+}
+picker.addEventListener('click',e=>{
+ const el=e.target.closest('button');
+ if(e.target===picker){
+  const r=picker.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)picker.close();
+ }
+ if(!el)return;
+ const {cal,key,grain:unit}=el.dataset;
+ if(cal==='close')return picker.close();
+ if(cal==='latest')return applyDate(feed.latest,grain);
+ if(unit){view=grain=unit;cursor=bucket(cursor,grain);drawCalendar();return}
+ if(cal==='up'){view=view==='day'?'month':'year';paintGrid();return}
+ if(cal==='back'||cal==='forward'){syncCalendar(neighbors()[cal]);return}
+ if(!key)return;
+ const d=indexes[view].get(key);
+ if(view===grain)return applyDate(d,grain);
+ view=view==='year'?'month':'day';syncCalendar(d);
+});
+picker.addEventListener('input',e=>{
+ if(e.target.id==='calendarScrub'){view=grain;setCursor(scrub(e.target,grain));paintGrid()}
+});
+picker.addEventListener('focusin',e=>{if(e.target.id==='dateEntry')e.target.select()});
+picker.addEventListener('submit',e=>{
+ e.preventDefault();
+ const field=picker.querySelector('#dateEntry');
+ const parts=field.value.trim().split(/[./-]/);
+ if(parts.at(-1)?.length===4)parts.reverse();
+ const mode=[null,'year','month','day'][parts.length];
+ const valid=mode&&/^\d{4}$/.test(parts[0])&&parts.slice(1).every(t=>/^\d{1,2}$/.test(t));
+ const key=parts.map(p=>p.padStart(2,'0')).join('-');
+ const d=valid&&indexes[mode].get(key);
+ if(d)return applyDate(d,mode);
+ field.setAttribute('aria-invalid','true');
+ const note=picker.querySelector('.pickNote');note.classList.add('invalid');
+ note.textContent=valid?'No snapshot for this '+mode+'. Choose a highlighted date.':'Enter '+formats[grain]+'.';
+});
+window.addEventListener('resize',anchorCalendar);
+const navGlyphs=[
+ 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ 'M3 7h18v13H3zM8 7V4h8v3M3 11l9 3 9-3M12 12v4',
+ 'M3 19V9m6 10V4m6 15v-7m6 7V7',
+ 'M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14',
+ 'M3 7h16m-4-4 4 4-4 4M21 17H5m4-4-4 4 4 4',
+ 'M7 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM7 6h10a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h10m5 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+ 'M2 18l7-8 4 4 8-10m-6 0h6v6',
+ 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM3 12h18M12 2.5q-8 9.5 0 19 8-9.5 0-19Z',
+ 'M8 2h8v6H8zM2 16h8v6H2zM14 16h8v6h-8zM6 16v-4h12v4M12 8v4'
+];
+function navLink(name,n,active){
+ return '<a href="#p'+(n+1)+'" '+(active?'class="on" aria-current="page"':'')+'><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+navGlyphs[n]+'"/></svg>'+name+'</a>';
 }
 // Put counting rules in hover help so comparison labels remain numeric.
 function describe(i,page){
@@ -332,6 +786,7 @@ function describe(i,page){
  const P='fact_family_path, cumulative distinct priority skills';
  const H='run_daily, summed per source';
  const M='mart_skill_gap, demand share divided by supply share floored at 0.5%';
+ const help=guide(i);
  const label=[
   [J,C,G,G+' / '+J,G,G,G,selection.region==='Worldwide'?J:G,C,S+', hard skills with at least 30 postings'],
   [R,R+' / entire feed',A,A+' reporting annual USD',R,'mart_source_family, postings in selected role','mart_source_family, employer boards and job feeds',R,A,A+' reporting annual USD'],
@@ -344,14 +799,20 @@ function describe(i,page){
  ][i-1];
  app.querySelectorAll('.k,.box').forEach((el,j)=>{
    const title=el.querySelector('h2')?.lastChild?.textContent||el.firstChild.textContent;
-   el.title=title+' · '+label[j]+' · '+day(when,true)+' · '+page+' (p'+i+')';
+   el.tabIndex=0;el.dataset.metric=j;el.dataset.label=title;el.dataset.help=help[j];
+   const scope=[selection.region,compact(selection.role),selection.skill,source(selection.catalog),selection.skill,compact(selection.role),'',selection.region][i-1];
+   if(i===2||i===6||i===4&&j!==4||(i===3&&[0,1,2,5,6,9].includes(j))||(i===5&&(j<4||j>6))||([1,8].includes(i)&&[2,3,4,5].includes(j)))el.dataset.scope=scope;
+   el.setAttribute('aria-label',title+' · '+label[j]+' · '+day(when,true)+' · '+page+' (p'+i+')');
+   el.querySelectorAll('.row:not(button):not(a)').forEach(row=>row.tabIndex=0);
+
  });
 }
-function render(){
+function render(keepSlider=false){
  if(!feed)return;
+ hideTip();tipData=[];
  const i=currentPage(),page=nav[i-1];
- when=selection.date;cur=data[when];hist=Array.from({length:14},(_,j)=>shift(when,j-13));
- const header='<header>'+document.querySelector('#logo').innerHTML+'<strong>Skills Gap</strong>'+nav.map((n,j)=>'<a class="'+(i===j+1?'on':'')+'" href="#p'+(j+1)+'">'+n+'</a>').join('')+'</header>';
+ when=selection.date;cur=data[when];hist=Array.from({length:14},(_,j)=>shift(when,j-13)).filter(d=>selection.grain==='day'||keyFor(d,selection.grain)===keyFor(when,selection.grain));
+ const header='<header>'+document.querySelector('#logo').innerHTML+'<strong>Skills Gap</strong>'+nav.map((n,j)=>navLink(n,j,i===j+1)).join('')+'</header>';
  if(i===9){
   app.innerHTML='<section>'+header+'<div class="modelWrap"><button data-action="zoom">＋ Zoom in</button><object type="image/svg+xml" data="'+base+'model.svg?v='+encodeURIComponent(feed.published)+'"><a href="'+base+'model.svg">Open model</a></object></div></section>';
   return;
@@ -368,8 +829,13 @@ function render(){
  const stamp=new Date(feed.published).toLocaleString('en-GB',{timeZone:zone,day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const today=cairoToday(),stale=feed.latest<today;
  const status=stale?day(today)+' pending · Data '+day(feed.latest):'Today · '+day(feed.latest);
- const foot='<footer><span class="status '+(stale?'stale':'')+'" title="Today in Cairo · '+day(today,true)+'">'+status+'</span><span>Data built '+stamp+' Cairo</span><span>'+day(when)+(prev?' vs '+day(prior):' · No comparison')+'</span><div class="days">'+days.slice(-7).map(k=>'<button class="'+(k===when?'active':'')+'" data-filter="date" data-value="'+k+'">'+day(k)+'</button>').join('')+'</div><b>SKILLS GAP　 /　 0'+i+' OF 08</b></footer>';
- app.innerHTML='<section aria-label="'+page+'">'+header+control+'<div class="head">'+document.getElementById('wave').innerHTML+'<div class="id">0'+i+'</div><h1>'+headings[i-1]+'</h1><p class="ins">'+intro+'</p>'+(filter?selector(filter,choices[filter]):'')+'</div><main><div class="mobileStamp '+(stale?'stale':'')+'">'+status+' · Built '+stamp+' Cairo</div><div class="strip">'+stats.join('')+'</div>'+grid(top,true)+grid(bot,false)+'</main>'+foot+'</section>';
+ const compared='As of '+day(when,true)+(prev?' vs '+day(prior,true):' · No data for '+comparisonLabel(prior,false));
+ const foot='<footer><span class="status '+(stale?'stale':'')+'" title="Today in Cairo · '+day(today,true)+'">'+status+'</span><span>Data built '+stamp+' Cairo</span><span class="snapshot">'+compared+'</span><b>SKILLS GAP　 /　 0'+i+' OF 08</b></footer>';
+ const surface='<div class="head">'+document.getElementById('wave').innerHTML+'<div class="id">0'+i+'</div><h1>'+headings[i-1]+'</h1><p class="ins">'+intro+'</p>'+(filter?selector(filter,choices[filter]):'')+'</div><main><div class="mobileStamp '+(stale?'stale':'')+'">'+status+' · Built '+stamp+' Cairo'+(selection.grain!=='day'?'<br>As of '+day(when,true):'')+'</div><div class="strip">'+stats.join('')+'</div>'+grid(top,true)+grid(bot,false)+'</main>'+foot;
+ if(keepSlider){
+  app.querySelector('.dateBox span').textContent=periodName(when,selection.grain);
+  app.querySelector('.surface').innerHTML=surface;
+ }else app.innerHTML='<section aria-label="'+page+'">'+header+control+'<div class="surface">'+surface+'</div></section>';
  describe(i,page);
  if(innerWidth<=850){
   const link=app.querySelector('header a.on');
@@ -377,6 +843,7 @@ function render(){
  }
 }
 function change(k,v){
+ if(k==='date')return choose(v,'day');
  selection[k]=v;
  if(k==='skill'&&currentPage()===1)location.hash='p3';
  else render();
@@ -385,11 +852,12 @@ app.addEventListener('change',e=>{if(e.target.tagName==='SELECT')change(e.target
 app.addEventListener('click',e=>{
  const el=e.target.closest('[data-action],[data-value]');if(!el)return;
  if(el.dataset.filter)return change(el.dataset.filter,el.dataset.value);
+ if(el.dataset.action==='calendar')return showCalendar();
  if(el.dataset.action==='reload')load();
- if(el.dataset.action==='reset'){selection={date:feed.latest,region:'Worldwide',role:'Data & AI',period:'day',catalog:'All catalogs'};render()}
+ if(el.dataset.action==='reset'){selection={date:feed.latest,region:'Worldwide',role:'Data & AI',grain:'day',period:'day',catalog:'All catalogs'};render()}
  if(el.dataset.action==='zoom'){const active=el.parentElement.classList.toggle('zoom');el.textContent=active?'− Fit model':'＋ Zoom in'}
 });
-window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{if(picker.open)picker.close();render();window.scrollTo(0,0)});
 window.addEventListener('pageshow',e=>{if(e.persisted)load(true)});
 // Recheck a pending day in an open tab, without dropping a chosen historical date.
 function recheck(){

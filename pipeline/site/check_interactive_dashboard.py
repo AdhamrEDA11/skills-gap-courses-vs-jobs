@@ -41,7 +41,25 @@ def check_report(browser, server):
     page.goto(url)
     page.wait_for_selector('.world')
     assert page.locator('.num').all_text_contents()[:2] == totals(data, latest)
-    assert page.locator('select[data-filter=date]').input_value() == latest
+    days = sorted(data['days'])
+    assert days[int(page.locator('#scrub').input_value())] == latest
+    assert page.locator('footer button, select[data-filter=date]').count() == 0
+    assert page.locator('header a[aria-current=page]').count() == 1
+    assert page.locator('header a svg').count() == 9
+    page.locator('.series circle').last.hover()
+    tip = page.locator('#reportTip')
+    assert tip.is_visible() and totals(data, latest)[1] in tip.inner_text()
+    page.keyboard.press('Escape')
+    assert not tip.is_visible()
+    for unit in ('month', 'year', 'day'):
+        page.locator('[data-action=calendar]').click()
+        page.locator(f'[data-grain={unit}]').click()
+        page.locator('.calendarGrid button[aria-pressed=true]').click()
+        assert page.locator('select[data-filter=period]').input_value() == unit
+        assert page.locator('.num').all_text_contents()[:2] == totals(data, latest)
+    page.select_option('select[data-filter=period]', 'month')
+    assert page.locator('select[data-filter=period]').input_value() == 'month'
+    page.select_option('select[data-filter=period]', 'day')
     print('Overview', latest, 'jobs and courses', totals(data, latest))
     for i in range(1, 10):
         page.locator(f'header a[href="#p{i}"]').click()
@@ -54,9 +72,16 @@ def check_report(browser, server):
             assert not any(word in page.locator('body').inner_text() for word in ('undefined', 'NaN', 'Infinity'))
     page.goto(url)
     page.wait_for_selector('.world')
-    days = sorted(data['days'])
     if len(days) > 1:
-        page.select_option('select[data-filter=date]', days[-2])
+        page.locator('#scrub').press('ArrowLeft')
+        assert page.locator('.num').all_text_contents()[:2] == totals(data, days[-2])
+        page.locator('[data-action=calendar]').click()
+        page.locator('#dateEntry').fill('/'.join(reversed(days[0].split('-'))))
+        page.locator('#dateEntry').press('Enter')
+        assert page.locator('.num').all_text_contents()[:2] == totals(data, days[0])
+        page.locator('[data-action=calendar]').click()
+        page.locator('#dateEntry').fill(days[-2])
+        page.locator('#dateEntry').press('Enter')
         assert page.locator('.num').all_text_contents()[:2] == totals(data, days[-2])
     # A refresh after the user selected a historical date must start at the latest run.
     page.reload()
@@ -72,7 +97,7 @@ def check_report(browser, server):
     page.wait_for_selector('.world')
     assert page.locator('.num').all_text_contents()[:2] == totals(data, latest)
     assert not errors, errors
-    print('Eight report pages, model, date, fresh load and failure recovery passed')
+    print('Eight pages, model, date slider, typing, periods, hover, reload and failure recovery passed')
 
 
 def main():
