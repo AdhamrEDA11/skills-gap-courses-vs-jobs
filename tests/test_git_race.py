@@ -174,9 +174,9 @@ def test_the_docs_workflow_cannot_push_over_a_refresh():
         'the day')
 
     step = block(t, 'Commit the measure library and the aggregate record this build wrote')
-    assert 'git fetch --quiet origin main' in step and 'git rebase -X theirs origin/main' in step, (
-        'the docs commit pushes without fetching and rebasing the remote tip, so a push that lost a race fails and the '
-        'measure library never reaches main')
+    assert 'git rebase' not in step, (
+        'the docs commit rebases over a tree the build just rewrote, so it cannot rebase at all and the measure library '
+        'never reaches main: run 214 failed every retry on "cannot rebase: You have unstaged changes"')
     assert 'pushed=0' in step and 'pushed" != 1' in step, (
         'the docs commit can exit 0 without a push having landed')
 
