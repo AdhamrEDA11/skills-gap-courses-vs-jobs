@@ -92,16 +92,15 @@ def gate_guide(root, text, compact):
 
 
 def technical_sources(root, compact):
-    quality = root / QUALITY
-    text = gate_guide(root, quality.read_text(encoding='utf-8'), compact)
-    quality.write_text(text, encoding='utf-8')
-    if compact:
-        coverage = root / COVERAGE
-        text = replace_section(coverage.read_text(encoding='utf-8'), '<!-- source-coverage -->',
-                               '<!-- /source-coverage -->', 'See ' + HEALTH + ' for the latest source activity.')
-        coverage.write_text(text, encoding='utf-8')
-        guide = root / MEASURES
-        guide.write_text(stable_measures(guide.read_text(encoding='utf-8')), encoding='utf-8')
+    """Refresh the Power BI guide's own sources, and leave the project documents alone.
+
+    Until 24 December 2026 this also rewrote the quality report and the coverage paragraph of the source mapping with
+    the run's counts. The documents state no figures now and are not rebuilt by a run, so a step that filled figures
+    back into them would undo the one rule they follow. The guide still carries the run's figures, because a guide is
+    read beside the model it describes.
+    """
+    guide = root / MEASURES
+    guide.write_text(stable_measures(guide.read_text(encoding='utf-8')), encoding='utf-8')
 
 
 def transform(rel, text, manifest, compact):
