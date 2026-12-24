@@ -500,126 +500,13 @@ def architecture():
     return c.save("architecture.svg")
 
 
-def er():
-    def ent_h(rows): return 22+len(rows)*13+8
-    A=dict(x=14,w=226); B=dict(x=280,w=226); Cc=dict(x=546,w=340)
-    boxes={}
-    boxes['dim_source']=(A['x'],48,A['w'],[("source  PK","TEXT"),("kind","course / job"),("source_name","TEXT"),("source_url","TEXT"),("license_terms","TEXT"),("access","TEXT")],NAVY,"")
-    boxes['dim_skill']=(Cc['x'],48,Cc['w'],[("skill_id  PK","INTEGER"),("skill","TEXT"),("family","TEXT"),("is_soft_skill","INT"),("origin","TEXT")],NAVY,f"{NSK} rows")
-    boxes['stg_job']=(A['x'],176,A['w'],[("job_key  PK","TEXT"),("source  FK","dim_source"),("title","TEXT"),("posted_at","TEXT"),("role_family","TEXT"),("country_iso2","TEXT"),("employment_type_std, work_mode","TEXT")],BLUE,"")
-    boxes['fact_job_skill']=(B['x'],176,B['w'],[("job_key  FK","stg_job"),("skill_id  FK","dim_skill")],BLUE,"")
-    boxes['stg_course']=(A['x'],304,A['w'],[("course_key  PK","TEXT"),("source  FK","dim_source"),("title","TEXT"),("provider","TEXT"),("level","TEXT")],BLUE,"")
-    boxes['fact_course_skill']=(B['x'],304,B['w'],[("course_key  FK","stg_course"),("skill_id  FK","dim_skill")],BLUE,"")
-    marts=[("mart_skill_gap",[("skill, family","demand_share, gap_index"),("jobs, denominator_jobs","counts")]),
-           ("mart_family_skill_gap",[("role_family, skill","demand_share"),("thin_coverage","1 under 5 courses")]),
-           ("mart_family_summary",[("role_family","share_of_unfiltered_feed"),("jobs_unfiltered_feed, usd_salary_jobs","unfiltered feeds")]),
-           ("fact_family_path",[("role_family, step","course_key"),("skills added, hours","greedy path")]),
-           ("mart_country_*",[("country_iso2","jobs, named_jobs, place_jobs"),("source, country_method","excluded share")]),
-           ("mart_job_mix, mart_source_*",[("source_kind","employment_type_std, work_mode"),("source","region_group, role_family")])]
-    views=[("v_job_current",["duplicates removed","active flag"]),("v_job_skill",["role_family","skill"]),("v_course_skill",["skill","is_soft_skill"])]
-    ops=[("gate_results",["gate, scope","passed, detail"]),("pipeline_run",["run_date, source","records_raw, status"]),("fact_daily_snapshot",["run_date, entity","entity_key"])]
-    mart_y=190; mv_h=56; mv_gap=14
-    marts_end=mart_y+len(marts)*(mv_h+mv_gap)
-    views_y=marts_end+14; ops_y=views_y+44+34
-    H=int(ops_y+56+34)
-    c=C(900,H)
-    c.text(14,18,"Tables, views and marts of the warehouse, by layer. The arrows are the foreign keys listed in section 3.",11.4,NAVY,"bold")
-    def entity(x,y,w,title,rows,col,tag=""):
-        h=ent_h(rows)
-        c.rect(x,y,w,h,fill=WHITE,stroke=col,sw=1.3,rx=4)
-        c.rect(x,y,w,22,fill=col,rx=4)
-        c.rect(x,y+14,w,8,fill=col,rx=0)
-        c.text(x+10,y+15,title,10.6,WHITE,"bold")
-        if tag: c.text(x+w-8,y+15,tag,8,WHITE,"normal","end")
-        for i,(k,t) in enumerate(rows):
-            if not k: continue
-            c.text(x+10,y+34+i*13,k,8.8,INK)
-            c.text(x+w-8,y+34+i*13,t,8,MUTE,"normal","end")
-        return h
-    c.text(14,42,"DIMENSIONS",8.6,MUTE,"bold",ls="1.2")
-    c.text(546,42,"DIMENSION",8.6,MUTE,"bold",ls="1.2")
-    for name,(x,y,w,rows,col,tag) in boxes.items(): entity(x,y,w,name,rows,col,tag)
-    c.text(14,170,"STAGING",8.6,MUTE,"bold",ls="1.2")
-    c.text(280,170,"FACTS",8.6,MUTE,"bold",ls="1.2")
-    c.text(546,182,"MARTS",8.6,MUTE,"bold",ls="1.2")
-    y=mart_y
-    for name,rows in marts:
-        entity(546,y,340,name,rows,PURPLE)
-        y+=mv_h+mv_gap
-    c.text(14,views_y-8,"VIEWS",8.6,MUTE,"bold",ls="1.2")
-    for i,(name,rows) in enumerate(views):
-        entity(14+i*168,views_y,160,name,[(r,"") for r in rows],TEAL)
-    c.text(14,ops_y-8,"OPERATIONS",8.6,MUTE,"bold",ls="1.2")
-    for i,(name,rows) in enumerate(ops):
-        entity(14+i*168,ops_y,160,name,[(r,"") for r in rows],AMBER)
-    def v(x,y1,y2,col=BLUE):
-        c.line(x,y1,x,y2-8,col,1.5)
-        c.add(f'<polygon points="{x-4.5},{y2-8} {x+4.5},{y2-8} {x},{y2}" fill="{col}"/>')
-    v(100,156,176)
-    c.line(240,120,258,120,BLUE,1.5); c.line(258,120,258,314,BLUE,1.5); c.line(258,314,240,314,BLUE,1.5)
-    c.add(f'<polygon points="{248},{309.5} {248},{318.5} {240},{314}" fill="{BLUE}"/>')
-    c.hline(240,280,204,BLUE,1.5); c.hline(240,280,332,BLUE,1.5)
-    c.line(546,110,516,110,NAVY,1.5); c.line(516,110,516,204,NAVY,1.5); c.line(516,204,506,204,NAVY,1.5)
-    c.add(f'<polygon points="{514},{199.5} {514},{208.5} {506},{204}" fill="{NAVY}"/>')
-    c.line(546,132,532,132,NAVY,1.5); c.line(532,132,532,332,NAVY,1.5); c.line(532,332,506,332,NAVY,1.5)
-    c.add(f'<polygon points="{514},{327.5} {514},{336.5} {506},{332}" fill="{NAVY}"/>')
-    c.text(14,H-14,"The views and the facts feed the marts; the marts are what the site reads. Column lists here are the keys and the columns that carry meaning; the full list is in the data dictionary. dim_employment_type and dim_work_mode hold the closed value lists that stg_job uses.",9.4,MUTE)
-    return c.save("data-model-er.svg")
-
-
-def gate_flow():
-    H=404
-    c=C(900,H)
-    gates=[("G1","rows loaded",9),("G2","title and url",9),("G3","no duplicate key",9),
-           ("G4","posted dates",1),("G5","salary bounds",1),("G6","skill hit rate",5),
-           ("G7","role families",1),("G8","source links",9),("G9","dictionary",1),("G10","country fields",1),("G11","employment",1),("G12","country model",3),("R1","dropped rows",1)]
-    c.text(14,20,"Every check runs, in this order, on every run. Every check must pass before anything downstream is written.",11.4,NAVY,"bold")
-    c.rect(14,36,120,34,fill=NAVY)
-    c.text(74,58,"run starts",10.4,WHITE,"bold","middle")
-    c.hline(134,166,53,NAVY,1.7)
-    cw,gap=108,8; x0=170
-    for i in range(6):
-        g,label,n=gates[i]; x=x0+i*(cw+gap); y=36
-        c.rect(x,y,cw,50,fill=WHITE,stroke=BLUE,sw=1.2,rx=4)
-        c.text(x+10,y+18,g,11.4,NAVY,"bold")
-        c.text(x+10,y+32,label,9.8,INK)
-        if i<5:
-            c.line(x+cw+1,y+25,x+cw+gap-1,y+25,MUTE,1.4)
-            c.add(f'<polygon points="{x+cw+gap-5},{y+21.5} {x+cw+gap-5},{y+28.5} {x+cw+gap-1},{y+25}" fill="{MUTE}"/>')
-    c.line(804,86,804,110,MUTE,1.6)
-    c.add(f'<polygon points="{799.5},{110} {808.5},{110} {804},{118}" fill="{MUTE}"/>')
-    for i in range(6):
-        g,label,n=gates[6+i]; x=x0+(5-i)*(cw+gap); y=118
-        c.rect(x,y,cw,50,fill=WHITE,stroke=BLUE,sw=1.2,rx=4)
-        c.text(x+10,y+18,g,11.4,NAVY,"bold")
-        c.text(x+10,y+32,label,9.8,INK)
-        if i<5:
-            c.line(x-1,y+25,x-gap+1,y+25,MUTE,1.4)
-            c.add(f'<polygon points="{x-gap+5},{y+21.5} {x-gap+5},{y+28.5} {x-gap+1},{y+25}" fill="{MUTE}"/>')
-    c.line(224,168,224,190,NAVY,1.7)
-    c.rect(14,190,350,46,fill=WHITE,stroke=NAVY,sw=1.6)
-    c.text(189,210,"every check must pass",12,NAVY,"bold","middle")
-    c.text(189,226,"gate groups G1 to G14 and R1",9.8,MUTE,"normal","middle")
-    c.line(80,236,80,286,GREEN,1.8)
-    c.add(f'<polygon points="{75.5},{286} {84.5},{286} {80},{292}" fill="{GREEN}"/>')
-    c.text(86,262,"pass",9.4,GREEN,"bold")
-    c.rect(14,292,300,54,fill="#eaf7ef",stroke=GREEN,sw=1.6)
-    c.text(164,314,"publish",12.4,"#1e6b3d","bold","middle")
-    c.text(164,332,"marts, pages, PDFs, commit, deploy",9.8,"#2c7a4b","normal","middle")
-    c.line(250,236,250,264,RED,1.6,dash="5 4"); c.line(250,264,400,264,RED,1.6,dash="5 4")
-    c.line(400,264,400,286,RED,1.6,dash="5 4")
-    c.add(f'<polygon points="{395.5},{286} {404.5},{286} {400},{292}" fill="{RED}"/>')
-    c.text(256,258,"fail",9.4,RED,"bold")
-    c.rect(400,292,486,54,fill="#fdecea",stroke=RED,sw=1.6)
-    c.text(416,314,"the run stops",12.4,"#8e2b20","bold")
-    c.text(416,332,"no mart, no page, no commit, no deploy",9.8,"#a4443a")
-    c.text(14,372,"A run that reaches publish has passed every check.",10.2,MUTE)
-    c.text(14,390,"G1, G2, G3 and G8 run once per source and G6 once per job source; G10 and G11 once per source for their coverage; the rest run once for the whole warehouse.",10.2,MUTE)
-    return c.save("gate-flow.svg")
 
 
 DIAGRAMS=[("target-question.svg",target_question),("source-matrix.svg",source_matrix),
-          ("page-wireframes.svg",wireframes),("phase-timeline.svg",timeline),("gate-flow.svg",gate_flow)]
+          ("page-wireframes.svg",wireframes),("phase-timeline.svg",timeline)]
+# gate-flow.svg and the older er() drawing were retired on 24 December 2026: neither was embedded in a document, and
+# gate-flow still described G1 to G14 with "every check must pass" after the gates grew to G17 and split into blocking
+# and advisory. A picture nobody reads is a claim nobody corrects.
 
 
 def build(verbose=True):

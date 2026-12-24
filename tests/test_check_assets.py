@@ -5,8 +5,8 @@
 # no workflow called those builders. The documents step calls them; this pins that it keeps doing so.
 WF = Path(__file__).resolve().parents[1] / '.github' / 'workflows' / 'daily.yml'
 wf = WF.read_text()
-GROUP = {b: g for g, bs in {'model': ('render_model_full.py','render_model1.py','render_model_mock.py','build_pipeline_canvas.py','build_drawio.py'), 'docs': ('build_page1_numbers.py',), 'site': ()}.items() for b in bs}
-for builder in ('render_model_full.py', 'render_model1.py', 'render_model_mock.py', 'build_pipeline_canvas.py',
+GROUP = {b: g for g, bs in {'model': ('render_model_full.py','render_model1.py','build_pipeline_canvas.py','build_drawio.py'), 'docs': ('build_page1_numbers.py',), 'site': ()}.items() for b in bs}
+for builder in ('render_model_full.py', 'render_model1.py', 'build_pipeline_canvas.py',
                 'build_drawio.py'):
     assert f'python pipeline/{GROUP.get(builder, "")}/{builder}' in wf, f'nothing in the workflow draws {builder}, so the picture it makes can drift'
 Run: python tests/test_check_assets.py

@@ -47,6 +47,12 @@ The warehouse is a SQL Server database that exists for the length of a run (a se
 
 <p class="cap">The warehouse as entities. Dimensions and staging tables carry the rows, the two bridge tables carry the skill links, and the views and marts read from them; the keys and cardinalities in the diagram are the ones enforced in section 3.</p>
 
+<img src="assets/powerbi/model-diagram.svg" alt="The published model the Power BI report loads: every table and every relationship between them">
+<p class="cap">The same warehouse as the report loads it: the data tables, the calculated Date table and every relationship between them, drawn from the contract rather than typed.</p>
+
+<img src="assets/powerbi/new/model-full.png" alt="Every published table and the Date table at full size, one card per table with its columns">
+<p class="cap">The model at full size, one card per table with its columns: the reference for anyone rebuilding the report by hand.</p>
+
 ## Definitions
 
 | Term | Definition |
