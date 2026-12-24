@@ -36,6 +36,9 @@ INT, PCT1, PCT4, TEXT, GATES, WORD = 'int', 'pct1', 'pct4', 'text', 'gates', 'wo
 WORDS = {n: w for n, w in zip(range(0, 21), 'zero one two three four five six seven eight nine ten eleven twelve '
                                                      'thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split())}
 
+# Documents that state no figures: a rule for one of them is satisfied by finding no figure at all.
+FIGURE_FREE = {'README.md', 'docs/README.md'}
+
 SPEC = [   # every figure the documents quote, with the sentence it lives in
     dict(doc='docs/Dashboard-Page-Spec.md', name='sample totals',
          pattern=(r'The sample is (?P<postings>[\d,]+) current postings against (?P<courses>[\d,]+) courses; '
@@ -692,6 +695,11 @@ def check(root=ROOT, write=False):
         text = path.read_text(encoding='utf-8')
         rx = re.compile(entry['pattern'])
         hits = list(rx.finditer(text))
+        if not hits and entry['doc'] in FIGURE_FREE:
+            # A document that states no figures has nothing for its rule to find, and that is the point rather than a
+            # fault: the README and the document index stopped quoting counts on 24 December 2026. The rule stays in
+            # SPEC so that a figure typed back into either file is still caught and rewritten from the manifest.
+            continue
         if len(hits) != 1:
             problems.append(f"{entry['doc']}: {len(hits)} lines match the {entry['name']} pattern, expected exactly 1; "
                             'the figure cannot be found, so it cannot be checked')
