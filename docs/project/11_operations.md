@@ -90,8 +90,13 @@ The run needs Python and the packages in `requirements.txt`. WeasyPrint also nee
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `daily.yml` | On a fixed daily schedule, with fallbacks | Runs every stage (including the model checks), the tests, the PDFs, then commits the refreshed notebooks, site, docs and history |
-| `docs.yml` | A push that touches `docs/` | Builds every PDF and fails if a document produces no pages |
-| `pages.yml` | A push to `site/` | Publishes the site folder to GitHub Pages |
+| `docs.yml` | On demand: its push trigger is commented out, so a document change is built when it is dispatched | Builds every PDF and fails if a document produces no pages |
+| `pages.yml` | A push to `site/`, a dispatch, or a call from another workflow | Publishes the site folder to GitHub Pages |
+| `commit-tests.yml` | A push to `main` | Runs the daily run's test list on the commit and names the tests a fresh clone cannot answer |
+| `watchdog.yml` | Every second hour at :05 | Dispatches a refresh when the day has no run that succeeded or is still going |
+| `rebuild-archive.yml` | When `daily-refresh` finishes, and a 14:40 UTC fallback | Rebuilds a stored day's course tables from its own raw snapshot |
+| `site.yml` | On demand | Re-renders the coverage block and republishes the site, with no data refresh |
+| `sheet-binding-check.yml` | On demand | Proves the Sheets identity authenticates and the Sheet sync works, with no warehouse |
 | `notify`, a job inside `daily.yml` | After every refresh, whatever its result | Posts the run result straight to the ntfy topic, which delivers one message to the phone: the numbers on a green run, the run link on a failure, and one line when the run found today already refreshed. The step fails the job when the message does not land: ntfy must acknowledge it with an id, and the id must be read back from the topic |
 
 The two later daily attempts exist because a scheduled run can be dropped. Each one exits early when today is already in the history, so the cost of a fallback that is not needed is a few seconds. The workflows use the built-in token to commit and deploy, so no login for git is stored anywhere. Three repository

@@ -16,7 +16,7 @@ Checked against the {model_relationships_total} relationships (and the Date tabl
 
 | Slicer | Reaches | How | Evidence |
 |---|---|---|---|
-| Skill | `skill_daily` (the trend by run date) | `dim_skill[skill_id]` to `skill_daily[skill_id]` | 724 rows = 4 run dates x 181 skills; skill_id and skill name agree with `dim_skill` on every row (guard, group "Daily history") |
+| Skill | `skill_daily` (the trend by run date) | `dim_skill[skill_id]` to `skill_daily[skill_id]` | one row per skill per run date; skill_id and skill name agree with `dim_skill` on every row (guard, group "Daily history") |
 | Date | `skill_daily` | calculated `Date[Date]` to `skill_daily[run_date]` | not run in Power BI; the guard checks that every run_date is a real date and that no day is missing in the range |
 
 Trend measures use only days whose `run_quality` is `full` (every job source pulled ok): a day with a failed source has a different job denominator, so its shares are not comparable. `Runs Recorded` counts the full days, `Runs Not Comparable` the rest, and `Skill Share Change` is blank unless both the day and the day before are full. Today the four run dates are all `unknown` (they predate the flag), so the trend measures are blank until a full day is recorded. `skill_daily` is the only table that keeps more than the latest run. Every other table in the model holds the latest run only. No other slicer reaches it (declared in `reference/model_contract.json`).
