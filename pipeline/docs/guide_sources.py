@@ -12,9 +12,9 @@ import doc_numbers as dn
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = 'https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html'
-SOURCES = {'docs/Dashboard-Page-Spec.md','docs/Power-BI-Dashboard.md','docs/Model-Slicers.md',
-           dn.DAX_DOC, dn.ROW_DOC}
-NUMBERS = 'docs/Page1-Numbers.md'
+# The three Power BI guides and the sheet-load checklist were retired on 24 December 2026; the measure library is the
+# one guide left that carries figures the run fills in.
+SOURCES = {dn.DAX_DOC}
 
 
 MEASURES = 'docs/DAX-Measures.md'
@@ -156,11 +156,6 @@ def render(root=ROOT, compact=False):
     for path,text in output.items():
         path.write_text(text, encoding='utf-8')
     technical_sources(root, compact)
-    if compact:
-        index = root / 'docs/README.md'
-        text = index.read_text(encoding='utf-8').replace('[md](Page1-Numbers.md)', '[dashboard]('+REPORT+')')
-        index.write_text(text, encoding='utf-8')
-        (root / NUMBERS).unlink(missing_ok=True)
 
 
 if __name__ == '__main__':
