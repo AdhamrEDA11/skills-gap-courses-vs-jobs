@@ -5,7 +5,9 @@
 # no workflow called those builders. The documents step calls them; this pins that it keeps doing so.
 WF = Path(__file__).resolve().parents[1] / '.github' / 'workflows' / 'daily.yml'
 wf = WF.read_text()
-GROUP = {b: g for g, bs in {'model': ('render_model_full.py','build_pipeline_canvas.py','build_drawio.py'), 'docs': ('build_page1_numbers.py',), 'site': ()}.items() for b in bs}
+# The folder each builder lives in. 'docs' is gone with build_page1_numbers.py, retired on 24 December 2026: an entry
+# here for a builder that no longer exists reads like a picture the run still draws.
+GROUP = {b: g for g, bs in {'model': ('render_model_full.py','build_pipeline_canvas.py','build_drawio.py'), 'site': ()}.items() for b in bs}
 for builder in ('render_model_full.py', 'build_pipeline_canvas.py',
                 'build_drawio.py'):
     assert f'python pipeline/{GROUP.get(builder, "")}/{builder}' in wf, f'nothing in the workflow draws {builder}, so the picture it makes can drift'
