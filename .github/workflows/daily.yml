@@ -586,7 +586,13 @@ jobs:
           # is written. A committed section that names a different day than the stored data is a page telling a reader
           # the wrong day, so it fails here rather than shipping.
           python pipeline/warehouse/history_coverage.py --check
-          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_history_coverage test_denominator_changes test_site_footer test_site_cutoff test_coverage_finding test_archive_window test_png_opt test_guide_names_the_data test_manifest_lands_with_the_documents test_guide_restore; do python tests/$t.py; done
+          # Every file runs and every failure is named, for the reason the data tests above give: with the loop as
+          # it was, a shell with -e stopped at the first failing file, so a document test behind that failure was
+          # never executed and the log could not say what else was wrong. The data list learned this on 19 December
+          # 2026; this list still had it on 25 December.
+          failed=''
+          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_history_coverage test_denominator_changes test_site_footer test_site_cutoff test_coverage_finding test_archive_window test_png_opt test_guide_names_the_data test_manifest_lands_with_the_documents test_guide_restore; do python tests/$t.py || failed="$failed $t"; done
+          if [ -n "$failed" ]; then echo "::error::these document test files failed:$failed"; exit 1; fi
       - name: Which weekday is the run (UTC)
         id: day
         run: echo "monday=$([ "$(date -u +%u)" = 1 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
