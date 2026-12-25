@@ -17,9 +17,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-TARGETS = ['pipeline/docs/build_poster.py', 'pipeline/model/render_model_full.py', 'pipeline/model/render_model1.py',
+# Only a builder that is in the tree: render_model1.py and build_page1_numbers.py were retired (the page-one document
+# went on 24 December 2026) and stayed here, where a missing target was skipped rather than reported.
+TARGETS = ['pipeline/docs/build_poster.py', 'pipeline/model/render_model_full.py',
            'pipeline/model/build_pipeline_canvas.py', 'pipeline/model/build_drawio.py',
-           'pipeline/model/build_diagrams.py', 'pipeline/docs/build_powerbi.py', 'pipeline/docs/build_page1_numbers.py',
+           'pipeline/model/build_diagrams.py', 'pipeline/docs/build_powerbi.py',
            'pipeline/docs/build_master.py', 'pipeline/docs/build_docs.py',
            'notebooks/06_site_and_docs.ipynb', 'poster/poster.template.html']
 
@@ -136,10 +138,14 @@ def main():
         assert NUM.search(p) or COUNT.search(p), f'the scan would not see a typed figure in {planted!r}'
     assert not (NUM.search(prose('<rect x="18" y="64" width="120"/>')) or COUNT.search(prose('<rect x="18"/>')))
 
+    # A target that is not in the tree is a failure, not a skip: render_model1.py and build_page1_numbers.py were
+    # retired and stayed in this list, so the check went on passing over two files it never read (25 December 2026).
+    missing = [rel for rel in TARGETS if not (ROOT / rel).exists()]
+    assert not missing, ('a target this check scans is not in the tree, so the check would pass over a file it never '
+                         'read: ' + ', '.join(missing))
+
     bad = []
     for rel in TARGETS:
-        if not (ROOT / rel).exists():
-            continue
         for f, lit, ctx in hits(rel):
             if not any(a.search(f) and b.search(ctx) for a, b, _ in ALLOW):
                 bad.append((f, lit, ctx))
