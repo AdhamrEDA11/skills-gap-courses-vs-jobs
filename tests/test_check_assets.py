@@ -112,14 +112,10 @@ def test_every_registered_builder_is_one_of_the_committed_pictures():
         assert (ROOT / script).exists(), script
         assert (ROOT / out_dir).is_dir(), out_dir
         for f in must:
-            if name == 'page1-numbers' and not (ROOT / 'data/exports/stg_course.csv').exists():
-                # This table is generated from the private exports only in a release build.
-                # On a bare checkout, verify that both builders still generate it.
-                assert (script, out_dir, f) == ('pipeline/docs/build_page1_numbers.py', 'docs', 'Page1-Numbers.md')
-                assert '/docs/Page1-Numbers.md' in (ROOT / '.gitignore').read_text().splitlines()
-                for workflow in ('daily.yml', 'docs.yml'):
-                    assert 'python ' + script in (ROOT / '.github/workflows' / workflow).read_text()
-                continue
+            # The page-one numbers document and its builder went on 24 December 2026, so the branch that used to sit here
+            # - checking build_page1_numbers.py against daily.yml and docs.yml on a bare checkout - could never run:
+            # CA.ASSETS has carried no page1-numbers entry since. A branch for a picture the run no longer draws reads
+            # like a check that is doing something.
             assert (ROOT / out_dir / f).exists(), f'{out_dir}/{f}'
 
 
