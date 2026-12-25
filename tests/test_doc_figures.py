@@ -96,17 +96,27 @@ assert labels['4,321'] == 'the site', labels.get('4,321')
 # a generated document's row count must be the manifest's: a second builder counting its own file is a named conflict,
 # not an unowned figure. This is 10 December 2026 in one assertion: the load guide printed 8,029 for dim_course while the
 # manifest owned 8,031, and nothing said which script wrote which number.
+#
+# The map that says which document a builder writes is empty in the run since 24 December 2026, when the one generated
+# document (docs/Power-BI-Sheet-Load.md, written by build_load_docs) was retired. The check still has to work the day a
+# generated document comes back, so the logic is exercised against the map the run used to carry, put back afterwards:
+# what is asserted here is generated_counts, not that document.
+assert DF.GENERATED == {}, f'the run now carries a generated document, so this fixture has to name it: {DF.GENERATED}'
 rows = {'table_rows': {'dim_course': 8031, 'stg_course': 3261}}
-root = fixture(['**7.** Check the row counts: `stg_course` 3,261, `dim_course` 8,029.'],
-               doc='docs/Power-BI-Sheet-Load.md')
-problems = DF.generated_counts(root, rows)
-assert len(problems) == 1, problems
-doc, line, message = problems[0]
-assert doc == 'docs/Power-BI-Sheet-Load.md' and line == 1, problems
-assert '8,029' in message and '8,031' in message and 'table_rows[dim_course]' in message, message
-assert 'pipeline/docs/build_load_docs.py' in message, message
-assert DF.generated_counts(fixture(['**7.** `stg_course` 3,261, `dim_course` 8,031.'],
-                                   doc='docs/Power-BI-Sheet-Load.md'), rows) == []
+DF.GENERATED = {'docs/Power-BI-Sheet-Load.md': 'pipeline/docs/build_load_docs.py'}
+try:
+    root = fixture(['**7.** Check the row counts: `stg_course` 3,261, `dim_course` 8,029.'],
+                   doc='docs/Power-BI-Sheet-Load.md')
+    problems = DF.generated_counts(root, rows)
+    assert len(problems) == 1, problems
+    doc, line, message = problems[0]
+    assert doc == 'docs/Power-BI-Sheet-Load.md' and line == 1, problems
+    assert '8,029' in message and '8,031' in message and 'table_rows[dim_course]' in message, message
+    assert 'pipeline/docs/build_load_docs.py' in message, message
+    assert DF.generated_counts(fixture(['**7.** `stg_course` 3,261, `dim_course` 8,031.'],
+                                       doc='docs/Power-BI-Sheet-Load.md'), rows) == []
+finally:
+    DF.GENERATED = {}
 
 # A sentence doc_numbers binds to a named key is checked against that key, not against the set of digits the run prints
 # somewhere. This is 10 December 2026: the unclassified sentence said 11.3% of the feed while the run put 11.1% in that
