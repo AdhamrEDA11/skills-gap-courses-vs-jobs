@@ -74,6 +74,8 @@ jobs:
       docs_tests: ${{ steps.docs_tests.outcome }}
       publish: ${{ steps.publish.outcome }}
       sheet: ${{ steps.sheet.outcome }}
+      # the first measure the audit found disagreeing, named with its batch and the day, or empty when it passed
+      measures: ${{ steps.measure_audit.outputs.failure }}
       raw: ${{ steps.raw.outputs.ready }}
       run_date: ${{ steps.pipeline.outputs.run_date }}
     timeout-minutes: 150
@@ -195,7 +197,7 @@ jobs:
           # they answer here - the documents list runs only on a day that rebuilds the documents (25 December 2026:
           # the four existed, nothing ran them, and no list said so).
           failed=''
-          for t in test_history test_readme_run test_job_store_sql test_job_store_day_note test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_measure_values_dates test_na_country test_fetch_run_exports test_collect_retry test_notebook_imports test_model_diagram test_notify test_notify_alert_path test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_pull_status test_attempt_commit test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates test_notify_records_attempt test_site_write_guard test_path_replay_evidence test_path_change test_path_evidence_map_required test_commit_size test_pdf_release test_map_geometry test_certificate_share test_source_coverage test_site_coverage test_site_headline_is_the_model test_site_sources_match_the_model test_marts_have_no_run_date test_coverage_sentence test_documents_note test_documents_repair_record test_stg_course_lift test_rebuild_course_day test_rebuild_archive_days test_course_measures_follow_the_model test_page_reads_courses test_date_starts_where_pages_answer test_gate_tally_card test_commit_order_guard test_documents_gate test_archive_before_documents test_the_run_finalises_the_tree_before_it_counts_it test_gate_reads_the_pinned_commit test_commit_tree_is_the_pinned_base test_stale_banner test_manifest_before_artifact test_docs_commit_guard test_measure_audit_courses test_readme_links test_stamp_commit test_every_test_runs; do python tests/$t.py || failed="$failed $t"; done
+          for t in test_history test_readme_run test_job_store_sql test_job_store_day_note test_job_snapshot test_schema_contract test_pins test_headline test_model_guard test_measure_values_dates test_na_country test_fetch_run_exports test_collect_retry test_notebook_imports test_model_diagram test_notify test_notify_alert_path test_watchdog test_run_guard test_sheet_sync test_sheet_title test_gate_order test_dim_course test_run_timestamp test_history_tables test_ats_metadata test_execution_audit test_job_raw_backup test_publish test_band test_gate_severity test_course_keys test_history_public test_git_race test_course_identity test_raw_snapshot test_mart_floor test_family_path test_diagram_labels test_typed_figures test_skill_aliases test_table_rows test_model_counts test_path_evidence test_pull_status test_attempt_commit test_mart_floor_sources test_last_attempt test_notebooks_no_published_aggregates test_notify_records_attempt test_site_write_guard test_path_replay_evidence test_path_change test_path_evidence_map_required test_commit_size test_pdf_release test_map_geometry test_certificate_share test_source_coverage test_site_coverage test_site_headline_is_the_model test_site_sources_match_the_model test_marts_have_no_run_date test_coverage_sentence test_documents_note test_documents_repair_record test_stg_course_lift test_rebuild_course_day test_rebuild_archive_days test_course_measures_follow_the_model test_page_reads_courses test_date_starts_where_pages_answer test_gate_tally_card test_commit_order_guard test_documents_gate test_archive_before_documents test_the_run_finalises_the_tree_before_it_counts_it test_gate_reads_the_pinned_commit test_commit_tree_is_the_pinned_base test_stale_banner test_manifest_before_artifact test_docs_commit_guard test_measure_audit_courses test_readme_links test_stamp_commit test_every_test_runs test_measure_audit_is_gated; do python tests/$t.py || failed="$failed $t"; done
           if [ -n "$failed" ]; then echo "::error::these test files failed:$failed"; exit 1; fi
       - name: Rebuild this day's course tables from its own raw landing store, before anything counts the tree
         # The manifest counts every history file it ships, and the archive rebuild that writes this day's course_day row
@@ -226,6 +228,16 @@ jobs:
         run: |
           python pipeline/warehouse/publish.py
           python pipeline/warehouse/publish.py --check
+      - name: Every measure in the model is recomputed from the stored files
+        # pipeline/model/measure_audit.py recomputes every measure in the model from data/history and data/published and
+        # names each disagreement with its batch, both values and the day. Until 25 December 2026 nothing ran it but a
+        # person typing the command, so the one check that would catch a measure printing a wrong number never answered
+        # in a run. It reads only files this run has already written, so it runs here, after the exports are published,
+        # and it is a gate: a measure that disagrees with the files is a wrong number in the dashboard, not a warning.
+        # Its first disagreement goes out as a step output so the notification names the measure, not a count.
+        id: measure_audit
+        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
+        run: python pipeline/model/measure_audit.py
       - name: The manifest counts the files beside it, table by table
         # The auditor's check, made mechanical and run against the manifest this run has just written: on 20 December
         # 2026 it read 366,921 against 366,922 in the files, because the archive rebuild added course_day's row after
@@ -930,6 +942,7 @@ jobs:
           PREFLIGHT_SKIPPED: ${{ needs.preflight.outputs.skipped }}
           PREFLIGHT_WHY: ${{ needs.preflight.outputs.why }}
           FAILED_SOURCES: ${{ needs.refresh.outputs.failed_sources }}
+          MEASURES: ${{ needs.refresh.outputs.measures }}
           DOCS_OUTCOME: ${{ needs.refresh.outputs.docs }}
           DOCS_TESTS_OUTCOME: ${{ needs.refresh.outputs.docs_tests }}
           PUBLISH_OUTCOME: ${{ needs.refresh.outputs.publish }}
