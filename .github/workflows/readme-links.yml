@@ -1,0 +1,43 @@
+name: readme-links
+# The README is the first thing anyone sees on this repository, and the daily refresh writes a line into it, so a dead
+# link there is a dead end on the front page: README line 1 once wrapped the cover in a release asset the docs-pdf release
+# never carried while line 51 listed the same file as a repo path (pipeline/docs/check_readme_links.py).
+#
+# Until 25 December 2026 the only workflow that ran that check was docs-pdf, which has no trigger but workflow_dispatch,
+# so a push that broke a README link was checked only if someone happened to start a document build by hand. This is a
+# workflow of its own on purpose. The check is standard library only and answers in under a second, and it must not be
+# able to cost the day its data or its site: daily.yml's deploy waits for a green refresh, so a README link cannot be a
+# gate there.
+on:
+  push:
+    paths:
+      - "README.md"
+      - "docs/README.md"
+      - "pipeline/docs/check_readme_links.py"
+      - ".github/workflows/readme-links.yml"
+  schedule:
+    # A release asset can change without a push to this repository - the docs-pdf release is rewritten by a document
+    # build - so the asset list is read once a day as well as on the pushes that can change the links.
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  # the release half of the check reads the docs-pdf release's own asset list
+  actions: read
+concurrency:
+  group: readme-links
+  cancel-in-progress: true
+jobs:
+  links:
+    name: Every link in the two READMEs resolves
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.3"
+      - name: Every link in the two READMEs resolves
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python pipeline/docs/check_readme_links.py
