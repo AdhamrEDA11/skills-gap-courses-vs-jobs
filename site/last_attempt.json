@@ -1,18 +1,22 @@
 {
- "attempted_at": "2026-12-25T07:32:42Z",
- "attempted_at_display": "25 December 2026, 07:32 UTC",
+ "attempted_at": "2026-12-25T07:34:00Z",
+ "attempted_at_display": "25 December 2026, 07:34 UTC",
  "data_through": "2026-12-25",
- "documents_conclusion": "",
+ "documents_conclusion": "skipped",
  "documents_conclusion_run": "51743542276",
  "documents_repair": null,
  "last_publication": {
   "raw_backup": "kept",
-  "run": "51500432544",
-  "run_date": "2026-12-24",
-  "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/51500432544"
+  "run": "51743542276",
+  "run_date": "2026-12-25",
+  "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/51743542276"
  },
  "outcome": "success",
- "published_by": null,
+ "published_by": {
+  "event": "workflow_dispatch",
+  "reason": "The notebooks reach the six pipeline folders again (07d2e13): the 25 December run died on ModuleNotFoundError before it collected a row, so this is the first run on the fixed tree",
+  "run": "51743542276"
+ },
  "raw_backup": "kept",
  "refresh": "ran",
  "refresh_conclusion": "success",
