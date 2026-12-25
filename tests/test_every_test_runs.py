@@ -70,6 +70,12 @@ def loop_problems(lines):
     return problems
 
 
+def triggers_on_its_own(path):
+    """True when the workflow starts by itself - a push, a schedule or a pull request - and not only by a manual dispatch."""
+    lines = [l for l in path.read_text(encoding='utf-8').splitlines() if not l.lstrip().startswith('#')]
+    return any(re.match(r'^  (push|schedule|pull_request):', l) for l in lines)
+
+
 def main():
     shipped = {p.stem for p in TESTS.glob('test_*.py')}
     assert shipped, 'no test file was found: this check reads tests/test_*.py'
@@ -108,8 +114,19 @@ def main():
               '|| failed="$failed $t" in the loop, and the line after it that names the files and exits non-zero')
         return 1
 
+    # a check that only a dispatch-only workflow runs is not run: check_readme_links was in exactly that position on
+    # 25 December 2026 - docs-pdf runs it, and docs-pdf has no trigger but workflow_dispatch, so a push that broke a
+    # README link was checked only if someone happened to start a document build by hand
+    runners = [path.name for path in sorted(WORKFLOWS.glob('*.yml'))
+               if 'check_readme_links' in path.read_text(encoding='utf-8') and triggers_on_its_own(path)]
+    if not runners:
+        print('pipeline/docs/check_readme_links.py: no workflow that starts by itself runs it (a push, a schedule or a '
+              'pull request), so the READMEs are unchecked until someone starts a document build by hand')
+        return 1
+
     print(f'ok: every test file is run by a workflow ({len(shipped)} files, {len(wired)} names read from the workflows), '
-          f'and every test loop reports each failure ({len(loops)} loops)')
+          f'every test loop reports each failure ({len(loops)} loops), and the README link check runs on its own '
+          f'({", ".join(runners)})')
     return 0
 
 
