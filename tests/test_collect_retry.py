@@ -64,8 +64,10 @@ def load_collect(tmp, fake, extra=()):
     (tmp / 'data').mkdir(exist_ok=True)
     (tmp / 'sql' / 'schema').mkdir(parents=True, exist_ok=True)
     shutil.copy(ROOT / 'sql' / 'schema' / '00_raw.sql', tmp / 'sql' / 'schema' / '00_raw.sql')
-    (tmp / 'pipeline').mkdir(exist_ok=True)
-    shutil.copy(ROOT / 'pipeline' / 'collect/source_coverage.py', tmp / 'pipeline' / 'source_coverage.py')
+    # the real layout, because the notebook puts the six pipeline folders on sys.path: a copy at pipeline/ alone would
+    # let this test pass on a tree where the notebook cannot import the module at all (25 December 2026)
+    (tmp / 'pipeline' / 'collect').mkdir(parents=True, exist_ok=True)
+    shutil.copy(ROOT / 'pipeline' / 'collect' / 'source_coverage.py', tmp / 'pipeline' / 'collect' / 'source_coverage.py')
     cwd = os.getcwd()
     ns = {}
     os.chdir(tmp)
