@@ -11,6 +11,12 @@ Rule: a tests/test_*.py file that no workflow names is a failure here. Both ways
 name in the loop that runs `python tests/$t.py`, and a direct `python tests/<name>.py` - and a commented-out line is not
 read at all, because a line the runner never reaches does not run a test.
 
+The same lists have a second way to hide a fault: a loop that runs `python tests/$t.py` without recording which name
+failed stops at the first failure under the runner's `bash -e`, so every test behind it is never executed and the log
+cannot say what else was wrong. The data list learned that on 19 December 2026 and the documents list still had it on
+25 December, so every loop in every workflow is held to the same shape here: `failed=''` before it, `|| failed="$failed
+$t"` in it, and a line after it that names the files and exits non-zero.
+
   python tests/test_every_test_runs.py
 """
 import re
@@ -40,6 +46,30 @@ def named():
     return found
 
 
+# `for t in <names>; do python tests/$t.py<tail>; done` - the tail is what the loop does with a failure
+LOOP = re.compile(r'for t in [^;]+;\s*do python tests/\$t\.py(.*)$')
+
+
+def loop_problems(lines):
+    """What is wrong with the test loops in one file's lines: each must record a failure and report the names after it."""
+    problems = []
+    for i, line in enumerate(lines):
+        match = LOOP.search(line)
+        if not match:
+            continue
+        tail = match.group(1)
+        before, after = lines[max(0, i - 8):i], lines[i + 1:i + 4]
+        where = f'line {i + 1}'
+        if '||' not in tail or 'failed' not in tail:
+            problems.append(f'{where}: the loop does not record which test failed, so the first failure ends the step '
+                            'and every test behind it is never run (no || failed=)')
+        if not any(l.strip().startswith("failed=''") for l in before):
+            problems.append(f'{where}: nothing clears failed="" before the loop')
+        if not any(re.search(r'if \[ -n "\$failed" \]', l) for l in after):
+            problems.append(f'{where}: nothing names the failed files after the loop')
+    return problems
+
+
 def main():
     shipped = {p.stem for p in TESTS.glob('test_*.py')}
     assert shipped, 'no test file was found: this check reads tests/test_*.py'
@@ -57,7 +87,29 @@ def main():
         print(f'{len(missing)} test file(s) are shipped and run nowhere: add each to the list in the workflow that owns '
               'it (daily.yml\'s data tests or its documents tests, or the workflow whose step runs the guard it tests)')
         return 1
-    print(f'ok: every test file is run by a workflow ({len(shipped)} files, {len(wired)} names read from the workflows)')
+    # the loop shape, over every workflow: the same lists that run the tests must report every failure, not the first
+    bad_loop = loop_problems(['          failed=5', '          for t in a b; do python tests/$t.py; done'])
+    assert bad_loop and 'does not record' in bad_loop[0], 'this check would not see a loop that swallows its failures'
+    good_loop = loop_problems(["          failed=''",
+                               '          for t in a b; do python tests/$t.py || failed="$failed $t"; done',
+                               '          if [ -n "$failed" ]; then echo "::error::x$failed"; exit 1; fi'])
+    assert good_loop == [], good_loop
+    loops = [(p.name, i + 1) for p in sorted(WORKFLOWS.glob('*.yml'))
+             for i, line in enumerate(p.read_text(encoding='utf-8').splitlines()) if LOOP.search(line)]
+    assert len(loops) >= 2, f'the test loops were not found ({loops}): daily.yml runs two lists'
+    problems = []
+    for name in sorted(WORKFLOWS.glob('*.yml')):
+        for problem in loop_problems(name.read_text(encoding='utf-8').splitlines()):
+            problems.append(f'{name.name} {problem}')
+    for problem in problems:
+        print(problem)
+    if problems:
+        print(f'{len(problems)} test loop(s) would stop at the first failure: give each the failed="" line, the '
+              '|| failed="$failed $t" in the loop, and the line after it that names the files and exits non-zero')
+        return 1
+
+    print(f'ok: every test file is run by a workflow ({len(shipped)} files, {len(wired)} names read from the workflows), '
+          f'and every test loop reports each failure ({len(loops)} loops)')
     return 0
 
 
