@@ -3,23 +3,27 @@ name: daily-watchdog
 # and delays those fires: nine slots were expected between 3 and 5 December 2026 and four fires arrived, on
 # 5 December the 01:17Z slot never fired at all, and on 21 December 2026 ten slots across three workflows
 # produced no run between 21:54Z the night before and 06:56Z, when the day was published by a hand dispatch.
-# This workflow runs every second hour and, when the day has no run that succeeded or is still going, dispatches
-# daily.yml and posts one ntfy note. It never touches data; the same-day guard in pipeline/ops/run.py makes any
+# This workflow asks for a fire every second hour and, when the day has no run that succeeded or is still going,
+# dispatches daily.yml and posts one ntfy note. It never touches data; the same-day guard in pipeline/ops/run.py makes any
 # extra run a no-op, which is why a check every second hour costs nothing on a day that is already published: the
 # first fire after the day lands finds a successful run and does nothing at all.
 # Twelve fires rather than four a day because the wait was the fault: four chances a day left a dropped
-# slot unnoticed for up to five hours, and the 21st's day was still unpublished when Adham woke. Twelve
-# chances bound that wait at two hours whenever the scheduler is delivering anything at all.
+# slot unnoticed for up to five hours, and the 21st's day was still unpublished when Adham woke. The twelve do
+# not arrive. Measured over 22-24 December 2026, GitHub delivered 3, 3 and 4 of them a day, every one 5 to 96
+# minutes late (median 36), while daily.yml's six slots arrived six for six: the honest bound here is six to
+# eight hours, not two. The slots stay because a fire GitHub drops costs nothing and every fire it delivers is
+# a chance; what would really bound the wait is a trigger from outside GitHub, which costs a host and is the
+# owner's decision, not this file's.
 # It also reads the last daily run's send step and goes red when the alert did not leave, because a pager whose own
 # failure is silent is not a pager. It reports that; it never dispatches on it.
 # A total silence is still outside this job's reach: if the scheduler delivers nothing at all, this workflow does not
 # run either, and no in-repo schedule can notice. That case needs a trigger from outside GitHub, which is the known
 # next step and is not stood up: it costs a host, and the decision to spend on one is the owner's. Until then the
-# honest bound is this - a check every second hour catches a dropped slot within two hours, and a total stall is caught by the
-# first fire GitHub delivers afterwards, not by anything here. See README, 'How a run starts, and what covers it'.
+# honest bound is this - a fire GitHub delivers catches a dropped slot within six to eight hours, and a total stall
+# is caught by the first fire it delivers afterwards, not by anything here. See README, 'How a run starts, and what covers it'.
 on:
   schedule:
-    # Every second hour, at :05: twelve fires a day, so a dropped or delayed daily slot is still met soon after it.
+    # Every second hour, at :05: twelve asked for a day, of which GitHub delivers a few (see the bound above).
     # Fixed hours rather than an every-hour line: on 21 December 2026 the every-hour line had come due seven times
     # since it reached main and produced no run at all, while this repository's fixed-hour crons fired on every day
     # they were checked. A fire that finds the day already published does nothing.
