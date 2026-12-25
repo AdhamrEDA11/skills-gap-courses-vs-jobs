@@ -1,6 +1,6 @@
 {
- "attempted_at": "2026-12-25T07:34:00Z",
- "attempted_at_display": "25 December 2026, 07:34 UTC",
+ "attempted_at": "2026-12-25T07:41:57Z",
+ "attempted_at_display": "25 December 2026, 07:41 UTC",
  "data_through": "2026-12-25",
  "documents_conclusion": "skipped",
  "documents_conclusion_run": "51743542276",
@@ -11,17 +11,24 @@
   "run_date": "2026-12-25",
   "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/51743542276"
  },
- "outcome": "success",
+ "outcome": "no refresh needed",
  "published_by": {
   "event": "workflow_dispatch",
-  "reason": "The notebooks reach the six pipeline folders again (07d2e13): the 25 December run died on ModuleNotFoundError before it collected a row, so this is the first run on the fixed tree",
   "run": "51743542276"
  },
- "raw_backup": "kept",
- "refresh": "ran",
- "refresh_conclusion": "success",
- "run": "51743542276",
- "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/51743542276",
- "skipped_why": "",
- "verdict_alert": null
+ "raw_backup": "not attempted",
+ "refresh": "skipped",
+ "refresh_conclusion": "skipped",
+ "run": "51749236552",
+ "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/51749236552",
+ "skipped_why": "NO REFRESH: 2026-12-25; history has rows for 2026-12-25; published manifest date 2026-12-25; deployed Pages date 2026-12-25. No new data was published.",
+ "verdict_alert": {
+  "at": "2026-12-25T07:42:01Z",
+  "data_through": "2026-12-25",
+  "ntfy_id": "6wjXJhOh8XwJ",
+  "publication_run": "51743542276",
+  "publication_run_date": "2026-12-25",
+  "run": "51749236552",
+  "skipped_why": "NO REFRESH: 2026-12-25; history has rows for 2026-12-25; published manifest date 2026-12-25; deployed Pages date 2026-12-25. No new data was published."
+ }
 }
