@@ -24,6 +24,7 @@ for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
     if _p not in _sys.path:
         _sys.path.insert(0, _p)
 import json
+import os
 import re
 import sys
 
@@ -963,6 +964,7 @@ def main(argv=None):
     print(f'measure audit: {len(BATCHES)} batches over the model, data/history at {ASOF}, data/published for the '
           'dimensions\n')
     summary, total, agreed, failed, not_run = [], 0, 0, 0, []
+    disagreements = []   # (batch, measure, DAX value, recomputed value, note): every check that disagreed, in batch order
     for label, batch in BATCHES:
         try:
             rows = batch()
@@ -982,6 +984,9 @@ def main(argv=None):
         total += len(rows)
         agreed += ok
         failed += len(rows) - ok
+        for name, dax, query, good, note in rows:
+            if not good:
+                disagreements.append((label, name, dax, query, note))
         summary.append((label, f'{ok} of {len(rows)} agree'))
 
     print('\n' + '=' * 78)
@@ -991,7 +996,19 @@ def main(argv=None):
     print(f'\nTOTAL: {total} checks, {agreed} agree, {failed} failed'
           + (f', {len(not_run)} batch not run ({", ".join(not_run)})' if not_run else ', 0 batches not run'))
     if failed:
-        print('::error::the audit did not pass: at least one check disagrees or a batch could not run')
+        # The failure has to name the measure, its batch and the day, because the alert carries this line and "the audit
+        # failed" tells a reader nothing they can act on. The first disagreement is the one reported; the log has them all.
+        if disagreements:
+            batch, name, dax, query, note = disagreements[0]
+            line = f'batch {batch}: {name} (DAX {dax}, recomputed {query}) at {ASOF}'
+            if len(disagreements) > 1:
+                line += f', and {len(disagreements) - 1} more disagree'
+        else:
+            line = f'a batch raised before it could compare a measure, at {ASOF}'
+        print(f'::error::measure audit failed: {line}')
+        if os.environ.get('GITHUB_OUTPUT'):
+            with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as handle:
+                handle.write('failure=' + ' '.join(line.split()) + '\n')
         return 1
     print('every check that ran agreed; the batches above are the whole audit, not one of them')
     return 0
