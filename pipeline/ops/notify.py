@@ -308,6 +308,10 @@ def build(body):
                     f"day, with the data in and what a reader sees not.")
     if body.get('failed_sources'):
         msg += f" Sources with failed pulls: {body['failed_sources']}."
+    # The measure audit's own line, which names the batch, the measure, both values and the day: a count of failures
+    # tells the reader nothing they can look up, and this is the number that would be wrong in the dashboard.
+    if (body.get('measures') or '').strip():
+        msg += f" Measure audit: {body['measures'].strip()}."
     # The documents job itself did not pass, after the day published: the documents are then not the set the run
     # vouches for, which is not something a reader of "run green" would ever guess.
     # A documents job that never ran is not a documents failure. daily.yml gates it on the refresh having reached the
@@ -606,6 +610,7 @@ def main(argv=None):
             'docs_tests': os.environ.get('DOCS_TESTS_OUTCOME', ''),
             'raw_ready': os.environ.get('RAW_READY', ''),
             'failed_sources': os.environ.get('FAILED_SOURCES', ''),
+            'measures': os.environ.get('MEASURES', ''),
             'published_by': ((last_attempt.read() or {}).get('published_by') or {}).get('event', ''),
             'published_run': ((last_attempt.read() or {}).get('published_by') or {}).get('run', ''),
             'repo_mb': repo_size_mb()}
