@@ -8,7 +8,7 @@ For every role family, which skills do job postings ask for, how much of that de
 
 | | | |
 |---|---|---|
-| [**Live dashboard**](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/p1.html) | [**The written record**](docs/README.md) | [**The data**](SOURCES-AND-TERMS.md) |
+| **Live dashboard** | **The written record** | **The data** |
 | The current run, page by page: market, families, skills, courses, gaps, paths, trends, countries. | The question, the analysis and design, the build record and the reference, as PDFs built from the markdown in this repository. | Public job APIs, employer career boards and public course catalogs, each read through its own interface and its own terms. |
 
 ## What it answers
