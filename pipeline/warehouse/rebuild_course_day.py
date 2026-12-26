@@ -65,6 +65,14 @@ def course_pages(raw, run):
 def rebuild(raw_path, run, out, history=None):
     """Write the day's stg_course and its four marts under out/run; return {table: rows written}."""
     raw = sqlite3.connect(f'file:{raw_path}?mode=ro', uri=True)
+    # The archive workflow can run even after the daily quality gates refused a pull.
+    # Check the exact attempt before opening any output, including an existing good day.
+    if raw.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pull_log'").fetchone():
+        attempt = raw.execute("SELECT status FROM pull_log WHERE source='freecodecamp' AND run_date=? "
+                              "ORDER BY id DESC LIMIT 1", (run,)).fetchone()
+        if attempt and attempt[0] != 'ok':
+            raw.close()
+            raise SystemExit(f'rebuild_course_day: freeCodeCamp collection failed on {run}. Keeping the archive intact.')
     pages = course_pages(raw, run)
     if not pages:
         raise SystemExit(f'rebuild_course_day: {raw_path} holds no course page for {run}, so there is nothing to '

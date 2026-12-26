@@ -137,11 +137,31 @@ def a_rebuilt_day_is_diffed_against_what_shipped():
     print('ok a rebuilt day is diffed against the published set, and a difference is caught')
 
 
+def a_failed_fcc_pull_cannot_replace_a_complete_day():
+    raw = landing()
+    out = Path(tempfile.mkdtemp())
+    existing = out / RUN / 'mart_course_provider.csv'
+    existing.parent.mkdir()
+    existing.write_text('already validated', encoding='utf-8')
+    with sqlite3.connect(raw) as db:
+        db.execute('create table pull_log (id integer primary key, source text, run_date text, status text)')
+        db.executemany("insert into pull_log(source,run_date,status) values ('freecodecamp',?,?)",
+                       [(RUN, 'ok'), (RUN, 'error')])
+    try:
+        R.rebuild(raw, RUN, out)
+    except SystemExit as exc:
+        assert 'freeCodeCamp' in str(exc)
+    else:
+        raise AssertionError('A failed pull overwrote an archived day')
+    assert existing.read_text(encoding='utf-8') == 'already validated'
+    print('ok a failed freeCodeCamp attempt cannot overwrite a complete archive')
+
+
 def main():
     for test in (a_day_rebuilds_into_stg_course_and_its_four_marts, a_day_with_no_course_pages_refuses,
-                 a_rebuilt_day_is_diffed_against_what_shipped):
+                 a_rebuilt_day_is_diffed_against_what_shipped, a_failed_fcc_pull_cannot_replace_a_complete_day):
         test()
-    print('3 tests passed')
+    print('4 tests passed')
 
 
 if __name__ == '__main__':

@@ -68,6 +68,7 @@ def load_collect(tmp, fake, extra=()):
     # let this test pass on a tree where the notebook cannot import the module at all (25 December 2026)
     (tmp / 'pipeline' / 'collect').mkdir(parents=True, exist_ok=True)
     shutil.copy(ROOT / 'pipeline' / 'collect' / 'source_coverage.py', tmp / 'pipeline' / 'collect' / 'source_coverage.py')
+    shutil.copy(ROOT / 'pipeline' / 'collect' / 'freecodecamp.py', tmp / 'pipeline' / 'collect' / 'freecodecamp.py')
     cwd = os.getcwd()
     ns = {}
     os.chdir(tmp)
@@ -299,6 +300,84 @@ class FakeRateLimited(Fake):
     def __call__(self, req, timeout=None):
         self.calls.append(req.full_url)
         raise urllib.error.HTTPError(req.full_url, 403, 'rate limit exceeded', {'x-ratelimit-remaining': '0'}, None)
+
+
+def fcc_fixture(authenticated=True):
+    """Pin a small two-format catalogue with the same Git file identities as the API."""
+    import base64
+    import hashlib
+    api = 'https://api.github.com/repos/freeCodeCamp/freeCodeCamp'
+    rev = 'a' * 40
+    root = api + '/contents/curriculum/structure/'
+    ref = '?ref=' + rev
+    entries = []
+    plan = {api + '/git/ref/heads/main': [('200', {'object': {'sha': rev}})],
+            root + 'superblocks' + ref: [('200', entries)]}
+
+    def file(name, payload):
+        path = 'curriculum/structure/' + name
+        body = json.dumps(payload).encode()
+        sha = hashlib.sha1(f'blob {len(body)}\0'.encode() + body, usedforsecurity=False).hexdigest()
+        if name.startswith('superblocks/'):
+            entries.append({'type': 'file', 'name': name.split('/')[-1], 'sha': sha})
+        if authenticated:
+            url = root + name + ref
+            response = dict(sha=sha, path=path, size=len(body), encoding='base64',
+                            content=base64.encodebytes(body).decode())
+        else:
+            url = f'https://raw.githubusercontent.com/freeCodeCamp/freeCodeCamp/{rev}/{path}'
+            response = payload
+        plan[url] = [('200', response)]
+        return url
+
+    file('curriculum.json', {'superblocks': ['a', 'b']})
+    file('superblocks/a.json', {'blocks': ['x', 'y']})
+    last = file('superblocks/b.json', {'chapters': [{'modules': [{'blocks': ['z']}]}]})
+    return plan, last, entries
+
+
+def fcc_run(plan, authenticated=True):
+    fake = Fake(plan)
+    ns, _ = fresh(fake, extra=('def fcc(',))
+    ns['GH_TOKEN'] = 'fixture' if authenticated else ''
+    ns['run']('freecodecamp', ns['fcc'])
+    return ns, fake
+
+
+def test_fcc_retries_one_transient_file_and_commits_a_whole_revision():
+    for auth in (True, False):
+        plan, last, entries = fcc_fixture(auth)
+        plan[last][:0] = [('502', None), ('timeout', None)]
+        ns, fake = fcc_run(plan, auth)
+        assert status_of(ns, 'freecodecamp')[:3] == ('ok', 5, 2)
+        assert fake.calls.count(last) == 3 and added(ns) == 30
+        pages = dict(ns['db'].execute("select page_key, body from raw where source='freecodecamp'"))
+        assert set(pages) == {'curriculum', 'sb_a.json', 'sb_b.json'}
+        assert 'chapters' in json.loads(pages['sb_b.json'])
+        assert ns['COVERAGE'][-1]['coverage'] == 'full'
+
+
+def test_fcc_incomplete_corrupt_or_refused_pull_is_never_staged():
+    for reason in ('missing', 'duplicate', 'changed', 'truncated', '403', '429', '503'):
+        plan, last, entries = fcc_fixture()
+        if reason == 'missing':
+            entries.pop()
+        elif reason == 'duplicate':
+            entries.append(entries[0])
+        elif reason == 'changed':
+            entries[1]['sha'] = '0' * 40
+        elif reason == 'truncated':
+            plan[last][0][1]['content'] = ''
+        else:
+            plan[last] = [(reason, None)] * 6
+        ns, fake = fcc_run(plan)
+        assert status_of(ns, 'freecodecamp')[0] == 'error', reason
+        assert ns['db'].execute("select count(*) from raw where source='freecodecamp'").fetchone()[0] == 0
+        assert ns['COVERAGE'][-1]['coverage'] == 'partial'
+        if reason in ('403', '429'):
+            assert fake.calls.count(last) == 1
+        if reason == '503':
+            assert fake.calls.count(last) == ns['RETRY_ATTEMPTS'] and added(ns) == 70
 
 
 def test_token_is_sent_only_to_the_github_api():
