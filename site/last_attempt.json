@@ -1,9 +1,9 @@
 {
- "attempted_at": "2026-12-26T19:50:24Z",
- "attempted_at_display": "26 December 2026, 19:50 UTC",
+ "attempted_at": "2026-12-26T20:43:07Z",
+ "attempted_at_display": "26 December 2026, 20:43 UTC",
  "data_through": "2026-12-26",
- "documents_conclusion": "failure",
- "documents_conclusion_run": "51994629434",
+ "documents_conclusion": "",
+ "documents_conclusion_run": "52001427606",
  "documents_repair": null,
  "last_publication": {
   "raw_backup": "kept",
@@ -12,19 +12,15 @@
   "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/51994629434"
  },
  "outcome": "success",
- "published_by": {
-  "event": "workflow_dispatch",
-  "reason": "Backstop by hand: the full refresh had not run on 3fb548b (run 224 was a no-op on e8e92a5), so this run refreshes the day on that commit",
-  "run": "51994629434"
- },
+ "published_by": null,
  "raw_backup": "kept",
  "refresh": "ran",
  "refresh_conclusion": "success",
- "run": "51994629434",
- "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/51994629434",
+ "run": "52001427606",
+ "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/52001427606",
  "skipped_why": "",
  "source_failures": {
-  "attempt": "51994629434:1",
+  "attempt": "52001427606:1",
   "pending": [],
   "repeated": []
  },
