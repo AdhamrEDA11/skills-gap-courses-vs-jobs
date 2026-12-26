@@ -101,12 +101,10 @@ def _model(root):
     import json as _json
     path = root / 'dashboard' / 'model.bim'
     m = _json.loads(path.read_text(encoding='utf-8'))['model']
-    date = sum(1 for r in m['relationships'] if 'Date' in (r.get('fromTable'), r.get('toTable')))
-    return dict(model_data_tables=len(m['tables']) - 2,     # less the calculated Date table and Measures
-                model_tables=len([t for t in m['tables'] if t['name'] not in ('Date', 'Measures')]),  # counted from the .bim,
-                                                                                    # not typed: the -3 that stood
-                                                                                    # here counted a published_manifest
-                                                                                    # table the model no longer has
+    date = sum(1 for r in m['relationships'] if r.get('toTable') in ('Date', 'dim_date'))
+    imported = sum(any(p.get('source', {}).get('type') == 'm' for p in t.get('partitions', []))
+                   for t in m['tables'])
+    return dict(model_data_tables=imported, model_tables=imported,
                 model_tables_total=len(m['tables']),
                 model_relationships=len(m['relationships']) - date,
                 model_date_relationships=date,

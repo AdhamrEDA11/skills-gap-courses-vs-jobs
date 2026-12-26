@@ -1,69 +1,45 @@
-// Model: import the 34 tables. 16 come from data/published/ (the dimensions, the course aggregates, stg_course and manifest.json as published_manifest); 18 come from data/history/ (skill_daily, pipeline_run and 16 marts and facts), one block of rows per run date. stg_job, fact_job_skill, fact_daily_snapshot and job_country are posting-level, never published, and not in this model.
-// Relationships (51, one side first; every one-side key is unique, checked by verify_model.py):
-//   dim_skill[skill_id] 1-* mart_skill_gap[skill_id]
-//   dim_skill[skill_id] 1-* fact_course_skill[skill_id]
-//   dim_course[course_key] 1-* fact_course_skill[course_key]
-//   dim_skill[skill_id] 1-* mart_family_skill_gap[skill_id]
-//   dim_skill[skill_id] 1-* mart_country_skill_gap[skill_id]
-//   dim_role_family[role_family] 1-* mart_family_skill_gap[role_family]
-//   dim_role_family[role_family] 1-* mart_family_summary[role_family]
-//   dim_role_family[role_family] 1-* mart_source_family[role_family]
-//   dim_role_family[role_family] 1-* fact_family_path[role_family]
-//   dim_course[course_key] 1-* fact_family_path[course_key]
-//   dim_catalog[source] 1-* stg_course[source]
-//   dim_source[source] 1-* mart_source_family[source]
-//   dim_source[source] 1-* mart_source_region[source]
-//   dim_source[source] 1-* mart_country_coverage[source]
-//   dim_source[source] 1-* gate_results[source]
-//   dim_country_region[region_group] 1-* dim_country[region_group]
-//   dim_source_region[region_group] 1-* mart_source_region[region_group]
-//   dim_country[country_iso2] 1-* mart_country_summary[country_iso2]
-//   dim_country[country_iso2] 1-* mart_country_reach[country_iso2]
-//   dim_country[country_iso2] 1-* mart_country_skill_gap[country_iso2]
-//   dim_employment_type[employment_type_std] 1-* mart_job_mix[employment_type_std]
-//   dim_work_mode[work_mode] 1-* mart_job_mix[work_mode]
-//   dim_skill[skill_id] 1-* skill_daily[skill_id]
-//   dim_source[source] 1-* mart_source_family_skill[source]
-//   dim_role_family[role_family] 1-* mart_source_family_skill[role_family]
-//   dim_skill[skill_id] 1-* mart_source_family_skill[skill_id]
-//   dim_source[source] 1-* mart_source_country[source]
-//   dim_country[country_iso2] 1-* mart_source_country[country_iso2]
-//   dim_source[source] 1-* mart_course_provider[source]
-//   dim_source[source] 1-* mart_course_level[source]
-//   dim_source[source] 1-* mart_course_hours[source]
-//   dim_source[source] 1-* mart_course_provider_skill[source]
-//   dim_skill[skill_id] 1-* mart_course_provider_skill[skill_id]
-//   Date[Date] 1-* skill_daily[run_date]
-//   Date[Date] 1-* pipeline_run[run_date]
-//   Date[Date] 1-* mart_skill_gap[run_date]
-//   Date[Date] 1-* mart_family_summary[run_date]
-//   Date[Date] 1-* mart_family_skill_gap[run_date]
-//   Date[Date] 1-* mart_country_summary[run_date]
-//   Date[Date] 1-* mart_country_skill_gap[run_date]
-//   Date[Date] 1-* mart_country_coverage[run_date]
-//   Date[Date] 1-* mart_country_reach[run_date]
-//   Date[Date] 1-* mart_source_family[run_date]
-//   Date[Date] 1-* mart_source_region[run_date]
-//   Date[Date] 1-* mart_source_family_skill[run_date]
-//   Date[Date] 1-* mart_source_country[run_date]
-//   Date[Date] 1-* mart_job_mix[run_date]
-//   Date[Date] 1-* fact_family_path[run_date]
-//   Date[Date] 1-* fact_course_skill[run_date]
-//   Date[Date] 1-* gate_results[run_date]
-//   Date[Date] 1-* course_day[run_date]
-// The Date table is a calculated table: dashboard/date-table.dax. Mark it as the date table, then relate Date[Date] to the run_date column of every history table (skill_daily and the ones listed above).
-// pipeline_run[run_date] is related to the date table like every other history table: one block of rows per run date.
-// NEVER SUM: mart_skill_gap[jobs, courses], mart_family_skill_gap[jobs, courses], mart_country_skill_gap[jobs, courses],
-//   denominator_jobs, denominator_courses, family_jobs, country_jobs, any *_share or gap_index. Use [Total Jobs] and [Courses].
-// This file holds the measures that need only the 16 published tables. The job-level ones are in measures-local.dax.
-// A measure that reads a history table is pinned to [Run Date] (the selected date, or the newest stored run), so a page with no date filter shows one day, not every stored day.
-// Every measure lives on the table Measures. Generated from pipeline/model/measures_lib.py.
+// Import the public files listed in manifest.json under powerbi.
+// Single-direction relationships from dimensions to facts
+//   dim_skill[skill_id] -> fact_skill_daily[skill_id]
+//   dim_date[Date] -> fact_skill_daily[run_date]
+//   dim_role_family[role_family] -> fact_role_daily[role_family]
+//   dim_date[Date] -> fact_role_daily[run_date]
+//   dim_skill[skill_id] -> fact_role_skill[skill_id]
+//   dim_role_family[role_family] -> fact_role_skill[role_family]
+//   dim_date[Date] -> fact_role_skill[run_date]
+//   dim_country[country_iso2] -> fact_country_daily[country_iso2]
+//   dim_date[Date] -> fact_country_daily[run_date]
+//   dim_skill[skill_id] -> fact_country_skill[skill_id]
+//   dim_country[country_iso2] -> fact_country_skill[country_iso2]
+//   dim_date[Date] -> fact_country_skill[run_date]
+//   dim_skill[skill_id] -> fact_source_role[skill_id]
+//   dim_source[source] -> fact_source_role[source]
+//   dim_role_family[role_family] -> fact_source_role[role_family]
+//   dim_date[Date] -> fact_source_role[run_date]
+//   dim_source[source] -> fact_source_location[source]
+//   dim_country[country_iso2] -> fact_source_location[country_iso2]
+//   dim_date[Date] -> fact_source_location[run_date]
+//   dim_date[Date] -> fact_job_mix[run_date]
+//   dim_role_family[role_family] -> fact_learning_path[role_family]
+//   dim_course[course_key] -> fact_learning_path[course_key]
+//   dim_date[Date] -> fact_learning_path[run_date]
+//   dim_skill[skill_id] -> bridge_course_skill[skill_id]
+//   dim_course[course_key] -> bridge_course_skill[course_key]
+//   dim_date[Date] -> bridge_course_skill[run_date]
+//   dim_source[source] -> fact_gate[source]
+//   dim_date[Date] -> fact_gate[run_date]
+//   dim_date[Date] -> fact_run[run_date]
+//   dim_source[source] -> fact_provider[source]
+//   dim_source[source] -> fact_course_profile[source]
+//   dim_skill[skill_id] -> bridge_provider_skill[skill_id]
+//   dim_source[source] -> bridge_provider_skill[source]
+// Mark dim_date[Date] as the date key. The measure home is fact_publication.
 
 // ---- 0 Model
-// Current postings, duplicates removed: the one authoritative total. Follows the role family and job source slicers (mart_source_family). With a country selected it is that country's placed postings, and blank if a family or source is also selected, because no table holds those combinations. Equals mart_family_summary[jobs_all_sources] in every family (checked)
-Total Jobs = VAR _asof = [Run Date] RETURN CALCULATE(IF(ISCROSSFILTERED(dim_country), IF(ISCROSSFILTERED(dim_role_family) || ISCROSSFILTERED(dim_source), BLANK(), SUM(mart_country_summary[jobs])), SUM(mart_source_family[jobs])), 'Date'[Date] = _asof)
+// Current postings, duplicates removed: the one authoritative total. Follows the role family and job source slicers (fact_source_role). With a country selected it is that country's placed postings, and blank if a family or source is also selected, because no table holds those combinations. Equals fact_role_daily[jobs_all_sources] in every family (checked)
+Total Jobs = VAR _asof = [Run Date] RETURN CALCULATE(IF(ISCROSSFILTERED(dim_country), IF(ISCROSSFILTERED(dim_role_family) || ISCROSSFILTERED(dim_source), BLANK(), SUM(fact_country_daily[jobs])), CALCULATE(SUM(fact_source_role[role_jobs]), REMOVEFILTERS(dim_skill), REMOVEFILTERS(fact_source_role[skill_id]))), dim_date[Date] = _asof)
 // Total Jobs with every slicer removed (family, source, country, region): the denominator of every market-wide share
-Market Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_source_family[jobs]), REMOVEFILTERS(mart_source_family), REMOVEFILTERS(mart_family_summary), REMOVEFILTERS(dim_role_family), REMOVEFILTERS(dim_source), REMOVEFILTERS(dim_country), REMOVEFILTERS(dim_country_region), REMOVEFILTERS(dim_source_region), REMOVEFILTERS(mart_country_summary), 'Date'[Date] = _asof)
+Market Jobs = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(fact_source_role[role_jobs]), REMOVEFILTERS(dim_skill), REMOVEFILTERS(fact_source_role[skill_id])), REMOVEFILTERS(fact_source_role), REMOVEFILTERS(fact_role_daily), REMOVEFILTERS(dim_role_family), REMOVEFILTERS(dim_source), REMOVEFILTERS(dim_country), REMOVEFILTERS(fact_source_location[region_group]), REMOVEFILTERS(fact_country_daily), dim_date[Date] = _asof)
 // Says why a skill or total measure is blank: the slicer combination has no table behind it
 Scope Note = SWITCH(TRUE(), ISCROSSFILTERED(dim_source) && ISCROSSFILTERED(dim_country), "No source by country table is published", ISCROSSFILTERED(dim_source), "Skill counts do not follow the job source slicer: no source by skill table is published", ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family), "No role family by country table is published", ISCROSSFILTERED(dim_country), "Country skill counts cover only the countries with 30 or more placed postings", BLANK())
 // Says which gap index is in context. The market index divides market demand by market supply. A family or country index divides LOCAL demand (that family or country) by the SAME market-wide supply, so a family or country index is not comparable with the market one. Supply is floored at Gap Floor (0.5% of courses) in all of them
@@ -71,19 +47,19 @@ Gap Index Basis = SWITCH(TRUE(), ISCROSSFILTERED(dim_country) && ISCROSSFILTERED
 // Lowest supply share the gap index divides by, so a skill with no course still gets a finite index
 Gap Floor = 0.005
 // The run date manifest.json declares: the day Power BI is actually reading, which is not always the day the warehouse holds
-Published Run Date = MAX(published_manifest[run_date])
+Published Run Date = MAX(fact_publication[run_date])
 // Tables the manifest lists, one row per published file: fewer than the model expects means a file never arrived
-Published Tables = COUNTROWS(published_manifest)
+Published Tables = COUNTROWS(fact_publication)
 // Rows the manifest declares across every published table
-Published Rows = SUM(published_manifest[rows])
+Published Rows = SUM(fact_publication[rows])
 // Published tables the manifest declares with no rows: a half-written day, which would otherwise load as a smaller report instead of an error
-Empty Published Tables = COUNTROWS(FILTER(published_manifest, published_manifest[rows] = 0))
+Empty Published Tables = COUNTROWS(FILTER(fact_publication, fact_publication[rows] = 0))
 // Days between the run date the published files declare and the newest run the model holds: above zero means Power BI is reading an older day than the warehouse
 Stale Days = DATEDIFF([Published Run Date], [Run Date], DAY)
-// Every course in the market: the provider summary's course counts added up, every source included. Not stg_course, which holds the MIT rows only, so a market total read from it would silently be an MIT total
-Courses = SUM(mart_course_provider[courses])
+// Every course in the market: the provider summary's course counts added up, every source included. Not dim_catalog, which holds the MIT rows only, so a market total read from it would silently be an MIT total
+Courses = SUM(fact_provider[courses])
 // Courses with no price: each provider's free share applied to its own course count and then added up, because the summary carries a share rather than a count
-Free Courses = ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[free_share]), 0)
+Free Courses = ROUND(SUMX(fact_provider, fact_provider[courses] * fact_provider[free_share]), 0)
 // How much of the catalogue is free
 Free Share = DIVIDE([Free Courses], [Courses])
 // Distinct skills the dictionary holds
@@ -93,9 +69,9 @@ Skill Families = DISTINCTCOUNT(dim_skill[family])
 // Skills flagged as behavioural rather than technical
 Soft Skills = CALCULATE(DISTINCTCOUNT(dim_skill[skill]), dim_skill[is_soft_skill] = 1)
 // Named role families with any posting; the unclassified bucket is counted by [Unassigned Share]
-Role Families = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_all_sources] > 0 && mart_family_summary[role_family] <> "Other / unclassified")), 'Date'[Date] = _asof)
+Role Families = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(fact_role_daily, fact_role_daily[jobs_all_sources] > 0 && fact_role_daily[role_family] <> "Other / unclassified")), dim_date[Date] = _asof)
 // Families with enough postings to compare
-Role Families Ranked = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_family_summary, mart_family_summary[jobs_unfiltered_feed] >= 30)), 'Date'[Date] = _asof)
+Role Families Ranked = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(fact_role_daily, fact_role_daily[jobs_unfiltered_feed] >= 30)), dim_date[Date] = _asof)
 // Sources in the register
 Sources = DISTINCTCOUNT(dim_source[source])
 // Sources that supply postings
@@ -103,36 +79,36 @@ Job Sources = CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = "j
 // Sources that supply catalogue items
 Course Sources = CALCULATE(DISTINCTCOUNT(dim_source[source]), dim_source[kind] = "course")
 // Rows in this library, a check that it loaded whole
-Measures In Model = COUNTROWS(Measures)
+Measures In Model = COUNTROWS(ALL(fact_publication[generated_at]))
 // The day the report is answering for: the date selected on the Date table, or the newest stored run when no date is selected. The Date table holds only stored run dates, so every day a reader can pick has data and a day with no data cannot be picked; the selection is never swapped for another day's numbers. Every measure that reads a history table is pinned to it, so a date filter returns that day and a page with no date shows the latest day, never the sum of every stored day
-Run Date = VAR Selected = MAX('Date'[Date]) RETURN Selected
+Run Date = VAR Selected = MAX(dim_date[Date]) RETURN IF(HASONEVALUE(dim_date[Date]) || Selected <= [Published Run Date], Selected, [Published Run Date])
 // ---- 1 Market
 // Postings that arrived through the unfiltered feed
-Feed Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_unfiltered_feed]), 'Date'[Date] = _asof)
+Feed Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_role_daily[jobs_unfiltered_feed]), dim_date[Date] = _asof)
 // Unclassified postings as a share of the unfiltered feed only (denominator: Feed Jobs)
-Unclassified Share of Feed = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_family_summary[jobs_unfiltered_feed]), mart_family_summary[role_family] = "Other / unclassified"), [Feed Jobs]), 'Date'[Date] = _asof)
+Unclassified Share of Feed = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(fact_role_daily[jobs_unfiltered_feed]), fact_role_daily[role_family] = "Other / unclassified"), [Feed Jobs]), dim_date[Date] = _asof)
 // Postings no role family claimed, as a share of all current postings (denominator: Market Jobs)
 Unassigned Share = DIVIDE(CALCULATE([Total Jobs], dim_role_family[is_unclassified] = 1), [Market Jobs])
 // Postings that state annual pay in USD
-Salary Stated Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[usd_salary_jobs]), 'Date'[Date] = _asof)
+Salary Stated Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_role_daily[usd_salary_jobs]), dim_date[Date] = _asof)
 // How much of the sample can speak about pay
 Salary Coverage % = DIVIDE([Salary Stated Jobs], [Total Jobs])
 // Skill mentions per posting (a mention is one skill named by one posting)
 Skills per Posting = DIVIDE([Skill Mentions], [Total Jobs])
 // Course and skill pairs the catalogue records
-Course-Skill Links = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_course_skill), 'Date'[Date] = _asof)
+Course-Skill Links = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(bridge_course_skill), dim_date[Date] = _asof)
 // Average skills one course teaches
 Catalogue Depth = DIVIDE([Course-Skill Links], [Courses])
 // Skill mentions behind the average tracked skill
 Postings per Skill = DIVIDE([Skill Mentions], [Skills Tracked])
-// Demand share of one skill on the day in context, read from the stored daily series (skill_daily) rather than from the mart snapshot. The one measure to use when the Date table is set to an earlier day or a range
-Stored Day Demand Share = AVERAGE(skill_daily[demand_share])
+// Demand share of one skill on the day in context, read from the stored daily series (fact_skill_daily) rather than from the mart snapshot. The one measure to use when the Date table is set to an earlier day or a range
+Stored Day Demand Share = AVERAGE(fact_skill_daily[demand_share])
 // The run date the report is answering for: the selected date, or the newest stored run (same as Run Date). Named for the header chip
 Last Run Date = [Run Date]
 // Course catalogs that supplied items: the distinct sources in the provider summary
-Catalogs Collected = DISTINCTCOUNT(mart_course_provider[source])
+Catalogs Collected = DISTINCTCOUNT(fact_provider[source])
 // Share of all courses one catalog holds (denominator: Courses)
-Catalog Share = DIVIDE([Courses], CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source)))
+Catalog Share = DIVIDE([Courses], CALCULATE([Courses], REMOVEFILTERS(fact_provider[source]), REMOVEFILTERS(dim_source)))
 // Share of all current postings one source supplies (denominator: Market Jobs)
 Source Share of Jobs = DIVIDE([Source Region Jobs], [Market Jobs])
 // Share of all current postings the two largest sources supply together
@@ -140,47 +116,47 @@ Top Two Sources Share = SUMX(TOPN(2, VALUES(dim_source[source]), [Source Region 
 // Share of all current postings the largest source supplies (denominator: Market Jobs)
 Top Source Share = DIVIDE(MAXX(VALUES(dim_source[source]), [Source Region Jobs]), [Market Jobs])
 // Share of all courses the largest catalog holds (denominator: Courses)
-Top Catalog Share = DIVIDE(MAXX(VALUES(mart_course_provider[source]), [Courses]), CALCULATE([Courses], REMOVEFILTERS(mart_course_provider[source]), REMOVEFILTERS(dim_source)))
+Top Catalog Share = DIVIDE(MAXX(VALUES(fact_provider[source]), [Courses]), CALCULATE([Courses], REMOVEFILTERS(fact_provider[source]), REMOVEFILTERS(dim_source)))
 // Postings with no annual USD pay stated
 Salary Not Stated Jobs = [Total Jobs] - [Salary Stated Jobs]
 // Postings with no annual USD pay stated, as a share of all current postings
 Salary Not Stated Share = 1 - [Salary Coverage %]
 // ---- 2 Families
 // Postings in the selected family, unfiltered feed
-Family Feed Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_unfiltered_feed]), 'Date'[Date] = _asof)
+Family Feed Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_role_daily[jobs_unfiltered_feed]), dim_date[Date] = _asof)
 // Postings in the family including targeted queries
-Family Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_all_sources]), 'Date'[Date] = _asof)
+Family Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_role_daily[jobs_all_sources]), dim_date[Date] = _asof)
 // Share of the unfiltered feed the family holds
-Family Share of Feed = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Family Feed Jobs], CALCULATE([Family Feed Jobs], ALL(mart_family_summary[role_family]))), 'Date'[Date] = _asof)
+Family Share of Feed = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Family Feed Jobs], CALCULATE([Family Feed Jobs], ALL(fact_role_daily[role_family]))), dim_date[Date] = _asof)
 // How much targeted queries add to a family
 Targeted Inflation % = DIVIDE([Family Jobs] - [Family Feed Jobs], [Family Jobs])
 // The family as one board sees it
-Family Himalayas Feed Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_family_summary[jobs_himalayas_feed]), 'Date'[Date] = _asof)
+Family Himalayas Feed Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_role_daily[jobs_himalayas_feed]), dim_date[Date] = _asof)
 // The family as a share of that one board
-Family Share of Himalayas Feed = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Family Himalayas Feed Jobs], CALCULATE([Family Himalayas Feed Jobs], ALL(mart_family_summary[role_family]))), 'Date'[Date] = _asof)
+Family Share of Himalayas Feed = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Family Himalayas Feed Jobs], CALCULATE([Family Himalayas Feed Jobs], ALL(fact_role_daily[role_family]))), dim_date[Date] = _asof)
 // Points between the two feeds for the same family
 Family Share Gap = ([Family Share of Feed] - [Family Share of Himalayas Feed]) * 100
 // Where the family sits by postings
-Family Rank = VAR _asof = [Run Date] RETURN CALCULATE(RANKX(ALL(mart_family_summary[role_family]), [Family Feed Jobs], , DESC, DENSE), 'Date'[Date] = _asof)
+Family Rank = VAR _asof = [Run Date] RETURN CALCULATE(RANKX(ALL(fact_role_daily[role_family]), [Family Feed Jobs], , DESC, DENSE), dim_date[Date] = _asof)
 // Skills the family asks for
-Family Skills = VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(mart_family_skill_gap[skill]), 'Date'[Date] = _asof)
+Family Skills = VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_role_skill[skill]), dim_date[Date] = _asof)
 // Family postings that name the skill. Blank unless one skill is in context (counts across skills cannot be added)
-Family Skill Jobs = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_family_skill_gap[skill_id]), SUM(mart_family_skill_gap[jobs])), 'Date'[Date] = _asof)
+Family Skill Jobs = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_role_skill[skill_id]), SUM(fact_role_skill[jobs])), dim_date[Date] = _asof)
 // Share of the family's postings that name the skill (denominator is the family's Total Jobs)
 Family Demand Share = DIVIDE([Family Skill Jobs], [Total Jobs])
-// Gap index of one skill inside one family, read from mart_family_skill_gap. Never an average of the skill-level index
-Family Gap Index = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_family_skill_gap[skill_id]) && HASONEVALUE(mart_family_skill_gap[role_family]), MAX(mart_family_skill_gap[gap_index])), 'Date'[Date] = _asof)
+// Gap index of one skill inside one family, read from fact_role_skill. Never an average of the skill-level index
+Family Gap Index = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_role_skill[skill_id]) && HASONEVALUE(fact_role_skill[role_family]), MAX(fact_role_skill[gap_index])), dim_date[Date] = _asof)
 // How much more the family asks for this skill than every other family does: the skill share inside the family over the same skill's share of every other family, with this family taken out of the denominator. Above 1 means the family over-weights it, below 1 that the rest of the market asks for it more. Blank unless one family and one skill are in context
-Family Skill Lift = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(dim_role_family[role_family]) && HASONEVALUE(dim_skill[skill_id]), DIVIDE(DIVIDE(SUM(mart_family_skill_gap[jobs]), MAX(mart_family_skill_gap[family_jobs])), DIVIDE(CALCULATE(SUM(mart_family_skill_gap[jobs]), REMOVEFILTERS(dim_role_family)) - SUM(mart_family_skill_gap[jobs]), [Market Jobs] - MAX(mart_family_skill_gap[family_jobs])))), 'Date'[Date] = _asof)
+Family Skill Lift = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(dim_role_family[role_family]) && HASONEVALUE(dim_skill[skill_id]), DIVIDE(DIVIDE(SUM(fact_role_skill[jobs]), MAX(fact_role_skill[family_jobs])), DIVIDE(CALCULATE(SUM(fact_role_skill[jobs]), REMOVEFILTERS(dim_role_family)) - SUM(fact_role_skill[jobs]), [Market Jobs] - MAX(fact_role_skill[family_jobs])))), dim_date[Date] = _asof)
 // Postings in one source that name one skill, which is how a source signature reads: pick a source, then read its skills. One block of rows per run date, so a date filter returns that day and a page with no date returns the newest stored day
-Source Skill Signature Jobs = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_source_family_skill[skill_id]), SUM(mart_source_family_skill[jobs])), 'Date'[Date] = _asof)
+Source Skill Signature Jobs = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_source_role[skill_id]), SUM(fact_source_role[skill_jobs])), dim_date[Date] = _asof, fact_source_role[row_kind] = "skill")
 // The skill the family asks for most
-Family Top Skill = VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_family_skill_gap[skill]), [Family Demand Share], DESC), mart_family_skill_gap[skill], ", "), 'Date'[Date] = _asof)
+Family Top Skill = VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(fact_role_skill[skill]), [Family Demand Share], DESC), fact_role_skill[skill], ", "), dim_date[Date] = _asof)
 // The family with the most unfiltered postings
-Largest Family = VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_family_summary[role_family]), [Family Feed Jobs], DESC), mart_family_summary[role_family], ", "), 'Date'[Date] = _asof)
+Largest Family = VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(fact_role_daily[role_family]), [Family Feed Jobs], DESC), fact_role_daily[role_family], ", "), dim_date[Date] = _asof)
 // ---- 3 Demand
-// Postings that name the skill, inside the slicers. Reads mart_family_skill_gap (follows the role family slicer; summed over all families it equals mart_skill_gap[jobs] for 181 of 181 skills) or mart_country_skill_gap when a country is selected. Blank unless exactly one skill is in context, because a posting names many skills and the counts cannot be added. Blank by design when a job source is selected, or a family and a country together: no table holds those combinations (see Scope Note)
-Skill Job Count = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(dim_skill[skill_id]) && NOT ISCROSSFILTERED(dim_source) && NOT (ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family)), IF(ISCROSSFILTERED(dim_country), SUM(mart_country_skill_gap[jobs]), SUM(mart_family_skill_gap[jobs]))), 'Date'[Date] = _asof)
+// Postings that name the skill, inside the slicers. Reads fact_role_skill (follows the role family slicer; summed over all families it equals fact_skill_daily[jobs] for 181 of 181 skills) or fact_country_skill when a country is selected. Blank unless exactly one skill is in context, because a posting names many skills and the counts cannot be added. Blank by design when a job source is selected, or a family and a country together: no table holds those combinations (see Scope Note)
+Skill Job Count = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(dim_skill[skill_id]) && NOT ISCROSSFILTERED(dim_source) && NOT (ISCROSSFILTERED(dim_country) && ISCROSSFILTERED(dim_role_family)), IF(ISCROSSFILTERED(dim_country), SUM(fact_country_skill[jobs]), SUM(fact_role_skill[jobs]))), dim_date[Date] = _asof)
 // Skill and posting pairs. This is a count of mentions, never of postings
 Skill Mentions = SUMX(VALUES(dim_skill[skill_id]), [Skill Job Count])
 // Share of the postings in scope that name the skill (denominator is Total Jobs, so it is the family or country demand share when one is selected, and the market share when none is)
@@ -197,35 +173,35 @@ Soft Skill Share = DIVIDE([Soft Skill Mentions], CALCULATE([Skill Mentions], ALL
 Top Skill = CONCATENATEX(TOPN(1, VALUES(dim_skill[skill]), [Skill Job Count], DESC), dim_skill[skill], ", ")
 // ---- 4 Supply
 // Distinct catalog items with a skill mention. Provider and catalog filters require one skill on the published date
-Skill Course Count = VAR _asof = [Run Date] RETURN CALCULATE(VAR _scoped = ISCROSSFILTERED(mart_course_provider) || ISFILTERED(dim_catalog) VAR _pairs = CALCULATETABLE(SUMMARIZE(mart_course_provider, mart_course_provider[source], mart_course_provider[provider]), KEEPFILTERS(TREATAS(VALUES(dim_catalog[source]), mart_course_provider[source]))) RETURN IF(_scoped, IF([Run Date] = [Published Run Date] && HASONEVALUE(dim_skill[skill_id]) && NOT ISEMPTY(_pairs), COALESCE(CALCULATE(SUM(mart_course_provider_skill[courses]), TREATAS(_pairs, mart_course_provider_skill[source], mart_course_provider_skill[provider])), 0)), IF(MAX(course_day[courses]) > 0, COALESCE(DISTINCTCOUNT(fact_course_skill[course_key]), 0))), 'Date'[Date] = _asof)
-// Skill and course pairs in the current selection. Put it in a course list as a visual filter (is not blank) so that a skill slicer narrows the list: the skill filters fact_course_skill, the course row filters it too, and only courses that teach the skill keep a pair. Uses the normal one-to-many direction, no reverse filtering
-Course Skill Matches = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_course_skill), 'Date'[Date] = _asof)
+Skill Course Count = VAR _asof = [Run Date] RETURN CALCULATE(VAR _scoped = ISCROSSFILTERED(fact_provider) || ISFILTERED(dim_catalog) VAR _pairs = CALCULATETABLE(SUMMARIZE(fact_provider, fact_provider[source], fact_provider[provider]), KEEPFILTERS(TREATAS(VALUES(dim_catalog[source]), fact_provider[source]))) RETURN IF(_scoped, IF([Run Date] = [Published Run Date] && HASONEVALUE(dim_skill[skill_id]) && NOT ISEMPTY(_pairs), COALESCE(CALCULATE(SUM(bridge_provider_skill[courses]), TREATAS(_pairs, bridge_provider_skill[source], bridge_provider_skill[provider])), 0)), IF(MAX(dim_date[courses]) > 0, COALESCE(DISTINCTCOUNT(bridge_course_skill[course_key]), 0))), dim_date[Date] = _asof)
+// Skill and course pairs in the current selection. Put it in a course list as a visual filter (is not blank) so that a skill slicer narrows the list: the skill filters bridge_course_skill, the course row filters it too, and only courses that teach the skill keep a pair. Uses the normal one-to-many direction, no reverse filtering
+Course Skill Matches = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(bridge_course_skill), dim_date[Date] = _asof)
 // Courses that teach the selected skills, from the provider-by-skill summary: a skill filter reaches it through dim_skill. With no skill selected it falls back to Courses, because adding every skill's count would count one course once per skill
-Courses In Skill Scope = IF(ISFILTERED(dim_skill) || ISCROSSFILTERED(dim_skill), SUM(mart_course_provider_skill[courses]), [Courses])
+Courses In Skill Scope = IF(ISFILTERED(dim_skill) || ISCROSSFILTERED(dim_skill), SUM(bridge_provider_skill[courses]), [Courses])
 // Share of free and paid items with a skill mention, using the same run and provider selection
-Supply Share = VAR _asof = [Run Date] RETURN CALCULATE(VAR _scoped = ISCROSSFILTERED(mart_course_provider) || ISFILTERED(dim_catalog) VAR _base = IF(_scoped, CALCULATE([Courses], KEEPFILTERS(TREATAS(VALUES(dim_catalog[source]), mart_course_provider[source]))), MAX(course_day[courses])) RETURN DIVIDE([Skill Course Count], _base), 'Date'[Date] = _asof)
+Supply Share = VAR _asof = [Run Date] RETURN CALCULATE(VAR _scoped = ISCROSSFILTERED(fact_provider) || ISFILTERED(dim_catalog) VAR _base = IF(_scoped, CALCULATE([Courses], KEEPFILTERS(TREATAS(VALUES(dim_catalog[source]), fact_provider[source]))), MAX(dim_date[courses])) RETURN DIVIDE([Skill Course Count], _base), dim_date[Date] = _asof)
 // Courses that state a length: the summary counts them per provider
-Courses With Hours = SUM(mart_course_provider[hours_stated])
+Courses With Hours = SUM(fact_provider[hours_stated])
 // How much of the catalogue states its length
 Hours Known % = DIVIDE([Courses With Hours], [Courses])
 // Average stated length, weighted by each provider's count of courses that state one, so a catalogue that publishes no duration cannot drag the average down. A blank provider average stays blank, never zero
-Avg Hours = DIVIDE(SUMX(mart_course_provider, mart_course_provider[hours_stated] * mart_course_provider[hours_avg]), SUM(mart_course_provider[hours_stated]))
+Avg Hours = DIVIDE(SUMX(fact_provider, fact_provider[hours_stated] * fact_provider[hours_avg]), SUM(fact_provider[hours_stated]))
 // The length band that holds the middle course: the histogram is walked from the shortest band until half of the courses with a stated length are counted, and that band's label is returned. A point median needs the per-course rows, which are MIT only, so the band is the honest market answer
-Median Hours Band = VAR T = FILTER(VALUES(mart_course_hours[hours_bucket]), mart_course_hours[hours_bucket] <> "not stated") VAR Tab = ADDCOLUMNS(T, "@b", mart_course_hours[hours_bucket], "@o", CALCULATE(MIN(mart_course_hours[hours_order])), "@c", CALCULATE(SUM(mart_course_hours[courses]))) VAR Run = ADDCOLUMNS(Tab, "@run", SUMX(FILTER(Tab, [@o] <= EARLIER([@o])), [@c])) VAR Total = SUMX(Tab, [@c]) VAR Band = MINX(FILTER(Run, [@run] >= Total / 2), [@o]) RETURN MAXX(FILTER(Run, [@o] = Band), [@b])
+Median Hours Band = VAR T = FILTER(CALCULATETABLE(VALUES(fact_course_profile[hours_bucket]), fact_course_profile[row_kind] = "hours"), fact_course_profile[hours_bucket] <> "not stated") VAR Tab = ADDCOLUMNS(T, "@b", fact_course_profile[hours_bucket], "@o", CALCULATE(MIN(fact_course_profile[hours_order])), "@c", CALCULATE(CALCULATE(SUM(fact_course_profile[hours_courses]), REMOVEFILTERS(fact_course_profile[level])))) VAR Run = ADDCOLUMNS(Tab, "@run", SUMX(FILTER(Tab, [@o] <= EARLIER([@o])), [@c])) VAR Total = SUMX(Tab, [@c]) VAR Band = MINX(FILTER(Run, [@run] >= Total / 2), [@o]) RETURN MAXX(FILTER(Run, [@o] = Band), [@b])
 // How much of the catalogue ends in a certificate: each provider's certificate share applied to its own course count, then divided by every course
-Certificate Share = DIVIDE(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[certificate_share]), [Courses])
+Certificate Share = DIVIDE(SUMX(fact_provider, fact_provider[courses] * fact_provider[certificate_share]), [Courses])
 // Courses on the Beginner rung of the level scale, from the level mix, over every course at the same providers
-Beginner Share = DIVIDE(CALCULATE(SUM(mart_course_level[courses]), mart_course_level[level] = "Beginner"), [Courses])
+Beginner Share = DIVIDE(CALCULATE(CALCULATE(SUM(fact_course_profile[level_courses]), REMOVEFILTERS(fact_course_profile[hours_bucket]), REMOVEFILTERS(fact_course_profile[hours_order])), fact_course_profile[level] = "Beginner"), [Courses])
 // How much of the catalogue one provider holds
-Provider Share = DIVIDE([Courses], CALCULATE([Courses], ALL(mart_course_provider[provider])))
+Provider Share = DIVIDE([Courses], CALCULATE([Courses], ALL(fact_provider[provider])))
 // The provider holding the most items
-Top Provider = CONCATENATEX(TOPN(1, VALUES(mart_course_provider[provider]), [Courses], DESC), mart_course_provider[provider], ", ")
+Top Provider = CONCATENATEX(TOPN(1, VALUES(fact_provider[provider]), [Courses], DESC), fact_provider[provider], ", ")
 // Courses in the published per-course rows that name at least one tracked skill. The published rows are the providers on the publish switch, so this is not a market count: use Courses In Skill Scope for that
-Published Courses Teaching a Skill = VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof, dim_course[metadata_published] = 1)
+Published Courses Teaching a Skill = VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(bridge_course_skill[course_key]), dim_date[Date] = _asof, dim_course[metadata_published] = 1)
 // Published per-course rows that name none of the tracked skills: the published row count minus the ones the skill bridge holds, both sides scoped to the rows whose attributes are published. It cannot go negative: on 2026-12-08 it did, because the two sides counted different universes
-Published Courses Teaching Nothing = COUNTROWS(stg_course) - [Published Courses Teaching a Skill]
+Published Courses Teaching Nothing = SUM(dim_catalog[published_courses]) - [Published Courses Teaching a Skill]
 // Items touched in the last year: each provider's recent share applied to its own course count, then added up
-Courses Updated Recently = ROUND(SUMX(mart_course_provider, mart_course_provider[courses] * mart_course_provider[updated_recent_share]), 0)
+Courses Updated Recently = ROUND(SUMX(fact_provider, fact_provider[courses] * fact_provider[updated_recent_share]), 0)
 // ---- 5 Gap
 // Demand share divided by supply share with a floor. Unavailable supply returns blank
 Gap Index = VAR _share = [Supply Share] RETURN IF(NOT ISBLANK(_share), DIVIDE([Demand Share], MAX(_share, [Gap Floor])))
@@ -250,9 +226,9 @@ Uncovered Demand Share = SUMX(FILTER(VALUES(dim_skill[skill]), [Skill Job Count]
 // Skills taught far more than they are asked for
 Oversupplied Skills = COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Supply Share] >= 0.05 && [Demand Share] < 0.05))
 // Family and skill pairs with almost no course
-Thin Coverage Skills = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(mart_family_skill_gap), mart_family_skill_gap[thin_coverage] = 1), 'Date'[Date] = _asof)
+Thin Coverage Skills = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(fact_role_skill), fact_role_skill[thin_coverage] = 1), dim_date[Date] = _asof)
 // Share of family and skill pairs that are thin
-Thin Coverage % = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Thin Coverage Skills], COUNTROWS(mart_family_skill_gap)), 'Date'[Date] = _asof)
+Thin Coverage % = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Thin Coverage Skills], COUNTROWS(fact_role_skill)), dim_date[Date] = _asof)
 // Skills the catalogue teaches that no posting names
 Taught But Not Asked = COUNTROWS(FILTER(VALUES(dim_skill[skill]), [Skill Course Count] > 0 && [Skill Job Count] = 0))
 // The middle gap, to judge what counts as a big one
@@ -261,23 +237,23 @@ Median Gap Index = MEDIANX(FILTER(VALUES(dim_skill[skill]), [Skill Job Count] >=
 Priority Score = [Demand Share] * [Gap Index]
 // ---- 6 Paths
 // Courses in the selected path
-Path Steps = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_family_path), 'Date'[Date] = _asof)
+Path Steps = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_learning_path), dim_date[Date] = _asof)
 // Share of the top required skills the path covers, for ONE family. The path is one row per step, so the family's figure is the last step's running total; across several families this would read one family's value as if it were the whole, so use Average Coverage for that
-Path Coverage % = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_family_path[role_family]), DIVIDE(MAX(fact_family_path[covered_after]), MAX(fact_family_path[required]))), 'Date'[Date] = _asof)
+Path Coverage % = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_learning_path[role_family]), DIVIDE(MAX(fact_learning_path[covered_after]), MAX(fact_learning_path[required]))), dim_date[Date] = _asof)
 // Listed hours along the path
-Path Hours = VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_family_path[hours]), 'Date'[Date] = _asof)
+Path Hours = VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_learning_path[hours]), dim_date[Date] = _asof)
 // Required skills no course in the path adds, for ONE family (blank across several families, where it would report the best-covered family as if it were all of them)
-Path Missing Skills = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_family_path[role_family]), MAX(fact_family_path[required]) - MAX(fact_family_path[covered_after])), 'Date'[Date] = _asof)
+Path Missing Skills = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_learning_path[role_family]), MAX(fact_learning_path[required]) - MAX(fact_learning_path[covered_after])), dim_date[Date] = _asof)
 // Families that have an ordered path
-Families With a Path = VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_family_path[role_family]), 'Date'[Date] = _asof)
+Families With a Path = VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_learning_path[role_family]), dim_date[Date] = _asof)
 // Coverage averaged across families
-Average Coverage = VAR _asof = [Run Date] RETURN CALCULATE(AVERAGEX(VALUES(fact_family_path[role_family]), [Path Coverage %]), 'Date'[Date] = _asof)
+Average Coverage = VAR _asof = [Run Date] RETURN CALCULATE(AVERAGEX(VALUES(fact_learning_path[role_family]), [Path Coverage %]), dim_date[Date] = _asof)
 // Listed hours averaged across families
-Average Path Hours = VAR _asof = [Run Date] RETURN CALCULATE(AVERAGEX(VALUES(fact_family_path[role_family]), [Path Hours]), 'Date'[Date] = _asof)
+Average Path Hours = VAR _asof = [Run Date] RETURN CALCULATE(AVERAGEX(VALUES(fact_learning_path[role_family]), [Path Hours]), dim_date[Date] = _asof)
 // The family the catalogue serves best
-Best Covered Family = VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(fact_family_path[role_family]), [Path Coverage %], DESC), fact_family_path[role_family], ", "), 'Date'[Date] = _asof)
+Best Covered Family = VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(fact_learning_path[role_family]), [Path Coverage %], DESC), fact_learning_path[role_family], ", "), dim_date[Date] = _asof)
 // Where the family sits by coverage
-Coverage Rank = VAR _asof = [Run Date] RETURN CALCULATE(RANKX(ALL(fact_family_path[role_family]), [Path Coverage %], , DESC, DENSE), 'Date'[Date] = _asof)
+Coverage Rank = VAR _asof = [Run Date] RETURN CALCULATE(RANKX(ALL(fact_learning_path[role_family]), [Path Coverage %], , DESC, DENSE), dim_date[Date] = _asof)
 // How long one course in the path runs
 Hours per Step = DIVIDE([Path Hours], [Path Steps])
 // ---- 7 Health
@@ -288,44 +264,44 @@ Run Label = "RUN · " & UPPER(FORMAT([Last Run Date], "DD MMM YYYY"))
 // Share of quality checks that passed
 Gate Pass Rate = DIVIDE([Gates Passed], [Gates Run])
 // Checks that ran and passed in the latest run; a gate recorded as not checked or exempt is not a pass
-Gates Passed = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(gate_results, gate_results[passed] = 1 && NOT CONTAINSSTRING(gate_results[detail], "NOT CHECKED") && NOT CONTAINSSTRING(gate_results[detail], "EXEMPT"))), 'Date'[Date] = _asof)
+Gates Passed = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(fact_gate, fact_gate[passed] = 1 && NOT CONTAINSSTRING(fact_gate[detail], "NOT CHECKED") && NOT CONTAINSSTRING(fact_gate[detail], "EXEMPT"))), dim_date[Date] = _asof)
 // Gates the run recorded as not checked or exempt: they cover nothing in that run
-Gates Not Checked = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(gate_results, CONTAINSSTRING(gate_results[detail], "NOT CHECKED") || CONTAINSSTRING(gate_results[detail], "EXEMPT"))), 'Date'[Date] = _asof)
+Gates Not Checked = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(fact_gate, CONTAINSSTRING(fact_gate[detail], "NOT CHECKED") || CONTAINSSTRING(fact_gate[detail], "EXEMPT"))), dim_date[Date] = _asof)
 // Checks recorded in the latest run
-Gates Run = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(gate_results), 'Date'[Date] = _asof)
+Gates Run = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_gate), dim_date[Date] = _asof)
 // Sources that returned rows on the day in context
-Sources Reporting = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(pipeline_run), 'Date'[Date] = _asof)
+Sources Reporting = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(fact_run), dim_date[Date] = _asof)
 // Sources whose pull status is error on the day in context
-Sources In Error = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], "error"))), 'Date'[Date] = _asof)
+Sources In Error = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(fact_run, CONTAINSSTRING(fact_run[status], "error"))), dim_date[Date] = _asof)
 // Sources cut off part way on the day in context (status partial:NNN); their rows are real but fewer
-Sources Partial = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(pipeline_run, CONTAINSSTRING(pipeline_run[status], "partial"))), 'Date'[Date] = _asof)
+Sources Partial = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(fact_run, CONTAINSSTRING(fact_run[status], "partial"))), dim_date[Date] = _asof)
 // Rows kept after cleaning, on the day in context
-Records Clean = VAR _asof = [Run Date] RETURN CALCULATE(SUM(pipeline_run[records_clean]), 'Date'[Date] = _asof)
+Records Clean = VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_run[records_clean]), dim_date[Date] = _asof)
 // Rows returned before cleaning, on the day in context
-Records Raw = VAR _asof = [Run Date] RETURN CALCULATE(SUM(pipeline_run[records_raw]), 'Date'[Date] = _asof)
+Records Raw = VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_run[records_raw]), dim_date[Date] = _asof)
 // How much of what arrived survived cleaning
 Raw to Clean = DIVIDE([Records Clean], [Records Raw])
-// Age of the pull for the day in context, in whole days, measured to today. pipeline_run records a run date, not a timestamp, so this is day-resolution by construction: an hours figure would overstate the age by up to a day
-Days Since Last Pull = DATEDIFF(MAX(pipeline_run[run_date]), TODAY(), DAY)
+// Age of the pull for the day in context, in whole days, measured to today. fact_run records a run date, not a timestamp, so this is day-resolution by construction: an hours figure would overstate the age by up to a day
+Days Since Last Pull = DATEDIFF(MAX(fact_run[run_date]), TODAY(), DAY)
 // One word on whether to trust the numbers
 Freshness Flag = SWITCH(TRUE(), [Days Since Last Pull] > 3, "Stale", [Days Since Last Pull] > 1, "Check", "Fresh")
 // Run dates that are comparable: every job source pulled ok (run_quality = "full")
-Runs Recorded = CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] = "full")
+Runs Recorded = CALCULATE(DISTINCTCOUNT(fact_skill_daily[run_date]), fact_skill_daily[run_quality] = "full")
 // Run dates left out of the trend: a job source failed (degraded) or the day predates the quality flag (unknown)
-Runs Not Comparable = CALCULATE(DISTINCTCOUNT(skill_daily[run_date]), skill_daily[run_quality] <> "full")
+Runs Not Comparable = CALCULATE(DISTINCTCOUNT(fact_skill_daily[run_date]), fact_skill_daily[run_quality] <> "full", fact_skill_daily[has_daily] = 1)
 // Day over day move in the selected skill, between two full days only; blank otherwise
-Skill Share Change = VAR Today = CALCULATE(AVERAGE(skill_daily[demand_share]), skill_daily[run_quality] = "full") VAR Before = CALCULATE(AVERAGE(skill_daily[demand_share]), DATEADD('Date'[Date], -1, DAY), skill_daily[run_quality] = "full") RETURN IF(NOT ISBLANK(Today) && NOT ISBLANK(Before), Today - Before)
+Skill Share Change = VAR Today = CALCULATE(AVERAGE(fact_skill_daily[demand_share]), fact_skill_daily[run_quality] = "full") VAR Before = CALCULATE(AVERAGE(fact_skill_daily[demand_share]), DATEADD(dim_date[Date], -1, DAY), fact_skill_daily[run_quality] = "full") RETURN IF(NOT ISBLANK(Today) && NOT ISBLANK(Before), Today - Before)
 // ---- 8 Countries
-// Label for job mix visuals: mart_job_mix holds source kind, employment type and work mode only, so family, country, region and single-source slicers do not change it. Shows a warning when one is applied
+// Label for job mix visuals: fact_job_mix holds source kind, employment type and work mode only, so family, country, region and single-source slicers do not change it. Shows a warning when one is applied
 Job Mix Scope = IF(ISCROSSFILTERED(dim_role_family) || ISCROSSFILTERED(dim_country) || ISCROSSFILTERED(dim_source), "Job mix is market-wide: it has no source, country or family column, so those slicers do not apply", BLANK())
 // Every current posting, placed or not, from the coverage table. Equals Market Jobs (gate and model check)
-Coverage Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_coverage[jobs]), 'Date'[Date] = _asof)
+Coverage Jobs = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(fact_source_location[coverage_jobs]), REMOVEFILTERS(dim_country), REMOVEFILTERS(fact_source_location[region_group]), REMOVEFILTERS(fact_source_location[country_iso2]), REMOVEFILTERS(fact_source_location[source_kind])), dim_date[Date] = _asof)
 // Postings that resolve to exactly one country
-Placed Jobs = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[country_method] <> "unresolved"), 'Date'[Date] = _asof)
+Placed Jobs = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(CALCULATE(SUM(fact_source_location[coverage_jobs]), REMOVEFILTERS(dim_country), REMOVEFILTERS(fact_source_location[region_group]), REMOVEFILTERS(fact_source_location[country_iso2]), REMOVEFILTERS(fact_source_location[source_kind])), fact_source_location[country_method] <> "unresolved"), dim_date[Date] = _asof)
 // Postings no single country could be read from
-Unplaced Jobs = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[country_method] = "unresolved"), 'Date'[Date] = _asof)
+Unplaced Jobs = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(CALCULATE(SUM(fact_source_location[coverage_jobs]), REMOVEFILTERS(dim_country), REMOVEFILTERS(fact_source_location[region_group]), REMOVEFILTERS(fact_source_location[country_iso2]), REMOVEFILTERS(fact_source_location[source_kind])), fact_source_location[country_method] = "unresolved"), dim_date[Date] = _asof)
 // Postings that list several countries (cannot be placed in one)
-Several Countries Jobs = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[unresolved_reason] = "multiple_countries"), 'Date'[Date] = _asof)
+Several Countries Jobs = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(CALCULATE(SUM(fact_source_location[coverage_jobs]), REMOVEFILTERS(dim_country), REMOVEFILTERS(fact_source_location[region_group]), REMOVEFILTERS(fact_source_location[country_iso2]), REMOVEFILTERS(fact_source_location[source_kind])), fact_source_location[unresolved_reason] = "multiple_countries"), dim_date[Date] = _asof)
 // Unplaced postings that do not list several countries: a city, a region or no text
 Not Placeable Jobs = [Unplaced Jobs] - [Several Countries Jobs]
 // Postings that list several countries, as a share of all current postings (denominator: Market Jobs)
@@ -333,76 +309,76 @@ Several Countries Share = DIVIDE([Several Countries Jobs], [Market Jobs])
 // Postings that cannot be placed and do not list several countries, as a share of all current postings
 Not Placeable Share = DIVIDE([Not Placeable Jobs], [Market Jobs])
 // Postings whose location text the lookup does not recognise
-Unrecognised Location Jobs = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_country_coverage[jobs]), mart_country_coverage[unresolved_reason] = "unrecognised"), 'Date'[Date] = _asof)
+Unrecognised Location Jobs = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(CALCULATE(SUM(fact_source_location[coverage_jobs]), REMOVEFILTERS(dim_country), REMOVEFILTERS(fact_source_location[region_group]), REMOVEFILTERS(fact_source_location[country_iso2]), REMOVEFILTERS(fact_source_location[source_kind])), fact_source_location[unresolved_reason] = "unrecognised"), dim_date[Date] = _asof)
 // How much of the sample the country map covers
 Placed Share = DIVIDE([Placed Jobs], [Market Jobs])
 // How much of the sample the country map leaves out
 Unplaced Share = DIVIDE([Unplaced Jobs], [Market Jobs])
 // Countries with at least one posting placed in them
-Countries Placed = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(mart_country_summary), 'Date'[Date] = _asof)
+Countries Placed = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(fact_country_daily, fact_country_daily[has_placement] = 1)), dim_date[Date] = _asof)
 // Postings placed in the selected country
-Country Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_summary[jobs]), 'Date'[Date] = _asof)
+Country Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_country_daily[jobs]), dim_date[Date] = _asof)
 // Share of placed postings the country holds
-Country Share of Placed Jobs = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Country Jobs], CALCULATE([Country Jobs], ALL(mart_country_summary))), 'Date'[Date] = _asof)
+Country Share of Placed Jobs = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Country Jobs], CALCULATE([Country Jobs], ALL(fact_country_daily))), dim_date[Date] = _asof)
 // Share of all current postings the country holds
 Country Share of All Jobs = DIVIDE([Country Jobs], [Market Jobs])
 // Placed postings whose text names the country
-Named Country Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_summary[named_jobs]), 'Date'[Date] = _asof)
+Named Country Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_country_daily[named_jobs]), dim_date[Date] = _asof)
 // Placed postings read from a known city or place
-Place Country Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_summary[place_jobs]), 'Date'[Date] = _asof)
+Place Country Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_country_daily[place_jobs]), dim_date[Date] = _asof)
 // How much of the placement rests on a named country
 Named Country Share = DIVIDE([Named Country Jobs], [Country Jobs])
 // The country with the most placed postings
-Top Country = VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_country_summary[country]), [Country Jobs], DESC), mart_country_summary[country], ", "), 'Date'[Date] = _asof)
+Top Country = VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, CALCULATETABLE(VALUES(fact_country_daily[country]), fact_country_daily[has_placement] = 1), [Country Jobs], DESC), fact_country_daily[country], ", "), dim_date[Date] = _asof)
 // Share of placed postings the top country holds
-Top Country Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(MAXX(VALUES(mart_country_summary[country]), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary))), 'Date'[Date] = _asof)
+Top Country Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(MAXX(CALCULATETABLE(VALUES(fact_country_daily[country]), fact_country_daily[has_placement] = 1), [Country Jobs]), CALCULATE([Country Jobs], ALL(fact_country_daily))), dim_date[Date] = _asof)
 // Share of placed postings the five largest countries hold
-Top Five Countries Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(SUMX(TOPN(5, VALUES(mart_country_summary[country]), [Country Jobs], DESC), [Country Jobs]), CALCULATE([Country Jobs], ALL(mart_country_summary))), 'Date'[Date] = _asof)
+Top Five Countries Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(SUMX(TOPN(5, CALCULATETABLE(VALUES(fact_country_daily[country]), fact_country_daily[has_placement] = 1), [Country Jobs], DESC), [Country Jobs]), CALCULATE([Country Jobs], ALL(fact_country_daily))), dim_date[Date] = _asof)
 // Postings placed in the country, from the reach table
-Single Country Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[single_jobs]), 'Date'[Date] = _asof)
+Single Country Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_country_daily[single_jobs]), dim_date[Date] = _asof)
 // Posting and country mentions: a posting that lists n countries is counted n times. Use Single Country Jobs to count postings assigned to one country. Never add listed mentions to the posting count
-Listed Country Mentions = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_country_reach[listed_country_mentions]), 'Date'[Date] = _asof)
+Listed Country Mentions = VAR _asof = [Run Date] RETURN CALCULATE(SUM(fact_country_daily[listed_country_mentions]), dim_date[Date] = _asof)
 // Countries named by any posting, alone or in a list
-Countries Reached = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] + mart_country_reach[listed_country_mentions] > 0)), 'Date'[Date] = _asof)
+Countries Reached = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(fact_country_daily, fact_country_daily[single_jobs] + fact_country_daily[listed_country_mentions] > 0)), dim_date[Date] = _asof)
 // Countries that appear only inside multi-country postings
-Countries Listed Only = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(mart_country_reach, mart_country_reach[single_jobs] = 0 && mart_country_reach[listed_country_mentions] > 0)), 'Date'[Date] = _asof)
+Countries Listed Only = VAR _asof = [Run Date] RETURN CALCULATE(COUNTROWS(FILTER(fact_country_daily, fact_country_daily[single_jobs] = 0 && fact_country_daily[listed_country_mentions] > 0)), dim_date[Date] = _asof)
 // Listed mentions per posting placed in the country (a ratio of mentions to postings, not a share of postings, and not a share of anything that adds the two)
 Listed to Single Ratio = DIVIDE([Listed Country Mentions], [Single Country Jobs])
-// Placed postings a country needs before it gets a skill comparison (mart_country_skill_gap covers only countries at or above it)
+// Placed postings a country needs before it gets a skill comparison (fact_country_skill covers only countries at or above it)
 Country Skill Threshold = 30
 // Says whether the selected country is inside the skill-comparison threshold, and reads below it when the country has too few placed postings to compare
-Country Skill Coverage = VAR _asof = [Run Date] RETURN CALCULATE(IF(ISCROSSFILTERED(dim_country), IF(COUNTROWS(mart_country_skill_gap) > 0, "Inside: " & [Country Skill Threshold] & " or more placed postings, skill comparison available", "Below the " & [Country Skill Threshold] & " posting threshold: no skill comparison for this selection")), 'Date'[Date] = _asof)
+Country Skill Coverage = VAR _asof = [Run Date] RETURN CALCULATE(IF(ISCROSSFILTERED(dim_country), IF(COUNTROWS(fact_country_skill) > 0, "Inside: " & [Country Skill Threshold] & " or more placed postings, skill comparison available", "Below the " & [Country Skill Threshold] & " posting threshold: no skill comparison for this selection")), dim_date[Date] = _asof)
 // Countries with enough postings for a skill comparison
-Countries Ranked = VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(mart_country_skill_gap[country]), 'Date'[Date] = _asof)
+Countries Ranked = VAR _asof = [Run Date] RETURN CALCULATE(DISTINCTCOUNT(fact_country_skill[country]), dim_date[Date] = _asof)
 // Postings in the country that name the skill. Blank unless one skill is in context
-Country Skill Jobs = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_country_skill_gap[skill_id]), SUM(mart_country_skill_gap[jobs])), 'Date'[Date] = _asof)
+Country Skill Jobs = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_country_skill[skill_id]), SUM(fact_country_skill[jobs])), dim_date[Date] = _asof)
 // Share of the country's placed postings that name the skill
-Country Skill Demand = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Country Skill Jobs], MAX(mart_country_skill_gap[country_jobs])), 'Date'[Date] = _asof)
-// Gap index of one skill in one country, read from mart_country_skill_gap. Never an average of the skill-level index
-Country Gap Index = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(mart_country_skill_gap[skill_id]) && HASONEVALUE(mart_country_skill_gap[country_iso2]), MAX(mart_country_skill_gap[gap_index])), 'Date'[Date] = _asof)
+Country Skill Demand = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Country Skill Jobs], MAX(fact_country_skill[country_jobs])), dim_date[Date] = _asof)
+// Gap index of one skill in one country, read from fact_country_skill. Never an average of the skill-level index
+Country Gap Index = VAR _asof = [Run Date] RETURN CALCULATE(IF(HASONEVALUE(fact_country_skill[skill_id]) && HASONEVALUE(fact_country_skill[country_iso2]), MAX(fact_country_skill[gap_index])), dim_date[Date] = _asof)
 // Country gap weighted by how often the skill is asked for there
 Country Priority Score = [Country Skill Demand] * [Country Gap Index]
 // The skill with the highest priority score in the selected country
-Country Top Gap Skill = VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(mart_country_skill_gap[skill]), [Country Priority Score], DESC), mart_country_skill_gap[skill], ", "), 'Date'[Date] = _asof)
+Country Top Gap Skill = VAR _asof = [Run Date] RETURN CALCULATE(CONCATENATEX(TOPN(1, VALUES(fact_country_skill[skill]), [Country Priority Score], DESC), fact_country_skill[skill], ", "), dim_date[Date] = _asof)
 // Country and skill pairs that almost no course teaches
-Country Thin Skills = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(mart_country_skill_gap), mart_country_skill_gap[thin_coverage] = 1), 'Date'[Date] = _asof)
+Country Thin Skills = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(COUNTROWS(fact_country_skill), fact_country_skill[thin_coverage] = 1), dim_date[Date] = _asof)
 // Current postings from the remote-first boards
-Board Jobs Remote = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[source_kind] = "remote_board"), 'Date'[Date] = _asof)
+Board Jobs Remote = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(fact_job_mix[jobs]), fact_job_mix[source_kind] = "remote_board"), dim_date[Date] = _asof)
 // Current postings from employer career boards
-Board Jobs Company = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[source_kind] = "company_board"), 'Date'[Date] = _asof)
+Board Jobs Company = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(fact_job_mix[jobs]), fact_job_mix[source_kind] = "company_board"), dim_date[Date] = _asof)
 // How much of the sample states remote, hybrid or onsite
-Work Mode Stated Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] <> "unknown"), SUM(mart_job_mix[jobs])), 'Date'[Date] = _asof)
+Work Mode Stated Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(fact_job_mix[jobs]), fact_job_mix[work_mode] <> "unknown"), SUM(fact_job_mix[jobs])), dim_date[Date] = _asof)
 // Remote postings among those that state a work mode
-Remote Share of Stated = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] = "remote"), CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[work_mode] <> "unknown")), 'Date'[Date] = _asof)
+Remote Share of Stated = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(fact_job_mix[jobs]), fact_job_mix[work_mode] = "remote"), CALCULATE(SUM(fact_job_mix[jobs]), fact_job_mix[work_mode] <> "unknown")), dim_date[Date] = _asof)
 // How much of the sample states an employment type
-Employment Stated Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] <> "unknown"), SUM(mart_job_mix[jobs])), 'Date'[Date] = _asof)
+Employment Stated Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(fact_job_mix[jobs]), fact_job_mix[employment_type_std] <> "unknown"), SUM(fact_job_mix[jobs])), dim_date[Date] = _asof)
 // Full time postings among those that state a type
-Full Time Share of Stated = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] = "full_time"), CALCULATE(SUM(mart_job_mix[jobs]), mart_job_mix[employment_type_std] <> "unknown")), 'Date'[Date] = _asof)
+Full Time Share of Stated = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE(CALCULATE(SUM(fact_job_mix[jobs]), fact_job_mix[employment_type_std] = "full_time"), CALCULATE(SUM(fact_job_mix[jobs]), fact_job_mix[employment_type_std] <> "unknown")), dim_date[Date] = _asof)
 // Postings by source and region group
-Source Region Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_source_region[jobs]), 'Date'[Date] = _asof)
+Source Region Jobs = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(fact_source_location[region_jobs]), REMOVEFILTERS(dim_country), REMOVEFILTERS(fact_source_location[country_method]), REMOVEFILTERS(fact_source_location[unresolved_reason]), REMOVEFILTERS(fact_source_location[country_iso2])), dim_date[Date] = _asof)
 // Share of a source's postings in the region group
-Source Region Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Source Region Jobs], CALCULATE([Source Region Jobs], ALL(mart_source_region[region_group]))), 'Date'[Date] = _asof)
+Source Region Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Source Region Jobs], CALCULATE([Source Region Jobs], ALL(fact_source_location[region_group]))), dim_date[Date] = _asof)
 // Postings by source and role family
-Source Family Jobs = VAR _asof = [Run Date] RETURN CALCULATE(SUM(mart_source_family[jobs]), 'Date'[Date] = _asof)
+Source Family Jobs = VAR _asof = [Run Date] RETURN CALCULATE(CALCULATE(SUM(fact_source_role[role_jobs]), REMOVEFILTERS(dim_skill), REMOVEFILTERS(fact_source_role[skill_id])), dim_date[Date] = _asof)
 // Share of a source's postings in the role family
-Source Family Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Source Family Jobs], CALCULATE([Source Family Jobs], ALL(mart_source_family[role_family]))), 'Date'[Date] = _asof)
+Source Family Share = VAR _asof = [Run Date] RETURN CALCULATE(DIVIDE([Source Family Jobs], CALCULATE([Source Family Jobs], ALL(fact_source_role[role_family]))), dim_date[Date] = _asof)

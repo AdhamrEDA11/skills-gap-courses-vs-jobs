@@ -12,12 +12,10 @@ import doc_numbers as dn
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = 'https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html'
-# The three Power BI guides and the sheet-load checklist were retired on 24 December 2026; the measure library is the
-# one guide left that carries figures the run fills in.
-SOURCES = {dn.DAX_DOC}
-
-
+# The remaining guide is generated from the BIM measures. Both release
+# and compact builds consume the same figure-free source.
 MEASURES = 'docs/DAX-Measures.md'
+SOURCES = {MEASURES}
 QUALITY = 'docs/phases/03_quality_gate_results.md'
 COVERAGE = 'docs/project/07_source_mapping.md'
 HEALTH = '[Dashboard trends](' + REPORT + '#p7)'
@@ -42,6 +40,8 @@ def stable_purpose(text):
 def stable_measures(text):
     # Retain the DAX queries, model and field definitions. The PDF carries
     # the worked example that the builder calculates for each publication.
+    if "\n## Definitions\n" in text and "\n## Measure scope\n" in text:
+        return text
     text = stable_purpose(text)
     rules = """
 ### 3.1 One day at a time
@@ -98,13 +98,7 @@ def gate_guide(root, text, compact):
 
 
 def technical_sources(root, compact):
-    """Refresh the Power BI guide's own sources, and leave the project documents alone.
-
-    Until 24 December 2026 this also rewrote the quality report and the coverage paragraph of the source mapping with
-    the run's counts. The documents state no figures now and are not rebuilt by a run, so a step that filled figures
-    back into them would undo the one rule they follow. The guide still carries the run's figures, because a guide is
-    read beside the model it describes.
-    """
+    """Preserve the generated reference and leave project prose untouched."""
     guide = root / MEASURES
     guide.write_text(stable_measures(guide.read_text(encoding='utf-8')), encoding='utf-8')
 

@@ -1,0 +1,5 @@
+source,source_name,source_url,license_terms,access,published_courses
+freecodecamp,freeCodeCamp curriculum,https://github.com/freeCodeCamp/freeCodeCamp/tree/main/curriculum,BSD-3-Clause,Open source repo (raw files),
+mit_ocw,MIT Learn (OCW),https://learn.mit.edu/,"CC BY-NC-SA, attribution",Public JSON API,2781
+mitx_online,MITx Online,https://mitxonline.mit.edu/,"MIT terms, metadata and links",Public JSON API,490
+ms_learn,Microsoft Learn Catalog,https://learn.microsoft.com/training/,"Microsoft API Terms of Use, metadata and links",Public JSON API,

@@ -1,0 +1,807 @@
+run_date,source_kind,employment_type_std,work_mode,jobs,employment_label,employment_order,mode_label,mode_order
+2026-12-03,company_board,contract,remote,8,Contract,3,Remote,1
+2026-12-03,company_board,full_time,hybrid,54,Full-time,1,Hybrid,2
+2026-12-03,company_board,full_time,onsite,215,Full-time,1,On-site,3
+2026-12-03,company_board,full_time,remote,1823,Full-time,1,Remote,1
+2026-12-03,company_board,full_time,unknown,532,Full-time,1,Not stated,4
+2026-12-03,company_board,internship,onsite,6,Internship or student,5,On-site,3
+2026-12-03,company_board,internship,remote,9,Internship or student,5,Remote,1
+2026-12-03,company_board,internship,unknown,2,Internship or student,5,Not stated,4
+2026-12-03,company_board,other,onsite,2,Other,7,On-site,3
+2026-12-03,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-03,company_board,unknown,hybrid,11,Not stated,8,Hybrid,2
+2026-12-03,company_board,unknown,onsite,4,Not stated,8,On-site,3
+2026-12-03,company_board,unknown,remote,1958,Not stated,8,Remote,1
+2026-12-03,company_board,unknown,unknown,7659,Not stated,8,Not stated,4
+2026-12-03,remote_board,contract,remote,1286,Contract,3,Remote,1
+2026-12-03,remote_board,contract,unknown,95,Contract,3,Not stated,4
+2026-12-03,remote_board,freelance,remote,47,Freelance,6,Remote,1
+2026-12-03,remote_board,freelance,unknown,40,Freelance,6,Not stated,4
+2026-12-03,remote_board,full_time,hybrid,14,Full-time,1,Hybrid,2
+2026-12-03,remote_board,full_time,remote,5015,Full-time,1,Remote,1
+2026-12-03,remote_board,full_time,unknown,3372,Full-time,1,Not stated,4
+2026-12-03,remote_board,internship,hybrid,3,Internship or student,5,Hybrid,2
+2026-12-03,remote_board,internship,remote,102,Internship or student,5,Remote,1
+2026-12-03,remote_board,internship,unknown,361,Internship or student,5,Not stated,4
+2026-12-03,remote_board,other,remote,57,Other,7,Remote,1
+2026-12-03,remote_board,other,unknown,110,Other,7,Not stated,4
+2026-12-03,remote_board,part_time,hybrid,7,Part-time,2,Hybrid,2
+2026-12-03,remote_board,part_time,remote,207,Part-time,2,Remote,1
+2026-12-03,remote_board,part_time,unknown,67,Part-time,2,Not stated,4
+2026-12-03,remote_board,temporary,hybrid,1,Temporary or fixed-term,4,Hybrid,2
+2026-12-03,remote_board,temporary,remote,52,Temporary or fixed-term,4,Remote,1
+2026-12-03,remote_board,temporary,unknown,233,Temporary or fixed-term,4,Not stated,4
+2026-12-03,remote_board,unknown,hybrid,1,Not stated,8,Hybrid,2
+2026-12-03,remote_board,unknown,remote,126,Not stated,8,Remote,1
+2026-12-03,remote_board,unknown,unknown,1177,Not stated,8,Not stated,4
+2026-12-04,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-04,company_board,full_time,hybrid,54,Full-time,1,Hybrid,2
+2026-12-04,company_board,full_time,onsite,216,Full-time,1,On-site,3
+2026-12-04,company_board,full_time,remote,1835,Full-time,1,Remote,1
+2026-12-04,company_board,full_time,unknown,530,Full-time,1,Not stated,4
+2026-12-04,company_board,internship,onsite,6,Internship or student,5,On-site,3
+2026-12-04,company_board,internship,remote,9,Internship or student,5,Remote,1
+2026-12-04,company_board,internship,unknown,2,Internship or student,5,Not stated,4
+2026-12-04,company_board,other,onsite,2,Other,7,On-site,3
+2026-12-04,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-04,company_board,unknown,hybrid,11,Not stated,8,Hybrid,2
+2026-12-04,company_board,unknown,onsite,4,Not stated,8,On-site,3
+2026-12-04,company_board,unknown,remote,1971,Not stated,8,Remote,1
+2026-12-04,company_board,unknown,unknown,7682,Not stated,8,Not stated,4
+2026-12-04,remote_board,contract,remote,819,Contract,3,Remote,1
+2026-12-04,remote_board,contract,unknown,90,Contract,3,Not stated,4
+2026-12-04,remote_board,freelance,remote,45,Freelance,6,Remote,1
+2026-12-04,remote_board,freelance,unknown,38,Freelance,6,Not stated,4
+2026-12-04,remote_board,full_time,hybrid,10,Full-time,1,Hybrid,2
+2026-12-04,remote_board,full_time,remote,2891,Full-time,1,Remote,1
+2026-12-04,remote_board,full_time,unknown,3186,Full-time,1,Not stated,4
+2026-12-04,remote_board,internship,hybrid,3,Internship or student,5,Hybrid,2
+2026-12-04,remote_board,internship,remote,64,Internship or student,5,Remote,1
+2026-12-04,remote_board,internship,unknown,375,Internship or student,5,Not stated,4
+2026-12-04,remote_board,other,remote,38,Other,7,Remote,1
+2026-12-04,remote_board,other,unknown,108,Other,7,Not stated,4
+2026-12-04,remote_board,part_time,hybrid,7,Part-time,2,Hybrid,2
+2026-12-04,remote_board,part_time,remote,55,Part-time,2,Remote,1
+2026-12-04,remote_board,part_time,unknown,65,Part-time,2,Not stated,4
+2026-12-04,remote_board,temporary,hybrid,1,Temporary or fixed-term,4,Hybrid,2
+2026-12-04,remote_board,temporary,remote,39,Temporary or fixed-term,4,Remote,1
+2026-12-04,remote_board,temporary,unknown,255,Temporary or fixed-term,4,Not stated,4
+2026-12-04,remote_board,unknown,remote,122,Not stated,8,Remote,1
+2026-12-04,remote_board,unknown,unknown,1085,Not stated,8,Not stated,4
+2026-12-05,company_board,contract,remote,6,Contract,3,Remote,1
+2026-12-05,company_board,full_time,hybrid,57,Full-time,1,Hybrid,2
+2026-12-05,company_board,full_time,onsite,216,Full-time,1,On-site,3
+2026-12-05,company_board,full_time,remote,1850,Full-time,1,Remote,1
+2026-12-05,company_board,full_time,unknown,524,Full-time,1,Not stated,4
+2026-12-05,company_board,internship,hybrid,5,Internship or student,5,Hybrid,2
+2026-12-05,company_board,internship,onsite,6,Internship or student,5,On-site,3
+2026-12-05,company_board,internship,remote,9,Internship or student,5,Remote,1
+2026-12-05,company_board,internship,unknown,2,Internship or student,5,Not stated,4
+2026-12-05,company_board,other,onsite,2,Other,7,On-site,3
+2026-12-05,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-05,company_board,unknown,hybrid,11,Not stated,8,Hybrid,2
+2026-12-05,company_board,unknown,onsite,4,Not stated,8,On-site,3
+2026-12-05,company_board,unknown,remote,1988,Not stated,8,Remote,1
+2026-12-05,company_board,unknown,unknown,7685,Not stated,8,Not stated,4
+2026-12-05,remote_board,contract,remote,774,Contract,3,Remote,1
+2026-12-05,remote_board,contract,unknown,84,Contract,3,Not stated,4
+2026-12-05,remote_board,freelance,remote,39,Freelance,6,Remote,1
+2026-12-05,remote_board,freelance,unknown,31,Freelance,6,Not stated,4
+2026-12-05,remote_board,full_time,hybrid,11,Full-time,1,Hybrid,2
+2026-12-05,remote_board,full_time,remote,3075,Full-time,1,Remote,1
+2026-12-05,remote_board,full_time,unknown,3221,Full-time,1,Not stated,4
+2026-12-05,remote_board,internship,hybrid,1,Internship or student,5,Hybrid,2
+2026-12-05,remote_board,internship,remote,65,Internship or student,5,Remote,1
+2026-12-05,remote_board,internship,unknown,371,Internship or student,5,Not stated,4
+2026-12-05,remote_board,other,remote,39,Other,7,Remote,1
+2026-12-05,remote_board,other,unknown,113,Other,7,Not stated,4
+2026-12-05,remote_board,part_time,hybrid,7,Part-time,2,Hybrid,2
+2026-12-05,remote_board,part_time,remote,77,Part-time,2,Remote,1
+2026-12-05,remote_board,part_time,unknown,60,Part-time,2,Not stated,4
+2026-12-05,remote_board,temporary,hybrid,1,Temporary or fixed-term,4,Hybrid,2
+2026-12-05,remote_board,temporary,remote,33,Temporary or fixed-term,4,Remote,1
+2026-12-05,remote_board,temporary,unknown,261,Temporary or fixed-term,4,Not stated,4
+2026-12-05,remote_board,unknown,remote,127,Not stated,8,Remote,1
+2026-12-05,remote_board,unknown,unknown,1074,Not stated,8,Not stated,4
+2026-12-06,company_board,contract,remote,6,Contract,3,Remote,1
+2026-12-06,company_board,full_time,hybrid,50,Full-time,1,Hybrid,2
+2026-12-06,company_board,full_time,onsite,214,Full-time,1,On-site,3
+2026-12-06,company_board,full_time,remote,1839,Full-time,1,Remote,1
+2026-12-06,company_board,full_time,unknown,525,Full-time,1,Not stated,4
+2026-12-06,company_board,internship,hybrid,5,Internship or student,5,Hybrid,2
+2026-12-06,company_board,internship,onsite,6,Internship or student,5,On-site,3
+2026-12-06,company_board,internship,remote,9,Internship or student,5,Remote,1
+2026-12-06,company_board,internship,unknown,2,Internship or student,5,Not stated,4
+2026-12-06,company_board,other,onsite,2,Other,7,On-site,3
+2026-12-06,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-06,company_board,unknown,hybrid,11,Not stated,8,Hybrid,2
+2026-12-06,company_board,unknown,onsite,4,Not stated,8,On-site,3
+2026-12-06,company_board,unknown,remote,1975,Not stated,8,Remote,1
+2026-12-06,company_board,unknown,unknown,7622,Not stated,8,Not stated,4
+2026-12-06,remote_board,contract,remote,1132,Contract,3,Remote,1
+2026-12-06,remote_board,contract,unknown,95,Contract,3,Not stated,4
+2026-12-06,remote_board,freelance,remote,42,Freelance,6,Remote,1
+2026-12-06,remote_board,freelance,unknown,35,Freelance,6,Not stated,4
+2026-12-06,remote_board,full_time,hybrid,10,Full-time,1,Hybrid,2
+2026-12-06,remote_board,full_time,remote,4290,Full-time,1,Remote,1
+2026-12-06,remote_board,full_time,unknown,3489,Full-time,1,Not stated,4
+2026-12-06,remote_board,internship,hybrid,2,Internship or student,5,Hybrid,2
+2026-12-06,remote_board,internship,remote,97,Internship or student,5,Remote,1
+2026-12-06,remote_board,internship,unknown,382,Internship or student,5,Not stated,4
+2026-12-06,remote_board,other,remote,49,Other,7,Remote,1
+2026-12-06,remote_board,other,unknown,119,Other,7,Not stated,4
+2026-12-06,remote_board,part_time,hybrid,7,Part-time,2,Hybrid,2
+2026-12-06,remote_board,part_time,remote,168,Part-time,2,Remote,1
+2026-12-06,remote_board,part_time,unknown,56,Part-time,2,Not stated,4
+2026-12-06,remote_board,temporary,hybrid,1,Temporary or fixed-term,4,Hybrid,2
+2026-12-06,remote_board,temporary,remote,299,Temporary or fixed-term,4,Remote,1
+2026-12-06,remote_board,temporary,unknown,268,Temporary or fixed-term,4,Not stated,4
+2026-12-06,remote_board,unknown,hybrid,2,Not stated,8,Hybrid,2
+2026-12-06,remote_board,unknown,remote,116,Not stated,8,Remote,1
+2026-12-06,remote_board,unknown,unknown,1199,Not stated,8,Not stated,4
+2026-12-07,company_board,contract,remote,6,Contract,3,Remote,1
+2026-12-07,company_board,full_time,hybrid,50,Full-time,1,Hybrid,2
+2026-12-07,company_board,full_time,onsite,214,Full-time,1,On-site,3
+2026-12-07,company_board,full_time,remote,1819,Full-time,1,Remote,1
+2026-12-07,company_board,full_time,unknown,517,Full-time,1,Not stated,4
+2026-12-07,company_board,internship,hybrid,5,Internship or student,5,Hybrid,2
+2026-12-07,company_board,internship,onsite,6,Internship or student,5,On-site,3
+2026-12-07,company_board,internship,remote,9,Internship or student,5,Remote,1
+2026-12-07,company_board,internship,unknown,2,Internship or student,5,Not stated,4
+2026-12-07,company_board,other,onsite,2,Other,7,On-site,3
+2026-12-07,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-07,company_board,unknown,hybrid,11,Not stated,8,Hybrid,2
+2026-12-07,company_board,unknown,onsite,4,Not stated,8,On-site,3
+2026-12-07,company_board,unknown,remote,1917,Not stated,8,Remote,1
+2026-12-07,company_board,unknown,unknown,7573,Not stated,8,Not stated,4
+2026-12-07,remote_board,contract,remote,1120,Contract,3,Remote,1
+2026-12-07,remote_board,contract,unknown,73,Contract,3,Not stated,4
+2026-12-07,remote_board,freelance,remote,34,Freelance,6,Remote,1
+2026-12-07,remote_board,freelance,unknown,25,Freelance,6,Not stated,4
+2026-12-07,remote_board,full_time,hybrid,4,Full-time,1,Hybrid,2
+2026-12-07,remote_board,full_time,remote,5363,Full-time,1,Remote,1
+2026-12-07,remote_board,full_time,unknown,2960,Full-time,1,Not stated,4
+2026-12-07,remote_board,internship,remote,104,Internship or student,5,Remote,1
+2026-12-07,remote_board,internship,unknown,319,Internship or student,5,Not stated,4
+2026-12-07,remote_board,other,remote,44,Other,7,Remote,1
+2026-12-07,remote_board,other,unknown,73,Other,7,Not stated,4
+2026-12-07,remote_board,part_time,hybrid,7,Part-time,2,Hybrid,2
+2026-12-07,remote_board,part_time,remote,205,Part-time,2,Remote,1
+2026-12-07,remote_board,part_time,unknown,41,Part-time,2,Not stated,4
+2026-12-07,remote_board,temporary,hybrid,1,Temporary or fixed-term,4,Hybrid,2
+2026-12-07,remote_board,temporary,remote,113,Temporary or fixed-term,4,Remote,1
+2026-12-07,remote_board,temporary,unknown,261,Temporary or fixed-term,4,Not stated,4
+2026-12-07,remote_board,unknown,hybrid,2,Not stated,8,Hybrid,2
+2026-12-07,remote_board,unknown,remote,106,Not stated,8,Remote,1
+2026-12-07,remote_board,unknown,unknown,1076,Not stated,8,Not stated,4
+2026-12-08,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-08,company_board,contract,unknown,9,Contract,3,Not stated,4
+2026-12-08,company_board,full_time,hybrid,81,Full-time,1,Hybrid,2
+2026-12-08,company_board,full_time,onsite,208,Full-time,1,On-site,3
+2026-12-08,company_board,full_time,remote,2184,Full-time,1,Remote,1
+2026-12-08,company_board,full_time,unknown,1563,Full-time,1,Not stated,4
+2026-12-08,company_board,internship,hybrid,5,Internship or student,5,Hybrid,2
+2026-12-08,company_board,internship,onsite,6,Internship or student,5,On-site,3
+2026-12-08,company_board,internship,remote,11,Internship or student,5,Remote,1
+2026-12-08,company_board,internship,unknown,24,Internship or student,5,Not stated,4
+2026-12-08,company_board,other,onsite,2,Other,7,On-site,3
+2026-12-08,company_board,part_time,unknown,1,Part-time,2,Not stated,4
+2026-12-08,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-08,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-08,company_board,temporary,unknown,2,Temporary or fixed-term,4,Not stated,4
+2026-12-08,company_board,unknown,hybrid,617,Not stated,8,Hybrid,2
+2026-12-08,company_board,unknown,onsite,582,Not stated,8,On-site,3
+2026-12-08,company_board,unknown,remote,1510,Not stated,8,Remote,1
+2026-12-08,company_board,unknown,unknown,5314,Not stated,8,Not stated,4
+2026-12-08,remote_board,contract,remote,1189,Contract,3,Remote,1
+2026-12-08,remote_board,contract,unknown,67,Contract,3,Not stated,4
+2026-12-08,remote_board,freelance,remote,36,Freelance,6,Remote,1
+2026-12-08,remote_board,freelance,unknown,23,Freelance,6,Not stated,4
+2026-12-08,remote_board,full_time,hybrid,8,Full-time,1,Hybrid,2
+2026-12-08,remote_board,full_time,remote,5957,Full-time,1,Remote,1
+2026-12-08,remote_board,full_time,unknown,2835,Full-time,1,Not stated,4
+2026-12-08,remote_board,internship,hybrid,2,Internship or student,5,Hybrid,2
+2026-12-08,remote_board,internship,remote,121,Internship or student,5,Remote,1
+2026-12-08,remote_board,internship,unknown,296,Internship or student,5,Not stated,4
+2026-12-08,remote_board,other,remote,52,Other,7,Remote,1
+2026-12-08,remote_board,other,unknown,54,Other,7,Not stated,4
+2026-12-08,remote_board,part_time,hybrid,7,Part-time,2,Hybrid,2
+2026-12-08,remote_board,part_time,remote,212,Part-time,2,Remote,1
+2026-12-08,remote_board,part_time,unknown,47,Part-time,2,Not stated,4
+2026-12-08,remote_board,temporary,remote,137,Temporary or fixed-term,4,Remote,1
+2026-12-08,remote_board,temporary,unknown,211,Temporary or fixed-term,4,Not stated,4
+2026-12-08,remote_board,unknown,hybrid,2,Not stated,8,Hybrid,2
+2026-12-08,remote_board,unknown,remote,104,Not stated,8,Remote,1
+2026-12-08,remote_board,unknown,unknown,921,Not stated,8,Not stated,4
+2026-12-09,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-09,company_board,contract,unknown,9,Contract,3,Not stated,4
+2026-12-09,company_board,full_time,hybrid,80,Full-time,1,Hybrid,2
+2026-12-09,company_board,full_time,onsite,208,Full-time,1,On-site,3
+2026-12-09,company_board,full_time,remote,2186,Full-time,1,Remote,1
+2026-12-09,company_board,full_time,unknown,1566,Full-time,1,Not stated,4
+2026-12-09,company_board,internship,hybrid,5,Internship or student,5,Hybrid,2
+2026-12-09,company_board,internship,onsite,6,Internship or student,5,On-site,3
+2026-12-09,company_board,internship,remote,12,Internship or student,5,Remote,1
+2026-12-09,company_board,internship,unknown,24,Internship or student,5,Not stated,4
+2026-12-09,company_board,other,onsite,2,Other,7,On-site,3
+2026-12-09,company_board,part_time,unknown,1,Part-time,2,Not stated,4
+2026-12-09,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-09,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-09,company_board,temporary,unknown,2,Temporary or fixed-term,4,Not stated,4
+2026-12-09,company_board,unknown,hybrid,617,Not stated,8,Hybrid,2
+2026-12-09,company_board,unknown,onsite,583,Not stated,8,On-site,3
+2026-12-09,company_board,unknown,remote,1506,Not stated,8,Remote,1
+2026-12-09,company_board,unknown,unknown,5312,Not stated,8,Not stated,4
+2026-12-09,remote_board,contract,remote,1161,Contract,3,Remote,1
+2026-12-09,remote_board,contract,unknown,66,Contract,3,Not stated,4
+2026-12-09,remote_board,freelance,remote,37,Freelance,6,Remote,1
+2026-12-09,remote_board,freelance,unknown,21,Freelance,6,Not stated,4
+2026-12-09,remote_board,full_time,hybrid,8,Full-time,1,Hybrid,2
+2026-12-09,remote_board,full_time,remote,5872,Full-time,1,Remote,1
+2026-12-09,remote_board,full_time,unknown,2816,Full-time,1,Not stated,4
+2026-12-09,remote_board,internship,hybrid,2,Internship or student,5,Hybrid,2
+2026-12-09,remote_board,internship,remote,117,Internship or student,5,Remote,1
+2026-12-09,remote_board,internship,unknown,307,Internship or student,5,Not stated,4
+2026-12-09,remote_board,other,remote,46,Other,7,Remote,1
+2026-12-09,remote_board,other,unknown,53,Other,7,Not stated,4
+2026-12-09,remote_board,part_time,hybrid,7,Part-time,2,Hybrid,2
+2026-12-09,remote_board,part_time,remote,206,Part-time,2,Remote,1
+2026-12-09,remote_board,part_time,unknown,47,Part-time,2,Not stated,4
+2026-12-09,remote_board,temporary,remote,126,Temporary or fixed-term,4,Remote,1
+2026-12-09,remote_board,temporary,unknown,216,Temporary or fixed-term,4,Not stated,4
+2026-12-09,remote_board,unknown,hybrid,2,Not stated,8,Hybrid,2
+2026-12-09,remote_board,unknown,remote,106,Not stated,8,Remote,1
+2026-12-09,remote_board,unknown,unknown,917,Not stated,8,Not stated,4
+2026-12-10,company_board,contract,remote,8,Contract,3,Remote,1
+2026-12-10,company_board,contract,unknown,9,Contract,3,Not stated,4
+2026-12-10,company_board,full_time,hybrid,32,Full-time,1,Hybrid,2
+2026-12-10,company_board,full_time,onsite,198,Full-time,1,On-site,3
+2026-12-10,company_board,full_time,remote,2163,Full-time,1,Remote,1
+2026-12-10,company_board,full_time,unknown,1564,Full-time,1,Not stated,4
+2026-12-10,company_board,internship,onsite,6,Internship or student,5,On-site,3
+2026-12-10,company_board,internship,remote,13,Internship or student,5,Remote,1
+2026-12-10,company_board,internship,unknown,22,Internship or student,5,Not stated,4
+2026-12-10,company_board,part_time,unknown,1,Part-time,2,Not stated,4
+2026-12-10,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-10,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-10,company_board,temporary,unknown,1,Temporary or fixed-term,4,Not stated,4
+2026-12-10,company_board,unknown,hybrid,616,Not stated,8,Hybrid,2
+2026-12-10,company_board,unknown,onsite,601,Not stated,8,On-site,3
+2026-12-10,company_board,unknown,remote,1517,Not stated,8,Remote,1
+2026-12-10,company_board,unknown,unknown,5319,Not stated,8,Not stated,4
+2026-12-10,remote_board,contract,remote,1076,Contract,3,Remote,1
+2026-12-10,remote_board,contract,unknown,62,Contract,3,Not stated,4
+2026-12-10,remote_board,freelance,remote,38,Freelance,6,Remote,1
+2026-12-10,remote_board,freelance,unknown,23,Freelance,6,Not stated,4
+2026-12-10,remote_board,full_time,hybrid,13,Full-time,1,Hybrid,2
+2026-12-10,remote_board,full_time,remote,5887,Full-time,1,Remote,1
+2026-12-10,remote_board,full_time,unknown,2446,Full-time,1,Not stated,4
+2026-12-10,remote_board,internship,hybrid,2,Internship or student,5,Hybrid,2
+2026-12-10,remote_board,internship,remote,111,Internship or student,5,Remote,1
+2026-12-10,remote_board,internship,unknown,281,Internship or student,5,Not stated,4
+2026-12-10,remote_board,other,remote,29,Other,7,Remote,1
+2026-12-10,remote_board,other,unknown,44,Other,7,Not stated,4
+2026-12-10,remote_board,part_time,remote,264,Part-time,2,Remote,1
+2026-12-10,remote_board,part_time,unknown,39,Part-time,2,Not stated,4
+2026-12-10,remote_board,temporary,remote,146,Temporary or fixed-term,4,Remote,1
+2026-12-10,remote_board,temporary,unknown,167,Temporary or fixed-term,4,Not stated,4
+2026-12-10,remote_board,unknown,hybrid,3,Not stated,8,Hybrid,2
+2026-12-10,remote_board,unknown,remote,110,Not stated,8,Remote,1
+2026-12-10,remote_board,unknown,unknown,855,Not stated,8,Not stated,4
+2026-12-11,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-11,company_board,contract,unknown,10,Contract,3,Not stated,4
+2026-12-11,company_board,full_time,hybrid,32,Full-time,1,Hybrid,2
+2026-12-11,company_board,full_time,onsite,198,Full-time,1,On-site,3
+2026-12-11,company_board,full_time,remote,2193,Full-time,1,Remote,1
+2026-12-11,company_board,full_time,unknown,1588,Full-time,1,Not stated,4
+2026-12-11,company_board,internship,onsite,6,Internship or student,5,On-site,3
+2026-12-11,company_board,internship,remote,12,Internship or student,5,Remote,1
+2026-12-11,company_board,internship,unknown,23,Internship or student,5,Not stated,4
+2026-12-11,company_board,part_time,unknown,1,Part-time,2,Not stated,4
+2026-12-11,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-11,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-11,company_board,temporary,unknown,1,Temporary or fixed-term,4,Not stated,4
+2026-12-11,company_board,unknown,hybrid,620,Not stated,8,Hybrid,2
+2026-12-11,company_board,unknown,onsite,607,Not stated,8,On-site,3
+2026-12-11,company_board,unknown,remote,1516,Not stated,8,Remote,1
+2026-12-11,company_board,unknown,unknown,5314,Not stated,8,Not stated,4
+2026-12-11,remote_board,contract,remote,1173,Contract,3,Remote,1
+2026-12-11,remote_board,contract,unknown,55,Contract,3,Not stated,4
+2026-12-11,remote_board,freelance,remote,39,Freelance,6,Remote,1
+2026-12-11,remote_board,freelance,unknown,23,Freelance,6,Not stated,4
+2026-12-11,remote_board,full_time,hybrid,11,Full-time,1,Hybrid,2
+2026-12-11,remote_board,full_time,remote,5954,Full-time,1,Remote,1
+2026-12-11,remote_board,full_time,unknown,2509,Full-time,1,Not stated,4
+2026-12-11,remote_board,internship,hybrid,2,Internship or student,5,Hybrid,2
+2026-12-11,remote_board,internship,remote,129,Internship or student,5,Remote,1
+2026-12-11,remote_board,internship,unknown,267,Internship or student,5,Not stated,4
+2026-12-11,remote_board,other,remote,39,Other,7,Remote,1
+2026-12-11,remote_board,other,unknown,49,Other,7,Not stated,4
+2026-12-11,remote_board,part_time,remote,228,Part-time,2,Remote,1
+2026-12-11,remote_board,part_time,unknown,27,Part-time,2,Not stated,4
+2026-12-11,remote_board,temporary,remote,158,Temporary or fixed-term,4,Remote,1
+2026-12-11,remote_board,temporary,unknown,143,Temporary or fixed-term,4,Not stated,4
+2026-12-11,remote_board,unknown,hybrid,3,Not stated,8,Hybrid,2
+2026-12-11,remote_board,unknown,remote,112,Not stated,8,Remote,1
+2026-12-11,remote_board,unknown,unknown,877,Not stated,8,Not stated,4
+2026-12-12,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-12,company_board,contract,unknown,10,Contract,3,Not stated,4
+2026-12-12,company_board,full_time,hybrid,32,Full-time,1,Hybrid,2
+2026-12-12,company_board,full_time,onsite,200,Full-time,1,On-site,3
+2026-12-12,company_board,full_time,remote,2186,Full-time,1,Remote,1
+2026-12-12,company_board,full_time,unknown,1587,Full-time,1,Not stated,4
+2026-12-12,company_board,internship,onsite,6,Internship or student,5,On-site,3
+2026-12-12,company_board,internship,remote,12,Internship or student,5,Remote,1
+2026-12-12,company_board,internship,unknown,24,Internship or student,5,Not stated,4
+2026-12-12,company_board,part_time,unknown,1,Part-time,2,Not stated,4
+2026-12-12,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-12,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-12,company_board,temporary,unknown,1,Temporary or fixed-term,4,Not stated,4
+2026-12-12,company_board,unknown,hybrid,622,Not stated,8,Hybrid,2
+2026-12-12,company_board,unknown,onsite,613,Not stated,8,On-site,3
+2026-12-12,company_board,unknown,remote,1515,Not stated,8,Remote,1
+2026-12-12,company_board,unknown,unknown,5386,Not stated,8,Not stated,4
+2026-12-12,remote_board,contract,hybrid,2,Contract,3,Hybrid,2
+2026-12-12,remote_board,contract,remote,991,Contract,3,Remote,1
+2026-12-12,remote_board,contract,unknown,59,Contract,3,Not stated,4
+2026-12-12,remote_board,freelance,remote,36,Freelance,6,Remote,1
+2026-12-12,remote_board,freelance,unknown,24,Freelance,6,Not stated,4
+2026-12-12,remote_board,full_time,hybrid,13,Full-time,1,Hybrid,2
+2026-12-12,remote_board,full_time,remote,5473,Full-time,1,Remote,1
+2026-12-12,remote_board,full_time,unknown,2268,Full-time,1,Not stated,4
+2026-12-12,remote_board,internship,hybrid,2,Internship or student,5,Hybrid,2
+2026-12-12,remote_board,internship,remote,118,Internship or student,5,Remote,1
+2026-12-12,remote_board,internship,unknown,270,Internship or student,5,Not stated,4
+2026-12-12,remote_board,other,remote,40,Other,7,Remote,1
+2026-12-12,remote_board,other,unknown,45,Other,7,Not stated,4
+2026-12-12,remote_board,part_time,remote,182,Part-time,2,Remote,1
+2026-12-12,remote_board,part_time,unknown,28,Part-time,2,Not stated,4
+2026-12-12,remote_board,temporary,hybrid,1,Temporary or fixed-term,4,Hybrid,2
+2026-12-12,remote_board,temporary,remote,131,Temporary or fixed-term,4,Remote,1
+2026-12-12,remote_board,temporary,unknown,176,Temporary or fixed-term,4,Not stated,4
+2026-12-12,remote_board,unknown,hybrid,1,Not stated,8,Hybrid,2
+2026-12-12,remote_board,unknown,remote,112,Not stated,8,Remote,1
+2026-12-12,remote_board,unknown,unknown,760,Not stated,8,Not stated,4
+2026-12-13,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-13,company_board,contract,unknown,10,Contract,3,Not stated,4
+2026-12-13,company_board,full_time,hybrid,32,Full-time,1,Hybrid,2
+2026-12-13,company_board,full_time,onsite,201,Full-time,1,On-site,3
+2026-12-13,company_board,full_time,remote,2188,Full-time,1,Remote,1
+2026-12-13,company_board,full_time,unknown,1586,Full-time,1,Not stated,4
+2026-12-13,company_board,internship,onsite,6,Internship or student,5,On-site,3
+2026-12-13,company_board,internship,remote,12,Internship or student,5,Remote,1
+2026-12-13,company_board,internship,unknown,23,Internship or student,5,Not stated,4
+2026-12-13,company_board,part_time,unknown,1,Part-time,2,Not stated,4
+2026-12-13,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-13,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-13,company_board,temporary,unknown,1,Temporary or fixed-term,4,Not stated,4
+2026-12-13,company_board,unknown,hybrid,620,Not stated,8,Hybrid,2
+2026-12-13,company_board,unknown,onsite,609,Not stated,8,On-site,3
+2026-12-13,company_board,unknown,remote,1521,Not stated,8,Remote,1
+2026-12-13,company_board,unknown,unknown,5365,Not stated,8,Not stated,4
+2026-12-13,remote_board,contract,hybrid,1,Contract,3,Hybrid,2
+2026-12-13,remote_board,contract,remote,936,Contract,3,Remote,1
+2026-12-13,remote_board,contract,unknown,55,Contract,3,Not stated,4
+2026-12-13,remote_board,freelance,remote,32,Freelance,6,Remote,1
+2026-12-13,remote_board,freelance,unknown,24,Freelance,6,Not stated,4
+2026-12-13,remote_board,full_time,hybrid,15,Full-time,1,Hybrid,2
+2026-12-13,remote_board,full_time,remote,5301,Full-time,1,Remote,1
+2026-12-13,remote_board,full_time,unknown,2384,Full-time,1,Not stated,4
+2026-12-13,remote_board,internship,hybrid,2,Internship or student,5,Hybrid,2
+2026-12-13,remote_board,internship,remote,104,Internship or student,5,Remote,1
+2026-12-13,remote_board,internship,unknown,276,Internship or student,5,Not stated,4
+2026-12-13,remote_board,other,remote,51,Other,7,Remote,1
+2026-12-13,remote_board,other,unknown,47,Other,7,Not stated,4
+2026-12-13,remote_board,part_time,remote,172,Part-time,2,Remote,1
+2026-12-13,remote_board,part_time,unknown,28,Part-time,2,Not stated,4
+2026-12-13,remote_board,temporary,hybrid,1,Temporary or fixed-term,4,Hybrid,2
+2026-12-13,remote_board,temporary,remote,200,Temporary or fixed-term,4,Remote,1
+2026-12-13,remote_board,temporary,unknown,184,Temporary or fixed-term,4,Not stated,4
+2026-12-13,remote_board,unknown,hybrid,1,Not stated,8,Hybrid,2
+2026-12-13,remote_board,unknown,remote,116,Not stated,8,Remote,1
+2026-12-13,remote_board,unknown,unknown,912,Not stated,8,Not stated,4
+2026-12-14,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-14,company_board,contract,unknown,10,Contract,3,Not stated,4
+2026-12-14,company_board,full_time,hybrid,32,Full-time,1,Hybrid,2
+2026-12-14,company_board,full_time,onsite,200,Full-time,1,On-site,3
+2026-12-14,company_board,full_time,remote,2195,Full-time,1,Remote,1
+2026-12-14,company_board,full_time,unknown,1582,Full-time,1,Not stated,4
+2026-12-14,company_board,internship,onsite,6,Internship or student,5,On-site,3
+2026-12-14,company_board,internship,remote,12,Internship or student,5,Remote,1
+2026-12-14,company_board,internship,unknown,23,Internship or student,5,Not stated,4
+2026-12-14,company_board,part_time,unknown,1,Part-time,2,Not stated,4
+2026-12-14,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-14,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-14,company_board,temporary,unknown,1,Temporary or fixed-term,4,Not stated,4
+2026-12-14,company_board,unknown,hybrid,621,Not stated,8,Hybrid,2
+2026-12-14,company_board,unknown,onsite,612,Not stated,8,On-site,3
+2026-12-14,company_board,unknown,remote,1505,Not stated,8,Remote,1
+2026-12-14,company_board,unknown,unknown,5347,Not stated,8,Not stated,4
+2026-12-14,remote_board,contract,remote,948,Contract,3,Remote,1
+2026-12-14,remote_board,contract,unknown,52,Contract,3,Not stated,4
+2026-12-14,remote_board,freelance,remote,21,Freelance,6,Remote,1
+2026-12-14,remote_board,freelance,unknown,25,Freelance,6,Not stated,4
+2026-12-14,remote_board,full_time,hybrid,15,Full-time,1,Hybrid,2
+2026-12-14,remote_board,full_time,remote,5426,Full-time,1,Remote,1
+2026-12-14,remote_board,full_time,unknown,2331,Full-time,1,Not stated,4
+2026-12-14,remote_board,internship,hybrid,2,Internship or student,5,Hybrid,2
+2026-12-14,remote_board,internship,remote,107,Internship or student,5,Remote,1
+2026-12-14,remote_board,internship,unknown,273,Internship or student,5,Not stated,4
+2026-12-14,remote_board,other,remote,77,Other,7,Remote,1
+2026-12-14,remote_board,other,unknown,45,Other,7,Not stated,4
+2026-12-14,remote_board,part_time,remote,188,Part-time,2,Remote,1
+2026-12-14,remote_board,part_time,unknown,28,Part-time,2,Not stated,4
+2026-12-14,remote_board,temporary,hybrid,1,Temporary or fixed-term,4,Hybrid,2
+2026-12-14,remote_board,temporary,remote,189,Temporary or fixed-term,4,Remote,1
+2026-12-14,remote_board,temporary,unknown,178,Temporary or fixed-term,4,Not stated,4
+2026-12-14,remote_board,unknown,hybrid,1,Not stated,8,Hybrid,2
+2026-12-14,remote_board,unknown,remote,118,Not stated,8,Remote,1
+2026-12-14,remote_board,unknown,unknown,858,Not stated,8,Not stated,4
+2026-12-15,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-15,company_board,contract,unknown,10,Contract,3,Not stated,4
+2026-12-15,company_board,full_time,hybrid,32,Full-time,1,Hybrid,2
+2026-12-15,company_board,full_time,onsite,196,Full-time,1,On-site,3
+2026-12-15,company_board,full_time,remote,2164,Full-time,1,Remote,1
+2026-12-15,company_board,full_time,unknown,1583,Full-time,1,Not stated,4
+2026-12-15,company_board,internship,onsite,7,Internship or student,5,On-site,3
+2026-12-15,company_board,internship,remote,12,Internship or student,5,Remote,1
+2026-12-15,company_board,internship,unknown,24,Internship or student,5,Not stated,4
+2026-12-15,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-15,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-15,company_board,temporary,unknown,1,Temporary or fixed-term,4,Not stated,4
+2026-12-15,company_board,unknown,hybrid,615,Not stated,8,Hybrid,2
+2026-12-15,company_board,unknown,onsite,610,Not stated,8,On-site,3
+2026-12-15,company_board,unknown,remote,1463,Not stated,8,Remote,1
+2026-12-15,company_board,unknown,unknown,5352,Not stated,8,Not stated,4
+2026-12-15,remote_board,contract,remote,991,Contract,3,Remote,1
+2026-12-15,remote_board,contract,unknown,53,Contract,3,Not stated,4
+2026-12-15,remote_board,freelance,remote,25,Freelance,6,Remote,1
+2026-12-15,remote_board,freelance,unknown,24,Freelance,6,Not stated,4
+2026-12-15,remote_board,full_time,hybrid,12,Full-time,1,Hybrid,2
+2026-12-15,remote_board,full_time,remote,6065,Full-time,1,Remote,1
+2026-12-15,remote_board,full_time,unknown,2212,Full-time,1,Not stated,4
+2026-12-15,remote_board,internship,hybrid,1,Internship or student,5,Hybrid,2
+2026-12-15,remote_board,internship,remote,125,Internship or student,5,Remote,1
+2026-12-15,remote_board,internship,unknown,276,Internship or student,5,Not stated,4
+2026-12-15,remote_board,other,remote,71,Other,7,Remote,1
+2026-12-15,remote_board,other,unknown,42,Other,7,Not stated,4
+2026-12-15,remote_board,part_time,remote,209,Part-time,2,Remote,1
+2026-12-15,remote_board,part_time,unknown,32,Part-time,2,Not stated,4
+2026-12-15,remote_board,temporary,hybrid,1,Temporary or fixed-term,4,Hybrid,2
+2026-12-15,remote_board,temporary,remote,172,Temporary or fixed-term,4,Remote,1
+2026-12-15,remote_board,temporary,unknown,163,Temporary or fixed-term,4,Not stated,4
+2026-12-15,remote_board,unknown,hybrid,1,Not stated,8,Hybrid,2
+2026-12-15,remote_board,unknown,remote,112,Not stated,8,Remote,1
+2026-12-15,remote_board,unknown,unknown,825,Not stated,8,Not stated,4
+2026-12-16,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-16,company_board,contract,unknown,10,Contract,3,Not stated,4
+2026-12-16,company_board,full_time,hybrid,32,Full-time,1,Hybrid,2
+2026-12-16,company_board,full_time,onsite,191,Full-time,1,On-site,3
+2026-12-16,company_board,full_time,remote,2165,Full-time,1,Remote,1
+2026-12-16,company_board,full_time,unknown,1587,Full-time,1,Not stated,4
+2026-12-16,company_board,internship,onsite,7,Internship or student,5,On-site,3
+2026-12-16,company_board,internship,remote,14,Internship or student,5,Remote,1
+2026-12-16,company_board,internship,unknown,24,Internship or student,5,Not stated,4
+2026-12-16,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-16,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-16,company_board,unknown,hybrid,615,Not stated,8,Hybrid,2
+2026-12-16,company_board,unknown,onsite,617,Not stated,8,On-site,3
+2026-12-16,company_board,unknown,remote,1482,Not stated,8,Remote,1
+2026-12-16,company_board,unknown,unknown,5337,Not stated,8,Not stated,4
+2026-12-16,remote_board,contract,remote,914,Contract,3,Remote,1
+2026-12-16,remote_board,contract,unknown,51,Contract,3,Not stated,4
+2026-12-16,remote_board,freelance,remote,24,Freelance,6,Remote,1
+2026-12-16,remote_board,freelance,unknown,27,Freelance,6,Not stated,4
+2026-12-16,remote_board,full_time,hybrid,17,Full-time,1,Hybrid,2
+2026-12-16,remote_board,full_time,remote,5702,Full-time,1,Remote,1
+2026-12-16,remote_board,full_time,unknown,2357,Full-time,1,Not stated,4
+2026-12-16,remote_board,internship,remote,110,Internship or student,5,Remote,1
+2026-12-16,remote_board,internship,unknown,270,Internship or student,5,Not stated,4
+2026-12-16,remote_board,other,remote,50,Other,7,Remote,1
+2026-12-16,remote_board,other,unknown,51,Other,7,Not stated,4
+2026-12-16,remote_board,part_time,remote,172,Part-time,2,Remote,1
+2026-12-16,remote_board,part_time,unknown,34,Part-time,2,Not stated,4
+2026-12-16,remote_board,temporary,hybrid,1,Temporary or fixed-term,4,Hybrid,2
+2026-12-16,remote_board,temporary,remote,187,Temporary or fixed-term,4,Remote,1
+2026-12-16,remote_board,temporary,unknown,146,Temporary or fixed-term,4,Not stated,4
+2026-12-16,remote_board,unknown,hybrid,1,Not stated,8,Hybrid,2
+2026-12-16,remote_board,unknown,remote,104,Not stated,8,Remote,1
+2026-12-16,remote_board,unknown,unknown,830,Not stated,8,Not stated,4
+2026-12-17,company_board,contract,remote,8,Contract,3,Remote,1
+2026-12-17,company_board,contract,unknown,11,Contract,3,Not stated,4
+2026-12-17,company_board,full_time,hybrid,34,Full-time,1,Hybrid,2
+2026-12-17,company_board,full_time,onsite,192,Full-time,1,On-site,3
+2026-12-17,company_board,full_time,remote,2144,Full-time,1,Remote,1
+2026-12-17,company_board,full_time,unknown,1592,Full-time,1,Not stated,4
+2026-12-17,company_board,internship,onsite,7,Internship or student,5,On-site,3
+2026-12-17,company_board,internship,remote,10,Internship or student,5,Remote,1
+2026-12-17,company_board,internship,unknown,27,Internship or student,5,Not stated,4
+2026-12-17,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-17,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-17,company_board,unknown,hybrid,616,Not stated,8,Hybrid,2
+2026-12-17,company_board,unknown,onsite,615,Not stated,8,On-site,3
+2026-12-17,company_board,unknown,remote,1433,Not stated,8,Remote,1
+2026-12-17,company_board,unknown,unknown,5296,Not stated,8,Not stated,4
+2026-12-17,remote_board,contract,remote,843,Contract,3,Remote,1
+2026-12-17,remote_board,contract,unknown,61,Contract,3,Not stated,4
+2026-12-17,remote_board,freelance,remote,29,Freelance,6,Remote,1
+2026-12-17,remote_board,freelance,unknown,33,Freelance,6,Not stated,4
+2026-12-17,remote_board,full_time,hybrid,14,Full-time,1,Hybrid,2
+2026-12-17,remote_board,full_time,remote,5848,Full-time,1,Remote,1
+2026-12-17,remote_board,full_time,unknown,2462,Full-time,1,Not stated,4
+2026-12-17,remote_board,internship,remote,101,Internship or student,5,Remote,1
+2026-12-17,remote_board,internship,unknown,297,Internship or student,5,Not stated,4
+2026-12-17,remote_board,other,remote,45,Other,7,Remote,1
+2026-12-17,remote_board,other,unknown,53,Other,7,Not stated,4
+2026-12-17,remote_board,part_time,remote,187,Part-time,2,Remote,1
+2026-12-17,remote_board,part_time,unknown,36,Part-time,2,Not stated,4
+2026-12-17,remote_board,temporary,hybrid,1,Temporary or fixed-term,4,Hybrid,2
+2026-12-17,remote_board,temporary,remote,193,Temporary or fixed-term,4,Remote,1
+2026-12-17,remote_board,temporary,unknown,213,Temporary or fixed-term,4,Not stated,4
+2026-12-17,remote_board,unknown,remote,115,Not stated,8,Remote,1
+2026-12-17,remote_board,unknown,unknown,889,Not stated,8,Not stated,4
+2026-12-18,company_board,contract,remote,8,Contract,3,Remote,1
+2026-12-18,company_board,contract,unknown,11,Contract,3,Not stated,4
+2026-12-18,company_board,full_time,hybrid,35,Full-time,1,Hybrid,2
+2026-12-18,company_board,full_time,onsite,199,Full-time,1,On-site,3
+2026-12-18,company_board,full_time,remote,2136,Full-time,1,Remote,1
+2026-12-18,company_board,full_time,unknown,1581,Full-time,1,Not stated,4
+2026-12-18,company_board,internship,onsite,7,Internship or student,5,On-site,3
+2026-12-18,company_board,internship,remote,9,Internship or student,5,Remote,1
+2026-12-18,company_board,internship,unknown,26,Internship or student,5,Not stated,4
+2026-12-18,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-18,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-18,company_board,unknown,hybrid,615,Not stated,8,Hybrid,2
+2026-12-18,company_board,unknown,onsite,622,Not stated,8,On-site,3
+2026-12-18,company_board,unknown,remote,1420,Not stated,8,Remote,1
+2026-12-18,company_board,unknown,unknown,5314,Not stated,8,Not stated,4
+2026-12-18,remote_board,contract,remote,878,Contract,3,Remote,1
+2026-12-18,remote_board,contract,unknown,52,Contract,3,Not stated,4
+2026-12-18,remote_board,freelance,remote,29,Freelance,6,Remote,1
+2026-12-18,remote_board,freelance,unknown,31,Freelance,6,Not stated,4
+2026-12-18,remote_board,full_time,hybrid,16,Full-time,1,Hybrid,2
+2026-12-18,remote_board,full_time,remote,5718,Full-time,1,Remote,1
+2026-12-18,remote_board,full_time,unknown,2321,Full-time,1,Not stated,4
+2026-12-18,remote_board,internship,remote,99,Internship or student,5,Remote,1
+2026-12-18,remote_board,internship,unknown,278,Internship or student,5,Not stated,4
+2026-12-18,remote_board,other,remote,60,Other,7,Remote,1
+2026-12-18,remote_board,other,unknown,49,Other,7,Not stated,4
+2026-12-18,remote_board,part_time,remote,194,Part-time,2,Remote,1
+2026-12-18,remote_board,part_time,unknown,38,Part-time,2,Not stated,4
+2026-12-18,remote_board,temporary,hybrid,1,Temporary or fixed-term,4,Hybrid,2
+2026-12-18,remote_board,temporary,remote,179,Temporary or fixed-term,4,Remote,1
+2026-12-18,remote_board,temporary,unknown,205,Temporary or fixed-term,4,Not stated,4
+2026-12-18,remote_board,unknown,remote,120,Not stated,8,Remote,1
+2026-12-18,remote_board,unknown,unknown,845,Not stated,8,Not stated,4
+2026-12-19,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-19,company_board,contract,unknown,11,Contract,3,Not stated,4
+2026-12-19,company_board,full_time,hybrid,34,Full-time,1,Hybrid,2
+2026-12-19,company_board,full_time,onsite,204,Full-time,1,On-site,3
+2026-12-19,company_board,full_time,remote,2135,Full-time,1,Remote,1
+2026-12-19,company_board,full_time,unknown,1582,Full-time,1,Not stated,4
+2026-12-19,company_board,internship,onsite,7,Internship or student,5,On-site,3
+2026-12-19,company_board,internship,remote,9,Internship or student,5,Remote,1
+2026-12-19,company_board,internship,unknown,26,Internship or student,5,Not stated,4
+2026-12-19,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-19,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-19,company_board,unknown,hybrid,619,Not stated,8,Hybrid,2
+2026-12-19,company_board,unknown,onsite,630,Not stated,8,On-site,3
+2026-12-19,company_board,unknown,remote,1426,Not stated,8,Remote,1
+2026-12-19,company_board,unknown,unknown,5258,Not stated,8,Not stated,4
+2026-12-19,remote_board,contract,remote,992,Contract,3,Remote,1
+2026-12-19,remote_board,contract,unknown,56,Contract,3,Not stated,4
+2026-12-19,remote_board,freelance,remote,28,Freelance,6,Remote,1
+2026-12-19,remote_board,freelance,unknown,32,Freelance,6,Not stated,4
+2026-12-19,remote_board,full_time,hybrid,14,Full-time,1,Hybrid,2
+2026-12-19,remote_board,full_time,remote,5829,Full-time,1,Remote,1
+2026-12-19,remote_board,full_time,unknown,2381,Full-time,1,Not stated,4
+2026-12-19,remote_board,internship,remote,98,Internship or student,5,Remote,1
+2026-12-19,remote_board,internship,unknown,244,Internship or student,5,Not stated,4
+2026-12-19,remote_board,other,remote,63,Other,7,Remote,1
+2026-12-19,remote_board,other,unknown,57,Other,7,Not stated,4
+2026-12-19,remote_board,part_time,remote,204,Part-time,2,Remote,1
+2026-12-19,remote_board,part_time,unknown,33,Part-time,2,Not stated,4
+2026-12-19,remote_board,temporary,remote,196,Temporary or fixed-term,4,Remote,1
+2026-12-19,remote_board,temporary,unknown,175,Temporary or fixed-term,4,Not stated,4
+2026-12-19,remote_board,unknown,hybrid,2,Not stated,8,Hybrid,2
+2026-12-19,remote_board,unknown,remote,116,Not stated,8,Remote,1
+2026-12-19,remote_board,unknown,unknown,927,Not stated,8,Not stated,4
+2026-12-20,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-20,company_board,contract,unknown,11,Contract,3,Not stated,4
+2026-12-20,company_board,full_time,hybrid,33,Full-time,1,Hybrid,2
+2026-12-20,company_board,full_time,onsite,197,Full-time,1,On-site,3
+2026-12-20,company_board,full_time,remote,2132,Full-time,1,Remote,1
+2026-12-20,company_board,full_time,unknown,1588,Full-time,1,Not stated,4
+2026-12-20,company_board,internship,onsite,7,Internship or student,5,On-site,3
+2026-12-20,company_board,internship,remote,9,Internship or student,5,Remote,1
+2026-12-20,company_board,internship,unknown,27,Internship or student,5,Not stated,4
+2026-12-20,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-20,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-20,company_board,unknown,hybrid,619,Not stated,8,Hybrid,2
+2026-12-20,company_board,unknown,onsite,634,Not stated,8,On-site,3
+2026-12-20,company_board,unknown,remote,1420,Not stated,8,Remote,1
+2026-12-20,company_board,unknown,unknown,5300,Not stated,8,Not stated,4
+2026-12-20,remote_board,contract,remote,882,Contract,3,Remote,1
+2026-12-20,remote_board,contract,unknown,60,Contract,3,Not stated,4
+2026-12-20,remote_board,freelance,remote,30,Freelance,6,Remote,1
+2026-12-20,remote_board,freelance,unknown,30,Freelance,6,Not stated,4
+2026-12-20,remote_board,full_time,hybrid,9,Full-time,1,Hybrid,2
+2026-12-20,remote_board,full_time,remote,5899,Full-time,1,Remote,1
+2026-12-20,remote_board,full_time,unknown,2356,Full-time,1,Not stated,4
+2026-12-20,remote_board,internship,remote,109,Internship or student,5,Remote,1
+2026-12-20,remote_board,internship,unknown,240,Internship or student,5,Not stated,4
+2026-12-20,remote_board,other,remote,42,Other,7,Remote,1
+2026-12-20,remote_board,other,unknown,57,Other,7,Not stated,4
+2026-12-20,remote_board,part_time,remote,187,Part-time,2,Remote,1
+2026-12-20,remote_board,part_time,unknown,35,Part-time,2,Not stated,4
+2026-12-20,remote_board,temporary,remote,194,Temporary or fixed-term,4,Remote,1
+2026-12-20,remote_board,temporary,unknown,179,Temporary or fixed-term,4,Not stated,4
+2026-12-20,remote_board,unknown,hybrid,4,Not stated,8,Hybrid,2
+2026-12-20,remote_board,unknown,remote,121,Not stated,8,Remote,1
+2026-12-20,remote_board,unknown,unknown,857,Not stated,8,Not stated,4
+2026-12-21,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-21,company_board,contract,unknown,11,Contract,3,Not stated,4
+2026-12-21,company_board,full_time,hybrid,33,Full-time,1,Hybrid,2
+2026-12-21,company_board,full_time,onsite,198,Full-time,1,On-site,3
+2026-12-21,company_board,full_time,remote,2128,Full-time,1,Remote,1
+2026-12-21,company_board,full_time,unknown,1583,Full-time,1,Not stated,4
+2026-12-21,company_board,internship,onsite,7,Internship or student,5,On-site,3
+2026-12-21,company_board,internship,remote,9,Internship or student,5,Remote,1
+2026-12-21,company_board,internship,unknown,27,Internship or student,5,Not stated,4
+2026-12-21,company_board,temporary,onsite,1,Temporary or fixed-term,4,On-site,3
+2026-12-21,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-21,company_board,unknown,hybrid,618,Not stated,8,Hybrid,2
+2026-12-21,company_board,unknown,onsite,630,Not stated,8,On-site,3
+2026-12-21,company_board,unknown,remote,1411,Not stated,8,Remote,1
+2026-12-21,company_board,unknown,unknown,5279,Not stated,8,Not stated,4
+2026-12-21,remote_board,contract,remote,976,Contract,3,Remote,1
+2026-12-21,remote_board,contract,unknown,61,Contract,3,Not stated,4
+2026-12-21,remote_board,freelance,remote,28,Freelance,6,Remote,1
+2026-12-21,remote_board,freelance,unknown,30,Freelance,6,Not stated,4
+2026-12-21,remote_board,full_time,hybrid,11,Full-time,1,Hybrid,2
+2026-12-21,remote_board,full_time,remote,5794,Full-time,1,Remote,1
+2026-12-21,remote_board,full_time,unknown,2443,Full-time,1,Not stated,4
+2026-12-21,remote_board,internship,remote,96,Internship or student,5,Remote,1
+2026-12-21,remote_board,internship,unknown,244,Internship or student,5,Not stated,4
+2026-12-21,remote_board,other,remote,36,Other,7,Remote,1
+2026-12-21,remote_board,other,unknown,68,Other,7,Not stated,4
+2026-12-21,remote_board,part_time,remote,180,Part-time,2,Remote,1
+2026-12-21,remote_board,part_time,unknown,34,Part-time,2,Not stated,4
+2026-12-21,remote_board,temporary,remote,215,Temporary or fixed-term,4,Remote,1
+2026-12-21,remote_board,temporary,unknown,180,Temporary or fixed-term,4,Not stated,4
+2026-12-21,remote_board,unknown,hybrid,4,Not stated,8,Hybrid,2
+2026-12-21,remote_board,unknown,remote,120,Not stated,8,Remote,1
+2026-12-21,remote_board,unknown,unknown,870,Not stated,8,Not stated,4
+2026-12-22,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-22,company_board,contract,unknown,11,Contract,3,Not stated,4
+2026-12-22,company_board,full_time,hybrid,33,Full-time,1,Hybrid,2
+2026-12-22,company_board,full_time,onsite,196,Full-time,1,On-site,3
+2026-12-22,company_board,full_time,remote,2112,Full-time,1,Remote,1
+2026-12-22,company_board,full_time,unknown,1573,Full-time,1,Not stated,4
+2026-12-22,company_board,internship,onsite,6,Internship or student,5,On-site,3
+2026-12-22,company_board,internship,remote,9,Internship or student,5,Remote,1
+2026-12-22,company_board,internship,unknown,26,Internship or student,5,Not stated,4
+2026-12-22,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-22,company_board,unknown,hybrid,617,Not stated,8,Hybrid,2
+2026-12-22,company_board,unknown,onsite,640,Not stated,8,On-site,3
+2026-12-22,company_board,unknown,remote,1423,Not stated,8,Remote,1
+2026-12-22,company_board,unknown,unknown,5275,Not stated,8,Not stated,4
+2026-12-22,remote_board,contract,remote,946,Contract,3,Remote,1
+2026-12-22,remote_board,contract,unknown,59,Contract,3,Not stated,4
+2026-12-22,remote_board,freelance,remote,27,Freelance,6,Remote,1
+2026-12-22,remote_board,freelance,unknown,25,Freelance,6,Not stated,4
+2026-12-22,remote_board,full_time,hybrid,12,Full-time,1,Hybrid,2
+2026-12-22,remote_board,full_time,remote,6012,Full-time,1,Remote,1
+2026-12-22,remote_board,full_time,unknown,2486,Full-time,1,Not stated,4
+2026-12-22,remote_board,internship,hybrid,1,Internship or student,5,Hybrid,2
+2026-12-22,remote_board,internship,remote,116,Internship or student,5,Remote,1
+2026-12-22,remote_board,internship,unknown,235,Internship or student,5,Not stated,4
+2026-12-22,remote_board,other,remote,64,Other,7,Remote,1
+2026-12-22,remote_board,other,unknown,69,Other,7,Not stated,4
+2026-12-22,remote_board,part_time,remote,196,Part-time,2,Remote,1
+2026-12-22,remote_board,part_time,unknown,39,Part-time,2,Not stated,4
+2026-12-22,remote_board,temporary,remote,210,Temporary or fixed-term,4,Remote,1
+2026-12-22,remote_board,temporary,unknown,182,Temporary or fixed-term,4,Not stated,4
+2026-12-22,remote_board,unknown,hybrid,4,Not stated,8,Hybrid,2
+2026-12-22,remote_board,unknown,remote,128,Not stated,8,Remote,1
+2026-12-22,remote_board,unknown,unknown,843,Not stated,8,Not stated,4
+2026-12-23,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-23,company_board,contract,unknown,11,Contract,3,Not stated,4
+2026-12-23,company_board,full_time,hybrid,34,Full-time,1,Hybrid,2
+2026-12-23,company_board,full_time,onsite,193,Full-time,1,On-site,3
+2026-12-23,company_board,full_time,remote,2080,Full-time,1,Remote,1
+2026-12-23,company_board,full_time,unknown,1560,Full-time,1,Not stated,4
+2026-12-23,company_board,internship,onsite,6,Internship or student,5,On-site,3
+2026-12-23,company_board,internship,remote,9,Internship or student,5,Remote,1
+2026-12-23,company_board,internship,unknown,29,Internship or student,5,Not stated,4
+2026-12-23,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-23,company_board,temporary,unknown,1,Temporary or fixed-term,4,Not stated,4
+2026-12-23,company_board,unknown,hybrid,605,Not stated,8,Hybrid,2
+2026-12-23,company_board,unknown,onsite,645,Not stated,8,On-site,3
+2026-12-23,company_board,unknown,remote,1405,Not stated,8,Remote,1
+2026-12-23,company_board,unknown,unknown,5260,Not stated,8,Not stated,4
+2026-12-23,remote_board,contract,remote,1008,Contract,3,Remote,1
+2026-12-23,remote_board,contract,unknown,68,Contract,3,Not stated,4
+2026-12-23,remote_board,freelance,remote,17,Freelance,6,Remote,1
+2026-12-23,remote_board,freelance,unknown,22,Freelance,6,Not stated,4
+2026-12-23,remote_board,full_time,hybrid,9,Full-time,1,Hybrid,2
+2026-12-23,remote_board,full_time,remote,6106,Full-time,1,Remote,1
+2026-12-23,remote_board,full_time,unknown,2317,Full-time,1,Not stated,4
+2026-12-23,remote_board,internship,remote,112,Internship or student,5,Remote,1
+2026-12-23,remote_board,internship,unknown,239,Internship or student,5,Not stated,4
+2026-12-23,remote_board,other,remote,35,Other,7,Remote,1
+2026-12-23,remote_board,other,unknown,60,Other,7,Not stated,4
+2026-12-23,remote_board,part_time,remote,208,Part-time,2,Remote,1
+2026-12-23,remote_board,part_time,unknown,41,Part-time,2,Not stated,4
+2026-12-23,remote_board,temporary,remote,189,Temporary or fixed-term,4,Remote,1
+2026-12-23,remote_board,temporary,unknown,169,Temporary or fixed-term,4,Not stated,4
+2026-12-23,remote_board,unknown,hybrid,2,Not stated,8,Hybrid,2
+2026-12-23,remote_board,unknown,remote,126,Not stated,8,Remote,1
+2026-12-23,remote_board,unknown,unknown,714,Not stated,8,Not stated,4
+2026-12-24,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-24,company_board,contract,unknown,11,Contract,3,Not stated,4
+2026-12-24,company_board,full_time,hybrid,34,Full-time,1,Hybrid,2
+2026-12-24,company_board,full_time,onsite,197,Full-time,1,On-site,3
+2026-12-24,company_board,full_time,remote,2085,Full-time,1,Remote,1
+2026-12-24,company_board,full_time,unknown,1556,Full-time,1,Not stated,4
+2026-12-24,company_board,internship,onsite,6,Internship or student,5,On-site,3
+2026-12-24,company_board,internship,remote,9,Internship or student,5,Remote,1
+2026-12-24,company_board,internship,unknown,28,Internship or student,5,Not stated,4
+2026-12-24,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-24,company_board,temporary,unknown,1,Temporary or fixed-term,4,Not stated,4
+2026-12-24,company_board,unknown,hybrid,608,Not stated,8,Hybrid,2
+2026-12-24,company_board,unknown,onsite,644,Not stated,8,On-site,3
+2026-12-24,company_board,unknown,remote,1407,Not stated,8,Remote,1
+2026-12-24,company_board,unknown,unknown,5253,Not stated,8,Not stated,4
+2026-12-24,remote_board,contract,remote,1086,Contract,3,Remote,1
+2026-12-24,remote_board,contract,unknown,69,Contract,3,Not stated,4
+2026-12-24,remote_board,freelance,remote,19,Freelance,6,Remote,1
+2026-12-24,remote_board,freelance,unknown,22,Freelance,6,Not stated,4
+2026-12-24,remote_board,full_time,hybrid,10,Full-time,1,Hybrid,2
+2026-12-24,remote_board,full_time,remote,5939,Full-time,1,Remote,1
+2026-12-24,remote_board,full_time,unknown,2394,Full-time,1,Not stated,4
+2026-12-24,remote_board,internship,remote,112,Internship or student,5,Remote,1
+2026-12-24,remote_board,internship,unknown,246,Internship or student,5,Not stated,4
+2026-12-24,remote_board,other,remote,30,Other,7,Remote,1
+2026-12-24,remote_board,other,unknown,59,Other,7,Not stated,4
+2026-12-24,remote_board,part_time,remote,199,Part-time,2,Remote,1
+2026-12-24,remote_board,part_time,unknown,42,Part-time,2,Not stated,4
+2026-12-24,remote_board,temporary,remote,180,Temporary or fixed-term,4,Remote,1
+2026-12-24,remote_board,temporary,unknown,173,Temporary or fixed-term,4,Not stated,4
+2026-12-24,remote_board,unknown,hybrid,4,Not stated,8,Hybrid,2
+2026-12-24,remote_board,unknown,remote,135,Not stated,8,Remote,1
+2026-12-24,remote_board,unknown,unknown,779,Not stated,8,Not stated,4
+2026-12-25,company_board,contract,remote,7,Contract,3,Remote,1
+2026-12-25,company_board,contract,unknown,11,Contract,3,Not stated,4
+2026-12-25,company_board,full_time,hybrid,34,Full-time,1,Hybrid,2
+2026-12-25,company_board,full_time,onsite,198,Full-time,1,On-site,3
+2026-12-25,company_board,full_time,remote,2076,Full-time,1,Remote,1
+2026-12-25,company_board,full_time,unknown,1559,Full-time,1,Not stated,4
+2026-12-25,company_board,internship,onsite,7,Internship or student,5,On-site,3
+2026-12-25,company_board,internship,remote,9,Internship or student,5,Remote,1
+2026-12-25,company_board,internship,unknown,28,Internship or student,5,Not stated,4
+2026-12-25,company_board,temporary,remote,1,Temporary or fixed-term,4,Remote,1
+2026-12-25,company_board,temporary,unknown,1,Temporary or fixed-term,4,Not stated,4
+2026-12-25,company_board,unknown,hybrid,605,Not stated,8,Hybrid,2
+2026-12-25,company_board,unknown,onsite,645,Not stated,8,On-site,3
+2026-12-25,company_board,unknown,remote,1420,Not stated,8,Remote,1
+2026-12-25,company_board,unknown,unknown,5222,Not stated,8,Not stated,4
+2026-12-25,remote_board,contract,hybrid,1,Contract,3,Hybrid,2
+2026-12-25,remote_board,contract,remote,945,Contract,3,Remote,1
+2026-12-25,remote_board,contract,unknown,62,Contract,3,Not stated,4
+2026-12-25,remote_board,freelance,remote,16,Freelance,6,Remote,1
+2026-12-25,remote_board,freelance,unknown,19,Freelance,6,Not stated,4
+2026-12-25,remote_board,full_time,hybrid,7,Full-time,1,Hybrid,2
+2026-12-25,remote_board,full_time,remote,5488,Full-time,1,Remote,1
+2026-12-25,remote_board,full_time,unknown,2252,Full-time,1,Not stated,4
+2026-12-25,remote_board,internship,remote,100,Internship or student,5,Remote,1
+2026-12-25,remote_board,internship,unknown,206,Internship or student,5,Not stated,4
+2026-12-25,remote_board,other,remote,21,Other,7,Remote,1
+2026-12-25,remote_board,other,unknown,60,Other,7,Not stated,4
+2026-12-25,remote_board,part_time,remote,157,Part-time,2,Remote,1
+2026-12-25,remote_board,part_time,unknown,42,Part-time,2,Not stated,4
+2026-12-25,remote_board,temporary,remote,192,Temporary or fixed-term,4,Remote,1
+2026-12-25,remote_board,temporary,unknown,155,Temporary or fixed-term,4,Not stated,4
+2026-12-25,remote_board,unknown,hybrid,4,Not stated,8,Hybrid,2
+2026-12-25,remote_board,unknown,remote,120,Not stated,8,Remote,1
+2026-12-25,remote_board,unknown,unknown,694,Not stated,8,Not stated,4

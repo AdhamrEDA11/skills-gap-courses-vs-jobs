@@ -1,44 +1,5 @@
-// Calculated table. New table, paste, then Table tools > Mark as date table > Date.
-// The first day is the newest first day among the tables the model relates, course_day included: pages 1 and 4
-// read the course tables, those are rebuilt per day from the run's own raw snapshot, and course_day holds the
-// days that rebuild covers. So the slicer starts on the first day every page can answer, and a day it cannot
-// answer is not offered rather than returning nothing.
-Date =
-VAR FirstDate =
-    MAXX (
-        {
-            MIN ( course_day[run_date] ),
-            MIN ( fact_course_skill[run_date] ),
-            MIN ( fact_family_path[run_date] ),
-            MIN ( gate_results[run_date] ),
-            MIN ( mart_country_coverage[run_date] ),
-            MIN ( mart_country_reach[run_date] ),
-            MIN ( mart_country_skill_gap[run_date] ),
-            MIN ( mart_country_summary[run_date] ),
-            MIN ( mart_family_skill_gap[run_date] ),
-            MIN ( mart_family_summary[run_date] ),
-            MIN ( mart_job_mix[run_date] ),
-            MIN ( mart_skill_gap[run_date] ),
-            MIN ( mart_source_country[run_date] ),
-            MIN ( mart_source_family[run_date] ),
-            MIN ( mart_source_family_skill[run_date] ),
-            MIN ( mart_source_region[run_date] ),
-            MIN ( skill_daily[run_date] )
-        },
-        [Value]
-    )
-VAR LastDate = MAX ( skill_daily[run_date] )
-RETURN
-ADDCOLUMNS (
-    CALENDAR ( FirstDate, LastDate ),
-    "Year", YEAR ( [Date] ),
-    "Quarter", QUARTER ( [Date] ),
-    "Month", MONTH ( [Date] ),
-    "Month Name", FORMAT ( [Date], "MMMM" ),
-    "Month Year", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
-    "Day Name", FORMAT ( [Date], "dddd" ),
-    "Day of Week", WEEKDAY ( [Date], 2 ),
-    "Week", WEEKNUM ( [Date], 21 ),
-    "Week Start", [Date] - WEEKDAY ( [Date], 2 ) + 1,
-    "Is Weekend", WEEKDAY ( [Date], 2 ) > 5
-)
+// The pipeline supplies dim_date. Mark its Date column as the date key.
+// For the same selection window as the site, filter complete_day to the complete rows.
+// Inspect the calendar without creating a second date dimension.
+EVALUATE dim_date
+ORDER BY dim_date[Date]
