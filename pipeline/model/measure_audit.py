@@ -1009,8 +1009,19 @@ def main(argv=None):
     print(f'\nTOTAL: {total} checks, {agreed} agree, {failed} failed'
           + (f', {len(not_run)} batch not run ({", ".join(not_run)})' if not_run else ', 0 batches not run'))
     if failed:
+        # Every disagreement goes to the job summary, not only the first: the alert and the annotation carry one line, and
+        # on 26 December 2026 that line named a check nobody could reproduce from the committed tree while the other
+        # disagreements sat in a log nobody could open without a token. A summary is written before the exit, so the run
+        # that fails is the run that says what failed, in full.
+        if os.environ.get('GITHUB_STEP_SUMMARY') and disagreements:
+            with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as handle:
+                handle.write(f'\n### Measure audit: {len(disagreements)} disagreement(s) at {ASOF}\n\n')
+                handle.write('| batch | measure | DAX | recomputed | what the query counts |\n|---|---|---|---|---|\n')
+                for _b, _n, _d, _q, _note in disagreements:
+                    handle.write(f'| {_b} | {_n} | {_d} | {_q} | {_note} |\n')
         # The failure has to name the measure, its batch and the day, because the alert carries this line and "the audit
-        # failed" tells a reader nothing they can act on. The first disagreement is the one reported; the log has them all.
+        # failed" tells a reader nothing they can act on. The first disagreement is the one reported; the summary above
+        # carries them all.
         if disagreements:
             batch, name, dax, query, note = disagreements[0]
             line = f'batch {batch}: {name} (DAX {dax}, recomputed {query}) at {ASOF}'
