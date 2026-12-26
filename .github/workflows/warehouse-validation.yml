@@ -1,0 +1,54 @@
+name: Isolated warehouse checks
+on:
+  push:
+    branches: ['validation/warehouse-*']
+permissions:
+  contents: read
+jobs:
+  warehouse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f38c7df75b7b355a6236e6a2464c10f26145234f
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.3'
+          cache: pip
+      - name: Set up the same disposable SQL Server as daily
+        run: |
+          set -eu
+          pip install -r requirements.txt
+          if [ ! -d /opt/microsoft/msodbcsql18 ]; then
+            curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
+            curl -fsSL https://packages.microsoft.com/config/ubuntu/24.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+            sudo apt-get update -qq
+            sudo ACCEPT_EULA=Y apt-get install -y -qq msodbcsql18
+          fi
+          export MSSQL_SA_PASSWORD="$(openssl rand -hex 24)Aa!"
+          echo "::add-mask::$MSSQL_SA_PASSWORD"
+          echo "MSSQL_SA_PASSWORD=$MSSQL_SA_PASSWORD" >> "$GITHUB_ENV"
+          docker run --rm -d -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD -p 127.0.0.1:1433:1433 mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
+          python pipeline/warehouse/wh.py wait
+      - name: Collect and check the warehouse with production gates
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FORCE_REFRESH: '1'
+        run: python pipeline/ops/run.py 1 5
+      - name: Execute site cells only and test the live warehouse
+        run: |
+          python - <<'PY'
+          import nbformat
+          from pathlib import Path
+          from nbclient import NotebookClient
+          p = Path('notebooks/06_site_and_docs.ipynb')
+          nb = nbformat.read(p, as_version=4)
+          end = next(i for i,c in enumerate(nb.cells) if c.cell_type == 'code' and c.source.startswith('EXPORT_NOTE='))
+          nb.cells = nb.cells[:end]
+          NotebookClient(nb,timeout=7200,kernel_name='python3',resources={'metadata':{'path':str(p.parent)}}).execute()
+          PY
+          python tests/test_pipeline.py
+          python tests/test_site_free_claim.py
+          git diff --exit-code -- docs dashboard site/Dashboard
