@@ -34,7 +34,7 @@ The pipeline runs in numbered notebooks, one per stage, and every stage writes a
 
 Automation is a scheduled workflow: it runs the notebooks, the tests, the model checks and the documents, commits the refreshed site and history, and publishes the pages. Nothing on the published surface is typed by hand; every page and every document is generated from the run that produced it.
 
-The daily summary compares each role family's share of unfiltered postings with the previous stored run. A change of at least two percentage points prompts review without blocking publication. The run notification names collectors that fail on consecutive attempts. Skipped refreshes do not count.
+The daily summary compares each role family's share of unfiltered postings with the previous stored run. A change of at least two percentage points prompts review without blocking publication. The run notification names collectors and individual employer boards that fail on consecutive attempts. Skipped refreshes do not count.
 
 The skills notebook ranks unmatched phrases by distinct postings after excluding terms already reviewed. Decisions are recorded in [the review log](reference/mined_skill_review.csv).
 

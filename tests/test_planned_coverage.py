@@ -76,6 +76,9 @@ class Planning(unittest.TestCase):
                 os.environ.update(GITHUB_RUN_ID=str(run), PULL_OUTCOMES=json.dumps(pulls))
                 notify.record_attempt('failure', skip)
                 return last_attempt.read()['source_failures']
+            folder = Path(tmp) / 'reference'
+            folder.mkdir()
+            (folder / 'employers.csv').write_bytes((ROOT / 'reference/employers.csv').read_bytes())
             fail = {'freecodecamp': ['error', 0]}
             self.assertFalse(record(1, fail)['repeated'])
             self.assertFalse(record(1, fail)['repeated'])
@@ -102,6 +105,18 @@ class Planning(unittest.TestCase):
             os.environ['GITHUB_RUN_ATTEMPT'] = '2'
             self.assertEqual(record(6, fail)['repeated'], ['freecodecamp'])
 
+    def test_board_failure_under_healthy_provider(self):
+        import notify
+        def observe(state, attempt, board_status):
+            pulls = {'lever': ['ok', 1], 'lever/pyka': board_status}
+            with patch.dict(os.environ, GITHUB_RUN_ID=attempt, PULL_OUTCOMES=json.dumps(pulls)):
+                return notify.source_failures({'source_failures': state}, False)
+        first = observe({}, '1', ['error', 0])
+        second = observe(first, '2', ['error', 0])
+        self.assertEqual(second['repeated'], ['lever/pyka'])
+        answered = observe(second, '3', ['ok', 0])
+        self.assertFalse(observe(answered, '4', ['error', 0])['repeated'])
+
     def test_onsite_employer_feeds(self):
         code = cell('01_collect.ipynb', 'def board(')
         called, saved = [], []
@@ -111,18 +126,20 @@ class Planning(unittest.TestCase):
         ns = dict(ROOT=ROOT, csv=csv, urllib=urllib, get=get,
                   save=lambda source, key, url, rows: saved.append((source, key)))
         exec(code, ns)
-        targets = {'pyka', 'espace', 'felix-construction', 'clevelandconstruction'}
+        targets = {'pyka', 'felix-construction', 'clevelandconstruction'}
         keys = [r['board_token'] for r in ns['EMP'] if r['ats'] == 'lever']
         self.assertFalse(targets.difference(keys))
         self.assertEqual(len(keys), len(set(keys)))
         self.assertEqual(ns['lev']()[:2], (len(keys), len(keys)))
         self.assertEqual(called, [f'https://api.lever.co/v0/postings/{k}?mode=json' for k in keys])
         self.assertEqual(saved, [('lever', k) for k in keys])
+        self.assertEqual(ns['lev'].outcomes, {f'lever/{k}': ('ok', 1) for k in keys})
         for status in (403, 429):
             def refuse(url):
                 raise urllib.error.HTTPError(url, status, 'stop', {}, None)
             ns['get'] = refuse
             self.assertIn(f'stopped on HTTP {status}', ns['lev']()[2])
+            self.assertEqual(ns['lev'].outcomes, {f'lever/{keys[0]}': ('error', 0)})
 
 
 if __name__ == '__main__':

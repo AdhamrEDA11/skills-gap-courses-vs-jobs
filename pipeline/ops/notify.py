@@ -64,6 +64,10 @@ def source_failures(prior, skipped):
     if not isinstance(pulls, dict) or not pulls:
         return state
     allowed = set(source_register.BY_KEY) | {'himalayas_feed', 'himalayas_queries'}
+    employers = ROOT / 'reference' / 'employers.csv'
+    if employers.is_file():
+        with employers.open(encoding='utf-8', newline='') as handle:
+            allowed.update(r['ats'] + '/' + r['board_token'] for r in csv.DictReader(handle))
     pending = set(state.get('pending', [])) & allowed
     repeated = []
     for key in sorted(allowed.intersection(pulls)):
@@ -72,9 +76,10 @@ def source_failures(prior, skipped):
                 and isinstance(item[1], int)):
             continue
         status, rows = item
-        if pull_status.capped(status):
-            continue  # a declared cap is neither evidence of failure nor a full recovery
-        if pull_status.statuses_ok(status) and rows > 0:
+        if pull_status.capped(status) and rows == 0:
+            continue  # no evidence either way
+        # An individual board can legitimately have no vacancies. A whole source must serve rows.
+        if pull_status.statuses_ok(status) and (rows > 0 or '/' in key):
             pending.discard(key)
         else:
             if key in pending:
