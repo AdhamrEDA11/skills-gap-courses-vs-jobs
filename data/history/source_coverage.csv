@@ -171,8 +171,8 @@ run_date,source,reported_total,records_read,coverage,share,note
 2026-12-26,ashby,0,2559,full,,0 boards failed
 2026-12-26,freecodecamp,0,781,full,,101 superblocks verified at 404d82bc2f0ec05b9e0a6568a01daaf6afca9ef2
 2026-12-26,greenhouse,0,10753,full,,0 boards failed
-2026-12-26,himalayas,125185,7800,sampled,0.0623,"himalayas_feed: unfiltered most-recent feed, 60 pages; himalayas_queries: 55 role-family queries x up to 6 pages (stratified sample, not proportional)"
-2026-12-26,jobicy,0,1619,full,,"cursor paged to the end: 33 requests, 1619 postings"
+2026-12-26,himalayas,125321,7800,sampled,0.0622,"himalayas_feed: unfiltered most-recent feed, 60 pages; himalayas_queries: 55 role-family queries x up to 6 pages (stratified sample, not proportional)"
+2026-12-26,jobicy,0,1630,full,,"cursor paged to the end: 33 requests, 1630 postings"
 2026-12-26,lever,0,159,full,,0 boards failed
 2026-12-26,mit_ocw,0,12607,full,,api count 12607
 2026-12-26,mitx_online,0,490,full,,api count 490

@@ -2356,21 +2356,21 @@ run_date,source,source_kind,role_family,jobs
 2026-12-25,remotive,remote_board,Operations & Logistics,1
 2026-12-25,remotive,remote_board,Sales & Business Development,1
 2026-12-25,remotive,remote_board,Software Development,4
-2026-12-26,arbeitnow,remote_board,Customer Support & Success,121
-2026-12-26,arbeitnow,remote_board,Data & AI,378
+2026-12-26,arbeitnow,remote_board,Customer Support & Success,123
+2026-12-26,arbeitnow,remote_board,Data & AI,386
 2026-12-26,arbeitnow,remote_board,Design & Creative,62
 2026-12-26,arbeitnow,remote_board,Education,6
-2026-12-26,arbeitnow,remote_board,Finance & Accounting,141
-2026-12-26,arbeitnow,remote_board,"Hardware, Research & Engineering",459
+2026-12-26,arbeitnow,remote_board,Finance & Accounting,150
+2026-12-26,arbeitnow,remote_board,"Hardware, Research & Engineering",473
 2026-12-26,arbeitnow,remote_board,Healthcare,29
-2026-12-26,arbeitnow,remote_board,Legal & Compliance,79
-2026-12-26,arbeitnow,remote_board,Marketing & Content,249
-2026-12-26,arbeitnow,remote_board,Operations & Logistics,192
-2026-12-26,arbeitnow,remote_board,Other / unclassified,492
-2026-12-26,arbeitnow,remote_board,People & HR,100
-2026-12-26,arbeitnow,remote_board,Product & Project Management,122
-2026-12-26,arbeitnow,remote_board,Sales & Business Development,420
-2026-12-26,arbeitnow,remote_board,Software Development,421
+2026-12-26,arbeitnow,remote_board,Legal & Compliance,80
+2026-12-26,arbeitnow,remote_board,Marketing & Content,251
+2026-12-26,arbeitnow,remote_board,Operations & Logistics,195
+2026-12-26,arbeitnow,remote_board,Other / unclassified,503
+2026-12-26,arbeitnow,remote_board,People & HR,110
+2026-12-26,arbeitnow,remote_board,Product & Project Management,124
+2026-12-26,arbeitnow,remote_board,Sales & Business Development,443
+2026-12-26,arbeitnow,remote_board,Software Development,428
 2026-12-26,ashby,company_board,Customer Support & Success,102
 2026-12-26,ashby,company_board,Data & AI,349
 2026-12-26,ashby,company_board,Design & Creative,32
@@ -2390,34 +2390,34 @@ run_date,source,source_kind,role_family,jobs
 2026-12-26,greenhouse,company_board,Data & AI,908
 2026-12-26,greenhouse,company_board,Design & Creative,134
 2026-12-26,greenhouse,company_board,Education,10
-2026-12-26,greenhouse,company_board,Finance & Accounting,345
+2026-12-26,greenhouse,company_board,Finance & Accounting,344
 2026-12-26,greenhouse,company_board,"Hardware, Research & Engineering",1196
 2026-12-26,greenhouse,company_board,Healthcare,19
 2026-12-26,greenhouse,company_board,Legal & Compliance,196
-2026-12-26,greenhouse,company_board,Marketing & Content,346
+2026-12-26,greenhouse,company_board,Marketing & Content,347
 2026-12-26,greenhouse,company_board,Operations & Logistics,347
 2026-12-26,greenhouse,company_board,Other / unclassified,1315
 2026-12-26,greenhouse,company_board,People & HR,186
 2026-12-26,greenhouse,company_board,Product & Project Management,463
 2026-12-26,greenhouse,company_board,Sales & Business Development,1980
 2026-12-26,greenhouse,company_board,Software Development,1590
-2026-12-26,himalayas,remote_board,Customer Support & Success,345
-2026-12-26,himalayas,remote_board,Data & AI,488
+2026-12-26,himalayas,remote_board,Customer Support & Success,343
+2026-12-26,himalayas,remote_board,Data & AI,489
 2026-12-26,himalayas,remote_board,Design & Creative,253
 2026-12-26,himalayas,remote_board,Education,243
 2026-12-26,himalayas,remote_board,Finance & Accounting,367
-2026-12-26,himalayas,remote_board,"Hardware, Research & Engineering",173
-2026-12-26,himalayas,remote_board,Healthcare,217
-2026-12-26,himalayas,remote_board,Legal & Compliance,154
-2026-12-26,himalayas,remote_board,Marketing & Content,798
-2026-12-26,himalayas,remote_board,Operations & Logistics,331
-2026-12-26,himalayas,remote_board,Other / unclassified,115
-2026-12-26,himalayas,remote_board,People & HR,392
-2026-12-26,himalayas,remote_board,Product & Project Management,159
-2026-12-26,himalayas,remote_board,Sales & Business Development,504
-2026-12-26,himalayas,remote_board,Software Development,1081
+2026-12-26,himalayas,remote_board,"Hardware, Research & Engineering",172
+2026-12-26,himalayas,remote_board,Healthcare,221
+2026-12-26,himalayas,remote_board,Legal & Compliance,157
+2026-12-26,himalayas,remote_board,Marketing & Content,796
+2026-12-26,himalayas,remote_board,Operations & Logistics,336
+2026-12-26,himalayas,remote_board,Other / unclassified,120
+2026-12-26,himalayas,remote_board,People & HR,388
+2026-12-26,himalayas,remote_board,Product & Project Management,163
+2026-12-26,himalayas,remote_board,Sales & Business Development,511
+2026-12-26,himalayas,remote_board,Software Development,1076
 2026-12-26,jobicy,remote_board,Customer Support & Success,139
-2026-12-26,jobicy,remote_board,Data & AI,126
+2026-12-26,jobicy,remote_board,Data & AI,127
 2026-12-26,jobicy,remote_board,Design & Creative,31
 2026-12-26,jobicy,remote_board,Education,16
 2026-12-26,jobicy,remote_board,Finance & Accounting,54
@@ -2426,9 +2426,9 @@ run_date,source,source_kind,role_family,jobs
 2026-12-26,jobicy,remote_board,Marketing & Content,15
 2026-12-26,jobicy,remote_board,Operations & Logistics,5
 2026-12-26,jobicy,remote_board,People & HR,32
-2026-12-26,jobicy,remote_board,Product & Project Management,177
-2026-12-26,jobicy,remote_board,Sales & Business Development,486
-2026-12-26,jobicy,remote_board,Software Development,364
+2026-12-26,jobicy,remote_board,Product & Project Management,182
+2026-12-26,jobicy,remote_board,Sales & Business Development,488
+2026-12-26,jobicy,remote_board,Software Development,366
 2026-12-26,lever,company_board,Customer Support & Success,5
 2026-12-26,lever,company_board,Data & AI,14
 2026-12-26,lever,company_board,Finance & Accounting,4
