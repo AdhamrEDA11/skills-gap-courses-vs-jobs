@@ -1,0 +1,90 @@
+name: Isolated warehouse checks
+on:
+  push:
+    branches: ['validation/warehouse-*']
+permissions:
+  contents: read
+jobs:
+  warehouse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    env:
+      MSSQL_HOST: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a9f0e7d38cb1ea912b3b6e044d1d06a8c4e9ef97
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.3'
+          cache: pip
+      - name: Set up the same disposable SQL Server as daily
+        run: |
+          set -eu
+          pip install -r requirements.txt
+          if [ ! -d /opt/microsoft/msodbcsql18 ]; then
+            curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --batch --yes --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
+            curl -fsSL https://packages.microsoft.com/config/ubuntu/24.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+            sudo apt-get update -qq
+            sudo ACCEPT_EULA=Y apt-get install -y -qq msodbcsql18
+          fi
+          export MSSQL_SA_PASSWORD="$(openssl rand -hex 24)Aa!"
+          echo "::add-mask::$MSSQL_SA_PASSWORD"
+          echo "MSSQL_SA_PASSWORD=$MSSQL_SA_PASSWORD" >> "$GITHUB_ENV"
+          docker run --name validation-server -d -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD -p 127.0.0.1:1433:1433 mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
+          python pipeline/warehouse/wh.py wait || { docker inspect --format "{{.State.Status}}" validation-server; docker logs validation-server 2>&1 | grep -Ei "error [0-9]|ready for client connections|sql server is terminating" | tail -6; exit 1; }
+      - name: Check the new boards only through the actual collector and warehouse
+        id: feeds
+        env:
+          SOURCES: lev
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, os
+          def notebook(prefix, end, scope=None):
+              path=next(Path('notebooks').glob(prefix+'_*.ipynb'))
+              scope={} if scope is None else scope
+              for i,c in enumerate(json.loads(path.read_text())['cells']):
+                  if i>end or c['cell_type']!='code': continue
+                  src=''.join(c['source'])
+                  if 'COLLECTORS={' in src:
+                      scope['EMP']=[e for e in scope['EMP'] if e['ats']=='lever' and e['board_token'] in targets]
+                      assert {e['board_token'] for e in scope['EMP']}==targets
+                  exec(compile(src,path.name+' cell '+str(i),'exec'),scope)
+              return scope
+          targets={'pyka','espace','felix-construction','clevelandconstruction'}
+          collect=notebook('01',11)
+          os.environ['RUN_DATE']=collect['TODAY']
+          raw=collect['db']
+          print('New Lever board, received, explicitly on-site')
+          seen=set()
+          for key,payload in raw.execute("select page_key,body from raw where source='lever' and run_date=? order by page_key",(collect['TODAY'],)):
+              rows=json.loads(payload)
+              print(key,len(rows),sum(str(r.get('workplaceType')).lower().replace('-','')=='onsite' for r in rows))
+              if rows: seen.add(key)
+          clean=notebook('02',15)
+          assert not clean['SC'].drift(clean['STATS'])
+          skills=notebook('03',9)
+          w=skills['w']
+          for p in ('sql/views/30_v_job_current.sql','sql/marts/41_mart_family_summary.sql'):
+              w.script(Path(p).read_text())
+          rows=w.execute("""select company, count(*), sum(case when work_mode='onsite' then 1 else 0 end), sum(in_unfiltered_feed)
+                             from v_job_current where source='lever' group by company order by company""").fetchall()
+          print('New employers after deduplication, current, on-site, unfiltered')
+          for record in rows: print(tuple(record))
+          assert seen == targets, 'A new board returned no rows'
+          assert len(rows)==len(targets) and sum(r[2] for r in rows)>0
+          assert sum(r[1] for r in rows)==sum(r[3] for r in rows)
+          assert w.execute('select sum(jobs_unfiltered_feed) from mart_family_summary').fetchone()[0]==sum(r[3] for r in rows)
+          assert w.execute('select count(*) from fact_job_skill').fetchone()[0]>0
+          PY
+      - name: Check consecutive stored days and the notification path
+        env:
+          RUN_DATE: '2026-12-26'
+          PULL_OUTCOMES: ${{ steps.feeds.outputs.pull_outcomes }}
+        run: |
+          python -c "import os,json; assert json.loads(os.environ['PULL_OUTCOMES'])['lever'][0]=='ok'"
+          python pipeline/ops/family_coverage.py
+          python tests/test_planned_coverage.py
+          git diff --exit-code -- docs dashboard site/Dashboard
