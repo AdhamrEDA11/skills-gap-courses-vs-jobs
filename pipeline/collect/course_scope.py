@@ -34,7 +34,9 @@ def scope_note(page, total, free):
         extra = (' Examples and paths use only MIT listings whose details we can publish. '
                  'Microsoft Learn and freeCodeCamp contribute to the overall counts. '
                  'When listings disagree about access, check the linked course before enrolling.')
+    basis = ('The free comparison excludes paid items. The full catalog includes both. ' if page == 'p5.html' else
+             'Supply and gap calculations include both. ')
     return (f'<aside class="note" data-course-scope="mixed"><b>Course access</b> · '
             f'{free:,} listed free · {total-free:,} listed paid. '
-            'Supply and gap calculations include both. We count catalog entries, so the same course '
+            f'{basis}We count catalog entries, so the same course '
             'can appear in more than one catalog. A skill match means a mention.' + extra + '</aside>')

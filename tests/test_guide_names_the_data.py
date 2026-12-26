@@ -1,14 +1,10 @@
-"""The guide must describe the day this tree's data is at, not only agree with its own PDFs.
+"""Verify guide provenance independently of the daily data release.
 
-On 22 December 2026 the documents job went red because run 50967067612 built its documents and could not commit them:
-tests/test_site_footer.py execs a slice of notebook 06 and the stale-copy guard had been added inside that slice. The
-repository then held a guide built for 2026-12-21 beside data through 2026-12-22 - and the stale-guide check passed,
-because it only asked whether the committed markdown and PDFs were the pair the builders write from this tree, and they
-were. A guide a day behind the data it sits beside is exactly the fault that check could not see.
-
-This drives the check's day logic with the shapes the repository has actually held, so the 22nd's state fails here
-rather than on a green check.
+A rebuilt guide must still match its own run. A static guide can predate the
+live release, but its digest, data timestamp and printed provenance must agree.
 """
+import csv
+import os
 import json
 import sys
 from pathlib import Path
@@ -49,19 +45,22 @@ problems = C.day_problems(AFTER, '2026-12-22', [(GUIDE, '2026-12-22', '507469427
 assert any('names run 50746942704' in p for p in problems), problems
 assert any('names commit 0a87d6a' in p for p in problems), problems
 
-# And the repository as it stands must pass, read the way the check reads it: a test that only proved the logic would
-# pass on a tree whose own guide was behind its own data.
+import doc_stamp
+stamp = C.stamp_of()
+assert stamp and stamp['complete'] and stamp['run_date'] == stamp['data_cutoff']
+stored = C.stored_day()
+assert stored and stamp['data_cutoff'] <= stored
+manual = os.getenv('GITHUB_WORKFLOW') == 'docs-pdf'
+rebuilding = manual or os.getenv('BUILD_DOCUMENTS') == 'true'
+if not rebuilding:
+    assert stamp['documents'] == doc_stamp.digest(), 'The static guide changed outside its stamped build'
+    with (ROOT / 'data/history/pipeline_run.csv').open(newline='', encoding='utf-8') as f:
+        times = {r['run_ts'] for r in csv.DictReader(f) if r['run_date'] == stamp['run_date']}
+    assert stamp['run_ts'] in times, 'No historical run matches the guide timestamp'
+expected = stored if rebuilding else stamp['run_date']
 missing = [p for p in C.GUIDE_PDF if not (ROOT / p).exists()]
 if missing:
-    raise SystemExit(f'test_guide_names_the_data: {missing[0]} is missing, so the day this tree\'s guide prints cannot '
-                     'be read here and this test cannot answer; the documents run is where it answers')
-stamp = C.stamp_of()
-assert stamp, 'docs/run_stamp.json is missing from this tree'
-stored = C.stored_day()
-assert stored, 'data/history/pipeline_run.csv has no day to compare against'
-live = C.day_problems(stamp, stored, [C.printed_by(Path(p).name) for p in C.GUIDE_PDF])
-assert not live, 'this tree\'s guide does not describe this tree\'s data:\n  ' + '\n  '.join(live)
-assert stamp['data_cutoff'] == stored, (stamp['data_cutoff'], stored)
-
-print(f'ok guide day: the 22 December state fails, the agreeing states pass, and this tree\'s guide, stamp and data '
-      f'all name {stored}')
+    raise SystemExit(f'test_guide_names_the_data: {missing[0]} is missing. PDF provenance requires the release asset')
+live = C.day_problems(stamp, expected, [C.printed_by(Path(p).name) for p in C.GUIDE_PDF])
+assert not live, live
+print(f'ok guide provenance for {expected}, latest stored data {stored}')

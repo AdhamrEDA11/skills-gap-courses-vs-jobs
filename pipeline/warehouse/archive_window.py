@@ -35,6 +35,39 @@ def readable_days(root=ROOT):
                   if p.is_dir() and (p / 'stg_course_published.csv').exists())
 
 
+PARTITIONS = ('mart_course_level', 'mart_course_hours', 'mart_course_provider',
+              'mart_course_provider_skill', 'stg_course_published')
+
+
+def selectable_days(root=ROOT):
+    """Only offer dates where all dated inputs and all course partitions can answer."""
+    import csv
+    import model_rels
+    from history_tables import KEEP_DAYS_HEAVY
+    hist = Path(root) / 'data' / 'history'
+    groups = {}
+    for _, _, table, key, _ in model_rels.CALC_RELS:
+        with (hist / (table + '.csv')).open(newline='', encoding='utf-8-sig') as stream:
+            rows = csv.reader(stream)
+            pos = next(rows).index(key)
+            groups[table] = {row[pos] for row in rows if row and row[pos]}
+    days = set.intersection(*groups.values())
+    window = sorted(groups['course_day'])[-KEEP_DAYS_HEAVY:]
+    return [day for day in window if day in days and _complete(hist / 'course' / day)]
+
+
+def _complete(folder):
+    import csv
+    for table in PARTITIONS:
+        path = folder / (table + '.csv')
+        if not path.is_file():
+            return False
+        with path.open(newline='', encoding='utf-8-sig') as stream:
+            if next(csv.DictReader(stream), None) is None:
+                return False
+    return True
+
+
 def stored_days(root=ROOT):
     """The run dates the warehouse holds, from the run log, oldest first."""
     log = Path(root) / 'data' / 'history' / 'pipeline_run.csv'

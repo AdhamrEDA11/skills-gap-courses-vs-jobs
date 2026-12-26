@@ -24,28 +24,18 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import measure_values as MV
 import gate_tally as GT
-import model_rels
+import archive_window
 import pandas as pd
 
 
 def _first_selectable_day(root=None):
-    """The Date table's FirstDate: the newest first day among the history tables the model reads."""
-    root = Path(root) if root is not None else MV.ROOT
-    hist = root / 'data' / 'history'
-    firsts = []
-    for t in list(model_rels.HISTORY_TABLES) + ['skill_daily']:
-        p = hist / f'{t}.csv'
-        if p.exists():
-            days = MV.pd.read_csv(p, usecols=['run_date']).run_date
-            if len(days):
-                firsts.append(min(days))
-    return max(firsts) if firsts else None
+    days = archive_window.selectable_days(root or MV.ROOT)
+    return days[0] if days else None
 
 
 def _last_stored_day(root=None):
-    root = Path(root) if root is not None else MV.ROOT
-    days = MV.pd.read_csv(root / 'data' / 'history' / 'pipeline_run.csv', usecols=['run_date']).run_date
-    return max(days)
+    days = archive_window.selectable_days(root or MV.ROOT)
+    return days[-1] if days else None
 
 
 def _v(fn):
@@ -337,13 +327,18 @@ def main(argv=None):
     ap.add_argument('--range', dest='range_')
     a = ap.parse_args(argv)
     pages = a.page or sorted(PAGES)
+    available = archive_window.selectable_days(MV.ROOT)
+    if not available:
+        ap.error('No complete snapshot is available')
+    if a.day and a.day not in available:
+        ap.error(f'{a.day} is incomplete. Available dates: {", ".join(available)}')
     if a.day:
         sels = [('day ' + a.day, MV.select(a.day))]
     elif a.range_:
         s, e = a.range_.split(':')
         sels = [(f'range {s}..{e}', MV.select(s, e))]
     else:
-        first, last = _first_selectable_day(), _last_stored_day()
+        first, last = available[0], available[-1]
         sels = [(f'earliest {first}', MV.select(first)), (f'latest {last}', MV.select(last)),
                 (f'range {first}..{last}', MV.select(first, last))]
     for page in pages:

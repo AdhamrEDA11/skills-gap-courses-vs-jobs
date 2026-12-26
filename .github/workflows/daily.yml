@@ -569,6 +569,8 @@ jobs:
         # document does not ship is held by the two things below, not by this step: a failing test here keeps docs/ out of
         # both commits (see the staging conditions), and the documents job reads the committed documents and goes red.
         id: docs_tests
+        env:
+          BUILD_DOCUMENTS: ${{ vars.BUILD_DOCUMENTS }}
         continue-on-error: true
         # Runs whether or not the build above succeeded. Until 11 December 2026 this was gated on
         # steps.docs.outcome == 'success', so on 10 December a build that stopped at doc_figures took all three checks
@@ -666,6 +668,7 @@ jobs:
           # named the previous generation (12 December 2026: 18:53:51Z on the page, 21:22:56Z in the manifest)
           python pipeline/warehouse/publish.py --stamp-site
           python tests/test_site_pubnote.py
+          python tests/test_site_course_commit.py
           # The stamp and the PDFs name the commit the day's data landed as, not the head this run was dispatched from.
           # Run 49483648208 stamped aefcef5 while every released PDF said b5fa189, two records of one fact written in two
           # places. The documents step runs on top of the data commit now, so HEAD was that commit when it wrote the
