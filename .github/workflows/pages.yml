@@ -2,7 +2,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "pipeline/site/interactive_dashboard.py", "pipeline/model/interactive_model.py", "pipeline/site/check_interactive_dashboard.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -20,12 +20,26 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    outputs:
+      dashboard: ${{ steps.verify.outputs.digest }}
     env:
       ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.artifact_suffix || 'push' }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Package validated aggregates for the dashboard without committing the feed
+        run: python3 pipeline/site/interactive_dashboard.py
+      - name: Open every dashboard page and verify the latest totals in Chrome
+        id: verify
+        run: |
+          python3 -m venv "$RUNNER_TEMP/report-check"
+          source "$RUNNER_TEMP/report-check/bin/activate"
+          python -m pip install -q playwright==1.62.0
+          if ! command -v google-chrome >/dev/null; then python -m playwright install chromium --only-shell; fi
+          python pipeline/site/check_interactive_dashboard.py
+          cd site/Dashboard
+          echo "digest=$(cat Skills-Gap-Interactive.html live.json world.json model.svg | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         with:
           name: ${{ env.ARTIFACT }}
@@ -43,3 +57,24 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: ${{ env.ARTIFACT }}
+
+      - name: Match the public dashboard and feed to the tested files
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED: ${{ needs.build.outputs.dashboard }}
+        run: |
+          set -euo pipefail
+          cd "$(mktemp -d)"
+          for attempt in {1..10}; do
+            ok=true
+            for file in Skills-Gap-Interactive.html live.json world.json model.svg; do
+              curl --max-time 25 -fsSL "${PAGES_URL%/}/Dashboard/$file?open=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt-$(date +%s)" -o "$file" || { ok=false; break; }
+            done
+            if [ "$ok" = true ] && [ "$(cat Skills-Gap-Interactive.html live.json world.json model.svg | sha256sum | cut -d' ' -f1)" = "$EXPECTED" ]; then
+              python3 -c 'import json; d=json.load(open("live.json")); print("Verified public dashboard", d["latest"], d["published"])'
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The public dashboard does not match the files verified in Chrome"
+          exit 1

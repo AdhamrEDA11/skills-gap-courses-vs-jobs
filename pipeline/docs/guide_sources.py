@@ -11,14 +11,14 @@ from pathlib import Path
 import doc_numbers as dn
 
 ROOT = Path(__file__).resolve().parents[2]
-SITE = 'https://adhamreda11.github.io/skills-gap-courses-vs-jobs/'
+REPORT = 'https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html'
 # The remaining guide is generated from the BIM measures. Both release
 # and compact builds consume the same figure-free source.
 MEASURES = 'docs/DAX-Measures.md'
 SOURCES = {MEASURES}
 QUALITY = 'docs/phases/03_quality_gate_results.md'
 COVERAGE = 'docs/project/07_source_mapping.md'
-HEALTH = '[Quality trends](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/p7.html)'
+HEALTH = '[Dashboard trends](' + REPORT + '#p7)'
 GATE_DETAILS = '[Quality checks](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/p7.html)'
 
 
@@ -60,7 +60,7 @@ Market demand divides matching postings by all current postings. Supply divides 
 
 `gap_index = demand_share / max(supply_share, 0.005)`. Family and country measures use their own demand denominators. Keep the supply denominator market-wide and compare like populations.
 
-[View the latest figures](""" + SITE + """) · [Worked DAX examples](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/DAX-Measures.pdf)
+[View the latest figures](""" + REPORT + """) · [Worked DAX examples](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/DAX-Measures.pdf)
 """
     return replace_section(text, '## 3. Rules that keep totals honest', '### 3.5 Column types in the exports', rules)
 
