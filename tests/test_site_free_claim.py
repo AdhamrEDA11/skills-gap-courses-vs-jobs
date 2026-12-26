@@ -6,9 +6,11 @@ the docs could catch it, because the figure was checked only for being a number.
 
 The card now counts course items and states the free share beside them. This test holds that to the run's own table:
 the total must be the row count of the export, a count labelled free must be a free count, a share stated as free must
-be the share the table gives, and the docs must state the same total and the same share.
+be the share the table gives, and the archived snapshot must reproduce the same totals and free rankings.
 """
 import csv
+import json
+import sys
 import re
 from pathlib import Path
 
@@ -68,11 +70,11 @@ for page in sorted((ROOT / 'site').glob('*.html')):
         assert len(spans) >= 2, (f'{page.name}: the course card states a free share and no note says what it rests on')
         note = spans[1].lower()
         assert 'paid' in note and 'free at source' in note, (
-            f'{page.name}: the course card note does not say what the share rests on: {spans[2]!r}')
+            f'{page.name}: the course card note does not say what the share rests on: {spans[1]!r}')
         noted += 1
 assert noted, 'no card stating a free share was found, so this check proves nothing'
 
-# the published model carries the same two numbers, so the page, the model Power BI reads and the docs agree
+# the published model carries the same two numbers, so the page, the model Power BI reads and the dated archive agree
 provider = ROOT / 'data' / 'published' / 'mart_course_provider.csv'
 assert provider.exists(), f'{provider} is missing, so the published model cannot be checked against the card'
 with provider.open(encoding='utf-8') as fh:
@@ -83,15 +85,17 @@ assert model_total == total, f'the published model counts {model_total:,} course
 assert model_free == free, f'the published model counts {model_free:,} free courses, the run\'s table holds {free:,}'
 assert f'{100 * model_free / model_total:.1f}%' == share, 'the published model\'s free share is not the table\'s'
 
-# the docs state the same two numbers, or the site and the documents disagree about the same run
-numbers = (ROOT / 'docs' / 'Page1-Numbers.md').read_text(encoding='utf-8')
-kpi = re.search(r'^\|\s*KPI 1\.2\s*\|\s*Course items\s*\|\s*([\d,]+)\s*\|', numbers, re.M)
-assert kpi, 'docs/Page1-Numbers.md has no KPI 1.2 Course items row to compare with the site'
-assert number(kpi.group(1)) == total, (f'the docs say {kpi.group(1)} course items, the run\'s table holds {total:,}')
-doc_share = re.search(r'^\|.*free share.*\|\s*([\d.]+)%\s*\|', numbers, re.M | re.I)
-assert doc_share, 'docs/Page1-Numbers.md states no free share to compare with the site'
-assert f'{float(doc_share.group(1)):.1f}%' == share, (f'the docs say {doc_share.group(1)}% free, the run\'s table gives '
-                                                     f'{share}')
-
-print(f'ok site free claim: {cards} cards read, {total:,} course items with {free:,} free ({share}) match the run\'s '
-      f'table and the docs, and a count called free must be a free count')
+# A general guide has no daily KPI table. Rebuild the free-only comparison from
+# the archived provider totals and dated course keys independently of the live SQL.
+sys.path.insert(0, str(ROOT / 'pipeline' / 'site'))
+import free_gap
+history = ROOT / 'data' / 'history'
+run = json.loads((history / 'run_manifest.json').read_text(encoding='utf-8'))
+day = run['run_date']
+assert run['courses'] == total == free + paid
+with (history / 'course_day.csv').open(newline='', encoding='utf-8') as stream:
+    assert [int(r['courses']) for r in csv.DictReader(stream) if r['run_date'] == day] == [total]
+assert free_gap.archived_counts(history, day)[0] == free
+page = (ROOT / 'site/p5.html').read_text(encoding='utf-8')
+assert free_gap.from_archive(history, day) in page, 'The page differs from the dated free course rankings'
+print(f'Course cards and gap tables match the export, published model and archive for {day}')

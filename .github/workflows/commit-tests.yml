@@ -8,12 +8,12 @@ name: commit-tests
 # it as NOT RUN with its reason, prints how many ran, and never counts a test it could not run as a pass.
 on:
   push:
-    branches: [main]
+    branches: [main, 'fix/**', 'feature/**']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: commit-tests
+  group: commit-tests-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   tests:
