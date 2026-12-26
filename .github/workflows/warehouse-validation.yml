@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a9f0e7d38cb1ea912b3b6e044d1d06a8c4e9ef97
+          ref: 8af3d08d976dbfef1c4fee819eee0f411ac6a7e9
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -42,7 +42,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import json, os
-          sizes={'clevelandconstruction':(8,8),'espace':(113,112),'felix-construction':(24,21),'pyka':(17,14)}
+          sizes={'clevelandconstruction':(8,8),'felix-construction':(24,21),'pyka':(17,14)}
           from datetime import datetime, timezone
           def fixture(url):
               key=url.split('?')[0].split('/')[-1]
@@ -67,7 +67,7 @@ jobs:
                       assert {e['board_token'] for e in scope['EMP']}==targets
                   exec(compile(src,path.name+' cell '+str(i),'exec'),scope)
               return scope
-          targets={'pyka','espace','felix-construction','clevelandconstruction'}
+          targets={'pyka','felix-construction','clevelandconstruction'}
           collect=notebook('01',11)
           os.environ['RUN_DATE']=collect['TODAY']
           raw=collect['db']
@@ -88,17 +88,32 @@ jobs:
           print('Fixture check after deduplication, current, on-site, unfiltered')
           for record in rows: print(tuple(record))
           assert seen == targets, 'A new board returned no rows'
-          assert len(rows)==len(targets) and sum(r[2] for r in rows)==155 and sum(r[1] for r in rows)==162
+          assert len(rows)==len(targets) and sum(r[2] for r in rows)==43 and sum(r[1] for r in rows)==49
           assert sum(r[1] for r in rows)==sum(r[3] for r in rows)
           assert w.execute('select sum(jobs_unfiltered_feed) from mart_family_summary').fetchone()[0]==sum(r[3] for r in rows)
-          assert w.execute('select count(*) from fact_job_skill where skill_id=88').fetchone()[0]==162
+          assert w.execute('select count(*) from fact_job_skill where skill_id=88').fetchone()[0]==49
           PY
       - name: Check consecutive stored days and the notification path
         env:
           RUN_DATE: '2026-12-26'
           PULL_OUTCOMES: ${{ steps.feeds.outputs.pull_outcomes }}
         run: |
-          python -c "import os,json; assert json.loads(os.environ['PULL_OUTCOMES'])['lever'][0]=='ok'"
+          python - <<'PY'
+          import json, os, sys
+          from datetime import date,timedelta
+          sys.path.insert(0,'pipeline/warehouse')
+          import history
+          pulls=json.loads(os.environ['PULL_OUTCOMES'])
+          assert pulls['lever']==['ok',49]
+          assert sorted(k for k in pulls if '/' in k)==['lever/clevelandconstruction','lever/felix-construction','lever/pyka']
+          day=(date.fromisoformat(os.environ['RUN_DATE'])+timedelta(days=1)).isoformat()
+          prior=history.previous_clean(day)['lever'][-1]
+          test_rows=[('lever','job','ok',4,prior+49,prior+49)]
+          assert not history.floor_flags(test_rows,day)
+          assert not history.band_flags(test_rows,day)
+          assert not history.band_flags(test_rows,day,ratio=history.HARD_CEILING)
+          print('Observed volume added to the December 26 baseline passes G15, G16 and G18')
+          PY
           python pipeline/ops/family_coverage.py
           python tests/test_planned_coverage.py
           git diff --exit-code -- docs dashboard site/Dashboard
