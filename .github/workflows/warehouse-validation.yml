@@ -8,10 +8,12 @@ jobs:
   warehouse:
     runs-on: ubuntu-24.04
     timeout-minutes: 110
+    env:
+      MSSQL_HOST: 127.0.0.1
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f38c7df75b7b355a6236e6a2464c10f26145234f
+          ref: d898a8aa2e46ccc25fdebd24c3cf5645c98b1597
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -30,8 +32,8 @@ jobs:
           export MSSQL_SA_PASSWORD="$(openssl rand -hex 24)Aa!"
           echo "::add-mask::$MSSQL_SA_PASSWORD"
           echo "MSSQL_SA_PASSWORD=$MSSQL_SA_PASSWORD" >> "$GITHUB_ENV"
-          docker run --rm -d -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD -p 127.0.0.1:1433:1433 mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
-          python pipeline/warehouse/wh.py wait
+          docker run --name validation-server -d -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD -p 127.0.0.1:1433:1433 mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
+          python pipeline/warehouse/wh.py wait || { docker inspect --format "{{.State.Status}}" validation-server; docker logs validation-server 2>&1 | grep -Ei "error [0-9]|ready for client connections|sql server is terminating" | tail -6; exit 1; }
       - name: Collect and check the warehouse with production gates
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -50,5 +52,12 @@ jobs:
           NotebookClient(nb,timeout=7200,kernel_name='python3',resources={'metadata':{'path':str(p.parent)}}).execute()
           PY
           python tests/test_pipeline.py
+          python pipeline/warehouse/rebuild_archive.py --from-db data/raw.db --days "$(date -u +%F)"
+          python pipeline/warehouse/publish.py
+          python pipeline/warehouse/publish.py --check
+          python pipeline/warehouse/run_manifest.py --write --record-only
+          python pipeline/model/measure_audit.py
           python tests/test_site_free_claim.py
+          python pipeline/warehouse/publish.py --stamp-site
+          python tests/test_site_course_commit.py
           git diff --exit-code -- docs dashboard site/Dashboard
