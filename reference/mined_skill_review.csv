@@ -40,3 +40,11 @@ production systems experience,rejected,sentence fragment from the extraction pat
 scientific libraries strong,rejected,sentence fragment from the extraction pattern
 engineering through coding,rejected,sentence fragment from the extraction pattern
 mathematical modeling signal,rejected,sentence fragment from the extraction pattern
+catered meals,rejected,Workplace benefit
+any,rejected,Sentence fragment
+excel,rejected,The verb is ambiguous without the existing spreadsheet context
+payments,rejected,Use the qualified payment processing aliases
+financial services,rejected,Industry rather than a named skill
+persistent compute,rejected,Insufficient context to identify a technology or practice
+consulting,rejected,Broad activity or job category
+distributed data systems,alias added,Specific distributed systems phrase under System Design
