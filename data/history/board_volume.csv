@@ -1429,7 +1429,7 @@ run_date,board,postings
 2026-12-26,ashby: Alchemy,14
 2026-12-26,ashby: Amplitude,47
 2026-12-26,ashby: Anyscale,21
-2026-12-26,ashby: Benchling,53
+2026-12-26,ashby: Benchling,51
 2026-12-26,ashby: ClickUp,41
 2026-12-26,ashby: Cohere,139
 2026-12-26,ashby: GetYourGuide,76
@@ -1446,13 +1446,13 @@ run_date,board,postings
 2026-12-26,ashby: Render,48
 2026-12-26,ashby: Sentry,32
 2026-12-26,ashby: Snowflake,398
-2026-12-26,ashby: Supabase,77
+2026-12-26,ashby: Supabase,76
 2026-12-26,ashby: Temporal,98
-2026-12-26,greenhouse: Adyen,192
+2026-12-26,greenhouse: Adyen,191
 2026-12-26,greenhouse: Affirm,202
 2026-12-26,greenhouse: Airbnb,198
 2026-12-26,greenhouse: Airtable,10
-2026-12-26,greenhouse: Anthropic,734
+2026-12-26,greenhouse: Anthropic,736
 2026-12-26,greenhouse: Asana,116
 2026-12-26,greenhouse: Attentive,34
 2026-12-26,greenhouse: Braze,386
@@ -1491,19 +1491,19 @@ run_date,board,postings
 2026-12-26,greenhouse: Mercury,54
 2026-12-26,greenhouse: Mixpanel,42
 2026-12-26,greenhouse: MongoDB,441
-2026-12-26,greenhouse: Monzo,63
+2026-12-26,greenhouse: Monzo,62
 2026-12-26,greenhouse: N26,17
 2026-12-26,greenhouse: New Relic,34
 2026-12-26,greenhouse: Nextdoor,34
-2026-12-26,greenhouse: Okta,312
+2026-12-26,greenhouse: Okta,311
 2026-12-26,greenhouse: PagerDuty,47
 2026-12-26,greenhouse: Peloton,56
 2026-12-26,greenhouse: Pinterest,135
 2026-12-26,greenhouse: PlanetScale,6
 2026-12-26,greenhouse: Reddit,170
 2026-12-26,greenhouse: Ripple,96
-2026-12-26,greenhouse: Robinhood,218
-2026-12-26,greenhouse: Samsara,308
+2026-12-26,greenhouse: Robinhood,217
+2026-12-26,greenhouse: Samsara,309
 2026-12-26,greenhouse: Scale AI,145
 2026-12-26,greenhouse: SoFi,70
 2026-12-26,greenhouse: Squarespace,28
@@ -1514,4 +1514,7 @@ run_date,board,postings
 2026-12-26,greenhouse: Vercel,80
 2026-12-26,greenhouse: Wise,18
 2026-12-26,greenhouse: trivago,14
+2026-12-26,lever: Cleveland Construction,8
+2026-12-26,lever: Felix Construction,24
+2026-12-26,lever: Pyka,17
 2026-12-26,lever: SonarSource,110
