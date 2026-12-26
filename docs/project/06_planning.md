@@ -10,7 +10,7 @@
 - [Schedule as it now runs](#schedule-as-it-now-runs)
 - [Effort, as delivered](#effort-as-delivered)
 - [Risk register](#risk-register)
-- [What would be planned next](#what-would-be-planned-next)
+- [What was planned next, and where it landed](#what-was-planned-next-and-where-it-landed)
 
 <!-- /toc -->
 
@@ -84,6 +84,13 @@ Likelihood and impact are judged for the project as it runs today, and each risk
 | R10 | Republishing job postings breaches API terms | Low if the rule holds | Legal exposure and loss of access | Raw databases and job-level exports are git-ignored; only aggregates are published | `.gitignore`, `03_source_register.md` |
 | R11 | The daily run fails and nobody notices | Medium | A stale site shown as current | Several scheduled attempts, an early exit when today is already done, and the run date printed on every page | `daily.yml`, site footer |
 
-## What would be planned next
+## What was planned next, and where it landed
 
-Four items follow directly from the risk register and are not built: a second skill dictionary review pass over the largest unmatched terms, a coverage check that compares a family's share across two consecutive runs, an alert when a source fails twice in a row, and a wider set of job sources to reduce the remote-first skew. Each is named here so that a reader can tell what is missing from the project rather than from the data.
+Four items followed directly from the risk register, and all four are built now. Each is recorded here with where it lives, so a reader can check the claim in the repository rather than take it on trust.
+
+- A second review pass over the largest unmatched skill terms: the candidates and the decision on each one, with its reason, are in `reference/mined_skill_review.csv`, and the terms accepted as aliases reach the dictionary the matcher reads (`reference/skill_dictionary.csv`).
+- A coverage check that compares a role family's share across two consecutive runs, so a family that moves is separated from the run-to-run noise: `pipeline/ops/family_coverage.py`, which the refresh runs before it publishes.
+- An alert when a source fails twice in a row, so one bad night is not read as a dead source: the consecutive-failure path in `pipeline/ops/notify.py`, which names the sources in the notification.
+- A wider set of job sources, to reduce the remote-first skew the sample carries: the employer boards added to `reference/employers.csv` and collected by `notebooks/01_collect.ipynb`.
+
+What none of these remove is in the risk register above: the sample is still not a census of any market, and the limits it carries are stated beside every figure the pages publish.
