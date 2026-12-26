@@ -86,7 +86,7 @@ skill_id,skill,family,is_soft_skill,origin,alias_patterns_json
 85,React Native / Flutter,mobile,0,curated_market_v2,"[""react native"", ""flutter"", ""mobile app(lication)? development""]"
 86,GraphQL,web,0,curated_market_v2,"[""graphql""]"
 87,Microservices,web,0,curated_market_v2,"[""microservices?"", ""service-oriented""]"
-88,System Design,cs,0,curated_market_v2,"[""system design"", ""distributed systems?"", ""scalable systems?""]"
+88,System Design,cs,0,curated_market_v2,"[""system design"", ""distributed systems?"", ""distributed data systems?"", ""scalable systems?""]"
 89,Testing / QA,engineering,0,curated_market_v2,"[""test automation"", ""unit tests?"", ""quality assurance"", ""\\bqa\\b"", ""selenium"", ""cypress"", ""jest""]"
 90,Code Review,engineering,0,curated_market_v2,"[""code reviews?"", ""pull requests?""]"
 91,Object-Oriented Design,cs,0,curated_market_v2,"[""object[- ]oriented"", ""design patterns""]"
