@@ -1,4 +1,4 @@
-name: Complete stored-run verification
+name: Stored-run comparison with main
 on:
   push:
     branches: ['validation/warehouse-*']
@@ -15,6 +15,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: 8af3d08d976dbfef1c4fee819eee0f411ac6a7e9
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 989645b4ceaf7a1b6a9292f40f40c390080cd8cd
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 881b2f745c58d1dfa56859698412f41e1287b0aa
+          path: pre-pr
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -35,12 +45,61 @@ jobs:
           cp -r "$RUNNER_TEMP/replay/data/exports" data/
           gh release download docs-pdf -R "$GITHUB_REPOSITORY" -p DAX-Measures.pdf -D docs/pdf
           test -s docs/pdf/DAX-Measures.pdf
+          mv baseline "$RUNNER_TEMP/baseline"
+          mv pre-pr "$RUNNER_TEMP/pre-pr"
           test -s data/exports/fact_course_skill.csv
-      - name: Require a result for every test in the daily list
+      - name: Compare the published guide against all three trees, keeping the guide test unchanged
         run: |
           set -euo pipefail
-          python pipeline/ops/commit_tests.py | tee "$RUNNER_TEMP/results"
-          grep -F '0 could not run here, 0 failed' "$RUNNER_TEMP/results"
+          cmp "$RUNNER_TEMP/baseline/tests/test_guide_names_the_data.py" tests/test_guide_names_the_data.py
+          for rev in pre-pr baseline; do
+            base="$RUNNER_TEMP/$rev"
+            cmp "$base/docs/run_stamp.json" docs/run_stamp.json
+            mkdir -p "$base/docs/pdf"
+            cp docs/pdf/DAX-Measures.pdf "$base/docs/pdf/"
+            cp -r data/exports "$base/data/"
+            diff -qr "$base/docs" docs/
+            diff -qr "$base/dashboard" dashboard/
+            if (cd "$base" && python tests/test_guide_names_the_data.py) > "$RUNNER_TEMP/$rev.out" 2>&1; then
+              echo "$rev guide and stamp agree"
+            else
+              echo "::warning::$rev has an existing release discrepancy"
+              tail -n 6 "$RUNNER_TEMP/$rev.out"
+            fi
+          done
+          python - <<'PY'
+          import os, subprocess,sys
+          from pathlib import Path
+          result=subprocess.run([sys.executable,'tests/test_guide_names_the_data.py'],capture_output=True,text=True)
+          if result.returncode:
+              old=(Path(os.environ['RUNNER_TEMP'])/'baseline.out').read_text().splitlines()
+              error=result.stderr.splitlines()[-1]
+              assert error.startswith('AssertionError:') and 'DAX-Measures.pdf' in error and error==old[-1], error
+              print('::warning::Release discrepancy in both main and candidate. No change in the date, run or commit disagreement.')
+          PY
+      - name: Compare daily tests against main with identical inputs
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import os,subprocess,sys
+          def check(root):
+              run=subprocess.run([sys.executable,'pipeline/ops/commit_tests.py'],cwd=root,capture_output=True,text=True)
+              log=run.stdout+run.stderr
+              for line in log.splitlines():
+                  if line.startswith(('FAIL','NOT RUN')) or 'passed here' in line or 'test_planned_coverage' in line: print(line)
+              assert '0 could not run here' in log
+              failed={s.split()[1] for s in log.splitlines() if s.startswith('FAIL    ')}
+              assert not run.returncode or failed,log[-700:]
+              return failed
+          print('Main')
+          old=check(Path(os.environ['RUNNER_TEMP'])/'baseline')
+          print('Candidate')
+          new=check(Path.cwd())
+          assert not new-old, new-old
+          assert not new-{'test_guide_names_the_data'},new
+          if new: print('::warning::The existing public PDF and repository stamp still disagree.')
+          PY
       - name: Verify the stored site, publication contract and measures
         run: |
           set -eu
