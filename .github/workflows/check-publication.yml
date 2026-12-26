@@ -1,0 +1,72 @@
+name: Full publication checks
+on:
+  push:
+    branches: ['validation/published-guide-*']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BUILD_DOCUMENTS: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c666255455156f51c5f5cccaa532dd788d6786f6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.3'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Restore the exact daily publication without replacing tracked history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run=$(python -c "import json; print(json.load(open('site/last_attempt.json'))['last_publication']['run'])")
+          [[ "$run" =~ ^[0-9]+$ ]]
+          dir="$RUNNER_TEMP/replay"
+          mkdir -p "$dir/pipeline/collect" "$dir/data/history"
+          cp pipeline/collect/fetch_run_exports.py "$dir/pipeline/collect/"
+          cp data/history/fact_course_skill.csv "$dir/data/history/"
+          python "$dir/pipeline/collect/fetch_run_exports.py" --run "$run"
+          cp -r "$dir/data/exports" data/
+          sha=$(python -c "import json; print(json.load(open('data/exports/published_run.json'))['sha'])")
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags --depth=1 origin "$sha"
+          test "$(python pipeline/docs/guide_release.py pin)" = "$sha"
+          echo "DATA_COMMIT=$sha" >> "$GITHUB_ENV"
+          echo "DATA_RUN_ID=$run" >> "$GITHUB_ENV"
+          echo "RUN_DATE=$(python -c "import json; print(json.load(open('data/exports/published_run.json'))['run_date'])")" >> "$GITHUB_ENV"
+      - name: Verify the existing public PDF against the committed stamp, without building
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download docs-pdf --pattern DAX-Measures.pdf --dir docs/pdf
+          python pipeline/docs/check_stamp_commit.py
+          python pipeline/docs/guide_release.py verify
+          python tests/test_guide_names_the_data.py
+      - name: Require the complete test suite and reconcile the published numbers
+        run: |
+          set -euo pipefail
+          python pipeline/ops/commit_tests.py | tee "$RUNNER_TEMP/tests"
+          grep -F '0 could not run here, 0 failed' "$RUNNER_TEMP/tests"
+          python pipeline/warehouse/publish.py --check
+          python pipeline/docs/doc_numbers.py
+          python pipeline/docs/doc_figures.py
+          python pipeline/model/measure_audit.py
+          python pipeline/ops/check_commit_order.py
+          python tests/test_site_free_claim.py
+          python tests/test_site_course_commit.py
+          python tests/test_site_pubnote.py
+          python tests/test_the_manifest_counts_the_tree_it_ships.py
+          python tests/test_guide_names_the_data.py
+          python pipeline/docs/guide_release.py verify
+      - name: Compare the public site to this exact proposed tree
+        run: |
+          python pipeline/docs/guide_release.py live
+          python tests/test_planned_coverage.py
+          git diff --exit-code --stat
