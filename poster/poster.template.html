@@ -2,179 +2,332 @@
 <html lang="en"><head><meta charset="utf-8"><title>Skills Gap: Courses vs Jobs</title>
 <style>@page{size:1800px 1500px;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:1800px;height:1500px;overflow:hidden;background:#f2f5f9;color:#16263d;
+body{width:1800px;height:1500px;overflow:hidden;background:#fff;color:#16263d;
      font-family:'DejaVu Sans',Arial,sans-serif}
-.wrap{height:1500px;display:flex;flex-direction:column}
+.page{height:1500px;display:flex;flex-direction:column;padding:24px 36px 18px;gap:16px}
 
-/* header */
-.top{height:310px;flex:none;background:#0e2440;background-image:linear-gradient(105deg,#0e2440 0px,#123253 1080px,#164766 1800px);
-     color:#fff;padding:0 84px;display:flex;flex-direction:column;justify-content:center;position:relative}
-.eyebrow{font-size:15px;letter-spacing:3.4px;text-transform:uppercase;color:#5fd3c6;font-weight:700}
-h1{font-size:68px;line-height:1.04;letter-spacing:-1px;font-weight:700;margin-top:18px}
-.sub{font-size:24px;line-height:1.45;color:#b9cce2;margin-top:20px;max-width:1200px}
-.mark{position:absolute;right:84px;top:66px;display:flex;align-items:center;gap:13px;color:#8fb3d4}
-.mark span{font-size:13px;letter-spacing:2.8px;text-transform:uppercase}
-.mark svg{width:26px;height:26px}
+/* title */
+.head{flex:none;text-align:center;padding:2px 0 0}
+h1{font-size:48px;line-height:1.1;letter-spacing:-1px;font-weight:700;color:#0e2440}
+h1 em{font-style:normal;color:#1f6fd1}
+.sub{font-size:18px;color:#5d6f88;margin-top:7px}
+.rule{width:140px;height:3px;background:#1f6fd1;border-radius:2px;margin:11px auto 0}
 
-/* shared */
-main{flex:1;padding:38px 84px 0;display:flex;flex-direction:column;gap:26px}
-.card{background:#fff;border:1px solid #e3e9f2;border-radius:20px;box-shadow:0 10px 26px #0e24400d}
-.label{font-size:13px;letter-spacing:2.8px;text-transform:uppercase;color:#7d8ea6;font-weight:700}
-h2{font-size:32px;letter-spacing:-.3px;font-weight:700;color:#0e2440}
-.lead{font-size:21px;font-weight:700;color:#0e2440;line-height:1.4}
-.body{font-size:17px;line-height:1.62;color:#46586f}
+/* rows */
+.row{display:flex;flex:1 1 auto;min-height:0}
+.arw{width:20px;flex:none;display:flex;align-items:center;justify-content:center;color:#9db2c9}
+.arw svg{width:18px;height:18px}
 
-/* problem / build */
-.intro{height:272px;flex:none;display:flex;align-items:center}
-.col{flex:1;padding:0 50px}
-.col:first-child{border-right:1px solid #e6ebf3}
-.col .lead{margin-top:15px}
-.col .body{margin-top:13px;max-width:660px}
+/* card */
+.card{background:#fff;border:1px solid #e4eaf3;border-radius:12px;box-shadow:0 6px 18px #0e244012;
+      overflow:hidden;display:flex;flex-direction:column}
+.hd{height:44px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;color:#fff;
+    font-size:18px;font-weight:700;letter-spacing:-.2px}
+.hd .hi{width:26px;height:26px;border-radius:7px;background:#ffffff2e;display:flex;align-items:center;justify-content:center;flex:none}
+.hd .hi svg{width:15px;height:15px}
+.b1{--c:#1f6fd1;--t:#e8f1fd}.b1 .hd{background:#1f6fd1}
+.b2{--c:#6b3fd4;--t:#efe9fc}.b2 .hd{background:#6b3fd4}
+.b3{--c:#12a38f;--t:#e3f6f2}.b3 .hd{background:#12a38f}
+.b4{--c:#ef7d2a;--t:#fdefe2}.b4 .hd{background:#ef7d2a}
+.b5{--c:#1f9bd1;--t:#e4f2fb}.b5 .hd{background:#1f9bd1}
+.b6{--c:#2e9e5b;--t:#e6f5ec}.b6 .hd{background:#2e9e5b}
+.b7{--c:#0e2440;--t:#e7ecf3}.b7 .hd{background:#0e2440}
+.b8{--c:#a9761f;--t:#fbf1de}.b8 .hd{background:#a9761f}
 
-/* architecture */
-.arch{height:474px;flex:none;padding:34px 40px 30px;display:flex;flex-direction:column}
-.arch .head{display:flex;align-items:baseline;justify-content:space-between;gap:40px}
-.arch .head .body{font-size:16px;color:#5d6f88}
-.flow{display:flex;align-items:stretch;margin-top:26px;height:236px}
-.src{width:250px;flex:none;border:1px dashed #b9c8db;border-radius:16px;padding:18px;background:#f8fafd;
-     display:flex;flex-direction:column;justify-content:center}
-.src .label{font-size:12px;letter-spacing:2.2px;margin-bottom:4px}
-.chip{display:block;font-size:15px;line-height:1.3;color:#33455e;background:#fff;border:1px solid #dde5ef;
-      border-radius:10px;padding:11px 13px;margin-top:10px}
-.arrow{width:44px;flex:none;display:flex;align-items:center;justify-content:center;color:#93aac4}
-.arrow svg{width:26px;height:26px}
-.step{flex:1;border:1px solid #e3e9f2;border-radius:16px;padding:22px 19px 18px;background:#fbfcfe;
-      display:flex;flex-direction:column;gap:13px;position:relative;overflow:hidden}
-.step:before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:#dbe6f4}
-.step.s1:before{background:#1d6fd0}.step.s2:before{background:#1d6fd0}.step.s3:before{background:#1d6fd0}
-.step.s4:before{background:#1d6fd0}.step.s5:before{background:#12856f}
-.step .tag{margin-top:auto;padding-top:13px;border-top:1px solid #eef2f7;font-size:11px;letter-spacing:1.5px;
-      text-transform:uppercase;color:#93a4b9;font-weight:700}
-.step.pub{background:#0e2440;border-color:#0e2440}
-.step.pub b{color:#fff}.step.pub p{color:#b9cce2}
-.step.pub .tag{color:#8fb3d4;border-top-color:#ffffff1f}
-.step.pub .ico{background:#ffffff1a;color:#5fd3c6}
-.ico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center}
-.ico svg{width:24px;height:24px}
-.ico.a{background:#e8f1fd;color:#1d6fd0}
-.ico.b{background:#e8f1fd;color:#1d6fd0}
-.ico.c{background:#e8f1fd;color:#1d6fd0}
-.ico.d{background:#e8f1fd;color:#1d6fd0}
-.ico.e{background:#e4f5f1;color:#12856f}
-.step b{font-size:20px;letter-spacing:-.2px;color:#0e2440}
-.step p{font-size:15px;line-height:1.5;color:#5d6f88}
-.legend{display:flex;align-items:flex-start;gap:34px;margin-top:auto;padding-top:22px;border-top:1px solid #eef2f7}
-.lblock{display:flex;gap:12px;align-items:flex-start}
-.lblock>svg{width:19px;height:19px;color:#12856f;flex:none;margin-top:2px}
-.lblock p{font-size:15px;color:#5d6f88;line-height:1.5}
-.lblock p b{color:#33455e}
-.lblock.names{margin-left:auto;max-width:830px}
-.lblock.names .label{font-size:11.5px;letter-spacing:2.2px;color:#a3b2c5;margin-bottom:5px}
-.lblock.names p{font-size:13.5px;color:#8798ad;line-height:1.55}
+/* bullets */
+ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+li{position:relative;padding-left:15px;font-size:14.5px;line-height:1.42;color:#46586f}
+li:before{content:'';position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:var(--c)}
+
+/* row 1 */
+.r1{height:252px;gap:0}
+.r1 .card{flex:1}
+.r1 .body{flex:1;display:flex;gap:15px;padding:16px 18px 16px 15px;align-items:flex-start}
+.bigicon{width:60px;height:60px;border-radius:13px;background:var(--t);color:var(--c);flex:none;
+      display:flex;align-items:center;justify-content:center}
+.bigicon svg{width:33px;height:33px}
+
+/* row 2 */
+.r2{height:448px;gap:18px}
+.r2 .arch{width:830px}
+.r2 .model{width:430px}
+.r2 .stack{width:430px}
+
+.flow{display:flex;align-items:stretch;padding:16px 16px 0;gap:0;flex:none;height:186px}
+.st{flex:1;border:1px solid #dfe8f2;border-radius:10px;background:#f8fbfe;padding:14px 10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center}
+.st .si{width:40px;height:40px;border-radius:10px;background:#e8f1fd;color:#1f6fd1;display:flex;align-items:center;justify-content:center}
+.st .si svg{width:21px;height:21px}
+.st b{font-size:15px;color:#0e2440}
+.st span{font-size:12px;line-height:1.35;color:#66788f}
+.farw{width:26px;flex:none;display:flex;align-items:center;justify-content:center;color:#9db2c9}
+.farw svg{width:18px;height:18px}
+
+.chiprow{margin-top:16px;padding:0 16px;display:flex;flex-direction:column;gap:10px}
+.chiprow .grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chiprow .gl{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#8798ad;font-weight:700;width:76px;flex:none}
+.chip{font-size:12.5px;line-height:1;color:#33455e;background:#f4f7fb;border:1px solid #e2e9f2;border-radius:20px;padding:7px 11px}
+.arch .foot-line{margin-top:auto;padding:12px 16px 13px;border-top:1px solid #eef2f7;font-size:13px;color:#5d6f88;
+      display:flex;align-items:center;gap:9px}
+.arch .foot-line svg{width:16px;height:16px;color:#12a38f;flex:none}
+.arch .foot-line b{color:#33455e}
+
+.model .mbody{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4px 0 6px}
+.model svg{width:100%;height:auto;display:block;padding:0 10px}
+.model .cap{padding:0 18px;font-size:13px;line-height:1.5;color:#7d8ea6;margin-top:14px}
+
+.stack .chips{padding:20px 16px 0;flex:1;display:flex;flex-wrap:wrap;gap:12px;align-content:center}
+.tool{display:flex;align-items:center;gap:10px;font-size:14.5px;color:#33455e;background:#f7f9fc;
+      border:1px solid #e2e9f2;border-radius:26px;padding:12px 15px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.stack .note{margin-top:auto;margin-left:16px;margin-right:16px;margin-bottom:16px;
+      border-top:1px solid #eef2f7;padding-top:13px;font-size:12.5px;line-height:1.45;color:#7d8ea6}
+
+/* row 3: timeline + deployment + future */
+.r3{height:250px;gap:18px}
+.r3 .timeline{width:830px}
+.r3 .deploy{width:430px}
+.r3 .future{width:430px}
+.r3 .body{padding:18px 16px 14px;flex:1;display:flex;align-items:flex-start}
+.r3 .body ul{gap:12px}
+
+.tl{flex:1;display:flex;align-items:stretch;padding:18px 16px 20px}
+.ph{flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 26px 0 32px;
+    clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%,22px 50%);
+    margin-left:-22px}
+.ph:first-child{margin-left:0;padding-left:20px;
+    clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%)}
+.ph:last-child{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,22px 50%)}
+.ph b{font-size:14.5px;color:#0e2440}
+.ph span{font-size:11.5px;line-height:1.3;color:#66788f}
+.ph.p1{background:#d9e8fa}.ph.p1 b{color:#1a5fb4}
+.ph.p2{background:#e3dbfa}.ph.p2 b{color:#5c34bd}
+.ph.p3{background:#cfeee7}.ph.p3 b{color:#0e8a78}
+.ph.p4{background:#fbe0c6}.ph.p4 b{color:#d06a17}
+.ph.p5{background:#e3e8f0}.ph.p5 b{color:#2c3e55}
+.ph.p6{background:#d5dfec}.ph.p6 b{color:#0e2440}
+
+/* row 4: limits */
+.r4{height:104px;gap:18px}
+.limits{flex:1}
+.limits .items{flex:1;display:flex;align-items:center;gap:26px;padding:0 18px}
+.limits .item{flex:1;font-size:12.5px;line-height:1.45;color:#6a5c40;padding-left:13px;border-left:2px solid #eadcc0}
 
 /* outcomes */
-.gets{height:258px;flex:none;padding:30px 40px 32px;display:flex;flex-direction:column}
-.tiles{display:flex;gap:20px;margin-top:auto}
-.tile{flex:1;border:1px solid #e3e9f2;border-radius:16px;padding:26px 22px;background:#fbfcfe;display:flex;gap:16px;align-items:flex-start}
-.tile .ico{width:44px;height:44px;flex:none}
-.tile b{display:block;font-size:18px;color:#0e2440;margin-bottom:6px}
-.tile p{font-size:14.5px;line-height:1.5;color:#5d6f88}
+.out{flex:none;height:84px;background:#0e2440;border-radius:12px;display:flex;align-items:center;
+     gap:22px;padding:0 24px;color:#fff}
+.out .ot{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;flex:none}
+.out .ot svg{width:22px;height:22px;color:#5fd3c6}
+.out .oks{display:flex;gap:10px;flex-wrap:wrap}
+.ok{display:flex;align-items:center;gap:7px;font-size:13px;color:#eaf3ec;background:#ffffff14;
+    border:1px solid #ffffff26;border-radius:20px;padding:7px 12px}
+.ok i{font-style:normal;width:16px;height:16px;border-radius:50%;background:#2e9e5b;color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:10px;flex:none}
 
 /* footer */
-.foot{height:96px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 84px;color:#6b7d94}
-.foot .who{font-size:19px;color:#0e2440;font-weight:700}
-.foot .who i{font-style:normal;font-weight:400;color:#6b7d94;font-size:16px;margin-left:12px}
-.foot .right{font-size:13px;letter-spacing:2.4px;text-transform:uppercase;color:#8798ad}
+.foot{flex:none;height:32px;display:flex;align-items:center;justify-content:space-between;color:#8798ad;font-size:12px}
+.foot b{color:#0e2440;font-size:13px}
 </style></head>
-<body><div class="wrap">
+<body><div class="page">
 
-<header class="top">
-  <div class="eyebrow">End-to-end data project</div>
-  <h1>Skills Gap: Courses vs Jobs</h1>
-  <div class="sub">What the job market asks for, set against what free courses actually teach.</div>
-  <div class="mark">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg>
-    <span>Collect &middot; Model &middot; Publish</span>
-  </div>
+<header class="head">
+  <h1>Skills Gap: <em>Courses vs Jobs</em></h1>
+  <div class="sub">What the job market asks for, set against what free courses actually teach</div>
+  <div class="rule"></div>
 </header>
 
-<main>
-  <section class="card intro">
-    <div class="col">
-      <div class="label">The problem</div>
-      <div class="lead">Learners choose courses blind.</div>
-      <div class="body">Free catalogs say what a course teaches. Job boards say what employers ask for. Nothing joins
-      the two, so nobody can see which skills are taught and which are only wanted.</div>
-    </div>
-    <div class="col">
-      <div class="label">What we built</div>
-      <div class="lead">One pipeline that puts both sides on the same scale.</div>
-      <div class="body">Courses and live job postings are collected, cleaned and reduced to one skill list. The gap
-      between them is ranked by skill and by role family, with a learning path for each family.</div>
+<div class="row r1">
+  <section class="card b1">
+    <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg></span>Project Overview</div>
+    <div class="body">
+      <div class="bigicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg></div>
+      <ul>
+        <li>Joins free course catalogs with live job postings</li>
+        <li>Demand side: what employers ask for, by role family</li>
+        <li>Supply side: what free courses actually teach</li>
+        <li>Output: the gap, ranked, with a learning path</li>
+      </ul>
     </div>
   </section>
-
-  <section class="card arch">
-    <div class="head">
-      <h2>How it works</h2>
-      <div class="body">Each stage is a step of the code, and the whole chain runs on its own.</div>
+  <div class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg></div>
+  <section class="card b2">
+    <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg></span>Business Problem</div>
+    <div class="body">
+      <div class="bigicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M9 9v11"/></svg></div>
+      <ul>
+        <li>Learners pick courses without knowing what is wanted</li>
+        <li>No single view compares demand with coverage</li>
+        <li>Catalogs and job boards sit in different shapes</li>
+        <li>Nobody can say which skills are only asked for</li>
+      </ul>
     </div>
+  </section>
+  <div class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg></div>
+  <section class="card b3">
+    <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 3 6-7"/><path d="M15 8h4v4"/></svg></span>Proposed Solution</div>
+    <div class="body">
+      <div class="bigicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 3 6-7"/><path d="M15 8h4v4"/></svg></div>
+      <ul>
+        <li>Collect both sides through public APIs</li>
+        <li>Match skills the same way in jobs and courses</li>
+        <li>Rank the gap by skill and by role family</li>
+        <li>Publish a site and a dashboard anyone can open</li>
+      </ul>
+    </div>
+  </section>
+  <div class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg></div>
+  <section class="card b4">
+    <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15v-3"/><path d="M12 15V8"/><path d="M17 15v-5"/></svg></span>Core Features</div>
+    <div class="body">
+      <div class="bigicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15v-3"/><path d="M12 15V8"/><path d="M17 15v-5"/></svg></div>
+      <ul>
+        <li>Gap ranking by skill and role family</li>
+        <li>A learning path for every family</li>
+        <li>Source link kept on every row</li>
+        <li>Daily refresh behind quality gates</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<div class="row r2">
+  <section class="card arch b3">
+    <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7v6H4z"/><path d="M13 12h7v6h-7z"/><path d="M11 9h2v6"/></svg></span>System Architecture</div>
     <div class="flow">
-      <div class="src">
-        <div class="label">Sources</div>
-        <span class="chip">Free course catalogs</span>
-        <span class="chip">Job boards</span>
-        <span class="chip">Company career pages</span>
-      </div>
-      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg></div>
-      <div class="step s1"><div class="ico a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg></div><b>Collect</b><p>Public APIs, raw answers kept</p><div class="tag">Python &middot; REST APIs</div></div>
-      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg></div>
-      <div class="step s2"><div class="ico b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8L4 5z"/></svg></div><b>Clean</b><p>One shape, skills extracted</p><div class="tag">Python &middot; notebooks</div></div>
-      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg></div>
-      <div class="step s3"><div class="ico c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div><b>Validate</b><p>Quality gates stop a bad load</p><div class="tag">Automated tests</div></div>
-      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg></div>
-      <div class="step s4"><div class="ico d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></div><b>Model</b><p>Warehouse and marts</p><div class="tag">SQL Server &middot; SQL</div></div>
-      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg></div>
-      <div class="step pub"><div class="ico e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6"/><path d="M12 16v4"/></svg></div><b>Publish</b><p>Site, exports, dashboard</p><div class="tag">GitHub Pages</div></div>
+      <div class="st"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg></div><b>Collect</b><span>Public APIs, raw answers kept</span></div>
+      <div class="farw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg></div>
+      <div class="st"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8L4 5z"/></svg></div><b>Clean</b><span>One shape, skills pulled out</span></div>
+      <div class="farw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg></div>
+      <div class="st"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div><b>Validate</b><span>Gates stop a bad load</span></div>
+      <div class="farw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg></div>
+      <div class="st"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></div><b>Model</b><span>Warehouse, facts and dimensions</span></div>
+      <div class="farw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg></div>
+      <div class="st"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6"/><path d="M12 16v4"/></svg></div><b>Publish</b><span>Site, reports and dashboard</span></div>
     </div>
-    <div class="legend">
-      <div class="lblock">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0113.7-5.7L20 8"/><path d="M20 4v4h-4"/><path d="M20 12a8 8 0 01-13.7 5.7L4 16"/><path d="M4 20v-4h4"/></svg>
-        <p><b>A scheduled run</b> refreshes the data<br>and republishes the site.</p>
+    <div class="chiprow">
+      <div class="grp"><span class="gl">Inputs</span>
+        <span class="chip">MIT OpenCourseWare</span><span class="chip">MITx</span><span class="chip">Microsoft Learn</span>
+        <span class="chip">freeCodeCamp</span><span class="chip">Himalayas</span><span class="chip">Arbeitnow</span>
+        <span class="chip">Jobicy</span><span class="chip">RemoteOK</span><span class="chip">Remotive</span>
+        <span class="chip">Greenhouse</span><span class="chip">Lever</span><span class="chip">Ashby</span>
       </div>
-      <div class="lblock names">
-        <div><div class="label">Read from</div>
-        <p>MIT OpenCourseWare &middot; MITx &middot; Microsoft Learn &middot; freeCodeCamp &middot; Himalayas &middot; Arbeitnow &middot;
-        Jobicy &middot; RemoteOK &middot; Remotive &middot; Greenhouse &middot; Lever &middot; Ashby</p></div>
+      <div class="grp"><span class="gl">Used by</span>
+        <span class="chip">Learners choosing a course</span><span class="chip">Course reviewers</span><span class="chip">Analysts</span>
       </div>
+    </div>
+    <div class="foot-line">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0113.7-5.7L20 8"/><path d="M20 4v4h-4"/><path d="M20 12a8 8 0 01-13.7 5.7L4 16"/><path d="M4 20v-4h4"/></svg>
+      <span><b>A scheduled run</b> walks the whole chain every day, with no manual step.</span>
     </div>
   </section>
 
-  <section class="card gets">
-    <h2>What you get</h2>
-    <div class="tiles">
-      <div class="tile">
-        <div class="ico a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 19V11"/><path d="M12 19V5"/><path d="M19 19v-6"/></svg></div>
-        <div><b>A gap ranking</b><p>The skills employers ask for that free courses do not teach</p></div>
-      </div>
-      <div class="tile">
-        <div class="ico b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18c0-7 12-4 12-12"/><circle cx="6" cy="18" r="1.8"/><circle cx="18" cy="6" r="1.8"/></svg></div>
-        <div><b>Learning paths</b><p>A route through the free courses that cover each family's gaps</p></div>
-      </div>
-      <div class="tile">
-        <div class="ico c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a4 4 0 005.7 0l2.3-2.3a4 4 0 00-5.7-5.7L11 6.3"/><path d="M14 11a4 4 0 00-5.7 0L6 13.3a4 4 0 005.7 5.7L13 17.7"/></svg></div>
-        <div><b>Traceable rows</b><p>Every row keeps its source name and link</p></div>
-      </div>
-      <div class="tile">
-        <div class="ico e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6"/><path d="M12 16v4"/></svg></div>
-        <div><b>An open site</b><p>Refreshed by an automated run, with its limits stated</p></div>
-      </div>
+  <section class="card model b1">
+    <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></svg></span>Data Model</div>
+    <div class="mbody">
+    <svg viewBox="0 0 420 232" fill="none">
+      <path d="M44 40V100 M140 40V100 M370 40V100" stroke="#c9d6e6" stroke-width="1.5"/>
+      <path d="M256 40L134 100 M256 40L296 100" stroke="#9fc7c0" stroke-width="1.5"/>
+      <path d="M95 154V196 M325 154V196" stroke="#c9d6e6" stroke-width="1.5"/>
+      <g fill="#fff" stroke="#dbe4f0" stroke-width="1.2">
+        <rect x="0" y="0" width="88" height="40" rx="9"/>
+        <rect x="96" y="0" width="88" height="40" rx="9"/>
+        <rect x="200" y="0" width="112" height="40" rx="9"/>
+        <rect x="320" y="0" width="100" height="40" rx="9"/>
+        <rect x="0" y="196" width="190" height="40" rx="9"/>
+        <rect x="230" y="196" width="190" height="40" rx="9"/>
+      </g>
+      <rect x="0" y="100" width="190" height="54" rx="11" fill="#e8f1fd" stroke="#b9d3f5" stroke-width="1.5"/>
+      <rect x="230" y="100" width="190" height="54" rx="11" fill="#e8f1fd" stroke="#b9d3f5" stroke-width="1.5"/>
+      <g fill="#5d6f88" font-size="11.5" font-family="DejaVu Sans, Arial" text-anchor="middle">
+        <text x="44" y="25">Date</text><text x="140" y="25">Source</text><text x="256" y="25">Skill</text><text x="370" y="25">Catalog</text>
+        <text x="95" y="221">Role family</text><text x="325" y="221">Course level</text>
+      </g>
+      <g fill="#0e2440" font-size="14" font-weight="bold" font-family="DejaVu Sans, Arial" text-anchor="middle">
+        <text x="95" y="134">Job postings</text><text x="325" y="134">Courses</text>
+      </g>
+    </svg>
+    <div class="cap">Blue boxes are fact tables, the small boxes are dimensions. The two facts share one skill list, so a
+    skill is counted the same way on the demand side and on the supply side. The model is then opened in Power BI.</div>
     </div>
   </section>
-</main>
 
-<footer class="foot">
-  <div class="who">Adham Reda<i>Data Analyst</i></div>
-  <div class="right">Skills Gap: Courses vs Jobs</div>
-</footer>
+  <section class="card stack b7">
+    <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/></svg></span>Technology Stack</div>
+    <div class="chips">
+      <span class="tool"><i class="dot" style="background:#3776ab"></i>Python</span>
+      <span class="tool"><i class="dot" style="background:#f37626"></i>Jupyter notebooks</span>
+      <span class="tool"><i class="dot" style="background:#cc2927"></i>SQL Server</span>
+      <span class="tool"><i class="dot" style="background:#f2c811"></i>Power BI</span>
+      <span class="tool"><i class="dot" style="background:#24292f"></i>GitHub Actions</span>
+      <span class="tool"><i class="dot" style="background:#1f6fd1"></i>GitHub Pages</span>
+      <span class="tool"><i class="dot" style="background:#5d6f88"></i>REST APIs</span>
+      <span class="tool"><i class="dot" style="background:#150458"></i>pandas</span>
+      <span class="tool"><i class="dot" style="background:#4b8bbe"></i>SQL</span>
+      <span class="tool"><i class="dot" style="background:#f08705"></i>draw.io</span>
+      <span class="tool"><i class="dot" style="background:#0a9edc"></i>Automated tests</span>
+      <span class="tool"><i class="dot" style="background:#e34c26"></i>HTML and CSS</span>
+    </div>
+    <div class="note">Everything runs on GitHub: no server to keep alive, and no step that needs a person.</div>
+  </section>
+</div>
+
+<div class="row r3">
+  <section class="card timeline b7">
+    <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/></svg></span>Development Timeline</div>
+    <div class="tl">
+      <div class="ph p1"><b>Plan</b><span>scope and sources</span></div>
+      <div class="ph p2"><b>Design</b><span>model and pages</span></div>
+      <div class="ph p3"><b>Build</b><span>notebooks and SQL</span></div>
+      <div class="ph p4"><b>Test</b><span>gates and checks</span></div>
+      <div class="ph p5"><b>Automate</b><span>the daily run</span></div>
+      <div class="ph p6"><b>Publish</b><span>site and dashboard</span></div>
+    </div>
+  </section>
+  <section class="card deploy b5">
+    <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1.6A3.5 3.5 0 1117 18z"/><path d="M12 12v5"/><path d="M9.5 14.5L12 12l2.5 2.5"/></svg></span>Deployment</div>
+    <div class="body"><ul>
+      <li>Code, notebooks and docs live in one GitHub repository</li>
+      <li>The site is published from that repository</li>
+      <li>A scheduled run refreshes everything every day</li>
+      <li>No manual step sits between one run and the next</li>
+    </ul></div>
+  </section>
+  <section class="card future b6">
+    <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l6-6 4 3 6-8"/><path d="M15 7h5v5"/></svg></span>Future Improvements</div>
+    <div class="body"><ul>
+      <li>Longer history, so the trends mean something</li>
+      <li>More catalogs once their terms allow it</li>
+      <li>Wider coverage beyond the open job boards</li>
+      <li>A published Power BI report alongside the site</li>
+    </ul></div>
+  </section>
+</div>
+
+<div class="row r4">
+  <section class="card limits b8">
+    <div class="hd"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v5h1"/></svg></span>Where it stops</div>
+    <div class="items">
+      <div class="item">Only boards that publish openly are read, so on-site roles are under-counted</div>
+      <div class="item">Only the company boards listed are read, not the whole market</div>
+      <div class="item">Catalogs that forbid reuse appear as totals, not as course names</div>
+      <div class="item">A country with too few postings stays out of the ranking</div>
+    </div>
+  </section>
+</div>
+
+<div class="out">
+  <div class="ot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v4a4 4 0 01-8 0z"/><path d="M8 5H5v2a3 3 0 003 3"/><path d="M16 5h3v2a3 3 0 01-3 3"/><path d="M12 12v5"/><path d="M8 21h8"/><path d="M10 17h4l1 4H9z"/></svg>Project Outcomes</div>
+  <div class="oks">
+    <span class="ok"><i>&#10003;</i>Gap ranking by skill and family</span>
+    <span class="ok"><i>&#10003;</i>A learning path for every family</span>
+    <span class="ok"><i>&#10003;</i>Site and dashboard published</span>
+    <span class="ok"><i>&#10003;</i>Every row traceable to its source</span>
+    <span class="ok"><i>&#10003;</i>Runs on its own every day</span>
+  </div>
+</div>
+
+<div class="foot">
+  <div><b>Adham Reda</b> &nbsp;|&nbsp; Data Analyst</div>
+  <div>Skills Gap: Courses vs Jobs</div>
+</div>
 </div></body></html>
