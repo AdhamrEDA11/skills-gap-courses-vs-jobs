@@ -2,7 +2,7 @@
 
 # Skills Gap: Courses vs Jobs
 
-For every role family, which skills do job postings ask for, how much of that demand do free online courses cover, and which courses close the most of it. Both sides are measured from public sources, joined through one skill dictionary, and published with the posting count beside every share.
+Which skills do sampled job postings mention, and how often do course listings mention them? [Page 5](site/p5.html#free-gap) ranks gaps across the market and by role family. It shows a free-only comparison first and keeps the full catalog comparison, including paid items. Each free supply share counts distinct free listings with the skill over all listings classified as free, including those without a skill match. Microsoft Learn and freeCodeCamp are classified at source level.
 
 <p align="center"><a href="https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html"><img src="images/readme-dashboard-button.png" alt="Open the live dashboard" width="300"></a></p>
 

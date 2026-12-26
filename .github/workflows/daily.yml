@@ -250,6 +250,9 @@ jobs:
         # complete day in place and is named in the notification; this must not turn that into a red run.
         if: steps.publish.outcome == 'success'
         run: python tests/test_the_manifest_counts_the_tree_it_ships.py
+      - name: Reconcile course prices and free skill gaps before publishing the site
+        if: steps.publish.outcome == 'success'
+        run: python tests/test_site_free_claim.py
       - name: Encrypt the raw job day (the replay input for the job store)
         # data/job_store/raw holds job-level rows: it cannot be committed to a public repository and it must not sit in a
         # public artifact in the clear. Encrypted with a repository secret and uploaded as its own artifact, the day can
@@ -550,17 +553,6 @@ jobs:
           # A step that failed leaves the incomplete stamp, the documents job at the end of the run fails the run, and
           # the site prints it, so a stale document set cannot sit silently beside a current page.
           python pipeline/docs/doc_stamp.py --write --commit "$(git rev-parse HEAD)"
-      - name: The published model counts what the page and the documents state
-        # This is the one check that compares the card on the page, KPI 1.2 in the documents and the model Power BI reads,
-        # so all three have to come from this run. It used to run after publish and before the documents were built, which
-        # left the documents half a run behind: on 17 December 2026 it read "the docs say 8,041 course items, the run's
-        # table holds 8,042" and stopped the day on the first change of catalogue size, even though the documents this run
-        # would build said 8,042. It now runs after the documents build and still before the site commit, so a real
-        # disagreement still stops the day shipping.
-        # Skipped when the documents build failed: that is a documents fault, named by the documents job, and it must not
-        # cost the day its data.
-        if: steps.docs.outcome == 'success' && steps.pipeline.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
-        run: python tests/test_site_free_claim.py
       - name: Tests (the documents are what the builders draw now)
         # A separate step on purpose: these only mean anything when the documents were rebuilt in this run, and a stale
         # or missing PDF is a documents fault, not a reason to lose the day's data. continue-on-error for the same reason
@@ -569,6 +561,8 @@ jobs:
         # document does not ship is held by the two things below, not by this step: a failing test here keeps docs/ out of
         # both commits (see the staging conditions), and the documents job reads the committed documents and goes red.
         id: docs_tests
+        env:
+          BUILD_DOCUMENTS: ${{ vars.BUILD_DOCUMENTS }}
         continue-on-error: true
         # Runs whether or not the build above succeeded. Until 11 December 2026 this was gated on
         # steps.docs.outcome == 'success', so on 10 December a build that stopped at doc_figures took all three checks
@@ -666,6 +660,7 @@ jobs:
           # named the previous generation (12 December 2026: 18:53:51Z on the page, 21:22:56Z in the manifest)
           python pipeline/warehouse/publish.py --stamp-site
           python tests/test_site_pubnote.py
+          python tests/test_site_course_commit.py
           # The stamp and the PDFs name the commit the day's data landed as, not the head this run was dispatched from.
           # Run 49483648208 stamped aefcef5 while every released PDF said b5fa189, two records of one fact written in two
           # places. The documents step runs on top of the data commit now, so HEAD was that commit when it wrote the

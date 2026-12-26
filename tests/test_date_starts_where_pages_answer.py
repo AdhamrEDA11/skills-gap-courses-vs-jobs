@@ -84,6 +84,28 @@ before = [d for d in stored if d < readable[0]]
 check('the model starts after the days the archive cannot cover', all(d < first for d in before),
       f'{before} against a start of {first}')
 
+# Endpoints cannot detect missing intermediate observations or empty course partitions.
+from tempfile import TemporaryDirectory
+from history_tables import KEEP_DAYS_HEAVY
+from datetime import date, timedelta
+
+with TemporaryDirectory() as tmp:
+    hist = Path(tmp) / 'data' / 'history'
+    hist.mkdir(parents=True)
+    fixture = [(date(2020, 1, 1) + timedelta(days=i)).isoformat() for i in range(KEEP_DAYS_HEAVY + 2)]
+    for _, _, table, key, _ in model_rels.CALC_RELS:
+        included = [d for d in fixture if table != 'skill_daily' or d != fixture[4]]
+        (hist / (table + '.csv')).write_text(key + '\n' + '\n'.join(included), encoding='utf-8')
+    for d in fixture:
+        folder = hist / 'course' / d
+        folder.mkdir(parents=True)
+        for tab in AW.PARTITIONS:
+            (folder / (tab + '.csv')).write_text('id\n1\n', encoding='utf-8')
+    (hist / 'course' / fixture[5] / 'mart_course_hours.csv').write_text('id\n', encoding='utf-8')
+    (hist / 'course' / fixture[6] / 'mart_course_level.csv').unlink()
+    check('window excludes missing middle, empty and absent inputs',
+          AW.selectable_days(tmp) == fixture[2:4] + fixture[7:])
+
 if fails:
     print(f'\nFAILED ({len(fails)}):')
     for f in fails:
