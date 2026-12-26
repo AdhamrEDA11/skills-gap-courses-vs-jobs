@@ -4,8 +4,6 @@
 
 For every role family, which skills do job postings ask for, how much of that demand do free online courses cover, and which courses close the most of it. Both sides are measured from public sources, joined through one skill dictionary, and published with the posting count beside every share.
 
-<p align="center"><a href="https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html"><img src="images/readme-dashboard-button.png" alt="Open the live dashboard" width="300"></a></p>
-
 [The site](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/) · [The case study (PDF)](docs/case-study.pdf) · [Every document](docs/README.md)
 
 | | | |
