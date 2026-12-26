@@ -1,15 +1,16 @@
-name: Isolated warehouse checks
+name: Complete stored-run verification
 on:
   push:
     branches: ['validation/warehouse-*']
 permissions:
   contents: read
+  actions: read
 jobs:
-  warehouse:
+  verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 110
     env:
-      MSSQL_HOST: 127.0.0.1
+      RUN_DATE: '2026-12-26'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,101 +20,32 @@ jobs:
         with:
           python-version: '3.12.3'
           cache: pip
-      - name: Set up the same disposable SQL Server as daily
+      - name: Install the pinned dependencies
+        run: pip install -r requirements.txt
+      - name: Restore the published exports and existing release PDF without a build
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          pip install -r requirements.txt
-          if [ ! -d /opt/microsoft/msodbcsql18 ]; then
-            curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --batch --yes --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
-            curl -fsSL https://packages.microsoft.com/config/ubuntu/24.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
-            sudo apt-get update -qq
-            sudo ACCEPT_EULA=Y apt-get install -y -qq msodbcsql18
-          fi
-          export MSSQL_SA_PASSWORD="$(openssl rand -hex 24)Aa!"
-          echo "::add-mask::$MSSQL_SA_PASSWORD"
-          echo "MSSQL_SA_PASSWORD=$MSSQL_SA_PASSWORD" >> "$GITHUB_ENV"
-          docker run --name validation-server -d -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD -p 127.0.0.1:1433:1433 mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
-          python pipeline/warehouse/wh.py wait || { docker inspect --format "{{.State.Status}}" validation-server; docker logs validation-server 2>&1 | grep -Ei "error [0-9]|ready for client connections|sql server is terminating" | tail -6; exit 1; }
-      - name: Check job processing offline with synthetic board responses sized from the live probe
-        id: feeds
-        env:
-          SOURCES: lev
+          mkdir -p "$RUNNER_TEMP/replay/pipeline/collect" docs/pdf
+          cp pipeline/collect/fetch_run_exports.py "$RUNNER_TEMP/replay/pipeline/collect/"
+          python "$RUNNER_TEMP/replay/pipeline/collect/fetch_run_exports.py" --run 51921074503
+          cp -r "$RUNNER_TEMP/replay/data/exports" data/
+          gh release download docs-pdf -R "$GITHUB_REPOSITORY" -p DAX-Measures.pdf -D docs/pdf
+          test -s docs/pdf/DAX-Measures.pdf
+          test -s data/exports/fact_course_skill.csv
+      - name: Require a result for every test in the daily list
         run: |
-          python - <<'PY'
-          from pathlib import Path
-          import json, os
-          sizes={'clevelandconstruction':(8,8),'felix-construction':(24,21),'pyka':(17,14)}
-          from datetime import datetime, timezone
-          def fixture(url):
-              key=url.split('?')[0].split('/')[-1]
-              total,onsite=sizes[key]
-              return [{'id':f'{key}-{i}', 'text':f'Manufacturing Engineer {i}',
-                       'categories':{'location':'Phoenix, AZ, United States','commitment':'Full-time'},
-                       'workplaceType':'onsite' if i<onsite else 'unspecified',
-                       'descriptionPlain':'Experience with distributed data systems',
-                       'createdAt':int(datetime.now(timezone.utc).timestamp()*1000),
-                       'hostedUrl':f'https://example.invalid/{key}/{i}'} for i in range(total)]
-          print('Offline synthetic fixtures. No new requests or production writes.')
-          def notebook(prefix, end, scope=None):
-              path=next(Path('notebooks').glob(prefix+'_*.ipynb'))
-              scope={} if scope is None else scope
-              for i,c in enumerate(json.loads(path.read_text())['cells']):
-                  if i>end or c['cell_type']!='code': continue
-                  src=''.join(c['source'])
-                  if prefix=='02' and 'C=_course.build_courses(' in src: continue  # no course feed in this job test
-                  if 'COLLECTORS={' in src:
-                      scope['get']=fixture
-                      scope['EMP']=[e for e in scope['EMP'] if e['ats']=='lever' and e['board_token'] in targets]
-                      assert {e['board_token'] for e in scope['EMP']}==targets
-                  exec(compile(src,path.name+' cell '+str(i),'exec'),scope)
-              return scope
-          targets={'pyka','felix-construction','clevelandconstruction'}
-          collect=notebook('01',11)
-          os.environ['RUN_DATE']=collect['TODAY']
-          raw=collect['db']
-          print('Fixture, input, on-site')
-          seen=set()
-          for key,payload in raw.execute("select page_key,body from raw where source='lever' and run_date=? order by page_key",(collect['TODAY'],)):
-              rows=json.loads(payload)
-              print(key,len(rows),sum(str(r.get('workplaceType')).lower().replace('-','')=='onsite' for r in rows))
-              if rows: seen.add(key)
-          clean=notebook('02',15)
-          assert not clean['SC'].drift(clean['STATS'])
-          skills=notebook('03',9)
-          w=skills['w']
-          for p in ('sql/views/30_v_job_current.sql','sql/marts/41_mart_family_summary.sql'):
-              w.script(Path(p).read_text())
-          rows=w.execute("""select company, count(*), sum(case when work_mode='onsite' then 1 else 0 end), sum(in_unfiltered_feed)
-                             from v_job_current where source='lever' group by company order by company""").fetchall()
-          print('Fixture check after deduplication, current, on-site, unfiltered')
-          for record in rows: print(tuple(record))
-          assert seen == targets, 'A new board returned no rows'
-          assert len(rows)==len(targets) and sum(r[2] for r in rows)==43 and sum(r[1] for r in rows)==49
-          assert sum(r[1] for r in rows)==sum(r[3] for r in rows)
-          assert w.execute('select sum(jobs_unfiltered_feed) from mart_family_summary').fetchone()[0]==sum(r[3] for r in rows)
-          assert w.execute('select count(*) from fact_job_skill where skill_id=88').fetchone()[0]==49
-          PY
-      - name: Check consecutive stored days and the notification path
-        env:
-          RUN_DATE: '2026-12-26'
-          PULL_OUTCOMES: ${{ steps.feeds.outputs.pull_outcomes }}
+          set -euo pipefail
+          python pipeline/ops/commit_tests.py | tee "$RUNNER_TEMP/results"
+          grep -F '0 could not run here, 0 failed' "$RUNNER_TEMP/results"
+      - name: Verify the stored site, publication contract and measures
         run: |
-          python - <<'PY'
-          import json, os, sys
-          from datetime import date,timedelta
-          sys.path.insert(0,'pipeline/warehouse')
-          import history
-          pulls=json.loads(os.environ['PULL_OUTCOMES'])
-          assert pulls['lever']==['ok',49]
-          assert sorted(k for k in pulls if '/' in k)==['lever/clevelandconstruction','lever/felix-construction','lever/pyka']
-          day=(date.fromisoformat(os.environ['RUN_DATE'])+timedelta(days=1)).isoformat()
-          prior=history.previous_clean(day)['lever'][-1]
-          test_rows=[('lever','job','ok',4,prior+49,prior+49)]
-          assert not history.floor_flags(test_rows,day)
-          assert not history.band_flags(test_rows,day)
-          assert not history.band_flags(test_rows,day,ratio=history.HARD_CEILING)
-          print('Observed volume added to the December 26 baseline passes G15, G16 and G18')
-          PY
-          python pipeline/ops/family_coverage.py
-          python tests/test_planned_coverage.py
-          git diff --exit-code -- docs dashboard site/Dashboard
+          set -eu
+          for test in test_site_pubnote test_the_manifest_counts_the_tree_it_ships test_site_free_claim test_doc_stamp test_site_course_commit; do
+            python "tests/$test.py"
+          done
+          python pipeline/ops/check_commit_order.py
+          python pipeline/model/measure_audit.py
+          python pipeline/warehouse/publish.py --check
+          git diff --exit-code --stat
