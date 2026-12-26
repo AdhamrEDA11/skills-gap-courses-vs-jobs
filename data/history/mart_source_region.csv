@@ -611,29 +611,29 @@ run_date,source,source_kind,region_group,jobs
 2026-12-25,remotive,remote_board,North America,3
 2026-12-25,remotive,remote_board,Other / mixed,2
 2026-12-25,remotive,remote_board,Worldwide,6
-2026-12-26,arbeitnow,remote_board,Europe,3363
+2026-12-26,arbeitnow,remote_board,Europe,3326
 2026-12-26,ashby,company_board,Europe,404
 2026-12-26,ashby,company_board,North America,1626
 2026-12-26,ashby,company_board,Other / mixed,407
 2026-12-26,greenhouse,company_board,Europe,1840
-2026-12-26,greenhouse,company_board,North America,5187
+2026-12-26,greenhouse,company_board,North America,5185
 2026-12-26,greenhouse,company_board,Other / mixed,2246
-2026-12-26,himalayas,remote_board,Europe,1034
-2026-12-26,himalayas,remote_board,Europe + North America,18
-2026-12-26,himalayas,remote_board,North America,2967
-2026-12-26,himalayas,remote_board,Other / mixed,1545
-2026-12-26,himalayas,remote_board,Worldwide,71
-2026-12-26,jobicy,remote_board,Europe,360
+2026-12-26,himalayas,remote_board,Europe,1072
+2026-12-26,himalayas,remote_board,Europe + North America,15
+2026-12-26,himalayas,remote_board,North America,2950
+2026-12-26,himalayas,remote_board,Other / mixed,1649
+2026-12-26,himalayas,remote_board,Worldwide,75
+2026-12-26,jobicy,remote_board,Europe,367
 2026-12-26,jobicy,remote_board,Europe + North America,30
-2026-12-26,jobicy,remote_board,North America,935
-2026-12-26,jobicy,remote_board,Other / mixed,231
+2026-12-26,jobicy,remote_board,North America,944
+2026-12-26,jobicy,remote_board,Other / mixed,232
 2026-12-26,jobicy,remote_board,Worldwide,15
 2026-12-26,lever,company_board,Europe,33
 2026-12-26,lever,company_board,North America,77
 2026-12-26,lever,company_board,Other / mixed,39
 2026-12-26,remoteok,remote_board,Europe,7
 2026-12-26,remoteok,remote_board,North America,2
-2026-12-26,remoteok,remote_board,Other / mixed,73
+2026-12-26,remoteok,remote_board,Other / mixed,74
 2026-12-26,remoteok,remote_board,Worldwide,3
 2026-12-26,remotive,remote_board,North America,3
 2026-12-26,remotive,remote_board,Other / mixed,1
