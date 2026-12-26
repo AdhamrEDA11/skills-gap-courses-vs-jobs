@@ -34,6 +34,10 @@ The pipeline runs in numbered notebooks, one per stage, and every stage writes a
 
 Automation is a scheduled workflow: it runs the notebooks, the tests, the model checks and the documents, commits the refreshed site and history, and publishes the pages. Nothing on the published surface is typed by hand; every page and every document is generated from the run that produced it.
 
+The daily summary compares each role family's share of unfiltered postings with the previous stored run. A change of at least two percentage points prompts review without blocking publication. The run notification names collectors and individual employer boards that fail on consecutive attempts. Skipped refreshes do not count.
+
+The skills notebook ranks unmatched phrases by distinct postings after excluding terms already reviewed. Decisions are recorded in [the review log](reference/mined_skill_review.csv).
+
 ## What it cannot say
 
 It measures what postings state and what catalogs list. It cannot say whether a course is any good, whether a learner will be hired, or what the market pays in one currency. The sample is a slice of the market, not the market: remote-first and European-weighted boards plus a curated list of employer career boards, mostly technology companies. Salary is stated by a minority of postings and is never converted. Each limit is described, with how to read it, in [the assumptions and limitations](docs/project/09_assumptions_limitations.md).
@@ -82,7 +86,7 @@ data/           published aggregates and the daily history (job-level files are 
 
 ## Sources and terms
 
-Job data comes from public job-board APIs and from the career boards of a curated employer list; course data comes from public catalogs. Each source is read only through an interface its terms allow, every row keeps its source name and URL, and job-level postings are never republished. What each source allows is recorded in [SOURCES-AND-TERMS.md](SOURCES-AND-TERMS.md) and on [the sources page](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/sources.html).
+Job data comes from public job-board APIs and a curated [employer list](reference/employers.csv). The Lever feeds include construction and aerospace employers with on-site roles. The sample remains skewed toward remote work. Course data comes from public catalogs. Each source is read only through an interface its terms allow, every row keeps its source name and URL, and job-level postings are never republished. What each source allows is recorded in [SOURCES-AND-TERMS.md](SOURCES-AND-TERMS.md) and on [the sources page](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/sources.html).
 
 ---
 

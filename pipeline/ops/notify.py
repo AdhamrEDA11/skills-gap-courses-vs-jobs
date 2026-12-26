@@ -44,6 +44,50 @@ RUN_URL = (f"https://github.com/{os.environ.get('GITHUB_REPOSITORY', 'AdhamrEDA1
            f"/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}")
 
 
+def attempt_id():
+    return os.environ.get('GITHUB_RUN_ID', '') + ':' + os.environ.get('GITHUB_RUN_ATTEMPT', '1')
+
+
+def source_failures(prior, skipped):
+    """Count independent attempts per collector, including those stopped by a later gate."""
+    state = prior.get('source_failures') or {}
+    raw = os.environ.get('PULL_OUTCOMES', '')
+    if skipped or not raw or state.get('attempt') == attempt_id():
+        return state
+    import pull_status
+    import source_register
+    try:
+        pulls = json.loads(raw)
+    except ValueError:
+        print('::warning::Invalid collector outcomes, retaining the previous failure record.')
+        return state
+    if not isinstance(pulls, dict) or not pulls:
+        return state
+    allowed = set(source_register.BY_KEY) | {'himalayas_feed', 'himalayas_queries'}
+    employers = ROOT / 'reference' / 'employers.csv'
+    if employers.is_file():
+        with employers.open(encoding='utf-8', newline='') as handle:
+            allowed.update(r['ats'] + '/' + r['board_token'] for r in csv.DictReader(handle))
+    pending = set(state.get('pending', [])) & allowed
+    repeated = []
+    for key in sorted(allowed.intersection(pulls)):
+        item = pulls[key]
+        if not (isinstance(item, list) and len(item) == 2 and isinstance(item[0], str)
+                and isinstance(item[1], int)):
+            continue
+        status, rows = item
+        if pull_status.capped(status) and rows == 0:
+            continue  # no evidence either way
+        # An individual board can legitimately have no vacancies. A whole source must serve rows.
+        if pull_status.statuses_ok(status) and (rows > 0 or '/' in key):
+            pending.discard(key)
+        else:
+            if key in pending:
+                repeated.append(key)
+            pending.add(key)
+    return {'attempt': attempt_id(), 'pending': sorted(pending), 'repeated': repeated}
+
+
 def record_attempt(result, skipped):
     """Write site/last_attempt.json so every page can say when a refresh was last attempted and how it went.
 
@@ -113,6 +157,7 @@ def record_attempt(result, skipped):
         documents_run = str(prior.get('documents_conclusion_run') or prior.get('run') or '').strip()
     written = {
         'last_publication': publication,
+        'source_failures': source_failures(prior, skipped),
         'documents_repair': repair,
         'data_through': day,
         'attempted_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', now),
@@ -306,6 +351,8 @@ def build(body):
             msg += (f" The {body['pages_behind']} data is committed in the repository, but the pages still say "
                     f"{body.get('page_day') or 'an older day'}, so the site and the Sheet are behind it: a half-landed "
                     f"day, with the data in and what a reader sees not.")
+    if body.get('repeated_sources'):
+        msg += " Consecutive pull failures: " + ', '.join(body['repeated_sources']) + "."
     if body.get('failed_sources'):
         msg += f" Sources with failed pulls: {body['failed_sources']}."
     # The measure audit's own line, which names the batch, the measure, both values and the day: a count of failures
@@ -368,7 +415,7 @@ def build(body):
                                     ('PUBLISHED SET', pub), ('SHEET', sheet_stale)) if on]
     if behind:
         title = 'Skills gap: run green, ' + ' AND '.join(behind) + ' STALE'
-    warn = bool(behind)
+    warn = bool(behind or body.get('repeated_sources'))
     return {'title': title,
             'message': msg,
             'tags': (['warning'] if warn else ['white_check_mark']) if ok else ['rotating_light'],
@@ -596,6 +643,10 @@ def main(argv=None):
         # check, the page went on crediting it, and the only record was this line in a log. A green day whose documents
         # are not the ones it vouches for is still a day that needs a person, so it is sent, named as what it is.
         print('Documents-only failure: the day published; sending the alert that names the documents job.', flush=True)
+    failures = (last_attempt.read() or {}).get('source_failures') or {}
+    repeated = failures.get('repeated', []) if not skipped and failures.get('attempt') == attempt_id() else []
+    if repeated:
+        print('::warning::Consecutive pull failures: ' + ', '.join(repeated), flush=True)
     if not topic:
         print('NTFY_TOPIC is empty, so there is nowhere to send the run result.', flush=True)
         print('::error::ALERT NOT DELIVERED: NTFY_TOPIC is not set, so the run result was not sent to ntfy and nobody '
@@ -610,6 +661,7 @@ def main(argv=None):
             'docs_tests': os.environ.get('DOCS_TESTS_OUTCOME', ''),
             'raw_ready': os.environ.get('RAW_READY', ''),
             'failed_sources': os.environ.get('FAILED_SOURCES', ''),
+            'repeated_sources': repeated,
             'measures': os.environ.get('MEASURES', ''),
             'published_by': ((last_attempt.read() or {}).get('published_by') or {}).get('event', ''),
             'published_run': ((last_attempt.read() or {}).get('published_by') or {}).get('run', ''),
