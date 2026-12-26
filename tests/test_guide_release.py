@@ -52,5 +52,7 @@ for workflow in (daily, manual):
     assert 'test_guide_names_the_data' in workflow[upload:]
     assert 'gh release download' in workflow[upload:]
     assert 'guide_release.py verify' in workflow[upload:]
-    assert 'git add docs/run_stamp.json' in workflow
+    assert 'pipeline/ops/pdf_release.py --verify' in workflow[upload:]
+assert 'git add docs/run_stamp.json' in manual
+assert 'git diff --cached --name-only -- docs)' in daily and '= docs/run_stamp.json' in daily
 print('Guide release rejects stale data dates, wrong runs, missing commits and changed PDF bytes.')

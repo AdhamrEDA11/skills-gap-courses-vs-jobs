@@ -105,6 +105,11 @@ jobs:
           gh release upload docs-pdf docs/pdf/DAX-Measures.pdf --clobber
           gh release download docs-pdf --pattern DAX-Measures.pdf --dir "$RUNNER_TEMP/checked"
           cmp docs/pdf/DAX-Measures.pdf "$RUNNER_TEMP/checked/DAX-Measures.pdf"
+          for wait in 0 5 15 30 45 60; do
+            sleep "$wait"
+            if python pipeline/ops/pdf_release.py --verify docs/pdf; then verified=true; break; fi
+          done
+          test "${verified:-false}" = true
           git push origin HEAD:main
           pushed=1
           trap - EXIT
