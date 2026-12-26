@@ -35,7 +35,7 @@ def fill_rows(text):
     return re.sub(r'\{\{rows:([a-z_]+)\|([^}]*)\}\}', sub, text)
 
 
-def build_doc(src_name, out_name, label, color, keyword, force=False, css_extra=''):
+def build_doc(src_name, out_name, label, color, keyword, force=False, css_extra='', *, read_only=False):
     src = DOCS_DIR / src_name
     if not src.exists():
         print('missing', src_name)
@@ -46,7 +46,7 @@ def build_doc(src_name, out_name, label, color, keyword, force=False, css_extra=
     # markdown file itself, and a document that carries `{{rows:table|}}` could otherwise never match the PDF it built.
     raw = body
     body = fill_rows(body)
-    if B.refresh_md_toc(src, text, heads):
+    if not read_only and B.refresh_md_toc(src, text, heads):
         text, title, purpose, body, heads = B.parse(src)
         raw = body
         body = fill_rows(body)
@@ -68,6 +68,8 @@ def build_doc(src_name, out_name, label, color, keyword, force=False, css_extra=
 
 
 if __name__ == '__main__':
-    force = '--force' in sys.argv
-    star_files.write_reference(ROOT)
-    build_doc('DAX-Measures.md', 'DAX-Measures.pdf', 'Measure library', K.PURPLE, 'dax', force, DAX_CSS)
+    guide_only = '--guide-only' in sys.argv
+    force = guide_only or '--force' in sys.argv
+    if not guide_only:
+        star_files.write_reference(ROOT)
+    build_doc('DAX-Measures.md', 'DAX-Measures.pdf', 'Measure library', K.PURPLE, 'dax', force, DAX_CSS, read_only=guide_only)

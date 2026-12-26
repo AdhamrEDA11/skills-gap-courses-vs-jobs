@@ -173,7 +173,7 @@ def test_the_docs_workflow_cannot_push_over_a_refresh():
         f'daily.yml sets cancel-in-progress: {daily_cancel}, so a queued run can cancel the refresh that is publishing '
         'the day')
 
-    step = block(t, 'Commit the measure library and the aggregate record this build wrote')
+    step = block(t, 'Commit the verified stamp and page footers')
     assert 'git rebase' not in step, (
         'the docs commit rebases over a tree the build just rewrote, so it cannot rebase at all and the measure library '
         'never reaches main: run 214 failed every retry on "cannot rebase: You have unstaged changes"')

@@ -1,194 +1,143 @@
 name: docs-pdf
-# Builds every document PDF from the markdown on a clean machine, to prove the build works outside the developer's box,
-# then publishes them as assets of the permanent docs-pdf release. Nothing is committed: the PDFs left the repository on
-# 11 December 2026 and docs/pdf/ is git-ignored, so the release asset is the only published copy.
-#
-# The Power BI guide is the exception and is committed by the daily refresh, not here. Until 11 December 2026 this
-# workflow could not build it at all: build_powerbi read the run's working set in data/exports, which is not committed,
-# so the only thing available was a guess about whether a push had touched the guide's inputs. That guess went red on a
-# push that had rebuilt everything correctly, and it would have stayed green on a guide that was stale for a reason it
-# did not list. The builders now fall back to data/history and data/published, so this workflow rebuilds the guide and
-# compares it with the committed copy (pipeline/docs/check_guide_rebuild.py): a stale PDF, a stale source and a changed
-# builder all fail, and the file that differs is named. The measure library and the aggregate record are the exception
-# and are committed here (the step below), which is why this workflow runs in the refresh's concurrency group: a push
-# from this build and a push from the day's refresh must never be in flight at the same time.
-# The markdown and the assets are the inputs and are not written here, so a push to them does not retrigger this workflow.
-# Built by hand, and only by hand: the documents state no figures and are committed as they are, so a push to the
-# markdown no longer rebuilds them. Run this workflow from the Actions tab when a document or its style changes.
 on:
   workflow_dispatch:
-  # the push trigger is kept here, commented out, so it is obvious what was removed and easy to restore
-  # push:
-  #   paths:
-#       - "docs/**/*.md"
-#       - "docs/assets/**"
-#       - "pipeline/docs/build_docs.py"
-#       - "pipeline/docs/build_master.py"
-#       - "pipeline/docs/build_powerbi.py"
-#       - "pipeline/model/powerbi_kit.py"
-#       - "pipeline/model/measures_lib.py"
-#       - "pipeline/model/headline.py"
-#       - "pipeline/docs/check_guide_rebuild.py"
-#       - "docs/run_stamp.json"
-#       - "pipeline/docs/check_docs_commit.py"
-#       - "pipeline/docs/check_stamp_commit.py"
-#       - "pipeline/docs/check_readme_links.py"
-#       - "README.md"
-#       - "docs/README.md"
-#       - "docs/Power-BI-Dashboard.md"
-#       - "docs/DAX-Measures.md"
-#       - "requirements.txt"
-#       - ".github/workflows/docs.yml"
+  push:
+    branches: [main, 'fix/**']
+    paths:
+      - '.github/workflows/docs.yml'
+      - 'pipeline/docs/guide_release.py'
+      - 'pipeline/docs/build_powerbi.py'
+      - 'docs/DAX-Measures.md'
+
 permissions:
-  contents: write        # the measure library and the aggregate record are committed below
-  actions: read          # fetch_run_exports reads the published run's own artifact
+  contents: read
+  actions: read
 concurrency:
-  # The refresh's group, not one of this workflow's own, because this build pushes to main (below) and so does the
-  # refresh. Two runs that both push to the same branch must not run at the same time, and a group name is the only
-  # thing that guarantees it: a check inside a step can always be overtaken by a run that starts one second later.
-  # cancel-in-progress stays false for the same reason it is false in daily.yml: a queued build waits for the refresh
-  # to finish and never cancels it, and a refresh that starts while a build is queued waits rather than pushing over it.
   group: daily-refresh
   cancel-in-progress: false
+
 jobs:
-  build:
-    # ubuntu-24.04, not ubuntu-latest: ubuntu-latest now resolves to 26.04, where actions/setup-python has no 3.12.3 build,
-    # so every push failed at setup before building anything. daily.yml pins the same image for the same reason.
+  guide:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 35
+    permissions:
+      contents: write
+      actions: read
+    env:
+      BUILD_DOCUMENTS: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.3'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Restore the exact daily publication without replacing tracked history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run=$(python -c "import json; print(json.load(open('site/last_attempt.json'))['last_publication']['run'])")
+          [[ "$run" =~ ^[0-9]+$ ]]
+          dir="$RUNNER_TEMP/replay"
+          mkdir -p "$dir/pipeline/collect" "$dir/data/history"
+          cp pipeline/collect/fetch_run_exports.py "$dir/pipeline/collect/"
+          cp data/history/fact_course_skill.csv "$dir/data/history/"
+          python "$dir/pipeline/collect/fetch_run_exports.py" --run "$run"
+          cp -r "$dir/data/exports" data/
+          sha=$(python -c "import json; print(json.load(open('data/exports/published_run.json'))['sha'])")
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags --depth=1 origin "$sha"
+          test "$(python pipeline/docs/guide_release.py pin)" = "$sha"
+          echo "DATA_COMMIT=$sha" >> "$GITHUB_ENV"
+          echo "DATA_RUN_ID=$run" >> "$GITHUB_ENV"
+          echo "RUN_DATE=$(python -c "import json; print(json.load(open('data/exports/published_run.json'))['run_date'])")" >> "$GITHUB_ENV"
+      - name: Render and stamp the approved DAX reference
+        run: |
+          set -euo pipefail
+          python pipeline/docs/doc_stamp.py --write --commit "$DATA_COMMIT" --partial
+          python pipeline/docs/build_powerbi.py --guide-only
+          python pipeline/docs/doc_stamp.py --write --commit "$DATA_COMMIT"
+          python pipeline/docs/guide_release.py seal
+          python pipeline/docs/check_stamp_commit.py
+          python tests/test_guide_names_the_data.py
+          git diff --exit-code --stat -- dashboard site/Dashboard docs/DAX-Measures.md data
+      - name: Require the complete test suite and reconcile the published numbers
+        run: |
+          set -euo pipefail
+          python pipeline/ops/commit_tests.py | tee "$RUNNER_TEMP/tests"
+          grep -F '0 could not run here, 0 failed' "$RUNNER_TEMP/tests"
+          python pipeline/warehouse/publish.py --check
+          python pipeline/docs/doc_numbers.py
+          python pipeline/docs/doc_figures.py
+          python pipeline/model/measure_audit.py
+          python pipeline/ops/check_commit_order.py
+          python tests/test_site_free_claim.py
+          python tests/test_site_course_commit.py
+          python tests/test_site_pubnote.py
+          python tests/test_the_manifest_counts_the_tree_it_ships.py
+          python tests/test_guide_names_the_data.py
+          python pipeline/docs/guide_release.py verify
+      - name: Commit the verified stamp and page footers
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git add docs/run_stamp.json site/*.html
+          git diff --cached --exit-code --stat -- dashboard site/Dashboard
+          # Use the automated daily publication identity without changing any Git settings.
+          GIT_AUTHOR_NAME=$(git show -s --format=%an "$DATA_COMMIT")
+          GIT_AUTHOR_EMAIL=$(git show -s --format=%ae "$DATA_COMMIT")
+          [[ "$GIT_AUTHOR_EMAIL" == *noreply.github.com ]]
+          export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL
+          export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          git commit -m "Publish the DAX reference stamp for data run $DATA_RUN_ID"
+          gh release download docs-pdf --pattern DAX-Measures.pdf --dir "$RUNNER_TEMP/previous"
+          pushed=0
+          restore() {
+            if [ "$pushed" != 1 ]; then
+              gh release upload docs-pdf "$RUNNER_TEMP/previous/DAX-Measures.pdf" --clobber
+            fi
+          }
+          trap restore EXIT
+          gh release upload docs-pdf docs/pdf/DAX-Measures.pdf --clobber
+          gh release download docs-pdf --pattern DAX-Measures.pdf --dir "$RUNNER_TEMP/checked"
+          cmp docs/pdf/DAX-Measures.pdf "$RUNNER_TEMP/checked/DAX-Measures.pdf"
+          git push origin HEAD:main
+          pushed=1
+          trap - EXIT
+          gh release edit docs-pdf --notes "DAX reference for $RUN_DATE, data run $DATA_RUN_ID."
+          echo "Published $(git rev-parse HEAD) for $DATA_RUN_ID"
+      - name: Verify the released PDF against a fresh checkout of main
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin main
+          git worktree add --detach "$RUNNER_TEMP/published" FETCH_HEAD
+          cd "$RUNNER_TEMP/published"
+          gh release download docs-pdf --pattern DAX-Measures.pdf --dir docs/pdf
+          python pipeline/docs/guide_release.py verify
+          python tests/test_guide_names_the_data.py
+  pages:
+    needs: guide
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      artifact_suffix: guide
+  live:
+    needs: pages
+    runs-on: ubuntu-24.04
+    if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v4
         with:
-          # the guard below reads the range this push carries, so it needs the commit before it
-          fetch-depth: 0
-      - name: The documents carry no run stamp
-        # The documents state no figures and no run, so there is no stamp to compare with the push. Until 24 December
-        # 2026 this step and the one further down compared docs/run_stamp.json with the push range and with the run's
-        # own record; both checks exist to stop a PDF printing a figure or a run that is not the one it was built from,
-        # and a document that prints neither has nothing for them to check. The files are kept in the repository and
-        # the scripts still run where a stamped document is rebuilt by hand.
-        run: echo "documents state no figures and no run stamp, so there is no stamp to compare"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12.3"
-          cache: pip
-      - name: Install Python packages and the pango libraries weasyprint needs
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libgdk-pixbuf-2.0-0 fonts-dejavu-core
-          pip install -r requirements.txt
-      - name: The run of record's own exports, before anything is built from them
-        # Before the builds, not after: a PDF built from a bare checkout states figures from whatever data files the
-        # commit carries and names the rebuild as the run, which is how the release came to name three runs at once on
-        # 12 December 2026. Fetched first, the PDFs are built from the run that published the day and name it.
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sudo apt-get install -y -qq poppler-utils
-          python pipeline/collect/fetch_run_exports.py
-      - name: The run and the documents name the same commit, when they name one at all
-        # Same reason as the step above: the documents print no run, so there is no second record to compare.
-        run: echo "documents name no run, so there is no commit to compare"
-      - name: The run's own manifest, before anything is built from it
-        # The page-one numbers document was retired on 24 December 2026, so there is no template left to render; the
-        # manifest is still what the builders read the run's figures from.
-        run: python pipeline/warehouse/run_manifest.py --write
-      - name: Build every PDF
-        run: python pipeline/docs/build_docs.py --force
-      - name: Build the one-document master
-        run: python pipeline/docs/build_master.py --force
-      - name: The measure library is rebuilt, not compared with a committed copy
-        # The PDFs left the repository for one permanent release on 11 December 2026, so there is no committed guide to
-        # compare a rebuild with. This step used to only say the guide was built below, and nothing below built it:
-        # build_docs builds the documents from their markdown and does not call build_powerbi, so DAX-Measures.pdf kept
-        # the build it had on 24 December 2026 while its markdown moved on, and check_pdfs named it stale.
-        run: python pipeline/docs/build_powerbi.py --force
-
-      - name: Every link in the two READMEs resolves
-        # The first thing on the repository page was a 404: README line 1 wrapped the cover in a release asset that the
-        # docs-pdf release has never carried. A repo-relative link is checked against the checkout, a release link
-        # against the release's own asset list, and with no token the release half says so and is skipped rather than
-        # failing on a network hiccup.
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python pipeline/docs/check_readme_links.py
-      - name: Publish the PDFs as release assets
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # The PDFs are not committed any more: docs/pdf is 11 MB rebuilt on every build, and committing it put a fresh
-          # copy of all 11 MB into history every day until the repository reached 183 MB. They are published on one
-          # permanent release instead, whose tag never moves, so a link printed in a document keeps resolving
-          # (pipeline/ops/pdf_release.py). Uploading replaces the asset in place: no new tag, no new URL.
-          TAG=$(python -c "import sys;sys.path.insert(0,'pipeline/ops');import pdf_release;print(pdf_release.TAG)")
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
-            --title "Document PDFs" --latest=false \
-            --notes "The current build of every document PDF. The tag is fixed on purpose: these download URLs are stable, so a link printed in a document still resolves after a rebuild."
-          gh release upload "$TAG" docs/pdf/*.pdf --clobber
-          echo "published $(ls docs/pdf/*.pdf | wc -l) PDFs to the $TAG release"
-          # The body is rewritten in the same step that replaces the assets, so the two cannot drift: a rebuild through
-          # this workflow used to leave the body naming whichever daily run published last (run 48946881419 replaced the
-          # assets and left a body naming run 48872388542).
-          # the record fetch_run_exports.py wrote, the same one the PDFs' first page is built from, so body and
-          # assets cannot name different runs
-          RUN_DATE=$(python -c "import json;print(json.load(open('data/exports/published_run.json'))['run_date'])")
-          RUN_ID=$(python -c "import json;print(json.load(open('data/exports/published_run.json'))['run_id'])")
-          gh release edit "$TAG" --notes "The current build of every document PDF, built from the $RUN_DATE data by run $RUN_ID. The tag is fixed on purpose: these download URLs are stable, so a link printed in a document still resolves after a rebuild."
-          python - <<'PY'
-          import pathlib, sys, urllib.request
-          sys.path.insert(0, 'pipeline/ops')
-          import pdf_release
-          built = {p.name: p.stat().st_size for p in pathlib.Path('docs/pdf').glob('*.pdf')}
-          if not built:
-              sys.exit('::error::no PDF was built, so there is nothing to publish and the links would point at nothing')
-          name = 'Skills-Gap-Project-Docs.pdf' if 'Skills-Gap-Project-Docs.pdf' in built else sorted(built)[0]
-          url = pdf_release.url(name)
-          try:
-              with urllib.request.urlopen(urllib.request.Request(url, method='GET'), timeout=60) as r:
-                  status, size = r.status, int(r.headers.get('Content-Length') or -1)
-          except Exception as e:
-              sys.exit(f'::error::the published asset {name} could not be fetched from {url}: {type(e).__name__}: {e}. '
-                       'The pages link this URL, so the run stops here rather than deploy a link that does not resolve')
-          if status != 200 or size != built[name]:
-              sys.exit(f'::error::the published asset {name} answers {status} with {size} bytes, the built file is '
-                       f'{built[name]}. The pages link this URL, so the run stops here rather than deploy a dead link')
-          print(f'verified {url}: {status}, {size} bytes, matching the built file')
-          PY
-
-      - name: Commit the measure library and the aggregate record this build wrote
-        # build_powerbi writes docs/DAX-Measures.md from the measures and the model, and this workflow used to publish
-        # the PDF and leave the markdown behind: the published DAX-Measures.pdf carried a hash of text the repository
-        # did not hold, so check_pdfs named it stale on every run after 24 December 2026. The aggregate record goes with
-        # it, because the two aggregate PDFs are rebuilt here and docs/pdf/aggregates.json is what says which keyword
-        # the published files carry.
-        run: |
-          git config user.name "daily-refresh"
-          git config user.email "actions@users.noreply.github.com"
-          git add docs/DAX-Measures.md dashboard/measures-model.dax dashboard/measures-local.dax dashboard/date-table.dax docs/pdf/aggregates.json
-          if git diff --cached --quiet; then
-            echo "the measure library and the aggregate record are what the build wrote; nothing to commit"
-          else
-            git commit -m "The measure library and the aggregate record are what this run built"
-            # The concurrency group is what keeps a refresh from running beside this build, so the remote tip does not
-            # move under this push. The retries are for a transport failure, not for a race, and there is deliberately no
-            # rebase: the build leaves unstaged changes in the tree (the assets it just rewrote), and git refuses to
-            # rebase over them. docs-pdf run 214 on 24 December 2026 failed every retry on "cannot rebase: You have
-            # unstaged changes" and left the measure library uncommitted while the release carried the PDFs built from
-            # it - the exact stale pair this step exists to prevent.
-            pushed=0
-            for i in 1 2 3 4 5; do
-              if git push origin HEAD:main; then pushed=1; break; fi
-              sleep $((i*10))
-            done
-            if [ "$pushed" != 1 ]; then
-              echo "::error::the measure library did not reach main; every push attempt was rejected"
-              exit 1
-            fi
-          fi
-
-      - name: Check that the asset the pages link is the file this run built
-        # AFTER the upload, never before: this fetches the published asset and compares it with the built file, so run
-        # before the upload it compares against the previous build and fails on every day the documents change. That is
-        # how docs-pdf stayed red for three runs on 12 December 2026 while the release kept an older build.
-        run: |
-          python pipeline/ops/pdf_release.py --verify docs/pdf
+          ref: main
+      - run: python3 pipeline/docs/guide_release.py live
