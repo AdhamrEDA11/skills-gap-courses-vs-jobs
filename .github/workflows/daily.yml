@@ -501,16 +501,8 @@ jobs:
           python pipeline/docs/doc_figures.py
           python pipeline/warehouse/history_coverage.py --check
           failed=''
-          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_history_coverage test_denominator_changes test_site_footer test_site_cutoff test_coverage_finding test_archive_window test_png_opt test_guide_names_the_data test_guide_release test_manifest_lands_with_the_documents test_guide_restore; do
-            # The failing test's own words go into the job summary, not only its name: on 26 December 2026 the
-            # annotation said test_manifest_lands_with_the_documents failed and nothing said which assertion, so the
-            # check passed on every machine it could be run on by hand and the run stayed red for three runs.
-            if ! python tests/$t.py > "/tmp/$t.log" 2>&1; then
-              failed="$failed $t"
-              { echo "### $t failed"; echo '```'; tail -40 "/tmp/$t.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-            fi
-            tail -2 "/tmp/$t.log"
-          done
+          log_failure() { { echo "### $1 failed"; echo '```'; tail -40 "/tmp/$1.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; }
+          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_history_coverage test_denominator_changes test_site_footer test_site_cutoff test_coverage_finding test_archive_window test_png_opt test_guide_names_the_data test_guide_release test_manifest_lands_with_the_documents test_guide_restore; do python tests/$t.py > "/tmp/$t.log" 2>&1 || { failed="$failed $t"; log_failure "$t"; }; tail -2 "/tmp/$t.log"; done
           if [ -n "$failed" ]; then echo "::error::these document test files failed:$failed"; exit 1; fi
       - name: Which weekday is the run (UTC)
         id: day
