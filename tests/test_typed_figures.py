@@ -80,6 +80,8 @@ def allow(files, context, reason):
 
 allow(r'build_poster|render_model|build_drawio|build_pipeline_canvas', r'--window-size=|arcSize=|;size=\d|strokeWidth=|fontSize=|opacity=|lifelinePerimeter',
       'rendering geometry: browser window size and drawing-style attributes, not text a reader sees')
+allow(r'build_poster', r'page is 1800 x 1500|CSS px and the PNG is captured',
+      'the fixed CSS page size the poster is rendered at, stated in the builder so the two output sizes can be checked: rendering geometry, not a figure of the run')
 allow(r'render_model', r'\+ \d+ more columns', 'placeholder the card() function overwrites from the model contract before drawing')
 allow(r'build_pipeline_canvas', r'notebooks 01 to 06|Notebook 0[45] raises',
       'notebook numbers: the names of the six notebooks in the repository, fixed by their file names')
