@@ -52,9 +52,29 @@ WORD_CLAIMS = (
     ('docs/README.md', r'the (?P<word>\w+)-page report\b'),
 )
 
-# A literal applies only in its own file. The poster's circular icon is CSS.
+# A literal applies only in its own file.
 LITERALS = {doc: {} for doc in DOCS}
-LITERALS['poster/poster.template.html']['50%'] = 'border radius of the poster icon'
+
+# The poster is the one document scanned the other way round. It explains the project in pictures, and the rule for it is
+# that it states no figure at all - not that every figure in it is the run's. So a figure in its reader-visible text is a
+# failure even when the manifest owns that figure, and the styling is not text: the chevron clip-paths and the SVG
+# coordinates in the template are geometry, and to a figure scan the polygon stop "0,100%" reads as the figure 0,100.
+FIGURE_FREE = ('poster/poster.template.html',)
+
+
+def _blank(match):
+    """The block, with every character that is not a newline turned into a space, so line numbers do not move."""
+    return re.sub(r'[^\n]', ' ', match.group(0))
+
+
+def visible_text(doc, text):
+    """What a reader sees in an HTML document: its styling, its drawings and its inline styles taken out."""
+    if not doc.endswith('.html'):
+        return text
+    text = re.sub(r'<style\b.*?</style>', _blank, text, flags=re.S | re.I)
+    text = re.sub(r'<svg\b.*?</svg>', _blank, text, flags=re.S | re.I)
+    text = re.sub(r'style="[^"]*"', _blank, text)
+    return text
 
 
 def owned(manifest):
@@ -152,6 +172,12 @@ def scan(root=ROOT, manifest=None):
             continue
         allowed = LITERALS.get(doc, {})
         text = path.read_text(encoding='utf-8')
+        if doc in FIGURE_FREE:
+            # The rule is the opposite of the run's: nothing to own, no figure at all.
+            for hit in FIGURE.finditer(visible_text(doc, text)):
+                problems.append((doc, text.count('\n', 0, hit.start()) + 1,
+                                 f'{hit.group(0)} - the poster states no figure'))
+            continue
         spans = bound(doc, text, manifest)
         for start, end, rendered in spans:
             written = ' '.join(text[start:end].split())
