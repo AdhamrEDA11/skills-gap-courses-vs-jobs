@@ -14,10 +14,12 @@ Rule, in three parts:
 
   python tests/test_measure_audit_is_gated.py
 """
+import io
 import os
 import re
 import sys
 import tempfile
+from contextlib import redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,20 +62,34 @@ def test_the_alert_names_the_measure_not_a_count():
 
 
 def run_audit(rows):
-    """main() over one planted batch, with the step output pointed at a temporary file. Returns (code, the output)."""
+    """main() over one planted batch, with the step output pointed at a temporary file. Returns (code, the output).
+
+    The audit's own stdout is captured, not printed: main() emits the `::error::` workflow command that makes a failing
+    audit an annotation on the run, and a test that plants a disagreement would then put that annotation on every green
+    run. On 26 December 2026 it did: three real refreshes carried "measure audit failed: batch 1: Recruiting (DAX 0,
+    recomputed 4)" while the audit itself agreed on all 206 checks, and the line was read as the day's fault.
+    """
     out = Path(tempfile.mkdtemp()) / 'github_output'
     out.write_text('', encoding='utf-8')
+    summary = Path(tempfile.mkdtemp()) / 'github_summary'
     saved_batches, saved_env = M.BATCHES, os.environ.get('GITHUB_OUTPUT')
+    saved_summary = os.environ.get('GITHUB_STEP_SUMMARY')
     M.BATCHES = [('1', lambda: rows)]
     os.environ['GITHUB_OUTPUT'] = str(out)
+    os.environ['GITHUB_STEP_SUMMARY'] = str(summary)
     try:
-        code = M.main([])
+        with redirect_stdout(io.StringIO()):
+            code = M.main([])
     finally:
         M.BATCHES = saved_batches
         if saved_env is None:
             os.environ.pop('GITHUB_OUTPUT', None)
         else:
             os.environ['GITHUB_OUTPUT'] = saved_env
+        if saved_summary is None:
+            os.environ.pop('GITHUB_STEP_SUMMARY', None)
+        else:
+            os.environ['GITHUB_STEP_SUMMARY'] = saved_summary
     return code, out.read_text(encoding='utf-8')
 
 
