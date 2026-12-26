@@ -48,26 +48,24 @@ check('the index carries the day\'s catalogue size, not an empty marker',
       all(r.get('courses', '').isdigit() for r in rows), [r.get('courses') for r in rows[:3]])
 
 check('the model relates the day index to Date', 'course_day' in model_rels.HISTORY_TABLES, model_rels.HISTORY_TABLES)
-import powerbi_star as star
-check('dim_date includes the course index', star.TARGET['course_day'] == 'dim_date', star.INPUTS['dim_date'])
+check('the Date table reads the index\'s first day',
+      'MIN ( course_day[run_date] )' in (ROOT / 'dashboard' / 'date-table.dax').read_text(encoding='utf-8'),
+      'the DAX does not read course_day')
 check('the published set points the model at the index', 'course_day' in (ROOT / 'pipeline' / 'warehouse/publish.py').read_text(encoding='utf-8'),
       'publish.py does not point at data/history/course_day.csv')
 
 first = PR._first_selectable_day()
 # The archive outlives the rolling detail tables. Reproduce the DAX boundary
 # independently from the CSVs and require every related table to answer.
-tables = {t for t in star.TARGET if (index_path.parent / (t + '.csv')).exists()}
-check('the published calendar covers all date inputs',
-      tables == set(model_rels.HISTORY_TABLES) | {'skill_daily', 'pipeline_run'}, tables)
+import re
+dax = (ROOT / 'dashboard/date-table.dax').read_text(encoding='utf-8')
+tables = set(re.findall(r'MIN\s*\(\s*(\w+)\[run_date\]', dax))
+check('DAX covers exactly the date inputs', tables == set(model_rels.HISTORY_TABLES) | {'skill_daily'}, tables)
 available = {}
 for table in tables:
     with (index_path.parent / (table + '.csv')).open(encoding='utf-8-sig', newline='') as src:
         available[table] = {r['run_date'] for r in csv.DictReader(src)}
 common = set(readable).intersection(*available.values())
-calendar = list(star.calendar(lambda name: star.read(index_path.parent / (name + '.csv')), tables))
-complete = {r['Date'] for r in calendar if r['complete_day']}
-check('full coverage matches the archive', complete == common, complete)
-check('all available dates are retained', set.union(*available.values()) <= {r['Date'] for r in calendar}, tables)
 check('first day is the earliest common day', bool(common) and first == min(common),
       f'starts {first}, archive {readable[0]}, first common {min(common, default=None)}')
 check('first day has a rebuilt course snapshot', first in readable, first)

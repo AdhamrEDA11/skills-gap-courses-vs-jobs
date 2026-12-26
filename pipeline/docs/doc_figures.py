@@ -33,28 +33,49 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_manifest as RM
+from salary_policy import ANNUAL_USD_MIN, ANNUAL_USD_MAX
 
 ROOT = Path(__file__).resolve().parents[2]
 
 # The documents that state the run's figures in prose, typed by a person. Generated documents are not listed: every
 # figure in them is written by the builder that owns it, so a stale one is a builder fault and the builders are checked
 # against the same manifest by doc_numbers.py.
-# The DAX reference is generated from the model. Check its source separately
-# so that DAX format strings and thresholds are never interpreted as observations.
-DOCS = ('README.md', 'docs/README.md', 'poster/poster.template.html')
+DOCS = ('README.md', 'docs/README.md', 'docs/Dashboard-Page-Spec.md', 'docs/Model-Slicers.md',
+        'docs/Page1-Build-Steps.md', 'docs/Power-BI-Dashboard.md', 'docs/Power-BI-Sheet-Load.md',
+        'poster/poster.template.html')
 
 # The shape of a figure a document quotes: a number with a thousands separator, or a percentage. A bare small integer is
 # not scanned: it is a section number, a count of items in a list, or a threshold the text is stating.
 FIGURE = re.compile(r'\b\d{1,3}(?:,\d{3})+\b|\b\d+(?:\.\d+)?%')
 
 # Counts a document spells out in words rather than digits.
+WORDS = [(doc, pattern) for doc in DOCS for pattern in ()]
 WORD_CLAIMS = (
+    ('docs/Power-BI-Dashboard.md', r'the (?P<word>\w+) pages\b'),
+    ('docs/Power-BI-Dashboard.md', r'all (?P<word>\w+) pages\b'),
     ('docs/README.md', r'the (?P<word>\w+)-page report\b'),
 )
 
-# A literal applies only in its own file. The poster's circular icon is CSS.
-LITERALS = {doc: {} for doc in DOCS}
-LITERALS['poster/poster.template.html']['50%'] = 'border radius of the poster icon'
+# Figures a document may state that the run does not produce. Every entry carries the reason. A figure that is the
+# run's belongs in the manifest instead: this list is for what is not a measurement of the run.
+LITERALS = {
+    'docs/Page1-Build-Steps.md': {
+        f'{ANNUAL_USD_MAX:,}': 'the usable salary range the page states as its own rule',
+        f'{ANNUAL_USD_MIN:,}': 'the usable salary range the page states as its own rule',
+    },
+    'docs/Power-BI-Dashboard.md': {
+        f'{ANNUAL_USD_MAX:,}': 'the usable salary range the page states as its own rule',
+        f'{ANNUAL_USD_MIN:,}': 'the usable salary range the page states as its own rule',
+        '1920': 'the canvas size, a setting the reader types into Power BI',
+        '1080': 'the canvas size, a setting the reader types into Power BI',
+    },
+    'poster/poster.template.html': {},
+    'docs/Dashboard-Page-Spec.md': {},
+    'docs/Model-Slicers.md': {},
+    'docs/README.md': {},
+    'README.md': {},
+    'docs/Power-BI-Sheet-Load.md': {},
+}
 
 
 def owned(manifest):
@@ -212,9 +233,8 @@ def generated_counts(root=ROOT, manifest=None):
     return problems
 
 
-def check(root=ROOT, manifest=None):
-    """Use an explicit public record for a checkout, or rebuild from exports in the pipeline."""
-    problems, manifest = scan(root, manifest)
+def check(root=ROOT):
+    problems, manifest = scan(root)
     out = [('UNOWNED', doc, number, figure) for doc, number, figure in problems]
     out += [('UNOWNED', doc, number, figure) for doc, number, figure in words(root, manifest)]
     out += [('CONFLICT', doc, number, text) for doc, number, text in generated_counts(root, manifest)]

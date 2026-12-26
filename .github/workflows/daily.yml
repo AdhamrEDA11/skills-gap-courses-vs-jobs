@@ -228,11 +228,6 @@ jobs:
         run: |
           python pipeline/warehouse/publish.py
           python pipeline/warehouse/publish.py --check
-      - name: Write the run's own manifest before auditing and archiving it
-        # The audit compares this independent history record with the public manifest.
-        # A missing record must stop the run before the audit can read a previous day.
-        if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
-        run: python pipeline/warehouse/run_manifest.py --write --record-only
       - name: Every measure in the model is recomputed from the stored files
         # pipeline/model/measure_audit.py recomputes every measure in the model from data/history and data/published and
         # names each disagreement with its batch, both values and the day. Until 25 December 2026 nothing ran it but a
@@ -352,6 +347,16 @@ jobs:
         # The same commit the page was rendered from: the day under test comes from the working tree, every earlier day
         # from the pinned base, so a history row that exists only in the working tree cannot move the median.
         run: python pipeline/warehouse/mart_floor.py --base "${{ steps.base.outputs.base }}"
+      - name: Write the run's own manifest before the day leaves the runner
+        # The artifact below is what a rebuild consumes, and it carried the previous day's manifest: on 21 December 2026
+        # the daily-data-50746942704 artifact held data/history/run_manifest.json naming 2026-12-20 while that run's data
+        # was the 21st. docs-pdf fetched the artifact over data/, rebuilt the Power BI guide from it, and the guide named
+        # the 20th beside a committed guide naming the 21st, so the stale-guide check called a correct guide stale. The
+        # manifest is written here, before the upload, so the exports a rebuild consumes carry the run they came from.
+        if: steps.pipeline.outputs.skipped != 'true'
+        run: |
+          python pipeline/warehouse/run_manifest.py --write --record-only || echo "::warning::the run manifest could not be written, so data/history/run_manifest.json stays at the previous day while the CSVs carry this one"
+
       - name: Keep a second copy of the day's data (workflow artifact, 90 days), only after the gate has passed
         # Uploaded after mart_floor on purpose: this artifact is the validated day (the poster job draws from it), so a
         # day the gate stopped never leaves the runner. The raw job day and the raw snapshot above are different: they

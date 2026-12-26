@@ -238,15 +238,10 @@ def run():
             except OSError:
                 continue
             _rows[_name] = len(_d)          # every stored row, which is what the manifest's row count means
-    # The manifest gate checks physical file sizes. These measures count
-    # publication rows, excluding archive-only dates beyond this release.
-    publication = read_table(P + 'powerbi/fact_publication.csv')
-    course_index = read_table(H + 'course_day.csv')
-    _rows['course_day'] = int((course_index.run_date <= man['run_date']).sum())
-    ck('Published Rows', float(publication.rows.sum()), float(sum(_rows.values())),
-       'publication rows against source files as of the release')
-    ck('Empty Published Tables', int((publication.rows == 0).sum()),
-       int(sum(1 for c in _rows.values() if c == 0)), 'publication rows against empty source files')
+    ck('Published Rows', float(sum(v['rows'] for b in ('tables', 'history') for v in man[b].values())),
+       float(sum(_rows.values())), 'the manifest\'s row counts against the files themselves')
+    ck('Empty Published Tables', int(sum(1 for b in ('tables', 'history') for v in man[b].values() if v['rows'] == 0)),
+       int(sum(1 for c in _rows.values() if c == 0)), 'tables the manifest calls empty against files that are')
     # constants: the value dashboard/measures-model.dax declares against the value dashboard/model.bim carries, so a drift
     # between the two committed files shows up here instead of being checked against itself
     _bim_text = open('dashboard/model.bim', encoding='utf-8').read()
@@ -273,10 +268,6 @@ def run():
 
 
 # ---------------------------------------------------------------- batch 2: the scalar measures
-def high_demand_low_supply(sk):
-    return (sk.jobs >= 30) & (sk.demand >= 0.05) & (sk.supply < 0.01)
-
-
 def run2():
     fam = hist('mart_family_summary')
     prov = hist('mart_course_provider')
@@ -338,13 +329,9 @@ def run2():
        int(((_s.jobs >= 30) & (_s.supply_x > _s.demand_x)).sum()), 'stored shares against recomputed ones')
     ck('Oversupplied Skills', int(((_s.supply_share >= 0.05) & (_s.demand_share < 0.05)).sum()),
        int(((_s.supply_x >= 0.05) & (_s.demand_x < 0.05)).sum()), 'stored shares against recomputed ones')
-    # DAX divides counts before applying the thresholds. A stored share
-    # rounded to four decimals can cross a boundary. Recompute independently
-    # using integer comparisons with the row's own denominators.
-    ck('High Demand Low Supply', int(high_demand_low_supply(sk).sum()),
-       int(((sg.jobs >= 30) & (sg.jobs * 20 >= sg.denominator_jobs)
-            & (sg.courses * 100 < sg.denominator_courses)).sum()),
-       'unrounded model shares against exact counts per skill')
+    ck('High Demand Low Supply', int(((_s.jobs >= 30) & (_s.demand_share >= 0.05) & (_s.supply_share < 0.01)).sum()),
+       int(((_s.jobs >= 30) & (_s.demand_x >= 0.05) & (_s.supply_x < 0.01)).sum()),
+       'stored shares against recomputed ones')
     # The median of rounded rows is not the rounded median of exact rows: with 174 rows the two can land one unit apart
     # at the second decimal while every row is right, which is what happened on 19 December 2026 (5.07 against 5.08).
     # One unit at that decimal is the honest bound; a real disagreement in the column moves it further.

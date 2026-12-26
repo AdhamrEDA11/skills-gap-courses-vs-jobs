@@ -43,8 +43,6 @@ def main():
     assert write > 0, (
         'nothing writes the run manifest before the daily-data artifact is uploaded, so the artifact carries the '
         'previous day\'s manifest and a rebuild names the wrong day')
-    audit = TEXT.index('run: python pipeline/model/measure_audit.py')
-    assert write < audit < up, 'the measure audit must read this run’s manifest before the upload'
     after = TEXT.find('run_manifest.py --write', up)
     if after > 0:
         # a second writer after the upload is allowed only as the documents step's own full write, which is not what

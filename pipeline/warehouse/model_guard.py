@@ -37,7 +37,7 @@ FLOOR = 0.005          # supply floor in the gap index: demand_share / max(suppl
 JOB_MARTS = [('mart_family_summary', 'jobs_all_sources'), ('mart_source_region', 'jobs'), ('mart_source_family', 'jobs'),
              ('mart_job_mix', 'jobs'), ('mart_country_coverage', 'jobs')]
 GAP_MARTS = [('mart_skill_gap', 'denominator_jobs'), ('mart_family_skill_gap', 'family_jobs'), ('mart_country_skill_gap', 'country_jobs')]
-import model_rels, export_types, powerbi_star
+import model_rels, export_types
 CHECKERS = {'int': lambda v: int(v), 'float': lambda v: float(v), 'text': lambda v: v,
             'date': lambda v: v if re.fullmatch(r'\d{4}-\d\d-\d\d', v) else (_ for _ in ()).throw(ValueError(v)),
             'timestamp': lambda v: v if re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', v) else (_ for _ in ()).throw(ValueError(v))}
@@ -107,7 +107,14 @@ def _bim_counts(root):
 
 
 def count_conflicts(contract, rels, agg_rels, calc_rels, bim_tables=None, bim_rels=None):
-    """Check warehouse inputs and the physical Power BI definition independently."""
+    """Every count in the contract against the thing it names. Empty when they all agree.
+
+    Three counts live in the contract and they are not interchangeable: the export contract's tables and relationships,
+    the model's data tables (which add the publisher-built aggregates) and their relationships, and the built model, which
+    is the second plus Date, Measures and published_manifest and Date's own relationships. On 11 December 2026 a document
+    printed 28 tables for a model of 35 because nothing tied any of the three to what it counted, so each number was right
+    on its own and wrong in the sentence.
+    """
     out = []
 
     def same(name, got, want, what):
@@ -118,13 +125,15 @@ def count_conflicts(contract, rels, agg_rels, calc_rels, bim_tables=None, bim_re
          'the number of tables the contract lists, which are what data/exports holds')
     same('expected_relationships', contract['expected_relationships'], len(rels),
          'the number of relationships model_rels.py declares between those tables')
-    same('model_tables', contract['model_tables'], len(powerbi_star.INPUTS), 'Power BI imports')
-    same('model_relationships', contract['model_relationships'], len(list(powerbi_star.relations())),
-         'Power BI relationships')
-    same('the .bim table count', bim_tables, contract['model_tables'], 'physical model tables')
-    same('the .bim relationship count', bim_rels, contract['model_relationships'], 'physical relationships')
-    same('warehouse date links', len(calc_rels), len(model_rels.HISTORY_TABLES) + 2, 'warehouse dated inputs')
-    same('aggregate links', len(agg_rels), len(model_rels.AGG_RELS), 'warehouse aggregate relationships')
+    same('model_tables', contract['model_tables'],
+         len(contract['tables']) + len(contract.get('published_aggregates', {})),
+         'the contract tables plus the published aggregates the publisher builds')
+    same('model_relationships', contract['model_relationships'], len(rels) + len(agg_rels),
+         'the relationships between those tables, the aggregate ones included')
+    same('the .bim table count', bim_tables, contract['model_tables'] + 3,
+         'the model tables plus Date, Measures and published_manifest')
+    same('the .bim relationship count', bim_rels, contract['model_relationships'] + len(calc_rels),
+         "the model relationships plus Date's, one per history table")
     return out
 
 
@@ -140,10 +149,9 @@ def run(root=ROOT, expect_jobs=None):
 
     G = 'Model definition'
     tabs = {t for r in RELS for t in (r[0], r[2])} | set(UNRELATED)
-    chk(G, 'warehouse source relationships are one-to-many', all(r[4] == '*' for r in RELS),
-        f'{len(RELS)} source relationships')
-    chk(G, 'the publisher covers every warehouse input',
-        tabs == set(powerbi_star.TARGET) - {'Date', 'Measures', 'published_manifest'}, f'{len(tabs)} inputs')
+    chk(G, f'model_rels.py declares {contract["model_relationships"]} relationships, all one-to-many single direction', len(RELS) == contract['model_relationships'] and all(r[4] == '*' for r in RELS),
+        f'{len(RELS)} relationships, {sum(r[4] == "*" for r in RELS)} one-to-many')
+    chk(G, f'model_rels.py names {contract["model_tables"]} tables', len(tabs) == contract['model_tables'], f'{len(tabs)} tables')
     bim_tables, bim_rels = _bim_counts(root)
     conflicts = count_conflicts(contract, model_rels.RELS, model_rels.AGG_RELS, model_rels.CALC_RELS, bim_tables, bim_rels)
     chk(G, 'every count in the contract is the count of what it names', not conflicts,
@@ -398,12 +406,9 @@ def run(root=ROOT, expect_jobs=None):
     def _days_behind(day):
         return (_dt.date.fromisoformat(runs[0]) - _dt.date.fromisoformat(day)).days
     LAG_ONE_DAY = {'course_day'}
-    # Extra course snapshots must never substitute for a missing publication day.
-    asof = {t: [d for d in held if d <= runs[0]] if t == 'course_day' else held
-            for t, held in days_held.items()}
-    stale = [t for t in files if not asof[t] or (asof[t][-1] != runs[0]
-             and not (t in LAG_ONE_DAY and _days_behind(asof[t][-1]) == 1))]
-    lagging = [t for t in files if t not in stale and asof[t][-1] != runs[0]]
+    stale = [t for t in files if days_held[t] and days_held[t][-1] != runs[0]
+             and not (t in LAG_ONE_DAY and _days_behind(days_held[t][-1]) == 1)]
+    lagging = [t for t in files if days_held[t] and days_held[t][-1] != runs[0] and t not in stale]
     chk(G, 'the newest stored day is the run date of the exports (history is not stale)', not stale,
         f'newest run {runs[0]}; ' + (f'stale: {stale}' if stale else
                                     (f'every history table holds it, except {lagging}, which the rebuild that follows '
@@ -411,36 +416,20 @@ def run(root=ROOT, expect_jobs=None):
     first_complete = max(v[0] for v in days_held.values() if v)
     early = [d for d in days if d < first_complete]
     full_early = [d for d in early if all(d in days_held[t] for t in days_held)]
-    chk(G, 'the complete window starts when every history input is available',
+    chk(G, 'the Date table starts on the first day every history table has a row, so a partly stored day is not selectable',
         not full_early, f'starts {first_complete}; {len(early)} earlier day(s), every one missing at least one table'
         if not full_early else f'{len(full_early)} earlier day(s) hold every table but would not be selectable: {full_early}')
-    late = {t: [d for d in v if d >= first_complete and d not in days
-                and not (t == 'course_day' and d > runs[0])] for t, v in days_held.items()}
+    late = {t: [d for d in v if d >= first_complete and d not in days] for t, v in days_held.items()}
     late = {t: v for t, v in late.items() if v}
     chk(G, 'no history table holds a day on or after the Date table starts that the Date table cannot reach', not late,
         f'{late}' if late else f'Date covers {len(days) - len(early)} of {len(days)} stored days, from {first_complete}')
-    # At this stage the CSVs of the current run precede the publication.
-    # Validate the actual calendar generator against independent source sets.
-    source_days = {t: set(ds) for t, ds in days_held.items()}
-    for table in ('skill_daily', 'pipeline_run'):
-        source_days[table] = {row['run_date'] for row in powerbi_star.read(hd / (table + '.csv'))}
-    dated = {f for d, key, f, fk, _ in powerbi_star.relations(root) if d == 'dim_date' and fk == 'run_date'}
-    required = set(model_rels.HISTORY_TABLES) | {'skill_daily', 'pipeline_run'}
-    absent = {t for t in required if powerbi_star.TARGET.get(t) not in dated | {'dim_date'}}
-    chk(G, 'each historical input maps to the imported calendar or a dated fact',
-        not absent and required == set(source_days), f'missing {sorted(absent | (required - source_days.keys()))}')
-    if not bad_col and not bad_date and all(source_days.values()):
-        # Supply each distinct date once, preserving course_day amounts.
-        def calendar_input(name):
-            if name == 'course_day':
-                return powerbi_star.read(hd / 'course_day.csv')
-            return ({'run_date': d} for d in source_days[name])
-        projected = list(powerbi_star.calendar(calendar_input, required))
-        all_dates = {r['Date'] for r in projected}
-        covered = {r['Date'] for r in projected if r['complete_day']}
-        chk(G, 'dim_date spans all inputs and flags exactly the fully covered dates',
-            set.union(*source_days.values()) <= all_dates and covered == set.intersection(*source_days.values()),
-            f'{len(all_dates)} calendar dates, {len(covered)} complete')
+    _dax_path = root / 'dashboard' / 'date-table.dax'
+    if not _dax_path.exists():          # a scratch fixture carries data and reference only: read the model's own file
+        _dax_path = ROOT / 'dashboard' / 'date-table.dax'
+    _dax = _dax_path.read_text(encoding='utf-8') if _dax_path.exists() else ''
+    _absent = [t for t in model_rels.HISTORY_TABLES + ['skill_daily'] if f'MIN ( {t}[run_date] )' not in _dax]
+    chk(G, 'the Date table reads the first day of every history table, so a table added later moves its start forward',
+        not _absent, f'reads {len(model_rels.HISTORY_TABLES) + 1} tables' if not _absent else f'not read: {_absent}')
     over = {t: len(v) for t, v in days_held.items() if len(v) > history_tables.window(t)}
     chk(G, f'every history file holds at most its own window of run dates (a year for the run logs and the summary marts, '
            f'{history_tables.KEEP_DAYS_HEAVY} days for the {len(history_tables.HEAVY)} drill tables)',

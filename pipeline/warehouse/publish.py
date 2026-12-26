@@ -396,16 +396,6 @@ def build(exports=EXPORTS, out=OUT, run=None, root=None):
         p = root / rel
         if p.exists():
             history[name] = {'path': rel, 'rows': rows_of(p), 'sha256': sha256(p)}
-            if name == 'course_day':
-                # Archives can advance while a refresh is gated. Keep both the physical
-                # index and the exact subset belonging to the last publication.
-                header_line, *days = p.read_bytes().splitlines(keepends=True)
-                released = [line for line in days if line.split(b',', 1)[0] <= run.encode()]
-                if len(released) != len(days):
-                    history[name]['as_published'] = {
-                        'rows': len(released),
-                        'sha256': hashlib.sha256(header_line + b''.join(released)).hexdigest(),
-                    }
     manifest = {'run_date': run,
                 'generated_at': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
                 'tables': {k: {'rows': v['rows'], 'sha256': v['sha256']} for k, v in sorted(tables.items())},
@@ -562,7 +552,6 @@ def stamp_site(root=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', action='store_true')
-    ap.add_argument('--powerbi-only', action='store_true', help='rebuild from the verified public inputs')
     ap.add_argument('--stamp-site', action='store_true')
     a = ap.parse_args()
     if a.stamp_site:
@@ -571,12 +560,8 @@ def main():
         for page in bad:
             print(f'::error::{page} does not name the manifest this run published')
         return 1 if bad else 0
-    import powerbi_star
-    if a.check or a.powerbi_only:
+    if a.check:
         problems = check()
-        if not problems:
-            powerbi_star.publish(check=a.check)
-
         print(f'published set: {len(PUBLISHED)} tables allowed, {len(list(OUT.glob("*.csv")))} files on disk')
         for p in problems:
             print('FAIL', p, flush=True)
@@ -587,7 +572,6 @@ def main():
     if problems:
         print('the published folder was not touched: it still holds the last complete day', flush=True)
         return 1
-    powerbi_star.publish()
     total = sum(t['bytes'] for t in tables.values())
     print(f'published {len(tables)} tables, {sum(t["rows"] for t in tables.values())} rows, {total} bytes '
           f'for {run_date()}', flush=True)

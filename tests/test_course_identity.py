@@ -101,8 +101,8 @@ def test_no_course_count_measure_can_go_negative():
     The DAX text is pinned: an edit to either measure fails here instead of drifting away from the number it checks."""
     dax = (ROOT / 'dashboard' / 'measures-model.dax').read_text()
     pin_skill = ("Published Courses Teaching a Skill = VAR _asof = [Run Date] RETURN CALCULATE("
-                 "DISTINCTCOUNT(bridge_course_skill[course_key]), dim_date[Date] = _asof, dim_course[metadata_published] = 1)")
-    pin_nothing = "Published Courses Teaching Nothing = SUM(dim_catalog[published_courses]) - [Published Courses Teaching a Skill]"
+                 "DISTINCTCOUNT(fact_course_skill[course_key]), 'Date'[Date] = _asof, dim_course[metadata_published] = 1)")
+    pin_nothing = "Published Courses Teaching Nothing = COUNTROWS(stg_course) - [Published Courses Teaching a Skill]"
     assert pin_skill in dax, 'Published Courses Teaching a Skill is not scoped to the published rows any more'
     assert pin_nothing in dax, 'Published Courses Teaching Nothing is not the published rows minus that measure'
     asof, links = latest_links()

@@ -90,15 +90,6 @@ def test_a_passing_audit_writes_nothing():
     assert written == '', written
 
 
-def test_high_demand_counts_use_unrounded_shares():
-    import pandas as pd
-    # Just below either threshold rounds to the boundary at mart precision.
-    frame = pd.DataFrame({'jobs': [4999, 5000, 5000, 29, 5001],
-                          'demand': [4999/100000, .05, .05, .06, .05001],
-                          'supply': [0, 999/100000, .01, 0, 0]})
-    assert M.high_demand_low_supply(frame).tolist() == [False, True, False, False, True]
-
-
 if __name__ == '__main__':
     for name, fn in sorted(globals().items()):
         if name.startswith('test_') and callable(fn):

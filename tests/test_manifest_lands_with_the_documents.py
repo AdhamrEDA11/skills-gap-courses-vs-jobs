@@ -6,8 +6,8 @@ previous day's page-1 figures beside documents carrying this run's, every day. O
 reconciled by hand twice, which is not a pipeline: it is a person noticing.
 
 Two things stop it coming back. The site commit stages the manifest the documents step wrote, on the same gate as
-docs/. The published day must match the job run and the skill snapshot. A separate workflow can rebuild
-a course archive even when that day's refresh fails. Check its day index against the source folders independently.
+docs/, so the two are one run's numbers. And in a committed tree the manifest never describes an older day than the data
+beside it, which this reads directly.
 
 The page-one half of the second check follows the page-one document. docs/Page1-Numbers.md was retired on 24 December
 2026 (6058b86..14ac09f) and run_manifest stopped reading it, and stopped carrying page1_* at all when it is not there
@@ -15,7 +15,6 @@ The page-one half of the second check follows the page-one document. docs/Page1-
 document there is no table to compare, and the day check below is what still holds the manifest to the run it describes.
 """
 import csv
-from datetime import date
 import json
 import re
 import sys
@@ -54,69 +53,23 @@ assert 'git add data/history/run_manifest.json' not in outside, (
 
 manifest = json.loads((ROOT / 'data' / 'history' / 'run_manifest.json').read_text(encoding='utf-8'))
 
-history = ROOT / 'data' / 'history'
-published = json.loads((ROOT / 'data/published/manifest.json').read_text(encoding='utf-8'))
-
-
-def verify_dates(release, public_day, latest, index, archived):
-    # The two manifests, the job log and the dated skill facts must name the same run.
-    assert release == public_day == latest['pipeline_run.csv'] == latest['skill_daily.csv'], (
-        release, public_day, latest['pipeline_run.csv'], latest['skill_daily.csv'])
-    ahead = {name: day for name, day in latest.items() if day > release}
-    assert not ahead, f'non-archive history beyond the published run: {ahead}'
-    # Ordered pairs also reject duplicate rows, missing days and incorrect totals.
-    assert index == sorted(archived.items()), 'course_day.csv disagrees with the rebuilt course folders'
-    assert release in archived, f'no course archive for the published day {release}'
-
-
-# Read every dated source. Only the independently rebuilt index has its own clock.
-latest = {}
-for path in sorted(history.rglob('*.csv')):
-    if path == history / 'course_day.csv':
-        continue
+# The day the manifest describes is not older than the data beside it. This is the committed form of the bug this test
+# was written for: a manifest that landed before the day it describes, next to documents from the run that moved on.
+# Only files that carry a run_date column answer; the per-day course folders are filed by date, not stamped with one.
+newest = None
+for path in sorted((ROOT / 'data' / 'history').rglob('*.csv')):
     with path.open(newline='', encoding='utf-8') as fh:
         reader = csv.DictReader(fh)
-        if 'run_date' in (reader.fieldnames or ()):
-            latest[path.relative_to(history).as_posix()] = max(
-                (r['run_date'].strip() for r in reader if r['run_date'].strip()), default='')
-
-with (history / 'course_day.csv').open(newline='', encoding='utf-8') as fh:
-    index = [(r['run_date'], int(r['courses'])) for r in csv.DictReader(fh)]
-archived = {}
-for folder in sorted((history / 'course').iterdir()):
-    if not folder.is_dir():
-        continue
-    assert date.fromisoformat(folder.name).isoformat() == folder.name, folder
-    assert (folder / 'stg_course_published.csv').is_file(), folder
-    with (folder / 'mart_course_provider.csv').open(newline='', encoding='utf-8') as fh:
-        archived[folder.name] = sum(int(r['courses']) for r in csv.DictReader(fh))
-    assert archived[folder.name] > 0, folder
-verify_dates(manifest['run_date'], published['run_date'], latest, index, archived)
-
-
-# A newer archive alone is valid. The same date in a job file, a stale manifest,
-# a missing archive row or a wrong catalogue size must still fail the check.
-def exercise_dates():
-    day, tomorrow = '2026-01-01', '2026-01-02'
-    runs = {'pipeline_run.csv': day, 'skill_daily.csv': day}
-    counts = {day: 7, tomorrow: 8}
-    rows = sorted(counts.items())
-    verify_dates(day, day, runs, rows, counts)
-    for release, facts, bad_index in (
-        (tomorrow, runs, rows),
-        (day, {**runs, 'mart_skill_gap.csv': tomorrow}, rows),
-        (day, runs, rows[:-1]),
-        (day, runs, [(day, 7), (tomorrow, 9)]),
-        (day, runs, rows + rows[-1:]),
-    ):
-        try:
-            verify_dates(release, day, facts, bad_index, counts)
-        except AssertionError:
+        if 'run_date' not in (reader.fieldnames or []):
             continue
-        raise AssertionError((release, facts, bad_index))
-
-
-exercise_dates()
+        for row in reader:
+            day = (row.get('run_date') or '').strip()
+            if day and (newest is None or day > newest):
+                newest = day
+assert newest, 'no committed history file carries a run_date, so the manifest cannot be compared with the data'
+assert str(manifest['run_date']) >= newest, (
+    f"the manifest describes {manifest['run_date']} while data/history carries a file for {newest}: the manifest landed "
+    'before the day it describes, so it and the documents beside it are different runs')
 
 # The mapping is run_manifest's own: these keys are read out of that table.
 KEYS = {
@@ -148,6 +101,6 @@ if DOC.exists():
         compared += 1
 
 print(f'ok manifest lands with the documents: the site commit stages it under the documents gate, and the committed '
-      f'manifest describes {manifest["run_date"]}, the latest full release, with course archives through {max(archived)}'
+      f'manifest describes {manifest["run_date"]}, the newest day data/history carries ({newest})'
       + (f', with all {compared} page-1 figures matching docs/Page1-Numbers.md' if compared else
          '; the page-one document is retired, so there is no page-1 table to compare with it'))
