@@ -1,18 +1,22 @@
 {
- "attempted_at": "2026-12-26T22:19:57Z",
- "attempted_at_display": "26 December 2026, 22:19 UTC",
+ "attempted_at": "2026-12-26T22:21:00Z",
+ "attempted_at_display": "26 December 2026, 22:21 UTC",
  "data_through": "2026-12-26",
- "documents_conclusion": "",
+ "documents_conclusion": "failure",
  "documents_conclusion_run": "52012912910",
  "documents_repair": null,
  "last_publication": {
   "raw_backup": "kept",
-  "run": "52001427606",
+  "run": "52012912910",
   "run_date": "2026-12-26",
-  "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/52001427606"
+  "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/52012912910"
  },
  "outcome": "success",
- "published_by": null,
+ "published_by": {
+  "event": "workflow_dispatch",
+  "reason": "Forced re-run: docs test loop keeps the guard-visible shape and logs each failure",
+  "run": "52012912910"
+ },
  "raw_backup": "kept",
  "refresh": "ran",
  "refresh_conclusion": "success",
