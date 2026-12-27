@@ -54,5 +54,10 @@ for workflow in (daily, manual):
     assert 'guide_release.py verify' in workflow[upload:]
     assert 'pipeline/ops/pdf_release.py --verify' in workflow[upload:]
 assert 'git add docs/run_stamp.json' in manual
-assert 'git diff --cached --name-only -- docs)' in daily and '= docs/run_stamp.json' in daily
+# The site commit stages the stamp, and beside it only the two documents the run writes from its own export set: the
+# staging test removes those two by name and then requires the stamp to be the only name left, so a third document the
+# build touched still fails the commit. (The gate that reads the figures is doc_numbers.py --write, above it.)
+assert ('git diff --cached --name-only -- docs | grep -vxF -e docs/phases/03_quality_gate_results.md '
+        '-e docs/reference/data_dictionary.md') in daily, 'the site commit no longer stages the stamp beside the two run-written documents'
+assert '= docs/run_stamp.json' in daily, 'the site commit no longer requires the stamp to be the only other document'
 print('Guide release rejects stale data dates, wrong runs, missing commits and changed PDF bytes.')
