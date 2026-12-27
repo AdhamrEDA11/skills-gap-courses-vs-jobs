@@ -58,11 +58,17 @@ print('the manifest counts exactly what the files hold')
 import csv
 from collections import Counter
 sys.path.insert(0, str(ROOT / 'pipeline' / 'warehouse'))
+sys.path.insert(0, str(ROOT / 'pipeline' / 'model'))
 import powerbi_star as star
 
 model = json.loads((ROOT / 'dashboard/model.bim').read_text())['model']
 imports = manifest['powerbi']
-assert set(imports) == {t['name'] for t in model['tables']} == set(star.INPUTS)
+# The model also carries the disconnected helper tables the report needs (slicers, labels,
+# geometry). They read no CSV, so they are not imports and must be named here, not ignored.
+import star_files
+helpers = {t['name'] for t in star_files.helper_tables()}
+assert {t['name'] for t in model['tables']} - helpers == set(star.INPUTS) == set(imports)
+assert helpers and not helpers & set(star.INPUTS), 'a helper table must not also be a published import'
 assert set(star.TARGET) == set(manifest['tables']) | set(manifest['history']) | {
     'Date', 'Measures', 'published_manifest'}
 keys = {}

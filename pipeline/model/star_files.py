@@ -37,6 +37,15 @@ def measures():
         yield name, folder, star_dax.names(purpose), fmt, star_dax.expression(name, library.PINNED[name])
 
 
+HELPERS = Path(__file__).with_name('helper_tables.json')
+
+
+def helper_tables():
+    """The disconnected helper tables the report needs (slicers, labels, geometry).
+    They hold no data of their own and carry no relationships; the shipped .pbip is their source."""
+    return json.loads(HELPERS.read_text(encoding='utf-8'))
+
+
 def build(root):
     tables = []
     for name, types in star.spec(root).items():
@@ -59,6 +68,7 @@ def build(root):
                                       **({'formatString': fmt} if fmt else {}))
                                  for n, f, _, fmt, e in measures()]
         tables.append(table)
+    tables.extend(helper_tables())
     rels = [dict(name=f'{one}_{many}_{fk}', fromTable=many, fromColumn=fk, toTable=one, toColumn=pk,
                  fromCardinality='many', toCardinality='one', crossFilteringBehavior='oneDirection')
             for one, pk, many, fk, _ in star.relations(root)]
@@ -126,7 +136,7 @@ def check(path, root):
                 bad.append('Missing endpoint ' + r['name'])
     contract = json.loads((root / 'reference/model_contract.json').read_text())
     counts = len(columns), len(actual['relationships']), len(items)
-    if counts != (contract['model_tables'], contract['model_relationships'], len(library.CORE)):
+    if counts != (contract['model_tables'] + contract.get('model_helper_tables', 0), contract['model_relationships'], len(library.CORE)):
         bad.append('Contract disagrees with model counts')
     print('%s tables, %s relationships, %s measures' % counts)
     for issue in bad:

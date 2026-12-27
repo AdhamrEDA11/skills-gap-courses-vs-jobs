@@ -704,5 +704,7 @@
   }
  },
  "model_tables": 23,
+ "model_helper_tables": 12,
+ "model_helper_tables_comment": "Disconnected tables the report needs (slicers, labels, geometry). They read no CSV and carry no relationships, so they are counted apart from model_tables, which is what the repository publishes.",
  "model_relationships": 33
 }

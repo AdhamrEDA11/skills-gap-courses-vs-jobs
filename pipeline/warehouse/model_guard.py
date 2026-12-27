@@ -121,7 +121,8 @@ def count_conflicts(contract, rels, agg_rels, calc_rels, bim_tables=None, bim_re
     same('model_tables', contract['model_tables'], len(powerbi_star.INPUTS), 'Power BI imports')
     same('model_relationships', contract['model_relationships'], len(list(powerbi_star.relations())),
          'Power BI relationships')
-    same('the .bim table count', bim_tables, contract['model_tables'], 'physical model tables')
+    same('the .bim table count', bim_tables, contract['model_tables'] + contract.get('model_helper_tables', 0),
+         'physical model tables, the published imports plus the disconnected helper tables')
     same('the .bim relationship count', bim_rels, contract['model_relationships'], 'physical relationships')
     same('warehouse date links', len(calc_rels), len(model_rels.HISTORY_TABLES) + 2, 'warehouse dated inputs')
     same('aggregate links', len(agg_rels), len(model_rels.AGG_RELS), 'warehouse aggregate relationships')
