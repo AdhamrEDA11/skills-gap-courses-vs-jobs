@@ -2054,7 +2054,7 @@ mit_ocw:4998,mit_ocw,4998,Furniture Making,MIT OpenCourseWare,Advanced,Graduate,
 mit_ocw:4999,mit_ocw,4999,Transport Processes in the Environment,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/1-061-transport-processes-in-the-environment-fall-2008/,2026-12-27,2026-12-27,1,1
 mit_ocw:5000,mit_ocw,5000,Social Theory and Analysis,MIT OpenCourseWare,Advanced,Graduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/21a-859j-social-theory-and-analysis-spring-2021/,2026-12-27,2026-12-27,1,1
 mit_ocw:5001,mit_ocw,5001,Systems Engineering,MIT OpenCourseWare,Advanced,Graduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/esd-33-systems-engineering-summer-2010/,2026-12-27,2026-12-27,1,1
-mit_ocw:5002,mit_ocw,5002,,,,,,,MIT Learn (OCW),,2026-12-13,2026-12-17,0,1
+mit_ocw:5002,mit_ocw,5002,,,,,,,MIT Learn (OCW),,2026-12-14,2026-12-17,0,1
 mit_ocw:5003,mit_ocw,5003,The Age of Reason: Europe from the 17th to the Early 19th Centuries,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/21h-433-the-age-of-reason-europe-from-the-17th-to-the-early-19th-centuries-spring-2011/,2026-12-27,2026-12-27,1,1
 mit_ocw:5004,mit_ocw,5004,New Executive Thinking Social-Impact Technology Projects,MIT OpenCourseWare,Advanced,Graduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/15-960-new-executive-thinking-social-impact-technology-projects-fall-2017-spring-2018/,2026-12-27,2026-12-27,1,1
 mit_ocw:5005,mit_ocw,5005,Inventions and Patents,MIT OpenCourseWare,Intermediate,Undergraduate,1,,MIT Learn (OCW),https://ocw.mit.edu/courses/6-901-inventions-and-patents-fall-2005/,2026-12-27,2026-12-27,1,1
@@ -3620,7 +3620,7 @@ ms_learn:course.edu.practice-collaborative-skills-21cld-collaboration,ms_learn,c
 ms_learn:course.edu.support-building-mathematics-skills-math-progress,ms_learn,course.edu.support-building-mathematics-skills-math-progress,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:course.edu.support-reading-fluency-practice-with-reading-progress,ms_learn,course.edu.support-reading-fluency-practice-with-reading-progress,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:course.edu.transform-learning-21st-century-learning-design,ms_learn,course.edu.transform-learning-21st-century-learning-design,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
-ms_learn:course.edu.transition-prepare-fundamentals-level-security-compliance-identity,ms_learn,course.edu.transition-prepare-fundamentals-level-security-compliance-identity,,,,,,,Microsoft Learn Catalog,,2026-12-13,2026-12-17,0,0
+ms_learn:course.edu.transition-prepare-fundamentals-level-security-compliance-identity,ms_learn,course.edu.transition-prepare-fundamentals-level-security-compliance-identity,,,,,,,Microsoft Learn Catalog,,2026-12-14,2026-12-17,0,0
 ms_learn:course.edu.transition-python-minecraft-education-edition,ms_learn,course.edu.transition-python-minecraft-education-edition,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:course.edu.unlock-power-microsoft-agents-1hr,ms_learn,course.edu.unlock-power-microsoft-agents-1hr,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:course.edu.unlock-power-microsoft-agents-3hr,ms_learn,course.edu.unlock-power-microsoft-agents-3hr,,Microsoft Learn (course),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
@@ -5305,7 +5305,7 @@ ms_learn:learn.azure.monitor-azure-vm-using-diagnostic-data,ms_learn,learn.azure
 ms_learn:learn.azure.monitor-protection-of-workloads-in-azure-backup,ms_learn,learn.azure.monitor-protection-of-workloads-in-azure-backup,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:learn.azure.mount-azure-netapp-files-volumes,ms_learn,learn.azure.mount-azure-netapp-files-volumes,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:learn.azure.network-fundamentals,ms_learn,learn.azure.network-fundamentals,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
-ms_learn:learn.azure.open-ai-dotnet-text-completions,ms_learn,learn.azure.open-ai-dotnet-text-completions,,,,,,,Microsoft Learn Catalog,,2026-12-13,2026-12-17,0,0
+ms_learn:learn.azure.open-ai-dotnet-text-completions,ms_learn,learn.azure.open-ai-dotnet-text-completions,,,,,,,Microsoft Learn Catalog,,2026-12-14,2026-12-17,0,0
 ms_learn:learn.azure.operationalize-ai-responsibly,ms_learn,learn.azure.operationalize-ai-responsibly,,Microsoft Learn (learning path),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:learn.azure.optimize-hpc-application-azure-virtual-machines-series,ms_learn,learn.azure.optimize-hpc-application-azure-virtual-machines-series,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:learn.azure.oracle-application-azure-paas,ms_learn,learn.azure.oracle-application-azure-paas,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
@@ -5968,7 +5968,7 @@ ms_learn:learn.mec.minecraft-python-coding-academy,ms_learn,learn.mec.minecraft-
 ms_learn:learn.mec.onenote-class-notebook-teacher-all-in-one-notebook,ms_learn,learn.mec.onenote-class-notebook-teacher-all-in-one-notebook,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:learn.mec.onenote-staff-notebook,ms_learn,learn.mec.onenote-staff-notebook,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:learn.mec.onenote-teacher-academy,ms_learn,learn.mec.onenote-teacher-academy,,Microsoft Learn (learning path),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
-ms_learn:learn.mec.power-classroom-sharepoint,ms_learn,learn.mec.power-classroom-sharepoint,,,,,,,Microsoft Learn Catalog,,2026-12-13,2026-12-22,0,0
+ms_learn:learn.mec.power-classroom-sharepoint,ms_learn,learn.mec.power-classroom-sharepoint,,,,,,,Microsoft Learn Catalog,,2026-12-14,2026-12-22,0,0
 ms_learn:learn.mec.practice-collaborative-skills-21cld-collaboration,ms_learn,learn.mec.practice-collaborative-skills-21cld-collaboration,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:learn.mec.prepare-child-cybersecurity-essentials,ms_learn,learn.mec.prepare-child-cybersecurity-essentials,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:learn.mec.prompt-with-purpose,ms_learn,learn.mec.prompt-with-purpose,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
@@ -5981,7 +5981,7 @@ ms_learn:learn.mec.teach-ap-computer-science-principles-makecode,ms_learn,learn.
 ms_learn:learn.mec.teach-cybersecurity-concepts-minecraft-education,ms_learn,learn.mec.teach-cybersecurity-concepts-minecraft-education,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:learn.mec.teach-information-literacy-search-coach-search-progress,ms_learn,learn.mec.teach-information-literacy-search-coach-search-progress,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:learn.mec.transform-learning-21st-century-learning-design,ms_learn,learn.mec.transform-learning-21st-century-learning-design,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
-ms_learn:learn.mec.transition-prepare-fundamentals-level-security-compliance-identity,ms_learn,learn.mec.transition-prepare-fundamentals-level-security-compliance-identity,,,,,,,Microsoft Learn Catalog,,2026-12-13,2026-12-17,0,0
+ms_learn:learn.mec.transition-prepare-fundamentals-level-security-compliance-identity,ms_learn,learn.mec.transition-prepare-fundamentals-level-security-compliance-identity,,,,,,,Microsoft Learn Catalog,,2026-12-14,2026-12-17,0,0
 ms_learn:learn.mec.transition-python-minecraft-education-edition,ms_learn,learn.mec.transition-python-minecraft-education-edition,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:learn.mec.understand-ai-literacy-framework,ms_learn,learn.mec.understand-ai-literacy-framework,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
 ms_learn:learn.mec.understand-security-operations-centers-manage-cybersecurity,ms_learn,learn.mec.understand-security-operations-centers-manage-cybersecurity,,Microsoft Learn (module),,,,,Microsoft Learn Catalog,,2026-12-27,2026-12-27,1,0
