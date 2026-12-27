@@ -69,12 +69,12 @@ def the_pages_that_read_the_archive_state_the_limit():
     """
     line = MV.archive_window()
     assert line, 'the archive limit is empty today, so this check would hold nothing'
-    for name in ('p1.html', 'p4.html'):
+    for name in ('index.html',):
         text = (ROOT / 'site' / name).read_text(encoding='utf-8')
         assert line in text, f'{name} does not state the archive limit: {line}'
         assert text.count(line) == 1, f'{name} states the archive limit more than once'
     for page in sorted((ROOT / 'site').glob('*.html')):
-        if page.name in ('p1.html', 'p4.html'):
+        if page.name in ('index.html',):
             continue
         assert line not in page.read_text(encoding='utf-8'), (
             f'{page.name} states a limit about the course archive, and it reads no course figures')

@@ -39,14 +39,14 @@ day = max(r['run_date'] for r in rows)
 model_total = sum(int(r['jobs_all_sources']) for r in rows if r['run_date'] == day)
 
 card = re.search(r'<b>([\d,]+)</b><span>postings the employer still lists</span>',
-                 (ROOT / 'site' / 'p1.html').read_text(encoding='utf-8'))
-check('page 1 carries the posting headline', bool(card), 'no card matched')
+                 (ROOT / 'site' / 'index.html').read_text(encoding='utf-8'))
+check('the home page carries the posting headline', bool(card), 'no card matched')
 shown = int(card.group(1).replace(',', '')) if card else None
 check(f'the page states the stored day\'s own total ({model_total:,})', shown == model_total,
       f'the page says {shown:,} and the day\'s mart says {model_total:,}')
 
 # the day the page shows must be the day the marts hold, or the comparison above is between two different days
-footer = (ROOT / 'site' / 'p1.html').read_text(encoding='utf-8')
+footer = (ROOT / 'site' / 'index.html').read_text(encoding='utf-8')
 m = re.search(r'Data collected (\d{4}-\d{2}-\d{2})', footer)
 check('the page names the day the marts hold', bool(m) and m.group(1) == day,
       f'page {m.group(1) if m else "no day"} against marts {day}')

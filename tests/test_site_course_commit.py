@@ -24,7 +24,7 @@ def check():
         rows = list(csv.DictReader(fh))
     total = sum(int(r['courses']) for r in rows)
     first = None
-    for name in ('index.html', 'p1.html'):
+    for name in ('index.html',):
         page = (ROOT / 'site' / name).read_text(encoding='utf-8')
         if f'Data collected {day[1]}' not in page:
             stated = re.search(r'Data collected ([0-9-]+)', page)
@@ -36,8 +36,6 @@ def check():
         n, paid = int(count.replace(',', '')), int(paid.replace(',', ''))
         if not 0 <= paid <= n or not n or share != f'{100 * ((n - paid) / n):.1f}':
             return f'{name}: free share {share}% disagrees with {paid} paid out of {n}'
-        if first and first != matches[0]:
-            return 'index and p1 course cards disagree'
         first = matches[0]
         if same_day:
             if total != n:
@@ -48,7 +46,7 @@ def check():
                 # The provider mart rounds each share to four places.
                 if not size or round((size - expected) / size, 4) != float(row['free_share']):
                     return f"{name}: paid attribution disagrees with {row['provider']}"
-    gap = (ROOT / 'site/p5.html').read_text(encoding='utf-8')
+    gap = (ROOT / 'site/sources.html').read_text(encoding='utf-8')
     marker = f'id="free-gap" data-free-items="{n - paid}" data-run="{day[1]}"'
     if gap.count(marker) != 1 or f'{n - paid:,} items classified as free' not in gap:
         return 'p5 free denominator or run disagrees with the course cards'

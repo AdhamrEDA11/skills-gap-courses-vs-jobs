@@ -40,7 +40,7 @@ for r in rows:
 mart_total = sum(by_source.values())
 mart_figures = sorted(by_source.values())
 
-page = (ROOT / 'site' / 'p1.html').read_text(encoding='utf-8')
+page = (ROOT / 'site' / 'sources.html').read_text(encoding='utf-8')
 
 m = re.search(r'Data collected (\d{4}-\d{2}-\d{2})', page)
 check('the page names the day the marts hold', bool(m) and m.group(1) == day,

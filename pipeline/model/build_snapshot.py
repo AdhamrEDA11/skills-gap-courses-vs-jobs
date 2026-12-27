@@ -40,14 +40,7 @@ CHROME = ('google-chrome', 'chromium', 'chromium-browser')
 # The site's own page list, in the site's own order. index.html is the landing page, which becomes the introduction
 # (scope, dates, source, method and the page list) rather than being dropped or given a cover of its own.
 PAGES = [('index.html', 'Introduction', 'Scope, dates, source and method'),
-         ('p1.html', '1. Market Overview', ''),
-         ('p2.html', '2. Role Families', ''),
-         ('p3.html', '3. Skill Demand and Pay', ''),
-         ('p4.html', '4. Course Supply', ''),
-         ('p5.html', '5. Gap Analysis', ''),
-         ('p6.html', '6. Coverage Paths', ''),
-         ('p7.html', '7. Trends and Health', ''),
-         ('p8.html', '8. Countries', '')]
+         ('Dashboard/Skills-Gap-Interactive.html', 'Live dashboard', '')]
 
 FIXED_VIEW = ('Fixed view: no slicers, no filters and no drill state. The web dashboard has no filter controls at all, '
               'so every figure on this page is exactly what the run published; nothing here can be changed by a reader.')
