@@ -92,17 +92,15 @@ def dataset():
     if any(sum(r['courses'] for r in rows) != run['courses'] for rows in catalog.values()):
         raise ValueError('Catalog totals disagree with publication')
     regions = {r['country_iso2']: r['continent'] for r in read_rows(HISTORY, 'mart_country_reach')}
-    salary_page = (SITE / 'p3.html').read_text(encoding='utf-8')
-    table = salary_page.partition('By role family</h4>')[2].partition('</table>')[0]
     salaries = []
-    for tr in table.split('<tr>')[2:]:
-        cells = re.findall('<td>(.*?)</td>',tr)
-        if len(cells) != 4:
-            continue
-        role, n, median, quartiles = cells
-        values = [int(x.replace(',', '')) for x in [n, median, *quartiles.split(' to ')] if re.fullmatch('[0-9,]+',x)]
-        if len(values) == 4 and values[0] >= 10:
-            salaries.append([html.unescape(role), *values])
+    salary_csv = TARGET / 'salary_by_family.csv'
+    if not salary_csv.exists():
+        raise ValueError('salary_by_family.csv is missing: the site build writes it from the same rows the pay page '
+                         'prints, and the dashboard no longer reads that page')
+    for row in read_rows(TARGET, 'salary_by_family'):
+        values = [int(row[k]) for k in ('postings', 'median', 'p25', 'p75')]
+        if values[0] >= 10:
+            salaries.append([row['role_family'], *values])
     if any(r['country_iso2'] not in regions for r in current['mart_country_summary']):
         raise ValueError('Missing region for a country in the current snapshot')
     if any(r['named_jobs'] + r['place_jobs'] != r['jobs'] for r in current['mart_country_summary']):
@@ -115,17 +113,35 @@ def dataset():
 
 
 def geography():
-    text = (SITE / 'p8.html').read_text(encoding='utf-8').partition('<svg viewBox="0 0 972 383"')[2].partition('</svg>')[0]
-    shapes = re.findall(r'<path d="([^"]+)" fill="[^"]+"><title>(.*?):', text)
+    """The world map's shapes, built from the reference geometry instead of the countries page.
+
+    p8.html used to be the only place the projected paths existed, so this module read the page. The paths are a pure
+    function of reference/world_countries.json and the same window the page draws (lon -180..180, lat -58..84, k 2.7),
+    so they are rebuilt here: the page and the dashboard can no longer disagree, and the dashboard survives the page.
+    """
+    world = json.loads((ROOT / 'reference' / 'world_countries.json').read_text(encoding='utf-8'))['countries']
+    lon0, lon1, lat0, lat1, k = -180, 180, -58, 84, 2.7
+    px = lambda lo, la: f'{(lo - lon0) * k:.1f},{(lat1 - la) * k:.1f}'
     aliases = {
         'Dominican Rep.':'Dominican Republic','Turks and Caicos Is.':'Turks and Caicos Islands',
         'Dem. Rep. Congo':'Congo (Democratic Republic)','St. Vin. and Gren.':'Saint Vincent and the Grenadines',
         'British Virgin Is.':'British Virgin Islands','United States of America':'United States',
         'Cayman Is.':'Cayman Islands','Antigua and Barb.':'Antigua and Barbuda',
         'St. Kitts and Nevis':'Saint Kitts and Nevis','Bosnia and Herz.':'Bosnia and Herzegovina'}
+    shapes = []
+    for country in world:
+        d = ''
+        for poly in country['polys']:
+            for ring in poly:
+                if (max(x for x, _ in ring) < lon0 or min(x for x, _ in ring) > lon1
+                        or max(y for _, y in ring) < lat0 or min(y for _, y in ring) > lat1):
+                    continue
+                d += 'M' + 'L'.join(px(x, y) for x, y in ring) + 'Z'
+        if d:
+            shapes.append([aliases.get(country['name'], country['name']), d])
     if len(shapes) < 150:
         raise ValueError('Missing map geometry')
-    return [[aliases.get(html.unescape(name), html.unescape(name)), path] for path, name in shapes]
+    return shapes
 
 
 if __name__ == '__main__':
