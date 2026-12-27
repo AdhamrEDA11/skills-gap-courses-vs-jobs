@@ -638,29 +638,29 @@ run_date,source,source_kind,region_group,jobs
 2026-12-26,remotive,remote_board,North America,3
 2026-12-26,remotive,remote_board,Other / mixed,1
 2026-12-26,remotive,remote_board,Worldwide,6
-2026-12-27,arbeitnow,remote_board,Europe,3344
-2026-12-27,ashby,company_board,Europe,406
+2026-12-27,arbeitnow,remote_board,Europe,3292
+2026-12-27,ashby,company_board,Europe,405
 2026-12-27,ashby,company_board,North America,1626
-2026-12-27,ashby,company_board,Other / mixed,407
-2026-12-27,greenhouse,company_board,Europe,1841
-2026-12-27,greenhouse,company_board,North America,5184
-2026-12-27,greenhouse,company_board,Other / mixed,2249
-2026-12-27,himalayas,remote_board,Europe,1025
+2026-12-27,ashby,company_board,Other / mixed,408
+2026-12-27,greenhouse,company_board,Europe,1845
+2026-12-27,greenhouse,company_board,North America,5192
+2026-12-27,greenhouse,company_board,Other / mixed,2251
+2026-12-27,himalayas,remote_board,Europe,986
 2026-12-27,himalayas,remote_board,Europe + North America,15
-2026-12-27,himalayas,remote_board,North America,2965
-2026-12-27,himalayas,remote_board,Other / mixed,1658
-2026-12-27,himalayas,remote_board,Worldwide,72
-2026-12-27,jobicy,remote_board,Europe,356
-2026-12-27,jobicy,remote_board,Europe + North America,32
-2026-12-27,jobicy,remote_board,North America,897
-2026-12-27,jobicy,remote_board,Other / mixed,236
+2026-12-27,himalayas,remote_board,North America,3039
+2026-12-27,himalayas,remote_board,Other / mixed,1735
+2026-12-27,himalayas,remote_board,Worldwide,77
+2026-12-27,jobicy,remote_board,Europe,365
+2026-12-27,jobicy,remote_board,Europe + North America,35
+2026-12-27,jobicy,remote_board,North America,908
+2026-12-27,jobicy,remote_board,Other / mixed,247
 2026-12-27,jobicy,remote_board,Worldwide,13
-2026-12-27,lever,company_board,Europe,33
+2026-12-27,lever,company_board,Europe,37
 2026-12-27,lever,company_board,North America,77
 2026-12-27,lever,company_board,Other / mixed,39
 2026-12-27,remoteok,remote_board,Europe,7
 2026-12-27,remoteok,remote_board,North America,2
-2026-12-27,remoteok,remote_board,Other / mixed,73
+2026-12-27,remoteok,remote_board,Other / mixed,72
 2026-12-27,remoteok,remote_board,Worldwide,3
 2026-12-27,remotive,remote_board,North America,3
 2026-12-27,remotive,remote_board,Other / mixed,1
