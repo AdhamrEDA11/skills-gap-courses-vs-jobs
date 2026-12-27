@@ -4,7 +4,7 @@
 
 Which skills do sampled job postings mention, and how often do course listings mention them? [Page 5](site/p5.html#free-gap) ranks gaps across the market and by role family. It shows a free-only comparison first and keeps the full catalog comparison, including paid items. Each free supply share counts distinct free listings with the skill over all listings classified as free, including those without a skill match. Microsoft Learn and freeCodeCamp are classified at source level.
 
-<p align="center"><a href="https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html"><img src="images/readme-dashboard-button.png" alt="Open the live dashboard" width="300"></a></p>
+**[Open the live dashboard](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html)**
 
 [The site](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/) · [The case study (PDF)](docs/case-study.pdf) · [Every document](docs/README.md)
 
@@ -76,7 +76,6 @@ pipeline/       the entry point, the builders and the checks
 sql/            schema, views and marts
 reference/      the dictionaries, rules and lookups the pipeline reads
 site/           the static site GitHub Pages deploys
-dashboard/      the Power BI measures, the model and the build guide
 docs/           the documents as markdown, with their assets
 images/         the images the README uses
 tests/          the tests the daily workflow runs

@@ -56,13 +56,7 @@ python pipeline/docs/build_docs.py       # rebuild the PDFs whose markdown or st
 python pipeline/docs/build_docs.py --force   # rebuild every PDF
 python pipeline/docs/build_master.py         # rebuild the one-document master, docs/pdf/Analysis-and-Design.pdf
 python pipeline/model/build_drawio.py         # rebuild the diagrams in analysis-design/diagrams/
-python pipeline/docs/build_powerbi.py        # rebuild the measure library and dashboard/measures-model.dax
 ```
-
-One Power BI document, standalone and deliberately not in the bundle or the master: the measure library,
-[pdf/DAX-Measures.pdf](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/DAX-Measures.pdf),
-which holds every measure as DAX in one query that can be run once in DAX query view and saved to a table named
-`Measures`; it is generated from `pipeline/model/measures_lib.py`, which also writes `dashboard/measures-model.dax`.
 
 Six Power BI documents were retired on 24 December 2026 and are not part of this index any more: the build guide
 (`Power-BI-Dashboard.md`), the dashboard page spec, the slicer map, the page-one build steps, the page-one numbers and
