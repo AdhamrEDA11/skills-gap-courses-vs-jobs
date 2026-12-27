@@ -5126,235 +5126,235 @@ run_date,country_iso2,country,continent,region_group,single_jobs,listed_country_
 2026-12-26,ZM,Zambia,Africa,Other / mixed,0,14,,,,,,0,1
 2026-12-26,ZW,Zimbabwe,Africa,Other / mixed,0,14,,,,,,0,1
 2026-12-27,AD,Andorra,Europe,Other / mixed,0,94,,,,,,0,1
-2026-12-27,AE,United Arab Emirates,Asia,Other / mixed,51,46,51,47,4,0.0025,0.0023,1,1
+2026-12-27,AE,United Arab Emirates,Asia,Other / mixed,51,45,51,47,4,0.0025,0.0023,1,1
 2026-12-27,AF,Afghanistan,Asia,Other / mixed,0,16,,,,,,0,1
-2026-12-27,AG,Antigua and Barbuda,North America,Other / mixed,2,101,2,2,0,0.0001,0.0001,1,1
+2026-12-27,AG,Antigua and Barbuda,North America,Other / mixed,2,100,2,2,0,0.0001,0.0001,1,1
 2026-12-27,AI,Anguilla,North America,Other / mixed,0,87,,,,,,0,1
-2026-12-27,AL,Albania,Europe,Other / mixed,4,114,4,4,0,0.0002,0.0002,1,1
-2026-12-27,AM,Armenia,Asia,Other / mixed,3,23,3,3,0,0.0001,0.0001,1,1
-2026-12-27,AO,Angola,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-27,AL,Albania,Europe,Other / mixed,4,113,4,4,0,0.0002,0.0002,1,1
+2026-12-27,AM,Armenia,Asia,Other / mixed,4,23,4,4,0,0.0002,0.0002,1,1
+2026-12-27,AO,Angola,Africa,Other / mixed,0,27,,,,,,0,1
 2026-12-27,AQ,Antarctica,Antarctica,Other / mixed,0,12,,,,,,0,1
-2026-12-27,AR,Argentina,South America,Other / mixed,61,153,61,61,0,0.003,0.0027,1,1
+2026-12-27,AR,Argentina,South America,Other / mixed,60,151,60,60,0,0.003,0.0027,1,1
 2026-12-27,AS,American Samoa,Oceania,Other / mixed,0,6,,,,,,0,1
-2026-12-27,AT,Austria,Europe,Europe,17,139,17,17,0,0.0008,0.0008,1,1
-2026-12-27,AU,Australia,Oceania,Other / mixed,292,56,292,256,36,0.0145,0.0129,1,1
+2026-12-27,AT,Austria,Europe,Europe,13,138,13,13,0,0.0006,0.0006,1,1
+2026-12-27,AU,Australia,Oceania,Other / mixed,294,55,294,258,36,0.0147,0.013,1,1
 2026-12-27,AW,Aruba,North America,Other / mixed,1,87,1,1,0,0.0,0.0,1,1
 2026-12-27,AX,Åland Islands,Europe,Other / mixed,0,92,,,,,,0,1
 2026-12-27,AZ,Azerbaijan,Asia,Other / mixed,0,16,,,,,,0,1
-2026-12-27,BA,Bosnia and Herzegovina,Europe,Other / mixed,2,107,2,2,0,0.0001,0.0001,1,1
+2026-12-27,BA,Bosnia and Herzegovina,Europe,Other / mixed,2,106,2,2,0,0.0001,0.0001,1,1
 2026-12-27,BB,Barbados,North America,Other / mixed,1,88,1,1,0,0.0,0.0,1,1
-2026-12-27,BD,Bangladesh,Asia,Other / mixed,1,34,1,1,0,0.0,0.0,1,1
-2026-12-27,BE,Belgium,Europe,Europe,48,134,48,47,1,0.0024,0.0021,1,1
+2026-12-27,BD,Bangladesh,Asia,Other / mixed,1,33,1,1,0,0.0,0.0,1,1
+2026-12-27,BE,Belgium,Europe,Europe,48,133,48,47,1,0.0024,0.0021,1,1
 2026-12-27,BF,Burkina Faso,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,BG,Bulgaria,Europe,Europe,13,147,13,13,0,0.0006,0.0006,1,1
-2026-12-27,BH,Bahrain,Asia,Other / mixed,0,30,,,,,,0,1
+2026-12-27,BG,Bulgaria,Europe,Europe,14,146,14,14,0,0.0007,0.0006,1,1
+2026-12-27,BH,Bahrain,Asia,Other / mixed,0,29,,,,,,0,1
 2026-12-27,BI,Burundi,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,BJ,Benin,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-27,BJ,Benin,Africa,Other / mixed,0,27,,,,,,0,1
 2026-12-27,BM,Bermuda,North America,Other / mixed,1,85,1,1,0,0.0,0.0,1,1
-2026-12-27,BN,Brunei,Asia,Other / mixed,1,24,1,1,0,0.0,0.0,1,1
-2026-12-27,BO,Bolivia,South America,Other / mixed,3,109,3,3,0,0.0001,0.0001,1,1
+2026-12-27,BN,Brunei,Asia,Other / mixed,1,23,1,1,0,0.0,0.0,1,1
+2026-12-27,BO,Bolivia,South America,Other / mixed,3,108,3,3,0,0.0001,0.0001,1,1
 2026-12-27,BQ,"Bonaire, Sint Eustatius and Saba",North America,Other / mixed,0,87,,,,,,0,1
-2026-12-27,BR,Brazil,South America,Other / mixed,345,157,345,318,27,0.0172,0.0152,1,1
+2026-12-27,BR,Brazil,South America,Other / mixed,343,156,343,316,27,0.0171,0.0152,1,1
 2026-12-27,BS,Bahamas,North America,Other / mixed,0,88,,,,,,0,1
 2026-12-27,BT,Bhutan,Asia,Other / mixed,1,13,1,1,0,0.0,0.0,1,1
-2026-12-27,BW,Botswana,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-27,BW,Botswana,Africa,Other / mixed,0,27,,,,,,0,1
 2026-12-27,BY,Belarus,Europe,Other / mixed,0,93,,,,,,0,1
 2026-12-27,BZ,Belize,North America,Other / mixed,1,95,1,1,0,0.0,0.0,1,1
-2026-12-27,CA,Canada,North America,North America,945,374,945,836,109,0.047,0.0417,1,1
+2026-12-27,CA,Canada,North America,North America,938,364,938,829,109,0.0468,0.0416,1,1
 2026-12-27,CD,Congo (Democratic Republic),Africa,Other / mixed,0,14,,,,,,0,1
 2026-12-27,CF,Central African Republic,Africa,Other / mixed,0,14,,,,,,0,1
 2026-12-27,CG,Congo,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,CH,Switzerland,Europe,Europe,288,140,288,135,153,0.0143,0.0127,1,1
-2026-12-27,CI,Côte d'Ivoire,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-27,CH,Switzerland,Europe,Europe,288,139,288,135,153,0.0144,0.0128,1,1
+2026-12-27,CI,Côte d'Ivoire,Africa,Other / mixed,0,27,,,,,,0,1
 2026-12-27,CK,Cook Islands,Oceania,Other / mixed,0,13,,,,,,0,1
-2026-12-27,CL,Chile,South America,Other / mixed,21,133,21,21,0,0.001,0.0009,1,1
+2026-12-27,CL,Chile,South America,Other / mixed,21,132,21,21,0,0.001,0.0009,1,1
 2026-12-27,CM,Cameroon,Africa,Other / mixed,1,15,1,1,0,0.0,0.0,1,1
-2026-12-27,CN,China,Asia,Other / mixed,82,20,82,82,0,0.0041,0.0036,1,1
-2026-12-27,CO,Colombia,South America,Other / mixed,97,158,97,97,0,0.0048,0.0043,1,1
-2026-12-27,CR,Costa Rica,North America,Other / mixed,18,116,18,18,0,0.0009,0.0008,1,1
+2026-12-27,CN,China,Asia,Other / mixed,83,20,83,83,0,0.0041,0.0037,1,1
+2026-12-27,CO,Colombia,South America,Other / mixed,97,157,97,97,0,0.0048,0.0043,1,1
+2026-12-27,CR,Costa Rica,North America,Other / mixed,18,115,18,18,0,0.0009,0.0008,1,1
 2026-12-27,CU,Cuba,North America,Other / mixed,0,87,,,,,,0,1
 2026-12-27,CV,Cabo Verde,Africa,Other / mixed,1,14,1,1,0,0.0,0.0,1,1
 2026-12-27,CW,Curaçao,North America,Other / mixed,0,36,,,,,,0,1
-2026-12-27,CY,Cyprus,Europe,Europe,5,131,5,5,0,0.0002,0.0002,1,1
-2026-12-27,CZ,Czechia,Europe,Europe,21,140,21,19,2,0.001,0.0009,1,1
-2026-12-27,DE,Germany,Europe,Europe,1637,213,1637,729,908,0.0814,0.0723,1,1
+2026-12-27,CY,Cyprus,Europe,Europe,5,130,5,5,0,0.0002,0.0002,1,1
+2026-12-27,CZ,Czechia,Europe,Europe,21,139,21,19,2,0.001,0.0009,1,1
+2026-12-27,DE,Germany,Europe,Europe,1636,211,1636,728,908,0.0816,0.0725,1,1
 2026-12-27,DJ,Djibouti,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,DK,Denmark,Europe,Europe,29,133,29,29,0,0.0014,0.0013,1,1
+2026-12-27,DK,Denmark,Europe,Europe,30,132,30,30,0,0.0015,0.0013,1,1
 2026-12-27,DM,Dominica,North America,Other / mixed,0,87,,,,,,0,1
-2026-12-27,DO,Dominican Republic,North America,Other / mixed,4,120,4,4,0,0.0002,0.0002,1,1
-2026-12-27,DZ,Algeria,Africa,Other / mixed,2,34,2,2,0,0.0001,0.0001,1,1
-2026-12-27,EC,Ecuador,South America,Other / mixed,5,118,5,5,0,0.0002,0.0002,1,1
-2026-12-27,EE,Estonia,Europe,Europe,6,131,6,6,0,0.0003,0.0003,1,1
-2026-12-27,EG,Egypt,Africa,Other / mixed,24,49,24,20,4,0.0012,0.0011,1,1
+2026-12-27,DO,Dominican Republic,North America,Other / mixed,4,119,4,4,0,0.0002,0.0002,1,1
+2026-12-27,DZ,Algeria,Africa,Other / mixed,2,33,2,2,0,0.0001,0.0001,1,1
+2026-12-27,EC,Ecuador,South America,Other / mixed,5,117,5,5,0,0.0002,0.0002,1,1
+2026-12-27,EE,Estonia,Europe,Europe,6,130,6,6,0,0.0003,0.0003,1,1
+2026-12-27,EG,Egypt,Africa,Other / mixed,24,48,24,20,4,0.0012,0.0011,1,1
 2026-12-27,EH,Western Sahara,Africa,Other / mixed,0,14,,,,,,0,1
 2026-12-27,ER,Eritrea,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,ES,Spain,Europe,Europe,242,218,242,215,27,0.012,0.0107,1,1
+2026-12-27,ES,Spain,Europe,Europe,242,217,242,215,27,0.0121,0.0107,1,1
 2026-12-27,ET,Ethiopia,Africa,Other / mixed,3,20,3,3,0,0.0001,0.0001,1,1
-2026-12-27,FI,Finland,Europe,Europe,7,132,7,7,0,0.0003,0.0003,1,1
+2026-12-27,FI,Finland,Europe,Europe,7,131,7,7,0,0.0003,0.0003,1,1
 2026-12-27,FJ,Fiji,Oceania,Other / mixed,2,6,2,2,0,0.0001,0.0001,1,1
 2026-12-27,FK,Falkland Islands,South America,Other / mixed,0,82,,,,,,0,1
 2026-12-27,FM,Micronesia,Oceania,Other / mixed,0,6,,,,,,0,1
 2026-12-27,FO,Faroe Islands,Europe,Other / mixed,0,92,,,,,,0,1
-2026-12-27,FR,France,Europe,Europe,740,173,740,361,379,0.0368,0.0327,1,1
-2026-12-27,GA,Gabon,Africa,Other / mixed,0,28,,,,,,0,1
-2026-12-27,GB,United Kingdom,Europe,Europe,1715,343,1715,1014,701,0.0853,0.0757,1,1
+2026-12-27,FR,France,Europe,Europe,740,172,740,361,379,0.0369,0.0328,1,1
+2026-12-27,GA,Gabon,Africa,Other / mixed,0,27,,,,,,0,1
+2026-12-27,GB,United Kingdom,Europe,Europe,1713,339,1713,1012,701,0.0854,0.0759,1,1
 2026-12-27,GD,Grenada,North America,Other / mixed,0,87,,,,,,0,1
 2026-12-27,GF,French Guiana,South America,Other / mixed,0,30,,,,,,0,1
 2026-12-27,GG,Guernsey,Europe,Other / mixed,0,92,,,,,,0,1
-2026-12-27,GH,Ghana,Africa,Other / mixed,1,40,1,1,0,0.0,0.0,1,1
+2026-12-27,GH,Ghana,Africa,Other / mixed,1,39,1,1,0,0.0,0.0,1,1
 2026-12-27,GI,Gibraltar,Europe,Other / mixed,0,93,,,,,,0,1
 2026-12-27,GL,Greenland,North America,Other / mixed,0,33,,,,,,0,1
-2026-12-27,GM,Gambia,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-27,GM,Gambia,Africa,Other / mixed,0,27,,,,,,0,1
 2026-12-27,GN,Guinea,Africa,Other / mixed,0,14,,,,,,0,1
 2026-12-27,GP,Guadeloupe,North America,Other / mixed,0,36,,,,,,0,1
 2026-12-27,GQ,Equatorial Guinea,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,GR,Greece,Europe,Europe,51,141,51,51,0,0.0025,0.0023,1,1
+2026-12-27,GR,Greece,Europe,Europe,51,140,51,51,0,0.0025,0.0023,1,1
 2026-12-27,GS,South Georgia and the South Sandwich Islands,Antarctica,Other / mixed,0,62,,,,,,0,1
-2026-12-27,GT,Guatemala,North America,Other / mixed,11,111,11,11,0,0.0005,0.0005,1,1
+2026-12-27,GT,Guatemala,North America,Other / mixed,11,110,11,11,0,0.0005,0.0005,1,1
 2026-12-27,GU,Guam,Oceania,Other / mixed,0,6,,,,,,0,1
 2026-12-27,GW,Guinea-Bissau,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,GY,Guyana,South America,Other / mixed,0,97,,,,,,0,1
-2026-12-27,HK,Hong Kong,Asia,Other / mixed,17,16,17,17,0,0.0008,0.0008,1,1
+2026-12-27,GY,Guyana,South America,Other / mixed,0,96,,,,,,0,1
+2026-12-27,HK,Hong Kong,Asia,Other / mixed,20,16,20,20,0,0.001,0.0009,1,1
 2026-12-27,HN,Honduras,North America,Other / mixed,4,111,4,4,0,0.0002,0.0002,1,1
-2026-12-27,HR,Croatia,Europe,Europe,12,136,12,12,0,0.0006,0.0005,1,1
+2026-12-27,HR,Croatia,Europe,Europe,12,135,12,12,0,0.0006,0.0005,1,1
 2026-12-27,HT,Haiti,North America,Other / mixed,0,91,,,,,,0,1
-2026-12-27,HU,Hungary,Europe,Europe,18,147,18,18,0,0.0009,0.0008,1,1
-2026-12-27,ID,Indonesia,Asia,Other / mixed,31,41,31,31,0,0.0015,0.0014,1,1
-2026-12-27,IE,Ireland,Europe,Europe,406,225,406,298,108,0.0202,0.0179,1,1
+2026-12-27,HU,Hungary,Europe,Europe,19,145,19,19,0,0.0009,0.0008,1,1
+2026-12-27,ID,Indonesia,Asia,Other / mixed,31,40,31,31,0,0.0015,0.0014,1,1
+2026-12-27,IE,Ireland,Europe,Europe,406,224,406,298,108,0.0203,0.018,1,1
 2026-12-27,IL,Israel,Asia,Other / mixed,58,40,58,49,9,0.0029,0.0026,1,1
 2026-12-27,IM,Isle of Man,Europe,Other / mixed,0,92,,,,,,0,1
-2026-12-27,IN,India,Asia,Other / mixed,592,69,592,427,165,0.0294,0.0261,1,1
+2026-12-27,IN,India,Asia,Other / mixed,589,68,589,424,165,0.0294,0.0261,1,1
 2026-12-27,IO,British Indian Ocean Territory,Asia,Other / mixed,0,7,,,,,,0,1
 2026-12-27,IQ,Iraq,Asia,Other / mixed,0,15,,,,,,0,1
 2026-12-27,IR,Iran,Asia,Other / mixed,0,16,,,,,,0,1
-2026-12-27,IS,Iceland,Europe,Europe,1,112,1,1,0,0.0,0.0,1,1
-2026-12-27,IT,Italy,Europe,Europe,74,159,74,71,3,0.0037,0.0033,1,1
-2026-12-27,JM,Jamaica,North America,Other / mixed,2,111,2,2,0,0.0001,0.0001,1,1
-2026-12-27,JO,Jordan,Asia,Other / mixed,0,32,,,,,,0,1
-2026-12-27,JP,Japan,Asia,Other / mixed,266,33,266,225,41,0.0132,0.0117,1,1
+2026-12-27,IS,Iceland,Europe,Europe,1,111,1,1,0,0.0,0.0,1,1
+2026-12-27,IT,Italy,Europe,Europe,74,158,74,71,3,0.0037,0.0033,1,1
+2026-12-27,JM,Jamaica,North America,Other / mixed,2,110,2,2,0,0.0001,0.0001,1,1
+2026-12-27,JO,Jordan,Asia,Other / mixed,1,31,1,1,0,0.0,0.0,1,1
+2026-12-27,JP,Japan,Asia,Other / mixed,265,32,265,224,41,0.0132,0.0117,1,1
 2026-12-27,KE,Kenya,Africa,Other / mixed,1,29,1,1,0,0.0,0.0,1,1
 2026-12-27,KG,Kyrgyzstan,Asia,Other / mixed,1,16,1,1,0,0.0,0.0,1,1
 2026-12-27,KH,Cambodia,Asia,Other / mixed,3,14,3,3,0,0.0001,0.0001,1,1
 2026-12-27,KI,Kiribati,Oceania,Other / mixed,0,6,,,,,,0,1
 2026-12-27,KM,Comoros,Africa,Other / mixed,0,14,,,,,,0,1
 2026-12-27,KN,Saint Kitts and Nevis,North America,Other / mixed,0,87,,,,,,0,1
-2026-12-27,KR,South Korea,Asia,Other / mixed,112,34,112,112,0,0.0056,0.0049,1,1
-2026-12-27,KW,Kuwait,Asia,Other / mixed,8,29,8,8,0,0.0004,0.0004,1,1
+2026-12-27,KR,South Korea,Asia,Other / mixed,113,33,113,113,0,0.0056,0.005,1,1
+2026-12-27,KW,Kuwait,Asia,Other / mixed,8,28,8,8,0,0.0004,0.0004,1,1
 2026-12-27,KY,Cayman Islands,North America,Other / mixed,1,88,1,1,0,0.0,0.0,1,1
 2026-12-27,KZ,Kazakhstan,Asia,Other / mixed,9,16,9,9,0,0.0004,0.0004,1,1
-2026-12-27,LA,Laos,Asia,Other / mixed,1,24,1,1,0,0.0,0.0,1,1
+2026-12-27,LA,Laos,Asia,Other / mixed,1,23,1,1,0,0.0,0.0,1,1
 2026-12-27,LB,Lebanon,Asia,Other / mixed,4,18,4,4,0,0.0002,0.0002,1,1
-2026-12-27,LC,Saint Lucia,North America,Other / mixed,1,101,1,1,0,0.0,0.0,1,1
+2026-12-27,LC,Saint Lucia,North America,Other / mixed,1,100,1,1,0,0.0,0.0,1,1
 2026-12-27,LI,Liechtenstein,Europe,Other / mixed,0,96,,,,,,0,1
-2026-12-27,LK,Sri Lanka,Asia,Other / mixed,4,30,4,4,0,0.0002,0.0002,1,1
+2026-12-27,LK,Sri Lanka,Asia,Other / mixed,4,29,4,4,0,0.0002,0.0002,1,1
 2026-12-27,LR,Liberia,Africa,Other / mixed,1,14,1,1,0,0.0,0.0,1,1
 2026-12-27,LS,Lesotho,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,LT,Lithuania,Europe,Europe,5,127,5,5,0,0.0002,0.0002,1,1
-2026-12-27,LU,Luxembourg,Europe,Europe,13,124,13,13,0,0.0006,0.0006,1,1
-2026-12-27,LV,Latvia,Europe,Europe,1,129,1,1,0,0.0,0.0,1,1
+2026-12-27,LT,Lithuania,Europe,Europe,5,126,5,5,0,0.0002,0.0002,1,1
+2026-12-27,LU,Luxembourg,Europe,Europe,13,123,13,13,0,0.0006,0.0006,1,1
+2026-12-27,LV,Latvia,Europe,Europe,1,128,1,1,0,0.0,0.0,1,1
 2026-12-27,LY,Libya,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,MA,Morocco,Africa,Other / mixed,7,40,7,7,0,0.0003,0.0003,1,1
-2026-12-27,MC,Monaco,Europe,Other / mixed,0,108,,,,,,0,1
+2026-12-27,MA,Morocco,Africa,Other / mixed,7,39,7,7,0,0.0003,0.0003,1,1
+2026-12-27,MC,Monaco,Europe,Other / mixed,0,107,,,,,,0,1
 2026-12-27,MD,Moldova,Europe,Other / mixed,2,96,2,2,0,0.0001,0.0001,1,1
 2026-12-27,ME,Montenegro,Europe,Other / mixed,0,96,,,,,,0,1
-2026-12-27,MG,Madagascar,Africa,Other / mixed,1,28,1,1,0,0.0,0.0,1,1
+2026-12-27,MG,Madagascar,Africa,Other / mixed,1,27,1,1,0,0.0,0.0,1,1
 2026-12-27,MH,Marshall Islands,Oceania,Other / mixed,0,6,,,,,,0,1
-2026-12-27,MK,North Macedonia,Europe,Other / mixed,6,114,6,6,0,0.0003,0.0003,1,1
+2026-12-27,MK,North Macedonia,Europe,Other / mixed,5,113,5,5,0,0.0002,0.0002,1,1
 2026-12-27,ML,Mali,Africa,Other / mixed,0,14,,,,,,0,1
 2026-12-27,MM,Myanmar,Asia,Other / mixed,1,10,1,1,0,0.0,0.0,1,1
-2026-12-27,MN,Mongolia,Asia,Other / mixed,0,22,,,,,,0,1
+2026-12-27,MN,Mongolia,Asia,Other / mixed,0,21,,,,,,0,1
 2026-12-27,MO,Macao,Asia,Other / mixed,1,8,1,1,0,0.0,0.0,1,1
 2026-12-27,MQ,Martinique,North America,Other / mixed,0,36,,,,,,0,1
 2026-12-27,MR,Mauritania,Africa,Other / mixed,0,14,,,,,,0,1
 2026-12-27,MS,Montserrat,North America,Other / mixed,0,87,,,,,,0,1
-2026-12-27,MT,Malta,Europe,Europe,6,127,6,6,0,0.0003,0.0003,1,1
-2026-12-27,MU,Mauritius,Africa,Other / mixed,1,28,1,1,0,0.0,0.0,1,1
+2026-12-27,MT,Malta,Europe,Europe,6,126,6,6,0,0.0003,0.0003,1,1
+2026-12-27,MU,Mauritius,Africa,Other / mixed,1,27,1,1,0,0.0,0.0,1,1
 2026-12-27,MV,Maldives,Asia,Other / mixed,0,9,,,,,,0,1
 2026-12-27,MW,Malawi,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,MX,Mexico,North America,North America,215,169,215,180,35,0.0107,0.0095,1,1
-2026-12-27,MY,Malaysia,Asia,Other / mixed,31,40,31,31,0,0.0015,0.0014,1,1
-2026-12-27,MZ,Mozambique,Africa,Other / mixed,0,28,,,,,,0,1
-2026-12-27,NA,Namibia,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-27,MX,Mexico,North America,North America,212,167,212,177,35,0.0106,0.0094,1,1
+2026-12-27,MY,Malaysia,Asia,Other / mixed,31,39,31,31,0,0.0015,0.0014,1,1
+2026-12-27,MZ,Mozambique,Africa,Other / mixed,0,27,,,,,,0,1
+2026-12-27,NA,Namibia,Africa,Other / mixed,0,27,,,,,,0,1
 2026-12-27,NC,New Caledonia,Oceania,Other / mixed,0,6,,,,,,0,1
 2026-12-27,NE,Niger,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,NG,Nigeria,Africa,Other / mixed,2,31,2,2,0,0.0001,0.0001,1,1
+2026-12-27,NG,Nigeria,Africa,Other / mixed,2,30,2,2,0,0.0001,0.0001,1,1
 2026-12-27,NI,Nicaragua,North America,Other / mixed,6,103,6,6,0,0.0003,0.0003,1,1
-2026-12-27,NL,Netherlands,Europe,Europe,468,182,468,324,144,0.0233,0.0207,1,1
-2026-12-27,NO,Norway,Europe,Europe,7,123,7,7,0,0.0003,0.0003,1,1
-2026-12-27,NP,Nepal,Asia,Other / mixed,1,27,1,1,0,0.0,0.0,1,1
+2026-12-27,NL,Netherlands,Europe,Europe,466,181,466,322,144,0.0232,0.0206,1,1
+2026-12-27,NO,Norway,Europe,Europe,7,122,7,7,0,0.0003,0.0003,1,1
+2026-12-27,NP,Nepal,Asia,Other / mixed,1,26,1,1,0,0.0,0.0,1,1
 2026-12-27,NR,Nauru,Oceania,Other / mixed,0,6,,,,,,0,1
 2026-12-27,NU,Niue,Oceania,Other / mixed,0,6,,,,,,0,1
-2026-12-27,NZ,New Zealand,Oceania,Other / mixed,20,33,20,20,0,0.001,0.0009,1,1
-2026-12-27,OM,Oman,Asia,Other / mixed,1,29,1,1,0,0.0,0.0,1,1
-2026-12-27,PA,Panama,North America,Other / mixed,6,120,6,6,0,0.0003,0.0003,1,1
-2026-12-27,PE,Peru,South America,Other / mixed,28,134,28,28,0,0.0014,0.0012,1,1
+2026-12-27,NZ,New Zealand,Oceania,Other / mixed,20,32,20,20,0,0.001,0.0009,1,1
+2026-12-27,OM,Oman,Asia,Other / mixed,1,28,1,1,0,0.0,0.0,1,1
+2026-12-27,PA,Panama,North America,Other / mixed,6,119,6,6,0,0.0003,0.0003,1,1
+2026-12-27,PE,Peru,South America,Other / mixed,28,133,28,28,0,0.0014,0.0012,1,1
 2026-12-27,PF,French Polynesia,Oceania,Other / mixed,1,6,1,1,0,0.0,0.0,1,1
 2026-12-27,PG,Papua New Guinea,Oceania,Other / mixed,1,7,1,1,0,0.0,0.0,1,1
-2026-12-27,PH,Philippines,Asia,Other / mixed,224,74,224,224,0,0.0111,0.0099,1,1
-2026-12-27,PK,Pakistan,Asia,Other / mixed,23,27,23,23,0,0.0011,0.001,1,1
-2026-12-27,PL,Poland,Europe,Europe,260,209,260,235,25,0.0129,0.0115,1,1
+2026-12-27,PH,Philippines,Asia,Other / mixed,221,73,221,221,0,0.011,0.0098,1,1
+2026-12-27,PK,Pakistan,Asia,Other / mixed,22,27,22,22,0,0.0011,0.001,1,1
+2026-12-27,PL,Poland,Europe,Europe,260,206,260,235,25,0.013,0.0115,1,1
 2026-12-27,PR,Puerto Rico,North America,Other / mixed,0,89,,,,,,0,1
 2026-12-27,PS,Palestine,Asia,Other / mixed,0,16,,,,,,0,1
-2026-12-27,PT,Portugal,Europe,Europe,81,176,81,71,10,0.004,0.0036,1,1
+2026-12-27,PT,Portugal,Europe,Europe,81,174,81,71,10,0.004,0.0036,1,1
 2026-12-27,PW,Palau,Oceania,Other / mixed,0,6,,,,,,0,1
-2026-12-27,PY,Paraguay,South America,Other / mixed,3,115,3,3,0,0.0001,0.0001,1,1
-2026-12-27,QA,Qatar,Asia,Other / mixed,7,32,7,7,0,0.0003,0.0003,1,1
+2026-12-27,PY,Paraguay,South America,Other / mixed,3,114,3,3,0,0.0001,0.0001,1,1
+2026-12-27,QA,Qatar,Asia,Other / mixed,7,31,7,7,0,0.0003,0.0003,1,1
 2026-12-27,RE,Réunion,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,RO,Romania,Europe,Europe,40,167,40,34,6,0.002,0.0018,1,1
-2026-12-27,RS,Serbia,Europe,Europe,23,128,23,23,0,0.0011,0.001,1,1
+2026-12-27,RO,Romania,Europe,Europe,40,165,40,34,6,0.002,0.0018,1,1
+2026-12-27,RS,Serbia,Europe,Europe,22,127,22,22,0,0.0011,0.001,1,1
 2026-12-27,RU,Russia,Europe,Other / mixed,2,9,2,2,0,0.0001,0.0001,1,1
-2026-12-27,RW,Rwanda,Africa,Other / mixed,0,28,,,,,,0,1
-2026-12-27,SA,Saudi Arabia,Asia,Other / mixed,11,39,11,11,0,0.0005,0.0005,1,1
+2026-12-27,RW,Rwanda,Africa,Other / mixed,0,27,,,,,,0,1
+2026-12-27,SA,Saudi Arabia,Asia,Other / mixed,11,38,11,11,0,0.0005,0.0005,1,1
 2026-12-27,SB,Solomon Islands,Oceania,Other / mixed,0,6,,,,,,0,1
 2026-12-27,SC,Seychelles,Africa,Other / mixed,0,14,,,,,,0,1
 2026-12-27,SD,Sudan,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,SE,Sweden,Europe,Europe,69,136,69,63,6,0.0034,0.003,1,1
-2026-12-27,SG,Singapore,Asia,Other / mixed,341,55,341,341,0,0.017,0.0151,1,1
-2026-12-27,SI,Slovenia,Europe,Europe,2,129,2,2,0,0.0001,0.0001,1,1
+2026-12-27,SE,Sweden,Europe,Europe,67,135,67,61,6,0.0033,0.003,1,1
+2026-12-27,SG,Singapore,Asia,Other / mixed,342,54,342,342,0,0.0171,0.0152,1,1
+2026-12-27,SI,Slovenia,Europe,Europe,2,128,2,2,0,0.0001,0.0001,1,1
 2026-12-27,SJ,Svalbard and Jan Mayen,Europe,Other / mixed,0,92,,,,,,0,1
-2026-12-27,SK,Slovakia,Europe,Europe,8,131,8,8,0,0.0004,0.0004,1,1
+2026-12-27,SK,Slovakia,Europe,Europe,8,130,8,8,0,0.0004,0.0004,1,1
 2026-12-27,SL,Sierra Leone,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,SM,San Marino,Europe,Other / mixed,0,107,,,,,,0,1
-2026-12-27,SN,Senegal,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-27,SM,San Marino,Europe,Other / mixed,0,106,,,,,,0,1
+2026-12-27,SN,Senegal,Africa,Other / mixed,0,27,,,,,,0,1
 2026-12-27,SO,Somalia,Africa,Other / mixed,0,14,,,,,,0,1
 2026-12-27,SR,Suriname,South America,Other / mixed,1,82,1,1,0,0.0,0.0,1,1
 2026-12-27,SS,South Sudan,Africa,Other / mixed,0,14,,,,,,0,1
 2026-12-27,ST,Sao Tome and Principe,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,SV,El Salvador,North America,Other / mixed,4,110,4,4,0,0.0002,0.0002,1,1
+2026-12-27,SV,El Salvador,North America,Other / mixed,4,109,4,4,0,0.0002,0.0002,1,1
 2026-12-27,SX,Sint Maarten,North America,Other / mixed,0,36,,,,,,0,1
 2026-12-27,SY,Syria,Asia,Other / mixed,1,15,1,1,0,0.0,0.0,1,1
 2026-12-27,SZ,Eswatini,Africa,Other / mixed,0,14,,,,,,0,1
 2026-12-27,TC,Turks and Caicos Islands,North America,Other / mixed,0,87,,,,,,0,1
 2026-12-27,TD,Chad,Africa,Other / mixed,0,14,,,,,,0,1
 2026-12-27,TG,Togo,Africa,Other / mixed,0,14,,,,,,0,1
-2026-12-27,TH,Thailand,Asia,Other / mixed,24,33,24,24,0,0.0012,0.0011,1,1
+2026-12-27,TH,Thailand,Asia,Other / mixed,25,32,25,25,0,0.0012,0.0011,1,1
 2026-12-27,TJ,Tajikistan,Asia,Other / mixed,0,15,,,,,,0,1
 2026-12-27,TK,Tokelau,Oceania,Other / mixed,0,6,,,,,,0,1
 2026-12-27,TL,Timor-Leste,Oceania,Other / mixed,0,13,,,,,,0,1
 2026-12-27,TM,Turkmenistan,Asia,Other / mixed,0,18,,,,,,0,1
-2026-12-27,TN,Tunisia,Africa,Other / mixed,1,30,1,1,0,0.0,0.0,1,1
+2026-12-27,TN,Tunisia,Africa,Other / mixed,1,29,1,1,0,0.0,0.0,1,1
 2026-12-27,TO,Tonga,Oceania,Other / mixed,0,6,,,,,,0,1
-2026-12-27,TR,Turkey,Asia,Other / mixed,11,36,11,11,0,0.0005,0.0005,1,1
-2026-12-27,TT,Trinidad and Tobago,North America,Other / mixed,2,101,2,2,0,0.0001,0.0001,1,1
+2026-12-27,TR,Turkey,Asia,Other / mixed,11,35,11,11,0,0.0005,0.0005,1,1
+2026-12-27,TT,Trinidad and Tobago,North America,Other / mixed,2,100,2,2,0,0.0001,0.0001,1,1
 2026-12-27,TV,Tuvalu,Oceania,Other / mixed,0,6,,,,,,0,1
-2026-12-27,TW,Taiwan,Asia,Other / mixed,31,28,31,31,0,0.0015,0.0014,1,1
-2026-12-27,TZ,Tanzania,Africa,Other / mixed,0,29,,,,,,0,1
+2026-12-27,TW,Taiwan,Asia,Other / mixed,31,27,31,31,0,0.0015,0.0014,1,1
+2026-12-27,TZ,Tanzania,Africa,Other / mixed,0,28,,,,,,0,1
 2026-12-27,UA,Ukraine,Europe,Europe,44,114,44,44,0,0.0022,0.0019,1,1
 2026-12-27,UG,Uganda,Africa,Other / mixed,1,15,1,1,0,0.0,0.0,1,1
-2026-12-27,US,United States,North America,North America,9566,417,9566,7130,2436,0.4757,0.4223,1,1
-2026-12-27,UY,Uruguay,South America,Other / mixed,5,117,5,5,0,0.0002,0.0002,1,1
-2026-12-27,UZ,Uzbekistan,Asia,Other / mixed,1,31,1,1,0,0.0,0.0,1,1
+2026-12-27,US,United States,North America,North America,9523,408,9523,7087,2436,0.475,0.4219,1,1
+2026-12-27,UY,Uruguay,South America,Other / mixed,5,116,5,5,0,0.0002,0.0002,1,1
+2026-12-27,UZ,Uzbekistan,Asia,Other / mixed,1,30,1,1,0,0.0,0.0,1,1
 2026-12-27,VA,Vatican City,Europe,Other / mixed,0,92,,,,,,0,1
 2026-12-27,VC,Saint Vincent and the Grenadines,North America,Other / mixed,0,87,,,,,,0,1
 2026-12-27,VE,Venezuela,South America,Other / mixed,4,85,4,4,0,0.0002,0.0002,1,1
 2026-12-27,VG,British Virgin Islands,North America,Other / mixed,0,87,,,,,,0,1
 2026-12-27,VI,US Virgin Islands,North America,Other / mixed,0,87,,,,,,0,1
-2026-12-27,VN,Vietnam,Asia,Other / mixed,17,34,17,17,0,0.0008,0.0008,1,1
+2026-12-27,VN,Vietnam,Asia,Other / mixed,18,33,18,18,0,0.0009,0.0008,1,1
 2026-12-27,VU,Vanuatu,Oceania,Other / mixed,0,6,,,,,,0,1
 2026-12-27,WF,Wallis and Futuna,Oceania,Other / mixed,0,6,,,,,,0,1
 2026-12-27,WS,Samoa,Oceania,Other / mixed,0,6,,,,,,0,1
 2026-12-27,XK,Kosovo,Europe,Other / mixed,2,96,2,2,0,0.0001,0.0001,1,1
 2026-12-27,YE,Yemen,Asia,Other / mixed,0,16,,,,,,0,1
-2026-12-27,ZA,South Africa,Africa,Other / mixed,37,69,37,37,0,0.0018,0.0016,1,1
+2026-12-27,ZA,South Africa,Africa,Other / mixed,37,68,37,37,0,0.0018,0.0016,1,1
 2026-12-27,ZM,Zambia,Africa,Other / mixed,0,14,,,,,,0,1
 2026-12-27,ZW,Zimbabwe,Africa,Other / mixed,0,14,,,,,,0,1
