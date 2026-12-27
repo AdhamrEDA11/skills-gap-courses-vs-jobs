@@ -95,8 +95,8 @@ def dataset():
     salaries = []
     salary_csv = TARGET / 'salary_by_family.csv'
     if not salary_csv.exists():
-        raise ValueError('salary_by_family.csv is missing: the site build writes it from the same rows the pay page '
-                         'prints, and the dashboard no longer reads that page')
+        raise ValueError('salary_by_family.csv is missing: the daily run writes it from the same rows the pay page '
+                         'prints and commits it with the pages, and the dashboard no longer reads that page')
     for row in read_rows(TARGET, 'salary_by_family'):
         values = [int(row[k]) for k in ('postings', 'median', 'p25', 'p75')]
         if values[0] >= 10:
