@@ -102,14 +102,14 @@ These are recorded and shown, and they did not stop the run:
 | G17 median listing age by board | greenhouse: MongoDB | 441 postings, 0 without a date (0%); median age 46 days; older than 45 days; newest posting 3 days before the run |
 | G17 median listing age by board | greenhouse: Monzo | 62 postings, 0 without a date (0%); median age 50 days; older than 45 days; newest posting 3 days before the run |
 | G17 median listing age by board | greenhouse: N26 | 17 postings, 0 without a date (0%); median age 58 days; older than 45 days; newest posting 12 days before the run |
-| G17 median listing age by board | greenhouse: New Relic | 34 postings, 0 without a date (0%); median age 58.5 days; older than 45 days; newest posting 4 days before the run |
+| G17 median listing age by board | greenhouse: New Relic | 33 postings, 0 without a date (0%); median age 59 days; older than 45 days; newest posting 4 days before the run |
 | G17 median listing age by board | greenhouse: Okta | 311 postings, 0 without a date (0%); median age 48 days; older than 45 days; newest posting 4 days before the run |
 | G17 median listing age by board | greenhouse: PagerDuty | 47 postings, 0 without a date (0%); median age 55 days; older than 45 days; newest posting 4 days before the run |
 | G17 median listing age by board | greenhouse: PlanetScale | 6 postings, 0 without a date (0%); median age 64 days; older than 45 days; newest posting 5 days before the run |
 | G17 median listing age by board | greenhouse: Reddit | 170 postings, 0 without a date (0%); median age 48 days; older than 45 days; newest posting 6 days before the run |
 | G17 median listing age by board | greenhouse: Ripple | 96 postings, 0 without a date (0%); median age 56.5 days; older than 45 days; newest posting 4 days before the run |
-| G17 median listing age by board | greenhouse: Samsara | 309 postings, 0 without a date (0%); median age 62 days; older than 45 days; newest posting 3 days before the run |
-| G17 median listing age by board | greenhouse: Scale AI | 145 postings, 0 without a date (0%); median age 135 days; older than 45 days; newest posting 5 days before the run |
+| G17 median listing age by board | greenhouse: Samsara | 321 postings, 0 without a date (0%); median age 62 days; older than 45 days; newest posting 3 days before the run |
+| G17 median listing age by board | greenhouse: Scale AI | 150 postings, 0 without a date (0%); median age 126.5 days; older than 45 days; newest posting 1 days before the run |
 | G17 median listing age by board | greenhouse: Stripe | 720 postings, 0 without a date (0%); median age 65 days; older than 45 days; newest posting 4 days before the run |
 | G17 median listing age by board | greenhouse: Typeform | left out of this run's sources: nothing newly published since 2026-10-28, more than 30 days before the run (6 roles it still lists are not counted) |
 | G17 median listing age by board | greenhouse: Vercel | 80 postings, 0 without a date (0%); median age 99 days; older than 45 days; newest posting 10 days before the run |
