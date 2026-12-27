@@ -62,14 +62,13 @@ FILE = SC.FILE
 DICT = ROOT / 'reference' / 'column_descriptions.csv'   # the record that defines the key a posting is counted by
 KEY = ('stg_job', 'dedup_key')
 SITE = ROOT / 'site'
-PAGES = ('index.html', 'p1.html', 'p2.html', 'p3.html', 'p4.html', 'p5.html', 'p6.html', 'p7.html', 'p8.html',
-         'sources.html')
+PAGES = ('index.html', 'sources.html')   # the analysis pages retired on 27 December 2026; the dashboard carries them
 BEGIN = '<!-- source-coverage:begin run={run} -->'
 BEGIN_ONE = '<!-- source-coverage:begin run={run} table=no -->'   # the sentence without the table: the home page
 END = '<!-- source-coverage:end -->'
 MARKER = re.compile(r'<!-- source-coverage:begin run=(\d{4}-\d{2}-\d{2})( table=no)? -->')
 PAGE_RUN = re.compile(r'Data collected (\d{4}-\d{2}-\d{2})')
-HEADLINE_PAGES = ('p2.html', 'p5.html', 'p8.html')   # the pages whose first figure is a postings count
+HEADLINE_PAGES = ()   # no page opens on a postings count any more: the home page states it in a card
 HEADLINE_BEGIN = '<!-- sample-clause:begin run={run} -->'
 HEADLINE_END = '<!-- sample-clause:end -->'
 HEADLINE_MARKER = re.compile(r'<!-- sample-clause:begin run=(\d{4}-\d{2}-\d{2}) -->')
@@ -89,7 +88,7 @@ LIMITS_BASE = ('<b>Read with these limits.</b> Job sources are remote-first or E
 TAIL = ' That source is a recency window on the board, not the board: a share of this sample is not a share of it.'
 # where the block goes on a page that does not carry it yet: page 1 puts it in front of the blocked-sources box, which
 # follows the limits note; the sources page puts it in front of its blocked list
-ANCHORS = {'index.html': '<div class="blocked">', 'p1.html': '<div class="blocked">',
+ANCHORS = {'index.html': '<div class="blocked">',
            'sources.html': '<p class="note"><b>What the board check does and does not do.</b>'}
 KIND = {'sampled': 'read at a fixed depth', 'partial': 'stopped before its end'}
 E = html.escape
@@ -343,13 +342,6 @@ def render_page(name, text, run, path=FILE):
     if name == 'sources.html' and SOURCE_CAPTION_OLD in new:
         new = new.replace(SOURCE_CAPTION_OLD, SOURCE_CAPTION, 1)
         how.append('rows-loaded caption updated')
-    if name == 'p6.html':
-        note = path_rule_note(run)
-        if PATH_RULE_MARKED.search(new):
-            new = PATH_RULE_MARKED.sub(lambda _: note, new, count=1)
-        elif PATH_RULE_OLD in new:
-            new = new.replace(PATH_RULE_OLD, note, 1)
-        how.append('path evidence note rendered')
     marker = MARKER.search(new)
     if marker:
         end = new.find(END, marker.end())
@@ -364,19 +356,6 @@ def render_page(name, text, run, path=FILE):
         at = new.find(anchor)
         new = new[:at] + block(run, path) + '\n' + new[at:]
         how.append('coverage block inserted')
-    if name == 'p7.html':
-        note = posting_count_note()
-        if POSTING_METHOD.search(new):
-            new = POSTING_METHOD.sub(lambda _: note, new, count=1)
-        elif POSTING_TOTALS in new:
-            at = new.find('</table>', new.index(POSTING_TOTALS))
-            if at < 0:
-                return None, 'the posting totals table is not closed'
-            at += len('</table>')
-            new = new[:at] + note + new[at:]
-        else:
-            return None, 'no posting totals heading to put the counting method beside'
-        how.append('posting-count method rendered')
     # the three pages whose first figure is a postings count say it beside that figure as well
     if name in HEADLINE_PAGES:
         clause = sample_clause(run, path)

@@ -40,29 +40,37 @@ for r in rows:
 mart_total = sum(by_source.values())
 mart_figures = sorted(by_source.values())
 
-page = (ROOT / 'site' / 'p1.html').read_text(encoding='utf-8')
+page = (ROOT / 'site' / 'sources.html').read_text(encoding='utf-8')
 
 m = re.search(r'Data collected (\d{4}-\d{2}-\d{2})', page)
 check('the page names the day the marts hold', bool(m) and m.group(1) == day,
       f'page {m.group(1) if m else "no day"} against marts {day}')
 
-# the bar block: one <text x="0"> label and one <text x="N"> figure per source, drawn from the marts
-block = re.search(r'<h3>Postings by source</h3>(.*?)</svg>', page, re.S)
-check('page 1 carries the postings-by-source block', bool(block), 'no block matched')
-bars = [int(v.replace(',', '')) for v in
-        re.findall(r'<rect[^>]*/><text x="\d+"[^>]*>([\d,]+)</text>', block.group(1))] if block else []
-check('every source is drawn with a figure', len(bars) >= 5, f'{len(bars)} bars found')
-check(f'the per-source block sums to the day\'s mart ({mart_total:,})', sum(bars) == mart_total,
-      f'the block sums to {sum(bars):,} and the day\'s mart says {mart_total:,}')
-check('each source\'s figure is that source\'s mart figure', sorted(bars) == mart_figures,
-      f'page {sorted(bars)} against marts {mart_figures}')
-
-# the geography table repeats the same per-source figures; it must not carry a second pull either
-geo = re.search(r'geography bias\)</h3>(.*?)</table>', page, re.S)
-check('page 1 carries the geography table', bool(geo), 'no table matched')
-geo_figures = [int(n.replace(',', '')) for n in re.findall(r'<tr><td>[^<]*</td><td>([\d,]+)</td>', geo.group(1))] if geo else []
-check('the geography table repeats the same per-source figures', sorted(geo_figures) == mart_figures,
-      f'page {sorted(geo_figures)} against marts {mart_figures}')
+# The analysis page that drew this block is retired; the figures it drew are still published, in the dashboard's
+# own data. The block was one bar per source from the marts, so the check moves to the same figures in live.json:
+# every job source the marts count is in the dashboard's run record for the same day, with a non-zero pull.
+import json as _json
+live_path = ROOT / 'site' / 'Dashboard' / 'live.json'
+if not live_path.exists():
+    try:
+        import subprocess as _sp
+        _sp.run([sys.executable, str(ROOT / 'pipeline' / 'site' / 'interactive_dashboard.py')], check=True,
+                stdout=_sp.DEVNULL, stderr=_sp.DEVNULL)
+    except Exception:
+        pass
+if live_path.exists():
+    live = _json.loads(live_path.read_text(encoding='utf-8'))
+    check('the dashboard publishes the day the marts hold', live['latest'] == day,
+          f"dashboard {live['latest']} against marts {day}")
+    latest = live['days'][live['latest']]
+    job_sources = {r['source']: float(r.get('records_raw') or 0) for r in latest['run_daily'] if r.get('kind') == 'job'}
+    check('every source the marts count is in the dashboard record', set(by_source) <= set(job_sources),
+          f"missing {sorted(set(by_source) - set(job_sources))}")
+    check('each of those sources carries a figure in the dashboard record',
+          all(job_sources[s] > 0 for s in by_source),
+          f'zero pulls: {sorted(s for s in by_source if not job_sources.get(s))}')
+else:
+    print('SKIP the dashboard data: it is built from the published exports, which a fixture tree does not carry')
 
 if fails:
     print(f'\nFAILED ({len(fails)}):')

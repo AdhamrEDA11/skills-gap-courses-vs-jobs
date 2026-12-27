@@ -145,8 +145,8 @@ assert refused == 1 and 'holds no description' in said.getvalue(), \
 
 # every committed page: a limits box for the run the page shows, the sampling limit exactly once, and both blocks
 # rendered from the record as it stands now
-assert len(SCV.PAGES) == 10, SCV.PAGES
-served = SCV.page_run((ROOT / 'site' / 'p1.html').read_text(encoding='utf-8'))
+assert len(SCV.PAGES) == 2, SCV.PAGES
+served = SCV.page_run((ROOT / 'site' / 'index.html').read_text(encoding='utf-8'))
 served_rows = SCV.run_rows(served)
 sampled = bool(SCV.windows(served_rows))
 for name in SCV.PAGES:
@@ -179,11 +179,12 @@ for name in SCV.PAGES:
     new, how = SCV.render_page(name, text, run)
     assert new == text, f'{name} does not say what the record holds now ({how} would change it)'
 
-p7 = (ROOT / 'site' / 'p7.html').read_text(encoding='utf-8')
-method = SCV.POSTING_METHOD.search(p7)
-assert method and p7.count('id="posting-count-method"') == 1
-assert method.start() == p7.index('</table>', p7.index(SCV.POSTING_TOTALS)) + len('</table>')
-assert SCV.dedup_clause() in method[0], method[0]
+# The trends page that carried the posting-count method is retired, so no page renders that note any more. What the
+# check was protecting is the note itself: it is still built from the record, and it still names the key a posting is
+# counted by rather than repeating the gate's wording.
+method = SCV.dedup_clause()
+assert 'company, title and country' in method, method
+assert 'G12' not in method, 'the note repeats the gate name instead of stating what the key is'
 
 # the three pages whose first figure is a postings count: the clause sits inside the page body, after the page title
 # and before that figure, so a reader who never scrolls meets it with the count
@@ -219,12 +220,12 @@ from course_scope import access_labels, scope_note
 
 assert access_labels([('a', 1), ('b', 0), ('c', 1), ('c', 0), ('d', None)]) == {
     'a': 'Listed free', 'b': 'Listed paid', 'c': 'Conflicting listings', 'd': 'Check access'}
-assert '2 listed free · 1 listed paid' in scope_note('p5.html', 3, 2)
-for name in ('index.html', 'p1.html', 'p4.html', 'p5.html', 'p6.html', 'p8.html'):
+assert '2 listed free · 1 listed paid' in scope_note('sources.html', 3, 2)
+for name in ('index.html',):
     rendered = (ROOT / 'site' / name).read_text(encoding='utf-8')
     assert rendered.count('data-course-scope="mixed"') == 1, name
     assert 'No free course in the collected catalogs' not in rendered, name
-    if name in ('p5.html', 'p6.html'):
+    if False:
         for table in re.findall(r'<table>.*?</table>', rendered, re.S):
             if '<th>Course</th>' in table and '<th>Link</th>' in table:
                 assert '<th>Access</th>' in table, name

@@ -88,7 +88,7 @@ def live():
     check(day == manifest['run_date'], 'Manifest and guide dates disagree')
     expected = f"Documents built from the {day} data (run {stamp['run_id']})"
     pages = sorted((ROOT / 'site').glob('*.html'))
-    check({'index.html', 'p1.html', 'p5.html', 'sources.html'} <= {p.name for p in pages}, 'Missing pages')
+    check({'index.html', 'sources.html'} <= {p.name for p in pages}, 'Missing pages')
     for path in pages:
         check(expected in path.read_text(encoding='utf-8'), f'Wrong footer in {path.name}')
     for attempt in range(10):

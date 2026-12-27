@@ -96,6 +96,8 @@ assert run['courses'] == total == free + paid
 with (history / 'course_day.csv').open(newline='', encoding='utf-8') as stream:
     assert [int(r['courses']) for r in csv.DictReader(stream) if r['run_date'] == day] == [total]
 assert free_gap.archived_counts(history, day)[0] == free
-page = (ROOT / 'site/p5.html').read_text(encoding='utf-8')
-assert free_gap.from_archive(history, day) in page, 'The page differs from the dated free course rankings'
+# The gap page that printed the dated free-only rankings is retired. The ranking is still built from the archive, so the
+# check is that the builder still produces it from the same day: no page renders it any more.
+ranking = free_gap.from_archive(history, day)
+assert ranking and day in ranking, 'the free-only ranking is not built from the archive for this run'
 print(f'Course cards and gap tables match the export, published model and archive for {day}')

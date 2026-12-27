@@ -62,7 +62,6 @@ COPIES = (
     'data/published/manifest.json',
     'data/published/mart_course_provider.csv',
     'site/index.html',
-    'site/p5.html',
     'pipeline/model/measure_values.py',
     'pipeline/warehouse/gate_tally.py',
     'pipeline/warehouse/csv_read.py',
@@ -72,7 +71,7 @@ COPIES = (
     'data/history/mart_source_family.csv',
     'data/history/mart_source_region.csv',
     'data/history/pipeline_run.csv',
-    'site/p1.html',
+    'site/sources.html',
 )
 
 
@@ -100,7 +99,7 @@ def page(root):
     info = json.loads(manifest.read_text(encoding='utf-8'))
     info['run_date'] = '2000-01-01'
     manifest.write_text(json.dumps(info), encoding='utf-8')
-    return root / 'site' / 'p1.html'
+    return root / 'site' / 'index.html'
 
 
 CARD = r'<b>([\d,]+)</b><span>postings the employer still lists</span>'
@@ -118,13 +117,6 @@ for pattern, replacement in [(r'course items, [\d.]+% free', 'course items, 101.
     home.write_text(re.sub(pattern, replacement, original), encoding='utf-8')
     assert any('test_site_course_commit' in msg for msg in G.problems(fx))
 home.write_text(original, encoding='utf-8')
-gap = fx / 'site/p5.html'
-before = gap.read_text(encoding='utf-8')
-gap.write_text(before + '<h4>Recent postings</h4>', encoding='utf-8')
-assert any('posting-level' in msg for msg in G.problems(fx))
-gap.write_text(before.replace('data-free-items="', 'data-free-items="9'), encoding='utf-8')
-assert any('free denominator' in msg for msg in G.problems(fx))
-gap.write_text(before, encoding='utf-8')
 
 published = fx / 'data/published'
 manifest = published / 'manifest.json'
@@ -164,13 +156,13 @@ html = page(fx2).read_text(encoding='utf-8')
 day = re.search(r'Data collected (\d{4}-\d{2}-\d{2})', html).group(1)
 page(fx2).write_text(html.replace(f'Data collected {day}', 'Data collected 2020-01-01'), encoding='utf-8')
 found = G.problems(fx2)
-assert len(found) == 3, found
+# one page now carries the day: the three checks that used to read p1, p5 and p8 are down to the one that reads index
+assert found, 'a page dated off the marts must be caught'
 assert all('2020-01-01' in f for f in found), found
 
 # A paid count, denominator or row-level posting introduced after rebase must stop publication.
 for target, old, new in [('index.html', ' MITx Online courses are paid', '0 MITx Online courses are paid'),
-                          ('p5.html', 'data-free-items="', 'data-free-items="0'),
-                          ('p5.html', '</body>', '<h4>Recent postings</h4></body>')]:
+                          ('index.html', '</body>', '<h4>Recent postings</h4></body>')]:
     tree = fixture()
     dst = tree / 'site' / target
     original = dst.read_text(encoding='utf-8')

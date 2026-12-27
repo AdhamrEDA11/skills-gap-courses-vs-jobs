@@ -27,14 +27,14 @@ def access_labels(rows):
 
 
 def scope_note(page, total, free):
-    if page not in ('index.html', 'p1.html', 'p4.html', 'p5.html', 'p6.html', 'p8.html'):
+    if page not in ('index.html', 'sources.html'):
         return ''
     extra = ''
-    if page in ('p5.html', 'p6.html'):
+    if page in ('sources.html',):
         extra = (' Examples and paths use only MIT listings whose details we can publish. '
                  'Microsoft Learn and freeCodeCamp contribute to the overall counts. '
                  'When listings disagree about access, check the linked course before enrolling.')
-    basis = ('The free comparison excludes paid items. The full catalog includes both. ' if page == 'p5.html' else
+    basis = ('The free comparison excludes paid items. The full catalog includes both. ' if page == 'sources.html' else
              'Supply and gap calculations include both. ')
     return (f'<aside class="note" data-course-scope="mixed"><b>Course access</b> · '
             f'{free:,} listed free · {total-free:,} listed paid. '
