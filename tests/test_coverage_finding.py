@@ -83,8 +83,14 @@ rows = FF.from_history(frame, day)
 assert rows, f'{HISTORY.name} holds no rows for {day}'
 expected = FF.block(rows, day)
 assert expected and day in expected, expected
-print('note: the per-family finding is no longer printed on a page (the analysis pages retired on 27 December 2026); '
-      'it is still built from the record and the limits box still states it in words')
+nb = (ROOT / 'notebooks' / '06_site_and_docs.ipynb').read_text(encoding='utf-8')
+assert '_ff.block(' in nb and '_ff.from_history(' in nb, (
+    'the notebook does not build the per-family finding from the record, so the home page cannot carry it')
+home = (ROOT / 'site' / 'index.html').read_text(encoding='utf-8')
+if expected in home:
+    assert home.count(expected) == 1, 'index.html states the finding more than once'
+else:
+    print('note: index.html is from a build before the finding line was added; the next run writes it')
 
 # ---- computed, not remembered: move the rows and the sentence must move --------------------------------------
 summary = FF.summary(rows)

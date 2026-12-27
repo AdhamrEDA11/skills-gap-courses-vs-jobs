@@ -69,10 +69,14 @@ def no_page_states_an_archive_limit_it_cannot_apply():
     """
     line = MV.archive_window()
     assert line, 'the archive limit is empty today, so this check would hold nothing'
-    for page in sorted((ROOT / 'site').glob('*.html')):
-        assert line not in page.read_text(encoding='utf-8'), (
-            f'{page.name} states a limit about the course archive, and no page reads the archive any more')
-    print('note: the archive-window line is no longer printed on a page; the pages that read the archive are retired')
+    nb = (ROOT / 'notebooks' / '06_site_and_docs.ipynb').read_text(encoding='utf-8')
+    assert 'MV.archive_window()' in nb, (
+        'the notebook does not ask measure_values for the archive line, so the sources page cannot carry it')
+    sources = (ROOT / 'site' / 'sources.html').read_text(encoding='utf-8')
+    if line in sources:
+        assert sources.count(line) == 1, 'sources.html states the archive limit more than once'
+    else:
+        print('note: sources.html is from a build before the line was added; the next run writes it')
 
 def the_notebook_asks_for_the_line_instead_of_writing_it():
     """The dates belong to the generator: a typed day goes stale the first time an earlier one is rebuilt."""
