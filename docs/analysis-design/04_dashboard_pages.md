@@ -20,7 +20,7 @@
 
 ## Overview
 
-The static site holds one page per question, `site/p1.html` onwards. Every site page also shows a red notice when a source failed to answer in the latest run. Global filters: source, role family, skill family, soft skills (show or hide) and posting date range. Every page shows source credit links and the note that the skill counts are mentions, not depth.
+The static site holds one page per question, `site/p1.html` onwards. The Power BI build guide covers every page except the countries page. Every site page also shows a red notice when a source failed to answer in the latest run. Global filters: source, role family, skill family, soft skills (show or hide) and posting date range. Every page shows source credit links and the note that the skill counts are mentions, not depth.
 
 | Page | Question answered | Main data |
 |---|---|---|
@@ -85,7 +85,7 @@ The static site holds one page per question, `site/p1.html` onwards. Every site 
 - **Visuals:** KPI cards; a world map and an enlarged Europe map coloured by placed postings; a ranked bar chart of countries; a table that adds the placed postings by continent to the postings not placed and arrives at the current postings after dedup; the reasons postings are not placed; the placed share per source, with a column saying whether the source was pulled in the latest run; a table of postings that list several countries; per-country skill gap tables for countries with enough postings.
 - **Rules:** a posting is placed only when its location text names exactly one country, or a city or region that belongs to exactly one country. Region phrases, country lists and remote-only postings are never guessed. For remote boards the country is where the posting says it can be filled, not where the work is done. The listed-countries column counts a multi-country posting once per country it names, so it is a count of country rows and is never added to the placed postings or to any total. Country codes are kept as text, so Namibia's code `NA` is not read as a missing value. Countries with very few postings are suppressed in the skill tables, and the world map shows every country with its own count.
 - **Data:** `dim_country`, `job_country` (the bridge from a posting to each country it is placed in or lists), `mart_country_reach`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_source_region`. Map outlines are `reference/world_countries.json` (Natural Earth, public domain).
-- **Measures:** none; the page is computed by notebook 06.
+- **Measures:** none in the Power BI guide; the page is computed by notebook 06.
 
 ## Model behind the pages
 
@@ -97,4 +97,4 @@ The static site holds one page per question, `site/p1.html` onwards. Every site 
 | Marts | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, `mart_source_region` |
 | Operations | `gate_results`, `pipeline_run` |
 
-The full description is in the data model document.
+The full description is in the data model document. Power BI measures are in `dashboard/measures-model.dax`; they are written against the exported CSV columns and were not run in Power BI Desktop.
