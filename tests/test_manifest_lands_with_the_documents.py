@@ -86,6 +86,12 @@ archived = {}
 for folder in sorted((history / 'course').iterdir()):
     if not folder.is_dir():
         continue
+    if folder.name.startswith('.'):
+        # data/history/course/.work/ is the rebuild's own scratch space: it holds the full stg_course that Microsoft
+        # Learn's terms keep out of the repository, it is gitignored, and it is not a day. Reading it as one made this
+        # guard raise "Invalid isoformat string: '.work'" inside the daily run on 26 and 27 December 2026, so the
+        # documents step never landed and the run stayed red for four runs while every local run passed.
+        continue
     assert date.fromisoformat(folder.name).isoformat() == folder.name, folder
     assert (folder / 'stg_course_published.csv').is_file(), folder
     with (folder / 'mart_course_provider.csv').open(newline='', encoding='utf-8') as fh:
