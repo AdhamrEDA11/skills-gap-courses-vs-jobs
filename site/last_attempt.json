@@ -1,18 +1,22 @@
 {
- "attempted_at": "2026-12-27T02:28:17Z",
- "attempted_at_display": "27 December 2026, 02:28 UTC",
+ "attempted_at": "2026-12-27T02:29:35Z",
+ "attempted_at_display": "27 December 2026, 02:29 UTC",
  "data_through": "2026-12-27",
- "documents_conclusion": "",
+ "documents_conclusion": "failure",
  "documents_conclusion_run": "52040147578",
  "documents_repair": null,
  "last_publication": {
   "raw_backup": "kept",
-  "run": "52027818869",
-  "run_date": "2026-12-26",
-  "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/52027818869"
+  "run": "52040147578",
+  "run_date": "2026-12-27",
+  "run_url": "https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/actions/runs/52040147578"
  },
  "outcome": "success",
- "published_by": null,
+ "published_by": {
+  "event": "workflow_dispatch",
+  "reason": "Forced re-run: site commit stages the two run-written documents beside the stamp, doc_numbers is the gate",
+  "run": "52040147578"
+ },
  "raw_backup": "kept",
  "refresh": "ran",
  "refresh_conclusion": "success",
