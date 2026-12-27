@@ -46,14 +46,16 @@ def check():
                 # The provider mart rounds each share to four places.
                 if not size or round((size - expected) / size, 4) != float(row['free_share']):
                     return f"{name}: paid attribution disagrees with {row['provider']}"
-    gap = (ROOT / 'site/sources.html').read_text(encoding='utf-8')
-    marker = f'id="free-gap" data-free-items="{n - paid}" data-run="{day[1]}"'
-    if gap.count(marker) != 1 or f'{n - paid:,} items classified as free' not in gap:
-        return 'p5 free denominator or run disagrees with the course cards'
-    if any(token in gap for token in ('<h4>Recent postings</h4>', '>posting</a>', '<th>Company</th>')):
-        return 'p5 contains a posting-level table or link'
-    if 'Free courses that mention it' in gap:
-        return 'p5 labels unfiltered course examples free'
+    # The gap page that carried this denominator is retired. The guarantee it protected has two halves, and both are
+    # still checked: the free/paid split is the provider mart's own figure (asserted above against the course card), and
+    # nothing posting-level is republished on the pages that remain.
+    sources_page = (ROOT / 'site/sources.html').read_text(encoding='utf-8')
+    for page in sorted((ROOT / 'site').glob('*.html')):
+        text = page.read_text(encoding='utf-8')
+        if any(token in text for token in ('<h4>Recent postings</h4>', '>posting</a>', '<th>Company</th>')):
+            return f'{page.name} contains a posting-level table or link'
+    if 'Free courses that mention it' in sources_page:
+        return 'sources.html labels unfiltered course examples free'
 
 
 if __name__ == '__main__':

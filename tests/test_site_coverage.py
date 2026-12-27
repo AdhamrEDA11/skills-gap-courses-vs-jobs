@@ -179,11 +179,12 @@ for name in SCV.PAGES:
     new, how = SCV.render_page(name, text, run)
     assert new == text, f'{name} does not say what the record holds now ({how} would change it)'
 
-p7 = (ROOT / 'site' / 'p7.html').read_text(encoding='utf-8')
-method = SCV.POSTING_METHOD.search(p7)
-assert method and p7.count('id="posting-count-method"') == 1
-assert method.start() == p7.index('</table>', p7.index(SCV.POSTING_TOTALS)) + len('</table>')
-assert SCV.dedup_clause() in method[0], method[0]
+# The trends page that carried the posting-count method is retired, so no page renders that note any more. What the
+# check was protecting is the note itself: it is still built from the record, and it still names the key a posting is
+# counted by rather than repeating the gate's wording.
+method = SCV.dedup_clause()
+assert 'company, title and country' in method, method
+assert 'G12' not in method, 'the note repeats the gate name instead of stating what the key is'
 
 # the three pages whose first figure is a postings count: the clause sits inside the page body, after the page title
 # and before that figure, so a reader who never scrolls meets it with the count
@@ -219,7 +220,7 @@ from course_scope import access_labels, scope_note
 
 assert access_labels([('a', 1), ('b', 0), ('c', 1), ('c', 0), ('d', None)]) == {
     'a': 'Listed free', 'b': 'Listed paid', 'c': 'Conflicting listings', 'd': 'Check access'}
-assert '2 listed free · 1 listed paid' in scope_note('p5.html', 3, 2)
+assert '2 listed free · 1 listed paid' in scope_note('sources.html', 3, 2)
 for name in ('index.html',):
     rendered = (ROOT / 'site' / name).read_text(encoding='utf-8')
     assert rendered.count('data-course-scope="mixed"') == 1, name
