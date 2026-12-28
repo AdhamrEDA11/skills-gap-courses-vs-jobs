@@ -64,7 +64,7 @@ import powerbi_star as star
 model = json.loads((ROOT / 'dashboard/model.bim').read_text())['model']
 imports = manifest['powerbi']
 # The model also carries the disconnected helper tables the report needs (slicers, labels,
-# geometry). They read no CSV, so they are not imports and must be named here, not ignored.
+# geometry). They have their own DAX or M definitions outside the public import manifest. Check each definition.
 import star_files
 tables = {t['name']: t for t in model['tables']}
 assert len(tables) == len(model['tables']), 'duplicate model table'

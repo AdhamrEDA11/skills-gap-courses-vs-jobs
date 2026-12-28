@@ -55,6 +55,13 @@ def step_holding(marker):
     return -1
 
 
+publish_step = WF.by_id(STEPS, PUBLISH)['text']
+check('a failed Power BI publication stops the refresh', 'continue-on-error:' not in publish_step,
+      'the day could advance without replacing the files Power BI reads')
+check('the Power BI export is checked before committing it',
+      'python pipeline/warehouse/publish.py --check' in publish_step and at(PUBLISH) < at('history'),
+      'verify the public model before committing the day')
+
 publish = at(PUBLISH)
 manifest = at(MANIFEST)
 feed = step_holding(FEED_TEST)

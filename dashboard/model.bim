@@ -2591,26 +2591,34 @@
       {
         "name": "Snapshot",
         "isHidden": true,
-        "description": "The day the published set carries, read from the published fact table itself. A calculated table, so a refresh in Power BI moves it: it is not stored in this file and no rebuild is needed. It used to be a literal list of days ending 2026-12-26, which read 26 December on the 28th while the data was a day newer.",
         "columns": [
           {
             "name": "Day",
             "sourceColumn": "[Day]",
             "dataType": "dateTime",
             "summarizeBy": "none",
-            "formatString": "dd MMM yyyy"
+            "formatString": "dd MMM yyyy",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           },
           {
             "name": "Month",
             "sourceColumn": "[Month]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           },
           {
             "name": "Year",
             "sourceColumn": "[Year]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           }
         ],
         "partitions": [
@@ -2619,7 +2627,7 @@
             "mode": "import",
             "source": {
               "type": "calculated",
-              "expression": "SELECTCOLUMNS (\n    DISTINCT ( 'fact_publication'[run_date] ),\n    \"Day\", 'fact_publication'[run_date],\n    \"Month\", FORMAT ( 'fact_publication'[run_date], \"yyyy-MM\" ),\n    \"Year\", FORMAT ( 'fact_publication'[run_date], \"yyyy\" )\n)"
+              "expression": "VAR PublishedDay = MAX ( 'fact_publication'[run_date] )\nVAR RunDays =\n    UNION (\n        SELECTCOLUMNS ( DISTINCT ( 'fact_run'[run_date] ), \"RunDay\", 'fact_run'[run_date] ),\n        ROW ( \"RunDay\", PublishedDay )\n    )\nRETURN\n    SELECTCOLUMNS (\n        FILTER ( DISTINCT ( RunDays ), NOT ISBLANK ( [RunDay] ) && [RunDay] <= PublishedDay ),\n        \"Day\", [RunDay],\n        \"Month\", FORMAT ( [RunDay], \"yyyy-MM\", \"en-US\" ),\n        \"Year\", FORMAT ( [RunDay], \"yyyy\", \"en-US\" )\n    )"
             }
           }
         ]
@@ -2630,9 +2638,12 @@
         "columns": [
           {
             "name": "Comparison",
-            "sourceColumn": "Comparison",
+            "sourceColumn": "[Comparison]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           }
         ],
         "partitions": [
@@ -2640,30 +2651,24 @@
             "name": "Pick Comparison",
             "mode": "import",
             "source": {
-              "type": "m",
-              "expression": [
-                "let",
-                "    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({",
-                "        \"H4sIAAAAAAAAA3POzy1ILMoszs/j5QooSi3LzC8tVkhJrETilaemZiNxc/PzSjKQ+JWpiUW8XAD0mm1YSAAAAA==\"",
-                "    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-                "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
-                "    Output = Table.TransformColumnTypes(Headers, {{\"Comparison\", type text}}, \"en-US\")",
-                "in",
-                "    Output"
-              ]
+              "type": "calculated",
+              "expression": "VAR AnchorDay = MAX ( Snapshot[Day] )\nVAR Periods =\n    UNION (\n        ROW ( \"RelativeDay\", AnchorDay - 1, \"PeriodName\", \"Previous day\" ),\n        ROW ( \"RelativeDay\", AnchorDay - 7, \"PeriodName\", \"Previous week\" ),\n        ROW ( \"RelativeDay\", EDATE ( AnchorDay, -1 ), \"PeriodName\", \"Previous month\" ),\n        ROW ( \"RelativeDay\", EDATE ( AnchorDay, -12 ), \"PeriodName\", \"Previous year\" )\n    )\nRETURN SELECTCOLUMNS ( FILTER ( Periods, [RelativeDay] < AnchorDay ), \"Comparison\", [PeriodName] )"
             }
           }
         ]
       },
       {
         "name": "Pick Role",
-        "description": "The role families, read from dim_role_family. The stored list was also split by a comma: it held \"Hardware as a value and lost the rest of Hardware, Research & Engineering, so the slicer showed a broken label.",
+        "isHidden": false,
         "columns": [
           {
             "name": "Role",
             "sourceColumn": "[Role]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           }
         ],
         "partitions": [
@@ -2672,20 +2677,23 @@
             "mode": "import",
             "source": {
               "type": "calculated",
-              "expression": "SELECTCOLUMNS (\n    FILTER ( 'dim_role_family', 'dim_role_family'[role_family] <> \"Other / unclassified\" ),\n    \"Role\", 'dim_role_family'[role_family]\n)"
+              "expression": "VAR Members =\n    DISTINCT ( UNION (\n        SELECTCOLUMNS ( dim_role_family, \"FamilyName\", dim_role_family[role_family] ),\n        SELECTCOLUMNS ( DISTINCT ( fact_role_daily[role_family] ), \"FamilyName\", fact_role_daily[role_family] )\n    ) )\nRETURN SELECTCOLUMNS (\n    FILTER ( Members, NOT ISBLANK ( [FamilyName] ) && [FamilyName] <> \"Other / unclassified\" ),\n    \"Role\", [FamilyName]\n)"
             }
           }
         ]
       },
       {
         "name": "Pick Skill",
-        "description": "The skills the catalogue holds that are not soft skills, read from dim_skill, so a skill added to the catalogue appears on a refresh instead of on a rebuild.",
+        "isHidden": false,
         "columns": [
           {
             "name": "Skill",
             "sourceColumn": "[Skill]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           }
         ],
         "partitions": [
@@ -2694,20 +2702,23 @@
             "mode": "import",
             "source": {
               "type": "calculated",
-              "expression": "SELECTCOLUMNS (\n    FILTER ( 'dim_skill', 'dim_skill'[is_soft_skill] <> \"1\" ),\n    \"Skill\", 'dim_skill'[skill]\n)"
+              "expression": "VAR Members =\n    DISTINCT ( UNION (\n        SELECTCOLUMNS ( FILTER ( dim_skill, dim_skill[is_soft_skill] = 0 ), \"SkillName\", dim_skill[skill] ),\n        SELECTCOLUMNS ( FILTER ( fact_skill_daily, fact_skill_daily[is_soft_skill] = 0 ), \"SkillName\", fact_skill_daily[skill] )\n    ) )\nRETURN SELECTCOLUMNS ( FILTER ( Members, NOT ISBLANK ( [SkillName] ) ), \"Skill\", [SkillName] )"
             }
           }
         ]
       },
       {
         "name": "Pick Region",
-        "description": "Worldwide, then the continents dim_country names, so a continent with a country in it appears without a rebuild.",
+        "isHidden": false,
         "columns": [
           {
             "name": "Region",
             "sourceColumn": "[Region]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           }
         ],
         "partitions": [
@@ -2716,26 +2727,32 @@
             "mode": "import",
             "source": {
               "type": "calculated",
-              "expression": "UNION (\n    ROW ( \"Region\", \"Worldwide\" ),\n    SELECTCOLUMNS ( DISTINCT ( 'dim_country'[continent] ), \"Region\", 'dim_country'[continent] )\n)"
+              "expression": "VAR Members = FILTER ( DISTINCT ( dim_country[continent] ), NOT ISBLANK ( dim_country[continent] ) )\nRETURN DISTINCT ( UNION (\n    SELECTCOLUMNS ( Members, \"Region\", dim_country[continent] ),\n    SELECTCOLUMNS ( FILTER ( ROW ( \"RegionCount\", COUNTROWS ( Members ) ), [RegionCount] > 0 ), \"Region\", \"Worldwide\" )\n) )"
             }
           }
         ]
       },
       {
         "name": "Pick Catalog",
-        "description": "All catalogs, then the catalogues dim_catalog names, with the display names the report uses. A catalogue added to the data appears on a refresh.",
+        "isHidden": false,
         "columns": [
           {
             "name": "Catalog",
             "sourceColumn": "[Catalog]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           },
           {
             "name": "Key",
             "sourceColumn": "[Key]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           }
         ],
         "partitions": [
@@ -2744,7 +2761,7 @@
             "mode": "import",
             "source": {
               "type": "calculated",
-              "expression": "UNION (\n    ROW ( \"Catalog\", \"All catalogs\", \"Key\", \"*\" ),\n    SELECTCOLUMNS (\n        'dim_catalog',\n        \"Catalog\", SWITCH ( 'dim_catalog'[source],\n            \"freecodecamp\", \"freeCodeCamp\",\n            \"mit_ocw\", \"MIT Learn\",\n            \"mitx_online\", \"MITx Online\",\n            \"ms_learn\", \"Microsoft Learn\",\n            'dim_catalog'[source_name] ),\n        \"Key\", 'dim_catalog'[source]\n    )\n)"
+              "expression": "VAR Members = FILTER ( dim_catalog, NOT ISBLANK ( dim_catalog[source] ) )\nRETURN UNION (\n    SELECTCOLUMNS ( FILTER ( ROW ( \"CatalogCount\", COUNTROWS ( Members ) ), [CatalogCount] > 0 ),\n        \"Catalog\", \"All catalogs\", \"Key\", \"*\" ),\n    SELECTCOLUMNS ( Members,\n        \"Catalog\", SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( dim_catalog[source_name], \" curriculum\", \"\" ), \" Catalog\", \"\" ), \" (OCW)\", \"\" ),\n        \"Key\", dim_catalog[source] )\n)"
             }
           }
         ]
@@ -2755,9 +2772,12 @@
         "columns": [
           {
             "name": "Offset",
-            "sourceColumn": "Offset",
+            "sourceColumn": "[Offset]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           }
         ],
         "partitions": [
@@ -2765,17 +2785,8 @@
             "name": "Pick Offset",
             "mode": "import",
             "source": {
-              "type": "m",
-              "expression": [
-                "let",
-                "    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({",
-                "        \"H4sIAAAAAAAAA/NPSytOLeHlci4tKkrNAzICijLzi3i5AGKvXeUYAAAA\"",
-                "    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-                "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
-                "    Output = Table.TransformColumnTypes(Headers, {{\"Offset\", type text}}, \"en-US\")",
-                "in",
-                "    Output"
-              ]
+              "type": "calculated",
+              "expression": "VAR AnchorDay = MAX ( Snapshot[Day] )\nRETURN SELECTCOLUMNS ( GENERATESERIES ( 0, IF ( ISBLANK ( AnchorDay ), 0, 1 ) ), \"Offset\", IF ( [Value] = 0, \"Current\", \"Prior\" ) )"
             }
           }
         ]
@@ -2829,11 +2840,12 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({",
-                "        \"H4sIAAAAAAAAA1VSS27bMBTcC9AdhCy6IlCSoj5ctnECF7CRwEYOQMiMzFYmBZFK0Nt3HhUv6oUoGTNv5s3w2dzc9Jed7ByWFNnRXpzx7BA+7cLe5hnP1xBdcsGXxdlMNlbfqp9rdN7GWO3sh53CfLM+McV7JlQtOWeC04+JvmlayQSI4T19msX+R6h1y0QrtQCy5rzumcxEJsviaJY/Njk/Qu0x+ER4KTBLNF3DWY8HWI2koy6LnUkGyB+/oNnh/01eboeWgDFVFq9LuKxDAhBvvy3ejsab0WY3Qqn7QCE6EoF9OpqyeHbe+MGSwjCE1ZMxoLCv0HXXMN1koUaQUFsWL4jNUGQU1iGMLiY3RKAhITNWc07bNC19dLBmwzyRwP6E9DCRRrKet51GOKpX+CiLvTVTug4IkmmsyXti95tn3bZIUJfF4xpTuNmlOq8zdYqh53UYUFcmbRF3Om/YSNXRoLI42NFMOezbPDnaFuoA0PS7aaHztgKFPuzNcqFGWXWy0ZpluIL85EfcC7sgngfWgaCEIrpoVA9ey5XEgXp3NrrRk9xiEdSHZS3ugtpUeL2l30kSQ7sv6Yp1vlerHyYTo3t39sIU9fxFyLlLWWevKPoJNef8Yfm+cV9nK19XA6X+A6C6lU75AgAA\"",
-                "    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-                "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
-                "    Output = Table.TransformColumnTypes(Headers, {{\"Family\", type text}, {\"Reports\", Int64.Type}, {\"Median\", Int64.Type}, {\"Lower\", Int64.Type}, {\"Upper\", Int64.Type}, {\"Position\", Int64.Type}}, \"en-US\")",
+                "    ReadCsv = (path as text) as table =>",
+                "        Table.PromoteHeaders(Csv.Document(Web.Contents(PublicBase, [RelativePath = path]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Input = ReadCsv(\"site/Dashboard/salary_by_family.csv\"),",
+                "    Rename = Table.RenameColumns(Input,{{\"role_family\",\"Family\"},{\"postings\",\"Reports\"},{\"median\",\"Median\"},{\"p25\",\"Lower\"},{\"p75\",\"Upper\"}}),",
+                "    Parsed = Table.TransformColumnTypes(Table.ReplaceValue(Rename,\"\",null,Replacer.ReplaceValue,Table.ColumnNames(Rename)),{{\"Family\",type text},{\"Reports\",Int64.Type},{\"Median\",Int64.Type},{\"Lower\",Int64.Type},{\"Upper\",Int64.Type}},\"en-US\"),",
+                "    Output = Table.AddIndexColumn(Parsed,\"Position\",1,1,Int64.Type)",
                 "in",
                 "    Output"
               ]
@@ -2847,51 +2859,75 @@
         "columns": [
           {
             "name": "Role mix",
-            "sourceColumn": "Role mix",
+            "sourceColumn": "[Role mix]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           },
           {
             "name": "Mentions",
-            "sourceColumn": "Mentions",
+            "sourceColumn": "[Mentions]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           },
           {
             "name": "Pricing",
-            "sourceColumn": "Pricing",
+            "sourceColumn": "[Pricing]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           },
           {
             "name": "Priority",
-            "sourceColumn": "Priority",
+            "sourceColumn": "[Priority]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           },
           {
             "name": "Method",
-            "sourceColumn": "Method",
+            "sourceColumn": "[Method]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           },
           {
             "name": "Checks",
-            "sourceColumn": "Checks",
+            "sourceColumn": "[Checks]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           },
           {
             "name": "Level",
-            "sourceColumn": "Level",
+            "sourceColumn": "[Level]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           },
           {
             "name": "Hours",
-            "sourceColumn": "Hours",
+            "sourceColumn": "[Hours]",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           }
         ],
         "partitions": [
@@ -2899,17 +2935,8 @@
             "name": "Chart labels",
             "mode": "import",
             "source": {
-              "type": "m",
-              "expression": [
-                "let",
-                "    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({",
-                "        \"H4sIAAAAAAAAA1WPTW7DIBBG95FyBw4wC0Odny6btFVbpUnUnoDakwTFZiwgUXP7YiZ2hRcGHjPf8L6oQdGaX/hEGwxZD3tnKmOP/UrOhFu8CSeqYX3C6uxhg1ds4I0uzk8nL23X0A2dH9phY3zAWhwcIqzpig5r2Oo2/vfa+7g81Vdtq7iRIpBQ08mKtKs97MIJ3dDeaVPDrsOYR3S+dPCqTRN7Vng01sY6WaTuYjoB+MYGq9gF0IcbH1+NHt5tQBfnGh0QVF8964t5DMCWgtBd15j+fXHvg+4jVMotU278PuhHHBDj84qZeMYKykKQEy05vFesddANHWPBPBXM+n459EOxSNSOE8aLZbq42BqdkCN9TJSHDTC6JjjPoGS4yKBiuMzgA8PHDJYJcvQI2ZGjR8heHD1C1uLoEbISR4+QjWRmpNhIZkaKjWRmpNhIZkaKjWRmpNhIZUaKjVRmpNhIZUb30P9jmR9n+fH+8j/h7wvAPgMAAA==\"",
-                "    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-                "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
-                "    Output = Table.TransformColumnTypes(Headers, {{\"Role mix\", type text}, {\"Mentions\", type text}, {\"Pricing\", type text}, {\"Priority\", type text}, {\"Method\", type text}, {\"Checks\", type text}, {\"Level\", type text}, {\"Hours\", type text}}, \"en-US\")",
-                "in",
-                "    Output"
-              ]
+              "type": "calculated",
+              "expression": "VAR DayTicks = DISTINCT ( SELECTCOLUMNS ( Snapshot, \"TickText\", FORMAT ( Snapshot[Day], \"dd MMM\", \"en-US\" ) ) )\nVAR LevelNames = DISTINCT ( UNION (\n    SELECTCOLUMNS ( FILTER ( DISTINCT ( fact_course_profile[level] ), NOT ISBLANK ( fact_course_profile[level] ) ), \"LevelText\", fact_course_profile[level] ),\n    SELECTCOLUMNS ( DayTicks, \"LevelText\", [TickText] )\n) )\nVAR HourNames = DISTINCT ( UNION (\n    SELECTCOLUMNS ( FILTER ( DISTINCT ( fact_course_profile[hours_bucket] ), NOT ISBLANK ( fact_course_profile[hours_bucket] ) ), \"HourText\", fact_course_profile[hours_bucket] ),\n    SELECTCOLUMNS ( DayTicks, \"HourText\", [TickText] )\n) )\nVAR Pairs = GENERATESERIES ( 1, IF ( COUNTROWS ( Snapshot ) > 0, 2, 0 ) )\nVAR CheckOptions = GENERATESERIES ( 1, IF ( COUNTROWS ( fact_run ) > 0, 6, 0 ) )\nRETURN UNION (\n    SELECTCOLUMNS ( Pairs,\n       \"Role mix\", IF ( [Value] = 1, \"Employers\", \"Boards\" ), \"Mentions\", IF ( [Value] = 1, \"Mention\", \"Other\" ),\n       \"Pricing\", IF ( [Value] = 1, \"Listed free\", \"Listed paid\" ), \"Priority\", IF ( [Value] = 1, \"Covered\", \"Open\" ),\n       \"Method\", IF ( [Value] = 1, \"Named\", \"Lookup\" ), \"Checks\", BLANK (), \"Level\", BLANK (), \"Hours\", BLANK () ),\n    SELECTCOLUMNS ( CheckOptions,\n       \"Role mix\", BLANK (), \"Mentions\", BLANK (), \"Pricing\", SWITCH ( [Value], 1, \"Selected\", 2, \"Other\" ), \"Priority\", BLANK (), \"Method\", BLANK (),\n       \"Checks\", SWITCH ( [Value], 1, \"Passed\", 2, \"Failed\", 3, \"Advisories\", 4, \"Not applied\", 5, \"Job feeds\", 6, \"Catalogs\" ),\n       \"Level\", BLANK (), \"Hours\", BLANK () ),\n    SELECTCOLUMNS ( LevelNames, \"Role mix\", BLANK (), \"Mentions\", BLANK (), \"Pricing\", BLANK (), \"Priority\", BLANK (), \"Method\", BLANK (), \"Checks\", BLANK (), \"Level\", [LevelText], \"Hours\", BLANK () ),\n    SELECTCOLUMNS ( HourNames, \"Role mix\", BLANK (), \"Mentions\", BLANK (), \"Pricing\", BLANK (), \"Priority\", BLANK (), \"Method\", BLANK (), \"Checks\", BLANK (), \"Level\", BLANK (), \"Hours\", [HourText] )\n)"
             }
           }
         ]
@@ -2951,13 +2978,35 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({",
-                "        \"H4sIAAAAAAAAA3VUS2/UMBC+I/EfrJx9WVpeR9SCBKqgtHBeOfEkMesXfmzZf8/YnjSbFk6ZXXs+f4+xf4heA7PCAL/Pxohw4p8UaBn5lRYxvnwhldlLkYB3V0KDlSJwFsC7kJSdmIegnIxMWMkGZ7yGBCxkGzu+u+DY2wDiQWnNu/vyqYdFzgYEnVxQ0LqjGxOr+9ioxYQAr9f+4DTsR2GUPvE7rFmtl9Zsh8JVjQok8y4WZpG/WtsHl21CZd1VKxYKASbl7MLeYh/YhCe/OWPuchiAf3E9GwEeleYQoSgQ2k2RPag0swTBtOWfdzfxHIP2FQdrwcQwQMTzGzjTyh5ap1aVPEsON26JtDOrhHJ2UkkXCT64o5IQaqkQrJpHYAiLOZCPoxhSCwLzLEZ21+VDnhtUXrxAUrMIZOwkPFNWImzBecsLBAHVRAgHzcG+bEel0QTMYFahqCgQXpxoXCLrscS2jr97htQGpM2HBFM6z412RwhiggWhzNYZAsVLdL5itq1b2RFC4aMdRlCTRoBlGHaX/8JoRK5XCjF7jy6NLjAQw0x2/RenRVpF8fsWb5msoPrcGCRXJTTsilWB4tYUglmI8xsqViva4GNSTh+fSqSh3e3OIX+5fm/UH/4Rb6k7lbxZOvkG9ODCgYkQhJ2grhCn9+cAGkSwmOveizTzb0HWrCmidYaHbLJGLkdo+uLz1Pqg5AQ00mQ5zfVqixFpmKHpscLH2SV+wVsrMZrKu/Q9C60S5jHDcMBZi1knelIAvSpLhUC2fDvA+Ef34fYzdvzOEFN5DsQDCW9CULBtCuursGlf7h3vbqmiS8vZGADaLWosErKUTOZQA+q2ppIHCIe3BxYXiAXy1qhBV5wFgPX46xGErFzobM1cYZb11V9+ufXS514rmrbuDlB7fWXwnUzC+OKO27hT6DbPYzb1qWqE/gKxrO3TUQYAAA==\"",
-                "    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-                "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
-                "    Output = Table.TransformColumnTypes(Headers, {{\"Table name\", type text}, {\"Summary\", type text}, {\"Fields\", Int64.Type}, {\"Class\", type text}}, \"en-US\")",
+                "    Definition = Json.Document(Web.Contents(PublicBase,[RelativePath=\"dashboard/model.bim\"]))[model],",
+                "    Published = Record.FieldNames(Json.Document(Web.Contents(PublicBase,[RelativePath=\"data/published/manifest.json\"]))[powerbi]),",
+                "    Captions = [bridge_course_skill = \"Course and skill matches by snapshot\",",
+                "        bridge_provider_skill = \"Course counts by provider and skill\",",
+                "        dim_catalog = \"Catalog access, source links and listing totals\",",
+                "        dim_country = \"Country names, regions and continents\",",
+                "        dim_course = \"Course titles, providers, price flags and links\",",
+                "        dim_date = \"Calendar, reporting periods and complete runs\",",
+                "        dim_role_family = \"Role families and unclassified postings\",",
+                "        dim_skill = \"Skill names, categories and soft skill flags\",",
+                "        dim_source = \"Job feeds and course catalogs with terms and URLs\",",
+                "        fact_country_daily = \"Named and inferred locations by country\",",
+                "        fact_country_skill = \"Demand and supply for each skill by country\",",
+                "        fact_course_profile = \"Course counts by level and duration band\",",
+                "        fact_gate = \"Quality check results and severity by run\",",
+                "        fact_job_mix = \"Employment type and work arrangement counts\",",
+                "        fact_learning_path = \"Ordered course links and cumulative skills by role\",",
+                "        fact_provider = \"Provider totals, free share and stated duration\",",
+                "        fact_publication = \"Release timestamps, row counts and file checksums\",",
+                "        fact_role_daily = \"Jobs, unfiltered hiring and pay reports by role\",",
+                "        fact_role_skill = \"Skill demand and course coverage by role\",",
+                "        fact_run = \"API requests, raw counts and cleaned counts\",",
+                "        fact_skill_daily = \"Daily skill mentions, shares and gap indices\",",
+                "        fact_source_location = \"Location coverage and unresolved locations by source\",",
+                "        fact_source_role = \"Source contributions to role and skill counts\"],",
+                "    Members = List.Select(Definition[tables], each List.Contains(Published, _[name])),",
+                "    Rows = List.Transform(Members, each {_[name],Record.FieldOrDefault(Captions, _[name], Text.Replace(_[name],\"_\",\" \")),List.Count(_[columns]),Text.BeforeDelimiter(_[name],\"_\")})",
                 "in",
-                "    Output"
+                "    Table.FromRows(Rows,type table [#\"Table name\"=text, Summary=text, Fields=Int64.Type, Class=text])"
               ]
             }
           }
@@ -3000,13 +3049,12 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({",
-                "        \"H4sIAAAAAAAAA51US27DIBDdV+odegBWPUPVXZXeABGDnWkwRGNcldvXYBxBhAFnY7+B95g3w+eLKUs+NQoY1NtVWHJSgnwjjAyti19fetYZOl1BSsoZSEtWDJxwGNeJ+1CGjbNakBGe7cHH8glE1FJsPAd7NjrsqHEc4YywmiD1uG87Ij/hJghLbjo9K4M2GN8imPS7p4eBZCKrbErSWnXKf8ZUQ+WTnrETvlEt5ydme7xyV7j+MtRjm5YoG7xL3TEDWjU6utOPdPRRW/T1o890hL8ySQqGCtRAb8xcDnYo1S52cRLUvRGhiiWMRvMJd7ydEfggwiItRzUnqDvKqYrtGlxc2WDPKb86c2Xrbqh/gQuspQrGF3oPxbsQCt3WPdDRR8luin+Pp44eKgYAAA==\"",
-                "    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-                "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
-                "    Output = Table.TransformColumnTypes(Headers, {{\"Many\", type text}, {\"Foreign key\", type text}, {\"One\", type text}, {\"Primary key\", type text}}, \"en-US\")",
+                "    Definition = Json.Document(Web.Contents(PublicBase,[RelativePath=\"dashboard/model.bim\"]))[model],",
+                "    Published = Record.FieldNames(Json.Document(Web.Contents(PublicBase,[RelativePath=\"data/published/manifest.json\"]))[powerbi]),",
+                "    Members = List.Select(Definition[relationships], each List.Contains(Published, _[fromTable]) and List.Contains(Published, _[toTable])),",
+                "    Rows = List.Transform(Members,each {_[fromTable],_[fromColumn],_[toTable],_[toColumn]})",
                 "in",
-                "    Output"
+                "    Table.FromRows(Rows,type table [Many=text, #\"Foreign key\"=text, One=text, #\"Primary key\"=text])"
               ]
             }
           }
@@ -3018,21 +3066,30 @@
         "columns": [
           {
             "name": "X",
-            "sourceColumn": "X",
+            "sourceColumn": "[X]",
             "dataType": "int64",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           },
           {
             "name": "Band",
-            "sourceColumn": "Band",
+            "sourceColumn": "[Band]",
             "dataType": "int64",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           },
           {
             "name": "Height",
-            "sourceColumn": "Height",
+            "sourceColumn": "[Height]",
             "dataType": "int64",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true
           }
         ],
         "partitions": [
@@ -3040,17 +3097,8 @@
             "name": "Brand geometry",
             "mode": "import",
             "source": {
-              "type": "m",
-              "expression": [
-                "let",
-                "    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({",
-                "        \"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\"",
-                "    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-                "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
-                "    Output = Table.TransformColumnTypes(Headers, {{\"X\", Int64.Type}, {\"Band\", Int64.Type}, {\"Height\", Int64.Type}}, \"en-US\")",
-                "in",
-                "    Output"
-              ]
+              "type": "calculated",
+              "expression": "CROSSJOIN (\n    SELECTCOLUMNS ( GENERATESERIES ( 0, 540, 6 ), \"X\", [Value], \"Height\", 0 ),\n    SELECTCOLUMNS ( GENERATESERIES ( 1, 20 ), \"Band\", [Value] )\n)"
             }
           }
         ]

@@ -1,29 +1,12 @@
-"""The model's Snapshot table reads the published day from the data, so a refresh moves it and nothing else has to.
+"""Refresh the publication anchor, retain historical choices and reject embedded data.
 
-On 28 December 2026 the report's Snapshot card read "Snapshot 26 Dec 2026" while the repository published 2026-12-27. The
-table was a literal: twenty-two rows gzipped and base64'd inside pipeline/model/helper_tables.json, ending at the 26th.
-A stored table cannot follow the data, and generating it at build time only moves it when the model is rebuilt.
-
-Adham's rule is that a refresh in Power BI is enough. So Snapshot is a calculated table over the published fact:
-
-    SELECTCOLUMNS ( DISTINCT ( 'fact_publication'[run_date] ), ... )
-
-'fact_publication' is the published manifest imported as a table, so the day it carries is the day the card shows, and a
-refresh re-reads it. Nothing about the model changes when the day does.
-
-Held here: the shipped model's Snapshot is calculated, not stored; its expression names no date; the value it would
-return is the published day; and a scratch copy of the published set with a different day returns that day while the
-model file is byte-for-byte unchanged. The last one is what "a refresh is enough" means, and it is why a literal here
-is a defect rather than a default.
-
-On cce2e15 this fails: Snapshot is a stored table ending 2026-12-26, and the scratch copy cannot move it.
-
-Run: python tests/test_the_snapshot_table_follows_the_published_day.py
+Run the shipped definition against two sets of source dates without regenerating the model.
+This test checks the DAX contract and independently evaluates its date-set operations in Python.
 """
 import csv
 import json
 import re
-import shutil
+from datetime import date, timedelta
 import sys
 import tempfile
 from pathlib import Path
@@ -58,24 +41,24 @@ def expression_of(snapshot):
     return raw if isinstance(raw, str) else '\n'.join(raw or [])
 
 
-def value_of(model, published_csv):
-    """What the calculated table returns, evaluated the way the DAX does: the distinct run dates in the published fact.
+def dates_of(model, published_csv, history_csv):
+    """Mirror the publication cap and history union in the calculated table."""
+    expression = ' '.join(expression_of(snapshot_of(model)).split())
+    for fragment in ("MAX ( 'fact_publication'[run_date] )", "DISTINCT ( 'fact_run'[run_date] )",
+                     'ROW ( "RunDay", PublishedDay )', 'FILTER ( DISTINCT ( RunDays )',
+                     'NOT ISBLANK ( [RunDay] ) && [RunDay] <= PublishedDay', '"Day", [RunDay]'):
+        check('history contract ' + fragment, fragment in expression, 'missing from Snapshot')
+    with published_csv.open(newline='', encoding='utf-8') as fh:
+        cutoff = max(r['run_date'] for r in csv.DictReader(fh) if r['run_date'])
+    with history_csv.open(newline='', encoding='utf-8') as fh:
+        days = {r['run_date'] for r in csv.DictReader(fh) if r['run_date']}
+    return sorted({d for d in days if d <= cutoff} | {cutoff})
 
-    The DAX is a SELECTCOLUMNS over DISTINCT(fact_publication[run_date]); there is no engine on this machine, so the
-    same read is done over the same file the model imports. A stored table has no expression to evaluate, and that is
-    the point: it returns whatever was baked in, which is what this function refuses to do for it.
-    """
-    source = snapshot_of(model)['partitions'][0]['source']
-    if source.get('type') != 'calculated':
-        raise AssertionError('Snapshot is stored, so its value cannot follow the published fact')
-    with open(published_csv, newline='', encoding='utf-8') as fh:
-        days = sorted({r['run_date'] for r in csv.DictReader(fh) if r.get('run_date')})
-    return days
 
-
-published = json.loads((ROOT / 'data' / 'published' / 'manifest.json').read_text(encoding='utf-8'))['run_date']
-fact = ROOT / 'data' / 'published' / 'powerbi' / 'fact_publication.csv'
-
+manifest = json.loads((ROOT / 'data/published/manifest.json').read_text(encoding='utf-8'))
+published = manifest['run_date']
+fact = ROOT / manifest['powerbi']['fact_publication']['path']
+history = ROOT / manifest['powerbi']['fact_run']['path']
 before = (ROOT / 'dashboard' / 'model.bim').read_bytes()
 shipped = json.loads(before.decode('utf-8'))
 snap = snapshot_of(shipped)
@@ -90,27 +73,56 @@ check('the shipped Snapshot reads the published run_date',
 check('the shipped Snapshot names no date of its own', not re.search(r'20\d\d-\d\d-\d\d', expression),
       'the expression carries a literal date')
 
-value = value_of(shipped, fact)
-check('the value it returns is the published day', value == [published], f'{value} against {published}')
+definition = shipped['model']
+base_url = next(e for e in definition['expressions'] if e['name'] == 'PublicBase')
+check('the live data source follows main', json.loads(''.join(base_url['expression'])) ==
+      'https://raw.githubusercontent.com/AdhamrEDA11/skills-gap-courses-vs-jobs/main/')
+check('the model contains no fixed day', not re.search(r'\b20\d\d-\d\d-\d\d\b', before.decode()))
+helpers = {t['name']: t for t in SF.helper_tables()}
+live = {'Pay summary': 'site/Dashboard/salary_by_family.csv',
+        'Directory': 'dashboard/model.bim', 'Joins': 'dashboard/model.bim'}
+for table in definition['tables']:
+    name = table['name']
+    source = table['partitions'][0]['source']
+    expr = expression_of(table)
+    check(f'{name} has no embedded rows', not re.search(r'Binary\.(Decompress|FromText)|#table\s*\(|DATATABLE\s*\(', expr, re.I))
+    if name in helpers:
+        check(f'{name} matches its generator', helpers[name] == table)
+    if name in helpers and name not in live:
+        check(f'{name} is calculated', source['type'] == 'calculated')
+    else:
+        path = live[name] if name in live else manifest['powerbi'][name]['path']
+        check(f'{name} reads its published source', source['type'] == 'm'
+              and 'Web.Contents(PublicBase' in expr and f'"{path}"' in expr and 'https://' not in expr)
 
-# The scratch copy: the same model, a published set that names another day. If the table were stored, the value would
-# not move; because it is calculated, it does, and the model file does not change by a byte.
+days = dates_of(shipped, fact, history)
+check('the value it returns is the published day', days[-1] == published, days[-1])
+with history.open(newline='', encoding='utf-8') as fh:
+    expected = {r['run_date'] for r in csv.DictReader(fh) if r['run_date'] and r['run_date'] <= published}
+check('all published historical choices survive', set(days) == expected | {published})
 with tempfile.TemporaryDirectory() as tmp:
-    scratch = Path(tmp) / 'data' / 'published' / 'powerbi'
-    scratch.mkdir(parents=True)
-    with open(fact, newline='', encoding='utf-8') as fh:
+    scratch = Path(tmp)
+    tomorrow = (date.fromisoformat(published) + timedelta(days=1)).isoformat()
+    later = (date.fromisoformat(tomorrow) + timedelta(days=1)).isoformat()
+    staged = scratch / history.name
+    with staged.open('w', newline='', encoding='utf-8') as fh:
+        writer = csv.writer(fh)
+        writer.writerow(['run_date'])
+        writer.writerows([d] for d in days + [tomorrow, tomorrow, later, ''])
+    check('staged data cannot advance the published snapshot', dates_of(shipped, fact, staged) == days)
+    with fact.open(newline='', encoding='utf-8') as fh:
         rows = list(csv.DictReader(fh))
-    for r in rows:
-        r['run_date'] = '2026-12-29'
-    with open(scratch / 'fact_publication.csv', 'w', newline='', encoding='utf-8') as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
-        w.writeheader()
-        w.writerows(rows)
-    moved = value_of(shipped, scratch / 'fact_publication.csv')
-    check('a scratch copy with another published day returns that day', moved == ['2026-12-29'], moved)
+    for row in rows:
+        row['run_date'] = tomorrow
+    moved = scratch / fact.name
+    with moved.open('w', newline='', encoding='utf-8') as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    check('refresh advances once and retains every earlier date',
+          dates_of(shipped, moved, staged) == days + [tomorrow])
     check('the model file does not change when the day does',
-          (ROOT / 'dashboard' / 'model.bim').read_bytes() == before,
-          'the model carries the day, so a refresh is not enough')
+          (ROOT / 'dashboard/model.bim').read_bytes() == before)
 
 # And the helper file may not go back to storing it.
 stored = [t for t in SF.helper_tables() if t.get('name') == 'Snapshot'][0]
