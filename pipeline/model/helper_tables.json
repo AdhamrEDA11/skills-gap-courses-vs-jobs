@@ -2,23 +2,24 @@
  {
   "name": "Snapshot",
   "isHidden": true,
+  "description": "The day the published set carries, read from the published fact table itself. A calculated table, so a refresh in Power BI moves it: it is not stored in this file and no rebuild is needed. It used to be a literal list of days ending 2026-12-26, which read 26 December on the 28th while the data was a day newer.",
   "columns": [
    {
     "name": "Day",
-    "sourceColumn": "Day",
+    "sourceColumn": "[Day]",
     "dataType": "dateTime",
     "summarizeBy": "none",
     "formatString": "dd MMM yyyy"
    },
    {
     "name": "Month",
-    "sourceColumn": "Month",
+    "sourceColumn": "[Month]",
     "dataType": "string",
     "summarizeBy": "none"
    },
    {
     "name": "Year",
-    "sourceColumn": "Year",
+    "sourceColumn": "[Year]",
     "dataType": "string",
     "summarizeBy": "none"
    }
@@ -28,17 +29,8 @@
     "name": "Snapshot",
     "mode": "import",
     "source": {
-     "type": "m",
-     "expression": [
-      "let",
-      "    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({",
-      "        \"H4sIAAAAAAAAA3XPLQqAQABE4S54k13YGf+71QMYNwgmBbF4e0EMIrw0Ay99Y77CtG/nGuYlH2Xh5DbKMTXhvc9+Qkuho9BTGCAoURAFU6go1BRILpKL5CK5SG6Sm+QmuUlukpvk/stv0HyqkDYCAAA=\"",
-      "    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-      "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
-      "    Output = Table.TransformColumnTypes(Headers, {{\"Day\", type date}, {\"Month\", type text}, {\"Year\", type text}}, \"en-US\")",
-      "in",
-      "    Output"
-     ]
+     "type": "calculated",
+     "expression": "SELECTCOLUMNS (\n    DISTINCT ( 'fact_publication'[run_date] ),\n    \"Day\", 'fact_publication'[run_date],\n    \"Month\", FORMAT ( 'fact_publication'[run_date], \"yyyy-MM\" ),\n    \"Year\", FORMAT ( 'fact_publication'[run_date], \"yyyy\" )\n)"
     }
    }
   ]

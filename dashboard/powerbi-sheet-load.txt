@@ -210,15 +210,14 @@ let
 in
     Typed
 
-========== Snapshot ==========
-let
-    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({
-        "H4sIAAAAAAAC/3XPsQpAUACF4d2zXHXPwcVu9QDGOygTJYu3V1JK/umc/u0b8hnGbT2WMM15LxydSrmMDs+99+0V9Bp6Az1Bb6F30Pv/rghd0MEr8Aq8Aq/AK/AKvAKvwWvwGrwGr8Fr8Bq8/ngvO0KIc38CAAA="
-    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
-    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),
-    Output = Table.TransformColumnTypes(Headers, {{"Day", type date}, {"Month", type text}, {"Year", type text}}, "en-US")
-in
-    Output
+========== Snapshot (calculated table) ==========
+Modeling > New table, and paste this. Do not load it as a query: it reads the published fact, so a refresh moves it and nothing has to be rebuilt.
+SELECTCOLUMNS (
+    DISTINCT ( 'fact_publication'[run_date] ),
+    "Day", 'fact_publication'[run_date],
+    "Month", FORMAT ( 'fact_publication'[run_date], "yyyy-MM" ),
+    "Year", FORMAT ( 'fact_publication'[run_date], "yyyy" )
+)
 
 ========== Pick Comparison ==========
 let
