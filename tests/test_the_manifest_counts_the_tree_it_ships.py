@@ -66,8 +66,16 @@ imports = manifest['powerbi']
 # The model also carries the disconnected helper tables the report needs (slicers, labels,
 # geometry). They read no CSV, so they are not imports and must be named here, not ignored.
 import star_files
-helpers = {t['name'] for t in star_files.helper_tables()}
-assert {t['name'] for t in model['tables']} - helpers == set(star.INPUTS) == set(imports)
+tables = {t['name']: t for t in model['tables']}
+assert len(tables) == len(model['tables']), 'duplicate model table'
+definitions = star_files.helper_tables()
+helpers = {t['name'] for t in definitions}
+assert len(helpers) == len(definitions), 'duplicate helper definition'
+assert set(tables) == helpers | set(imports), 'missing or unexpected model table'
+assert set(imports) == set(star.INPUTS)
+for expected_helper in definitions:
+    name = expected_helper['name']
+    assert tables[name] == expected_helper, f'helper definition drift: {name}'
 assert helpers and not helpers & set(star.INPUTS), 'a helper table must not also be a published import'
 assert set(star.TARGET) == set(manifest['tables']) | set(manifest['history']) | {
     'Date', 'Measures', 'published_manifest'}
@@ -99,9 +107,8 @@ def recover(source, rows):
 
 days = set()
 total = 0
-for table in model['tables']:
-    name = table['name']
-    info = imports[name]
+for name, info in imports.items():
+    table = tables[name]
     path = ROOT / info['path']
     assert star.digest(path) == info['sha256'], name
     assert info['path'] in '\n'.join(table['partitions'][0]['source']['expression']), name
