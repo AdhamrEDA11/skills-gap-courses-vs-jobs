@@ -1,0 +1,748 @@
+{
+ "Pick Skill": [
+  [
+   "Skill"
+  ],
+  [
+   "3D / CAD"
+  ],
+  [
+   "APIs"
+  ],
+  [
+   "AWS"
+  ],
+  [
+   "Accessibility"
+  ],
+  [
+   "Account Management"
+  ],
+  [
+   "Accounting"
+  ],
+  [
+   "Administrative / Office"
+  ],
+  [
+   "Adobe Creative Suite"
+  ],
+  [
+   "Affiliate / Influencer"
+  ],
+  [
+   "Agile"
+  ],
+  [
+   "Airflow"
+  ],
+  [
+   "Algorithms"
+  ],
+  [
+   "Alteryx"
+  ],
+  [
+   "Android"
+  ],
+  [
+   "Angular"
+  ],
+  [
+   "Ansible / Chef / Puppet"
+  ],
+  [
+   "Artificial Intelligence"
+  ],
+  [
+   "Azure"
+  ],
+  [
+   "B2B / SaaS Sales"
+  ],
+  [
+   "Big Data"
+  ],
+  [
+   "BigQuery"
+  ],
+  [
+   "Blockchain"
+  ],
+  [
+   "Brand Strategy"
+  ],
+  [
+   "Branding"
+  ],
+  [
+   "Budget / Vendor Contracts"
+  ],
+  [
+   "Business Analysis"
+  ],
+  [
+   "C / C++"
+  ],
+  [
+   "C#"
+  ],
+  [
+   "CI/CD"
+  ],
+  [
+   "CPA / CFA"
+  ],
+  [
+   "CRM"
+  ],
+  [
+   "Clinical / Patient Care"
+  ],
+  [
+   "Cloud Computing"
+  ],
+  [
+   "Code Review"
+  ],
+  [
+   "Community Management"
+  ],
+  [
+   "Computer Vision"
+  ],
+  [
+   "Content Marketing"
+  ],
+  [
+   "Contract Law"
+  ],
+  [
+   "Copywriting"
+  ],
+  [
+   "Customer Success"
+  ],
+  [
+   "Customer Support"
+  ],
+  [
+   "Cybersecurity"
+  ],
+  [
+   "Data Analysis"
+  ],
+  [
+   "Data Annotation"
+  ],
+  [
+   "Data Cleaning"
+  ],
+  [
+   "Data Governance"
+  ],
+  [
+   "Data Modeling"
+  ],
+  [
+   "Data Science"
+  ],
+  [
+   "Data Visualization"
+  ],
+  [
+   "Data Warehousing"
+  ],
+  [
+   "Databricks"
+  ],
+  [
+   "Deep Learning"
+  ],
+  [
+   "Docker"
+  ],
+  [
+   "E-commerce"
+  ],
+  [
+   "ERP / Finance Systems"
+  ],
+  [
+   "ETL / ELT"
+  ],
+  [
+   "EdTech"
+  ],
+  [
+   "Editing / Proofreading"
+  ],
+  [
+   "Email Marketing"
+  ],
+  [
+   "Embedded Systems"
+  ],
+  [
+   "Employment Law"
+  ],
+  [
+   "Excel"
+  ],
+  [
+   "Figma"
+  ],
+  [
+   "Financial Modeling"
+  ],
+  [
+   "Financial Reporting"
+  ],
+  [
+   "Fintech / Payments"
+  ],
+  [
+   "Forecasting"
+  ],
+  [
+   "GCP"
+  ],
+  [
+   "Game Development"
+  ],
+  [
+   "Generative AI"
+  ],
+  [
+   "Git"
+  ],
+  [
+   "Go"
+  ],
+  [
+   "Google Analytics"
+  ],
+  [
+   "Google Workspace"
+  ],
+  [
+   "Graph / Network analysis"
+  ],
+  [
+   "GraphQL"
+  ],
+  [
+   "Graphic Design"
+  ],
+  [
+   "Growth Marketing"
+  ],
+  [
+   "HR Operations"
+  ],
+  [
+   "HTML / CSS"
+  ],
+  [
+   "Hadoop"
+  ],
+  [
+   "Identity / Access Management"
+  ],
+  [
+   "Information Security"
+  ],
+  [
+   "Intellectual Property"
+  ],
+  [
+   "Java"
+  ],
+  [
+   "JavaScript"
+  ],
+  [
+   "Jenkins / GitHub Actions"
+  ],
+  [
+   "Jira / Confluence"
+  ],
+  [
+   "Jupyter"
+  ],
+  [
+   "Kafka"
+  ],
+  [
+   "Kotlin"
+  ],
+  [
+   "Kubernetes"
+  ],
+  [
+   "Lead Generation / Prospecting"
+  ],
+  [
+   "Learning & Development"
+  ],
+  [
+   "Linux / Shell"
+  ],
+  [
+   "Live Chat / Phone Support"
+  ],
+  [
+   "Looker"
+  ],
+  [
+   "Looker Studio"
+  ],
+  [
+   "MLOps"
+  ],
+  [
+   "Machine Learning"
+  ],
+  [
+   "Market Research"
+  ],
+  [
+   "Marketing Automation"
+  ],
+  [
+   "Microservices"
+  ],
+  [
+   "Microsoft Fabric"
+  ],
+  [
+   "Microsoft Office"
+  ],
+  [
+   "Monitoring / Observability"
+  ],
+  [
+   "Motion / Video"
+  ],
+  [
+   "NLP"
+  ],
+  [
+   "Negotiation / Closing"
+  ],
+  [
+   "Networking"
+  ],
+  [
+   "NoSQL"
+  ],
+  [
+   "Node.js"
+  ],
+  [
+   "Object-Oriented Design"
+  ],
+  [
+   "Operations Management"
+  ],
+  [
+   "Optimization"
+  ],
+  [
+   "PHP"
+  ],
+  [
+   "Partnerships"
+  ],
+  [
+   "Pharma / Biotech"
+  ],
+  [
+   "Power BI"
+  ],
+  [
+   "Power Query"
+  ],
+  [
+   "Privacy / GDPR"
+  ],
+  [
+   "Process Improvement"
+  ],
+  [
+   "Product Analytics"
+  ],
+  [
+   "Product Management"
+  ],
+  [
+   "Project Management"
+  ],
+  [
+   "Public Relations"
+  ],
+  [
+   "Python"
+  ],
+  [
+   "Quality / Compliance Ops"
+  ],
+  [
+   "R"
+  ],
+  [
+   "React"
+  ],
+  [
+   "React Native / Flutter"
+  ],
+  [
+   "Recruiting"
+  ],
+  [
+   "Regulatory Compliance"
+  ],
+  [
+   "Reporting"
+  ],
+  [
+   "Risk / Investment"
+  ],
+  [
+   "Ruby"
+  ],
+  [
+   "Rust"
+  ],
+  [
+   "SAS / SPSS"
+  ],
+  [
+   "SEM / Paid Ads"
+  ],
+  [
+   "SEO"
+  ],
+  [
+   "SQL"
+  ],
+  [
+   "SSIS / SSRS"
+  ],
+  [
+   "Sales Operations"
+  ],
+  [
+   "Scala"
+  ],
+  [
+   "Site Reliability"
+  ],
+  [
+   "Snowflake"
+  ],
+  [
+   "Social Media"
+  ],
+  [
+   "Spark"
+  ],
+  [
+   "Statistics"
+  ],
+  [
+   "Supply Chain / Logistics"
+  ],
+  [
+   "Swift"
+  ],
+  [
+   "System Design"
+  ],
+  [
+   "Tableau"
+  ],
+  [
+   "Tax"
+  ],
+  [
+   "Teaching"
+  ],
+  [
+   "Technical Support"
+  ],
+  [
+   "Technical Writing"
+  ],
+  [
+   "Terraform / IaC"
+  ],
+  [
+   "Testing / QA"
+  ],
+  [
+   "Therapy / Counseling"
+  ],
+  [
+   "Translation / Localization"
+  ],
+  [
+   "TypeScript"
+  ],
+  [
+   "UI Design"
+  ],
+  [
+   "UX Research"
+  ],
+  [
+   "Vue"
+  ],
+  [
+   "Windows / Active Directory"
+  ],
+  [
+   "Wireframing / Prototyping"
+  ],
+  [
+   "dbt"
+  ],
+  [
+   "iOS"
+  ]
+ ],
+ "Pick Role": [
+  [
+   "Role"
+  ],
+  [
+   "Customer Support & Success"
+  ],
+  [
+   "Data & AI"
+  ],
+  [
+   "Design & Creative"
+  ],
+  [
+   "Education"
+  ],
+  [
+   "Finance & Accounting"
+  ],
+  [
+   "\"Hardware",
+   " Research & Engineering\""
+  ],
+  [
+   "Healthcare"
+  ],
+  [
+   "Legal & Compliance"
+  ],
+  [
+   "Marketing & Content"
+  ],
+  [
+   "Operations & Logistics"
+  ],
+  [
+   "People & HR"
+  ],
+  [
+   "Product & Project Management"
+  ],
+  [
+   "Sales & Business Development"
+  ],
+  [
+   "Software Development"
+  ]
+ ],
+ "Pick Region": [
+  [
+   "Region"
+  ],
+  [
+   "Worldwide"
+  ],
+  [
+   "Africa"
+  ],
+  [
+   "Antarctica"
+  ],
+  [
+   "Asia"
+  ],
+  [
+   "Europe"
+  ],
+  [
+   "North America"
+  ],
+  [
+   "Oceania"
+  ],
+  [
+   "South America"
+  ]
+ ],
+ "Pick Catalog": [
+  [
+   "Catalog",
+   "Key"
+  ],
+  [
+   "All catalogs",
+   "*"
+  ],
+  [
+   "freeCodeCamp",
+   "freecodecamp"
+  ],
+  [
+   "MIT Learn",
+   "mit_ocw"
+  ],
+  [
+   "MITx Online",
+   "mitx_online"
+  ],
+  [
+   "Microsoft Learn",
+   "ms_learn"
+  ]
+ ],
+ "Pay summary": [
+  [
+   "Family",
+   "Reports",
+   "Median",
+   "Lower",
+   "Upper",
+   "Position"
+  ],
+  [
+   "Sales & Business Development",
+   "408",
+   "143200",
+   "100000",
+   "185562",
+   "1"
+  ],
+  [
+   "Software Development",
+   "396",
+   "162910",
+   "130038",
+   "210000",
+   "2"
+  ],
+  [
+   "Marketing & Content",
+   "212",
+   "115750",
+   "87500",
+   "152500",
+   "3"
+  ],
+  [
+   "Data & AI",
+   "187",
+   "150000",
+   "120000",
+   "192250",
+   "4"
+  ],
+  [
+   "Product & Project Management",
+   "144",
+   "152500",
+   "117750",
+   "185750",
+   "5"
+  ],
+  [
+   "Finance & Accounting",
+   "118",
+   "119375",
+   "95000",
+   "151250",
+   "6"
+  ],
+  [
+   "Operations & Logistics",
+   "114",
+   "125000",
+   "90012",
+   "156000",
+   "7"
+  ],
+  [
+   "People & HR",
+   "105",
+   "99500",
+   "80679",
+   "134840",
+   "8"
+  ],
+  [
+   "Healthcare",
+   "97",
+   "108000",
+   "82500",
+   "196638",
+   "9"
+  ],
+  [
+   "Customer Support & Success",
+   "97",
+   "110000",
+   "79750",
+   "152477",
+   "10"
+  ],
+  [
+   "Legal & Compliance",
+   "80",
+   "158250",
+   "125000",
+   "199375",
+   "11"
+  ],
+  [
+   "\"Hardware",
+   " Research & Engineering\"",
+   "70",
+   "141450",
+   "115485",
+   "160425",
+   "12"
+  ],
+  [
+   "Design & Creative",
+   "66",
+   "145000",
+   "103750",
+   "187275",
+   "13"
+  ],
+  [
+   "Other / unclassified",
+   "47",
+   "155000",
+   "101250",
+   "223250",
+   "14"
+  ],
+  [
+   "Education",
+   "19",
+   "110000",
+   "83450",
+   "150000",
+   "15"
+  ]
+ ]
+}

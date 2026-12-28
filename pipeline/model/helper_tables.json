@@ -68,11 +68,11 @@
  },
  {
   "name": "Pick Role",
-  "isHidden": true,
+  "description": "The role families, read from dim_role_family. The stored list was also split by a comma: it held \"Hardware as a value and lost the rest of Hardware, Research & Engineering, so the slicer showed a broken label.",
   "columns": [
    {
     "name": "Role",
-    "sourceColumn": "Role",
+    "sourceColumn": "[Role]",
     "dataType": "string",
     "summarizeBy": "none"
    }
@@ -82,28 +82,19 @@
     "name": "Pick Role",
     "mode": "import",
     "source": {
-     "type": "m",
-     "expression": [
-      "let",
-      "    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({",
-      "        \"H4sIAAAAAAAAA1VPQU4DMQy8R8ofVj1w4hPQFi1Sq6LtC6x0SANZO4qT8n2cFRduM+PxeLxIhnf7rk1W1OnaS5HapidDIUDVuwM1Mv7ybhCaIhvZV1BLD9s83nowKOzdW2LigOENQTq3xNG73Uz19kMVz9MCBdVwN8eRY2KgmmXn3QzK7R7M5N0JkfI4IWvJaQR6d6b6jRG36dzAzbtLQd0uq6kniUlbCtb3A1LyaDEvRqpYwfGPoS8YOhNTxLpFXCljbL92tTaq0wEPZCl/U/lso/h/9RdCdk+tMQEAAA==\"",
-      "    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-      "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
-      "    Output = Table.TransformColumnTypes(Headers, {{\"Role\", type text}}, \"en-US\")",
-      "in",
-      "    Output"
-     ]
+     "type": "calculated",
+     "expression": "SELECTCOLUMNS (\n    FILTER ( 'dim_role_family', 'dim_role_family'[role_family] <> \"Other / unclassified\" ),\n    \"Role\", 'dim_role_family'[role_family]\n)"
     }
    }
   ]
  },
  {
   "name": "Pick Skill",
-  "isHidden": true,
+  "description": "The skills the catalogue holds that are not soft skills, read from dim_skill, so a skill added to the catalogue appears on a refresh instead of on a rebuild.",
   "columns": [
    {
     "name": "Skill",
-    "sourceColumn": "Skill",
+    "sourceColumn": "[Skill]",
     "dataType": "string",
     "summarizeBy": "none"
    }
@@ -113,28 +104,19 @@
     "name": "Pick Skill",
     "mode": "import",
     "source": {
-     "type": "m",
-     "expression": [
-      "let",
-      "    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({",
-      "        \"H4sIAAAAAAAAA1VW247bOAx9L9B/MLDAvhS7BXa/IOPJzKRNJpk4ndlXxWZsNrJk6JLU/fo9lO1cHmJTlCxSh4dHKY6s9edP/z5mX7N89vj502yz8Hh+FHiUJXnPe9Yc+jS00YRspYyqqSUTLj42NeyqZcM+OBX4RNhvfThwSTJh95TljoaJInIQL2Y1qyArF+agI5mSHPw1a5lmd9D2DEPX1nFoWklLB3L9LximcpYrMeqolXxmkKmWzfKGDnhtYteRpOgCIw9WGmECac21RMLE7+jwevjnAasLpQo8NCHKA9fZowoqWW8REWFpWx7LRrGB7ZSpskIOSnU/jhMED7GqKWC7dzKVdVluDVaVQTaNng3gzGZG6d4zXLkk++ULjD/wW3zNAX++mYn3aQZzu8JDA9MSueNAgA+gZ7mStHNtY4UAbRcH+HNbUbalE9NZBm0bDcp2V61hNbnsnT1bIw4gkkrqjjRtM6ScLVXap+vPQH+Yij7YFp8XMTHjztN11kmIfk/OUxld4ozAeHPicWhswFkkgeTINSmTIqThsz2RMyrVKDlWOJm+zhcl03USR4lK8+/bDT+AUGMF8PGbvePyKPGJumxJyo3hUFOh3PyvEniRk03n2w2wfuKUQFb0PpAwb75bwj1f7mBWOyobeSdcpDLO2gPoPZBg3irWt5DO2z1VFVU3u7Wdtr0UZYB5/qskdOET162SlwQXwl5PfvVtSZCenAGpJG6k3bD1k3VUKj8seM43eKiWskc6kbbdwINnMjR26WyBIYvPys/WaKFUr8Clv3g+rDv6Tgk+z051EvGVwhneTF2Km2belqPBJWJ6ro2M7Tk0t4i8bLN1l1KwBl++7FaCbl5AdF5UZW33+dOiQqpC4K/ZoEN3TIZgWNem77Piwrahv6kMYIQUBSHE/U2d1PAsSscdPv9G5sjGY2+c/SXuEWJM5Rs7JanYSZHgil0fhCbf1eGIjb7boEUGvkdQ3VAQyQCnqmyCFTklTvgOqaTzTpTL/rwvxJJN/CXq05Co8FIqkjdKFGTTWEPXvlpam6g6vCE+sWJUbLVcdwi/UmUDdbmh9gA2yOLhErZe0M9mET07tsuKS+RJ7gSh9tPQHkL2lHrm1jOp+cpCV6DIifnrvXyspitiZcfTv3NFSO91Cf69Ug33hAt0a+jLkUCDbQshzivo/vdP5LHe/wR0f62dCB4aZ2LSlTR3bFh3gduLBGxeEHSjXEA1fMOCz6ZRYAuiP7ANqXk39gwYHxaTNcr8xvFJlUK658fNVsY2cW/Rdg6yNISDs4pQyJs+mVy3WcEnp7j3xb1GZ2xJT9zf9KGRrN9ExRLdRaVxMYr8pOIijS1BkcdX9jrdr086hkTMLZUujiK9JbkQUaD+ZiNxX1Rjy/6Y7twT+TCktY37Xp4edjErhJEbacZivkriwlU2q7yM13hIqYpikZYVW1km9+ZdRxe4stAqBW56OSxfGFIYez5odURKhR00jiqWpR0IipfcDH4AVcive2kIFuYsbX2ZOfNBUk16emHHTuEPgIpi4C/CjlJT1GKVzXCJXtrp6vqYbrcdOadEVQQblYvDj/r+htt41+B03VCfaPwoyztc/V5P3F7a8uYq2vUdTYLzY3HJ8sd/N135HgHEB+PPwtknpUulfWRouJRQ5hwdnGovF02woe9S7GqPjXkN/P8HiRN6MMUJAAA=\"",
-      "    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-      "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
-      "    Output = Table.TransformColumnTypes(Headers, {{\"Skill\", type text}}, \"en-US\")",
-      "in",
-      "    Output"
-     ]
+     "type": "calculated",
+     "expression": "SELECTCOLUMNS (\n    FILTER ( 'dim_skill', 'dim_skill'[is_soft_skill] <> \"1\" ),\n    \"Skill\", 'dim_skill'[skill]\n)"
     }
    }
   ]
  },
  {
   "name": "Pick Region",
-  "isHidden": true,
+  "description": "Worldwide, then the continents dim_country names, so a continent with a country in it appears without a rebuild.",
   "columns": [
    {
     "name": "Region",
-    "sourceColumn": "Region",
+    "sourceColumn": "[Region]",
     "dataType": "string",
     "summarizeBy": "none"
    }
@@ -144,34 +126,25 @@
     "name": "Pick Region",
     "mode": "import",
     "source": {
-     "type": "m",
-     "expression": [
-      "let",
-      "    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({",
-      "        \"H4sIAAAAAAAAAwtKTc/Mz+PlCs8vykkpz0xJ5eVyTCvKTE4E0nkliUXJJRB2cSaQdC0tyi8AqvDLLyrJUHDMTYUo9E9OTcwDyQfnlyKLAwCPaiupXAAAAA==\"",
-      "    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-      "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
-      "    Output = Table.TransformColumnTypes(Headers, {{\"Region\", type text}}, \"en-US\")",
-      "in",
-      "    Output"
-     ]
+     "type": "calculated",
+     "expression": "UNION (\n    ROW ( \"Region\", \"Worldwide\" ),\n    SELECTCOLUMNS ( DISTINCT ( 'dim_country'[continent] ), \"Region\", 'dim_country'[continent] )\n)"
     }
    }
   ]
  },
  {
   "name": "Pick Catalog",
-  "isHidden": true,
+  "description": "All catalogs, then the catalogues dim_catalog names, with the display names the report uses. A catalogue added to the data appears on a refresh.",
   "columns": [
    {
     "name": "Catalog",
-    "sourceColumn": "Catalog",
+    "sourceColumn": "[Catalog]",
     "dataType": "string",
     "summarizeBy": "none"
    },
    {
     "name": "Key",
-    "sourceColumn": "Key",
+    "sourceColumn": "[Key]",
     "dataType": "string",
     "summarizeBy": "none"
    }
@@ -181,17 +154,8 @@
     "name": "Pick Catalog",
     "mode": "import",
     "source": {
-     "type": "m",
-     "expression": [
-      "let",
-      "    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({",
-      "        \"H4sIAAAAAAAAAzWLQQqAIBBF94J3cB1eIlxFRZv2ItMUwuSECtXt06Lde+/zjcuOeNM93lK0RAq+kHQjxRoRDS9o3H7oKlAEikgxdrMa0MWgd58tw/mmS02BfMAaL8svl8FD5MRr/h/JUgUpHsIkP+p+AAAA\"",
-      "    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-      "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
-      "    Output = Table.TransformColumnTypes(Headers, {{\"Catalog\", type text}, {\"Key\", type text}}, \"en-US\")",
-      "in",
-      "    Output"
-     ]
+     "type": "calculated",
+     "expression": "UNION (\n    ROW ( \"Catalog\", \"All catalogs\", \"Key\", \"*\" ),\n    SELECTCOLUMNS (\n        'dim_catalog',\n        \"Catalog\", SWITCH ( 'dim_catalog'[source],\n            \"freecodecamp\", \"freeCodeCamp\",\n            \"mit_ocw\", \"MIT Learn\",\n            \"mitx_online\", \"MITx Online\",\n            \"ms_learn\", \"Microsoft Learn\",\n            'dim_catalog'[source_name] ),\n        \"Key\", 'dim_catalog'[source]\n    )\n)"
     }
    }
   ]
