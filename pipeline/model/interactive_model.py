@@ -19,8 +19,15 @@ layout = [
  {0:'fact_publication', 3:'fact_provider', 5:'fact_course_profile'}
 ]
 rect={I[name]:(10+c*40,9+r*26,22,12) for c,rows in enumerate(layout) for r,name in rows.items()}
-assert len(rect)==len(T) and set(rect)==set(I.values())
-W,H=204,164
+# The model carries 12 helper tables that read no CSV and carry no relationships: the slicers, the labels and the
+# geometry the report pages need. They are drawn in their own band under the star schema rather than being left out,
+# because a diagram that omits tables the model contains is the disagreement this file exists to prevent.
+placed={name for rows in layout for name in rows.values()}
+helpers=[t['name'] for t in T if t['name'] not in placed]
+for j,name in enumerate(helpers):
+ rect[I[name]]=(10+(j%6)*40,9+(5+j//6)*26,22,12)
+assert len(rect)==len(T) and set(rect)==set(I.values()), (len(rect), len(T))
+W,H=204,9+(5+(len(helpers)+5)//6)*26+12+8
 col={I[name]:color for name,color in {
  'dim_date':'#3567c3', 'dim_skill':'#8147bb', 'dim_role_family':'#078374',
  'dim_source':'#bd6111', 'dim_country':'#0078a2', 'dim_course':'#b74772',
@@ -141,5 +148,6 @@ style=''.join(f'svg:has(.n{i}:hover) .f{i},svg:has(.n{i}:hover) .n{i}{{opacity:1
 def render(day):
  z=box(0,0,4080,3500,'#f2f4f7')+box(0,0,4080,114,'#fff')+box(38,28,50,53,'#ffcb3d',9)+txt(63,67,'▥',34,700,'#45361a','middle')+txt(115,71,'Skills Gap   /   Model view',40,700)+txt(4020,69,f'{len(T)} tables • {len(R)} active relationships • {sum(len(t.get("measures", [])) for t in T)} measures / {day}' ,30,600,'#3c5268','end')
  z+='<g transform="translate(0 136)">'+''.join(edge(k) for k in paths)+''.join(table(i) for i in rect)+'</g>'
- z+=box(0,3400,4080,100,'white')+txt(65,3460,'Model view · Selected fields',26,600)+txt(4020,3460,'1  →  ∗    Single direction       /       ◆  Join key       /       Line color follows the one side',25,500,'#405a76','end')
- return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4080 3500" width="100%" style="display:block;font-family:Inter,Arial,sans-serif"><style>.n{{cursor:crosshair}}svg:has(.n:hover) .e{{opacity:.06}}svg:has(.n:hover) .n{{opacity:.38}}.e:hover{{stroke-width:6}}{style}</style>'+z+'</svg>'
+ Y=H*20+120
+ z+=box(0,Y,4080,100,'white')+txt(65,Y+60,'Model view · Selected fields',26,600)+txt(4020,Y+60,'1  →  ∗    Single direction       /       ◆  Join key       /       Line color follows the one side',25,500,'#405a76','end')
+ return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4080 {Y+220}" width="100%" style="display:block;font-family:Inter,Arial,sans-serif"><style>.n{{cursor:crosshair}}svg:has(.n:hover) .e{{opacity:.06}}svg:has(.n:hover) .n{{opacity:.38}}.e:hover{{stroke-width:6}}{style}</style>'+z+'</svg>'
