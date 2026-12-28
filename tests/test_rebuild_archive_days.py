@@ -71,6 +71,14 @@ check('the rebuild fires when the daily refresh completes',
 check('a schedule is the fallback for a dropped completion event', 'schedule:' in on_block and 'cron:' in on_block,
       'no fallback schedule')
 check('a hand can still name days', 'workflow_dispatch:' in on_block, 'dispatch input gone')
+# 28 December 2026: two failed daily runs each left a raw snapshot, and this workflow rebuilt them into
+# data/history/course/ and course_day.csv, committing 2026-12-28 into history while the site still served the 27th. That
+# moved the archive window the pages offer and reddened the date-window test, for a day nobody could read.
+check('a failed daily run cannot commit a day into history',
+      "github.event.workflow_run.conclusion == 'success'" in wf,
+      'the rebuild fires on a failed daily run and commits a day the site never carried')
+check('the schedule and a hand dispatch still rebuild',
+      "github.event_name != 'workflow_run'" in wf, 'the condition gates the schedule and the dispatch too')
 check('the automatic run asks for the days that need it, not every day',
       '--missing' in wf, 'the rebuild step does not use --missing')
 check('the comparison reads what the rebuild wrote instead of downloading it twice',

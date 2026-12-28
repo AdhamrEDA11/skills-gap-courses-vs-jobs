@@ -37,6 +37,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   rebuild:
+    # Only a run that published a day may add one. A failed refresh still leaves its raw snapshot behind, and rebuilding
+    # it commits a day into data/history/course/ that the site never carried: on 28 December 2026 two failed runs did
+    # exactly that, and the extra day moved the archive window the pages offer. The schedule and a hand dispatch are the
+    # fallback for a dropped completion event, and both still rebuild.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
