@@ -26,8 +26,11 @@ jobs:
           fetch-depth: 2
       - name: Detect changes to the import model or its checks
         id: model_changes
+        env:
+          PREVIOUS_HEAD: ${{ github.event.before }}
         run: |
-          if ! git diff --quiet HEAD^ HEAD -- dashboard/model.bim pipeline/model pipeline/warehouse/powerbi_star.py reference/model_contract.json .github/workflows/commit-tests.yml; then
+          # Validate the whole push. A shallow checkout can only rule out a change for one commit.
+          if [ "$PREVIOUS_HEAD" != "$(git rev-parse HEAD^)" ] || ! git diff --quiet HEAD^ HEAD -- dashboard/model.bim pipeline/model pipeline/warehouse/powerbi_star.py reference/model_contract.json .github/workflows/commit-tests.yml; then
             echo "check=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-dotnet@v4
