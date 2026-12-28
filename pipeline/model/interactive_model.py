@@ -13,7 +13,8 @@ assert len(links)==len(R) and all(r['fromCardinality']=='many' and r['toCardinal
 # names against the BIM so changing serialization order cannot move a card.
 layout = [
  {0:'fact_learning_path', 1:'dim_course', 2:'bridge_course_skill', 4:'dim_country', 5:'fact_country_daily'},
- {0:'fact_role_daily', 1:'dim_role_family', 2:'fact_role_skill', 3:'fact_skill_daily', 4:'fact_country_skill'},
+ {0:'fact_role_daily', 1:'dim_role_family', 2:'fact_role_skill', 3:'fact_skill_daily', 4:'fact_country_skill',
+  5:'salary_by_family'},
  {0:'fact_run', 1:'fact_job_mix', 2:'dim_date', 3:'dim_skill', 5:'fact_source_location'},
  {0:'dim_catalog', 1:'fact_gate', 2:'fact_source_role', 3:'bridge_provider_skill', 4:'dim_source'},
  {0:'fact_publication', 3:'fact_provider', 5:'fact_course_profile'}

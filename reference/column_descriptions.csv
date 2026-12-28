@@ -225,3 +225,8 @@ mart_source_country,jobs,Placed postings of that source in the country.
 stg_course,popularity,"Source popularity measure (views for mit_ocw, a 0 to 1 score for ms_learn). Split into popularity_count and popularity_score at export; the two scales are never compared."
 stg_course,level_raw,"Level exactly as the source wrote it, added at export next to the normalised level so the mapping is auditable."
 fact_family_path,level_raw,"Level exactly as the source wrote it, added at export next to the normalised level."
+salary_by_family,role_family,"Role family the figures describe; matches dim_role_family.role_family."
+salary_by_family,postings,"Postings stating an annual USD salary inside the reporting band, for that family."
+salary_by_family,median,"Median midpoint of the stated salary range, USD a year."
+salary_by_family,p25,"Lower quartile of the same midpoints, USD a year."
+salary_by_family,p75,"Upper quartile of the same midpoints, USD a year."

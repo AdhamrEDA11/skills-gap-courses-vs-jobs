@@ -701,10 +701,22 @@
     "skill_id": "int",
     "courses": "int"
    }
+  },
+  "salary_by_family": {
+   "file": "data/published/salary_by_family.csv",
+   "folder": "published",
+   "grain": "role_family (families with at least 10 postings stating an annual USD salary)",
+   "columns": {
+    "role_family": "text",
+    "postings": "int",
+    "median": "float",
+    "p25": "float",
+    "p75": "float"
+   }
   }
  },
- "model_tables": 23,
+ "model_tables": 24,
  "model_helper_tables": 12,
  "model_helper_tables_comment": "Disconnected tables the report needs (slicers, labels, geometry). They read no CSV and carry no relationships, so they are counted apart from model_tables, which is what the repository publishes.",
- "model_relationships": 33
+ "model_relationships": 34
 }

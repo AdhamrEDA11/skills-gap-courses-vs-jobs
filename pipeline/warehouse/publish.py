@@ -61,6 +61,7 @@ PUBLISHED = (
     # course catalogue, per provider, and the aggregates that stand in for a provider whose rows may not be published
     'dim_course', 'stg_course',
     'mart_course_provider', 'mart_course_level', 'mart_course_hours', 'mart_course_provider_skill',
+    'salary_by_family',
 )
 
 # Built here from the run's own exports, because they are a derived view of the catalogue and the terms rule belongs with
@@ -159,6 +160,7 @@ COLUMNS = {
     'dim_employment_type': ('employment_type_std', 'label', 'sort_order'),
     'dim_work_mode': ('work_mode', 'label', 'sort_order'),
     'dim_catalog': ('source', 'source_name', 'source_url', 'license_terms', 'access'),
+    'salary_by_family': ('role_family', 'postings', 'median', 'p25', 'p75'),
     'dim_course': ('course_key', 'source', 'source_id', 'title', 'provider', 'level', 'level_raw', 'is_free',
                    'language', 'source_name', 'source_url', 'first_seen_run', 'last_seen_run', 'in_current_run',
                    'metadata_published'),

@@ -26,6 +26,7 @@ INPUTS = {
     # original public dimension for all keys and permitted metadata.
     'dim_catalog': ('dim_catalog', 'stg_course'),
     'dim_course': ('dim_course',),
+    'salary_by_family': ('salary_by_family',),
     'fact_skill_daily': ('skill_daily', 'mart_skill_gap'),
     'fact_role_daily': ('mart_family_summary',),
     'fact_role_skill': ('mart_family_skill_gap',),

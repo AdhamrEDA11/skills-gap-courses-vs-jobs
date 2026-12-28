@@ -352,6 +352,10 @@
   "stg_course": {
    "rows": 3271,
    "sha256": "0cdb804f6a0ef1dbdd1952e76bb76c1ace4950b60f09cf65d07493b97aa9b3dc"
+  },
+  "salary_by_family": {
+   "rows": 15,
+   "sha256": "cd0950bce7d0345188a9fdc843170997577d3d3729cc928d9ad47944041c5536"
   }
  }
 }

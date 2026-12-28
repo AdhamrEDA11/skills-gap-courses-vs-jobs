@@ -447,6 +447,54 @@
         ]
       },
       {
+        "name": "salary_by_family",
+        "columns": [
+          {
+            "name": "role_family",
+            "dataType": "string",
+            "sourceColumn": "role_family"
+          },
+          {
+            "name": "postings",
+            "dataType": "int64",
+            "sourceColumn": "postings"
+          },
+          {
+            "name": "median",
+            "dataType": "double",
+            "sourceColumn": "median"
+          },
+          {
+            "name": "p25",
+            "dataType": "double",
+            "sourceColumn": "p25"
+          },
+          {
+            "name": "p75",
+            "dataType": "double",
+            "sourceColumn": "p75"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "salary_by_family",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(PublicBase, [RelativePath = \"data/published/salary_by_family.csv\"]), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Header = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Missing = Table.ReplaceValue(Header, \"\", null, Replacer.ReplaceValue, Table.ColumnNames(Header)),",
+                "    Typed = Table.TransformColumnTypes(Missing, {{\"role_family\", type text}, {\"postings\", Int64.Type}, {\"median\", type number}, {\"p25\", type number}, {\"p75\", type number}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
         "name": "fact_skill_daily",
         "columns": [
           {
@@ -2782,41 +2830,41 @@
       },
       {
         "name": "Pay summary",
-        "isHidden": true,
+        "description": "The pay figures by role family, read from the published salary table, so a refresh moves them. The stored list was one day's figures baked into the model: 48 of its 60 numbers disagreed with the data it was meant to describe.",
         "columns": [
           {
             "name": "Family",
-            "sourceColumn": "Family",
+            "sourceColumn": "[Family]",
             "dataType": "string",
             "summarizeBy": "none"
           },
           {
             "name": "Reports",
-            "sourceColumn": "Reports",
+            "sourceColumn": "[Reports]",
             "dataType": "int64",
             "summarizeBy": "none"
           },
           {
             "name": "Median",
-            "sourceColumn": "Median",
+            "sourceColumn": "[Median]",
             "dataType": "int64",
             "summarizeBy": "none"
           },
           {
             "name": "Lower",
-            "sourceColumn": "Lower",
+            "sourceColumn": "[Lower]",
             "dataType": "int64",
             "summarizeBy": "none"
           },
           {
             "name": "Upper",
-            "sourceColumn": "Upper",
+            "sourceColumn": "[Upper]",
             "dataType": "int64",
             "summarizeBy": "none"
           },
           {
             "name": "Position",
-            "sourceColumn": "Position",
+            "sourceColumn": "[Position]",
             "dataType": "int64",
             "summarizeBy": "none"
           }
@@ -2826,17 +2874,8 @@
             "name": "Pay summary",
             "mode": "import",
             "source": {
-              "type": "m",
-              "expression": [
-                "let",
-                "    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({",
-                "        \"H4sIAAAAAAAAA1VSS27bMBTcC9AdhCy6IlCSoj5ctnECF7CRwEYOQMiMzFYmBZFK0Nt3HhUv6oUoGTNv5s3w2dzc9Jed7ByWFNnRXpzx7BA+7cLe5hnP1xBdcsGXxdlMNlbfqp9rdN7GWO3sh53CfLM+McV7JlQtOWeC04+JvmlayQSI4T19msX+R6h1y0QrtQCy5rzumcxEJsviaJY/Njk/Qu0x+ER4KTBLNF3DWY8HWI2koy6LnUkGyB+/oNnh/01eboeWgDFVFq9LuKxDAhBvvy3ejsab0WY3Qqn7QCE6EoF9OpqyeHbe+MGSwjCE1ZMxoLCv0HXXMN1koUaQUFsWL4jNUGQU1iGMLiY3RKAhITNWc07bNC19dLBmwzyRwP6E9DCRRrKet51GOKpX+CiLvTVTug4IkmmsyXti95tn3bZIUJfF4xpTuNmlOq8zdYqh53UYUFcmbRF3Om/YSNXRoLI42NFMOezbPDnaFuoA0PS7aaHztgKFPuzNcqFGWXWy0ZpluIL85EfcC7sgngfWgaCEIrpoVA9ey5XEgXp3NrrRk9xiEdSHZS3ugtpUeL2l30kSQ7sv6Yp1vlerHyYTo3t39sIU9fxFyLlLWWevKPoJNef8Yfm+cV9nK19XA6X+A6C6lU75AgAA\"",
-                "    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
-                "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
-                "    Output = Table.TransformColumnTypes(Headers, {{\"Family\", type text}, {\"Reports\", Int64.Type}, {\"Median\", Int64.Type}, {\"Lower\", Int64.Type}, {\"Upper\", Int64.Type}, {\"Position\", Int64.Type}}, \"en-US\")",
-                "in",
-                "    Output"
-              ]
+              "type": "calculated",
+              "expression": "VAR Rows = 'salary_by_family'\nRETURN\nSELECTCOLUMNS (\n    Rows,\n    \"Family\", 'salary_by_family'[role_family],\n    \"Reports\", 'salary_by_family'[postings],\n    \"Median\", 'salary_by_family'[median],\n    \"Lower\", 'salary_by_family'[p25],\n    \"Upper\", 'salary_by_family'[p75],\n    \"Position\", RANKX ( Rows, 'salary_by_family'[postings], , DESC, DENSE )\n)"
             }
           }
         ]
@@ -3057,6 +3096,16 @@
       }
     ],
     "relationships": [
+      {
+        "name": "dim_role_family_salary_by_family_role_family",
+        "fromTable": "salary_by_family",
+        "fromColumn": "role_family",
+        "toTable": "dim_role_family",
+        "toColumn": "role_family",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
       {
         "name": "dim_skill_fact_skill_daily_skill_id",
         "fromTable": "fact_skill_daily",

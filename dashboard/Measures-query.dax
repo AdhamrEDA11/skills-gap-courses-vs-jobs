@@ -1,5 +1,6 @@
 // Import the public files listed in manifest.json under powerbi.
 // Single-direction relationships from dimensions to facts
+//   dim_role_family[role_family] -> salary_by_family[role_family]
 //   dim_skill[skill_id] -> fact_skill_daily[skill_id]
 //   dim_date[Date] -> fact_skill_daily[run_date]
 //   dim_role_family[role_family] -> fact_role_daily[role_family]

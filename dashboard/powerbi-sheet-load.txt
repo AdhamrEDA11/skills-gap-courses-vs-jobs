@@ -66,6 +66,15 @@ let
 in
     Typed
 
+========== salary_by_family ==========
+let
+    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/AdhamrEDA11/skills-gap-courses-vs-jobs/main/", [RelativePath = "data/published/salary_by_family.csv"]), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Header = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Missing = Table.ReplaceValue(Header, "", null, Replacer.ReplaceValue, Table.ColumnNames(Header)),
+    Typed = Table.TransformColumnTypes(Missing, {{"role_family", type text}, {"postings", Int64.Type}, {"median", type number}, {"p25", type number}, {"p75", type number}}, "en-US")
+in
+    Typed
+
 ========== fact_skill_daily ==========
 let
     Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/AdhamrEDA11/skills-gap-courses-vs-jobs/main/", [RelativePath = "data/published/powerbi/fact_skill_daily.csv"]), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
@@ -276,15 +285,19 @@ let
 in
     Output
 
-========== Pay summary ==========
-let
-    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({
-        "H4sIAAAAAAAAA1VSS27bMBTcC9AdhCy6IlCSoj5ctnECF7CRwEYOQMiMzFYmBZFK0Nt3HhUv6oUoGTNv5s3w2dzc9Jed7ByWFNnRXpzx7BA+7cLe5hnP1xBdcsGXxdlMNlbfqp9rdN7GWO3sh53CfLM+McV7JlQtOWeC04+JvmlayQSI4T19msX+R6h1y0QrtQCy5rzumcxEJsviaJY/Njk/Qu0x+ER4KTBLNF3DWY8HWI2koy6LnUkGyB+/oNnh/01eboeWgDFVFq9LuKxDAhBvvy3ejsab0WY3Qqn7QCE6EoF9OpqyeHbe+MGSwjCE1ZMxoLCv0HXXMN1koUaQUFsWL4jNUGQU1iGMLiY3RKAhITNWc07bNC19dLBmwzyRwP6E9DCRRrKet51GOKpX+CiLvTVTug4IkmmsyXti95tn3bZIUJfF4xpTuNmlOq8zdYqh53UYUFcmbRF3Om/YSNXRoLI42NFMOezbPDnaFuoA0PS7aaHztgKFPuzNcqFGWXWy0ZpluIL85EfcC7sgngfWgaCEIrpoVA9ey5XEgXp3NrrRk9xiEdSHZS3ugtpUeL2l30kSQ7sv6Yp1vlerHyYTo3t39sIU9fxFyLlLWWevKPoJNef8Yfm+cV9nK19XA6X+A6C6lU75AgAA"
-    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
-    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),
-    Output = Table.TransformColumnTypes(Headers, {{"Family", type text}, {"Reports", Int64.Type}, {"Median", Int64.Type}, {"Lower", Int64.Type}, {"Upper", Int64.Type}, {"Position", Int64.Type}}, "en-US")
-in
-    Output
+========== Pay summary (calculated table) ==========
+Modeling > New table, and paste this. Do not load it as a query: it reads the published fact, so a refresh moves it and nothing has to be rebuilt.
+VAR Rows = 'salary_by_family'
+RETURN
+SELECTCOLUMNS (
+    Rows,
+    "Family", 'salary_by_family'[role_family],
+    "Reports", 'salary_by_family'[postings],
+    "Median", 'salary_by_family'[median],
+    "Lower", 'salary_by_family'[p25],
+    "Upper", 'salary_by_family'[p75],
+    "Position", RANKX ( Rows, 'salary_by_family'[postings], , DESC, DENSE )
+)
 
 ========== Chart labels ==========
 let
