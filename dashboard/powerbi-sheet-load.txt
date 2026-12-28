@@ -213,7 +213,7 @@ in
 ========== Snapshot ==========
 let
     Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({
-        "H4sIAAAAAAAAA3XPLQqAQABE4S54k13YGf+71QMYNwgmBbF4e0EMIrw0Ay99Y77CtG/nGuYlH2Xh5DbKMTXhvc9+Qkuho9BTGCAoURAFU6go1BRILpKL5CK5SG6Sm+QmuUlukpvk/stv0HyqkDYCAAA="
+        "H4sIAAAAAAAC/3XPsQpAUACF4d2zXHXPwcVu9QDGOygTJYu3V1JK/umc/u0b8hnGbT2WMM15LxydSrmMDs+99+0V9Bp6Az1Bb6F30Pv/rghd0MEr8Aq8Aq/AK/AKvAKvwWvwGrwGr8Fr8Bq8/ngvO0KIc38CAAA="
     }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),
     Output = Table.TransformColumnTypes(Headers, {{"Day", type date}, {"Month", type text}, {"Year", type text}}, "en-US")

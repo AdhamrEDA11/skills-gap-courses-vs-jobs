@@ -40,10 +40,62 @@ def measures():
 HELPERS = Path(__file__).with_name('helper_tables.json')
 
 
-def helper_tables():
+def snapshot_days(root):
+    """The snapshot days the report offers, oldest first, ending on the day the published set carries.
+
+    The Snapshot table is a disconnected slicer of snapshot days, and it used to be a literal list inside
+    helper_tables.json: a constant, so it stopped at 2026-12-26 while the repository published the 27th, and the card in
+    the report read "Snapshot 26 Dec 2026" on the 28th. A constant cannot follow the data. The days come from the run log
+    and are capped at the published manifest's own run_date, so the last row is the day the model is built on.
+    """
+    import csv
+    root = Path(root)
+    published = json.loads((root / 'data' / 'published' / 'manifest.json').read_text(encoding='utf-8'))['run_date']
+    days = set()
+    log = root / 'data' / 'history' / 'run_daily.csv'
+    if log.exists():
+        with log.open(newline='', encoding='utf-8') as fh:
+            days = {r['run_date'] for r in csv.DictReader(fh) if r.get('run_date')}
+    days.add(published)
+    return sorted(d for d in days if d <= published)
+
+
+def snapshot_expression(days):
+    """The M expression for that table: the same shape the helper file used, gzipped and base64'd, built from the days.
+
+    mtime=0 so the bytes are the same on every build of the same data: the model is committed, and a rebuild that
+    changed nothing must not change the file.
+    """
+    import base64
+    import gzip
+    body = 'Day,Month,Year\n' + ''.join(f'{d},{d[:7]},{d[:4]}\n' for d in days)
+    blob = base64.b64encode(gzip.compress(body.encode('utf-8'), 9, mtime=0)).decode('ascii')
+    return ['let',
+            '    Input = Csv.Document(Binary.Decompress(Binary.FromText(Text.Combine({',
+            f'        "{blob}"',
+            '    }), BinaryEncoding.Base64), Compression.GZip), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),',
+            '    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),',
+            '    Output = Table.TransformColumnTypes(Headers, {{"Day", type date}, {"Month", type text}, {"Year", type text}}, "en-US")',
+            'in',
+            '    Output']
+
+
+def helper_tables(root=None):
     """The disconnected helper tables the report needs (slicers, labels, geometry).
-    They hold no data of their own and carry no relationships; the shipped .pbip is their source."""
-    return json.loads(HELPERS.read_text(encoding='utf-8'))
+    They hold no data of their own and carry no relationships; the shipped .pbip is their source.
+
+    One of them is data, not a slicer definition: Snapshot lists the days the report can name, so it is generated from
+    the published set here and the literal in helper_tables.json is overwritten. That literal stays as the shape to
+    follow, never as the value: a fixed list is how the card came to say 26 December on the 28th."""
+    tables = json.loads(HELPERS.read_text(encoding='utf-8'))
+    if root is None:
+        return tables
+    expression = snapshot_expression(snapshot_days(root))
+    for t in tables:
+        if t.get('name') == 'Snapshot':
+            for p in t.get('partitions', []):
+                p['source']['expression'] = expression
+    return tables
 
 
 def build(root):
@@ -68,7 +120,7 @@ def build(root):
                                       **({'formatString': fmt} if fmt else {}))
                                  for n, f, _, fmt, e in measures()]
         tables.append(table)
-    tables.extend(helper_tables())
+    tables.extend(helper_tables(root))
     rels = [dict(name=f'{one}_{many}_{fk}', fromTable=many, fromColumn=fk, toTable=one, toColumn=pk,
                  fromCardinality='many', toCardinality='one', crossFilteringBehavior='oneDirection')
             for one, pk, many, fk, _ in star.relations(root)]
