@@ -77,6 +77,34 @@ def test_the_site_queries_keep_the_switch_filter():
         'the coverage path on page 6 lost its source filter'
 
 
+def test_catalog_usage_survives_bridge_rotation():
+    import catalog_usage as usage
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        pub, hist = root / 'data/published', root / 'data/history'
+        pub.mkdir(parents=True)
+        hist.mkdir()
+        pub.joinpath('dim_course.csv').write_text('course_key,source\na,cat\nb,cat\nc,cat\nd,cat\n')
+        hist.joinpath('pipeline_run.csv').write_text('run_date,source\nfirst,cat\nsecond,cat\n')
+        hist.joinpath('mart_skill_gap.csv').write_text(
+            'run_date,skill_id,jobs,is_soft_skill\nfirst,1,30,0\nfirst,2,90,0\n'
+            'first,3,29,0\nfirst,4,70,1\nsecond,1,30,0\n')
+        bridge = hist / 'fact_course_skill.csv'
+        header = 'run_date,course_key,skill_id\n'
+        bridge.write_text(header + 'first,a,1\nfirst,a,2\nfirst,b,3\nfirst,c,4\n')
+        pub.joinpath('manifest.json').write_text(json.dumps({'run_date': 'first'}))
+        assert usage.update(root) == {('first', 'cat'): 1}
+        bridge.write_text(header + 'second,a,1\nsecond,d,1\n')
+        pub.joinpath('manifest.json').write_text(json.dumps({'run_date': 'second'}))
+        assert usage.update(root) == {('first', 'cat'): 1, ('second', 'cat'): 2}
+        saved = (root / usage.OUTPUT).read_bytes()
+        usage.update(root)
+        assert saved == (root / usage.OUTPUT).read_bytes()
+        assert saved.splitlines()[0] == b'run_date,source,matched_courses'
+        bridge.write_text(header + 'second,d,1\n')
+        assert usage.update(root) == {('first', 'cat'): 1, ('second', 'cat'): 1}
+
+
 if __name__ == '__main__':
     fails = 0
     for name, fn in sorted(globals().items()):

@@ -169,3 +169,23 @@ for row in index:
     assert calendar[day]['courses'] == row['courses'], day
     if day > manifest['run_date']:
         assert calendar[day]['complete_day'] == '0', day
+
+# The portfolio also needs a compact daily total beyond the bridge's rolling detail window.
+# Recompute against the published star, independently of the archive writer's input mart.
+from collections import defaultdict
+ranked = {(r['run_date'], r['skill_id']) for r in star.read(ROOT / imports['fact_skill_daily']['path'])
+          if r['has_gap'] == '1' and r['is_soft_skill'] == '0' and int(r['jobs']) >= 30}
+catalogs = {r['course_key']: r['source'] for r in star.read(ROOT / imports['dim_course']['path'])}
+matches = defaultdict(set)
+bridge_days = set()
+for row in star.read(ROOT / imports['bridge_course_skill']['path']):
+    day, key = row['run_date'], row['course_key']
+    bridge_days.add(day)
+    if (day, row['skill_id']) in ranked:
+        matches[day, catalogs[key]].add(key)
+archive = list(star.read(ROOT / 'data/history/portfolio/catalog_usage.csv'))
+by_pair = {(r['run_date'], r['source']): int(r['matched_courses']) for r in archive}
+assert len(by_pair) == len(archive), 'duplicate catalog totals'
+assert {k: v for k, v in by_pair.items() if k[0] in bridge_days} == {k: len(v) for k, v in matches.items()}
+assert manifest['run_date'] in bridge_days
+print(f'Catalog counts agree with the bridge across {len(bridge_days)} detailed days')

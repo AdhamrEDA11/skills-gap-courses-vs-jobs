@@ -113,9 +113,27 @@ def test_workflow_count_uses_distinct_executed_scripts():
     assert readme.read_text()=='tests/ 2 distinct plain-script tests named by the daily workflow.\n'
 
 
+def test_general_readme_stays_general():
+    readme, _ = repo()
+    general = 'tests/          the tests the daily workflow runs\n'
+    readme.write_text(general, encoding='utf-8')
+    assert stamp_test_count(readme, ROOT) > 0
+    assert readme.read_text(encoding='utf-8') == general
+    for text in (general * 2, 'tests/ 12 broken count\n', ''):
+        readme.write_text(text, encoding='utf-8')
+        try:
+            stamp_test_count(readme, ROOT)
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError('missing, duplicate or malformed test entry accepted')
+        assert readme.read_text(encoding='utf-8') == text
+
+
 if __name__ == '__main__':
+    test_general_readme_stays_general()
     test_second_publication_on_the_same_day()
     test_the_line_follows_the_run_and_touches_nothing_else(); test_the_same_date_leaves_the_file_alone()
     test_a_manifest_from_another_run_keeps_the_old_line(); test_a_missing_or_unreadable_manifest_keeps_the_old_line()
     test_a_missing_line_is_a_fault_not_a_rewrite(); test_the_timestamp_quotes_the_minute()
-    test_the_step_cannot_cost_the_day_its_site(); test_workflow_count_uses_distinct_executed_scripts(); print('9 tests passed')
+    test_the_step_cannot_cost_the_day_its_site(); test_workflow_count_uses_distinct_executed_scripts(); print('10 tests passed')

@@ -81,8 +81,12 @@ def stamp_test_count(readme=README, root=ROOT):
     if not count:
         raise SystemExit('daily workflow test count is unavailable')
     new, n=re.subn(r'^tests/ .*plain-script tests.*$', f'tests/ {count} distinct plain-script tests named by the daily workflow.', text, flags=re.M)
-    if n!=1:
-        raise SystemExit('README must have exactly one workflow test-count line')
+    # The current folder map describes tests without a count. Leave it byte-for-byte intact.
+    entries = re.findall(r'^tests/[ \t]+(.+)$', text, flags=re.M)
+    if n == 0 and entries == ['the tests the daily workflow runs']:
+        return count
+    if n != 1 or len(entries) != 1:
+        raise SystemExit('Expected one general tests entry or a single legacy workflow count')
     if new!=text:
         tmp=readme.with_suffix(readme.suffix + '.tmp')
         tmp.write_text(new,encoding='utf-8')
