@@ -258,8 +258,8 @@ jobs:
         run: python tests/test_the_manifest_counts_the_tree_it_ships.py
       - name: The dashboard carries the day this run published
         # The feed is built from data/published/manifest.json, so before the publish it names the previous run's day. On
-        # 28 December 2026 run 52235474256 stopped in "Tests (the data)" with dashboard 2026-12-27 against marts
-        # 2026-12-28 and the day was never published: the check ran before the step that makes the two agree. It runs
+        # 28 December 2026 run 52235474256 stopped in the pre-publish data tests with dashboard 2026-12-27 against the
+        # marts' 2026-12-28, and the day was never published: the check ran before the step that makes the two agree. It runs
         # here, after the publish and after the run's own manifest, and test_dashboard_after_publish holds that order.
         id: dashboard_day
         if: steps.publish.outcome == 'success'
