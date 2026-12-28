@@ -7,10 +7,15 @@ that failure was silent for exactly one reason: the check for it was never writt
 Run: python tests/test_git_race.py
 """
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WF = ROOT / '.github' / 'workflows'
+
+
+sys.path.insert(0, str(ROOT / 'pipeline' / 'ops'))
+import workflow_steps as WS  # noqa: E402
 
 
 def block(text, start):
@@ -23,6 +28,11 @@ def block(text, start):
             break
         out.append(l)
     return '\n'.join(out)
+
+
+def step_by_id(workflow, sid):
+    """One step, found by id: its `name:` is prose a reader may rewrite, its id is its identity."""
+    return WS.by_id(WS.load(workflow), sid)['text']
 
 
 def concurrency(path):
@@ -83,7 +93,7 @@ def test_an_untracked_file_the_remote_carries_does_not_block_the_pull():
 
     # the clearing the step runs, taken from the workflow itself
     text = (WF / 'daily.yml').read_text()
-    step = block(text, "Commit the day's history first")
+    step = step_by_id('daily.yml', 'history')
     start = step.index('clear_untracked_carried_by_remote() {')
     end = step.index('          }', start) + len('          }')
     script = step[start:end] + '\nclear_untracked_carried_by_remote\n'
@@ -105,8 +115,8 @@ def test_every_commit_fetches_and_rebases_before_it_pushes():
     so a good day was never published. Each attempt now fetches the remote tip and rebases onto it before pushing, and a
     rejection backs off instead of ending the run."""
     text = (WF / 'daily.yml').read_text()
-    for start in ("Commit the day's history first", 'Commit the site and notebooks every day'):
-        step = block(text, start)
+    for start in ('history', 'site_commit'):
+        step = step_by_id('daily.yml', start)
         assert 'git fetch --quiet origin main' in step, f'{start}: the step pushes without fetching the remote tip'
         # -X theirs: the commit being replayed is this run's own work, and two overlapping runs write the same generated
         # files. On 12 December 2026 a watchdog run's commit landed while a dispatched run was building and eight
@@ -126,17 +136,15 @@ def test_no_workflow_autostashes_a_pull():
 
 
 def test_every_push_step_clears_the_tree_and_fails_on_unmerged_paths():
-    for name, step in (('daily.yml', "Commit the day's history first"),
-                       ('daily.yml', 'Commit the site and notebooks every day'),
-                       ('daily.yml', 'Commit the poster')):
-        b = block((WF / name).read_text(), step)
+    for name, step in (('daily.yml', 'history'), ('daily.yml', 'site_commit'), ('daily.yml', 'poster_commit')):
+        b = step_by_id(name, step)
         assert 'git stash push' in b, f'{step} pulls over a tree it never cleared'
         assert 'pushed=0' in b and 'pushed" != 1' in b, f'{step} can exit 0 without a push having landed'
         assert 'git ls-files -u' in b, f'{step} does not check for unmerged paths after the pull'
 
 
 def test_the_documents_step_logs_the_failing_command_without_paging():
-    b = block((WF / 'daily.yml').read_text(), 'Documents and the model diagram')
+    b = step_by_id('daily.yml', 'docs')
     assert 'notify.py --docs-stale' not in b, 'the documents step must not page directly'
     assert 'DOCUMENTS STALE' in b, 'a builder failure is not named in the log'
     assert '\n          false\n' not in b, 'the sentinel false is still in the workflow'
@@ -173,7 +181,7 @@ def test_the_docs_workflow_cannot_push_over_a_refresh():
         f'daily.yml sets cancel-in-progress: {daily_cancel}, so a queued run can cancel the refresh that is publishing '
         'the day')
 
-    step = block(t, 'Commit the verified stamp and page footers')
+    step = step_by_id('docs.yml', 'commit_stamp')
     assert 'git rebase' not in step, (
         'the docs commit rebases over a tree the build just rewrote, so it cannot rebase at all and the measure library '
         'never reaches main: run 214 failed every retry on "cannot rebase: You have unstaged changes"')

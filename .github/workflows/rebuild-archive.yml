@@ -46,8 +46,10 @@ jobs:
           python-version: "3.12.3"
           cache: pip
       - name: Install the packages the builders read with
+        id: deps
         run: pip install -r requirements.txt
       - name: Rebuild the days from their archived landing stores
+        id: rebuild
         env:
           GH_TOKEN: ${{ github.token }}
           JOB_RAW_KEY: ${{ secrets.JOB_RAW_KEY }}
@@ -69,8 +71,10 @@ jobs:
         # drifted from what shipped, and it fails here rather than being explained later.
         # --compare-only: the rebuild above already downloaded and built; this reads what it wrote against the set that
         # shipped. It needs no secret, so it still answers when the rebuild could not decrypt anything.
+        id: newest_day
         run: python pipeline/warehouse/rebuild_archive.py --compare-only | tee -a /tmp/rebuild.log
       - name: Commit what the rebuild produced
+        id: commit
         run: |
           git config user.name "rebuild-archive"
           git config user.email "actions@users.noreply.github.com"
@@ -90,6 +94,7 @@ jobs:
           done
           echo "::error::the rebuilt tables could not be pushed"; exit 1
       - name: Keep the run's own log
+        id: log
         if: always()
         uses: actions/upload-artifact@v4
         with:

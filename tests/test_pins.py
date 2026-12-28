@@ -1,7 +1,12 @@
 """The daily workflow must not float: pinned requirements, a fixed SQL Server image tag, a fixed runner image. Run: python tests/test_pins.py"""
 import re
+import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'pipeline' / 'ops'))
+import workflow_steps as WF  # noqa: E402
+
+STEPS = WF.load('daily.yml')
 
 
 def test_requirements_are_exact():
@@ -73,21 +78,20 @@ def test_a_documents_failure_cannot_lose_the_day():
     all; what it must still do is skip a day whose data tests failed, because rebuilding documents for a day that did not
     land is how a document comes to describe a page nobody can read."""
     t, jobs = _jobs()
-    steps = _steps(jobs['refresh'])
-    docs = [s for s in steps if 'Documents and the model diagram' in s]
-    assert len(docs) == 1, docs
-    assert 'continue-on-error: true' in docs[0], 'the documents step is a gate on publication again'
-    docs_head = docs[0].split('run:')[0]
+    # Found by id: a step's sentence is prose a reader may rewrite, and a comment that quotes another step's name must
+    # not change what this counts (28 December 2026: a new step's comment quoted the data tests' name and this counted two).
+    docs = WF.by_id(STEPS, 'docs')['text']
+    assert 'continue-on-error: true' in docs, 'the documents step is a gate on publication again'
+    docs_head = docs.split('run:')[0]
     assert "steps.tests.outcome == 'success'" in docs_head, \
         'the documents are rebuilt for a day whose data tests failed, so they can describe a day that did not land'
-    doc_checks = [s for s in steps if 'Tests (the documents' in s]
-    assert len(doc_checks) == 1, doc_checks
-    checks_head = doc_checks[0].split('run:')[0]
+    checks_head = WF.by_id(STEPS, 'docs_tests')['text'].split('run:')[0]
     assert "steps.tests.outcome == 'success'" in checks_head, 'the document checks run on a day whose data tests failed'
     assert 'always()' in checks_head, ('the document checks are skipped when the build before them failed, which is the '
                                        'case they exist for')
-    data_tests = [s for s in steps if 'Tests (the data)' in s]
-    assert len(data_tests) == 1 and 'check_pdfs' not in data_tests[0], data_tests
+    data_tests = WF.by_id(STEPS, 'tests')['text']
+    assert 'check_pdfs' not in data_tests, 'the data tests read the documents'
+    steps = _steps(jobs['refresh'])
     writers = [s for s in steps if any(k in s for k in ('git commit', 'git push', 'sheet_sync.py --live'))]
     assert writers, 'no committing step found'
     for w in writers:

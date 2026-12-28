@@ -44,7 +44,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12.3"
-      - name: Dispatch the daily refresh when today has no run, and report an alert that never left
+      - name: Dispatch the daily refresh when today has no run, and report an alert
+        id: dispatch
+        id: dispatch that never left
         # Two jobs in one step, in this order for a reason: the dispatch is decided and made first, then the last daily
         # run's send step is read. A broken alert therefore cannot cause a run or stop one, and the one fault the sender
         # cannot report - a message that never left - is reported by a second runner instead.

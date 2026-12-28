@@ -101,8 +101,10 @@ jobs:
         with:
           dotnet-version: "8.0.x"
       - name: Install notebook tools
+        id: tools
         run: pip install -r requirements.txt
       - name: ODBC Driver 18 for SQL Server (installed only when the runner image lacks it)
+        id: odbc
         run: |
           if [ ! -d /opt/microsoft/msodbcsql18 ]; then
             curl -sSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --batch --yes --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
@@ -112,6 +114,7 @@ jobs:
           fi
           ls /opt/microsoft/msodbcsql18/lib64 | head -2
       - name: Wait until SQL Server accepts logins
+        id: wait_sql
         timeout-minutes: 5   # the wait gives up in 3; a hung login attempt must fail the job, not burn the slot
         run: python pipeline/warehouse/wh.py wait
       - name: Pin the run's base, and work on that commit for the rest of the job
@@ -139,11 +142,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python pipeline/ops/run.py 1 6
       - name: Compare family coverage with the preceding stored run
+        id: family_floor
         if: steps.pipeline.outputs.skipped != 'true'
         env:
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
         run: python pipeline/ops/family_coverage.py
       - name: Job store (Neon), append the day's postings
+        id: job_store
         # No continue-on-error: a load that fails or lands nothing must turn the run red. The loader asserts afterwards
         # that the day is in the store ledger and that job_current holds one open row per job.
         if: steps.pipeline.outputs.skipped != 'true'
@@ -163,6 +168,7 @@ jobs:
           python pipeline/collect/job_snapshot.py
           python pipeline/collect/job_store_load.py
       - name: Pillow, so the three model diagram PNGs are written in 256 colours (optional)
+        id: pillow
         # png_opt rewrites each diagram at the same pixel size with a 256-colour palette: 1,069 KB to 342 KB, 518 to 200,
         # 316 to 109 on the 9 Dec drawings. Without Pillow the diagrams are simply left as Chrome drew them, which is why
         # this step is allowed to fail and says which happened instead of taking the run down over bytes.
@@ -171,6 +177,7 @@ jobs:
           pip install "pillow>=11" && python -c "import PIL; print('Pillow', PIL.__version__)" \
             || echo "Pillow unavailable: the model PNGs stay as Chrome drew them"
       - name: Model definition (.bim) built from the contract, parsed and counted by pbi-tools
+        id: model_bim
         # It reads this run's exports (through measures_lib's headline figures), so a day the pipeline skipped has
         # nothing to build it from: without this the step ran anyway and turned a no-op run red.
         if: steps.pipeline.outputs.skipped != 'true'
@@ -235,6 +242,7 @@ jobs:
           python pipeline/warehouse/publish.py
           python pipeline/warehouse/publish.py --check
       - name: Write the run's own manifest before auditing and archiving it
+        id: manifest
         # The audit compares this independent history record with the public manifest.
         # A missing record must stop the run before the audit can read a previous day.
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
@@ -250,6 +258,7 @@ jobs:
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true'
         run: python pipeline/model/measure_audit.py
       - name: The manifest counts the files beside it, table by table
+        id: manifest_counts
         # The auditor's check, made mechanical and run against the manifest this run has just written: on 20 December
         # 2026 it read 366,921 against 366,922 in the files, because the archive rebuild added course_day's row after
         # the manifest had counted it. Guarded on the publish, because a publish that could not finish leaves the last
@@ -265,6 +274,7 @@ jobs:
         if: steps.publish.outcome == 'success'
         run: python tests/test_dashboard_day.py
       - name: Reconcile course prices and free skill gaps before publishing the site
+        id: site_claims
         if: steps.publish.outcome == 'success'
         run: python tests/test_site_free_claim.py
       - name: Encrypt the raw job day (the replay input for the job store)
@@ -341,6 +351,7 @@ jobs:
           path: data/raw_snapshots
           retention-days: 90
       - name: The day has a replay input, or the run says it does not
+        id: replay_input
         # The two steps above now run whatever happened before them, so a failure cannot quietly take the day's replay
         # input with the runner. This says it out loud: a day with neither the encrypted job day nor the raw landing store
         # cannot be recomputed from source, and that must be a red run rather than a sentence on a page.
@@ -361,6 +372,7 @@ jobs:
           fi
 
       - name: A table that lost most of its rows stops the run here
+        id: mart_floor
         # fact_family_path.csv held 19 rows on 10 December against 40, 41 and 42 the three days before it, and every gate
         # passed: nothing compared a table with its own recent size, so a mart that lost two thirds of its rows looked
         # exactly like a good day. Blocking under 60% of the table's own median (the same floor the source collectors
@@ -370,6 +382,7 @@ jobs:
         # from the pinned base, so a history row that exists only in the working tree cannot move the median.
         run: python pipeline/warehouse/mart_floor.py --base "${{ steps.base.outputs.base }}"
       - name: Keep a second copy of the day's data (workflow artifact, 90 days), only after the gate has passed
+        id: data_artifact
         # Uploaded after mart_floor on purpose: this artifact is the validated day (the poster job draws from it), so a
         # day the gate stopped never leaves the runner. The raw job day and the raw snapshot above are different: they
         # are replay inputs kept from the run whatever the gate says, and they are not validated outputs.
@@ -516,6 +529,7 @@ jobs:
         id: day
         run: echo "monday=$([ "$(date -u +%u)" = 1 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
       - name: Authenticate to Google (Workload Identity, no key)
+        id: gcp_auth
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
         uses: google-github-actions/auth@v2
         with:
@@ -532,6 +546,7 @@ jobs:
           python pipeline/ops/sheet_sync.py --check
           python pipeline/ops/sheet_sync.py --live
       - name: Name the Sheet with the run it carries (title, run dates, repo SHA)
+        id: sheet_title
         # The title is the one label read before the file is opened, and nothing used to write it: it was typed by hand
         # and on 7 Dec 2026 still said "history to 2026-12-06, 5 run dates - repo main 907c0cb" while every history tab
         # already held 12-07. Built here from the numbers the mirror just proved, so the next sync cannot leave it stale.
@@ -541,6 +556,7 @@ jobs:
         # on 9 Dec 2026 the title said "repo main ca1e0fb" while the data it mirrored was 3a01dc4.
         run: python pipeline/ops/sheet_title.py --live
       - name: Stamp the README with the run it describes
+        id: readme_stamp
         # The README's run line names the run whose figures the repository carries, so a reader can tell current from
         # history without opening anything. It runs here, after the data commit and after publish, because the line
         # quotes the published manifest's generated_at and that file only belongs to this run once publish has written
@@ -554,6 +570,7 @@ jobs:
           RUN_DATE: ${{ steps.pipeline.outputs.run_date }}
         run: python pipeline/site/readme_run.py --tests-only
       - name: Commit the site and notebooks every day, docs when they were rebuilt (after the data)
+        id: site_commit
         # No continue-on-error: a push that fails here would leave the site showing yesterday under a green run. The
         # retries below are the answer to a push race, and a failure after them is a failure of the run.
         # always(), gated on the data commit having succeeded rather than on everything between here and there. The steps
@@ -674,6 +691,7 @@ jobs:
           if [ "$pushed" != 1 ]; then echo "::error::the site commit could not be pushed after 8 attempts of fetch, rebase and backoff"; exit 1; fi
           if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
       - name: Publish the document PDFs as release assets
+        id: pdf_release
         # LAST, and only for a run that committed its documents: the PDFs are public the moment they are uploaded, so a run
         # that dies at the data commit must leave the release exactly as it found it. Until 12 December 2026 this step ran
         # before the commits, and run 48946881419 replaced the public assets with PDFs whose first page said "Data through
@@ -734,6 +752,7 @@ jobs:
         with:
           python-version: "3.12.3"
       - name: Are the documents this run's?
+        id: docs_are_this_run
         env:
           GH_TOKEN: ${{ github.token }}
           DATA_RUN_ID: ${{ github.run_id }}
@@ -764,18 +783,22 @@ jobs:
           python-version: "3.12.3"
           cache: pip
       - name: Install Python packages and the fonts the poster draws with
+        id: poster_deps
         run: |
           pip install -r requirements.txt
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-dejavu-core
       - name: The exports the refresh built (they are not committed, so the poster takes them from the artifact)
+        id: poster_exports
         uses: actions/download-artifact@v4
         with:
           name: daily-data-${{ github.run_id }}
           path: data
       - name: Draw the poster from the exports the refresh built
+        id: poster_draw
         run: python pipeline/docs/build_poster.py
       - name: Commit the poster
+        id: poster_commit
         run: |
           git config user.name "daily-refresh"
           git config user.email "actions@users.noreply.github.com"
@@ -881,6 +904,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}   # read the repository size, so the message says what the history costs
         run: python pipeline/ops/notify.py --send-only
       - name: Fail the run only when the day it skipped over is not published
+        id: skip_verdict
         # The step above answers one question: did the message land. This answers the other: does this run count. One step
         # doing both made the run page lie by omission - on 16 December 2026 the job went red at the step named "Send the
         # run result to the ntfy topic" while the alert had been delivered and read back, which is exactly what a silent

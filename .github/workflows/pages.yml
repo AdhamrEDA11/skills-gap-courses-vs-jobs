@@ -29,6 +29,7 @@ jobs:
         with:
           ref: main
       - name: Package validated aggregates for the dashboard without committing the feed
+        id: package
         run: python3 pipeline/site/interactive_dashboard.py
       - name: Open every dashboard page and verify the latest totals in Chrome
         id: verify
@@ -59,6 +60,7 @@ jobs:
           artifact_name: ${{ env.ARTIFACT }}
 
       - name: Match the public dashboard and feed to the tested files
+        id: match
         env:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
           EXPECTED: ${{ needs.build.outputs.dashboard }}

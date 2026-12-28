@@ -180,14 +180,17 @@ assert len(found) == 1 and 'not in this tree' in found[0], found
 text = WORKFLOW.read_text(encoding='utf-8')
 
 
-def step(name):
-    """One step of the workflow, from its `- name:` to the next step at the same indentation."""
-    start = text.index(f'      - name: {name}')
-    nxt = re.search(r'\n      - (name|uses):', text[start + 10:])
-    return text[start:start + 10 + (nxt.start() if nxt else len(text))]
+sys.path.insert(0, str(ROOT / 'pipeline' / 'ops'))
+import workflow_steps as WF  # noqa: E402
+STEPS = WF.load('daily.yml')
 
 
-site = step('Commit the site and notebooks every day, docs when they were rebuilt (after the data)')
+def step(sid):
+    """One step of the workflow, found by id so its sentence can be rewritten without moving this test."""
+    return WF.by_id(STEPS, sid)['text']
+
+
+site = step('site_commit')
 loop = site.index('for i in 1 2 3 4 5 6 7 8; do')
 end = site.index('done', loop)
 body = site[loop:end]
@@ -200,7 +203,7 @@ assert body.index('git rebase') < body.index('pipeline/ops/check_commit_order.py
     'the check must run after the rebase that can change the marts and before the push that ships the pages')
 
 # the data commit does not stage site/, so it carries no pages and needs no guard
-data = step("Commit the day's history first, with retries")
+data = step('history')
 assert 'pipeline/ops/check_commit_order.py' not in data, 'the data commit stages no pages, so a page check there is noise'
 
 print('ok commit order: the guard reds a tree whose page and marts are two days, passes the tree as it stands, treats a '

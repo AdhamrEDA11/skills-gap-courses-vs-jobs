@@ -33,6 +33,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Restore the exact daily publication without replacing tracked history
+        id: restore
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -53,6 +54,7 @@ jobs:
           echo "DATA_RUN_ID=$run" >> "$GITHUB_ENV"
           echo "RUN_DATE=$(python -c "import json; print(json.load(open('data/exports/published_run.json'))['run_date'])")" >> "$GITHUB_ENV"
       - name: Render and stamp the approved DAX reference
+        id: render
         run: |
           set -euo pipefail
           python pipeline/docs/doc_stamp.py --write --commit "$DATA_COMMIT" --partial
@@ -63,6 +65,7 @@ jobs:
           python tests/test_guide_names_the_data.py
           git diff --exit-code --stat -- dashboard site/Dashboard docs/DAX-Measures.md data
       - name: Require the complete test suite and reconcile the published numbers
+        id: require_suite
         run: |
           set -euo pipefail
           python pipeline/ops/commit_tests.py | tee "$RUNNER_TEMP/tests"
@@ -79,6 +82,7 @@ jobs:
           python tests/test_guide_names_the_data.py
           python pipeline/docs/guide_release.py verify
       - name: Commit the verified stamp and page footers
+        id: commit_stamp
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -116,6 +120,7 @@ jobs:
           gh release edit docs-pdf --notes "DAX reference for $RUN_DATE, data run $DATA_RUN_ID."
           echo "Published $(git rev-parse HEAD) for $DATA_RUN_ID"
       - name: Verify the released PDF against a fresh checkout of main
+        id: verify_release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}

@@ -20,26 +20,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TEXT = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text(encoding='utf-8')
 
-PIPELINE = '\n      - name: Run notebooks 01 to 06'
-GATE = 'A table that lost most of its rows stops the run here'
-COMMIT = "Commit the day's history first, with retries"
-SITE = 'Commit the site and notebooks every day, docs when they were rebuilt (after the data)'
+import sys
+sys.path.insert(0, str(ROOT / 'pipeline' / 'ops'))
+import workflow_steps as WF  # noqa: E402
+STEPS = WF.load('daily.yml')
+
+# Found by id: a step's sentence is prose, and on 28 December 2026 one step's comment quoting another step's name was
+# enough to break a test that counted by name.
+PIPELINE = 'pipeline'
+GATE = 'mart_floor'
+COMMIT = 'history'
+SITE = 'site_commit'
 
 
-def at(name):
-    i = TEXT.find(name)
-    assert i > 0, f'{name!r} is not in the workflow, so this test cannot judge it'
-    return i
+def at(sid):
+    return WF.by_id(STEPS, sid)['start']
 
 
-def step_body(name):
-    start = at(name)
-    end = TEXT.find('\n      - name:', start + 10)
-    return TEXT[start:end if end > 0 else len(TEXT)]
+def step_body(sid):
+    return WF.by_id(STEPS, sid)['text']
 
 
 def main():
-    pin = TEXT.rfind('\n      - name:', 0, at(PIPELINE))
+    pin = WF.by_id(STEPS, WF.load('daily.yml')[WF.index_of(STEPS, PIPELINE) - 1]['id'])['start']
     assert at(PIPELINE) > 0
     assert pin > 0, 'there is no step before the pipeline, so nothing can pin the commit it renders on'
     pin_body = TEXT[pin:TEXT.find('\n      - name:', pin + 10)]

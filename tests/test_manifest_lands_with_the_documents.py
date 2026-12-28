@@ -31,15 +31,17 @@ import run_manifest as RM
 TEXT = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text(encoding='utf-8')
 
 
-def step_body(name):
-    at = TEXT.find(name)
-    assert at > 0, f'{name} is not in daily.yml'
-    start = TEXT.rfind('\n      - name:', 0, at)
-    nxt = TEXT.find('\n      - name:', at + 10)
-    return TEXT[start:nxt if nxt > 0 else len(TEXT)]
+import sys as _sys
+_sys.path.insert(0, str(ROOT / 'pipeline' / 'ops'))
+import workflow_steps as WF  # noqa: E402
 
 
-site = step_body('Commit the site and notebooks every day')
+def step_body(sid):
+    """One step, found by id: its sentence is prose a reader may rewrite."""
+    return WF.by_id(WF.load('daily.yml'), sid)['text']
+
+
+site = step_body('site_commit')
 gate = ('if [ "${{ steps.docs.outcome }}" = "success" ] && [ "${{ steps.docs_tests.outcome }}" = "success" ]; then')
 assert gate in site, 'the site commit no longer has the branch that stages the documents'
 start = site.index(gate)

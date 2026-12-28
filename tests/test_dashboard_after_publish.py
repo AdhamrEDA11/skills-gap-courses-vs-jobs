@@ -21,8 +21,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEXT = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text(encoding='utf-8')
-PUBLISH = 'Publish the aggregate and catalogue exports the public model reads'
-MANIFEST = "Write the run's own manifest before auditing and archiving it"
+PUBLISH = 'publish'
+MANIFEST = 'manifest'
 FEED_TEST = 'tests/test_dashboard_day.py'
 PRE_PUBLISH = ROOT / 'tests' / 'test_site_sources_match_the_model.py'
 
@@ -37,18 +37,21 @@ def check(name, ok, detail=''):
     print(f'PASS | {name}')
 
 
-def at(name):
-    i = TEXT.find(f'      - name: {name}')
-    return i
+sys.path.insert(0, str(ROOT / 'pipeline' / 'ops'))
+import workflow_steps as WF  # noqa: E402
+STEPS = WF.load('daily.yml')
+
+
+def at(sid):
+    """Where the step with this id starts."""
+    return WF.by_id(STEPS, sid)['start']
 
 
 def step_holding(marker):
     """Where the step that runs this file starts, or -1."""
-    for m in re.finditer(r'^      - name: (.+)$', TEXT, re.M):
-        end = TEXT.find('\n      - name: ', m.end())
-        body = TEXT[m.end():end if end > 0 else len(TEXT)]
-        if marker in body:
-            return m.start()
+    for s in STEPS:
+        if marker in s['body']:
+            return s['start']
     return -1
 
 

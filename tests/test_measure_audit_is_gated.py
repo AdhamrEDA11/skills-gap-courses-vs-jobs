@@ -31,18 +31,14 @@ import measure_audit as M
 import notify
 
 DAILY = ROOT / '.github' / 'workflows' / 'daily.yml'
-STEP = re.compile(r'\n      - name: (.+?)\n(.*?)(?=\n      - name: |\n  [a-z][a-z-]*:\n|\Z)', re.S)
-AUDIT_STEP = 'Every measure in the model is recomputed from the stored files'
-
-
-def steps():
-    return {name.strip(): body for name, body in STEP.findall(DAILY.read_text(encoding='utf-8'))}
+import workflow_steps as WF  # noqa: E402
+STEPS = WF.load('daily.yml')
+AUDIT_STEP = 'measure_audit'
 
 
 def test_the_refresh_runs_the_audit_and_it_is_a_gate():
-    found = steps()
-    assert AUDIT_STEP in found, f'no step runs the measure audit: {sorted(found)[:4]}...'
-    body = found[AUDIT_STEP]
+    # Found by id: the step's sentence is prose and may be rewritten; the id is what the notification reads.
+    body = WF.by_id(STEPS, AUDIT_STEP)['text']
     assert 'python pipeline/model/measure_audit.py' in body, body[:400]
     assert 'id: measure_audit' in body, 'the step needs an id: the notification reads its output'
     assert 'continue-on-error' not in body, \

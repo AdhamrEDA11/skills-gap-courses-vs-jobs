@@ -32,9 +32,13 @@ fails = []
 
 # 1. The order in the workflow.
 text = WORKFLOW.read_text(encoding='utf-8')
-steps = [(m.start(), m.group(1)) for m in re.finditer(r'^      - name: (.+)$', text, re.M)]
-rebuild = [i for i, (_, name) in enumerate(steps) if 'raw landing store' in name.lower() and 'course' in name.lower()]
-publish = [i for i, (_, name) in enumerate(steps) if name.startswith('Publish the aggregate')]
+sys.path.insert(0, str(ROOT / 'pipeline' / 'ops'))
+import workflow_steps as WF  # noqa: E402
+STEPS = WF.load('daily.yml')
+# Found by id: the rebuild step's sentence is prose a reader may rewrite, and this test only needs the step itself.
+steps = [(s['start'], s['id']) for s in STEPS]
+rebuild = [i for i, (_, sid) in enumerate(steps) if sid == 'course_day']
+publish = [i for i, (_, sid) in enumerate(steps) if sid == 'publish']
 if not publish:
     fails.append('daily.yml has no publish step, so this test is reading the wrong file')
 elif not rebuild:

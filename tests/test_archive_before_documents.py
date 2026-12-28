@@ -27,31 +27,33 @@ for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
         sys.path.insert(0, _p)
 import run_manifest as RM  # noqa: E402
 
+import workflow_steps as WF  # noqa: E402
+
 TEXT = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text(encoding='utf-8')
-BEFORE = 'Keep a second copy of the day\'s data (workflow artifact, 90 days), only after the gate has passed'
-COMMIT = "Commit the day's history first, with retries"
-DOCS = 'Documents and the model diagram (one build, after the data commit, and it is what ships)'
-PUBLISH = 'Publish the aggregate and catalogue exports the public model reads'
+STEPS = WF.load('daily.yml')
+# The steps are named by id, not by the sentence in their `name:`: on 28 December 2026 a step whose comment quoted
+# another step's name made test_pins count two data-test steps, and the run went red on prose.
+BEFORE = 'data_artifact'
+COMMIT = 'history'
+DOCS = 'docs'
+PUBLISH = 'publish'
 
 
-def at(name):
+def at(sid):
     """Where a step starts in the workflow text."""
-    i = TEXT.find(f'      - name: {name}')
-    assert i >= 0, f'no step named {name!r} in daily.yml'
-    return i
+    return WF.by_id(STEPS, sid)['start']
 
 
 def steps():
-    return [(m.start(), m.group(1)) for m in re.finditer(r'^      - name: (.+)$', TEXT, re.M)]
+    return [(s['start'], s['id']) for s in STEPS]
 
 
 # ---- a step in the run rebuilds the day's course tables, from a store it already has ---------------------------------
 rebuilds = []
-for start, name in steps():
-    body = TEXT[start:TEXT.find('\n      - name:', start + 10)]
-    if 'rebuild_archive.py' not in body:
+for s in STEPS:
+    if 'rebuild_archive.py' not in s['body']:
         continue
-    rebuilds.append((start, name, body))
+    rebuilds.append((s['start'], s['id'], s['body']))
 
 assert rebuilds, (
     'daily.yml never rebuilds the day\'s course tables inside the run, so the archive rebuild lands after the documents '
@@ -90,10 +92,8 @@ assert course_day == rows == dirs, (
     'is not the archive a reader will load')
 
 # ---- and the job that pulls a tree carrying them clears its own untracked copies first ------------------------------
-POSTER = 'Commit the poster'
-start_p = at(POSTER)
-end_p = TEXT.find('\n      - name:', start_p + 10)
-poster = TEXT[start_p:end_p if end_p > 0 else len(TEXT)]
+POSTER = 'poster_commit'
+poster = WF.by_id(STEPS, POSTER)['body']
 assert 'git clean -fdq data/history/course' in poster, (
     "the poster job pulls main with the artifact's untracked data/history/course/<day>/ files in its tree, and the run's "
     'data commit now carries them: on 21 December 2026 that refused the checkout five times and the run went red on the '

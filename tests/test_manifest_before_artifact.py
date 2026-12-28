@@ -50,12 +50,14 @@ def main():
         # a second writer after the upload is allowed only as the documents step's own full write, which is not what
         # the artifact carries; the one that decides the artifact must be the one above
         between = TEXT[up:after]
-        assert 'Documents and the model diagram' in between, (
+        assert _WF.by_id(_WF.load('daily.yml'), 'docs')['start'] > up and after > _WF.by_id(
+            _WF.load('daily.yml'), 'docs')['start'], (
             'the manifest is written again after the artifact is uploaded outside the documents step, so which writer '
             'the artifact reflects is ambiguous')
 
-    start = TEXT.rfind('\n      - name:', 0, up)
-    upload_body = TEXT[start:TEXT.find('\n      - name:', up + 10)]
+    # the artifact step, found by id: its sentence is prose and this test only needs the step itself
+    import workflow_steps as _WF
+    upload_body = _WF.by_id(_WF.load('daily.yml'), 'data_artifact')['text']
     assert 'data/history' in upload_body, (
         'the artifact does not carry data/history, so the manifest cannot travel with the exports it describes')
 

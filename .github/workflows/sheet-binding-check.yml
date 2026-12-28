@@ -32,13 +32,16 @@ jobs:
           python-version: "3.12.3"
           cache: pip
       - name: Install the two Google libraries the sync uses
+        id: deps
         run: pip install google-auth==2.43.0 google-api-python-client==2.184.0
       - name: Authenticate to Google (Workload Identity, no key)
+        id: gcp_auth
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: projects/949227270927/locations/global/workloadIdentityPools/github-actions/providers/github
           service_account: sheets-sync@skills-gap-pipeline.iam.gserviceaccount.com
       - name: Sheet sync --check, then --live only when the dispatch asked for it
+        id: sync
         run: |
           python pipeline/ops/sheet_sync.py --check
           if [ "${{ inputs.live }}" = "true" ]; then

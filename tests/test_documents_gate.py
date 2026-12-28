@@ -27,7 +27,10 @@ for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
 import notify  # noqa: E402
 
 TEXT = (ROOT / '.github' / 'workflows' / 'daily.yml').read_text(encoding='utf-8')
-BUILD = 'Documents and the model diagram (one build, after the data commit, and it is what ships)'
+sys.path.insert(0, str(ROOT / 'pipeline' / 'ops'))
+import workflow_steps as WF  # noqa: E402
+STEPS = WF.load('daily.yml')
+BUILD = 'docs'
 
 
 def job(name):
@@ -37,11 +40,9 @@ def job(name):
     return m.group(0)
 
 
-def step(text, name):
-    """One step, from its `- name:` to the next step at the same indentation."""
-    start = text.index(f'      - name: {name}')
-    nxt = re.search(r'\n      - (name|uses):', text[start + 10:])
-    return text[start:start + 10 + (nxt.start() if nxt else len(text))]
+def step(text, sid):
+    """One step, found by id so its sentence can be rewritten without moving this test."""
+    return WF.by_id(STEPS, sid)['text']
 
 
 def condition(block):
@@ -63,8 +64,9 @@ assert 'always()' in documents, 'the gate is an addition to always(), not a repl
 # ---- and the output it reads is set by the step that decides the build -------------------------------------------
 assert 'documents_reached: ${{ steps.docs_reached.outputs.reached }}' in refresh, (
     'the refresh job publishes no documents_reached output, so the gate above could never be true')
-assert refresh.index('id: docs_reached') < refresh.index(BUILD), 'the mark must be set before the build it describes'
-mark = step(refresh, 'Mark that this run reached the documents step')
+assert WF.index_of(STEPS, 'docs_reached') < WF.index_of(STEPS, BUILD), \
+    'the mark must be set before the build it describes'
+mark = step(refresh, 'docs_reached')
 assert condition(mark) == condition(build), (
     'the mark and the build must carry the same condition, or the output is true for a run that builds nothing (or '
     f'false for one that does): mark {condition(mark)!r} against build {condition(build)!r}')
