@@ -40,43 +40,31 @@ def measures():
 HELPERS = Path(__file__).with_name('helper_tables.json')
 
 
-def snapshot_table(root=None):
-    """The Snapshot table: a calculated table over the published fact, so a refresh moves it and nothing else can.
-
-    It used to be a literal list of days in helper_tables.json, ending 2026-12-26, so the report's card read "Snapshot
-    26 Dec 2026" on the 28th while the repository published the 27th: a constant cannot follow the data, and a
-    build-time generator only moves it when the model is rebuilt. Adham's rule is that a refresh in Power BI must be
-    enough, so the table is DAX over 'fact_publication'[run_date] - the published manifest, imported as a table - and it
-    holds no date of its own. A literal here is a defect, not a default.
-    """
-    tables = json.loads(HELPERS.read_text(encoding='utf-8'))
-    for t in tables:
-        if t.get('name') != 'Snapshot':
-            continue
-        source = t.get('partitions', [{}])[0].get('source', {})
-        if source.get('type') != 'calculated':
-            raise ValueError('helper_tables.json: Snapshot must be a calculated table, not a stored one: a stored table '
-                             'cannot follow the published day on a refresh')
-        expression = source.get('expression') or ''
-        if 'fact_publication' not in expression or 'run_date' not in expression:
-            raise ValueError('helper_tables.json: Snapshot does not read the published run_date, so it cannot follow it')
-        if re.search(r'20\d\d-\d\d-\d\d', expression):
-            raise ValueError('helper_tables.json: Snapshot carries a literal date, so a refresh cannot move it')
-        return [t]
-    raise ValueError('helper_tables.json: no Snapshot table')
-
-
 def helper_tables(root=None):
-    """The disconnected helper tables the report needs (slicers, labels, geometry).
-    They hold no data of their own and carry no relationships; the shipped .pbip is their source.
-
-    Snapshot is the exception: it is data, and it is calculated from the published fact rather than stored here, so a
-    refresh moves it. snapshot_table() refuses a stored or literal one."""
+    """Keep the report helpers refreshable and separate from the published CSV imports."""
     tables = json.loads(HELPERS.read_text(encoding='utf-8'))
-    for t in tables:
-        if t.get('name') == 'Snapshot':
-            return tables
+    names = [t['name'] for t in tables]
+    if names.count('Snapshot') != 1 or len(set(names)) != len(names):
+        raise ValueError('helper_tables.json requires one Snapshot and unique helper names')
+    for table in tables:
+        name = table['name']
+        source = table['partitions'][0]['source']
+        raw = source['expression']
+        expr = raw if isinstance(raw, str) else '\n'.join(raw)
+        if re.search(r'20\d\d-\d\d-\d\d|Binary\.(FromText|Decompress)|#table\s*\(|DATATABLE\s*\(', expr, re.I):
+            raise ValueError(f'{name} contains a fixed day or embedded rows')
+        if name == 'Snapshot':
+            if source['type'] != 'calculated' or not all(ref in expr for ref in
+                    ("'fact_publication'[run_date]", "'fact_run'[run_date]")):
+                raise ValueError('Snapshot must calculate its date range from published data and history')
+        elif source['type'] != 'calculated' and (source['type'] != 'm' or 'Web.Contents(PublicBase' not in expr):
+            raise ValueError(f'{name} must be calculated or read the live source')
     return tables
+
+
+def snapshot_table(root=None):
+    """The published day is the default, with earlier runs available for selection."""
+    return [t for t in helper_tables(root) if t['name'] == 'Snapshot']
 
 
 def build(root):
@@ -101,8 +89,7 @@ def build(root):
                                       **({'formatString': fmt} if fmt else {}))
                                  for n, f, _, fmt, e in measures()]
         tables.append(table)
-    tables.extend(snapshot_table(root))
-    tables.extend([t for t in helper_tables(root) if t.get("name") != "Snapshot"])
+    tables.extend(helper_tables(root))
     rels = [dict(name=f'{one}_{many}_{fk}', fromTable=many, fromColumn=fk, toTable=one, toColumn=pk,
                  fromCardinality='many', toCardinality='one', crossFilteringBehavior='oneDirection')
             for one, pk, many, fk, _ in star.relations(root)]
@@ -127,7 +114,7 @@ def outputs(root, model):
         query.append(f'    MEASURE {HOME}[{n}] = {expression}')
         rows.append(f'    "{n}", [{n}]')
     query.extend(['EVALUATE', 'ROW(', ',\n'.join(rows), ')'])
-    load = ['Create a blank query for each name below and paste its M expression.',
+    load = ['Load the M queries first, then create the calculated tables in order.',
             'Mark dim_date[Date] as the date key. Use the relationships in measures-model.dax.',
             'For the site date window use complete_day. Earlier history remains available.',
             'PublicBase is inlined here so each query can be loaded independently.']
@@ -139,8 +126,7 @@ def outputs(root, model):
             # A calculated table is created in the model, not loaded as a query: pasting it into a blank query would
             # fail, and a copied result would be a constant again - the fault this table was rebuilt to remove.
             load.extend(['', '========== ' + t['name'] + ' (calculated table) ==========',
-                         'Modeling > New table, and paste this. Do not load it as a query: it reads the published fact, '
-                         'so a refresh moves it and nothing has to be rebuilt.', expr])
+                         'Modeling > New table. Paste the DAX expression below.', expr])
             continue
         load.extend(['', '========== ' + t['name'] + ' ==========', expr.replace('PublicBase', json.dumps(BASE))])
     local = ['// Optional measures require the private job tables. They are never published.']

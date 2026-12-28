@@ -1,17 +1,8 @@
 """The model's pick lists are calculated from the data, and they still say what they said before.
 
-The five stored helper tables that carry data rather than interface - Snapshot, Pick Skill, Pick Role, Pick Region, Pick
-Catalog - were literals: gzipped CSVs inside pipeline/model/helper_tables.json, baked when the model was built. On
-28 December 2026 the Snapshot card read "Snapshot 26 Dec 2026" while the repository published the 27th, which is the
-symptom; the cause is that none of them could follow the data, and only a rebuild moved them.
-
-All five are calculated tables now, over the published tables the model already imports. Adham's rule: a refresh in
-Power BI must be enough.
-
-This holds two things at once: that each one returns exactly what the stored list returned for today's data, and that it
-follows when the data moves. The stored lists are kept as fixtures (tests/fixtures/model_helper_literals.json, captured
-from the model on 28 December 2026 before the change), so a value that silently changes is a failure here, not a
-surprise on a dashboard.
+The migration fixture pairs the original lists with the dimension inputs used for that release.
+Exact migration deltas belong to those inputs. The live lists must track later dimensions and
+history without requiring a code change when the catalogue grows.
 
 Two differences are deliberate and named below: the role list held a broken row, and the skill list was one catalogue
 release behind. Both are asserted as exact deltas.
@@ -22,11 +13,9 @@ import csv
 import json
 import re
 import sys
-import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PUB = ROOT / 'data' / 'published'
 FIXTURE = ROOT / 'tests' / 'fixtures' / 'model_helper_literals.json'
 MODEL = ROOT / 'dashboard' / 'model.bim'
 
@@ -54,29 +43,28 @@ def csv_rows(path):
         return list(csv.DictReader(fh))
 
 
-def evaluated(name, root=PUB):
-    """What each calculated table returns, evaluated the way its DAX reads the published files.
-
-    There is no Power BI engine on this machine, so the expression is read against the same CSVs the model imports.
-    Each branch mirrors one DAX expression in helper_tables.json; a change to one without the other fails the check
-    that the two agree.
-    """
+def evaluated(name, inputs):
+    """Independently evaluate the set operations using dimension and stored history rows."""
     if name == 'Pick Skill':
-        return [[r['skill']] for r in csv_rows(root / 'dim_skill.csv') if str(r['is_soft_skill']) != '1']
+        return [[s] for s in sorted({r['skill'] for r in inputs['dim_skill'] + inputs['fact_skill_daily']
+                                     if r['skill'] and str(r['is_soft_skill']) != '1'})]
     if name == 'Pick Role':
-        return [[r['role_family']] for r in csv_rows(root / 'dim_role_family.csv')
-                if r['role_family'] != 'Other / unclassified']
+        return [[s] for s in sorted({r['role_family'] for r in inputs['dim_role_family'] + inputs['fact_role_daily']
+                                     if r['role_family'] and r['role_family'] != 'Other / unclassified'})]
     if name == 'Pick Region':
-        return [['Worldwide']] + [[r['Region']] for r in
-                                  [{'Region': c} for c in sorted({x['continent'] for x in csv_rows(root / 'dim_country.csv') if x['continent']})]]
+        regions = {r['continent'] for r in inputs['dim_country'] if r['continent']}
+        return [['Worldwide']] + [[c] for c in sorted(regions - {'Worldwide'})] if regions else []
     if name == 'Pick Catalog':
-        names = {'freecodecamp': 'freeCodeCamp', 'mit_ocw': 'MIT Learn',
-                 'mitx_online': 'MITx Online', 'ms_learn': 'Microsoft Learn'}
-        return [['All catalogs', '*']] + [[names.get(r['source'], r['source_name']), r['source']]
-                                          for r in csv_rows(root / 'dim_catalog.csv')]
-    if name == 'Snapshot':
-        return [[d] for d in sorted({r['run_date'] for r in csv_rows(root / 'powerbi' / 'fact_publication.csv')})]
+        catalogs = [[r['source_name'].replace(' curriculum', '').replace(' Catalog', '').replace(' (OCW)', ''), r['source']]
+                    for r in inputs['dim_catalog'] if r['source']]
+        return [['All catalogs', '*']] + catalogs if catalogs else []
     raise AssertionError(name)
+
+
+def inputs_from(path):
+    manifest = json.loads((path / 'data/published/manifest.json').read_text())['powerbi']
+    return {name: csv_rows(path / manifest[name]['path']) for name in (
+        'dim_skill', 'dim_role_family', 'dim_catalog', 'dim_country', 'fact_skill_daily', 'fact_role_daily')}
 
 
 fixture = json.loads(FIXTURE.read_text(encoding='utf-8'))
@@ -91,49 +79,65 @@ for name in ('Snapshot', 'Pick Skill', 'Pick Role', 'Pick Region', 'Pick Catalog
           'the expression carries a literal date')
 
 # ---- and it says what the stored list said ---------------------------------------------------------
+baseline = json.loads(FIXTURE.with_name('model_helper_inputs.json').read_text(encoding='utf-8'))
 old = {k: v[1:] for k, v in fixture.items()}          # drop each header row
 
-new = evaluated('Pick Region')
+new = evaluated('Pick Region', baseline)
 check('Pick Region matches the stored list exactly', [r[0] for r in new] == [r[0] for r in old['Pick Region']],
       f'{new} against {old["Pick Region"]}')
 
-new = evaluated('Pick Catalog')
+new = evaluated('Pick Catalog', baseline)
 check('Pick Catalog matches the stored list exactly', [tuple(r) for r in new] == [tuple(r) for r in old['Pick Catalog']],
       f'{new} against {old["Pick Catalog"]}')
 
-new = {r[0] for r in evaluated('Pick Skill')}
+new = {r[0] for r in evaluated('Pick Skill', baseline)}
 was = {r[0] for r in old['Pick Skill']}
 check('Pick Skill holds every skill it held before', was <= new, f'lost {sorted(was - new)}')
 check('Pick Skill adds exactly the four the catalogue gained', new - was == {'Julia', 'Qlik', 'SQL Window Functions', 'Web Scraping'},
       f'added {sorted(new - was)}, lost {sorted(was - new)}')
 
-new = {r[0] for r in evaluated('Pick Role')}
+new = {r[0] for r in evaluated('Pick Role', baseline)}
 was = {r[0] for r in old['Pick Role']}
 check('Pick Role differs only where the stored row was broken',
       was - new == {'"Hardware'} and new - was == {'Hardware, Research & Engineering'},
       f'added {sorted(new - was)}, lost {sorted(was - new)}')
 check('Pick Role no longer offers the unclassified family', 'Other / unclassified' not in new, 'it is back')
 
-# ---- and it follows the data, without the model changing ------------------------------------------
-with tempfile.TemporaryDirectory() as tmp:
-    tmp = Path(tmp)
-    for f in ('dim_skill.csv', 'dim_role_family.csv', 'dim_country.csv', 'dim_catalog.csv'):
-        (tmp / f).write_bytes((PUB / f).read_bytes())
-    (tmp / 'powerbi').mkdir()
-    (tmp / 'powerbi' / 'fact_publication.csv').write_bytes((PUB / 'powerbi' / 'fact_publication.csv').read_bytes())
-    before = MODEL.read_bytes()
+# Live inputs can gain members. Historical members must remain selectable.
+for name, refs in {
+    'Pick Skill': ('dim_skill[skill]', 'fact_skill_daily[skill]', 'dim_skill[is_soft_skill] = 0'),
+    'Pick Role': ('dim_role_family[role_family]', 'fact_role_daily[role_family]', 'Other / unclassified'),
+    'Pick Region': ('dim_country[continent]', 'COUNTROWS ( Members )', 'Worldwide'),
+    'Pick Catalog': ('dim_catalog[source_name]', 'dim_catalog[source]', 'COUNTROWS ( Members )', 'All catalogs'),
+}.items():
+    dax = model_table(name)['partitions'][0]['source']['expression']
+    check(f'{name} follows the input columns', all(ref in dax for ref in refs), 'the DAX lost a required input')
 
-    with open(tmp / 'dim_skill.csv', 'a', newline='', encoding='utf-8') as fh:
-        fh.write('9999,Zig Test Skill,other,0,curated_data_v1\n')
-    with open(tmp / 'dim_country.csv', 'a', newline='', encoding='utf-8') as fh:
-        fh.write('ZZ,Testland,Atlantis,Test,Test,Other / mixed\n')
-
-    check('a skill added to the data appears without a rebuild', ['Zig Test Skill'] in evaluated('Pick Skill', tmp),
-          'the new skill did not reach the list')
-    check('a continent added to the data appears without a rebuild', ['Atlantis'] in evaluated('Pick Region', tmp),
-          'the new continent did not reach the list')
-    check('the model file does not change when the data does', MODEL.read_bytes() == before,
-          'the model carries the lists, so a refresh is not enough')
+before = MODEL.read_bytes()
+live = inputs_from(ROOT)
+skills = evaluated('Pick Skill', live)
+roles = evaluated('Pick Role', live)
+check('all current technical skills are available', all([r['skill']] in skills for r in live['dim_skill']
+                                                         if r['is_soft_skill'] == '0'))
+check('the live role list excludes the unclassified family', ['Other / unclassified'] not in roles)
+check('the live catalog keys match the dimension plus the aggregate row',
+      sorted(k for _, k in evaluated('Pick Catalog', live)) == sorted(['*'] + [r['source'] for r in live['dim_catalog']]))
+check('the live region choices match the dimension plus the aggregate row',
+      {r[0] for r in evaluated('Pick Region', live)} ==
+      {'Worldwide'} | {r['continent'] for r in live['dim_country'] if r['continent']})
+live['dim_skill'].append({'skill': 'Zig Test Skill', 'is_soft_skill': '0'})
+live['dim_country'].append({'continent': 'Atlantis'})
+live['fact_role_daily'].append({'role_family': 'Archived family'})
+live['fact_skill_daily'].append({'skill': 'Archived skill', 'is_soft_skill': '0'})
+live['dim_catalog'].append({'source': 'trial', 'source_name': 'Trial Catalog'})
+check('a skill added to the data appears without a rebuild', ['Zig Test Skill'] in evaluated('Pick Skill', live))
+check('a continent added to the data appears without a rebuild', ['Atlantis'] in evaluated('Pick Region', live))
+check('an archived skill survives', ['Archived skill'] in evaluated('Pick Skill', live))
+check('an archived role survives', ['Archived family'] in evaluated('Pick Role', live))
+check('a new catalog uses its display name', ['Trial', 'trial'] in evaluated('Pick Catalog', live))
+check('aggregate choices require data', not evaluated('Pick Catalog', {'dim_catalog': []})
+      and not evaluated('Pick Region', {'dim_country': []}))
+check('the model file does not change when the data does', MODEL.read_bytes() == before)
 
 if fails:
     print(f'\nFAILED ({len(fails)}):')

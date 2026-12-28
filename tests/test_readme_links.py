@@ -4,7 +4,11 @@ README line 1 wrapped the cover image in a release asset, case-study.pdf, that t
 line 51 of the same file listed case-study.pdf as a repo file. This proves the check sees both halves of that fault: a
 relative path that is not in the checkout, and a release link whose asset the release does not carry.
 """
+import io
+import json
 import sys
+import urllib.error
+from unittest.mock import patch
 import tempfile
 from pathlib import Path
 
@@ -56,6 +60,28 @@ assert C.missing_files(found, root) == [], 'an anchor, a mailto and an external 
 
 # no asset list means the release half is skipped, not failed: a network hiccup is not a broken link
 assert C.missing_assets(found, None) == []
+
+# A fixed tag can fall off the first releases page as raw snapshots accumulate.
+# Resolve each referenced tag once, even if several links point at it.
+def lookup(request, timeout):
+    if request.full_url.endswith('/releases/tags/docs-pdf'):
+        return io.BytesIO(json.dumps({'tag_name': 'docs-pdf', 'assets': [{'name': '00_summary.pdf'}]}).encode())
+    if request.full_url.endswith('/releases/tags/missing'):
+        raise urllib.error.HTTPError(request.full_url, 404, 'missing', None, None)
+    return io.BytesIO(json.dumps([{'tag_name': 'raw-archive', 'assets': []}] * 50).encode())
+
+
+targets = [('README.md', 1, RELEASE + '00_summary.pdf'), ('docs/README.md', 2, RELEASE + '00_summary.pdf'),
+           ('docs/README.md', 3, RELEASE.replace('docs-pdf', 'missing') + 'guide.pdf')]
+with patch.object(C.urllib.request, 'urlopen', side_effect=lookup) as get:
+    resolved = C.release_assets('test', targets)
+    assert resolved == {'docs-pdf': {'00_summary.pdf'}}, resolved
+    assert get.call_count == 2
+    problems = C.missing_assets(targets, resolved)
+    assert len(problems) == 1 and 'release missing' in problems[0], problems
+with patch.object(C.urllib.request, 'urlopen', side_effect=urllib.error.URLError('offline')):
+    assert C.release_assets('test', targets) is None
+
 
 # the real repository: every link resolves
 found = C.links(ROOT)

@@ -24,6 +24,7 @@ import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -61,18 +62,27 @@ def missing_files(found, root=ROOT):
     return bad
 
 
-def release_assets(token):
-    """{tag: set(names)} from the API, or None when it cannot be read."""
+def release_assets(token, found):
+    """Resolve referenced tags directly, regardless of how many newer releases exist."""
     if not token:
         return None
-    try:
-        request = urllib.request.Request(f'https://api.github.com/repos/{REPO}/releases?per_page=50',
+    tags = {match.group(1) for _, _, url in found if (match := RELEASE.match(url))}
+    result = {}
+    for tag in sorted(tags):
+        key = urllib.parse.quote(urllib.parse.unquote(tag), safe='')
+        request = urllib.request.Request(f'https://api.github.com/repos/{REPO}/releases/tags/{key}',
                                          headers={'Authorization': f'token {token}', 'Accept': 'application/vnd.github+json'})
-        with urllib.request.urlopen(request, timeout=30) as response:
-            releases = json.loads(response.read().decode('utf-8'))
-    except (urllib.error.URLError, OSError, ValueError):
-        return None
-    return {r['tag_name']: {a['name'] for a in r.get('assets', [])} for r in releases}
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                release = json.load(response)
+            result[tag] = {asset['name'] for asset in release['assets']}
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                continue  # missing_assets reports every link to the missing tag
+            return None
+        except (urllib.error.URLError, OSError, ValueError):
+            return None
+    return result
 
 
 def missing_assets(found, assets):
@@ -96,10 +106,11 @@ def missing_assets(found, assets):
 def main():
     found = links()
     bad = missing_files(found)
-    assets = release_assets(os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN'))
+    assets = release_assets(os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN'), found)
     if assets is None:
         print('the release asset list could not be read (no token or no network), so only the repo links are checked')
     else:
+        print(f"Checked {sum(map(len, assets.values()))} release assets across {len(assets)} referenced tags")
         bad += missing_assets(found, assets)
     for problem in bad:
         print('::error::' + problem)
