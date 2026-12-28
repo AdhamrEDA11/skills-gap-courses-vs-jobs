@@ -183,15 +183,7 @@ jobs:
         if: steps.pipeline.outputs.skipped != 'true'
         run: |
           python pipeline/model/build_bim.py
-          python pipeline/model/build_bim.py --check
-          curl -sSL -o pbi-tools.zip https://github.com/pbi-tools/pbi-tools/releases/download/1.2.0/pbi-tools.core.1.2.0_linux-x64.zip
-          # the pinned version is not a pinned artifact: check the bytes before unzipping anything,
-          # because this job later carries the database URL and the checkout token
-          echo "ac3a3434f837e49fab1ba69a29cac78b3fb11fc1476c91a7ee87a85ef0131d5e  pbi-tools.zip" | sha256sum -c -
-          unzip -oq pbi-tools.zip -d pbi-tools
-          chmod +x pbi-tools/pbi-tools.core
-          pbi-tools/pbi-tools.core convert dashboard/model.bim bim-tmdl -modelSerialization Tmdl
-          python pipeline/model/build_bim.py --check-tmdl bim-tmdl
+          bash pipeline/model/check_bim.sh
       - name: Tests (the data)
         # These gate publication: a failure here stops the data commit and the Sheet mirror, because the day's numbers
         # would be wrong. Nothing here reads the documents.
