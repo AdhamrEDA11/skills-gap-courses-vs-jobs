@@ -52,7 +52,10 @@ def selectable_days(root=ROOT):
             pos = next(rows).index(key)
             groups[table] = {row[pos] for row in rows if row and row[pos]}
     days = set.intersection(*groups.values())
-    window = sorted(groups['course_day'])[-KEEP_DAYS_HEAVY:]
+    # The course archive can run ahead of the job facts. Bound the window
+    # before slicing so an unpublished day cannot displace a retained one.
+    through = max(days, default='')
+    window = sorted(d for d in groups['course_day'] if d <= through)[-KEEP_DAYS_HEAVY:]
     return [day for day in window if day in days and _complete(hist / 'course' / day)]
 
 

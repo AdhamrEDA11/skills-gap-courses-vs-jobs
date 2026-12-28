@@ -106,6 +106,24 @@ with TemporaryDirectory() as tmp:
     check('window excludes missing middle, empty and absent inputs',
           AW.selectable_days(tmp) == fixture[2:4] + fixture[7:])
 
+    # A course-only archive upload cannot consume one of the retained report dates.
+    expected = AW.selectable_days(tmp)
+    extra = (date.fromisoformat(fixture[-1]) + timedelta(days=1)).isoformat()
+    with (hist / 'course_day.csv').open('a', encoding='utf-8') as stream:
+        stream.write('\n' + extra + '\n')
+    folder = hist / 'course' / extra
+    folder.mkdir(parents=True)
+    for tab in AW.PARTITIONS:
+        (folder / (tab + '.csv')).write_text('id\n1\n', encoding='utf-8')
+    check('an archive ahead of publication preserves the oldest supported day',
+          AW.selectable_days(tmp) == expected, AW.selectable_days(tmp))
+    for _, _, table, _, _ in model_rels.CALC_RELS:
+        if table != 'course_day':
+            with (hist / (table + '.csv')).open('a', encoding='utf-8') as stream:
+                stream.write('\n' + extra + '\n')
+    check('the window advances when the remaining facts arrive',
+          AW.selectable_days(tmp) == expected[1:] + [extra], AW.selectable_days(tmp))
+
 if fails:
     print(f'\nFAILED ({len(fails)}):')
     for f in fails:
