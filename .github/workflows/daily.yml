@@ -514,7 +514,7 @@ jobs:
           python pipeline/warehouse/history_coverage.py --check
           failed=''
           log_failure() { echo "::group::failure $1"; tail -40 "/tmp/$1.log"; echo "::endgroup::"; { echo "### $1 failed"; echo '```'; tail -40 "/tmp/$1.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; }
-          for t in test_check_pdfs test_check_diagram test_check_assets test_doc_numbers test_doc_figures test_history_coverage test_denominator_changes test_site_footer test_site_cutoff test_coverage_finding test_archive_window test_png_opt test_guide_names_the_data test_guide_release test_manifest_lands_with_the_documents test_guide_restore; do python tests/$t.py > "/tmp/$t.log" 2>&1 || { failed="$failed $t"; log_failure "$t"; }; tail -2 "/tmp/$t.log"; done
+          for t in test_check_pdfs test_check_diagram test_check_assets test_cover_poster test_doc_numbers test_doc_figures test_history_coverage test_denominator_changes test_site_footer test_site_cutoff test_coverage_finding test_archive_window test_png_opt test_guide_names_the_data test_guide_release test_manifest_lands_with_the_documents test_guide_restore; do python tests/$t.py > "/tmp/$t.log" 2>&1 || { failed="$failed $t"; log_failure "$t"; }; tail -2 "/tmp/$t.log"; done
           if [ -n "$failed" ]; then echo "::error::these document test files failed:$failed"; exit 1; fi
       - name: Which weekday is the run (UTC)
         id: day
