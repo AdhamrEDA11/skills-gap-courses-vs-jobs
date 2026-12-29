@@ -1,4 +1,4 @@
-<img src="images/readme-hero.png" alt="Skills Gap: Courses vs Jobs — a data project: pipeline, warehouse and dashboard">
+<img src="images/readme-hero-v2.png" alt="Skills Gap: Courses vs Jobs — a data project: pipeline, warehouse and dashboard">
 
 # Skills Gap: Courses vs Jobs
 
