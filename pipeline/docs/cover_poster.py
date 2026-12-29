@@ -4,9 +4,9 @@
 The poster is 4800x6000, which is 4:5. An A4 page is 210x297mm, which is 0.707, so the poster cannot fill the page at its
 own proportions. Filling the height would cut 13.8mm off each side - the SG badge, the right-hand name block and the QR
 code all sit inside that margin. Stretching it to the page would distort every circle and every letter on it. So it fills
-the width instead, at exactly the size it was drawn, and centres it: the space left over is split equally above and
-below, and each side is filled with the poster's own edge colour, read from the poster itself. Neither join shows a seam,
-so the page reads as one design rather than a picture pasted onto a sheet.
+the width instead, at exactly the size it was drawn, and the 34.5mm that is left over is spent on the poster's own two
+edge colours, read from the poster itself: white above the header, and the light-blue band that closes the poster below
+the last row. Neither join shows a seam, so the page reads as one design rather than a picture pasted onto a sheet.
 
 The point of doing it here rather than in the PDF by hand is that the document can be rebuilt: every run of
 `python pipeline/docs/build_system_design.py` puts this cover back, from the same committed poster, with the same
@@ -30,7 +30,7 @@ DOC = ROOT / 'Analysis-and-Design' / 'Skills-Gap-System-Analysis-and-Design.pdf'
 
 MM = 72 / 25.4                  # PostScript points in a millimetre
 A4 = (210 * MM, 297 * MM)       # the page size every document in this set uses
-HEAD_MM = None                  # None: the poster is centred, the space above and below it equal
+HEAD_MM = 16.0                  # white head-room above the poster's own header bar; the rest of the 34.5mm goes below
 
 
 def _pixmap(poster):
@@ -56,7 +56,7 @@ def plan(poster=POSTER):
         raise SystemExit(f'{poster}: taller than A4, which this cover does not place; the poster in this repository is '
                          'wider than A4 and fills the width')
     h = W * ph / pw
-    head = (H - h) / 2 if HEAD_MM is None else min(HEAD_MM * MM, H - h)
+    head = min(HEAD_MM * MM, H - h)
     top, bottom = _rgb(pix, 0, 0), _rgb(pix, 0, ph - 1)
     return dict(poster=Path(poster), w=W, h=h, head=head, bottom_mm=(H - head - h) / MM,
                 top_rgb=top, bottom_rgb=bottom,
