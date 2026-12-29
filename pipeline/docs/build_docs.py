@@ -68,7 +68,7 @@ def has_keyword(pdf,needle):
     if needle.encode() in raw:return True
     return any(needle.encode() in s for s in streams(raw))
 
-AGGREGATES=('Skills-Gap-Project-Docs.pdf','Analysis-and-Design.pdf')   # every document in one file
+AGGREGATES=('Skills-Gap-Project-Docs.pdf',)   # every document in one file
 GENERATED={'phases/03_quality_gate_results.md','reference/data_dictionary.md'}   # written by the run, not by hand: they change on every run, so they do not decide a rebuild
 AGGREGATE_RECORD=PDF_DIR/'aggregates.json'   # when each aggregate was last built, and the keyword it carries
 

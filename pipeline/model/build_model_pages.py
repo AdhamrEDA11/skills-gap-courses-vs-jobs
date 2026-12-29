@@ -7,7 +7,7 @@ for _d in ('collect', 'warehouse', 'model', 'docs', 'site', 'ops'):
 #!/usr/bin/env python3
 """Draw the Power BI model that is actually in the repository, as four A4 pages.
 
-  python pipeline/model/build_model_pages.py                 write docs/assets/model/pages/page-1..4.svg and .png
+  python pipeline/model/build_model_pages.py                 write images/model/pages/page-1..4.svg
   python pipeline/model/build_model_pages.py --dir /tmp/out  write them somewhere else
 
 Where the picture comes from. dashboard/model.bim is the model the report loads: every table, every column, every
@@ -33,7 +33,7 @@ from build_model_diagram import (AMBER, BLUE, FONT, GREY, INK, LINE, MUTE, NAVY,
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL = ROOT / 'dashboard' / 'model.bim'
-OUT = ROOT / 'docs' / 'assets' / 'model' / 'pages'
+OUT = ROOT / 'images' / 'model' / 'pages'
 
 A4W, A4H = 595.28, 841.89            # one A4 page in points, the page size of both documents
 CARDW = 172.0                          # the star page: three columns of cards inside the A4 width

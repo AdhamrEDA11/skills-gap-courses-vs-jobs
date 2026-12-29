@@ -131,7 +131,7 @@ The `refresh` job, in order:
    for today and `site/index.html` already shows today's date; when the rows exist but the site is behind, it carries on
    and republishes instead of leaving the site stale for the rest of the day.
 6. `python tests/test_pipeline.py`: 25 checks against the warehouse that was just built.
-7. `build_docs.py`, `build_master.py`, `build_powerbi.py`: every document PDF, the 72 page master, the Power BI guide.
+7. `build_docs.py`, `build_powerbi.py`: every document PDF and the Power BI guide.
 8. `build_poster.py`: the poster, with the figures read from this run's exports.
 9. Commit and push as `daily-refresh <actions@users.noreply.github.com>`, only when the diff is not empty.
 
@@ -243,8 +243,6 @@ section 7.1.
 
 ### 6.4 Documents and site
 
-- `docs/pdf/Analysis-and-Design.pdf`: 72 pages before and after the migration, page 2 is the project summary and is
-  exactly one page, checked by rendering pages 2 and 3 and looking at them.
 - Every other PDF kept its page count.
 - The ten site files served by Pages are byte-identical to the files in the repo, and page 7 shows
   `Quality gates (80 passed, 0 failed)`.
@@ -326,7 +324,6 @@ day on which the wake does not fire.
 | `sql/schema/*.sql` | the T-SQL schema, applied on every run |
 | `scheduling/n8n_trigger_workflow.json` | the manual run button, importable |
 | `n8n.md` | how the two n8n workflows are wired |
-| `docs/pdf/Analysis-and-Design.pdf` | the master document |
 
 ---
 

@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGETS = ['pipeline/docs/build_poster.py', 'pipeline/model/render_model_full.py',
            'pipeline/model/build_pipeline_canvas.py', 'pipeline/model/build_drawio.py',
            'pipeline/model/build_diagrams.py', 'pipeline/docs/build_powerbi.py',
-           'pipeline/docs/build_master.py', 'pipeline/docs/build_docs.py',
+           'pipeline/docs/build_docs.py',
            'notebooks/06_site_and_docs.ipynb', 'poster/poster.template.html']
 
 NUM = re.compile(r'(?<![\w.#/-])(\d[\d,]*\.\d+|\d{1,3}(?:,\d{3})+|\d{2,})(%?)(?![\w-])')
@@ -105,7 +105,6 @@ allow(r'build_powerbi|build_diagrams', r'0\.5%|0\.005', 'the gap-index supply fl
 allow(r'build_powerbi', r'Dec 2026', 'an example of the date label format, not a figure')
 allow(r'build_powerbi|build_load_docs', r'### \d\.\d|Paste the query|in \d\.\d|2\.\d|3\.\d', 'section numbers of the generated document')
 allow(r'build_load_docs', r'Encoding = 65001|60 requests an hour', 'the UTF-8 code page in the M query, and the unauthenticated rate limit GitHub documents')
-allow(r'build_master', r'<(rect|text) x=', 'SVG attribute coordinates')
 allow(r'build_docs', r'run 79 failed', 'a dated incident record (run id) kept in the document, not a figure of the current run')
 allow(r'build_page1_numbers', r'from 10 Dec 2026|HTTP 200', 'a dated event about a source and an HTTP status the source returned, recorded as history')
 allow(r'06_site_and_docs', r'\(403|403 to automated|403\)', 'HTTP status a blocked catalogue returned when its terms were read (SOURCES-AND-TERMS.md): the source register, not a run')

@@ -1,12 +1,12 @@
-"""Every committed PDF must be current: the 30 single-document PDFs must match their markdown, and the two aggregates
-(Analysis-and-Design.pdf and Skills-Gap-Project-Docs.pdf) must be the weekly build their record describes.
+"""Every committed PDF must be current: the 30 single-document PDFs must match their markdown, and the one aggregate
+(Skills-Gap-Project-Docs.pdf) must be the weekly build its record describes.
 
 Each builder writes a keyword into the PDF it produces (build_docs.py: `src:<hash> style:<hash>`, build_powerbi.py:
-`<name>:<hash> style:<hash>`, build_master.py: one hash per document). The hash is sha256 of the document's title, its
+`<name>:<hash> style:<hash>`). The hash is sha256 of the document's title, its
 purpose line and its body, first 12 characters, so it changes whenever the markdown changes. The keyword sits inside a
 compressed stream, which is why searching the PDF's raw bytes is not enough: this check decompresses the streams first.
 
-The two aggregates embed every document, so they are rebuilt by the first run after any hand-written document inside
+The aggregate embeds every document, so it is rebuilt by the first run after any hand-written document inside
 them changes (see aggregate_plan in build_docs.py). This check follows the same rule, from the same functions, so a skip
 and a pass cannot disagree: every current hand-written document hash must be inside the aggregate, docs/pdf/aggregates.json
 must say which keyword the PDF carries, and the PDF must really carry it. A document the run itself writes (the data
@@ -16,8 +16,8 @@ about 6.4 MB of git a day for text the single-document PDF already carries curre
   python pipeline/docs/check_pdfs.py     exit 0 when every PDF is current, 1 with the PDFs that are not
 
 A PDF that fails here was built from an older version of its markdown (or from nothing at all), so a reader sees a
-document that no longer matches its source. Rebuild it: python pipeline/docs/build_docs.py --force (or build_master.py,
-build_powerbi.py for the aggregates and the Power BI guides).
+document that no longer matches its source. Rebuild it: python pipeline/docs/build_docs.py --force (or build_powerbi.py
+for the Power BI guides).
 """
 import sys as _sys, pathlib as _pathlib
 _PIPE = _pathlib.Path(__file__).resolve().parents[1]
@@ -33,8 +33,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import build_docs as B          # parse(), DOCS, DOCS_DIR, PDF_DIR: the markdown stays the source of truth for both builders
 
 EX=ROOT/'data'/'exports'
-BUNDLES={'Skills-Gap-Project-Docs.pdf':[k for k,_g in B.DOCS],
-         'Analysis-and-Design.pdf':[k for k,g in B.DOCS if g=='analysis-design']}
+BUNDLES={'Skills-Gap-Project-Docs.pdf':[k for k,_g in B.DOCS]}
 # the static snapshot of the web dashboard: built by build_snapshot.py from site/*.html, not from a markdown file
 # The dashboard snapshots live in dashboard/, beside the model source, not in docs/pdf/
 DASH=ROOT/'dashboard'
@@ -152,7 +151,7 @@ def check(today=None):
             bad.append((pdf.name,f'built from a different version of {Path(md).name}: {len(missing)} of {len(hashes)} document hash(es) not in the PDF'))
     for name in BUNDLES:
         pdf=B.PDF_DIR/name
-        if not pdf.exists():bad.append((name,'is missing: build it with python pipeline/docs/build_master.py --force'));continue
+        if not pdf.exists():bad.append((name,'is missing: build it with python pipeline/docs/build_docs.py --force'));continue
         why=aggregate_problem(name,pdf,today)
         if why:bad.append((name,why))
     known={pdf.name for _md,pdf,_h in documents()}|set(BUNDLES)
@@ -179,7 +178,7 @@ def check(today=None):
     # they describe (services-branch-revenue-dashboard, sales-analytics-powerbi-dashboard,
     # space-tourism-bookings, blinkit-quick-commerce-analytics, agritech-egypt-agriculture), not in this one.
     for pdf in sorted(B.PDF_DIR.glob('*.pdf')):
-        if pdf.name not in known:bad.append((pdf.name,'no builder in the repository produces this PDF, so it cannot be checked: add it to build_docs.py, build_master.py or build_powerbi.py'))
+        if pdf.name not in known:bad.append((pdf.name,'no builder in the repository produces this PDF, so it cannot be checked: add it to build_docs.py or build_powerbi.py'))
     # and every PDF in the release states the run it was built from, on its first page
     for pdf in sorted(B.PDF_DIR.glob('*.pdf')):
         why=stamp_problem(pdf)

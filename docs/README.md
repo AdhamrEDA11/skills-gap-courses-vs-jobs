@@ -4,7 +4,7 @@
 
 The terms of every source read, and what may be republished, are in [SOURCES-AND-TERMS.md](../SOURCES-AND-TERMS.md).
 
-The markdown is the source of truth. `pipeline/docs/build_docs.py` reads it and writes `pdf/<document>.pdf` for each one, plus the combined `pdf/Skills-Gap-Project-Docs.pdf`. `pipeline/docs/build_master.py` assembles the same text into the one document to hand to a reader: **`pdf/Analysis-and-Design.pdf`**, cover, a contents page, then each part with a divider page. Its page count follows the content: the build neither pads nor trims to reach a fixed length, and the summary stays a single page. The cover and the dashboard page are drawn by `build_master.py` from the warehouse when it is present, else from `data/exports`, so the master always describes the same run as the site; a committed snapshot is used only when neither exists. The documents state no figures: the dashboard and the published JSON carry the current run, so a document cannot go stale. The UML and data-flow diagrams live in `analysis-design/diagrams/` as `.drawio`, `.svg` and `.png`, built by `pipeline/model/build_drawio.py`; the documents embed the PNGs. Every document uses the same structure and the same design (`assets/docs.css`): the dashboard's own header in print, a strip of cards that says where the document sits and where the figures live, the title and one line of purpose, and a thin running header on the pages after the first.
+The markdown is the source of truth. `pipeline/docs/build_docs.py` reads it and writes `pdf/<document>.pdf` for each one, plus the combined `pdf/Skills-Gap-Project-Docs.pdf`. The one document to hand to a reader is committed rather than rebuilt: `Analysis-and-Design/Skills-Gap-System-Analysis-and-Design.pdf`, with a cover, a contents page, then every part behind a divider. Its cover and its four model pages are drawn from source (`pipeline/docs/cover_poster.py` and `pipeline/model/build_model_pages.py`) and the rest of it is carried as committed, so a refresh cannot put an older cover or an older model back. The documents state no figures: the dashboard and the published JSON carry the current run, so a document cannot go stale. The UML and data-flow diagrams live in `analysis-design/diagrams/` as `.drawio`, `.svg` and `.png`, built by `pipeline/model/build_drawio.py`; the documents embed the PNGs. Every document uses the same structure and the same design (`assets/docs.css`): the dashboard's own header in print, a strip of cards that says where the document sits and where the figures live, the title and one line of purpose, and a thin running header on the pages after the first.
 
 ## 1. Project definition
 
@@ -54,7 +54,6 @@ The markdown is the source of truth. `pipeline/docs/build_docs.py` reads it and 
 pip install -r requirements.txt     # markdown and weasyprint are needed for the PDFs
 python pipeline/docs/build_docs.py       # rebuild the PDFs whose markdown or style changed, refresh each contents block
 python pipeline/docs/build_docs.py --force   # rebuild every PDF
-python pipeline/docs/build_master.py         # rebuild the one-document master, docs/pdf/Analysis-and-Design.pdf
 python pipeline/model/build_drawio.py         # rebuild the diagrams in analysis-design/diagrams/
 python pipeline/docs/build_powerbi.py        # rebuild the measure library and dashboard/measures-model.dax
 ```
