@@ -1,4 +1,6 @@
-<img src="images/readme-hero-v2.png" alt="Skills Gap: Courses vs Jobs — a data project: pipeline, warehouse and dashboard">
+<img src="images/readme-hero-v3.png" alt="Skills Gap: Courses vs Jobs — a data project: pipeline, warehouse and dashboard">
+
+<p align="center"><a href="https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html"><img src="images/readme-dashboard-button.png" alt="Open the live dashboard" width="300"></a></p>
 
 # Skills Gap: Courses vs Jobs
 
@@ -6,7 +8,6 @@
 
 Which skills do sampled job postings mention, and how often do course listings mention them? [The live dashboard](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html) ranks the gaps across the market and by role family. It shows a free-only comparison first and keeps the full catalog comparison, including paid items. Each free supply share counts distinct free listings with the skill over all listings classified as free, including those without a skill match. Microsoft Learn and freeCodeCamp are classified at source level.
 
-<p align="center"><a href="https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html"><img src="images/readme-dashboard-button.png" alt="Open the live dashboard" width="300"></a></p>
 
 [The site](https://adhamreda11.github.io/skills-gap-courses-vs-jobs/) · [The case study (PDF)](docs/case-study.pdf) · [Every document](docs/README.md)
 
