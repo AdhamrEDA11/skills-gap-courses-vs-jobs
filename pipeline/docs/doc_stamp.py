@@ -39,6 +39,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 STAMP = Path('docs') / 'run_stamp.json'
+DOC_SETS = ('docs', 'Analysis-and-Design')   # every folder the stamp's digest covers
 SITE_SPAN = re.compile(r"<span id=[\"\']docstamp[\"\']>.*?</span>", re.S)
 
 
@@ -162,15 +163,22 @@ def digest(root=ROOT):
     old and the site's footer named a run the documents did not belong to. That is worse than a red run, because it is
     a lie that looks like a pass. The digest makes the two inseparable: written with the stamp, recomputed by --check
     from the committed tree, and a set that did not land fails by name."""
-    base = Path(root) / 'docs'
     h = hashlib.sha256()
     # docs/pdf is not committed: it is 11 MB rebuilt on every run and the repository's own commit rule excludes it. A
     # digest over it could never match the committed tree, so the check failed anywhere but inside the run's own working
     # tree, which is exactly where a check is least useful.
-    files = sorted(p for p in base.rglob('*')
-                   if p.is_file() and p.name != STAMP.name and p.relative_to(base).parts[0] != 'pdf')
+    # The design set lives in Analysis-and-Design/ at the root, beside the master PDF it produces, and it is part of the
+    # same set: a stamp that described only docs/ would leave the documents a reader opens first outside its guarantee.
+    files = []
+    for name in DOC_SETS:
+        base = Path(root) / name
+        if not base.exists():
+            continue
+        files += [p for p in base.rglob('*')
+                  if p.is_file() and p.name != STAMP.name and p.relative_to(base).parts[0] != 'pdf']
+    files.sort()
     for p in files:
-        h.update(p.relative_to(base).as_posix().encode('utf-8') + b'\0')
+        h.update(p.relative_to(Path(root)).as_posix().encode('utf-8') + b'\0')
         h.update(p.read_bytes() + b'\0')
     return {'sha256': h.hexdigest(), 'files': len(files)}
 

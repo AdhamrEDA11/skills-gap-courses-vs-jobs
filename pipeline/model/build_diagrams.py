@@ -240,8 +240,10 @@ def target_question():
     c.text(450,350,"per skill and per role family; above 1 means free courses under-serve it",11,"#cfe0f5","normal","middle")
     c.line(450,368,450,392,NAVY,1.8)
     c.line(84,392,816,392,NAVY,1.8)
-    for i,(big,small) in enumerate([("Pages 2-3","families and pay"),("Page 4","course supply"),("Page 5","gap analysis"),
-                        ("Page 6","coverage paths"),("Page 7","trends and health"),("Page 8","countries")]):
+    # the six views the answer is read on, named the way the dashboard names them: the figure used to carry the old
+    # static site's page numbers, which a reader could no longer match to anything they could open
+    for i,(big,small) in enumerate([("Role families","families and pay"),("Course supply","what catalogs teach"),("Skill gaps","gap analysis"),
+                        ("Paths","coverage paths"),("Trends","posting date"),("Geography","countries")]):
         x=14+146*i
         c.line(x+70,392,x+70,404,NAVY,1.6)
         c.rect(x,404,140,52,fill=SOFT,stroke=LINE,sw=1.2)
@@ -314,14 +316,14 @@ def wireframes():
     W,H=900,486
     c=C(W,H)
     tiles=[
-     (1,"Market overview",["kpi","bars","limits"]),
+     (1,"Overview",["kpi","bars","limits"]),
      (2,"Role families",["bars","table","note"]),
-     (3,"Skill demand and pay",["bars","matrix","table"]),
+     (3,"Skills & pay",["bars","matrix","table"]),
      (4,"Course supply",["donut","bars","table"]),
-     (5,"Gap analysis",["scatter","bars","table"]),
-     (6,"Coverage paths",["cards","ring"]),
-     (7,"Trends and health",["line","health"]),
-     (8,"Countries",["map","table","note8"]),
+     (5,"Skill gaps",["scatter","bars","table"]),
+     (6,"Paths",["cards","ring"]),
+     (7,"Trends",["line","health"]),
+     (8,"Geography",["map","table","note8"]),
     ]
     TW_,TH=210,196; GAP=10; X0=15; Y0=8
     for i,(num,title,parts) in enumerate(tiles):

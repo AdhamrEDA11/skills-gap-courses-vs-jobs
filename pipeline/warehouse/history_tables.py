@@ -18,7 +18,7 @@ Rules, the same ones `history.py` has always used for skill_daily:
     are still kept by --backfill.
 
 What is in `HISTORY` and what is deliberately not is decided by size; the numbers are in `SIZE_NOTE` below and in
-docs/analysis-design/06_data_model.md. The catalogue (stg_course) is the one table a run cannot afford to copy: 3.5 MB of
+Analysis-and-Design/06_data_model.md. The catalogue (stg_course) is the one table a run cannot afford to copy: 3.5 MB of
 the 4.7 MB total, and the course numbers the pages show are recomputed from the marts.
 
 Usage:

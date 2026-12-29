@@ -174,7 +174,7 @@ def run(w, root=ROOT):
     chk(G, 'mart_country_summary: named + place = jobs', a == n2, f'{a:,} vs {n2:,}')
     a = q1("select count(*) from v_job_current"); b = q1("select count(*) from stg_job where is_duplicate=0")
     chk(G, 'current postings are exactly the non-duplicate rows of stg_job', a == b, f'{a:,} vs {b:,}')
-    dm = (root / 'docs' / 'analysis-design' / '06_data_model.md')
+    dm = (root / 'Analysis-and-Design' / '06_data_model.md')
     txt = dm.read_text(encoding='utf-8') if dm.exists() else ''
     sec = txt[txt.find('never be added'):] if 'never be added' in txt else ''
     miss = [x for x in NEVER_ADD if x not in sec]

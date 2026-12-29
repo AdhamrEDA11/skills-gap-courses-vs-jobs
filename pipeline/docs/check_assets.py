@@ -40,14 +40,14 @@ ASSETS = [
     ('model-full', 'pipeline/model/render_model_full.py', 'docs/assets/powerbi/new',
      ['model-full.html', 'model-full.png']),
     ('pipeline-canvas', 'pipeline/model/build_pipeline_canvas.py', 'docs/assets', ['pipeline-canvas.svg']),
-    ('drawio-diagrams', 'pipeline/model/build_drawio.py', 'docs/analysis-design/diagrams', []),
+    ('drawio-diagrams', 'pipeline/model/build_drawio.py', 'Analysis-and-Design/diagrams', []),
 ]
 # the drawio set is discovered from the builder's own output rather than listed here, so a diagram added to
 # pipeline/model/build_drawio.py is checked the first run after it is committed, with no second place to update
 
 # Directories that hold nothing but these builders' output: a committed file there that the builders no longer write is
 # a failure too, so a builder that silently produces less (no headless browser, a renamed diagram) cannot pass.
-EXCLUSIVE_DIRS = {'docs/assets/powerbi/new', 'docs/analysis-design/diagrams'}
+EXCLUSIVE_DIRS = {'docs/assets/powerbi/new', 'Analysis-and-Design/diagrams'}
 
 
 def _source_of(png_name, fresh):

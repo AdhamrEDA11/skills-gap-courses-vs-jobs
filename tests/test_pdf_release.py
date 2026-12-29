@@ -157,8 +157,8 @@ def main():
         assert 'pipeline/ops/pdf_release.py --verify' in text, (
             f'{name} publishes the PDFs and never fetches one back: a link that is well formed is not a link that '
             'resolves, and after this change every document link is a network dependency')
-    assert "git add docs ':!docs/pdf'" in daily, (
-        'the refresh stages docs/ without excluding docs/pdf, so the next run would commit the PDFs again')
+    assert "git add docs Analysis-and-Design ':!docs/pdf'" in daily, (
+        'the refresh stages the documents without excluding docs/pdf, so the next run would commit the PDFs again')
 
     # Nothing reaches the public release until the day it describes is committed. Until 12 December 2026 the upload ran
     # before the commits, so run 48946881419 replaced the public assets with PDFs whose first page said "Data through

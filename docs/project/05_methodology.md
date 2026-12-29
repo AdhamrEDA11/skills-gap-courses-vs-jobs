@@ -26,8 +26,8 @@ The project uses a raw, clean and warehouse pattern, applied to the whole job ma
 | Clean and load | `02_clean_load.ipynb` | `stg_job`, `stg_course`, `fact_daily_snapshot`, `dim_source`, `dim_country`, `job_country`, `pipeline_run` | Every row has a source name, URL and a family; every posting has a country decision and a `dedup_key` |
 | Skills | `03_skills.ipynb` | `fact_job_skill`, `fact_course_skill` | Both sides use the same skill identifiers |
 | Quality gates | `04_quality_gates.ipynb` | `gate_results` (every gate, and the reported-only check, two of them advisory) | Nothing downstream runs on a failing warehouse |
-| Marts | `05_marts.ipynb` | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, the four `mart_country_*` tables, `mart_job_mix`, `mart_source_region`, `mart_source_family`, `fact_family_path`, `data/exports/`, `data/history/skill_daily.csv`, then the model checks (`model_verification.csv`) | Every share is a ratio of two counted integers, and the keys, references and totals of the whole model are checked before the site is written |
-| Site and docs | `06_site_and_docs.ipynb` | `site/` (the pages and Sources), `docs/reference/`, `docs/phases/03_quality_gate_results.md` | The published text is generated, not typed |
+| Marts | `05_marts.ipynb` | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, the four `mart_country_*` tables, `mart_job_mix`, `mart_source_region`, `mart_source_family`, `mart_source_family_skill`, `mart_source_country`, `fact_family_path`, `data/exports/`, `data/history/skill_daily.csv`, then the model checks (`model_verification.csv`) | Every share is a ratio of two counted integers, and the keys, references and totals of the whole model are checked before the site is written |
+| Site and docs | `06_site_and_docs.ipynb` | `site/` (the project page, the dashboard and Sources), `docs/reference/`, `docs/phases/03_quality_gate_results.md` | The published text is generated, not typed |
 
 The reads and writes of each stage, with the tables it touches, are in `05_architecture.md`, which is the design view of the same stages.
 

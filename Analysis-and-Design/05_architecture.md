@@ -18,7 +18,7 @@
 
 The raw, clean and warehouse pattern, applied to the whole job market. Each stage is one numbered notebook that owns its logic. A thin entry point, `pipeline/ops/run.py`, runs the notebooks in order; the daily automation calls only that entry point.
 
-<img src="analysis-design/diagrams/07-deployment.png" alt="Deployment diagram: the public sources, n8n Cloud, the GitHub repository and Actions runner, GitHub Pages and the reader, and the run result going back to n8n by webhook">
+<img src="diagrams/07-deployment.png" alt="Deployment diagram: the public sources, n8n Cloud, the GitHub repository and Actions runner, GitHub Pages and the reader, and the run result going back to n8n by webhook">
 
 <p class="cap">Where it runs. One runner holds the code, the raw store of verbatim API responses as a local file, and a SQL Server service container that holds the whole warehouse for the length of a run; the repository keeps the code, the site, the documents and the history; Pages serves the site. Nothing runs on a server the project owns.</p>
 
@@ -27,11 +27,11 @@ The raw, clean and warehouse pattern, applied to the whole job market. Each stag
 
 ## Stages
 
-<img src="assets/pipeline-canvas.svg" alt="Pipeline canvas: every collector, cleaning step, gate, mart, output and automation step as a node, with the connectors between them" style="width:100%">
+<img src="../docs/assets/pipeline-canvas.svg" alt="Pipeline canvas: every collector, cleaning step, gate, mart, output and automation step as a node, with the connectors between them" style="width:100%">
 
 <p class="cap">The pipeline as a node-and-connector canvas. Every node is a step of the code, from the sources through the six notebooks to the site and the commit. The poster edge is dashed because the poster is built by hand and is not part of the daily run.</p>
 
-<img src="analysis-design/diagrams/05-sequence.png" alt="Sequence diagram: one automated run end to end, the scheduler, GitHub Actions, the runner, the warehouse and the repository, in order">
+<img src="diagrams/05-sequence.png" alt="Sequence diagram: one automated run end to end, the scheduler, GitHub Actions, the runner, the warehouse and the repository, in order">
 
 <p class="cap">One automated run over time. The schedule or a dispatch starts GitHub Actions, which checks out the repository and calls the runner; the runner writes raw, staging, facts, gates and marts into the warehouse; tests and the document PDFs follow; then a commit, a deploy to Pages, and the page URL comes back. After the job, whatever its result, the notify job sends the outcome to the phone over ntfy. A failed gate raises before any of it is committed.</p>
 
@@ -44,7 +44,7 @@ The raw, clean and warehouse pattern, applied to the whole job market. Each stag
 | Skills | `03_skills` | `reference/skill_dictionary.csv` | `fact_job_skill`, `fact_course_skill` |
 | Quality gates | `04_quality_gates` | The warehouse | `gate_results` (raises on failure) |
 | Marts | `05_marts` | Views | Marts, family paths, `data/history/skill_daily.csv`, `data/exports/` |
-| Site and docs | `06_site_and_docs` | Marts | `site/` (the pages and a sources page), data dictionary, gate report |
+| Site and docs | `06_site_and_docs` | Marts | `site/` (the project page, the dashboard and a sources page), data dictionary, gate report |
 
 Cleaning also resolves the country of each posting (`pipeline/collect/geo.py` with the committed lookups) and fills `dim_country` and the bridge `job_country`; gate group G12 checks that the country tables agree with the postings. The country is part of the `dedup_key`, so the same title at the same company in two countries is two current postings.
 

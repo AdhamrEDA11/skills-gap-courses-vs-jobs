@@ -29,7 +29,7 @@ The warehouse is a SQL Server database that exists for the length of a run (a se
 | Facts | `sql/schema/12_facts.sql` | `fact_job_skill`, `fact_course_skill` (bridges), `fact_daily_snapshot`, `fact_family_path`, and the bridge `job_country` (a posting and each country it is placed in or lists) |
 | Operations | `sql/schema/13_operations.sql` | `gate_results`, `pipeline_run` |
 | Views | `sql/views/` | `v_job_current` (duplicates removed), `v_job_skill`, `v_course_skill` |
-| Marts | `sql/marts/` | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, `mart_job_mix`, `mart_source_region`, `mart_source_family` |
+| Marts | `sql/marts/` | `mart_skill_gap`, `mart_family_summary`, `mart_family_skill_gap`, `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, `mart_job_mix`, `mart_source_region`, `mart_source_family`, `mart_source_family_skill`, `mart_source_country` |
 
 ## Relationships
 
@@ -43,14 +43,14 @@ The warehouse is a SQL Server database that exists for the length of a run (a se
 | `dim_country.country_iso2` | `job_country.country_iso2`, `stg_job.country_iso2` | one to many |
 | `stg_job.job_key` | `job_country.job_key` | one to many |
 
-<img src="analysis-design/diagrams/03-erd.png" alt="Entity relationship diagram: the dimensions, the two staging tables, the bridge fact tables, the views, the marts and the operations tables, with their keys and relationships">
+<img src="diagrams/03-erd.png" alt="Entity relationship diagram: the dimensions, the two staging tables, the bridge fact tables, the views, the marts and the operations tables, with their keys and relationships">
 
 <p class="cap">The warehouse as entities. Dimensions and staging tables carry the rows, the two bridge tables carry the skill links, and the views and marts read from them; the keys and cardinalities in the diagram are the ones enforced in section 3.</p>
 
-<img src="assets/powerbi/model-diagram.svg" alt="The published model the Power BI report loads: every table and every relationship between them">
+<img src="../docs/assets/powerbi/model-diagram.svg" alt="The published model the Power BI report loads: every table and every relationship between them">
 <p class="cap">The same warehouse as the report loads it: the data tables, the calculated Date table and every relationship between them, drawn from the contract rather than typed.</p>
 
-<img src="assets/powerbi/new/model-full.png" alt="Every published table and the Date table at full size, one card per table with its columns">
+<img src="../docs/assets/powerbi/new/model-full.png" alt="Every published table and the Date table at full size, one card per table with its columns">
 <p class="cap">The model at full size, one card per table with its columns: the reference for anyone rebuilding the report by hand.</p>
 
 ## Definitions

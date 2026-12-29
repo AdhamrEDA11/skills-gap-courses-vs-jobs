@@ -39,26 +39,26 @@
 <line x1="84" y1="392" x2="816" y2="392" stroke="#0f2a4a" stroke-width="1.8"/>
 <line x1="84" y1="392" x2="84" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
 <rect x="14" y="404" width="140" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
-<text x="84" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Pages 2-3</text>
+<text x="84" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Role families</text>
 <text x="84" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">families and pay</text>
 <line x1="230" y1="392" x2="230" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
 <rect x="160" y="404" width="140" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
-<text x="230" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 4</text>
-<text x="230" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">course supply</text>
+<text x="230" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Course supply</text>
+<text x="230" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">what catalogs teach</text>
 <line x1="376" y1="392" x2="376" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
 <rect x="306" y="404" width="140" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
-<text x="376" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 5</text>
+<text x="376" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Skill gaps</text>
 <text x="376" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">gap analysis</text>
 <line x1="522" y1="392" x2="522" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
 <rect x="452" y="404" width="140" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
-<text x="522" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 6</text>
+<text x="522" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Paths</text>
 <text x="522" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">coverage paths</text>
 <line x1="668" y1="392" x2="668" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
 <rect x="598" y="404" width="140" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
-<text x="668" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 7</text>
-<text x="668" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">trends and health</text>
+<text x="668" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Trends</text>
+<text x="668" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">posting date</text>
 <line x1="814" y1="392" x2="814" y2="404" stroke="#0f2a4a" stroke-width="1.6"/>
 <rect x="744" y="404" width="140" height="52" rx="5" fill="#f7f9fd" stroke="#c9d4e5" stroke-width="1.2"/>
-<text x="814" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Page 8</text>
+<text x="814" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.4" fill="#0f2a4a" font-weight="bold" text-anchor="middle">Geography</text>
 <text x="814" y="441" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.4" fill="#5b6b82" font-weight="normal" text-anchor="middle">countries</text>
 </svg>

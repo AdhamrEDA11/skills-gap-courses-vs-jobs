@@ -30,7 +30,7 @@ from datetime import date
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-import build_docs as B          # parse(), DOCS, DOCS_DIR, PDF_DIR: the markdown stays the source of truth for both builders
+import build_docs as B          # parse(), DOCS, ROOT, PDF_DIR: the markdown stays the source of truth for both builders
 
 EX=ROOT/'data'/'exports'
 BUNDLES={'Skills-Gap-Project-Docs.pdf':[k for k,_g in B.DOCS]}
@@ -77,7 +77,7 @@ def documents():
     """[(markdown, pdf, [hashes that must be in the pdf])] for every single-document PDF that has a markdown source."""
     out=[];seen=set()
     for key,_grp in B.DOCS:                       # the 22 project documents, one PDF each
-        md=B.DOCS_DIR/key;pdf=B.PDF_DIR/(Path(key).stem+'.pdf')
+        md=B.ROOT/key;pdf=B.PDF_DIR/(Path(key).stem+'.pdf')
         if pdf.exists():out.append((md,pdf,[doc_hash(md)]));seen.add(pdf.name)
     for name in powerbi_outputs():                # the Power BI guides and design pages
         md=B.DOCS_DIR/(Path(name).stem+'.md');pdf=B.PDF_DIR/name
@@ -91,7 +91,7 @@ def aggregate_problem(name,pdf,today=None):
     rec=B.aggregate_records().get(name)
     if not rec:return 'has no entry in docs/pdf/aggregates.json, so nothing records what it was built from'
     if not B.has_keyword(pdf,rec.get('keyword','')):return 'is not the file its build record describes'
-    hashes=[doc_hash(B.DOCS_DIR/m) for m in BUNDLES[name] if m not in B.GENERATED]   # hand-written only: the generated ones move every run
+    hashes=[doc_hash(B.ROOT/m) for m in BUNDLES[name] if m not in B.GENERATED]   # hand-written only: the generated ones move every run
     missing=[h for h in hashes if not B.has_keyword(pdf,h)]
     if missing:return f'was not rebuilt after a hand-written document changed: {len(missing)} of {len(hashes)} document hash(es) are not in it'
     return None

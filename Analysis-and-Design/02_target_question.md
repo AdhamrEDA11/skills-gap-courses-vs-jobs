@@ -19,7 +19,7 @@
 
 The data is one slice of the market, not all of it. Every posting is put into one of fourteen named role families (software, data and AI, sales, marketing, finance, operations, design, people and HR, support, healthcare, education, legal, hardware and engineering, product), or into Other / unclassified when no rule matches, so the pages compare families instead of describing one field.
 
-<img src="assets/target-question.svg" alt="The question splits into demand from job APIs and employer career boards and supply from the course catalogs, joined on one skill dictionary, reduced to a gap index, and shown on pages 2 to 8">
+<img src="../docs/assets/target-question.svg" alt="The question splits into demand from job APIs and employer career boards and supply from the course catalogs, joined on one skill dictionary, reduced to a gap index, and shown on pages 2 to 8">
 
 <p class="cap">How the question becomes an answer: two sides measured with the same dictionary, one gap index, and the pages that show it.</p>
 
@@ -39,13 +39,13 @@ A learner choosing what to study next (Adham is the first user), and anyone judg
 
 | # | Question | Dashboard page | Data |
 |---|---|---|---|
-| Which role families hire the most? Hiring volume is read only from unfiltered feeds, so the queries we chose cannot inflate a family. | Market overview, Role families | `mart_family_summary` |
-| Which skills does each family ask for, and what do they pay where a salary is stated? Salary shows n; cells below a small posting threshold are suppressed. | Role families, Skill demand and pay | `mart_family_skill_gap`, `stg_job` |
-| Which skills have many free courses, and which have few or none? | Course supply | `mart_skill_gap` |
-| Where is the biggest gap overall and inside each family? | Gap analysis | `mart_skill_gap`, `mart_family_skill_gap` |
-| For each family, which courses cover the most required skills with the fewest courses? | Coverage paths | `fact_family_path` |
-| How do volumes and shares move by posting date, and is the pipeline healthy? | Trends and pipeline health | `fact_daily_snapshot`, `gate_results`, `pipeline_run` |
-| Which countries do postings name, how many postings are placed in one country and how many are not placed? | Countries | `mart_country_summary`, `mart_country_coverage`, `mart_country_reach`, `dim_country` |
+| 1 | Which role families hire the most? Hiring volume is read only from unfiltered feeds, so the queries we chose cannot inflate a family. | Overview, Role families | `mart_family_summary` |
+| 2 | Which skills does each family ask for, and what do they pay where a salary is stated? Salary shows n; cells below a small posting threshold are suppressed. | Role families, Skills & pay | `mart_family_skill_gap`, `stg_job` |
+| 3 | Which skills have many free courses, and which have few or none? | Course supply | `mart_skill_gap` |
+| 4 | Where is the biggest gap overall and inside each family? | Skill gaps | `mart_skill_gap`, `mart_family_skill_gap` |
+| 5 | For each family, which courses cover the most required skills with the fewest courses? | Paths | `fact_family_path` |
+| 6 | How do volumes and shares move by posting date, and is the pipeline healthy? | Trends | `fact_daily_snapshot`, `gate_results`, `pipeline_run` |
+| 7 | Which countries do postings name, how many postings are placed in one country and how many are not placed? | Geography | `mart_country_summary`, `mart_country_coverage`, `mart_country_reach`, `dim_country` |
 
 ## Definitions
 
@@ -61,7 +61,7 @@ A learner choosing what to study next (Adham is the first user), and anyone judg
 
 ## Honest limits
 
-These limits are also stated on the site pages.
+These limits are also stated on the dashboard views.
 
 | Limit | Effect on the reading |
 |---|---|

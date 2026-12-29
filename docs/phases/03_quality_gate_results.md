@@ -3,6 +3,14 @@
 > What every quality gate checks and what each one covers. A blocking gate stops the run before anything is published, with one exception: when a source is marked as schema drift, its failing gates are recorded as exempt instead of failing so the other sources can publish, and the site lists them for that run. An advisory gate (a source returning more rows than its own median, or an evergreen board whose postings are old) is recorded and shown on the health page and never stops a run. Every other gate on a published run has passed.
 
 <!-- toc -->
+**Contents**
+
+- [1. Summary](#1-summary)
+- [2. Gates and what they cover](#2-gates-and-what-they-cover)
+- [3. Sources in the run log](#3-sources-in-the-run-log)
+- [4. The clean-row floor](#4-the-clean-row-floor)
+- [5. Advisory flags in this run](#5-advisory-flags-in-this-run)
+
 <!-- /toc -->
 
 ## 1. Summary

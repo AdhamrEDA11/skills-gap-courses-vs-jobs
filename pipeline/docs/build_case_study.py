@@ -19,10 +19,10 @@ from weasyprint import HTML
 def main():
     md = B.DOCS_DIR / 'case-study.md'
     text, title, purpose, body, heads = B.parse(md)
-    doc = dict(group='project', title=title, purpose=purpose, body=body, heads=heads)
+    doc = dict(group='project', title=title, purpose=purpose, body=body, heads=heads, path=md)
     sec, _css = B.section(0, doc, 'case-study.md', '')
     out = B.DOCS_DIR / 'case-study.pdf'
-    HTML(string=B.page_html([sec], [], 'case study'), base_url=str(B.DOCS_DIR)).write_pdf(out)
+    HTML(string=B.page_html([sec], [], 'case study'), base_url=str(B.ROOT)).write_pdf(out)
     print(f'built {out.relative_to(B.ROOT)}')
 
 

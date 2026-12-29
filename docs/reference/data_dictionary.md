@@ -3,6 +3,43 @@
 > Every table and view of the warehouse with its columns, types and meaning, generated from the live database.
 
 <!-- toc -->
+**Contents**
+
+- [1. About this file](#1-about-this-file)
+- [2. dim_catalog](#2-dimcatalog)
+- [3. dim_country](#3-dimcountry)
+- [4. dim_country_region](#4-dimcountryregion)
+- [5. dim_employment_type](#5-dimemploymenttype)
+- [6. dim_role_family](#6-dimrolefamily)
+- [7. dim_skill](#7-dimskill)
+- [8. dim_source](#8-dimsource)
+- [9. dim_source_region](#9-dimsourceregion)
+- [10. dim_work_mode](#10-dimworkmode)
+- [11. stg_course](#11-stgcourse)
+- [12. stg_job](#12-stgjob)
+- [13. fact_course_skill](#13-factcourseskill)
+- [14. fact_daily_snapshot](#14-factdailysnapshot)
+- [15. fact_family_path](#15-factfamilypath)
+- [16. fact_job_skill](#16-factjobskill)
+- [17. v_course_skill](#17-vcourseskill)
+- [18. v_job_current](#18-vjobcurrent)
+- [19. v_job_skill](#19-vjobskill)
+- [20. mart_country_coverage](#20-martcountrycoverage)
+- [21. mart_country_reach](#21-martcountryreach)
+- [22. mart_country_skill_gap](#22-martcountryskillgap)
+- [23. mart_country_summary](#23-martcountrysummary)
+- [24. mart_family_skill_gap](#24-martfamilyskillgap)
+- [25. mart_family_summary](#25-martfamilysummary)
+- [26. mart_job_mix](#26-martjobmix)
+- [27. mart_skill_gap](#27-martskillgap)
+- [28. mart_source_country](#28-martsourcecountry)
+- [29. mart_source_family](#29-martsourcefamily)
+- [30. mart_source_family_skill](#30-martsourcefamilyskill)
+- [31. mart_source_region](#31-martsourceregion)
+- [32. gate_results](#32-gateresults)
+- [33. job_country](#33-jobcountry)
+- [34. pipeline_run](#34-pipelinerun)
+
 <!-- /toc -->
 
 ## 1. About this file

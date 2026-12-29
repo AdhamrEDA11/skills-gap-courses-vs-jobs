@@ -34,7 +34,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parents[2]
 import os
-OUT = Path(os.environ.get('ASSET_OUT') or (ROOT / 'docs' / 'analysis-design' / 'diagrams'))
+OUT = Path(os.environ.get('ASSET_OUT') or (ROOT / 'Analysis-and-Design' / 'diagrams'))
 
 NAVY = "#0f2a4a"; BLUE = "#1f6fd1"; TEAL = "#12a38f"; PURPLE = "#7b4fc9"; ORANGE = "#f08a24"
 RED = "#c0392b"; GREEN = "#2e9e5b"; AMBER = "#c97a10"
@@ -1177,7 +1177,7 @@ def main(argv):
         sys.exit(check())
     if '--list' in argv:
         for fn in DIAGRAMS:
-            print(f'docs/analysis-design/diagrams/{fn().key}.drawio  and  .svg')
+            print(f'Analysis-and-Design/diagrams/{fn().key}.drawio  and  .svg')
         return
     only = [a for a in argv if not a.startswith('-')]
     rel = lambda p: p.relative_to(ROOT) if p.is_relative_to(ROOT) else p   # a check renders into a temp directory

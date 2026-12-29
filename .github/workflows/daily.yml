@@ -599,10 +599,10 @@ jobs:
             # disagrees with data/history/run_manifest.json, and the diff that follows still stops the commit for any
             # other document the build touched.
             python pipeline/docs/doc_numbers.py --write
-            git diff --exit-code --stat -- docs ':!docs/run_stamp.json' ':!docs/pdf' ':!docs/phases/03_quality_gate_results.md' ':!docs/reference/data_dictionary.md'
-            git add docs ':!docs/pdf'
+            git diff --exit-code --stat -- docs Analysis-and-Design ':!docs/run_stamp.json' ':!docs/pdf' ':!docs/phases/03_quality_gate_results.md' ':!docs/reference/data_dictionary.md'
+            git add docs Analysis-and-Design ':!docs/pdf'
             # the stamp, and only the two documents named above beside it: anything else the build touched fails here
-            test "$(git diff --cached --name-only -- docs | grep -vxF -e docs/phases/03_quality_gate_results.md -e docs/reference/data_dictionary.md)" = docs/run_stamp.json
+            test "$(git diff --cached --name-only -- docs Analysis-and-Design | grep -vxF -e docs/phases/03_quality_gate_results.md -e docs/reference/data_dictionary.md)" = docs/run_stamp.json
             git add data/history/run_manifest.json
           else
             # The documents were rebuilt but not committed, so the pages must not name this run: the footer is restamped

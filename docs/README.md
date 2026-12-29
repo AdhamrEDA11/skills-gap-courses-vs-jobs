@@ -4,7 +4,7 @@
 
 The terms of every source read, and what may be republished, are in [SOURCES-AND-TERMS.md](../SOURCES-AND-TERMS.md).
 
-The markdown is the source of truth. `pipeline/docs/build_docs.py` reads it and writes `pdf/<document>.pdf` for each one, plus the combined `pdf/Skills-Gap-Project-Docs.pdf`. The one document to hand to a reader is committed rather than rebuilt: `Analysis-and-Design/Skills-Gap-System-Analysis-and-Design.pdf`, with a cover, a contents page, then every part behind a divider. Its cover and its four model pages are drawn from source (`pipeline/docs/cover_poster.py` and `pipeline/model/build_model_pages.py`) and the rest of it is carried as committed, so a refresh cannot put an older cover or an older model back. The documents state no figures: the dashboard and the published JSON carry the current run, so a document cannot go stale. The UML and data-flow diagrams live in `analysis-design/diagrams/` as `.drawio`, `.svg` and `.png`, built by `pipeline/model/build_drawio.py`; the documents embed the PNGs. Every document uses the same structure and the same design (`assets/docs.css`): the dashboard's own header in print, a strip of cards that says where the document sits and where the figures live, the title and one line of purpose, and a thin running header on the pages after the first.
+The markdown is the source of truth. `pipeline/docs/build_docs.py` reads it and writes `pdf/<document>.pdf` for each one, plus the combined `pdf/Skills-Gap-Project-Docs.pdf`. The set sits in two folders, and this page indexes both: `docs/` holds the project definition, the build record, the reference and the records, and [`Analysis-and-Design/`](../Analysis-and-Design/) holds the analysis and design set, its markdown beside its diagrams. The one document to hand to a reader is committed rather than rebuilt and lives in that folder too: `Analysis-and-Design/Skills-Gap-System-Analysis-and-Design.pdf`, with a cover, a contents page, then every part behind a divider. Its cover and its four model pages are drawn from source (`pipeline/docs/cover_poster.py` and `pipeline/model/build_model_pages.py`) and the rest of it is carried as committed, so a refresh cannot put an older cover or an older model back. The documents state no figures: the dashboard and the published JSON carry the current run, so a document cannot go stale. The UML and data-flow diagrams live in `Analysis-and-Design/diagrams/` as `.drawio`, `.svg` and `.png`, built by `pipeline/model/build_drawio.py`; the documents embed the PNGs. Every document uses the same structure and the same design (`assets/docs.css`): the dashboard's own header in print, a strip of cards that says where the document sits and where the figures live, the title and one line of purpose, and a thin running header on the pages after the first.
 
 ## 1. Project definition
 
@@ -25,14 +25,16 @@ The markdown is the source of truth. `pipeline/docs/build_docs.py` reads it and 
 
 ## 2. Analysis and design
 
+The set is in [`Analysis-and-Design/`](../Analysis-and-Design/): the markdown below, `diagrams/` and the master PDF.
+
 | Document | What it covers | Markdown | PDF |
 |---|---|---|---|
-| System concept | The whole system on one page: a diagram of the sources, the stages, the warehouse, the marts, the outputs and the automation, with a legend and a short explanation. | [md](analysis-design/01_system_concept.md) | [pdf](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/01_system_concept.pdf) |
-| Target question | The question, who uses the answer, the sub-questions and where each is answered, definitions, honest limits. | [md](analysis-design/02_target_question.md) | [pdf](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/02_target_question.pdf) |
-| Source register | Every job source and course catalog that was probed, what was found, the terms that apply, the decision, the rules the collectors follow. | [md](analysis-design/03_source_register.md) | [pdf](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/03_source_register.pdf) |
-| Dashboard pages | The pages: the question each answers, its visuals, the data behind it and the measures. | [md](analysis-design/04_dashboard_pages.md) | [pdf](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/04_dashboard_pages.pdf) |
-| Architecture | How data moves from the public sources to the site: stages, notebooks, quality gates, design decisions and risks. | [md](analysis-design/05_architecture.md) | [pdf](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/05_architecture.pdf) |
-| Data model | Tables, relationships, grain, keys, definitions and naming rules of the SQL Server warehouse. | [md](analysis-design/06_data_model.md) | [pdf](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/06_data_model.pdf) |
+| System concept | The whole system on one page: a diagram of the sources, the stages, the warehouse, the marts, the outputs and the automation, with a legend and a short explanation. | [md](../Analysis-and-Design/01_system_concept.md) | [pdf](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/01_system_concept.pdf) |
+| Target question | The question, who uses the answer, the sub-questions and where each is answered, definitions, honest limits. | [md](../Analysis-and-Design/02_target_question.md) | [pdf](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/02_target_question.pdf) |
+| Source register | Every job source and course catalog that was probed, what was found, the terms that apply, the decision, the rules the collectors follow. | [md](../Analysis-and-Design/03_source_register.md) | [pdf](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/03_source_register.pdf) |
+| Dashboard pages | The pages: the question each answers, its visuals, the data behind it and the measures. | [md](../Analysis-and-Design/04_dashboard_pages.md) | [pdf](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/04_dashboard_pages.pdf) |
+| Architecture | How data moves from the public sources to the site: stages, notebooks, quality gates, design decisions and risks. | [md](../Analysis-and-Design/05_architecture.md) | [pdf](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/05_architecture.pdf) |
+| Data model | Tables, relationships, grain, keys, definitions and naming rules of the SQL Server warehouse. | [md](../Analysis-and-Design/06_data_model.md) | [pdf](https://github.com/AdhamrEDA11/skills-gap-courses-vs-jobs/releases/download/docs-pdf/06_data_model.pdf) |
 
 ## 3. Build phases
 
@@ -54,7 +56,7 @@ The markdown is the source of truth. `pipeline/docs/build_docs.py` reads it and 
 pip install -r requirements.txt     # markdown and weasyprint are needed for the PDFs
 python pipeline/docs/build_docs.py       # rebuild the PDFs whose markdown or style changed, refresh each contents block
 python pipeline/docs/build_docs.py --force   # rebuild every PDF
-python pipeline/model/build_drawio.py         # rebuild the diagrams in analysis-design/diagrams/
+python pipeline/model/build_drawio.py         # rebuild the diagrams in Analysis-and-Design/diagrams/
 python pipeline/docs/build_powerbi.py        # rebuild the measure library and dashboard/measures-model.dax
 ```
 
@@ -68,7 +70,7 @@ Six Power BI documents were retired on 24 December 2026 and are not part of this
 the sheet load, together with the eight page-design drawings in `assets/powerbi/` that illustrated them. Adham builds
 the report himself to the HTML dashboard's design, so a second written reproduction of it had no reader.
 
-`build_docs.py` refreshes the contents list between `<!-- toc -->` markers in each markdown file, then builds the PDFs from the same text, so the two cannot disagree. Every document opens with the same slim header and carries no contents box of its own; the only contents page is in the bundle and in the master. Figures are the draw.io set in `analysis-design/diagrams/` plus the SVGs in `assets/` (including the pipeline canvas, built by `pipeline/model/build_pipeline_canvas.py`, and the data model, built by `pipeline/model/build_model_diagram.py`) for the figures the set does not cover. The two generated documents (`phases/03_quality_gate_results.md`, `reference/data_dictionary.md`) are written by notebook 06 from the live warehouse; edit the notebook, not those files. `daily.yml` builds the PDFs after the tests on every refresh, so the PDFs the release carries are built from the committed markdown.
+`build_docs.py` refreshes the contents list between `<!-- toc -->` markers in each markdown file, then builds the PDFs from the same text, so the two cannot disagree. Every document opens with the same slim header and carries no contents box of its own; the only contents page is in the bundle and in the master. Figures are the draw.io set in `Analysis-and-Design/diagrams/` plus the SVGs in `assets/` (including the pipeline canvas, built by `pipeline/model/build_pipeline_canvas.py`, and the data model, built by `pipeline/model/build_model_diagram.py`) for the figures the set does not cover. The two generated documents (`phases/03_quality_gate_results.md`, `reference/data_dictionary.md`) are written by notebook 06 from the live warehouse; edit the notebook, not those files. The PDFs the release carries are built from this committed markdown by the same builder, so a document and its PDF cannot disagree.
 
 ## 6. Records
 

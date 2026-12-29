@@ -58,7 +58,7 @@ Takedown path: if Microsoft asks for removal, the Microsoft Learn rows are dropp
 
 ## Notes
 
-- The full register with access findings and decisions is in `docs/analysis-design/03_source_register.md`.
+- The full register with access findings and decisions is in `Analysis-and-Design/03_source_register.md`.
 - The project is a non-commercial analysis. Skill matching is by word match and shows mentions, not proficiency.
 - Source terms change. If a source asks for removal, its rows can be dropped from the next run.
 

@@ -14,7 +14,7 @@
 
 ## How to read this document
 
-<img src="analysis-design/diagrams/06-use-case.png" alt="Use case diagram: the learner, the analyst, the maintainer and the automation, and the cases each one drives">
+<img src="../../Analysis-and-Design/diagrams/06-use-case.png" alt="Use case diagram: the learner, the analyst, the maintainer and the automation, and the cases each one drives">
 
 <p class="cap">Who the system serves and what each one drives. The four actors on the outside are the ones the requirements are written for; the cases on the inside are what the functional requirements below make testable.</p>
 
@@ -38,13 +38,13 @@ Each requirement has an identifier, a statement that can be tested, the place in
 | FR-12 | Rank a short path of courses per family by the number of new skills each adds | `fact_family_path`. Checked by Every family with courses has a path; steps start at 1 and are unbroken |
 | FR-13 | Write a daily snapshot and one history block per day | `fact_daily_snapshot`, `data/history/skill_daily.csv`. Checked by `test_history_has_one_block_per_day` |
 | FR-14 | Run the quality gates and stop the run before publication on any failure | `notebooks/04_quality_gates.ipynb`. Checked by Gate results table; `test_no_failed_gates` |
-| FR-15 | Publish the dashboard pages and a sources page, and build every PDF from markdown | `notebooks/06_site_and_docs.ipynb`, `pipeline/docs/build_docs.py`. Checked by The site folder holds every page; `docs.yml` fails if any document produces no PDF |
-| FR-16 | Export the CSVs the private Sheet and the poster read, keeping every export and every job-level file out of the repository | `data/exports/`, `.gitignore`, the Sheet sync. Checked by `git ls-files data/exports` printing nothing |
+| FR-15 | Publish the project page, the interactive dashboard and a sources page, and build every PDF from markdown | `notebooks/06_site_and_docs.ipynb`, `pipeline/docs/build_docs.py`. Checked by The site folder holds every page; `docs.yml` fails if any document produces no PDF |
+| FR-16 | Export the CSVs the Power BI report and the poster read, keep the private Sheet mirror current, and keep every export and every job-level file out of the repository | `data/published/`, `data/exports/`, `.gitignore`, the Sheet sync. Checked by `git ls-files data/exports` printing nothing |
 | FR-17 | Run the whole pipeline from one entry point, all stages or a range | `pipeline/ops/run.py`. Checked by running a range of stages through `pipeline/ops/run.py` |
 | FR-18 | Skip a run when the history already holds today, with a documented override | `already_refreshed()` in `pipeline/ops/run.py`. Checked by `test_same_day_guard` |
 | FR-19 | Record what each source returned and whether it failed | `pipeline_run`. Checked by one row per source, with requests, raw records and clean rows |
 | FR-20 | Resolve one country per posting from its location text, from committed lookups, and say how it was found or why it was not | `pipeline/collect/geo.py`, `reference/country_lookup.csv`, `place_lookup.csv`, `location_phrases.csv`, `stg_job.country_*`. Checked by Gate G10, `test_country_*` |
-| FR-21 | Publish country aggregates and a country map with the excluded share stated, and keep the listed-countries count out of every total | `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, site page 8. Checked by `test_country_marts_add_up`, `test_dim_country_bridge_and_dedup_key`, `test_namibia_code_survives_and_map_geometry_matches` |
+| FR-21 | Publish country aggregates and a country map with the excluded share stated, and keep the listed-countries count out of every total | `mart_country_summary`, `mart_country_skill_gap`, `mart_country_coverage`, `mart_country_reach`, the Geography view. Checked by `test_country_marts_add_up`, `test_dim_country_bridge_and_dedup_key`, `test_namibia_code_survives_and_map_geometry_matches` |
 | FR-22 | Show on every page when a source failed to answer in the latest run, without failing the run | `pipeline_run.status`, the notice and the pulled-in-run columns built by `notebooks/06_site_and_docs.ipynb` |
 | FR-23 | Check the whole model after the marts are built (keys, references, the country bridge, joins on keys, totals that must agree) and stop the run on any failure | `pipeline/warehouse/verify_model.py`, notebook 05, `data/exports/model_verification.csv`. Checked by `test_model_verification_passes` |
 
@@ -73,6 +73,6 @@ The chain from requirement to evidence, in the order a reviewer would walk it:
 | Requirement | This document | What was asked for |
 | Implementation | Notebook and SQL paths named in each row | Where it happens |
 | Gate or test | `gate_results`, `tests/test_pipeline.py` | That it happens on every run |
-| Published figure | Site page or mart named in `04_dashboard_pages.md` | What a reader sees |
+| Published figure | Dashboard view or mart named in `04_dashboard_pages.md` | What a reader sees |
 
 A requirement whose gate passes but whose figure is absent is not satisfied; a figure whose gate is absent is not trusted. Both halves are checked on every run: every gate passes, and every mart named above has rows.

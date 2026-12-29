@@ -27,7 +27,7 @@ The project is ten work packages, each with a deliverable that exists in the rep
 | WP5 | Skill dictionary | Skills with alias patterns, mined and reviewed | `reference/skill_dictionary.csv`, reviewed mined candidates |
 | WP6 | Warehouse | Schema, views and marts in SQL | SQL split into schema, views and marts |
 | WP7 | Quality gates | Checks that stop the run | Gate groups, `gate_results` |
-| WP8 | Presentation | The dashboard pages, sources page, Power BI exports, data dictionary, poster | Site pages, exports, described columns |
+| WP8 | Presentation | The dashboard, sources page, Power BI exports, data dictionary, poster | The site, exports, described columns |
 | WP9 | Documentation | Markdown source and generated PDFs | Generated documents, `pipeline/docs/build_docs.py` |
 | WP10 | Automation | Daily run, tests, PDF build, deploy, notification | The workflows, the test suite, `pipeline/ops/run.py` |
 
@@ -49,7 +49,7 @@ There are no calendar dates, because the work was not scheduled against one. Eac
 | Time (UTC) | What runs | Why at that time |
 |---|---|---|
 | First slot | `daily.yml`: every notebook, the tests, the PDFs, the commit, the deploy, the notification | 00:17 UTC, as soon as the UTC date turns |
-| Later slots | The same workflow, six in all through the morning and one at 13:07 UTC | Covers a dropped or delayed slot; each exits immediately when today is already in the history |
+| Later slots | The same workflow, five more in all, the last at 13:07 UTC | Covers a dropped or delayed slot; each exits immediately when today is already in the history |
 | Watchdog | `watchdog.yml`, every two hours | Dispatches a refresh when the day has no run that succeeded or is still going |
 | On every push to the docs | `docs.yml`: build every PDF, check each has pages | Catches a broken document before it is published |
 | On every push to the site | `pages.yml`: deploy `site/` | Publishes what the run wrote |
@@ -63,7 +63,7 @@ There are no calendar dates, because the work was not scheduled against one. Eac
 | Python entry points and builders | The entry point, the country resolver (`geo.py`), the model verification (`verify_model.py`), the document, diagram, poster and pipeline-canvas builders |
 | Reference files | CSV lookups (skill dictionary, family rules, employer list, employment type and work mode, three country lookups, country to continent, mined candidates, column descriptions) and one geometry file with country outlines for the map |
 | Tests | Provenance, gates, shares, family counts, skill matching, the same-day guard, history, country resolution, employment type, the country bridge and `dedup_key`, the Namibia code, and the full model verification |
-| Published surface | Eight site pages, exports, PDFs, the poster and DAX measures |
+| Published surface | The site (a project page, one interactive dashboard and a sources page), exports, PDFs, the poster and DAX measures |
 
 
 ## Risk register

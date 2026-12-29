@@ -37,20 +37,20 @@ A failed gate stops the run before anything is published, and a model check runs
 
 ## What the dashboard shows
 
-The dashboard is the project's front door. Each page answers one question, and each is built from a mart rather than from a spreadsheet.
+The dashboard is the project's front door: one interactive page, opened from the site's own front page. Each view answers one question, and each is built from a mart rather than from a spreadsheet.
 
-| Page | Question it answers |
+| View | Question it answers |
 |---|---|
-| Market overview | How big are the two sides, and what are the limits? |
+| Overview | How big are the two sides, and what are the limits? |
 | Role families | Which families hire the most? |
-| Skill demand and pay | Which skills are asked for most, and what is paid where a salary is stated? |
+| Skills & pay | Which skills are asked for most, and what is paid where a salary is stated? |
 | Course supply | What do free courses teach? |
-| Gap analysis | Which skills are under-served, and which are oversupplied? |
-| Coverage paths | For each family, which courses cover the most required skills with the fewest courses? |
-| Trends and pipeline health | How does the picture move by posting date, and can the data be trusted? |
-| Countries | Where are postings placed, how much of the total is not placed, and which skills lead in the larger countries? |
+| Skill gaps | Which skills are under-served, and which are oversupplied? |
+| Paths | For each family, which courses cover the most required skills with the fewest courses? |
+| Trends | How does the picture move by posting date, and can the data be trusted? |
+| Geography | Where are postings placed, how much of the total is not placed, and which skills lead in the larger countries? |
 
-A reader can move between the pages and the written record: the dashboard carries the current figures, the documents carry the definitions, the rules and the limits behind them.
+A reader can move between the views and the written record: the dashboard carries the current figures, the documents carry the definitions, the rules and the limits behind them.
 
 ## How a figure can be traced
 

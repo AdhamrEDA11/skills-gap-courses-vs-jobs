@@ -29,29 +29,30 @@ GROUP_DESC={'project':'The question, the scope, the requirements, the plan and h
  'analysis-design':'What the system answers, where each fact comes from, how it is built and modelled',
  'phases':'The phase plan, what each phase produced, and what the gates check',
  'reference':'The warehouse tables and columns, and the meaning of every field'}
-DOCS=[  # (path under docs/, group)
- ('project/00_summary.md','project'),
- ('project/01_introduction.md','project'),
- ('project/02_scope.md','project'),
- ('project/03_stakeholders.md','project'),
- ('project/04_requirements.md','project'),
- ('project/05_methodology.md','project'),
- ('project/06_planning.md','project'),
- ('project/07_source_mapping.md','project'),
- ('project/08_kpis.md','project'),
- ('project/09_assumptions_limitations.md','project'),
- ('project/10_glossary.md','project'),
- ('project/11_operations.md','project'),
- ('analysis-design/01_system_concept.md','analysis-design'),
- ('analysis-design/02_target_question.md','analysis-design'),
- ('analysis-design/03_source_register.md','analysis-design'),
- ('analysis-design/04_dashboard_pages.md','analysis-design'),
- ('analysis-design/05_architecture.md','analysis-design'),
- ('analysis-design/06_data_model.md','analysis-design'),
- ('phases/01_phase_plan.md','phases'),
- ('phases/02_phase_writeups.md','phases'),
- ('phases/03_quality_gate_results.md','phases'),
- ('reference/data_dictionary.md','reference'),
+DOCS=[  # (path from the repository root, group). The design set lives in its own folder at the root, beside the
+          # committed master PDF it produces, so the folder a reader opens holds the markdown, the diagrams and the PDF.
+ ('docs/project/00_summary.md','project'),
+ ('docs/project/01_introduction.md','project'),
+ ('docs/project/02_scope.md','project'),
+ ('docs/project/03_stakeholders.md','project'),
+ ('docs/project/04_requirements.md','project'),
+ ('docs/project/05_methodology.md','project'),
+ ('docs/project/06_planning.md','project'),
+ ('docs/project/07_source_mapping.md','project'),
+ ('docs/project/08_kpis.md','project'),
+ ('docs/project/09_assumptions_limitations.md','project'),
+ ('docs/project/10_glossary.md','project'),
+ ('docs/project/11_operations.md','project'),
+ ('Analysis-and-Design/01_system_concept.md','analysis-design'),
+ ('Analysis-and-Design/02_target_question.md','analysis-design'),
+ ('Analysis-and-Design/03_source_register.md','analysis-design'),
+ ('Analysis-and-Design/04_dashboard_pages.md','analysis-design'),
+ ('Analysis-and-Design/05_architecture.md','analysis-design'),
+ ('Analysis-and-Design/06_data_model.md','analysis-design'),
+ ('docs/phases/01_phase_plan.md','phases'),
+ ('docs/phases/02_phase_writeups.md','phases'),
+ ('docs/phases/03_quality_gate_results.md','phases'),
+ ('docs/reference/data_dictionary.md','reference'),
 ]
 TOC_RE=re.compile(r'<!-- toc -->.*?<!-- /toc -->',re.S)
 
@@ -69,7 +70,7 @@ def has_keyword(pdf,needle):
     return any(needle.encode() in s for s in streams(raw))
 
 AGGREGATES=('Skills-Gap-Project-Docs.pdf',)   # every document in one file
-GENERATED={'phases/03_quality_gate_results.md','reference/data_dictionary.md'}   # written by the run, not by hand: they change on every run, so they do not decide a rebuild
+GENERATED={'docs/phases/03_quality_gate_results.md','docs/reference/data_dictionary.md'}   # written by the run, not by hand: they change on every run, so they do not decide a rebuild
 AGGREGATE_RECORD=PDF_DIR/'aggregates.json'   # when each aggregate was last built, and the keyword it carries
 
 def utc_today():
@@ -119,6 +120,22 @@ def aggregate_plan(name,pdf,keyword,authored=None,force=False,today=None,record_
 
 def gh_slug(t):
     t=re.sub(r'[`*_]','',t.lower()); t=re.sub(r'[^\w\s-]','',t); return re.sub(r'\s','-',t.strip())
+SRC_RE=re.compile(r'(src)="([^"]+)"')
+def localise(body,md_path):
+    """Point every image at the file it names, resolved from the markdown file's own folder.
+
+    A relative src in markdown is read by GitHub against the file's folder, and by WeasyPrint against one base for the
+    whole build. The two disagreed the moment a document sat in a subfolder: `src="assets/x.svg"` in docs/project/ is
+    docs/project/assets/x.svg on github.com and docs/assets/x.svg in the PDF, so one of them was always broken. Resolving
+    here means the markdown keeps the path a reader on github.com can follow, and the PDF still gets the right file
+    whatever base the build uses."""
+    base=Path(md_path).parent
+    def rep(m):
+        src=m.group(2)
+        if src.startswith(('http://','https://','data:','file:')): return m.group(0)
+        return f'{m.group(1)}="{(base/src).resolve().as_uri()}"'
+    return SRC_RE.sub(rep,body)
+
 def parse(path):
     text=path.read_text(encoding='utf-8')
     title=re.search(r'^# (.+)$',text,re.M).group(1).strip()
@@ -128,7 +145,7 @@ def parse(path):
     body=re.sub(r'^> .+\n','',body,count=1,flags=re.M)
     heads=[h.strip() for h in re.findall(r'^## (.+)$',body,re.M)]
     return text,title,purpose,body,heads
-COVERAGE_DOC = 'project/07_source_mapping.md'
+COVERAGE_DOC = 'docs/project/07_source_mapping.md'
 COVERAGE_START = '<!-- source-coverage -->'
 COVERAGE_END = '<!-- /source-coverage -->'
 
@@ -206,7 +223,7 @@ def coverage_section(root=ROOT):
 
 def refresh_source_coverage(root=ROOT):
     """Put the coverage disclosure into the source-mapping document, between its markers."""
-    path = Path(root) / 'docs' / COVERAGE_DOC
+    path = Path(root) / COVERAGE_DOC
     if not path.exists():
         return False
     text = path.read_text(encoding='utf-8')
@@ -274,7 +291,7 @@ def section(i,doc,path_key,number_label,label=None,color=None,stamp=None):
     # both checks failing on every document; it is written here for every builder, so no caller can forget it.
     stamp = stamp if stamp is not None else run_stamp()
     if label is None: label,color=GROUPS[doc['group']]
-    h,_toc=to_html(doc['body']); sid=f's{i}'
+    h,_toc=to_html(localise(doc['body'],doc['path'])); sid=f's{i}'
     h=re.sub(r'id="([^"]+)"',lambda m:f'id="{sid}-{m.group(1)}"',h)   # unique heading ids across the bundle
     kick=f'{label}' if not number_label else f'{label} &middot; {number_label}'
     # The document states no figures: the dashboard and the published JSON carry them, and every figure there is the
@@ -285,7 +302,7 @@ def section(i,doc,path_key,number_label,label=None,color=None,stamp=None):
            f'<div class="k"><div class="klabel">Read with</div><div class="kval blue">The live dashboard</div>'
            f'<div class="ref">Every figure lives there, and it is the current run each time it opens</div></div>'
            f'<div class="k"><div class="klabel">What this is</div><div class="kval">The written record</div>'
-           f'<div class="ref">Markdown in docs/ is the source of truth behind this page</div></div>'
+           f'<div class="ref">Markdown in the repository is the source of truth behind this page</div></div>'
            f'</div>')
     head=(f'<div class="dochead"><div class="rule"></div>'
           f'<div class="kicker">{kick}</div>'
@@ -309,11 +326,11 @@ def main(force=False,diagrams=True):
                               +(ROOT/'pipeline'/'model'/'build_diagrams.py').read_bytes()).hexdigest()[:12]
     docs={}; changed_md=[]
     for key,grp in DOCS:
-        path=DOCS_DIR/key
+        path=ROOT/key
         if not path.exists(): print('missing',key); continue
         text,title,purpose,body,heads=parse(path)
         if refresh_md_toc(path,text,heads): changed_md.append(key)
-        docs[key]=dict(group=grp,title=title,purpose=purpose,body=body,heads=heads,
+        docs[key]=dict(group=grp,title=title,purpose=purpose,body=body,heads=heads,path=path,
                        hash=hashlib.sha256((body+title+purpose).encode()).hexdigest()[:12])
     built=[]; sections=[]; csss=[]
     for i,(key,d) in enumerate(docs.items(),1):
@@ -322,7 +339,7 @@ def main(force=False,diagrams=True):
         # describes, or a release assembled on 12 December ships a page stamped "Data through 2026-12-11"
         out=PDF_DIR/(Path(key).stem+'.pdf'); kw=f'src:{d["hash"]} style:{style_hash} through:{run_date()}'
         if not force and out.exists() and has_keyword(out,kw): continue
-        HTML(string=page_html([sec],[pcss],kw),base_url=str(DOCS_DIR)).write_pdf(out); built.append(out.name)
+        HTML(string=page_html([sec],[pcss],kw),base_url=str(ROOT)).write_pdf(out); built.append(out.name)
     # all documents in one file: cover, one contents page, then every document
     allkw='bundle '+' '.join(f'{d["hash"]}' for d in docs.values())+f' style:{style_hash} through:{run_date()}'
     authkw='bundle '+' '.join(d['hash'] for k,d in docs.items() if k not in GENERATED)+f' style:{style_hash} through:{run_date()}'
@@ -343,7 +360,7 @@ def main(force=False,diagrams=True):
                f'<div class="list"><div class="lbl">Inside</div>{rows}</div>'
                '<div class="note">Every fact keeps its source name and URL. Nothing is invented, estimated or '
                'currency-converted. The documents state no figures: the dashboard and the published JSON carry the '
-               'current run, and the markdown in docs/ is the source of truth behind every page here.</div>'
+               'current run, and the markdown in the repository is the source of truth behind every page here.</div>'
                f'<div class="foot">{html.escape(run_stamp())} &middot; '
                'adhamreda11.github.io/skills-gap-courses-vs-jobs &middot; '
                'github.com/AdhamrEDA11/skills-gap-courses-vs-jobs</div></section>')
@@ -359,7 +376,7 @@ def main(force=False,diagrams=True):
         toc+='</section>'
         # both keywords are written into the PDF: `all` says which version of every document it holds, `authored` is the
         # one the rebuild decision compares, and has_keyword can only find a keyword that is really in the file
-        HTML(string=page_html([s for _,s in sections],csss,allkw+' '+authkw,cover+toc),base_url=str(DOCS_DIR)).write_pdf(bundle); built.append(bundle.name)
+        HTML(string=page_html([s for _,s in sections],csss,allkw+' '+authkw,cover+toc),base_url=str(ROOT)).write_pdf(bundle); built.append(bundle.name)
         record_aggregate(bundle.name,allkw,authkw)
     else: print(f'{bundle.name}: {why}')
     print('markdown contents refreshed:',changed_md or 'none'); print('PDFs built:',built or 'none (up to date)')

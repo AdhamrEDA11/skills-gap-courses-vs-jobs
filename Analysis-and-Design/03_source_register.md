@@ -22,7 +22,7 @@ Checked from live requests and the sources' own terms. **Allowed** means a publi
 | Course catalogs | MIT Learn (OCW), MITx Online, Microsoft Learn, freeCodeCamp | Yale Open Courses | Kaggle Learn, Google Cloud Skills Boost, Stanford Online, OpenLearn, HarvardX, Saylor Academy |
 | Job sources | Himalayas, Remotive, Arbeitnow, Jobicy, Remote OK, Greenhouse, Lever, Ashby career boards | Adzuna (needs a free key), JobSearch Sweden (verified, parked) | USAJobs (skipped), The Muse, Bundesagentur für Arbeit (403), ReliefWeb (appname gate), EURES (no published API) |
 
-<img src="assets/source-matrix.svg" alt="Every source probed, with the access found and the decision: twelve allowed, one conditional, one that needs a key, one skipped, ten blocked and one parked">
+<img src="../docs/assets/source-matrix.svg" alt="Every source probed, with the access found and the decision: twelve allowed, one conditional, one that needs a key, one skipped, ten blocked and one parked">
 
 ## Course catalogs
 

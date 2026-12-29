@@ -25,7 +25,7 @@
 | One source only | `SOURCES=arb,rema python pipeline/ops/run.py 1` | Collects only the named collectors |
 | Tests | `python tests/test_pipeline.py` | Every test in the file, against the last warehouse, including the model verification |
 | Rebuild the PDFs | `python pipeline/docs/build_docs.py --force` | Every document, from its markdown |
-| Rebuild the diagrams | `python pipeline/model/build_diagrams.py` | The SVGs in `docs/assets/` (the draw.io set in `docs/analysis-design/diagrams/` is `build_drawio.py`) |
+| Rebuild the diagrams | `python pipeline/model/build_diagrams.py` | The SVGs in `docs/assets/` (the draw.io set in `Analysis-and-Design/diagrams/` is `build_drawio.py`) |
 | Verify the model | `python pipeline/warehouse/verify_model.py` | Every key, reference, bridge and total check, one line each; exits non-zero on any failure and writes `data/exports/model_verification.csv` |
 | The poster | nothing to run | `poster/poster.png` is a committed file, and `poster/poster.pdf` is the same image on a 1920x1080pt page. The run does not build it: a poster that changed every run was a poster nobody could quote |
 
@@ -40,11 +40,11 @@ The run needs Python and the packages in `requirements.txt`. WeasyPrint also nee
 | Skills | Writes `fact_job_skill` and `fact_course_skill` | The run stops |
 | Gates | Writes one `gate_results` row per check, then raises if any failed | The run stops before anything is published |
 | Marts | Builds the views and every mart, the coverage paths, the history block and `data/exports/`, then runs the model checks | The run stops, and the model checks name the failing check |
-| Site and docs | Writes `site/` (the pages and Sources), the data dictionary and the gate report | The site keeps its previous version, which is dated, so the staleness is visible |
+| Site and docs | Writes `site/` (the project page, the dashboard and Sources), the data dictionary and the gate report | The site keeps its previous version, which is dated, so the staleness is visible |
 
 ## One run, from trigger to published page
 
-<img src="analysis-design/diagrams/04-activity.png" alt="Activity diagram: trigger, same-day guard, notebooks, tests, PDFs, the gate decision, the commit, the deploy and the notification, with the two stop paths">
+<img src="../../Analysis-and-Design/diagrams/04-activity.png" alt="Activity diagram: trigger, same-day guard, notebooks, tests, PDFs, the gate decision, the commit, the deploy and the notification, with the two stop paths">
 
 <p class="cap">One run end to end. The guard decides whether the run happens at all; the gate decision is the only path to a commit; the stop paths leave the published site as it was, still dated from its last successful run.</p>
 
@@ -62,12 +62,12 @@ The run needs Python and the packages in `requirements.txt`. WeasyPrint also nee
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
-| A source returns zero rows | API changed, or the endpoint is refusing | Read `pipeline_run.status` and the notice at the top of every site page; check the source register for its terms; do not raise the request rate |
+| A source returns zero rows | API changed, or the endpoint is refusing | Read `pipeline_run.status` and the notice at the top of every dashboard view; check the source register for its terms; do not raise the request rate |
 | A run stops at gate G6 | Skill hit rate below the threshold for one source | Inspect the source's description field; a markup change usually empties it |
 | A run stops at gate G7 | Unclassified share above the threshold | A source changed its category labels; add a rule to `reference/role_families.csv` |
-| A source answers HTTP 429 or 403 partway through a pull (too many requests, or a refusal), as Himalayas does on some days | A 429 is retried with a capped backoff first: a few tries per request, with a doubling wait up to a cap, and a bounded wait added per source and for the run. If the retries clear it the pull carries on and the day can be whole; if they do not, the source is stopped for that run. A 403 stops at once, with no retry. The stop is recorded as `partial:429` or `partial:403` in `pipeline_run`, and a red "Partial pull in the latest run" notice naming it appears on every site page, because the run holds fewer of its postings than a complete pull | Nothing to fix. The rows kept are real and nothing is estimated or filled in; do not force a second refresh the same day, the next scheduled run starts a fresh sample |
+| A source answers HTTP 429 or 403 partway through a pull (too many requests, or a refusal), as Himalayas does on some days | A 429 is retried with a capped backoff first: a few tries per request, with a doubling wait up to a cap, and a bounded wait added per source and for the run. If the retries clear it the pull carries on and the day can be whole; if they do not, the source is stopped for that run. A 403 stops at once, with no retry. The stop is recorded as `partial:429` or `partial:403` in `pipeline_run`, and a red "Partial pull in the latest run" notice naming it appears on every dashboard view, because the run holds fewer of its postings than a complete pull | Nothing to fix. The rows kept are real and nothing is estimated or filled in; do not force a second refresh the same day, the next scheduled run starts a fresh sample |
 | A source reports `error:capped` | Its pull reached the safety bound on pages while the source still had more | The rows kept are real and the day is short; the status is not `ok`, so the run is red and the site keeps the last complete run. Read the source's terms before raising `PAGE_CAP` in `01_collect.ipynb`, then re-run. Nothing to fix in the data: no row is estimated or filled in |
-| A source fails outright and returns no rows | The source is stopped for that run, its status is recorded as `error`, and a red "Pull failed in the latest run" notice naming it appears on every site page | Nothing to fix; its rows come from the earlier stored pull, and its row count is not today's |
+| A source fails outright and returns no rows | The source is stopped for that run, its status is recorded as `error`, and a red "Pull failed in the latest run" notice naming it appears on every dashboard view | Nothing to fix; its rows come from the earlier stored pull, and its row count is not today's |
 | A run stops at gate G10, G11 or G12 | Country fields disagree with the lookup, a value is outside its closed set, or the country tables or `dedup_key` disagree with the postings | Read the gate detail; fix the lookup file or the loader, not the rows |
 | A run stops at the model checks | A key repeats, a reference does not resolve, or a total disagrees | Run `python pipeline/warehouse/verify_model.py` and read the lines marked FAIL |
 | A run stops at gate G8 | Rows without source name or URL | A collector stopped writing the URL field; fix the collector, do not patch the rows |

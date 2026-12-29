@@ -27,7 +27,7 @@ Live requests to every candidate and its terms page. The result is in the source
 
 - One function per source, a polite delay between requests, resumable (a URL already stored today is not fetched again).
 - Raw JSON is stored verbatim in `data/raw.db` with the URL and fetch time, and a `pull_log` row per run.
-- The job sources: the public boards and the Greenhouse, Lever and Ashby feeds of a curated employer list. A source that answers HTTP 403 is stopped at once; a 429 is retried with a capped backoff and then stopped. Either way the stop is recorded as `partial` with the code and stated in a notice on every site page.
+- The job sources: the public boards and the Greenhouse, Lever and Ashby feeds of a curated employer list. A source that answers HTTP 403 is stopped at once; a 429 is retried with a capped backoff and then stopped. Either way the stop is recorded as `partial` with the code and stated in a notice on every dashboard view.
 - Himalayas is read two ways: the unfiltered feed (hiring volume) and family queries of several pages each (skills only).
 - Remotive is called once a day and returns a small free feed.
 
@@ -66,7 +66,7 @@ The gates and the reported-only check write to `gate_results`. Any failure raise
 
 **Notebook:** `notebooks/06_site_and_docs.ipynb`.
 
-- Builds the static site `site/` (eight pages and a sources page) and the CSV exports in `data/exports/`.
+- Builds the static site `site/` (the project page, the interactive dashboard and a sources page) and the CSV exports in `data/exports/`.
 - Generates the data dictionary and the quality gate report from the live warehouse.
 - Soft skills are flagged and hidden by default. Salary is USD only, shown with n, with cells below a small posting threshold suppressed. Trends use posting dates, and weeks with too few postings are hidden.
 

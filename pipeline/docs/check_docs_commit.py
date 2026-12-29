@@ -51,7 +51,8 @@ def problems(paths, digest_matches=None):
     committed alone with a new digest asserts a run for a set it was not written with (run 116)."""
     if paths is None:
         return []
-    documents = [p for p in paths if p.startswith('docs/') and not p.startswith('docs/pdf/')]
+    documents = [p for p in paths if (p.startswith('docs/') or p.startswith('Analysis-and-Design/'))
+                 and not p.startswith('docs/pdf/')]
     stamp = STAMP in paths
     rebuilt = [p for p in documents if p != STAMP]
     out = []

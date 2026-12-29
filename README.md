@@ -47,13 +47,13 @@ It measures what postings state and what catalogs list. It cannot say whether a 
 
 ## Documents
 
-Every document is markdown in [`docs/`](docs/) and a PDF built from it. The case study is the short version; the project set is the full record.
+Every document is markdown in the repository and a PDF built from it: the project definition, the build record and the reference in [`docs/`](docs/), and the analysis and design set in [`Analysis-and-Design/`](Analysis-and-Design/) beside its diagrams and the master PDF. The case study is the short version; the project set is the full record.
 
 | Document | What it covers |
 |---|---|
 | [Case study](docs/case-study.pdf) | The project end to end, written for a reader who wants the whole picture in one sitting |
 | [Project definition](docs/project/00_summary.md) | The question, the scope, the requirements, the plan and how a run is operated |
-| [Analysis and design](docs/analysis-design/01_system_concept.md) | What the system answers, where each fact comes from, how it is built and modelled |
+| [Analysis and design](Analysis-and-Design/01_system_concept.md) | What the system answers, where each fact comes from, how it is built and modelled |
 | [Build record](docs/phases/01_phase_plan.md) | The phases, what each one produced, and what the quality gates check |
 | [Reference](docs/reference/data_dictionary.md) | The warehouse tables and columns, and the meaning of every field |
 | [Poster](poster/poster.pdf) | The project on one page, drawn from the same run |
@@ -74,16 +74,17 @@ The pipeline needs Python and the packages in `requirements.txt`; the document b
 ## Repository layout
 
 ```
-notebooks/      the pipeline, one notebook per stage, with outputs
-pipeline/       the entry point, the builders and the checks
-sql/            schema, views and marts
-reference/      the dictionaries, rules and lookups the pipeline reads
-site/           the static site GitHub Pages deploys
-docs/           the documents as markdown, with their assets
-images/         the images the README uses
-tests/          the tests the daily workflow runs
-.github/        the workflows: refresh, deploy, documents
-data/           published aggregates and the daily history (job-level files are never committed)
+notebooks/            the pipeline, one notebook per stage, with outputs
+pipeline/             the entry point, the builders and the checks
+sql/                  schema, views and marts
+reference/            the dictionaries, rules and lookups the pipeline reads
+site/                 the static site GitHub Pages deploys
+docs/                 the project definition, the build record and the reference, as markdown
+Analysis-and-Design/  the analysis and design documents, their diagrams and the master PDF
+images/               the images the README uses
+tests/                the tests the daily workflow runs
+.github/              the workflows: refresh, deploy, documents
+data/                 published aggregates and the daily history (job-level files are never committed)
 ```
 
 ## Sources and terms

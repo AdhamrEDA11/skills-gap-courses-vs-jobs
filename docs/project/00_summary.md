@@ -24,7 +24,7 @@ For each role family, which skills do job postings ask for, how much of that dem
 | Current job postings | Five public job-board APIs and the career-board feeds of a curated employer list, after duplicates and expired postings are removed. A posting counts once per company, title and country |
 | Free courses | Four public catalogs |
 | Skills | One dictionary used on both sides, with soft skills flagged and hidden by default |
-| Role families | Fifteen groups, which together cover most postings |
+| Role families | Fourteen named families, plus Other / unclassified for what no rule places |
 | Skill match | Nearly every posting is matched to at least one skill |
 | Gap index | Measured for each pair of a family and a skill |
 | Quality gates | Every gate passes before anything is published, and a final set of model checks (keys, references, the country bridge, totals) passes before the site is written |
@@ -44,7 +44,7 @@ It measures what postings state and what catalogs list. It cannot say whether a 
 
 <div style="break-before:page"></div>
 
-<img src="analysis-design/diagrams/02-dfd-level-1.png" alt="Data flow diagram, level 1: the six processes, the stores each one writes, and the flows between them">
+<img src="../../Analysis-and-Design/diagrams/02-dfd-level-1.png" alt="Data flow diagram, level 1: the six processes, the stores each one writes, and the flows between them">
 
 <p class="cap">The same run as data flow. Six processes, one per notebook; the stores each one writes beside it; the next process reads the previous one's store. The gate decision is the only path to a mart, and the stop path leaves nothing published.</p>
 
