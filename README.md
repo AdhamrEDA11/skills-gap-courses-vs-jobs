@@ -1,4 +1,4 @@
-<img src="images/readme-hero-v8.png" alt="Skills Gap: Courses vs Jobs — a data project: pipeline, warehouse and dashboard">
+<img src="images/readme-hero-v13.png" alt="Skills Gap: Courses vs Jobs — a data project: pipeline, warehouse and dashboard">
 
 <p align="center"><a href="https://adhamreda11.github.io/skills-gap-courses-vs-jobs/Dashboard/Skills-Gap-Interactive.html"><img src="images/readme-dashboard-button.png" alt="Open the live dashboard" width="300"></a></p>
 
