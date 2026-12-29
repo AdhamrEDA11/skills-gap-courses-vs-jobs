@@ -57,8 +57,6 @@ python pipeline/docs/build_docs.py --force   # rebuild every PDF
 python pipeline/docs/build_master.py         # rebuild the one-document master, docs/pdf/Analysis-and-Design.pdf
 python pipeline/model/build_drawio.py         # rebuild the diagrams in analysis-design/diagrams/
 python pipeline/docs/build_powerbi.py        # rebuild the measure library and dashboard/measures-model.dax
-python pipeline/docs/cover_poster.py --in Analysis-and-Design/Skills-Gap-System-Analysis-and-Design.pdf \
-    --out Analysis-and-Design/Skills-Gap-System-Analysis-and-Design.pdf   # the poster as page 1 of that document
 ```
 
 One Power BI document, standalone and deliberately not in the bundle or the master: the measure library,

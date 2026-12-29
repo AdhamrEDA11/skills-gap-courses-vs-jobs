@@ -25,7 +25,7 @@ from pathlib import Path
 import fitz
 
 ROOT = Path(__file__).resolve().parents[2]
-POSTER = ROOT / 'docs' / 'assets' / 'cover' / 'skills-gap-poster.png'
+POSTER = ROOT / 'images' / 'cover' / 'skills-gap-poster.png'
 DOC = ROOT / 'Analysis-and-Design' / 'Skills-Gap-System-Analysis-and-Design.pdf'
 
 MM = 72 / 25.4                  # PostScript points in a millimetre
