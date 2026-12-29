@@ -20,7 +20,7 @@ import star_files
 def exercise_prose(root):
     # Keep the required files explicit. A missing live document must still fail.
     readme, index = 'README.md', 'docs/README.md'
-    expected = {readme, index, 'poster/poster.template.html'}
+    expected = {readme, index}
     assert set(DF.DOCS) == expected, DF.DOCS
     for name in expected:
         path = root / name
@@ -82,16 +82,6 @@ def exercise_prose(root):
         (root / sample).write_text('`dim_course` 8,031', encoding='utf-8')
         assert DF.generated_counts(root, manifest) == []
 
-    # The poster is the one document scanned the other way round: it must state no figure at all, so a figure the
-    # manifest owns is still a failure there, and the styling it is drawn with is not a figure.
-    poster = root / 'poster/poster.template.html'
-    style = '<style>.chev{clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,0 100%)}</style>'
-    poster.write_text(style + '<p>Skills Gap: Courses vs Jobs</p>', encoding='utf-8')
-    assert [p for p in DF.scan(root, manifest)[0] if p[0] == 'poster/poster.template.html'] == []
-    poster.write_text(style + '<p>Skills Gap</p><p>1,234 postings</p>', encoding='utf-8')
-    found = [p for p in DF.scan(root, manifest)[0] if p[0] == 'poster/poster.template.html']
-    assert len(found) == 1 and '1,234' in found[0][2], found
-    poster.write_text('', encoding='utf-8')
 
 
 def exercise_guide(root):

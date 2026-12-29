@@ -17,10 +17,6 @@ on:
         description: "Refresh even if today is already loaded (sets FORCE_REFRESH=1)"
         type: boolean
         default: false
-      refresh_only:
-        description: "Verify the refresh without rebuilding the poster"
-        type: boolean
-        default: false
       reason:
         description: "Why this run exists, when it is not the schedule: the backstop passes its own reason here, and the record and the page say so"
         type: string
@@ -67,7 +63,6 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       skipped: ${{ steps.pipeline.outputs.skipped }}
-      monday: ${{ steps.day.outputs.monday }}
       failed_sources: ${{ steps.pipeline.outputs.failed_sources }}
       pull_outcomes: ${{ steps.pipeline.outputs.pull_outcomes }}
       docs: ${{ steps.docs.outcome }}
@@ -374,7 +369,7 @@ jobs:
         run: python pipeline/warehouse/mart_floor.py --base "${{ steps.base.outputs.base }}"
       - name: Keep a second copy of the day's data (workflow artifact, 90 days), only after the gate has passed
         id: data_artifact
-        # Uploaded after mart_floor on purpose: this artifact is the validated day (the poster job draws from it), so a
+        # Uploaded after mart_floor on purpose: this artifact is the validated day (a local rebuild draws from it), so a
         # day the gate stopped never leaves the runner. The raw job day and the raw snapshot above are different: they
         # are replay inputs kept from the run whatever the gate says, and they are not validated outputs.
         if: steps.pipeline.outputs.skipped != 'true'
@@ -516,9 +511,6 @@ jobs:
           log_failure() { echo "::group::failure $1"; tail -40 "/tmp/$1.log"; echo "::endgroup::"; { echo "### $1 failed"; echo '```'; tail -40 "/tmp/$1.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; }
           for t in test_check_pdfs test_check_diagram test_check_assets test_cover_poster test_doc_numbers test_doc_figures test_history_coverage test_denominator_changes test_site_footer test_site_cutoff test_coverage_finding test_archive_window test_png_opt test_guide_names_the_data test_guide_release test_manifest_lands_with_the_documents test_guide_restore; do python tests/$t.py > "/tmp/$t.log" 2>&1 || { failed="$failed $t"; log_failure "$t"; }; tail -2 "/tmp/$t.log"; done
           if [ -n "$failed" ]; then echo "::error::these document test files failed:$failed"; exit 1; fi
-      - name: Which weekday is the run (UTC)
-        id: day
-        run: echo "monday=$([ "$(date -u +%u)" = 1 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
       - name: Authenticate to Google (Workload Identity, no key)
         id: gcp_auth
         if: steps.pipeline.outcome == 'success' && steps.tests.outcome == 'success' && steps.pipeline.outputs.skipped != 'true' && github.ref == 'refs/heads/main'
@@ -750,89 +742,6 @@ jobs:
           python pipeline/docs/guide_release.py verify
           python tests/test_guide_names_the_data.py
           python tests/test_doc_stamp.py
-
-  poster:
-    # Its own job so a poster that will not render is red in the run without holding back the site deploy: the refresh
-    # already committed its data and pages, and the poster is drawn from those committed exports. Weekly, or on a
-    # manual run. No continue-on-error: a poster that failed used to look like one that was never due.
-    needs: refresh
-    if: needs.refresh.result == 'success' && needs.refresh.outputs.skipped != 'true' && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && !inputs.refresh_only) || (github.event_name != 'workflow_dispatch' && needs.refresh.outputs.monday == '1'))
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12.3"
-          cache: pip
-      - name: Install Python packages and the fonts the poster draws with
-        id: poster_deps
-        run: |
-          pip install -r requirements.txt
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-dejavu-core
-      - name: The exports the refresh built (they are not committed, so the poster takes them from the artifact)
-        id: poster_exports
-        uses: actions/download-artifact@v4
-        with:
-          name: daily-data-${{ github.run_id }}
-          path: data
-      - name: Draw the poster from the exports the refresh built
-        id: poster_draw
-        run: python pipeline/docs/build_poster.py
-      - name: Commit the poster
-        id: poster_commit
-        run: |
-          git config user.name "daily-refresh"
-          git config user.email "actions@users.noreply.github.com"
-          git add poster
-          if git diff --cached --quiet; then echo "no poster change"; exit 0; fi
-          git commit -m "Poster $(date -u +%F)"
-          stashed=0
-          # The artifact carries data/history as the run built it, and the run's data commit now commits the day's
-          # rebuilt course tables, so the pull refuses to overwrite the untracked copies of files it is bringing in: on
-          # 21 December 2026 the poster failed five times on data/history/course/2026-12-21/*.csv, after the day had
-          # already published, and the run went red on it. Those copies are the same bytes the commit carries, so the
-          # artifact's are removed before the pull. A clean without -x leaves the ignored files (data/exports) alone.
-          # Counted on both sides of the clean, so the log says whether it reached the exports rather than leaving that
-          # to the reasoning that it cannot: the artifact puts them in data/exports and the poster is drawn from them.
-          exports_before=$(find data/exports -type f 2>/dev/null | wc -l)
-          course_before=$(find data/history/course -type f 2>/dev/null | wc -l)
-          git clean -fdq data/history/course 2>/dev/null || true
-          exports_after=$(find data/exports -type f 2>/dev/null | wc -l)
-          course_after=$(find data/history/course -type f 2>/dev/null | wc -l)
-          echo "data/exports: $exports_before files before the clean, $exports_after after"
-          # The target of the clean, counted the same way. Equal counts here mean there was nothing untracked to remove,
-          # which is the no-op case; a drop is the clean doing its work. Printing both makes the difference between
-          # "the clean had nothing to do" and "the clean did nothing" a fact in the log instead of an inference.
-          echo "data/history/course: $course_before files before the clean, $course_after after"
-          if [ "$exports_before" -eq 0 ]; then
-            echo "::error::the artifact carried no files under data/exports, so this step cannot tell whether the clean reached them"; exit 1
-          fi
-          if [ "$exports_before" != "$exports_after" ]; then
-            echo "::error::git clean touched data/exports: $exports_before files before, $exports_after after"; exit 1
-          fi
-          if ! git diff --quiet; then git stash push -m "leftovers before the pull" >/dev/null && stashed=1; fi
-          pushed=0
-          for i in 1 2 3 4 5; do
-            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then pushed=1; break; fi
-            echo "poster push attempt $i failed, retrying"; git rebase --abort 2>/dev/null || true; sleep $((i*15))
-          done
-          if [ "$stashed" = 1 ]; then
-            if ! git stash pop >/dev/null 2>&1; then
-              # The leftovers could not be re-applied on top of the commit just pushed, so the pop left conflict entries
-              # in the index and the guard below read them as a failed pull. They are build output this step has already
-              # committed or does not need: on 17 December 2026 that cost run 50001676957 the day after its push had
-              # succeeded, and the error named a pull that had in fact worked. Reset to the pushed commit and drop it.
-              git reset -q --hard HEAD
-              git stash drop >/dev/null 2>&1 || true
-              echo "leftover changes could not be re-applied after the push; they were build output, so the tree was reset to the pushed commit"
-            fi
-          fi
-          if [ "$pushed" != 1 ]; then echo "::error::the poster could not be pushed after 5 attempts"; exit 1; fi
-          if [ -n "$(git ls-files -u)" ]; then echo "::error::unmerged paths remain after the pull:"; git ls-files -u; exit 1; fi
 
   deploy:
     needs: refresh

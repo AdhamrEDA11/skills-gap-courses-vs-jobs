@@ -67,8 +67,8 @@ assert start < at(PUBLISH), (
     'the manifest is generated at the publish step, and it counts every history file it ships, so the rebuild must come '
     'before it: otherwise the manifest counts a course_day row the rebuild has not written yet')
 assert start < at(BEFORE), (
-    'the rebuild must run before the daily-data artifact is uploaded, so the copy kept for the poster and for a local '
-    'rebuild carries the same tables the documents counted')
+    'the rebuild must run before the daily-data artifact is uploaded, so the copy kept for a local rebuild carries the '
+    'same tables the documents counted')
 assert start < at(COMMIT), 'the rebuilt tables must be in the tree the data commit stages (git add data/history)'
 assert start < at(DOCS), (
     'this is the whole point: the documents are built after the rebuild, so the counts they print are the counts the '
@@ -90,37 +90,6 @@ assert course_day == rows == dirs, (
     f'course_day is {course_day} in the manifest, {rows} rows in data/history/course_day.csv and {dirs} directories '
     'under data/history/course: the day index and the rebuilt days must be the same set, or the count the guide prints '
     'is not the archive a reader will load')
-
-# ---- and the job that pulls a tree carrying them clears its own untracked copies first ------------------------------
-POSTER = 'poster_commit'
-poster = WF.by_id(STEPS, POSTER)['body']
-assert 'git clean -fdq data/history/course' in poster, (
-    "the poster job pulls main with the artifact's untracked data/history/course/<day>/ files in its tree, and the run's "
-    'data commit now carries them: on 21 December 2026 that refused the checkout five times and the run went red on the '
-    'poster after the day had already published')
-assert poster.index('git clean -fdq data/history/course') < poster.index('git pull --rebase'), (
-    'the clean has to come before the pull it protects')
-
-# the clean must not reach the ignored files: the exports are the day's build output and data/history/course/.work holds
-# the rebuild's inputs. A clean without -x skips ignored paths, and data/exports/ is ignored, so both survive it.
-clean = [l for l in poster.splitlines() if 'git clean' in l][0]
-flags = [t for t in clean.split() if t.startswith('-')][0]
-assert 'x' not in flags.lstrip('-'), (
-    f'git clean {flags} would delete the ignored files in the tree, data/exports/ among them: the poster needs them')
-ignore = Path('.gitignore').read_text()
-assert 'data/exports/' in ignore and 'data/history/course/.work/' in ignore, (
-    'the exports and the rebuild scratch are only safe from that clean while .gitignore keeps them ignored')
-assert poster.index('exports_before=$(find data/exports') < poster.index('git clean -fdq data/history/course') < poster.index('exports_after=$(find data/exports'), (
-    'the poster counts the exports on both sides of the clean, so the run log shows whether it reached them instead of '
-    'leaving that to the argument that it cannot')
-
-# ---- the poster's clean is exercised, not inferred from its flags --------------------------------------------------
-# Main read "33 files before, 33 after" on the exports as "the clean did nothing". It is the guard, not the target: the
-# clean is pointed at data/history/course. Both counts are printed now, so the log distinguishes a clean with nothing to
-# do from a clean that does nothing, and the command itself is exercised here on a real repository.
-assert 'data/history/course: $course_before files before the clean, $course_after after' in poster, (
-    'the poster step does not print what its own clean target held, so a no-op and a no-target read the same in the log')
-
 
 def test_the_clean_removes_untracked_course_files_and_leaves_the_exports_alone():
     import subprocess, tempfile

@@ -136,7 +136,7 @@ def test_no_workflow_autostashes_a_pull():
 
 
 def test_every_push_step_clears_the_tree_and_fails_on_unmerged_paths():
-    for name, step in (('daily.yml', 'history'), ('daily.yml', 'site_commit'), ('daily.yml', 'poster_commit')):
+    for name, step in (('daily.yml', 'history'), ('daily.yml', 'site_commit')):
         b = step_by_id(name, step)
         assert 'git stash push' in b, f'{step} pulls over a tree it never cleared'
         assert 'pushed=0' in b and 'pushed" != 1' in b, f'{step} can exit 0 without a push having landed'

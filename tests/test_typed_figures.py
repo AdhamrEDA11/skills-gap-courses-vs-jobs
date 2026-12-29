@@ -19,11 +19,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Only a builder that is in the tree: render_model1.py and build_page1_numbers.py were retired (the page-one document
 # went on 24 December 2026) and stayed here, where a missing target was skipped rather than reported.
-TARGETS = ['pipeline/docs/build_poster.py', 'pipeline/model/render_model_full.py',
+TARGETS = ['pipeline/model/render_model_full.py',
            'pipeline/model/build_pipeline_canvas.py', 'pipeline/model/build_drawio.py',
            'pipeline/model/build_diagrams.py', 'pipeline/docs/build_powerbi.py',
            'pipeline/docs/build_docs.py',
-           'notebooks/06_site_and_docs.ipynb', 'poster/poster.template.html']
+           'notebooks/06_site_and_docs.ipynb']
 
 NUM = re.compile(r'(?<![\w.#/-])(\d[\d,]*\.\d+|\d{1,3}(?:,\d{3})+|\d{2,})(%?)(?![\w-])')
 COUNT = re.compile(r'(?<![\w.#/-])(\d+)\s+(?!(?:of|to|or|and|in|on|at|px|pt|mm|h)\b)[A-Za-z]{3,}')   # any count of anything: '6 probed', '4 catalogs'
@@ -78,10 +78,8 @@ ALLOW = []
 def allow(files, context, reason):
     ALLOW.append((re.compile(files), re.compile(context), reason))
 
-allow(r'build_poster|render_model|build_drawio|build_pipeline_canvas', r'--window-size=|arcSize=|;size=\d|strokeWidth=|fontSize=|opacity=|lifelinePerimeter',
+allow(r'render_model|build_drawio|build_pipeline_canvas', r'--window-size=|arcSize=|;size=\d|strokeWidth=|fontSize=|opacity=|lifelinePerimeter',
       'rendering geometry: browser window size and drawing-style attributes, not text a reader sees')
-allow(r'build_poster', r'page is 1800 x 1500|CSS px and the PNG is captured',
-      'the fixed CSS page size the poster is rendered at, stated in the builder so the two output sizes can be checked: rendering geometry, not a figure of the run')
 allow(r'render_model', r'\+ \d+ more columns', 'placeholder the card() function overwrites from the model contract before drawing')
 allow(r'build_pipeline_canvas', r'notebooks 01 to 06|Notebook 0[45] raises',
       'notebook numbers: the names of the six notebooks in the repository, fixed by their file names')
@@ -118,7 +116,6 @@ allow(r'06_site_and_docs', r'Notebook 0[45]|notebook 0[45]', 'notebook file numb
 allow(r'06_site_and_docs', r'<rect x=|width="100%"', 'SVG and HTML layout attributes')
 allow(r'06_site_and_docs', r'Middle 50%', 'the definition of the interquartile range band')
 allow(r'06_site_and_docs', r'about 40 courses', 'what the source register recorded when the catalogue was probed (low value, not collected); a dated note, not a run figure')
-allow(r'poster.template', r'2 Dec 2026', 'the project start date on the poster timeline')
 allow(r'build_pipeline_canvas', r'PNG at 1600 px', 'output width of the canvas image: rendering geometry')
 allow(r'build_drawio', r'font-weight:700', 'CSS weight in a drawio label style')
 allow(r'.', r'\b(order by|group by|then|else|end|when|where|desc|asc)\b|is_soft_skill=\d|\d desc|=\d order',

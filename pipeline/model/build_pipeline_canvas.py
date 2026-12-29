@@ -100,7 +100,7 @@ edge([(1207,BY+CH),(1207,1072)],'fail',["any check","fails"],(1250,1030))
 OX=1420;OW=170
 outs=[(850,'Site pages','Eight pages plus Sources; deployed to GitHub Pages.',["mart tables","pipeline_run"],False,"6"),
       (975,'Documents','Markdown to PDF, data dictionary, gate report.',["gate_results","markdown"],False,None),
-      (1100,'Poster','build_poster.py, run by hand from the exports. Not in the daily run.',["exports"],True,None)]
+      (1100,'Poster','poster/poster.png, a committed file. The run does not build it.',["exports"],True,None)]
 o.append(f'<path d="M1295,{BY+55} L1335,{BY+55} L1335,{1100+55}" fill="none" stroke="{COL["out"]}" stroke-width="2.4"/>')
 for (y,t,sub,l,dash,bd) in outs:
     card(OX,y,OW,110,'out',t,sub,bd,n=17,tsize=14.5)

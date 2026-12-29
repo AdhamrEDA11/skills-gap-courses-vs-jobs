@@ -11,7 +11,7 @@ asking questions.
 ## 1. Purpose
 
 The project joins two public data sets, job postings and free course catalogs, into one warehouse, and publishes an
-eight page site, a set of documents and a poster from it. Every row keeps its source name and URL, nothing is
+eight page site and a set of documents from it. Every row keeps its source name and URL, nothing is
 estimated, and the whole refresh runs on GitHub Actions.
 
 Until 3 December the warehouse was one database file built on the runner. It is now Microsoft SQL Server 2022, running
@@ -116,7 +116,7 @@ never written to the repo. Only the aggregates the site and the documents read a
 
 | Job | What it does | When |
 |---|---|---|
-| `refresh` | the container, the notebooks, the tests, the PDFs, the poster, the commit | schedule, dispatch, repository dispatch |
+| `refresh` | the container, the notebooks, the tests, the PDFs, the commit | schedule, dispatch, repository dispatch |
 | `deploy` | calls `pages.yml`, which uploads `site/` and deploys it | after a refresh that was not skipped |
 | `notify` | posts the result to the ntfy topic | after the refresh, whatever its result |
 
@@ -132,7 +132,6 @@ The `refresh` job, in order:
    and republishes instead of leaving the site stale for the rest of the day.
 6. `python tests/test_pipeline.py`: 25 checks against the warehouse that was just built.
 7. `build_docs.py`, `build_powerbi.py`: every document PDF and the Power BI guide.
-8. `build_poster.py`: the poster, with the figures read from this run's exports.
 9. Commit and push as `daily-refresh <actions@users.noreply.github.com>`, only when the diff is not empty.
 
 The workflow asks for `contents: write`, `pages: write` and `id-token: write`, because the repository's default token
@@ -145,7 +144,7 @@ in the path waits for a person.
   before any step runs.
 - If the container is up but logins are refused, `wh.py wait` gives up after 180 seconds, exits 1, and the job fails
   at that step.
-- Either way the tests, the PDFs, the poster and the commit step do not run, the `deploy` job is skipped because it
+- Either way the tests, the PDFs and the commit step do not run, the `deploy` job is skipped because it
   needs `refresh`, and the previous commit and the live site stay exactly as they were. Nothing partial is published.
 - The next fallback cron (05:47 or 13:07 UTC) starts the whole thing again, because the day still has no history rows.
 - The `notify` job still runs and sends the failure message, so a broken morning is not silent.
@@ -225,7 +224,6 @@ started 18:36:55 UTC, refresh job 29 m 22 s, then build 10 s and deploy 11 s. Ev
 | `06_site_and_docs` | 4 s |
 | tests | 2 s |
 | document PDFs | 41 s |
-| poster | 15 s |
 | commit and push | 4 s |
 
 The commit it produced, `01ccd83`, carried the site, the notebooks, the exports, the history and every PDF.
@@ -297,7 +295,7 @@ day on which the wake does not fire.
 
 ### 7.3 Smaller limits
 
-- The poster step runs with `continue-on-error: true`, so a broken poster passes the run and the old poster stays.
+- The poster is a committed file since 29 December 2026: the run no longer builds it, so there is no poster step to fail.
 - `ubuntu-latest` and `mcr.microsoft.com/mssql/server:2022-latest` are moving tags. The second resolved to 16.0.4325.4
   on 3 December.
 - The notification path no longer depends on the n8n Cloud trial. It depends on ntfy.sh being reachable, and since 5
@@ -335,5 +333,4 @@ day on which the wake does not fire.
 | The schedule path | zero scheduled runs so far | watch the 4 December 01:17 UTC run |
 | Power BI file | the guide and the design pages exist, the file does not | build it, then check the measures against the marts |
 | n8n trial | about 12 days left, no longer in the notify path | only the manual run button and the unused `N8N_WEBHOOK_URL` secret depend on it |
-| Poster step | `continue-on-error: true` | decide whether a broken poster should fail the run |
 | Image tags | `ubuntu-latest`, `2022-latest` | pin both if runs must be reproducible byte for byte |

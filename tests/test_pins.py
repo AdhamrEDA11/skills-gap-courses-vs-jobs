@@ -43,7 +43,7 @@ def test_a_red_run_commits_and_deploys_nothing():
     must wait for a green pipeline and a green test run, and the deploy must wait for a green refresh. Without that, a run
     that dies after notebook 05 wrote part of a day still commits those files and the site deploys them."""
     t, jobs = _jobs()
-    assert {'refresh', 'poster', 'deploy', 'notify'} <= set(jobs), sorted(jobs)
+    assert {'refresh', 'deploy', 'notify'} <= set(jobs), sorted(jobs)
     refresh = jobs['refresh']
     steps = [s for s in refresh.split('\n      - ')[1:] if 'name:' in s]
     writers = [s for s in steps if any(k in s for k in ('git commit', 'git push', 'sheet_sync.py --live', 'google-github-actions/auth'))]
@@ -54,12 +54,11 @@ def test_a_red_run_commits_and_deploys_nothing():
         assert "steps.pipeline.outcome == 'success'" in head, name
         assert "steps.tests.outcome == 'success'" in head, name
     assert "needs.refresh.result == 'success'" in jobs['deploy']
-    assert "needs.refresh.result == 'success'" in jobs['poster']   # the poster never runs on a red refresh
     assert 'id: tests' in refresh
 
 
 def test_no_step_swallows_its_failure():
-    """continue-on-error turns a failed push or a poster that will not render into a green run with stale output."""
+    """continue-on-error turns a failed push into a green run with stale output."""
     t, jobs = _jobs()
     for name, body in jobs.items():
         assert 'continue-on-error' not in body, name

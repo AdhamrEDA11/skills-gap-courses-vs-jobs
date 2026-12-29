@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # against the same manifest by doc_numbers.py.
 # The DAX reference is generated from the model. Check its source separately
 # so that DAX format strings and thresholds are never interpreted as observations.
-DOCS = ('README.md', 'docs/README.md', 'poster/poster.template.html')
+DOCS = ('README.md', 'docs/README.md')
 
 # The shape of a figure a document quotes: a number with a thousands separator, or a percentage. A bare small integer is
 # not scanned: it is a section number, a count of items in a list, or a threshold the text is stating.
@@ -55,11 +55,10 @@ WORD_CLAIMS = (
 # A literal applies only in its own file.
 LITERALS = {doc: {} for doc in DOCS}
 
-# The poster is the one document scanned the other way round. It explains the project in pictures, and the rule for it is
-# that it states no figure at all - not that every figure in it is the run's. So a figure in its reader-visible text is a
-# failure even when the manifest owns that figure, and the styling is not text: the chevron clip-paths and the SVG
-# coordinates in the template are geometry, and to a figure scan the polygon stop "0,100%" reads as the figure 0,100.
-FIGURE_FREE = ('poster/poster.template.html',)
+# A document scanned the other way round: it must state no figure at all, not that every figure in it is the run's. The
+# poster template that used to be the one entry here was retired on 29 December 2026, when the poster became a committed
+# image rather than a template the run filled; the rule stays because the next document of that kind needs it.
+FIGURE_FREE = ()
 
 
 def _blank(match):
