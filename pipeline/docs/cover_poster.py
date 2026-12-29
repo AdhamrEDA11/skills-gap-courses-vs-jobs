@@ -43,25 +43,57 @@ def _rgb(pix, x, y):
     return tuple(v / 255 for v in pix.pixel(x, y)[:3])
 
 
-def draw_cover(page, poster=POSTER):
-    """Draw the poster on an A4 page at its own proportions and continue its edges into the space left over."""
+def plan(poster=POSTER):
+    """Where the poster goes on an A4 page, and the colours that continue it into the space left over.
+
+    Both covers read this: the document that is rebuilt by replacing page 1 (draw_cover, below) and the master that
+    WeasyPrint lays out from HTML (html and css, below). One set of numbers, so the two documents cannot drift apart.
+    """
     pix = _pixmap(poster)
     pw, ph = pix.width, pix.height
     W, H = A4
-    if ph / pw <= H / W:                       # wider than A4: fill the width, continue the top and bottom edges
-        h = W * ph / pw
-        head = min(HEAD_MM * MM, H - h)
-        page.draw_rect(fitz.Rect(0, 0, W, H), color=None, fill=_rgb(pix, 0, ph - 1))
-        page.draw_rect(fitz.Rect(0, 0, W, head), color=None, fill=_rgb(pix, 0, 0))
-        rect = fitz.Rect(0, head, W, head + h)
-    else:                                      # taller than A4: fill the height, continue the left and right edges
-        w = H * pw / ph
-        side = (W - w) / 2
-        page.draw_rect(fitz.Rect(0, 0, W, H), color=None, fill=_rgb(pix, 0, 0))
-        page.draw_rect(fitz.Rect(W - side, 0, W, H), color=None, fill=_rgb(pix, pw - 1, 0))
-        rect = fitz.Rect(side, 0, side + w, H)
-    page.insert_image(rect, filename=str(poster))
+    if ph / pw > H / W:
+        raise SystemExit(f'{poster}: taller than A4, which this cover does not place; the poster in this repository is '
+                         'wider than A4 and fills the width')
+    h = W * ph / pw
+    head = min(HEAD_MM * MM, H - h)
+    top, bottom = _rgb(pix, 0, 0), _rgb(pix, 0, ph - 1)
+    return dict(poster=Path(poster), w=W, h=h, head=head, bottom_mm=(H - head - h) / MM,
+                top_rgb=top, bottom_rgb=bottom,
+                top_hex='#%02x%02x%02x' % tuple(round(v * 255) for v in top),
+                bottom_hex='#%02x%02x%02x' % tuple(round(v * 255) for v in bottom))
+
+
+def draw_cover(page, poster=POSTER):
+    """Draw the poster on an A4 page at its own proportions and continue its edges into the space left over."""
+    g = plan(poster)
+    W, H = A4
+    page.draw_rect(fitz.Rect(0, 0, W, H), color=None, fill=g['bottom_rgb'])
+    page.draw_rect(fitz.Rect(0, 0, W, g['head']), color=None, fill=g['top_rgb'])
+    rect = fitz.Rect(0, g['head'], W, g['head'] + g['h'])
+    page.insert_image(rect, filename=str(g['poster']))
     return rect
+
+
+def html(poster=POSTER, src=None):
+    """The same cover as markup, for a document WeasyPrint lays out. `src` is relative to the HTML's base_url."""
+    g = plan(poster)
+    src = src or ('../' + g['poster'].relative_to(ROOT).as_posix())
+    return (f'<section class="cv"><div class="cvhead" style="height:{g["head"] / MM:.2f}mm;'
+            f'background:{g["top_hex"]}"></div>'
+            f'<img class="cvposter" src="{src}" alt="Skills Gap: Courses vs Jobs, the poster this document belongs to" '
+            f'style="width:{g["w"] / MM:.2f}mm;height:{g["h"] / MM:.2f}mm"></section>')
+
+
+def css(poster=POSTER):
+    """The page and section rules the markup above needs: a full-bleed A4 page in the poster's own bottom colour."""
+    g = plan(poster)
+    return (f'@page coverL{{margin:0;background:{g["bottom_hex"]};'
+            '@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}\n'
+            f'.cv{{page:coverL;width:{g["w"] / MM:.2f}mm;height:297mm;background:{g["bottom_hex"]};overflow:hidden;'
+            'break-after:page;margin:0;padding:0;position:relative}\n'
+            '.cv .cvhead{display:block;width:100%}\n'
+            '.cv .cvposter{display:block;margin:0;padding:0;border:0}\n')
 
 
 def cover_page(poster=POSTER):

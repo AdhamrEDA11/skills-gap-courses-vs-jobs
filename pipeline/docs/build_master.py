@@ -18,6 +18,7 @@ import sys,hashlib,html,re,math
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import build_docs as B
+import cover_poster
 from weasyprint import HTML
 
 ROOT=B.ROOT; DOCS_DIR=B.DOCS_DIR; PDF_DIR=B.PDF_DIR; CSS=B.CSS
@@ -155,35 +156,7 @@ def donut(size=88):
     out.append('</svg>')
     return ''.join(out)
 
-FRONT_CSS="""
-@page coverL{margin:0;background:#0f2a4a;
-  @top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
-@page dash{margin:0;background:#fff;
-  @top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
-.cv{page:coverL;position:relative;width:210mm;height:297mm;background:#0f2a4a;color:#0f2a4a;
-  overflow:hidden;break-after:page;font-family:'DejaVu Sans'}
-.cv .cvrule{position:absolute;left:18mm;top:16mm;right:18mm;border-top:.6pt solid #0f2a4a}
-.cv .cvkick{position:absolute;left:18mm;top:18.5mm;font-size:7pt;letter-spacing:.26em;text-transform:uppercase;
-  color:#5b6b82;font-weight:700}
-.cv .cvt{position:absolute;left:16mm;top:34mm;font-family:'DejaVu Serif';font-size:74pt;line-height:.92;
-  letter-spacing:-.03em;font-weight:700;margin:0;border:0;padding:0;color:#0f2a4a}
-.cv .cvt span{display:block}
-.cv .cvg{color:#1f6fd1}
-.cv .cvband{position:absolute;left:0;top:104mm;width:210mm;background:#0f2a4a;color:#fff;padding:9mm 18mm 10mm 18mm}
-.cv .cvband b{font-family:'DejaVu Serif';font-size:30pt;font-weight:700;letter-spacing:-.01em;line-height:1.12;display:block}
-.cv .cvband p{font-size:10pt;color:#c3d6ea;margin-top:3.5mm;width:120mm;line-height:1.5}
-.cv .cvfacts{position:absolute;left:18mm;top:158mm;width:88mm}
-.cv .cvfacts div{border-top:.5pt solid #c9d4e5;padding:4mm 0 3.6mm 0}
-.cv .cvfacts b{font-size:19pt;font-weight:700;letter-spacing:-.01em}
-.cv .cvfacts span{font-size:7.4pt;letter-spacing:.12em;text-transform:uppercase;color:#5b6b82;margin-left:3mm}
-.cv .cvclose{position:absolute;left:18mm;top:238mm;width:88mm;font-size:9pt;line-height:1.45;color:#33465f;
-  border-top:.5pt solid #cfd8e3;padding-top:3mm;margin:0}
-.cv .cvdonut{position:absolute;right:15mm;top:166mm}
-.cv .cvcap{position:absolute;right:15mm;top:258mm;width:86mm;text-align:right;font-size:7.4pt;color:#5b6b82;
-  line-height:1.45;margin:0}
-.cv .cvfoot{position:absolute;left:18mm;right:18mm;bottom:12mm;font-size:7.2pt;color:#5b6b82;
-  border-top:.5pt solid #c9d4e5;padding-top:3mm}
-.cv .cvfoot i{font-style:normal;float:right;color:#1f6fd1}
+FRONT_CSS=cover_poster.css()+"""
 .db{page:dash;position:relative;width:210mm;height:297mm;padding:14mm 15mm 12mm 15mm;box-sizing:border-box;
   background:#fff;color:#0f2a4a;overflow:hidden;break-after:page;font-family:'DejaVu Sans'}
 .db .dbtop{border-bottom:.6pt solid #0f2a4a;padding-bottom:3mm}
@@ -213,70 +186,9 @@ FRONT_CSS="""
 .db .dbfoot i{font-style:normal;float:right}
 """
 
-def cover_svg():
-    """Full-bleed cover artwork. Bars are schematic (demand against supply), carry no figures or labels."""
-    W,H=210,297
-    o=[f'<svg width="{W}mm" height="{H}mm" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans">',
-       '<defs>'
-       '<linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#0a1c36"/><stop offset="0.55" stop-color="#0f2a4a"/><stop offset="1" stop-color="#0b2a44"/></linearGradient>'
-       '<linearGradient id="dem" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f6fd1"/><stop offset="1" stop-color="#5aa2f0"/></linearGradient>'
-       '<linearGradient id="sup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#12a38f"/><stop offset="1" stop-color="#46d0b8"/></linearGradient>'
-       '<linearGradient id="gap" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f08a24" stop-opacity=".95"/><stop offset="1" stop-color="#f08a24" stop-opacity=".25"/></linearGradient>'
-       '<linearGradient id="gt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5aa2f0"/><stop offset="1" stop-color="#46d0b8"/></linearGradient>'
-       '</defs>',
-       f'<rect width="{W}" height="{H}" fill="url(#bg)"/>']
-    # dot grid
-    for gy in range(10,H,10):
-        for gx in range(10,W,10):
-            o.append(f'<circle cx="{gx}" cy="{gy}" r=".28" fill="#6f8fb8" fill-opacity=".28"/>')
-    # soft glows
-    o.append('<circle cx="178" cy="60" r="70" fill="#1f6fd1" fill-opacity=".10"/><circle cx="30" cy="262" r="80" fill="#12a38f" fill-opacity=".09"/>')
-    # header
-    o.append('<rect x="18" y="17" width="174" height=".35" fill="#c3d6ea" fill-opacity=".7"/>')
-    o.append('<text x="18" y="23.5" font-size="2.6" letter-spacing=".7" fill="#9fb6d3" font-weight="bold">DATA ANALYSIS  ·  ADHAM REDA</text>')
-    # title
-    o.append('<text x="16" y="62" font-family="DejaVu Serif" font-size="30" font-weight="bold" fill="#ffffff" letter-spacing="-.8">Skills</text>')
-    o.append('<text x="16" y="90" font-family="DejaVu Serif" font-size="30" font-weight="bold" fill="#46d0b8" letter-spacing="-.8">Gap</text>')
-    o.append('<rect x="18" y="99" width="22" height="1.3" fill="#f08a24"/>')
-    o.append('<text x="18" y="112" font-family="DejaVu Serif" font-size="10.5" font-weight="bold" fill="#ffffff">Courses vs Jobs</text>')
-    o.append('<text x="18" y="120" font-size="3.3" fill="#b7cbe4">What the market asks for, measured against what free courses teach.</text>')
-    # bars: the nine hard skills most named in postings, demand share against supply share on one common scale
-    bars=FIG.get('skill_bars') or []
-    x0=18; y0=134; rh=12.4; wmax=150
-    mx=max([d for _s,d,_u in bars] or [1])
-    for i,(name,d,u) in enumerate(bars):
-        y=y0+i*rh
-        dw=wmax*d/mx; sw=max(1.6,wmax*u/mx)
-        o.append(f'<text x="{x0}" y="{y+2.2}" font-size="2.5" fill="#b7cbe4" font-weight="bold">{html.escape(name)}</text>')
-        o.append(f'<rect x="{x0}" y="{y+3.4}" width="{dw:.1f}" height="3" rx="1.5" fill="#3f8fe6"/>')
-        o.append(f'<rect x="{x0}" y="{y+7.2}" width="{sw:.1f}" height="3" rx="1.5" fill="#22b8a2"/>')
-        if dw>sw+3:
-            o.append(f'<rect x="{x0+sw+1.2:.1f}" y="{y+7.2}" width="{dw-sw-1.2:.1f}" height="3" rx="1.5" fill="#f08a24" fill-opacity=".75"/>')
-    ly=y0+len(bars)*rh+1
-    o.append(f'<rect x="18" y="{ly}" width="6" height="2.2" rx="1.1" fill="#3f8fe6"/><text x="26" y="{ly+2}" font-size="2.7" fill="#c3d6ea">What jobs ask for</text>')
-    o.append(f'<rect x="64" y="{ly}" width="6" height="2.2" rx="1.1" fill="#22b8a2"/><text x="72" y="{ly+2}" font-size="2.7" fill="#c3d6ea">What free courses teach</text>')
-    o.append(f'<rect x="120" y="{ly}" width="6" height="2.2" rx="1.1" fill="#f08a24"/><text x="128" y="{ly+2}" font-size="2.7" fill="#c3d6ea">The gap</text>')
-    o.append(f'<text x="18" y="{ly+7}" font-size="2.2" fill="#7f97b8">Snapshot of the current run: the nine hard skills named most in postings, demand and supply on one scale.</text>')
-    # pipeline strip
-    py=262; steps=['Job APIs','Course catalogs','Warehouse','Quality gates','Dashboard']
-    sw_=30; gp=6
-    for i,s in enumerate(steps):
-        x=18+i*(sw_+gp)
-        o.append(f'<rect x="{x}" y="{py}" width="{sw_}" height="9" rx="1.6" fill="#ffffff" fill-opacity=".07" stroke="#6f8fb8" stroke-opacity=".6" stroke-width=".25"/>')
-        o.append(f'<text x="{x+sw_/2}" y="{py+5.6}" font-size="2.7" fill="#e6eef8" text-anchor="middle" font-weight="bold">{s}</text>')
-        if i<len(steps)-1:
-            o.append(f'<path d="M{x+sw_+1} {py+4.5} h{gp-2.4}" stroke="#f08a24" stroke-width=".4"/><path d="M{x+sw_+gp-1.8} {py+3.2} l1.4 1.3 l-1.4 1.3" fill="none" stroke="#f08a24" stroke-width=".4"/>')
-    o.append(f'<text x="18" y="278" font-size="2.7" fill="#b7cbe4">One pipeline, run daily, with every fact traced to its source.</text>')
-    o.append('<rect x="18" y="283" width="174" height=".3" fill="#6f8fb8" fill-opacity=".7"/>')
-    # the run this bundle describes, on the cover: a reader who is handed the PDF alone has only this page to place it
-    o.append(f'<text x="18" y="282.5" font-size="2.5" fill="#c3d6ea">{html.escape(B.run_stamp())}</text>')
-    o.append('<text x="18" y="288" font-size="2.5" fill="#9fb6d3">adhamreda11.github.io/skills-gap-courses-vs-jobs</text>')
-    o.append('<text x="192" y="288" font-size="2.5" fill="#5aa2f0" text-anchor="end">github.com/AdhamrEDA11/skills-gap-courses-vs-jobs</text>')
-    o.append('</svg>')
-    return ''.join(o)
-
 def cover():
-    return f'<section class="cv">{cover_svg()}</section>'
+    """The poster, from the one module that places it on an A4 page, so the master and the document agree."""
+    return cover_poster.html()
 
 def dashboard():
     f=FIG; fam=f['families']
