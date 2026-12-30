@@ -5824,3 +5824,236 @@ run_date,country_iso2,country,continent,region_group,single_jobs,listed_country_
 2026-12-29,ZA,South Africa,Africa,Other / mixed,52,74,52,52,0,0.0026,0.0023,1,1
 2026-12-29,ZM,Zambia,Africa,Other / mixed,0,21,,,,,,0,1
 2026-12-29,ZW,Zimbabwe,Africa,Other / mixed,0,20,,,,,,0,1
+2026-12-30,AD,Andorra,Europe,Other / mixed,0,107,,,,,,0,1
+2026-12-30,AE,United Arab Emirates,Asia,Other / mixed,56,56,56,52,4,0.0029,0.0025,1,1
+2026-12-30,AF,Afghanistan,Asia,Other / mixed,0,31,,,,,,0,1
+2026-12-30,AG,Antigua and Barbuda,North America,Other / mixed,0,103,,,,,,0,1
+2026-12-30,AI,Anguilla,North America,Other / mixed,0,95,,,,,,0,1
+2026-12-30,AL,Albania,Europe,Other / mixed,2,119,2,2,0,0.0001,0.0001,1,1
+2026-12-30,AM,Armenia,Asia,Other / mixed,5,37,5,5,0,0.0003,0.0002,1,1
+2026-12-30,AO,Angola,Africa,Other / mixed,0,36,,,,,,0,1
+2026-12-30,AQ,Antarctica,Antarctica,Other / mixed,0,25,,,,,,0,1
+2026-12-30,AR,Argentina,South America,Other / mixed,45,155,45,45,0,0.0023,0.002,1,1
+2026-12-30,AS,American Samoa,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,AT,Austria,Europe,Europe,11,145,11,11,0,0.0006,0.0005,1,1
+2026-12-30,AU,Australia,Oceania,Other / mixed,302,55,302,265,37,0.0154,0.0137,1,1
+2026-12-30,AW,Aruba,North America,Other / mixed,1,95,1,1,0,0.0001,0.0,1,1
+2026-12-30,AX,Åland Islands,Europe,Other / mixed,0,106,,,,,,0,1
+2026-12-30,AZ,Azerbaijan,Asia,Other / mixed,0,33,,,,,,0,1
+2026-12-30,BA,Bosnia and Herzegovina,Europe,Other / mixed,1,116,1,1,0,0.0001,0.0,1,1
+2026-12-30,BB,Barbados,North America,Other / mixed,0,96,,,,,,0,1
+2026-12-30,BD,Bangladesh,Asia,Other / mixed,1,31,1,1,0,0.0001,0.0,1,1
+2026-12-30,BE,Belgium,Europe,Europe,40,153,40,39,1,0.002,0.0018,1,1
+2026-12-30,BF,Burkina Faso,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,BG,Bulgaria,Europe,Europe,13,151,13,13,0,0.0007,0.0006,1,1
+2026-12-30,BH,Bahrain,Asia,Other / mixed,0,39,,,,,,0,1
+2026-12-30,BI,Burundi,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,BJ,Benin,Africa,Other / mixed,0,36,,,,,,0,1
+2026-12-30,BM,Bermuda,North America,Other / mixed,1,94,1,1,0,0.0001,0.0,1,1
+2026-12-30,BN,Brunei,Asia,Other / mixed,1,24,1,1,0,0.0001,0.0,1,1
+2026-12-30,BO,Bolivia,South America,Other / mixed,1,112,1,1,0,0.0001,0.0,1,1
+2026-12-30,BQ,"Bonaire, Sint Eustatius and Saba",North America,Other / mixed,0,95,,,,,,0,1
+2026-12-30,BR,Brazil,South America,Other / mixed,385,158,385,356,29,0.0197,0.0175,1,1
+2026-12-30,BS,Bahamas,North America,Other / mixed,0,96,,,,,,0,1
+2026-12-30,BT,Bhutan,Asia,Other / mixed,1,18,1,1,0,0.0001,0.0,1,1
+2026-12-30,BW,Botswana,Africa,Other / mixed,0,37,,,,,,0,1
+2026-12-30,BY,Belarus,Europe,Other / mixed,0,110,,,,,,0,1
+2026-12-30,BZ,Belize,North America,Other / mixed,0,102,,,,,,0,1
+2026-12-30,CA,Canada,North America,North America,933,349,933,823,110,0.0476,0.0424,1,1
+2026-12-30,CD,Congo (Democratic Republic),Africa,Other / mixed,0,29,,,,,,0,1
+2026-12-30,CF,Central African Republic,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,CG,Congo,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,CH,Switzerland,Europe,Europe,267,150,267,121,146,0.0136,0.0121,1,1
+2026-12-30,CI,Côte d'Ivoire,Africa,Other / mixed,0,36,,,,,,0,1
+2026-12-30,CK,Cook Islands,Oceania,Other / mixed,0,26,,,,,,0,1
+2026-12-30,CL,Chile,South America,Other / mixed,22,137,22,22,0,0.0011,0.001,1,1
+2026-12-30,CM,Cameroon,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,CN,China,Asia,Other / mixed,87,24,87,87,0,0.0044,0.004,1,1
+2026-12-30,CO,Colombia,South America,Other / mixed,108,158,108,108,0,0.0055,0.0049,1,1
+2026-12-30,CR,Costa Rica,North America,Other / mixed,14,122,14,14,0,0.0007,0.0006,1,1
+2026-12-30,CU,Cuba,North America,Other / mixed,0,96,,,,,,0,1
+2026-12-30,CV,Cabo Verde,Africa,Other / mixed,1,28,1,1,0,0.0001,0.0,1,1
+2026-12-30,CW,Curaçao,North America,Other / mixed,0,50,,,,,,0,1
+2026-12-30,CY,Cyprus,Europe,Europe,4,137,4,4,0,0.0002,0.0002,1,1
+2026-12-30,CZ,Czechia,Europe,Europe,15,145,15,13,2,0.0008,0.0007,1,1
+2026-12-30,DE,Germany,Europe,Europe,1481,213,1481,743,738,0.0756,0.0674,1,1
+2026-12-30,DJ,Djibouti,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,DK,Denmark,Europe,Europe,29,147,29,29,0,0.0015,0.0013,1,1
+2026-12-30,DM,Dominica,North America,Other / mixed,0,95,,,,,,0,1
+2026-12-30,DO,Dominican Republic,North America,Other / mixed,0,124,,,,,,0,1
+2026-12-30,DZ,Algeria,Africa,Other / mixed,1,42,1,1,0,0.0001,0.0,1,1
+2026-12-30,EC,Ecuador,South America,Other / mixed,4,119,4,4,0,0.0002,0.0002,1,1
+2026-12-30,EE,Estonia,Europe,Europe,5,137,5,5,0,0.0003,0.0002,1,1
+2026-12-30,EG,Egypt,Africa,Other / mixed,24,54,24,20,4,0.0012,0.0011,1,1
+2026-12-30,EH,Western Sahara,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,ER,Eritrea,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,ES,Spain,Europe,Europe,252,224,252,225,27,0.0129,0.0115,1,1
+2026-12-30,ET,Ethiopia,Africa,Other / mixed,1,34,1,1,0,0.0001,0.0,1,1
+2026-12-30,FI,Finland,Europe,Europe,6,141,6,6,0,0.0003,0.0003,1,1
+2026-12-30,FJ,Fiji,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,FK,Falkland Islands,South America,Other / mixed,0,88,,,,,,0,1
+2026-12-30,FM,Micronesia,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,FO,Faroe Islands,Europe,Other / mixed,0,106,,,,,,0,1
+2026-12-30,FR,France,Europe,Europe,596,185,596,345,251,0.0304,0.0271,1,1
+2026-12-30,GA,Gabon,Africa,Other / mixed,0,36,,,,,,0,1
+2026-12-30,GB,United Kingdom,Europe,Europe,1599,345,1599,978,621,0.0817,0.0727,1,1
+2026-12-30,GD,Grenada,North America,Other / mixed,0,95,,,,,,0,1
+2026-12-30,GF,French Guiana,South America,Other / mixed,0,43,,,,,,0,1
+2026-12-30,GG,Guernsey,Europe,Other / mixed,0,106,,,,,,0,1
+2026-12-30,GH,Ghana,Africa,Other / mixed,1,47,1,1,0,0.0001,0.0,1,1
+2026-12-30,GI,Gibraltar,Europe,Other / mixed,0,107,,,,,,0,1
+2026-12-30,GL,Greenland,North America,Other / mixed,0,49,,,,,,0,1
+2026-12-30,GM,Gambia,Africa,Other / mixed,0,36,,,,,,0,1
+2026-12-30,GN,Guinea,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,GP,Guadeloupe,North America,Other / mixed,0,50,,,,,,0,1
+2026-12-30,GQ,Equatorial Guinea,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,GR,Greece,Europe,Europe,48,147,48,48,0,0.0025,0.0022,1,1
+2026-12-30,GS,South Georgia and the South Sandwich Islands,Antarctica,Other / mixed,0,65,,,,,,0,1
+2026-12-30,GT,Guatemala,North America,Other / mixed,5,114,5,5,0,0.0003,0.0002,1,1
+2026-12-30,GU,Guam,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,GW,Guinea-Bissau,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,GY,Guyana,South America,Other / mixed,0,97,,,,,,0,1
+2026-12-30,HK,Hong Kong,Asia,Other / mixed,21,24,21,21,0,0.0011,0.001,1,1
+2026-12-30,HN,Honduras,North America,Other / mixed,4,120,4,4,0,0.0002,0.0002,1,1
+2026-12-30,HR,Croatia,Europe,Europe,5,143,5,5,0,0.0003,0.0002,1,1
+2026-12-30,HT,Haiti,North America,Other / mixed,0,101,,,,,,0,1
+2026-12-30,HU,Hungary,Europe,Europe,10,149,10,10,0,0.0005,0.0005,1,1
+2026-12-30,ID,Indonesia,Asia,Other / mixed,33,38,33,33,0,0.0017,0.0015,1,1
+2026-12-30,IE,Ireland,Europe,Europe,389,226,389,282,107,0.0199,0.0177,1,1
+2026-12-30,IL,Israel,Asia,Other / mixed,63,49,63,53,10,0.0032,0.0029,1,1
+2026-12-30,IM,Isle of Man,Europe,Other / mixed,0,106,,,,,,0,1
+2026-12-30,IN,India,Asia,Other / mixed,583,64,583,421,162,0.0298,0.0265,1,1
+2026-12-30,IO,British Indian Ocean Territory,Asia,Other / mixed,0,11,,,,,,0,1
+2026-12-30,IQ,Iraq,Asia,Other / mixed,1,31,1,1,0,0.0001,0.0,1,1
+2026-12-30,IR,Iran,Asia,Other / mixed,0,31,,,,,,0,1
+2026-12-30,IS,Iceland,Europe,Europe,1,120,1,1,0,0.0001,0.0,1,1
+2026-12-30,IT,Italy,Europe,Europe,69,161,69,66,3,0.0035,0.0031,1,1
+2026-12-30,JM,Jamaica,North America,Other / mixed,2,113,2,2,0,0.0001,0.0001,1,1
+2026-12-30,JO,Jordan,Asia,Other / mixed,2,41,2,2,0,0.0001,0.0001,1,1
+2026-12-30,JP,Japan,Asia,Other / mixed,276,32,276,235,41,0.0141,0.0126,1,1
+2026-12-30,KE,Kenya,Africa,Other / mixed,1,41,1,1,0,0.0001,0.0,1,1
+2026-12-30,KG,Kyrgyzstan,Asia,Other / mixed,1,30,1,1,0,0.0001,0.0,1,1
+2026-12-30,KH,Cambodia,Asia,Other / mixed,3,20,3,3,0,0.0002,0.0001,1,1
+2026-12-30,KI,Kiribati,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,KM,Comoros,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,KN,Saint Kitts and Nevis,North America,Other / mixed,0,95,,,,,,0,1
+2026-12-30,KR,South Korea,Asia,Other / mixed,113,33,113,113,0,0.0058,0.0051,1,1
+2026-12-30,KW,Kuwait,Asia,Other / mixed,8,39,8,8,0,0.0004,0.0004,1,1
+2026-12-30,KY,Cayman Islands,North America,Other / mixed,0,95,,,,,,0,1
+2026-12-30,KZ,Kazakhstan,Asia,Other / mixed,6,31,6,6,0,0.0003,0.0003,1,1
+2026-12-30,LA,Laos,Asia,Other / mixed,2,24,2,2,0,0.0001,0.0001,1,1
+2026-12-30,LB,Lebanon,Asia,Other / mixed,7,33,7,7,0,0.0004,0.0003,1,1
+2026-12-30,LC,Saint Lucia,North America,Other / mixed,1,103,1,1,0,0.0001,0.0,1,1
+2026-12-30,LI,Liechtenstein,Europe,Other / mixed,0,113,,,,,,0,1
+2026-12-30,LK,Sri Lanka,Asia,Other / mixed,3,26,3,3,0,0.0002,0.0001,1,1
+2026-12-30,LR,Liberia,Africa,Other / mixed,1,28,1,1,0,0.0001,0.0,1,1
+2026-12-30,LS,Lesotho,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,LT,Lithuania,Europe,Europe,3,133,3,3,0,0.0002,0.0001,1,1
+2026-12-30,LU,Luxembourg,Europe,Europe,12,136,12,12,0,0.0006,0.0005,1,1
+2026-12-30,LV,Latvia,Europe,Europe,1,135,1,1,0,0.0001,0.0,1,1
+2026-12-30,LY,Libya,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,MA,Morocco,Africa,Other / mixed,9,46,9,9,0,0.0005,0.0004,1,1
+2026-12-30,MC,Monaco,Europe,Other / mixed,0,120,,,,,,0,1
+2026-12-30,MD,Moldova,Europe,Other / mixed,1,113,1,1,0,0.0001,0.0,1,1
+2026-12-30,ME,Montenegro,Europe,Other / mixed,0,108,,,,,,0,1
+2026-12-30,MG,Madagascar,Africa,Other / mixed,1,36,1,1,0,0.0001,0.0,1,1
+2026-12-30,MH,Marshall Islands,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,MK,North Macedonia,Europe,Other / mixed,4,118,4,4,0,0.0002,0.0002,1,1
+2026-12-30,ML,Mali,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,MM,Myanmar,Asia,Other / mixed,1,16,1,1,0,0.0001,0.0,1,1
+2026-12-30,MN,Mongolia,Asia,Other / mixed,0,22,,,,,,0,1
+2026-12-30,MO,Macao,Asia,Other / mixed,1,14,1,1,0,0.0001,0.0,1,1
+2026-12-30,MQ,Martinique,North America,Other / mixed,0,50,,,,,,0,1
+2026-12-30,MR,Mauritania,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,MS,Montserrat,North America,Other / mixed,0,95,,,,,,0,1
+2026-12-30,MT,Malta,Europe,Europe,8,135,8,8,0,0.0004,0.0004,1,1
+2026-12-30,MU,Mauritius,Africa,Other / mixed,1,36,1,1,0,0.0001,0.0,1,1
+2026-12-30,MV,Maldives,Asia,Other / mixed,0,14,,,,,,0,1
+2026-12-30,MW,Malawi,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,MX,Mexico,North America,North America,218,181,218,182,36,0.0111,0.0099,1,1
+2026-12-30,MY,Malaysia,Asia,Other / mixed,36,37,36,36,0,0.0018,0.0016,1,1
+2026-12-30,MZ,Mozambique,Africa,Other / mixed,0,36,,,,,,0,1
+2026-12-30,NA,Namibia,Africa,Other / mixed,1,37,1,1,0,0.0001,0.0,1,1
+2026-12-30,NC,New Caledonia,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,NE,Niger,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,NG,Nigeria,Africa,Other / mixed,3,39,3,3,0,0.0002,0.0001,1,1
+2026-12-30,NI,Nicaragua,North America,Other / mixed,3,113,3,3,0,0.0002,0.0001,1,1
+2026-12-30,NL,Netherlands,Europe,Europe,448,193,448,309,139,0.0229,0.0204,1,1
+2026-12-30,NO,Norway,Europe,Europe,6,132,6,6,0,0.0003,0.0003,1,1
+2026-12-30,NP,Nepal,Asia,Other / mixed,1,26,1,1,0,0.0001,0.0,1,1
+2026-12-30,NR,Nauru,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,NU,Niue,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,NZ,New Zealand,Oceania,Other / mixed,19,27,19,19,0,0.001,0.0009,1,1
+2026-12-30,OM,Oman,Asia,Other / mixed,1,39,1,1,0,0.0001,0.0,1,1
+2026-12-30,PA,Panama,North America,Other / mixed,4,126,4,4,0,0.0002,0.0002,1,1
+2026-12-30,PE,Peru,South America,Other / mixed,23,135,23,23,0,0.0012,0.001,1,1
+2026-12-30,PF,French Polynesia,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,PG,Papua New Guinea,Oceania,Other / mixed,1,10,1,1,0,0.0001,0.0,1,1
+2026-12-30,PH,Philippines,Asia,Other / mixed,201,69,201,201,0,0.0103,0.0091,1,1
+2026-12-30,PK,Pakistan,Asia,Other / mixed,25,28,25,25,0,0.0013,0.0011,1,1
+2026-12-30,PL,Poland,Europe,Europe,202,204,202,177,25,0.0103,0.0092,1,1
+2026-12-30,PR,Puerto Rico,North America,Other / mixed,0,97,,,,,,0,1
+2026-12-30,PS,Palestine,Asia,Other / mixed,1,31,1,1,0,0.0001,0.0,1,1
+2026-12-30,PT,Portugal,Europe,Europe,85,173,85,75,10,0.0043,0.0039,1,1
+2026-12-30,PW,Palau,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,PY,Paraguay,South America,Other / mixed,0,115,,,,,,0,1
+2026-12-30,QA,Qatar,Asia,Other / mixed,7,42,7,7,0,0.0004,0.0003,1,1
+2026-12-30,RE,Réunion,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,RO,Romania,Europe,Europe,38,170,38,32,6,0.0019,0.0017,1,1
+2026-12-30,RS,Serbia,Europe,Europe,19,134,19,19,0,0.001,0.0009,1,1
+2026-12-30,RU,Russia,Europe,Other / mixed,2,15,2,2,0,0.0001,0.0001,1,1
+2026-12-30,RW,Rwanda,Africa,Other / mixed,0,36,,,,,,0,1
+2026-12-30,SA,Saudi Arabia,Asia,Other / mixed,10,47,10,10,0,0.0005,0.0005,1,1
+2026-12-30,SB,Solomon Islands,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,SC,Seychelles,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,SD,Sudan,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,SE,Sweden,Europe,Europe,62,148,62,56,6,0.0032,0.0028,1,1
+2026-12-30,SG,Singapore,Asia,Other / mixed,350,55,350,350,0,0.0179,0.0159,1,1
+2026-12-30,SI,Slovenia,Europe,Europe,3,135,3,3,0,0.0002,0.0001,1,1
+2026-12-30,SJ,Svalbard and Jan Mayen,Europe,Other / mixed,0,106,,,,,,0,1
+2026-12-30,SK,Slovakia,Europe,Europe,6,138,6,6,0,0.0003,0.0003,1,1
+2026-12-30,SL,Sierra Leone,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,SM,San Marino,Europe,Other / mixed,0,115,,,,,,0,1
+2026-12-30,SN,Senegal,Africa,Other / mixed,0,36,,,,,,0,1
+2026-12-30,SO,Somalia,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,SR,Suriname,South America,Other / mixed,1,88,1,1,0,0.0001,0.0,1,1
+2026-12-30,SS,South Sudan,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,ST,Sao Tome and Principe,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,SV,El Salvador,North America,Other / mixed,4,112,4,4,0,0.0002,0.0002,1,1
+2026-12-30,SX,Sint Maarten,North America,Other / mixed,0,50,,,,,,0,1
+2026-12-30,SY,Syria,Asia,Other / mixed,1,31,1,1,0,0.0001,0.0,1,1
+2026-12-30,SZ,Eswatini,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,TC,Turks and Caicos Islands,North America,Other / mixed,0,95,,,,,,0,1
+2026-12-30,TD,Chad,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,TG,Togo,Africa,Other / mixed,0,28,,,,,,0,1
+2026-12-30,TH,Thailand,Asia,Other / mixed,25,33,25,25,0,0.0013,0.0011,1,1
+2026-12-30,TJ,Tajikistan,Asia,Other / mixed,0,30,,,,,,0,1
+2026-12-30,TK,Tokelau,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,TL,Timor-Leste,Oceania,Other / mixed,0,19,,,,,,0,1
+2026-12-30,TM,Turkmenistan,Asia,Other / mixed,0,31,,,,,,0,1
+2026-12-30,TN,Tunisia,Africa,Other / mixed,1,38,1,1,0,0.0001,0.0,1,1
+2026-12-30,TO,Tonga,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,TR,Turkey,Asia,Other / mixed,10,45,10,10,0,0.0005,0.0005,1,1
+2026-12-30,TT,Trinidad and Tobago,North America,Other / mixed,2,103,2,2,0,0.0001,0.0001,1,1
+2026-12-30,TV,Tuvalu,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,TW,Taiwan,Asia,Other / mixed,31,28,31,31,0,0.0016,0.0014,1,1
+2026-12-30,TZ,Tanzania,Africa,Other / mixed,0,37,,,,,,0,1
+2026-12-30,UA,Ukraine,Europe,Europe,44,128,44,44,0,0.0022,0.002,1,1
+2026-12-30,UG,Uganda,Africa,Other / mixed,1,29,1,1,0,0.0001,0.0,1,1
+2026-12-30,US,United States,North America,North America,9594,398,9594,7171,2423,0.4899,0.4365,1,1
+2026-12-30,UY,Uruguay,South America,Other / mixed,5,121,5,5,0,0.0003,0.0002,1,1
+2026-12-30,UZ,Uzbekistan,Asia,Other / mixed,1,39,1,1,0,0.0001,0.0,1,1
+2026-12-30,VA,Vatican City,Europe,Other / mixed,0,106,,,,,,0,1
+2026-12-30,VC,Saint Vincent and the Grenadines,North America,Other / mixed,0,95,,,,,,0,1
+2026-12-30,VE,Venezuela,South America,Other / mixed,3,91,3,3,0,0.0002,0.0001,1,1
+2026-12-30,VG,British Virgin Islands,North America,Other / mixed,0,95,,,,,,0,1
+2026-12-30,VI,US Virgin Islands,North America,Other / mixed,0,95,,,,,,0,1
+2026-12-30,VN,Vietnam,Asia,Other / mixed,20,34,20,20,0,0.001,0.0009,1,1
+2026-12-30,VU,Vanuatu,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,WF,Wallis and Futuna,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,WS,Samoa,Oceania,Other / mixed,0,9,,,,,,0,1
+2026-12-30,XK,Kosovo,Europe,Other / mixed,2,108,2,2,0,0.0001,0.0001,1,1
+2026-12-30,YE,Yemen,Asia,Other / mixed,0,32,,,,,,0,1
+2026-12-30,ZA,South Africa,Africa,Other / mixed,47,80,47,47,0,0.0024,0.0021,1,1
+2026-12-30,ZM,Zambia,Africa,Other / mixed,0,29,,,,,,0,1
+2026-12-30,ZW,Zimbabwe,Africa,Other / mixed,0,28,,,,,,0,1
