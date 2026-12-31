@@ -132,7 +132,12 @@ def a_run_date(t, broken=()):
     """Run Date = MIN ( selected date, newest stored run ), the clamp that keeps the pinned measures alive with no slicer"""
     newest = max(r['run_date'] for r in t['pipeline_run'])
     if 'run_date_is_date_table_end' in broken:            # the planted break: MAX('Date'[Date]) with the table running to 31 Dec
-        newest = f'{newest[:4]}-12-31'
+        year_end = f'{newest[:4]}-12-31'
+        # On 31 December the date table's last date is the run date itself, so this break changes nothing and the self test
+        # reads as an audit that cannot fail: on 31 December 2026 run 52874881417 stopped here with "planted break
+        # run_date_is_date_table_end was not caught on Run Date (failed: [])" while every real measure agreed. The break has
+        # to be a real one, so when the year's end is the run date it plants the following year's end.
+        newest = year_end if year_end != newest else f'{int(newest[:4]) + 1}-12-31'
     hist = t['history']
     stored = [max(r['run_date'] for r in rows) for rows in hist.values() if rows]
     routes = [('newest run in data/history', max(stored) if stored else None),
