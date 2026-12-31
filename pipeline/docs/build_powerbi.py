@@ -50,7 +50,7 @@ def build_doc(src_name, out_name, label, color, keyword, force=False, css_extra=
         text, title, purpose, body, heads = B.parse(src)
         raw = body
         body = fill_rows(body)
-    doc = dict(group='master', title=title, purpose=purpose, body=body, heads=heads)
+    doc = dict(group='master', path=src, title=title, purpose=purpose, body=body, heads=heads)
     h = hashlib.sha256((raw + title + purpose).encode()).hexdigest()[:12]
     style = hashlib.sha256(B.CSS.read_bytes() + Path(__file__).read_bytes()).hexdigest()[:12]
     import doc_stamp
