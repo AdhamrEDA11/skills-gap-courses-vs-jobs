@@ -9,12 +9,12 @@ mit_ocw,MITx,Beginner,0.0158,3,level,,,
 mit_ocw,MITx,Intermediate,0.2211,42,level,,,
 mit_ocw,MITx,Not stated,0.6947,132,level,,,
 mitx_online,MITx Online,Not stated,1.0,490,level,,,
-ms_learn,Microsoft Learn (certification),Advanced,0.1895,29,level,,,
-ms_learn,Microsoft Learn (certification),Beginner,0.1765,27,level,,,
-ms_learn,Microsoft Learn (certification),Intermediate,0.634,97,level,,,
-ms_learn,Microsoft Learn (course),Advanced,0.0956,13,level,,,
-ms_learn,Microsoft Learn (course),Beginner,0.5074,69,level,,,
-ms_learn,Microsoft Learn (course),Intermediate,0.3971,54,level,,,
+ms_learn,Microsoft Learn (certification),Advanced,0.1781,26,level,,,
+ms_learn,Microsoft Learn (certification),Beginner,0.1849,27,level,,,
+ms_learn,Microsoft Learn (certification),Intermediate,0.637,93,level,,,
+ms_learn,Microsoft Learn (course),Advanced,0.0949,13,level,,,
+ms_learn,Microsoft Learn (course),Beginner,0.5036,69,level,,,
+ms_learn,Microsoft Learn (course),Intermediate,0.4015,55,level,,,
 ms_learn,Microsoft Learn (learning path),Advanced,0.0767,65,level,,,
 ms_learn,Microsoft Learn (learning path),Beginner,0.3738,317,level,,,
 ms_learn,Microsoft Learn (learning path),Intermediate,0.5495,466,level,,,
@@ -25,11 +25,11 @@ freecodecamp,freeCodeCamp,,,,hours,not stated,101,8
 mit_ocw,MIT OpenCourseWare,,,,hours,not stated,2591,8
 mit_ocw,MITx,,,,hours,not stated,190,8
 mitx_online,MITx Online,,,,hours,not stated,490,8
-ms_learn,Microsoft Learn (certification),,,,hours,not stated,153,8
+ms_learn,Microsoft Learn (certification),,,,hours,not stated,146,8
 ms_learn,Microsoft Learn (course),,,,hours,1 to 2,33,2
 ms_learn,Microsoft Learn (course),,,,hours,2 to 5,6,3
 ms_learn,Microsoft Learn (course),,,,hours,20 to 40,50,6
-ms_learn,Microsoft Learn (course),,,,hours,40 or more,44,7
+ms_learn,Microsoft Learn (course),,,,hours,40 or more,45,7
 ms_learn,Microsoft Learn (course),,,,hours,5 to 10,3,4
 ms_learn,Microsoft Learn (learning path),,,,hours,1 to 2,176,2
 ms_learn,Microsoft Learn (learning path),,,,hours,10 to 20,29,5
