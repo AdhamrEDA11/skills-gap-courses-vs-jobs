@@ -1,119 +1,119 @@
 {
  "catalogs": 4,
- "cert_count": 570,
+ "cert_count": 571,
  "cert_pct": 7.1,
- "cert_published_count": 570,
- "cert_published_courses": 3271,
- "cert_published_pct": 17.4,
+ "cert_published_count": 571,
+ "cert_published_courses": 3272,
+ "cert_published_pct": 17.5,
  "clean_pct": 70.5,
- "clean_rows": 31101,
- "countries_only_multi": 115,
- "countries_ranked": 33,
- "country_skill_mentions": 179145,
- "courses": 8055,
- "dates_count": 30,
- "de_share": 7.1,
- "employment_stated": 61.0,
- "employment_unknown": 39.0,
+ "clean_rows": 31186,
+ "countries_only_multi": 123,
+ "countries_ranked": 38,
+ "country_skill_mentions": 179725,
+ "courses": 8056,
+ "dates_count": 31,
+ "de_share": 7.5,
+ "employment_stated": 60.9,
+ "employment_unknown": 39.1,
  "families_named": 14,
  "families_rows": 15,
  "family_feed": {
   "Customer Support & Success": {
-   "feed_jobs": 640,
-   "feed_share_pct": 3.7,
-   "himalayas_feed_jobs": 83
+   "feed_jobs": 630,
+   "feed_share_pct": 3.6,
+   "himalayas_feed_jobs": 67
   },
   "Data & AI": {
-   "feed_jobs": 1792,
-   "feed_share_pct": 10.5,
-   "himalayas_feed_jobs": 133
+   "feed_jobs": 1741,
+   "feed_share_pct": 10.1,
+   "himalayas_feed_jobs": 64
   },
   "Design & Creative": {
-   "feed_jobs": 267,
-   "feed_share_pct": 1.6,
-   "himalayas_feed_jobs": 30
+   "feed_jobs": 258,
+   "feed_share_pct": 1.5,
+   "himalayas_feed_jobs": 28
   },
   "Education": {
-   "feed_jobs": 59,
+   "feed_jobs": 57,
    "feed_share_pct": 0.3,
-   "himalayas_feed_jobs": 29
+   "himalayas_feed_jobs": 31
   },
   "Finance & Accounting": {
-   "feed_jobs": 648,
+   "feed_jobs": 655,
    "feed_share_pct": 3.8,
-   "himalayas_feed_jobs": 48
+   "himalayas_feed_jobs": 38
   },
   "Hardware, Research & Engineering": {
-   "feed_jobs": 2017,
-   "feed_share_pct": 11.8,
-   "himalayas_feed_jobs": 58
-  },
-  "Healthcare": {
-   "feed_jobs": 195,
-   "feed_share_pct": 1.1,
-   "himalayas_feed_jobs": 60
-  },
-  "Legal & Compliance": {
-   "feed_jobs": 351,
-   "feed_share_pct": 2.1,
+   "feed_jobs": 1982,
+   "feed_share_pct": 11.5,
    "himalayas_feed_jobs": 36
   },
+  "Healthcare": {
+   "feed_jobs": 197,
+   "feed_share_pct": 1.1,
+   "himalayas_feed_jobs": 41
+  },
+  "Legal & Compliance": {
+   "feed_jobs": 328,
+   "feed_share_pct": 1.9,
+   "himalayas_feed_jobs": 19
+  },
   "Marketing & Content": {
-   "feed_jobs": 848,
-   "feed_share_pct": 5.0,
-   "himalayas_feed_jobs": 152
+   "feed_jobs": 828,
+   "feed_share_pct": 4.8,
+   "himalayas_feed_jobs": 100
   },
   "Operations & Logistics": {
-   "feed_jobs": 681,
-   "feed_share_pct": 4.0,
-   "himalayas_feed_jobs": 77
+   "feed_jobs": 663,
+   "feed_share_pct": 3.8,
+   "himalayas_feed_jobs": 64
   },
   "Other / unclassified": {
-   "feed_jobs": 1942,
-   "feed_share_pct": 11.3,
-   "himalayas_feed_jobs": 44
+   "feed_jobs": 1941,
+   "feed_share_pct": 11.2,
+   "himalayas_feed_jobs": 28
   },
   "People & HR": {
-   "feed_jobs": 404,
+   "feed_jobs": 413,
    "feed_share_pct": 2.4,
-   "himalayas_feed_jobs": 48
+   "himalayas_feed_jobs": 55
   },
   "Product & Project Management": {
-   "feed_jobs": 886,
-   "feed_share_pct": 5.2,
-   "himalayas_feed_jobs": 32
+   "feed_jobs": 1128,
+   "feed_share_pct": 6.5,
+   "himalayas_feed_jobs": 285
   },
   "Sales & Business Development": {
-   "feed_jobs": 3457,
-   "feed_share_pct": 20.2,
-   "himalayas_feed_jobs": 159
+   "feed_jobs": 3437,
+   "feed_share_pct": 19.9,
+   "himalayas_feed_jobs": 143
   },
   "Software Development": {
-   "feed_jobs": 2924,
-   "feed_share_pct": 17.1,
-   "himalayas_feed_jobs": 204
+   "feed_jobs": 3023,
+   "feed_share_pct": 17.5,
+   "himalayas_feed_jobs": 277
   }
  },
- "family_feed_top2_pct": 37.3,
- "family_feed_total": 17111,
- "family_skill_pairs": 2319,
- "full_days": 26,
- "gates": "270/338",
- "gates_failed_advisory": 66,
+ "family_feed_top2_pct": 37.4,
+ "family_feed_total": 17281,
+ "family_skill_pairs": 2308,
+ "full_days": 27,
+ "gates": "269/338",
+ "gates_failed_advisory": 67,
  "gates_failed_blocking": 0,
  "gates_not_checked": 2,
- "gates_passed": 270,
+ "gates_passed": 269,
  "gates_run": 338,
- "gb_share": 8.1,
- "hardware_himalayas_share": 4.9,
- "hardware_sample_share": 10.0,
+ "gb_share": 8.3,
+ "hardware_himalayas_share": 2.8,
+ "hardware_sample_share": 9.7,
  "largest_uncovered": {
   "demand_share_pct": 19.8,
-  "jobs": 4217,
+  "jobs": 4228,
   "skill": "Recruiting"
  },
- "listed_mentions": 14526,
- "mentions_total": 205166,
+ "listed_mentions": 14997,
+ "mentions_total": 204921,
  "model_data_tables": 26,
  "model_date_relationships": 12,
  "model_measures": 169,
@@ -121,12 +121,12 @@
  "model_relationships_total": 33,
  "model_tables": 26,
  "model_tables_total": 35,
- "page1_not_placeable": 1343,
+ "page1_not_placeable": 1348,
  "page1_over": 3,
- "page1_ranked": 174,
- "page1_salary": 2133,
- "page1_salary_pct": 10.0,
- "page1_several": 909,
+ "page1_ranked": 172,
+ "page1_salary": 2058,
+ "page1_salary_pct": 9.6,
+ "page1_several": 906,
  "page1_unassigned_pct": 9.4,
  "page1_uncovered": 35,
  "pages": 0,
@@ -154,10 +154,10 @@
    "steps": 2
   },
   "Education": {
-   "coverage_pct": 50.0,
+   "coverage_pct": 66.7,
    "covered": 2,
    "hours": 0.0,
-   "required": 4,
+   "required": 3,
    "steps": 2
   },
   "Finance & Accounting": {
@@ -196,11 +196,11 @@
    "steps": 2
   },
   "Operations & Logistics": {
-   "coverage_pct": 41.7,
-   "covered": 5,
+   "coverage_pct": 50.0,
+   "covered": 6,
    "hours": 0.0,
    "required": 12,
-   "steps": 4
+   "steps": 5
   },
   "People & HR": {
    "coverage_pct": 41.7,
@@ -210,11 +210,11 @@
    "steps": 4
   },
   "Product & Project Management": {
-   "coverage_pct": 50.0,
-   "covered": 6,
+   "coverage_pct": 66.7,
+   "covered": 8,
    "hours": 0.0,
    "required": 12,
-   "steps": 5
+   "steps": 7
   },
   "Sales & Business Development": {
    "coverage_pct": 33.3,
@@ -231,67 +231,67 @@
    "steps": 3
   }
  },
- "path_covered_total": 61,
+ "path_covered_total": 64,
  "path_families": 14,
- "path_required_total": 157,
- "path_rows": 53,
- "path_run": "2026-12-31",
- "path_uncovered_total": 96,
- "placed": 19062,
- "placed_pct": 89.4,
- "postings": 21314,
- "raw_rows": 44121,
- "reason_multiple_countries": 909,
- "reason_no_text": 92,
- "reason_region_and_country": 75,
- "reason_region_only": 528,
- "reason_remote_only": 194,
- "reason_unrecognised": 454,
- "run_date": "2026-12-31",
- "run_label_day": "31 December",
- "run_label_long": "31 December 2026",
- "run_label_short": "31 Dec 2026",
+ "path_required_total": 156,
+ "path_rows": 56,
+ "path_run": "2027-01-01",
+ "path_uncovered_total": 92,
+ "placed": 19132,
+ "placed_pct": 89.5,
+ "postings": 21386,
+ "raw_rows": 44228,
+ "reason_multiple_countries": 906,
+ "reason_no_text": 105,
+ "reason_region_and_country": 73,
+ "reason_region_only": 510,
+ "reason_remote_only": 200,
+ "reason_unrecognised": 460,
+ "run_date": "2027-01-01",
+ "run_label_day": "1 January",
+ "run_label_long": "1 January 2027",
+ "run_label_short": "1 Jan 2027",
  "site_figures": [
   "1,744",
-  "10,638",
+  "10,616",
   "11.6%",
-  "11.7%",
-  "12,610",
-  "122,563",
-  "13.2%",
+  "12,611",
+  "12.2%",
+  "12.8%",
+  "123,252",
+  "13.0%",
   "13.4%",
-  "13.5%",
   "14.0%",
-  "15.2%",
+  "15.1%",
   "19.8%",
-  "2,530",
-  "2,581",
-  "21,314",
+  "2,532",
+  "2,708",
+  "21,386",
   "4,683",
-  "6.4%",
+  "6.3%",
   "7,800",
-  "7,808",
-  "8,055",
+  "7,809",
+  "8,056",
   "96.9%"
  ],
- "skills_30plus": 174,
+ "skills_30plus": 172,
  "skills_tracked": 181,
- "soft_mention_pct": 23.4,
- "soft_mentions": 48098,
- "source_country_countries": 118,
- "source_country_jobs": 19062,
- "source_country_rows": 269,
+ "soft_mention_pct": 23.5,
+ "soft_mentions": 48076,
+ "source_country_countries": 110,
+ "source_country_jobs": 19132,
+ "source_country_rows": 262,
  "source_country_sources": 8,
  "source_coverage": {
   "arbeitnow": {
    "coverage": "full",
-   "records_read": 2581,
-   "reported_total": 2581,
+   "records_read": 2708,
+   "reported_total": 2708,
    "share": null
   },
   "ashby": {
    "coverage": "full",
-   "records_read": 2530,
+   "records_read": 2532,
    "reported_total": 0,
    "share": null
   },
@@ -303,15 +303,15 @@
   },
   "greenhouse": {
    "coverage": "full",
-   "records_read": 10638,
+   "records_read": 10616,
    "reported_total": 0,
    "share": null
   },
   "himalayas": {
    "coverage": "sampled",
    "records_read": 7800,
-   "reported_total": 122563,
-   "share": 0.0636
+   "reported_total": 123252,
+   "share": 0.0633
   },
   "jobicy": {
    "coverage": "full",
@@ -327,7 +327,7 @@
   },
   "mit_ocw": {
    "coverage": "full",
-   "records_read": 12610,
+   "records_read": 12611,
    "reported_total": 0,
    "share": null
   },
@@ -351,39 +351,39 @@
   },
   "remotive": {
    "coverage": "unknown",
-   "records_read": 10,
+   "records_read": 9,
    "reported_total": 0,
    "share": null
   }
  },
- "source_family_skill_rows": 8759,
+ "source_family_skill_rows": 8716,
  "source_family_skill_sources": 8,
  "source_region": {
   "arbeitnow": {
-   "Europe": 2422
+   "Europe": 2520
   },
   "ashby": {
-   "Europe": 411,
-   "North America": 1606,
-   "Other / mixed": 401
+   "Europe": 404,
+   "North America": 1609,
+   "Other / mixed": 403
   },
   "greenhouse": {
-   "Europe": 1764,
-   "North America": 5139,
-   "Other / mixed": 2248
+   "Europe": 1771,
+   "North America": 5122,
+   "Other / mixed": 2254
   },
   "himalayas": {
-   "Europe": 864,
-   "Europe + North America": 14,
-   "North America": 2762,
-   "Other / mixed": 1689,
-   "Worldwide": 67
+   "Europe": 954,
+   "Europe + North America": 13,
+   "North America": 2663,
+   "Other / mixed": 1695,
+   "Worldwide": 56
   },
   "jobicy": {
-   "Europe": 413,
-   "Europe + North America": 27,
-   "North America": 953,
-   "Other / mixed": 280,
+   "Europe": 387,
+   "Europe + North America": 24,
+   "North America": 1005,
+   "Other / mixed": 253,
    "Worldwide": 6
   },
   "lever": {
@@ -392,15 +392,15 @@
    "Other / mixed": 38
   },
   "remoteok": {
-   "Europe": 4,
+   "Europe": 3,
    "North America": 2,
-   "Other / mixed": 77,
+   "Other / mixed": 78,
    "Worldwide": 6
   },
   "remotive": {
    "North America": 3,
    "Other / mixed": 1,
-   "Worldwide": 6
+   "Worldwide": 5
   }
  },
  "sources_flagged": 0,
@@ -408,41 +408,41 @@
  "sources_phrase": "all ok",
  "sources_reported": 12,
  "span_from": "2 December",
- "span_to": "31 December",
+ "span_to": "1 January",
  "table_rows": {
-  "course_day": 22,
+  "course_day": 23,
   "dim_catalog": 4,
   "dim_country": 235,
   "dim_country_region": 3,
-  "dim_course": 8068,
+  "dim_course": 8065,
   "dim_employment_type": 8,
   "dim_role_family": 15,
   "dim_skill": 181,
   "dim_source": 12,
   "dim_source_region": 5,
   "dim_work_mode": 4,
-  "fact_course_skill": 105574,
-  "fact_family_path": 1424,
-  "gate_results": 8030,
-  "mart_country_coverage": 1232,
-  "mart_country_reach": 6291,
-  "mart_country_skill_gap": 66026,
-  "mart_country_summary": 3170,
+  "fact_course_skill": 105590,
+  "fact_family_path": 1480,
+  "gate_results": 8368,
+  "mart_country_coverage": 1274,
+  "mart_country_reach": 6524,
+  "mart_country_skill_gap": 66416,
+  "mart_country_summary": 3280,
   "mart_course_hours": 21,
   "mart_course_level": 22,
   "mart_course_provider": 8,
   "mart_course_provider_skill": 483,
-  "mart_family_skill_gap": 32814,
-  "mart_family_summary": 405,
-  "mart_job_mix": 1005,
-  "mart_skill_gap": 5430,
-  "mart_source_country": 7399,
-  "mart_source_family": 2970,
-  "mart_source_family_skill": 124401,
-  "mart_source_region": 774,
-  "pipeline_run": 357,
-  "skill_daily": 5430,
-  "stg_course": 3271
+  "mart_family_skill_gap": 32771,
+  "mart_family_summary": 420,
+  "mart_job_mix": 1040,
+  "mart_skill_gap": 5611,
+  "mart_source_country": 7661,
+  "mart_source_family": 3071,
+  "mart_source_family_skill": 124235,
+  "mart_source_region": 801,
+  "pipeline_run": 369,
+  "skill_daily": 5611,
+  "stg_course": 3272
  },
  "tests": 117,
  "tests_in_workflow": 117,
@@ -450,155 +450,155 @@
   "role_family": "Data & AI",
   "thin_pairs": 67
  },
- "thin_pairs": 792,
- "thin_pairs_pct": 34.2,
+ "thin_pairs": 786,
+ "thin_pairs_pct": 34.1,
  "top5_share": 72.1,
  "top_skills": {
   "APIs": {
    "courses": 82,
-   "demand_share_pct": 17.7,
-   "gap_index": 17.4,
+   "demand_share_pct": 18.0,
+   "gap_index": 17.7,
    "is_soft_skill": 0,
-   "jobs": 3780
+   "jobs": 3847
   },
   "AWS": {
    "courses": 1,
-   "demand_share_pct": 13.2,
-   "gap_index": 26.3,
+   "demand_share_pct": 12.8,
+   "gap_index": 25.6,
    "is_soft_skill": 0,
-   "jobs": 2807
+   "jobs": 2734
   },
   "Adaptability / Self-starter": {
    "courses": 1,
-   "demand_share_pct": 14.7,
-   "gap_index": 29.4,
+   "demand_share_pct": 14.6,
+   "gap_index": 29.2,
    "is_soft_skill": 1,
-   "jobs": 3139
+   "jobs": 3125
   },
   "Artificial Intelligence": {
    "courses": 68,
-   "demand_share_pct": 12.5,
-   "gap_index": 14.8,
+   "demand_share_pct": 12.4,
+   "gap_index": 14.7,
    "is_soft_skill": 0,
-   "jobs": 2670
+   "jobs": 2655
   },
   "Brand Strategy": {
    "courses": 1,
    "demand_share_pct": 14.0,
-   "gap_index": 28.0,
+   "gap_index": 27.9,
    "is_soft_skill": 0,
-   "jobs": 2987
+   "jobs": 2985
   },
   "CRM": {
    "courses": 7,
-   "demand_share_pct": 15.2,
-   "gap_index": 30.5,
+   "demand_share_pct": 15.1,
+   "gap_index": 30.1,
    "is_soft_skill": 0,
-   "jobs": 3250
+   "jobs": 3223
   },
   "Collaboration": {
    "courses": 227,
-   "demand_share_pct": 66.6,
-   "gap_index": 23.6,
+   "demand_share_pct": 66.3,
+   "gap_index": 23.5,
    "is_soft_skill": 1,
-   "jobs": 14206
+   "jobs": 14171
   },
   "Communication": {
    "courses": 42,
-   "demand_share_pct": 32.8,
-   "gap_index": 62.9,
+   "demand_share_pct": 32.6,
+   "gap_index": 62.5,
    "is_soft_skill": 1,
-   "jobs": 6987
+   "jobs": 6963
   },
   "Customer Success": {
    "courses": 2,
-   "demand_share_pct": 13.5,
-   "gap_index": 27.0,
+   "demand_share_pct": 13.4,
+   "gap_index": 26.7,
    "is_soft_skill": 0,
-   "jobs": 2880
+   "jobs": 2856
   },
   "Generative AI": {
    "courses": 103,
-   "demand_share_pct": 20.3,
-   "gap_index": 15.8,
+   "demand_share_pct": 20.1,
+   "gap_index": 15.7,
    "is_soft_skill": 0,
-   "jobs": 4319
+   "jobs": 4293
   },
   "Leadership": {
    "courses": 144,
-   "demand_share_pct": 42.5,
-   "gap_index": 23.8,
+   "demand_share_pct": 42.4,
+   "gap_index": 23.7,
    "is_soft_skill": 1,
-   "jobs": 9050
+   "jobs": 9057
   },
   "Negotiation / Closing": {
    "courses": 29,
-   "demand_share_pct": 13.4,
-   "gap_index": 26.9,
+   "demand_share_pct": 13.0,
+   "gap_index": 26.1,
    "is_soft_skill": 0,
-   "jobs": 2863
+   "jobs": 2788
   },
   "Problem Solving": {
    "courses": 50,
    "demand_share_pct": 16.7,
-   "gap_index": 27.0,
+   "gap_index": 26.9,
    "is_soft_skill": 1,
-   "jobs": 3567
+   "jobs": 3571
   },
   "Project Management": {
    "courses": 26,
-   "demand_share_pct": 11.7,
-   "gap_index": 23.3,
+   "demand_share_pct": 12.2,
+   "gap_index": 24.4,
    "is_soft_skill": 0,
-   "jobs": 2484
+   "jobs": 2610
   },
   "Python": {
    "courses": 98,
-   "demand_share_pct": 18.1,
-   "gap_index": 14.9,
+   "demand_share_pct": 17.9,
+   "gap_index": 14.7,
    "is_soft_skill": 0,
-   "jobs": 3855
+   "jobs": 3835
   },
   "Recruiting": {
    "courses": 0,
    "demand_share_pct": 19.8,
-   "gap_index": 39.6,
+   "gap_index": 39.5,
    "is_soft_skill": 0,
-   "jobs": 4217
+   "jobs": 4228
   },
   "SQL": {
    "courses": 213,
-   "demand_share_pct": 15.2,
-   "gap_index": 5.7,
+   "demand_share_pct": 14.9,
+   "gap_index": 5.6,
    "is_soft_skill": 0,
-   "jobs": 3232
+   "jobs": 3177
   },
   "Supply Chain / Logistics": {
    "courses": 176,
-   "demand_share_pct": 16.0,
-   "gap_index": 7.3,
+   "demand_share_pct": 15.7,
+   "gap_index": 7.2,
    "is_soft_skill": 0,
-   "jobs": 3403
+   "jobs": 3350
   },
   "Time Management": {
    "courses": 9,
-   "demand_share_pct": 21.6,
-   "gap_index": 43.2,
+   "demand_share_pct": 22.0,
+   "gap_index": 43.9,
    "is_soft_skill": 1,
-   "jobs": 4603
+   "jobs": 4696
   },
   "Written / Verbal Communication": {
    "courses": 13,
-   "demand_share_pct": 28.0,
-   "gap_index": 56.1,
+   "demand_share_pct": 27.7,
+   "gap_index": 55.3,
    "is_soft_skill": 1,
-   "jobs": 5976
+   "jobs": 5914
   }
  },
  "uncovered_skills": 35,
- "unplaced": 2252,
- "unplaced_pct": 10.6,
- "us_share": 49.3,
- "work_mode_stated": 57.8,
- "work_mode_unknown": 42.2
+ "unplaced": 2254,
+ "unplaced_pct": 10.5,
+ "us_share": 48.8,
+ "work_mode_stated": 57.4,
+ "work_mode_unknown": 42.6
 }

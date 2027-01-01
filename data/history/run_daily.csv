@@ -356,3 +356,15 @@ run_date,source,kind,status,requests,records_raw,records_clean,below_floor
 2026-12-31,ms_learn,course,ok,1,4683,4683,0
 2026-12-31,remoteok,job,ok,1,100,100,0
 2026-12-31,remotive,job,ok,1,10,10,0
+2027-01-01,arbeitnow,job,ok,19,2708,2643,0
+2027-01-01,ashby,job,ok,23,2532,2522,0
+2027-01-01,freecodecamp,course,ok,104,781,101,0
+2027-01-01,greenhouse,job,ok,67,10616,10568,0
+2027-01-01,himalayas,job,"ok,ok",390,7800,5394,0
+2027-01-01,jobicy,job,ok,35,1744,1740,0
+2027-01-01,lever,job,ok,4,154,154,0
+2027-01-01,mit_ocw,course,ok,127,12611,2782,0
+2027-01-01,mitx_online,course,ok,5,490,490,0
+2027-01-01,ms_learn,course,ok,1,4683,4683,0
+2027-01-01,remoteok,job,ok,1,100,100,0
+2027-01-01,remotive,job,ok,1,9,9,0

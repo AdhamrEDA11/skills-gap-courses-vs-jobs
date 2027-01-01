@@ -4,10 +4,10 @@ mit_ocw,MIT OpenCourseWare,Advanced,0.4361,1130,level,,,
 mit_ocw,MIT OpenCourseWare,Beginner,0.0042,11,level,,,
 mit_ocw,MIT OpenCourseWare,Intermediate,0.533,1381,level,,,
 mit_ocw,MIT OpenCourseWare,Not stated,0.0266,69,level,,,
-mit_ocw,MITx,Advanced,0.0684,13,level,,,
-mit_ocw,MITx,Beginner,0.0158,3,level,,,
-mit_ocw,MITx,Intermediate,0.2211,42,level,,,
-mit_ocw,MITx,Not stated,0.6947,132,level,,,
+mit_ocw,MITx,Advanced,0.0681,13,level,,,
+mit_ocw,MITx,Beginner,0.0157,3,level,,,
+mit_ocw,MITx,Intermediate,0.2199,42,level,,,
+mit_ocw,MITx,Not stated,0.6963,133,level,,,
 mitx_online,MITx Online,Not stated,1.0,490,level,,,
 ms_learn,Microsoft Learn (certification),Advanced,0.1781,26,level,,,
 ms_learn,Microsoft Learn (certification),Beginner,0.1849,27,level,,,
@@ -23,7 +23,7 @@ ms_learn,Microsoft Learn (module),Beginner,0.3868,1374,level,,,
 ms_learn,Microsoft Learn (module),Intermediate,0.5186,1842,level,,,
 freecodecamp,freeCodeCamp,,,,hours,not stated,101,8
 mit_ocw,MIT OpenCourseWare,,,,hours,not stated,2591,8
-mit_ocw,MITx,,,,hours,not stated,190,8
+mit_ocw,MITx,,,,hours,not stated,191,8
 mitx_online,MITx Online,,,,hours,not stated,490,8
 ms_learn,Microsoft Learn (certification),,,,hours,not stated,146,8
 ms_learn,Microsoft Learn (course),,,,hours,1 to 2,33,2

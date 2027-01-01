@@ -773,3 +773,30 @@ run_date,source,source_kind,region_group,jobs
 2026-12-31,remotive,remote_board,North America,3
 2026-12-31,remotive,remote_board,Other / mixed,1
 2026-12-31,remotive,remote_board,Worldwide,6
+2027-01-01,arbeitnow,remote_board,Europe,2520
+2027-01-01,ashby,company_board,Europe,404
+2027-01-01,ashby,company_board,North America,1609
+2027-01-01,ashby,company_board,Other / mixed,403
+2027-01-01,greenhouse,company_board,Europe,1771
+2027-01-01,greenhouse,company_board,North America,5122
+2027-01-01,greenhouse,company_board,Other / mixed,2254
+2027-01-01,himalayas,remote_board,Europe,954
+2027-01-01,himalayas,remote_board,Europe + North America,13
+2027-01-01,himalayas,remote_board,North America,2663
+2027-01-01,himalayas,remote_board,Other / mixed,1695
+2027-01-01,himalayas,remote_board,Worldwide,56
+2027-01-01,jobicy,remote_board,Europe,387
+2027-01-01,jobicy,remote_board,Europe + North America,24
+2027-01-01,jobicy,remote_board,North America,1005
+2027-01-01,jobicy,remote_board,Other / mixed,253
+2027-01-01,jobicy,remote_board,Worldwide,6
+2027-01-01,lever,company_board,Europe,36
+2027-01-01,lever,company_board,North America,75
+2027-01-01,lever,company_board,Other / mixed,38
+2027-01-01,remoteok,remote_board,Europe,3
+2027-01-01,remoteok,remote_board,North America,2
+2027-01-01,remoteok,remote_board,Other / mixed,78
+2027-01-01,remoteok,remote_board,Worldwide,6
+2027-01-01,remotive,remote_board,North America,3
+2027-01-01,remotive,remote_board,Other / mixed,1
+2027-01-01,remotive,remote_board,Worldwide,5
