@@ -1,16 +1,16 @@
 role_family,postings,median,p25,p75
-Software Development,408,162083,127500,203205
-Sales & Business Development,405,140000,97727,191650
-Data & AI,181,145500,120000,187500
-Marketing & Content,170,110035,79250,140000
-Product & Project Management,150,152812,112650,193125
-Finance & Accounting,126,122500,95000,154500
-Healthcare,112,105000,78429,151875
-People & HR,108,95470,80000,148000
-Operations & Logistics,95,130000,104000,162500
-Customer Support & Success,94,105750,69250,138125
-Legal & Compliance,89,151500,118750,195000
-"Hardware, Research & Engineering",70,145000,106598,170500
-Design & Creative,66,139500,89719,165625
-Other / unclassified,39,144790,108000,193050
-Education,20,104300,83738,154662
+Sales & Business Development,396,145000,100000,199375
+Software Development,386,170000,132972,214120
+Marketing & Content,174,110035,79250,142562
+Data & AI,172,150000,120000,191350
+Product & Project Management,149,157000,123500,192500
+Finance & Accounting,127,121100,93100,156400
+Healthcare,119,114500,81000,159748
+People & HR,111,95666,80000,130000
+Operations & Logistics,88,119000,81365,150756
+Customer Support & Success,86,103500,71625,128125
+Legal & Compliance,85,153000,115000,200000
+Design & Creative,66,135250,85818,165000
+"Hardware, Research & Engineering",47,135000,97500,161086
+Other / unclassified,32,153242,108120,209656
+Education,20,104300,84600,142188
