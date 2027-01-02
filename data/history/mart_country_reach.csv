@@ -6523,3 +6523,236 @@ run_date,country_iso2,country,continent,region_group,single_jobs,listed_country_
 2027-01-01,ZA,South Africa,Africa,Other / mixed,41,69
 2027-01-01,ZM,Zambia,Africa,Other / mixed,0,23
 2027-01-01,ZW,Zimbabwe,Africa,Other / mixed,0,23
+2027-01-02,AD,Andorra,Europe,Other / mixed,0,87
+2027-01-02,AE,United Arab Emirates,Asia,Other / mixed,55,45
+2027-01-02,AF,Afghanistan,Asia,Other / mixed,0,21
+2027-01-02,AG,Antigua and Barbuda,North America,Other / mixed,2,98
+2027-01-02,AI,Anguilla,North America,Other / mixed,0,94
+2027-01-02,AL,Albania,Europe,Other / mixed,3,101
+2027-01-02,AM,Armenia,Asia,Other / mixed,3,29
+2027-01-02,AO,Angola,Africa,Other / mixed,0,23
+2027-01-02,AQ,Antarctica,Antarctica,Other / mixed,0,18
+2027-01-02,AR,Argentina,South America,Other / mixed,54,150
+2027-01-02,AS,American Samoa,Oceania,Other / mixed,0,7
+2027-01-02,AT,Austria,Europe,Europe,23,113
+2027-01-02,AU,Australia,Oceania,Other / mixed,284,41
+2027-01-02,AW,Aruba,North America,Other / mixed,1,94
+2027-01-02,AX,Åland Islands,Europe,Other / mixed,0,86
+2027-01-02,AZ,Azerbaijan,Asia,Other / mixed,2,23
+2027-01-02,BA,Bosnia and Herzegovina,Europe,Other / mixed,1,101
+2027-01-02,BB,Barbados,North America,Other / mixed,0,95
+2027-01-02,BD,Bangladesh,Asia,Other / mixed,1,19
+2027-01-02,BE,Belgium,Europe,Europe,26,116
+2027-01-02,BF,Burkina Faso,Africa,Other / mixed,0,19
+2027-01-02,BG,Bulgaria,Europe,Europe,17,128
+2027-01-02,BH,Bahrain,Asia,Other / mixed,0,27
+2027-01-02,BI,Burundi,Africa,Other / mixed,0,19
+2027-01-02,BJ,Benin,Africa,Other / mixed,0,23
+2027-01-02,BM,Bermuda,North America,Other / mixed,1,94
+2027-01-02,BN,Brunei,Asia,Other / mixed,1,14
+2027-01-02,BO,Bolivia,South America,Other / mixed,1,102
+2027-01-02,BQ,"Bonaire, Sint Eustatius and Saba",North America,Other / mixed,0,94
+2027-01-02,BR,Brazil,South America,Other / mixed,351,152
+2027-01-02,BS,Bahamas,North America,Other / mixed,1,95
+2027-01-02,BT,Bhutan,Asia,Other / mixed,0,12
+2027-01-02,BW,Botswana,Africa,Other / mixed,0,23
+2027-01-02,BY,Belarus,Europe,Other / mixed,0,91
+2027-01-02,BZ,Belize,North America,Other / mixed,1,102
+2027-01-02,CA,Canada,North America,North America,897,310
+2027-01-02,CD,Congo (Democratic Republic),Africa,Other / mixed,0,19
+2027-01-02,CF,Central African Republic,Africa,Other / mixed,0,19
+2027-01-02,CG,Congo,Africa,Other / mixed,0,19
+2027-01-02,CH,Switzerland,Europe,Europe,209,120
+2027-01-02,CI,Côte d'Ivoire,Africa,Other / mixed,1,23
+2027-01-02,CK,Cook Islands,Oceania,Other / mixed,0,20
+2027-01-02,CL,Chile,South America,Other / mixed,14,123
+2027-01-02,CM,Cameroon,Africa,Other / mixed,0,19
+2027-01-02,CN,China,Asia,Other / mixed,101,16
+2027-01-02,CO,Colombia,South America,Other / mixed,87,143
+2027-01-02,CR,Costa Rica,North America,Other / mixed,12,113
+2027-01-02,CU,Cuba,North America,Other / mixed,0,95
+2027-01-02,CV,Cabo Verde,Africa,Other / mixed,1,19
+2027-01-02,CW,Curaçao,North America,Other / mixed,0,39
+2027-01-02,CY,Cyprus,Europe,Europe,4,106
+2027-01-02,CZ,Czechia,Europe,Europe,15,125
+2027-01-02,DE,Germany,Europe,Europe,1448,187
+2027-01-02,DJ,Djibouti,Africa,Other / mixed,0,19
+2027-01-02,DK,Denmark,Europe,Europe,26,117
+2027-01-02,DM,Dominica,North America,Other / mixed,0,94
+2027-01-02,DO,Dominican Republic,North America,Other / mixed,2,117
+2027-01-02,DZ,Algeria,Africa,Other / mixed,0,31
+2027-01-02,EC,Ecuador,South America,Other / mixed,2,109
+2027-01-02,EE,Estonia,Europe,Europe,5,115
+2027-01-02,EG,Egypt,Africa,Other / mixed,32,48
+2027-01-02,EH,Western Sahara,Africa,Other / mixed,0,19
+2027-01-02,ER,Eritrea,Africa,Other / mixed,0,19
+2027-01-02,ES,Spain,Europe,Europe,251,199
+2027-01-02,ET,Ethiopia,Africa,Other / mixed,1,23
+2027-01-02,FI,Finland,Europe,Europe,10,106
+2027-01-02,FJ,Fiji,Oceania,Other / mixed,0,8
+2027-01-02,FK,Falkland Islands,South America,Other / mixed,0,89
+2027-01-02,FM,Micronesia,Oceania,Other / mixed,1,7
+2027-01-02,FO,Faroe Islands,Europe,Other / mixed,0,86
+2027-01-02,FR,France,Europe,Europe,474,156
+2027-01-02,GA,Gabon,Africa,Other / mixed,0,23
+2027-01-02,GB,United Kingdom,Europe,Europe,1587,293
+2027-01-02,GD,Grenada,North America,Other / mixed,1,94
+2027-01-02,GF,French Guiana,South America,Other / mixed,0,34
+2027-01-02,GG,Guernsey,Europe,Other / mixed,0,86
+2027-01-02,GH,Ghana,Africa,Other / mixed,1,32
+2027-01-02,GI,Gibraltar,Europe,Other / mixed,0,86
+2027-01-02,GL,Greenland,North America,Other / mixed,0,39
+2027-01-02,GM,Gambia,Africa,Other / mixed,0,23
+2027-01-02,GN,Guinea,Africa,Other / mixed,0,19
+2027-01-02,GP,Guadeloupe,North America,Other / mixed,0,39
+2027-01-02,GQ,Equatorial Guinea,Africa,Other / mixed,0,19
+2027-01-02,GR,Greece,Europe,Europe,39,115
+2027-01-02,GS,South Georgia and the South Sandwich Islands,Antarctica,Other / mixed,0,70
+2027-01-02,GT,Guatemala,North America,Other / mixed,2,109
+2027-01-02,GU,Guam,Oceania,Other / mixed,0,7
+2027-01-02,GW,Guinea-Bissau,Africa,Other / mixed,0,19
+2027-01-02,GY,Guyana,South America,Other / mixed,0,93
+2027-01-02,HK,Hong Kong,Asia,Other / mixed,36,17
+2027-01-02,HN,Honduras,North America,Other / mixed,1,118
+2027-01-02,HR,Croatia,Europe,Europe,6,123
+2027-01-02,HT,Haiti,North America,Other / mixed,0,98
+2027-01-02,HU,Hungary,Europe,Europe,12,129
+2027-01-02,ID,Indonesia,Asia,Other / mixed,38,32
+2027-01-02,IE,Ireland,Europe,Europe,402,185
+2027-01-02,IL,Israel,Asia,Other / mixed,61,39
+2027-01-02,IM,Isle of Man,Europe,Other / mixed,0,86
+2027-01-02,IN,India,Asia,Other / mixed,573,54
+2027-01-02,IO,British Indian Ocean Territory,Asia,Other / mixed,0,6
+2027-01-02,IQ,Iraq,Asia,Other / mixed,0,21
+2027-01-02,IR,Iran,Asia,Other / mixed,0,21
+2027-01-02,IS,Iceland,Europe,Europe,1,92
+2027-01-02,IT,Italy,Europe,Europe,63,138
+2027-01-02,JM,Jamaica,North America,Other / mixed,3,107
+2027-01-02,JO,Jordan,Asia,Other / mixed,0,27
+2027-01-02,JP,Japan,Asia,Other / mixed,287,21
+2027-01-02,KE,Kenya,Africa,Other / mixed,5,31
+2027-01-02,KG,Kyrgyzstan,Asia,Other / mixed,0,22
+2027-01-02,KH,Cambodia,Asia,Other / mixed,5,15
+2027-01-02,KI,Kiribati,Oceania,Other / mixed,0,7
+2027-01-02,KM,Comoros,Africa,Other / mixed,0,19
+2027-01-02,KN,Saint Kitts and Nevis,North America,Other / mixed,0,94
+2027-01-02,KR,South Korea,Asia,Other / mixed,121,24
+2027-01-02,KW,Kuwait,Asia,Other / mixed,8,26
+2027-01-02,KY,Cayman Islands,North America,Other / mixed,1,94
+2027-01-02,KZ,Kazakhstan,Asia,Other / mixed,6,23
+2027-01-02,LA,Laos,Asia,Other / mixed,0,15
+2027-01-02,LB,Lebanon,Asia,Other / mixed,3,24
+2027-01-02,LC,Saint Lucia,North America,Other / mixed,2,98
+2027-01-02,LI,Liechtenstein,Europe,Other / mixed,0,89
+2027-01-02,LK,Sri Lanka,Asia,Other / mixed,7,17
+2027-01-02,LR,Liberia,Africa,Other / mixed,1,19
+2027-01-02,LS,Lesotho,Africa,Other / mixed,0,19
+2027-01-02,LT,Lithuania,Europe,Europe,1,111
+2027-01-02,LU,Luxembourg,Europe,Europe,10,102
+2027-01-02,LV,Latvia,Europe,Europe,1,112
+2027-01-02,LY,Libya,Africa,Other / mixed,0,19
+2027-01-02,MA,Morocco,Africa,Other / mixed,10,39
+2027-01-02,MC,Monaco,Europe,Other / mixed,0,93
+2027-01-02,MD,Moldova,Europe,Other / mixed,2,95
+2027-01-02,ME,Montenegro,Europe,Other / mixed,0,89
+2027-01-02,MG,Madagascar,Africa,Other / mixed,1,23
+2027-01-02,MH,Marshall Islands,Oceania,Other / mixed,0,7
+2027-01-02,MK,North Macedonia,Europe,Other / mixed,3,102
+2027-01-02,ML,Mali,Africa,Other / mixed,0,19
+2027-01-02,MM,Myanmar,Asia,Other / mixed,0,10
+2027-01-02,MN,Mongolia,Asia,Other / mixed,1,13
+2027-01-02,MO,Macao,Asia,Other / mixed,1,8
+2027-01-02,MQ,Martinique,North America,Other / mixed,0,39
+2027-01-02,MR,Mauritania,Africa,Other / mixed,0,19
+2027-01-02,MS,Montserrat,North America,Other / mixed,0,94
+2027-01-02,MT,Malta,Europe,Europe,5,101
+2027-01-02,MU,Mauritius,Africa,Other / mixed,3,23
+2027-01-02,MV,Maldives,Asia,Other / mixed,0,8
+2027-01-02,MW,Malawi,Africa,Other / mixed,0,19
+2027-01-02,MX,Mexico,North America,North America,221,169
+2027-01-02,MY,Malaysia,Asia,Other / mixed,45,32
+2027-01-02,MZ,Mozambique,Africa,Other / mixed,0,23
+2027-01-02,NA,Namibia,Africa,Other / mixed,0,23
+2027-01-02,NC,New Caledonia,Oceania,Other / mixed,0,7
+2027-01-02,NE,Niger,Africa,Other / mixed,0,19
+2027-01-02,NG,Nigeria,Africa,Other / mixed,3,25
+2027-01-02,NI,Nicaragua,North America,Other / mixed,1,112
+2027-01-02,NL,Netherlands,Europe,Europe,392,167
+2027-01-02,NO,Norway,Europe,Europe,7,106
+2027-01-02,NP,Nepal,Asia,Other / mixed,0,17
+2027-01-02,NR,Nauru,Oceania,Other / mixed,0,7
+2027-01-02,NU,Niue,Oceania,Other / mixed,0,7
+2027-01-02,NZ,New Zealand,Oceania,Other / mixed,19,19
+2027-01-02,OM,Oman,Asia,Other / mixed,2,26
+2027-01-02,PA,Panama,North America,Other / mixed,0,117
+2027-01-02,PE,Peru,South America,Other / mixed,30,126
+2027-01-02,PF,French Polynesia,Oceania,Other / mixed,0,7
+2027-01-02,PG,Papua New Guinea,Oceania,Other / mixed,0,8
+2027-01-02,PH,Philippines,Asia,Other / mixed,193,55
+2027-01-02,PK,Pakistan,Asia,Other / mixed,29,25
+2027-01-02,PL,Poland,Europe,Europe,201,178
+2027-01-02,PR,Puerto Rico,North America,Other / mixed,1,96
+2027-01-02,PS,Palestine,Asia,Other / mixed,0,21
+2027-01-02,PT,Portugal,Europe,Europe,98,160
+2027-01-02,PW,Palau,Oceania,Other / mixed,0,7
+2027-01-02,PY,Paraguay,South America,Other / mixed,1,109
+2027-01-02,QA,Qatar,Asia,Other / mixed,8,30
+2027-01-02,RE,Réunion,Africa,Other / mixed,0,19
+2027-01-02,RO,Romania,Europe,Europe,32,152
+2027-01-02,RS,Serbia,Europe,Europe,18,118
+2027-01-02,RU,Russia,Europe,Other / mixed,2,8
+2027-01-02,RW,Rwanda,Africa,Other / mixed,0,23
+2027-01-02,SA,Saudi Arabia,Asia,Other / mixed,10,34
+2027-01-02,SB,Solomon Islands,Oceania,Other / mixed,0,7
+2027-01-02,SC,Seychelles,Africa,Other / mixed,0,19
+2027-01-02,SD,Sudan,Africa,Other / mixed,0,19
+2027-01-02,SE,Sweden,Europe,Europe,76,112
+2027-01-02,SG,Singapore,Asia,Other / mixed,355,44
+2027-01-02,SI,Slovenia,Europe,Europe,3,109
+2027-01-02,SJ,Svalbard and Jan Mayen,Europe,Other / mixed,0,86
+2027-01-02,SK,Slovakia,Europe,Europe,4,115
+2027-01-02,SL,Sierra Leone,Africa,Other / mixed,0,19
+2027-01-02,SM,San Marino,Europe,Other / mixed,0,90
+2027-01-02,SN,Senegal,Africa,Other / mixed,0,23
+2027-01-02,SO,Somalia,Africa,Other / mixed,0,19
+2027-01-02,SR,Suriname,South America,Other / mixed,0,89
+2027-01-02,SS,South Sudan,Africa,Other / mixed,0,19
+2027-01-02,ST,Sao Tome and Principe,Africa,Other / mixed,0,19
+2027-01-02,SV,El Salvador,North America,Other / mixed,3,110
+2027-01-02,SX,Sint Maarten,North America,Other / mixed,0,39
+2027-01-02,SY,Syria,Asia,Other / mixed,0,21
+2027-01-02,SZ,Eswatini,Africa,Other / mixed,0,19
+2027-01-02,TC,Turks and Caicos Islands,North America,Other / mixed,0,94
+2027-01-02,TD,Chad,Africa,Other / mixed,0,19
+2027-01-02,TG,Togo,Africa,Other / mixed,0,19
+2027-01-02,TH,Thailand,Asia,Other / mixed,39,25
+2027-01-02,TJ,Tajikistan,Asia,Other / mixed,0,21
+2027-01-02,TK,Tokelau,Oceania,Other / mixed,0,7
+2027-01-02,TL,Timor-Leste,Oceania,Other / mixed,0,14
+2027-01-02,TM,Turkmenistan,Asia,Other / mixed,0,22
+2027-01-02,TN,Tunisia,Africa,Other / mixed,3,32
+2027-01-02,TO,Tonga,Oceania,Other / mixed,0,7
+2027-01-02,TR,Turkey,Asia,Other / mixed,8,43
+2027-01-02,TT,Trinidad and Tobago,North America,Other / mixed,3,98
+2027-01-02,TV,Tuvalu,Oceania,Other / mixed,0,7
+2027-01-02,TW,Taiwan,Asia,Other / mixed,40,17
+2027-01-02,TZ,Tanzania,Africa,Other / mixed,0,24
+2027-01-02,UA,Ukraine,Europe,Europe,30,109
+2027-01-02,UG,Uganda,Africa,Other / mixed,0,19
+2027-01-02,US,United States,North America,North America,9698,338
+2027-01-02,UY,Uruguay,South America,Other / mixed,5,115
+2027-01-02,UZ,Uzbekistan,Asia,Other / mixed,1,26
+2027-01-02,VA,Vatican City,Europe,Other / mixed,0,86
+2027-01-02,VC,Saint Vincent and the Grenadines,North America,Other / mixed,0,94
+2027-01-02,VE,Venezuela,South America,Other / mixed,3,91
+2027-01-02,VG,British Virgin Islands,North America,Other / mixed,0,94
+2027-01-02,VI,US Virgin Islands,North America,Other / mixed,0,94
+2027-01-02,VN,Vietnam,Asia,Other / mixed,30,27
+2027-01-02,VU,Vanuatu,Oceania,Other / mixed,0,7
+2027-01-02,WF,Wallis and Futuna,Oceania,Other / mixed,0,7
+2027-01-02,WS,Samoa,Oceania,Other / mixed,0,7
+2027-01-02,XK,Kosovo,Europe,Other / mixed,2,87
+2027-01-02,YE,Yemen,Asia,Other / mixed,0,23
+2027-01-02,ZA,South Africa,Africa,Other / mixed,45,60
+2027-01-02,ZM,Zambia,Africa,Other / mixed,0,19
+2027-01-02,ZW,Zimbabwe,Africa,Other / mixed,0,19

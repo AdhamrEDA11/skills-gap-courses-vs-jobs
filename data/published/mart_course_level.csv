@@ -9,9 +9,9 @@ mit_ocw,MITx,Beginner,3,0.0157
 mit_ocw,MITx,Intermediate,42,0.2199
 mit_ocw,MITx,Not stated,133,0.6963
 mitx_online,MITx Online,Not stated,490,1.0
-ms_learn,Microsoft Learn (certification),Advanced,26,0.1781
-ms_learn,Microsoft Learn (certification),Beginner,27,0.1849
-ms_learn,Microsoft Learn (certification),Intermediate,93,0.637
+ms_learn,Microsoft Learn (certification),Advanced,25,0.1736
+ms_learn,Microsoft Learn (certification),Beginner,27,0.1875
+ms_learn,Microsoft Learn (certification),Intermediate,92,0.6389
 ms_learn,Microsoft Learn (course),Advanced,13,0.0949
 ms_learn,Microsoft Learn (course),Beginner,69,0.5036
 ms_learn,Microsoft Learn (course),Intermediate,55,0.4015
